@@ -126,6 +126,7 @@ At most one query per page view for redirects, plus the statistics writes when a
 ## Known limits
 
 - Plugin Check reports 9 warnings in the PHP that `@wordpress/build` generates and one for `load_plugin_textdomain()`; see the boilerplate README.
+- Plugin Check reports 9 more warnings (`UnescapedDBParameter`) where a WHERE clause is built from filters: the clause holds placeholders only and every value goes through `$wpdb->prepare()`. They are warnings, not errors; the directory does not reject them.
 - Server-side export (.htaccess, Nginx) leaves out redirects with conditions or a date window, because the web server cannot evaluate them.
 - Redirects handled by the web server or a page cache run before WordPress; Fair Redirect cannot see or count them. The URL tester says so when a cached response differs.
 - AIOSEO Pro and Yoast SEO Premium store redirects in formats that are not public; their importers rely on other plugins' importers until we have real data (#20, #21).
