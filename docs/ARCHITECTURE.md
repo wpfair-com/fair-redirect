@@ -56,7 +56,7 @@ Most `@wordpress/*` packages are not bundled: the page uses the copy inside Word
 | Name | Type | Content | Removed on uninstall |
 |---|---|---|---|
 | `{prefix}fair_redirect` | table | one row per redirect or short link, see below | yes, unless "Keep redirects" |
-| `{prefix}fair_redirect_404` | table | one row per URL that ended in a 404: `url`, `url_hash` (unique), `hits`, `first_seen`, `last_seen`, `referrer`, `agent`, `status` (open, ignored, fixed), `redirect_id`, `imported_hits` (hits an import brought in, so a second import does not count them again). URLs at most 500 characters, query values that look like credentials masked, referrer without query; when the log is 10 % above its row limit, only known URLs count up until the daily cleanup | yes, unless "Keep redirects" |
+| `{prefix}fair_redirect_404` | table | one row per URL that ended in a 404: `url`, `url_hash` (unique), `hits`, `first_seen`, `last_seen`, `referrer`, `agent`, `status` (open, ignored, fixed), `redirect_id`, `imported_hits` (hits an import brought in, so a second import does not count them again). URLs at most 500 characters, query values that look like credentials masked, referrer without query; above its row limit plus 10 % a new URL is not added (checked in the insert itself), known URLs still count up until the daily cleanup | yes, unless "Keep redirects" |
 | `{prefix}fair_redirect_stats` | table | per redirect and UTC day: `hits`, `mobile`, `bots`; primary key `(redirect_id, day)` | yes, unless "Keep redirects" |
 | `{prefix}fair_redirect_referrers` | table | per redirect and referring host: `hits`, `last_seen`; at most 100 hosts per redirect, more count as `other` | yes, unless "Keep redirects" |
 | `{prefix}fair_redirect_trace` | table | the last 200 traced redirects as JSON, one row each (no lost entries under parallel requests), removed after 7 days | always |
@@ -66,7 +66,6 @@ Most `@wordpress/*` packages are not bundled: the page uses the copy inside Word
 | `fair_redirect_onboarding` | option | detected import sources and whether the notice was dismissed (#38) | yes |
 | `fair_redirect_manage` | capability | given to administrators on activation, to further roles in the settings | yes |
 | `fair_redirect_trace` | option, autoloaded | while a trace runs: until, started, user; so the check costs no query | yes |
-| `fair_redirect_404_rows` | transient | row count of the 404 log, refreshed every 10 minutes | yes |
 | `fair_redirect_health` | transient | last result of the check, cleared when redirects or content change | yes |
 | `fair_redirect_daily` | cron event | cleanup of the 404 log and old statistics | yes |
 
@@ -121,6 +120,7 @@ At most one query per page view for redirects, plus the statistics writes when a
 - 2026-11-03: Six tabs at most (design.md): troubleshooting (trace, URL tester, check) and import and export share the Tools tab. A running trace shows a header badge and a banner on the Overview, like any mode that changes behaviour.
 - 2026-11-03: The redirect trace stores entries in its own table, never in a file: nothing of it can be fetched from outside, and uninstall removes it. Fragments, passwords in URLs, credential-like arguments (also inside return URLs) and long random values are masked; it is for administrators only.
 - 2026-11-03: Anonymous visitors write to the 404 log and the referrer table, so both have limits that hold between the daily cleanups (row limit at write time, 100 hosts per redirect).
+- 2026-11-03: Paths are decoded once, when they come in (request, input, import). Stored sources and 404 URLs are read with `Path::stored()` and never decoded again; code that matches a stored path like a request encodes it with `Path::encode()` first.
 - 2026-11-03: Automatic redirects target the post or term, not its URL, and carry the condition "only when the page does not exist": later renames need no new redirect, no chain appears, and new content at the old URL is never hidden.
 
 ## Known limits

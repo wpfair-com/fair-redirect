@@ -78,6 +78,10 @@ class Exporter {
 	 */
 	public static function portable( array $row ): array {
 		$data = array_intersect_key( $row, array_flip( array_merge( self::COLUMNS, array( 'target_type', 'target_id', 'position' ) ) ) );
+		// Stored sources are decoded; a file import decodes once, so a literal % goes out encoded.
+		if ( 'regex' !== $row['match_type'] ) {
+			$data['source'] = Path::encode( $row['source'] );
+		}
 		if ( in_array( $row['target_type'], array( 'post', 'term' ), true ) ) {
 			$data['target_url'] = Matcher::target( $row );
 		}
@@ -139,7 +143,7 @@ class Exporter {
 		$lines   = array();
 		$skipped = 0;
 		foreach ( $rows as $row ) {
-			if ( ! $row['enabled'] || $row['conditions'] || $row['starts_at'] || $row['ends_at'] || str_contains( Path::split( $row['source'] )['query'] ?? '', '=' ) ) {
+			if ( ! $row['enabled'] || $row['conditions'] || $row['starts_at'] || $row['ends_at'] || ( '' !== Path::stored( $row['source'] )['query'] && 'regex' !== $row['match_type'] ) ) {
 				++$skipped;
 				continue;
 			}
@@ -177,7 +181,7 @@ class Exporter {
 	 * @param bool                $apache For Apache.
 	 */
 	private static function pattern( array $row, bool $apache ): string {
-		$path = Path::split( $row['source'] )['path'];
+		$path = Path::stored( $row['source'] )['path'];
 		if ( 'regex' === $row['match_type'] ) {
 			$pattern = $row['source'];
 		} elseif ( 'wildcard' === $row['match_type'] ) {

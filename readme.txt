@@ -62,6 +62,10 @@ The import only reads. The other plugin's data stays as it is, so you can compar
 
 One indexed database query per page view at most, none when there are no redirects. Wildcard and regex redirects come from a cache.
 
+= Source code =
+
+The plugin ships its admin page built. The source code (TypeScript, styles, build tools and tests) is public at https://github.com/wpfair-com/fair-redirects; `pnpm install && pnpm build` builds it.
+
 == Frequently Asked Questions ==
 
 = Do I have to delete my old redirect plugin first? =

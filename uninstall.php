@@ -20,7 +20,6 @@ $fair_redirect_uninstall_site = static function (): void {
 	delete_option( 'fair_redirect_onboarding' );
 	delete_option( 'fair_redirect_db_version_lock' );
 	delete_transient( 'fair_redirect_health' );
-	delete_transient( 'fair_redirect_404_rows' );
 	delete_option( 'fair_redirect_trace' );
 
 	// The trace is diagnostic data and is never kept.

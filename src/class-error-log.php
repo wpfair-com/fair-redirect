@@ -105,7 +105,7 @@ class Error_Log {
 	public static function resolve_open(): int {
 		$fixed = 0;
 		foreach ( Error_Store::open() as $entry ) {
-			$match = Matcher::find( $entry['url'], Health::visitor( array( 'not_found' => true ) ) );
+			$match = Matcher::find( Path::encode( $entry['url'] ), Health::visitor( array( 'not_found' => true ) ) );
 			if ( $match ) {
 				$fixed += Error_Store::set_status( array( $entry['id'] ), 'fixed', (int) $match['redirect']['id'] );
 			}
@@ -120,9 +120,9 @@ class Error_Log {
 	 * @param string              $url Path with query.
 	 */
 	public static function covers( array $row, string $url ): bool {
-		$request = Path::split( $url );
+		$request = Path::stored( $url );
 		if ( 'exact' === $row['match_type'] ) {
-			$source = Path::split( $row['source'] );
+			$source = Path::stored( $row['source'] );
 			return Path::key( $source['path'], $row['ignore_case'], $row['ignore_slash'] ) === Path::key( $request['path'], $row['ignore_case'], $row['ignore_slash'] )
 				&& Matcher::query_matches( $row['query_mode'], $source['query'], $request['query'] );
 		}
@@ -135,7 +135,6 @@ class Error_Log {
 	public static function cleanup(): void {
 		$settings = fair_redirect_get_settings();
 		Error_Store::cleanup( (int) $settings['log_days'], (int) $settings['log_max'] );
-		delete_transient( 'fair_redirect_404_rows' );
 		Stats::cleanup();
 	}
 
@@ -165,7 +164,7 @@ class Error_Log {
 	 */
 	public static function suggest( string $url, int $limit = 5 ): array {
 		global $wpdb;
-		$path     = trim( Path::split( $url )['path'], '/' );
+		$path     = trim( Path::stored( $url )['path'], '/' );
 		$segments = array_values( array_filter( explode( '/', $path ) ) );
 		$slug     = sanitize_title( (string) preg_replace( '/\.(html?|php|aspx?)$/i', '', (string) end( $segments ) ) );
 		if ( '' === $slug ) {

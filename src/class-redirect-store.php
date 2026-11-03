@@ -103,9 +103,11 @@ class Redirect_Store {
 		$row['starts_at']  = self::date( $row['starts_at'] );
 		$row['ends_at']    = self::date( $row['ends_at'] );
 
+		// A stored source is already clean; cleaning it again on every save would decode it again.
+		$unchanged = '' !== (string) $row['source'] && (string) ( $base['source'] ?? '' ) === (string) $row['source'];
 		// Exact and wildcard sources are paths; a regular expression is kept as written.
 		$source = trim( (string) $row['source'] );
-		if ( 'short' === $row['kind'] ) {
+		if ( 'short' === $row['kind'] && ! $unchanged ) {
 			// A short link is always exact. A name lives below the prefix ("partner" becomes /go/partner); a
 			// path stays where it is, so imported short links keep their URLs.
 			if ( '' !== $source && ! str_starts_with( $source, '/' ) && ! preg_match( '#^https?://#i', $source ) ) {
@@ -113,7 +115,9 @@ class Redirect_Store {
 			}
 			$row['match_type'] = 'exact';
 		}
-		$row['source'] = 'regex' === $row['match_type'] ? $source : self::clean_source( $source );
+		if ( ! $unchanged ) {
+			$row['source'] = 'regex' === $row['match_type'] ? $source : self::clean_source( $source );
+		}
 
 		if ( in_array( $row['status_code'], self::NO_TARGET, true ) ) {
 			$row['target_type'] = 'none';
@@ -301,7 +305,7 @@ class Redirect_Store {
 		if ( ! Path::is_local( $row['target'] ) ) {
 			return false;
 		}
-		$source = Path::split( $row['source'] );
+		$source = Path::stored( $row['source'] );
 		$target = Path::split( $row['target'] );
 		return Path::key( $source['path'], true, true ) === Path::key( $target['path'], true, true ) && $source['query'] === $target['query'];
 	}
@@ -320,7 +324,7 @@ class Redirect_Store {
 		foreach ( (array) $rows as $other ) {
 			// Same source with different conditions or query arguments is allowed: that is how one path goes to
 			// two targets. The hash already says the paths are equal under the flags.
-			if ( self::decode( $other['conditions'] ) === $row['conditions'] && Path::args( Path::split( $other['source'] )['query'] ) == Path::args( Path::split( $row['source'] )['query'] ) ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- same arguments in any order.
+			if ( self::decode( $other['conditions'] ) === $row['conditions'] && Path::args( Path::stored( $other['source'] )['query'] ) == Path::args( Path::stored( $row['source'] )['query'] ) ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- same arguments in any order.
 				return (int) $other['id'];
 			}
 		}
@@ -336,7 +340,7 @@ class Redirect_Store {
 		if ( 'exact' !== $row['match_type'] ) {
 			return md5( $row['match_type'] . ':' . $row['source'] );
 		}
-		return Path::hash( Path::split( $row['source'] )['path'], $row['ignore_case'], $row['ignore_slash'] );
+		return Path::hash( Path::stored( $row['source'] )['path'], $row['ignore_case'], $row['ignore_slash'] );
 	}
 
 	/**

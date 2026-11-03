@@ -391,11 +391,14 @@ class Trace {
 					continue;
 				}
 				list( $name, $value ) = explode( '=', $pair, 2 );
-				$key                  = (string) preg_replace( '/\[.*$/', '', rawurldecode( $name ) );
-				$decoded              = rawurldecode( str_replace( '+', ' ', $value ) );
-				if ( preg_match( self::SECRET, $key ) || preg_match( '/^[A-Za-z0-9._~+\/=-]{24,}$/', $decoded ) ) {
+				// The whole name, brackets included: data[password] names a secret too.
+				$key     = rawurldecode( $name );
+				$decoded = rawurldecode( str_replace( '+', ' ', $value ) );
+				$nested  = (bool) preg_match( '#[?\#@]|://#', $decoded );
+				if ( preg_match( self::SECRET, $key ) || preg_match( '/^[A-Za-z0-9._~+\/=-]{24,}$/', $decoded ) || ( $nested && $depth >= 3 ) ) {
+					// Too deep to clean means not stored.
 					$pairs[] = $name . '=***';
-				} elseif ( $depth < 3 && preg_match( '#[?\#@]|://#', $decoded ) ) {
+				} elseif ( $nested ) {
 					$pairs[] = $name . '=' . rawurlencode( self::mask( $decoded, $depth + 1 ) );
 				} else {
 					$pairs[] = $pair;

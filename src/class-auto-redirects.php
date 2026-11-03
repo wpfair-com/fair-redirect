@@ -195,7 +195,7 @@ class Auto_Redirects {
 		}
 		// The URL went back to an earlier one: the automatic redirect from it would point to itself.
 		foreach ( Redirect_Store::find_by_target( $type, $id ) as $row ) {
-			if ( 'auto' === $row['origin'] && Path::key( Path::split( $row['source'] )['path'], true, true ) === Path::key( Path::split( $current )['path'], true, true ) ) {
+			if ( 'auto' === $row['origin'] && Path::key( Path::stored( $row['source'] )['path'], true, true ) === Path::key( Path::stored( $current )['path'], true, true ) ) {
 				Redirect_Store::delete( array( $row['id'] ) );
 			}
 		}

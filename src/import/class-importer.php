@@ -220,7 +220,8 @@ class Importer {
 		$target = '';
 		if ( $row ) {
 			if ( 'post' === $row['target_type'] ) {
-				$target = (string) get_the_title( (int) $row['target_id'] );
+				// Titles of private or draft posts only for users who may read them.
+				$target = current_user_can( 'read_post', (int) $row['target_id'] ) ? (string) get_the_title( (int) $row['target_id'] ) : '#' . (int) $row['target_id'];
 			} elseif ( 'term' === $row['target_type'] ) {
 				$term   = get_term( (int) $row['target_id'] );
 				$target = $term && ! is_wp_error( $term ) ? $term->name : '';

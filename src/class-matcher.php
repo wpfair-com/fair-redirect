@@ -34,7 +34,7 @@ class Matcher {
 				if ( in_array( $row['id'], $skip, true ) ) {
 					continue;
 				}
-				$source = Path::split( $row['source'] );
+				$source = Path::stored( $row['source'] );
 				if ( Path::key( $source['path'], $row['ignore_case'], $row['ignore_slash'] ) !== Path::key( $request['path'], $row['ignore_case'], $row['ignore_slash'] ) ) {
 					continue;
 				}
@@ -53,7 +53,7 @@ class Matcher {
 			if ( null === $captures ) {
 				continue;
 			}
-			$result = self::evaluate( $row, 'regex' === $row['match_type'] ? '' : Path::split( $row['source'] )['query'], $captures, $request, $context, $now );
+			$result = self::evaluate( $row, 'regex' === $row['match_type'] ? '' : Path::stored( $row['source'] )['query'], $captures, $request, $context, $now );
 			if ( $result ) {
 				return $result;
 			}
@@ -70,7 +70,7 @@ class Matcher {
 	 */
 	public static function captures( array $row, array $request ): ?array {
 		if ( 'wildcard' === $row['match_type'] ) {
-			$source  = Path::split( $row['source'] )['path'];
+			$source  = Path::stored( $row['source'] )['path'];
 			$pattern = implode( '(.*)', array_map( static fn( $part ) => preg_quote( $part, '~' ), explode( '*', $source ) ) );
 			if ( $row['ignore_slash'] && '/' !== $source ) {
 				$pattern = rtrim( $pattern, '/' ) . '/?';

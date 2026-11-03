@@ -830,4 +830,26 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertSame( 410, Redirect_Store::get( $gone )['status_code'] );
 		$this->assertSame( 302, Redirect_Store::get( $live )['status_code'] );
 	}
+
+	public function test_stored_sources_are_never_decoded_twice(): void {
+		$id = $this->add( array( 'source' => '/literal%2520space' ) );
+		$this->assertSame( '/literal%20space', Redirect_Store::get( $id )['source'] );
+		$this->assertNotNull( $this->target( '/literal%2520space' ) );
+		$this->assertNull( $this->target( '/literal%20space' ), 'That is a different path: /literal space.' );
+		// Saving again (the drawer sends the whole row) does not decode the source a second time.
+		Redirect_Store::update( $id, Redirect_Store::get( $id ) );
+		$this->assertSame( '/literal%20space', Redirect_Store::get( $id )['source'] );
+	}
+
+	public function test_an_encoded_line_break_never_reaches_a_server_export(): void {
+		$this->add(
+			array(
+				'source'      => '/a%250Ab',
+				'status_code' => 410,
+			)
+		);
+		$export = Fair\Redirect\Import\Exporter::export( 'htaccess' )['content'];
+		$this->assertStringContainsString( 'a%0Ab', $export );
+		$this->assertDoesNotMatchRegularExpression( "/a\nb/", $export );
+	}
 }

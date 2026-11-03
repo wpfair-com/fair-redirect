@@ -287,6 +287,9 @@ function fair_redirect_activate( bool $network_wide = false ): void {
 			switch_to_blog( (int) $site_id );
 		}
 		fair_redirect_maybe_migrate();
+		// Uninstall drops the trace table even when the data is kept; a reinstall creates it again
+		// (dbDelta leaves existing tables as they are).
+		fair_redirect_create_tables();
 		// Uninstall takes the capability away even when the data is kept; a reinstall gives it back.
 		fair_redirect_sync_roles( fair_redirect_get_settings()['roles'] );
 		Fair\Redirect\Onboarding::activated();

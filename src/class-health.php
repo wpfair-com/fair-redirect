@@ -200,13 +200,13 @@ class Health {
 				continue;
 			}
 			$sample = 'wildcard' === $row['match_type'] ? str_replace( '*', 'sample', $row['source'] ) : $row['source'];
-			if ( 'exact' === $row['match_type'] && ! $row['conditions'] && 'short' !== $row['kind'] && self::exists( Path::split( $sample )['path'] ) ) {
+			if ( 'exact' === $row['match_type'] && ! $row['conditions'] && 'short' !== $row['kind'] && self::exists( Path::stored( $sample )['path'] ) ) {
 				$add( 'hides_page', $row, __( 'A published page has this URL, and the redirect hides it. Delete the redirect or add the condition "Only when the page does not exist".', 'fair-redirect' ) );
 			}
 			if ( $row['conditions'] ) {
 				continue;
 			}
-			$trace = self::trace( $sample );
+			$trace = self::trace( Path::encode( $sample ) );
 			if ( 'loop' === $trace['result'] || 'too_long' === $trace['result'] ) {
 				$add( 'loop', $row, __( 'The redirects lead back to where they started, so browsers stop with an error. Change one of the targets.', 'fair-redirect' ) );
 			} elseif ( count( $trace['steps'] ) > 1 && 'exact' === $row['match_type'] ) {
@@ -236,7 +236,7 @@ class Health {
 		if ( ! $row ) {
 			return new \WP_Error( 'fair_redirect_not_found', __( 'This redirect does not exist. It may have been deleted already.', 'fair-redirect' ), array( 'status' => 404 ) );
 		}
-		$trace = self::trace( $row['source'] );
+		$trace = self::trace( Path::encode( $row['source'] ) );
 		if ( count( $trace['steps'] ) < 2 || ! in_array( $trace['result'], array( 'ok', 'external', 'gone' ), true ) ) {
 			return new \WP_Error( 'fair_redirect_no_chain', __( 'This redirect is not part of a chain any more. Run the check again.', 'fair-redirect' ), array( 'status' => 409 ) );
 		}

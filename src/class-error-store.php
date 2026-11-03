@@ -33,46 +33,46 @@ class Error_Store {
 	 */
 	public static function record( string $url, string $referrer = '', string $agent = '' ): void {
 		global $wpdb;
-		$url = substr( $url, 0, 500 );
-		$now = current_time( 'mysql', true );
-		// Full log: only URLs already in it count up, so a scan of new URLs cannot grow it until the
-		// daily cleanup. The row count is checked now and then, not on every 404.
-		if ( self::full() ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one write per 404.
-			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET hits = hits + 1, last_seen = %s WHERE url_hash = %s', self::table(), $now, md5( $url ) ) );
+		$url   = substr( $url, 0, 500 );
+		$now   = current_time( 'mysql', true );
+		$table = self::table();
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one or two writes per 404.
+		// A URL already in the log counts up; a fixed one that fails again is open again.
+		$known = (int) $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE %i SET hits = hits + 1, last_seen = %s, referrer = IF(%s = '', referrer, %s), agent = IF(%s = '', agent, %s),
+				status = IF(status = 'fixed', 'open', status) WHERE url_hash = %s",
+				$table,
+				$now,
+				$referrer,
+				substr( $referrer, 0, 500 ),
+				$agent,
+				substr( $agent, 0, 255 ),
+				md5( $url )
+			)
+		);
+		if ( $known ) {
 			return;
 		}
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one write per 404.
+		// A new URL only while the log is below its limit (with 10 % room until the daily cleanup), checked
+		// in the same statement, so a scan of new URLs cannot grow the table. IGNORE: a parallel request
+		// may have added the same URL a moment ago.
 		$wpdb->query(
 			$wpdb->prepare(
-				"INSERT INTO %i (url, url_hash, hits, first_seen, last_seen, referrer, agent, status) VALUES (%s, %s, 1, %s, %s, %s, %s, 'open')
-				ON DUPLICATE KEY UPDATE hits = hits + 1, last_seen = VALUES(last_seen),
-				referrer = IF(VALUES(referrer) = '', referrer, VALUES(referrer)), agent = IF(VALUES(agent) = '', agent, VALUES(agent)),
-				status = IF(status = 'fixed', 'open', status)",
-				self::table(),
+				"INSERT IGNORE INTO %i (url, url_hash, hits, first_seen, last_seen, referrer, agent, status)
+				SELECT %s, %s, 1, %s, %s, %s, %s, 'open' FROM DUAL WHERE (SELECT COUNT(*) FROM %i AS t) < %d",
+				$table,
 				$url,
 				md5( $url ),
 				$now,
 				$now,
 				substr( $referrer, 0, 500 ),
-				substr( $agent, 0, 255 )
+				substr( $agent, 0, 255 ),
+				$table,
+				(int) ( fair_redirect_get_settings()['log_max'] * 1.1 )
 			)
 		);
-	}
-
-	/**
-	 * Whether the log has reached its row limit (with 10 % room until the daily cleanup). The count is
-	 * kept for 10 minutes, so a 404 costs no COUNT query.
-	 */
-	public static function full(): bool {
-		global $wpdb;
-		$count = get_transient( 'fair_redirect_404_rows' );
-		if ( false === $count ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table; counted every 10 minutes at most.
-			$count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', self::table() ) );
-			set_transient( 'fair_redirect_404_rows', $count, 10 * MINUTE_IN_SECONDS );
-		}
-		return (int) $count >= (int) ( fair_redirect_get_settings()['log_max'] * 1.1 );
+		// phpcs:enable
 	}
 
 	/**
@@ -230,7 +230,6 @@ class Error_Store {
 	 */
 	public static function clear( string $status = '' ): int {
 		global $wpdb;
-		delete_transient( 'fair_redirect_404_rows' );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, on request.
 		if ( in_array( $status, self::STATUSES, true ) ) {
 			return (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE status = %s', self::table(), $status ) );

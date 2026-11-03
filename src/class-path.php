@@ -75,6 +75,33 @@ class Path {
 	}
 
 	/**
+	 * Path and query of a value the plugin stored (a source, a 404 URL): already decoded and relative to
+	 * the home URL, so it is split but never decoded again. Decoding twice would turn a stored "%0A"
+	 * into a line break and "/a%2520b" into a different path.
+	 *
+	 * @param string $stored Stored path with optional query.
+	 * @return array{path: string, query: string}
+	 */
+	public static function stored( string $stored ): array {
+		$parts = explode( '?', $stored, 2 );
+		return array(
+			'path'  => '' === $parts[0] ? '/' : $parts[0],
+			'query' => $parts[1] ?? '',
+		);
+	}
+
+	/**
+	 * A stored path in request form, for code that matches it like a request (the URL tester, the
+	 * health check): a literal % is encoded, so the decoding of a request gives the stored path back.
+	 *
+	 * @param string $stored Stored path with optional query.
+	 */
+	public static function encode( string $stored ): string {
+		$parts = self::stored( $stored );
+		return str_replace( '%', '%25', $parts['path'] ) . ( '' !== $parts['query'] ? '?' . $parts['query'] : '' );
+	}
+
+	/**
 	 * Decoded path with exactly one leading slash and no repeated slashes.
 	 *
 	 * @param string $path Raw path.

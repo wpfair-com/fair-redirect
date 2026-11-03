@@ -10,6 +10,7 @@ namespace Fair\Redirect\Rest;
 
 use Fair\Redirect\Error_Log;
 use Fair\Redirect\Error_Store;
+use Fair\Redirect\Path;
 use Fair\Redirect\Redirect_Store;
 use WP_Error;
 use WP_REST_Request;
@@ -181,8 +182,8 @@ class Errors_Controller extends Controller {
 			$result = Redirect_Store::insert(
 				array_filter(
 					array(
-						// The log stores decoded URLs; a literal % must not be decoded a second time.
-						'source'      => str_replace( '%', '%25', $entry['url'] ),
+						// The log stores decoded paths; encoded again, saving decodes them once (the query stays as is).
+						'source'      => Path::encode( $entry['url'] ),
 						'target_type' => $target_id ? 'post' : 'url',
 						'target'      => (string) $request['target'],
 						'target_id'   => $target_id,

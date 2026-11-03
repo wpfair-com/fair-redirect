@@ -451,4 +451,29 @@ class Test_Import extends WP_UnitTestCase {
 		$this->assertSame( 1, $data['skipped'] );
 		$this->assertSame( 'import:simple-301-redirects', Redirect_Store::query()[0]['origin'] );
 	}
+
+	public function test_the_dry_run_does_not_show_titles_of_private_posts(): void {
+		$private = self::factory()->post->create(
+			array(
+				'post_status' => 'private',
+				'post_title'  => 'Secret plans',
+			)
+		);
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'author' ) ) );
+		$dry = Importer::items(
+			array(
+				array(
+					'source'      => '/peek',
+					'target_type' => 'post',
+					'target_id'   => $private,
+				),
+			),
+			'import-file',
+			0,
+			1,
+			true,
+			1
+		);
+		$this->assertStringNotContainsString( 'Secret', (string) wp_json_encode( $dry ) );
+	}
 }

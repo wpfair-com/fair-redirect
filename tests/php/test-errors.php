@@ -258,13 +258,38 @@ class Test_Errors extends WP_UnitTestCase {
 	public function test_a_full_log_only_counts_known_urls(): void {
 		update_option( 'fair_redirect_settings', array( 'log_max' => 100 ) );
 		Error_Store::record( '/known' );
-		set_transient( 'fair_redirect_404_rows', 200 );
-		Error_Store::record( '/new-in-a-scan' );
+		// A scan of new URLs: the limit holds at once, not after a cache expires.
+		for ( $i = 0; $i < 150; $i++ ) {
+			Error_Store::record( "/scan-$i" );
+		}
+		$this->assertSame( 110, Error_Store::count(), '100 plus 10 % room until the daily cleanup.' );
 		Error_Store::record( '/known' );
-		$rows = array_column( Error_Store::query(), 'hits', 'url' );
-		$this->assertArrayNotHasKey( '/new-in-a-scan', $rows );
-		$this->assertSame( 2, $rows['/known'] );
-		delete_transient( 'fair_redirect_404_rows' );
+		$rows = array_column( Error_Store::query( array( 'per_page' => 0 ) ), 'hits', 'url' );
+		$this->assertSame( 2, $rows['/known'], 'Known URLs still count up.' );
+	}
+
+	public function test_redirecting_an_encoded_404_url_matches_it(): void {
+		global $wp_rest_server;
+		$wp_rest_server = new WP_REST_Server(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the REST test pattern of WordPress core.
+		do_action( 'rest_api_init', $wp_rest_server );
+		fair_redirect_grant_capability();
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		Error_Log::log( '/literal%2520space?x=%2F', $this->context() );
+		$entry = Error_Store::query()[0];
+		$this->assertSame( '/literal%20space?x=%2F', $entry['url'] );
+		$request = new WP_REST_Request( 'POST', '/fair-redirect/v1/404s/batch' );
+		$request->set_header( 'Content-Type', 'application/json' );
+		$request->set_body(
+			(string) wp_json_encode(
+				array(
+					'action' => 'redirect',
+					'ids'    => array( $entry['id'] ),
+					'target' => '/new',
+				)
+			)
+		);
+		$this->assertSame( 1, rest_do_request( $request )->get_data()['changed'] );
+		$this->assertNotNull( Fair\Redirect\Matcher::find( '/literal%2520space?x=%2F', $this->context() ), 'The same request finds the new redirect.' );
 	}
 
 	public function test_made_up_referrers_count_as_other_beyond_the_limit(): void {
