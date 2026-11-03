@@ -3,7 +3,7 @@
  * actions; quick add above the list; create and edit in a drawer.
  */
 import { useDispatch } from '@wordpress/data';
-import { useEffect, useMemo, useState } from '@wordpress/element';
+import { useMemo, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { copy, pencil, seen, trash, unseen } from '@wordpress/icons';
 import { store as noticesStore } from '@wordpress/notices';
@@ -18,6 +18,7 @@ import {
 import type { Action, Field, View } from '../../src/patterns';
 import { api, message } from './api';
 import type { Redirect, RedirectInput } from './api';
+import { useCached } from './cache';
 import { blank, Editor, GroupInput } from './editor';
 import { cleanSource, cleanTarget, detectMatchType } from './input';
 import {
@@ -28,6 +29,9 @@ import {
 	originLabel,
 } from './labels';
 import { Select } from './select';
+
+/** One empty list for every render, so memos do not run again. */
+const NONE: Redirect[] = [];
 
 const codeIntent = ( code: number ) => {
 	if ( code >= 400 ) {
@@ -52,11 +56,14 @@ export function RedirectList( {
 	const isShort = kind === 'short';
 	const { createSuccessNotice, createErrorNotice } =
 		useDispatch( noticesStore );
-	const [ items, setItems ] = useState< Redirect[] >( [] );
-	const [ state, setState ] = useState< 'loading' | 'ready' | 'error' >(
-		'loading'
+	const cached = useCached(
+		`redirects:${ kind }`,
+		() => api.redirects( kind ),
+		[ kind ]
 	);
-	const [ loadError, setLoadError ] = useState( '' );
+	const items = cached.data ?? NONE;
+	const setItems = ( update: ( rows: Redirect[] ) => Redirect[] ) =>
+		cached.setData( ( rows ) => update( rows ?? [] ) );
 	const [ editing, setEditing ] = useState< Redirect | null >( null );
 	const [ creating, setCreating ] = useState(
 		() => ! isShort && !! sourceFromUrl()
@@ -75,21 +82,6 @@ export function RedirectList( {
 	const [ moving, setMoving ] = useState< Redirect[] >( [] );
 	const [ group, setGroup ] = useState( '' );
 	const [ adding, setAdding ] = useState( false );
-
-	const load = () => {
-		setState( 'loading' );
-		api.redirects( kind ).then(
-			( rows ) => {
-				setItems( rows );
-				setState( 'ready' );
-			},
-			( error ) => {
-				setLoadError( message( error ) );
-				setState( 'error' );
-			}
-		);
-	};
-	useEffect( load, [ kind ] );
 
 	const saved = ( row: Redirect, created: boolean ) => {
 		setItems( ( list ) =>
@@ -572,12 +564,15 @@ export function RedirectList( {
 						</Button>
 					</Stack>
 				</form>
-				{ state === 'error' ? (
-					<ErrorNotice message={ loadError } onRetry={ load } />
+				{ cached.error && ! cached.data ? (
+					<ErrorNotice
+						message={ cached.error }
+						onRetry={ cached.reload }
+					/>
 				) : (
 					<ListView< Redirect >
 						items={ items }
-						isLoading={ state === 'loading' }
+						isLoading={ cached.loading }
 						fields={ fields }
 						actions={ actions }
 						defaultView={ view }

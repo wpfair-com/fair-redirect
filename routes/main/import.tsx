@@ -10,6 +10,7 @@ import {
 	Badge,
 	Button,
 	Card,
+	Dialog,
 	Notice,
 	Progress,
 	Stack,
@@ -23,6 +24,7 @@ import {
 	Panel,
 	SkeletonBlock,
 	parseCsv,
+	useGoToTab,
 } from '../../src/patterns';
 import { api, download, message, runBatches } from './api';
 import type { BatchResult, ImportSource } from './api';
@@ -100,12 +102,301 @@ function Result( {
 					],
 				] }
 			/>
-			{ Object.entries( result.reasons ).map( ( [ reason, count ] ) => (
-				<Text key={ reason } variant="body-sm" className="fair-muted">
-					{ `${ formatNumber( count ) } × ${ reason }` }
-				</Text>
-			) ) }
+			{ Object.entries( result.reasons ).map( ( [ reason, count ] ) => {
+				const sources = result.examples
+					.filter( ( e ) => e.reason === reason && e.source )
+					.slice( 0, 3 )
+					.map( ( e ) => e.source );
+				return (
+					<Stack key={ reason } direction="column" gap="xs">
+						<Text variant="body-sm">
+							{ `${ formatNumber( count ) } × ${ reason }` }
+						</Text>
+						{ sources.length > 0 && (
+							<Text
+								variant="body-sm"
+								className="fair-muted fair-code"
+							>
+								{ sources.join( ', ' ) }
+								{ count > sources.length ? ', …' : '' }
+							</Text>
+						) }
+					</Stack>
+				);
+			} ) }
 		</Stack>
+	);
+}
+
+type Step = 'checking' | 'checked' | 'importing' | 'done' | 'error';
+
+/**
+ * Import of one source in a dialog: a dry run first, then the import with progress, then the result.
+ * The dialog cannot be closed while the import runs.
+ */
+function ImportDialog( {
+	source,
+	open,
+	onClose,
+	onDone,
+}: {
+	source: ImportSource;
+	open: boolean;
+	onClose: () => void;
+	onDone: () => void;
+} ) {
+	const goTo = useGoToTab();
+	const [ step, setStep ] = useState< Step >( 'checking' );
+	const [ progress, setProgress ] = useState< BatchResult | null >( null );
+	const [ check, setCheck ] = useState< BatchResult | null >( null );
+	const [ result, setResult ] = useState< BatchResult | null >( null );
+	const [ errors, setErrors ] = useState( 0 );
+	const [ error, setError ] = useState( '' );
+
+	const runCheck = async () => {
+		setStep( 'checking' );
+		setError( '' );
+		setProgress( null );
+		try {
+			setCheck(
+				await runBatches(
+					( offset ) =>
+						api.importBatch( source.id, 'redirects', offset, true ),
+					setProgress
+				)
+			);
+			setStep( 'checked' );
+		} catch ( e ) {
+			setError( message( e ) );
+			setStep( 'error' );
+		}
+	};
+
+	useEffect( () => {
+		if ( open ) {
+			setCheck( null );
+			setResult( null );
+			setErrors( 0 );
+			runCheck();
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the dialog opens.
+	}, [ open ] );
+
+	const runImport = async () => {
+		setStep( 'importing' );
+		setProgress( null );
+		try {
+			const totals = await runBatches(
+				( offset ) =>
+					api.importBatch( source.id, 'redirects', offset, false ),
+				setProgress
+			);
+			let logged = 0;
+			if ( source.errors ) {
+				const log = await runBatches(
+					( offset ) =>
+						api.importBatch( source.id, '404s', offset, false ),
+					() => {}
+				);
+				logged = log.created;
+			}
+			setResult( totals );
+			setErrors( logged );
+			setStep( 'done' );
+			onDone();
+		} catch ( e ) {
+			setError( message( e ) );
+			setStep( 'error' );
+		}
+	};
+
+	const busy = step === 'checking' || step === 'importing';
+	const percent =
+		progress && progress.total
+			? Math.min(
+					100,
+					Math.round( ( progress.processed / progress.total ) * 100 )
+				)
+			: null;
+
+	return (
+		<Dialog.Root
+			open={ open }
+			onOpenChange={ ( next ) => ! next && ! busy && onClose() }
+			disablePointerDismissal={ busy }
+		>
+			<Dialog.Popup size="medium">
+				<Dialog.Header>
+					<Dialog.Title>
+						{ sprintf(
+							/* translators: %s: plugin name */
+							__( 'Import from %s', 'fair-redirect' ),
+							source.label
+						) }
+					</Dialog.Title>
+					{ ! busy && <Dialog.CloseIconButton /> }
+				</Dialog.Header>
+				<Dialog.Content>
+					<Stack direction="column" gap="lg">
+						{ busy && (
+							<Stack direction="column" gap="sm">
+								<Text variant="body-md">
+									{ step === 'checking'
+										? __(
+												'Checking what can be imported. Nothing is changed yet.',
+												'fair-redirect'
+											)
+										: __(
+												'Importing. Keep this window open until it is done.',
+												'fair-redirect'
+											) }
+								</Text>
+								<Progress.Root value={ percent }>
+									<Progress.Label>
+										{ progress
+											? sprintf(
+													/* translators: 1: processed, 2: total */
+													__(
+														'%1$s of %2$s',
+														'fair-redirect'
+													),
+													formatNumber(
+														progress.processed
+													),
+													formatNumber(
+														progress.total
+													)
+												)
+											: __(
+													'Starting…',
+													'fair-redirect'
+												) }
+									</Progress.Label>
+								</Progress.Root>
+							</Stack>
+						) }
+						{ step === 'checked' && check && (
+							<>
+								<Text variant="body-md">
+									{ check.created
+										? __(
+												'This is what the import will do. The data of the other plugin stays as it is.',
+												'fair-redirect'
+											)
+										: __(
+												'Nothing new to import: every redirect is already present or cannot be imported.',
+												'fair-redirect'
+											) }
+								</Text>
+								<Result result={ check } dryRun />
+								{ source.drops_data && (
+									<Notice.Root intent="warning">
+										<Notice.Description>
+											{ sprintf(
+												/* translators: %s: plugin name */
+												__(
+													'%s deletes its data when it is deleted. Import before you delete it.',
+													'fair-redirect'
+												),
+												source.label
+											) }
+										</Notice.Description>
+									</Notice.Root>
+								) }
+							</>
+						) }
+						{ step === 'done' && result && (
+							<>
+								<Notice.Root intent="success">
+									<Notice.Description>
+										{ sprintf(
+											/* translators: %s: number of redirects */
+											_n(
+												'%s redirect imported.',
+												'%s redirects imported.',
+												result.created,
+												'fair-redirect'
+											),
+											formatNumber( result.created )
+										) }
+										{ errors > 0 &&
+											' ' +
+												sprintf(
+													/* translators: %s: number of 404 URLs */
+													_n(
+														'%s URL added to the 404 log.',
+														'%s URLs added to the 404 log.',
+														errors,
+														'fair-redirect'
+													),
+													formatNumber( errors )
+												) }
+									</Notice.Description>
+								</Notice.Root>
+								<Result result={ result } dryRun={ false } />
+							</>
+						) }
+						{ step === 'error' && (
+							<ErrorNotice
+								title={ __(
+									'The import stopped.',
+									'fair-redirect'
+								) }
+								message={ error }
+								onRetry={ runCheck }
+							/>
+						) }
+					</Stack>
+				</Dialog.Content>
+				<Dialog.Footer>
+					{ step === 'checked' && (
+						<>
+							<Button
+								variant="minimal"
+								tone="neutral"
+								onClick={ onClose }
+							>
+								{ __( 'Cancel', 'fair-redirect' ) }
+							</Button>
+							<Button
+								onClick={ runImport }
+								disabled={ ! check?.created }
+							>
+								{ sprintf(
+									/* translators: %s: number of redirects */
+									_n(
+										'Import %s redirect',
+										'Import %s redirects',
+										check?.created ?? 0,
+										'fair-redirect'
+									),
+									formatNumber( check?.created ?? 0 )
+								) }
+							</Button>
+						</>
+					) }
+					{ step === 'done' && (
+						<>
+							<Button
+								variant="minimal"
+								tone="neutral"
+								onClick={ onClose }
+							>
+								{ __( 'Close', 'fair-redirect' ) }
+							</Button>
+							<Button
+								onClick={ () => {
+									onClose();
+									goTo( 'redirects' );
+								} }
+							>
+								{ __( 'Show redirects', 'fair-redirect' ) }
+							</Button>
+						</>
+					) }
+				</Dialog.Footer>
+			</Dialog.Popup>
+		</Dialog.Root>
 	);
 }
 
@@ -116,111 +407,64 @@ function SourceCard( {
 	source: ImportSource;
 	onDone: () => void;
 } ) {
-	const { createSuccessNotice } = useDispatch( noticesStore );
-	const [ busy, setBusy ] = useState< '' | 'dry' | 'import' >( '' );
-	const [ progress, setProgress ] = useState< BatchResult | null >( null );
-	const [ result, setResult ] = useState< BatchResult | null >( null );
-	const [ dry, setDry ] = useState( true );
-	const [ error, setError ] = useState( '' );
+	const [ importing, setImporting ] = useState( false );
 	const [ undo, setUndo ] = useState( false );
-
-	const run = async ( dryRun: boolean ) => {
-		setBusy( dryRun ? 'dry' : 'import' );
-		setError( '' );
-		setResult( null );
-		try {
-			const totals = await runBatches(
-				( offset ) =>
-					api.importBatch( source.id, 'redirects', offset, dryRun ),
-				setProgress
-			);
-			if ( ! dryRun && source.errors ) {
-				await runBatches(
-					( offset ) =>
-						api.importBatch( source.id, '404s', offset, false ),
-					() => {}
-				);
-			}
-			setDry( dryRun );
-			setResult( totals );
-			if ( ! dryRun ) {
-				createSuccessNotice(
-					sprintf(
-						/* translators: 1: number of redirects, 2: plugin name */
-						_n(
-							'%1$s redirect imported from %2$s.',
-							'%1$s redirects imported from %2$s.',
-							totals.created,
-							'fair-redirect'
-						),
-						formatNumber( totals.created ),
-						source.label
+	const counts = [
+		source.redirects
+			? sprintf(
+					/* translators: %s: number of redirects */
+					_n(
+						'%s redirect',
+						'%s redirects',
+						source.redirects,
+						'fair-redirect'
 					),
-					{ type: 'snackbar' }
-				);
-				onDone();
-			}
-		} catch ( e ) {
-			setError( message( e ) );
-		} finally {
-			setBusy( '' );
-			setProgress( null );
-		}
-	};
+					formatNumber( source.redirects )
+				)
+			: '',
+		source.errors
+			? sprintf(
+					/* translators: %s: number of logged 404 URLs */
+					_n(
+						'%s logged 404 URL',
+						'%s logged 404 URLs',
+						source.errors,
+						'fair-redirect'
+					),
+					formatNumber( source.errors )
+				)
+			: '',
+	].filter( Boolean );
 
 	return (
-		<Card.Root>
+		<Card.Root className="fair-source">
 			<Card.Header>
-				<Stack direction="row" justify="space-between" align="center">
+				<Stack
+					direction="row"
+					justify="space-between"
+					align="center"
+					gap="sm"
+				>
 					<Card.Title>{ source.label }</Card.Title>
 					{ source.imported > 0 && (
 						<Badge intent="stable">
-							{ __( 'Imported', 'fair-redirect' ) }
+							{ sprintf(
+								/* translators: %s: number of imported redirects */
+								__( '%s imported', 'fair-redirect' ),
+								formatNumber( source.imported )
+							) }
 						</Badge>
 					) }
 				</Stack>
 			</Card.Header>
 			<Card.Content>
 				<Stack direction="column" gap="md">
-					<Text variant="body-md">
-						{ [
-							source.redirects
-								? sprintf(
-										/* translators: %s: number of redirects */
-										_n(
-											'%s redirect',
-											'%s redirects',
-											source.redirects,
-											'fair-redirect'
-										),
-										formatNumber( source.redirects )
-									)
-								: '',
-							source.errors
-								? sprintf(
-										/* translators: %s: number of logged 404 URLs */
-										_n(
-											'%s logged 404 URL',
-											'%s logged 404 URLs',
-											source.errors,
-											'fair-redirect'
-										),
-										formatNumber( source.errors )
-									)
-								: '',
-						]
-							.filter( Boolean )
-							.join( ', ' ) }
-					</Text>
+					<Text variant="body-md">{ counts.join( ', ' ) }</Text>
 					{ source.drops_data && (
 						<Text variant="body-sm" className="fair-muted">
-							{ sprintf(
-								/* translators: %s: plugin name */
-								__(
-									'%s deletes its data when it is deleted. Import before you delete it.',
-									'fair-redirect'
-								),
-								source.label
+							{ __(
+								'Deletes its data when it is deleted. Import first.',
+								'fair-redirect'
 							) }
 						</Text>
 					) }
@@ -229,51 +473,14 @@ function SourceCard( {
 							{ source.notes }
 						</Text>
 					) }
-					{ progress && (
-						<Progress.Root
-							value={
-								progress.total
-									? Math.min(
-											100,
-											Math.round(
-												( progress.processed /
-													progress.total ) *
-													100
-											)
-										)
-									: null
-							}
-						>
-							<Progress.Label>
-								{ sprintf(
-									/* translators: 1: processed, 2: total */
-									__( '%1$s of %2$s', 'fair-redirect' ),
-									formatNumber( progress.processed ),
-									formatNumber( progress.total )
-								) }
-							</Progress.Label>
-						</Progress.Root>
-					) }
-					{ error && <Text className="fair-muted">{ error }</Text> }
-					{ result && <Result result={ result } dryRun={ dry } /> }
 					<Stack direction="row" gap="sm" wrap="wrap">
 						<Button
-							onClick={ () => run( false ) }
-							loading={ busy === 'import' }
-							disabled={
-								!! busy ||
-								( ! source.redirects && ! source.errors )
-							}
+							onClick={ () => setImporting( true ) }
+							disabled={ ! source.redirects && ! source.errors }
 						>
-							{ __( 'Import redirects', 'fair-redirect' ) }
-						</Button>
-						<Button
-							variant="outline"
-							onClick={ () => run( true ) }
-							loading={ busy === 'dry' }
-							disabled={ !! busy || ! source.redirects }
-						>
-							{ __( 'Check first', 'fair-redirect' ) }
+							{ source.imported > 0
+								? __( 'Import again', 'fair-redirect' )
+								: __( 'Import redirects', 'fair-redirect' ) }
 						</Button>
 						{ source.imported > 0 && (
 							<Button
@@ -287,6 +494,12 @@ function SourceCard( {
 					</Stack>
 				</Stack>
 			</Card.Content>
+			<ImportDialog
+				source={ source }
+				open={ importing }
+				onClose={ () => setImporting( false ) }
+				onDone={ onDone }
+			/>
 			<ConfirmDialog
 				open={ undo }
 				onOpenChange={ setUndo }
@@ -307,7 +520,6 @@ function SourceCard( {
 				irreversible
 				onConfirm={ async () => {
 					await api.undoImport( source.id );
-					setResult( null );
 					onDone();
 				} }
 			/>

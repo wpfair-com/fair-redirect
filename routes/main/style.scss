@@ -237,18 +237,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	// Reveals the chart from left to right; pathLength dashes break with non-scaling strokes.
+	// Only the chart in the statistics drawer moves: it opens on request. Tabs never animate, so
+	// switching tabs stays calm. pathLength dashes break with non-scaling strokes, hence the clip.
 	.fair-chart__svg {
 		animation: fair-reveal 0.9s ease-out both;
-	}
-
-	.fair-referrers__bar {
-		transform-origin: left center;
-		animation: fair-grow 0.6s ease-out both;
-	}
-
-	.fair-stat__value {
-		animation: fair-appear 0.4s ease-out both;
 	}
 }
 
@@ -262,15 +254,3 @@
 	}
 }
 
-@keyframes fair-grow {
-	from {
-		transform: scaleX(0);
-	}
-}
-
-@keyframes fair-appear {
-	from {
-		opacity: 0;
-		transform: translateY(4px);
-	}
-}

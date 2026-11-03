@@ -13,6 +13,7 @@ import { select } from '@wordpress/data';
 import { store as noticesStore } from '@wordpress/notices';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { stage as Main } from '../routes/main/stage';
+import { clearCache } from '../routes/main/cache';
 import type { Redirect } from '../routes/main/api';
 import { DEFAULTS, toStored } from '../routes/main/settings';
 import type { StoredSettings } from '../routes/main/settings';
@@ -160,6 +161,7 @@ const open = ( tab: string ) => {
 };
 
 beforeEach( () => {
+	clearCache();
 	stored = toStored( DEFAULTS );
 	redirects = [
 		row( {} ),

@@ -2,7 +2,7 @@
  * The Overview tab (#11, #14): numbers, the most used redirects, the health check and the URL tester.
  */
 import { useDispatch } from '@wordpress/data';
-import { useEffect, useState } from '@wordpress/element';
+import { useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { store as noticesStore } from '@wordpress/notices';
 import {
@@ -22,7 +22,8 @@ import {
 	useGoToTab,
 } from '../../src/patterns';
 import { api, message } from './api';
-import type { Overview as OverviewData, Problem, Trace } from './api';
+import { useCached } from './cache';
+import type { Problem, Trace } from './api';
 import { formatNumber } from './labels';
 
 const RESULTS: Record< Trace[ 'result' ], string > = {
@@ -133,14 +134,10 @@ function Tester() {
 function Health( { onChanged }: { onChanged: () => void } ) {
 	const { createSuccessNotice, createErrorNotice } =
 		useDispatch( noticesStore );
-	const [ problems, setProblems ] = useState< Problem[] | null >( null );
-	const [ error, setError ] = useState( '' );
-	const load = () => {
-		setProblems( null );
-		setError( '' );
-		api.health().then( setProblems, ( e ) => setError( message( e ) ) );
-	};
-	useEffect( load, [] );
+	const health = useCached( 'health', () => api.health() );
+	const problems = health.data ?? null;
+	const error = health.data ? '' : health.error;
+	const load = health.reload;
 	const shorten = async ( problem: Problem ) => {
 		try {
 			await api.shorten( problem.id );
@@ -238,16 +235,16 @@ export function Overview( {
 	onChanged: () => void;
 } ) {
 	const goTo = useGoToTab();
-	const [ data, setData ] = useState< OverviewData | null >( null );
-	const [ error, setError ] = useState( '' );
-	const load = () => {
-		setError( '' );
-		api.overview().then( setData, ( e ) => setError( message( e ) ) );
-	};
-	useEffect( load, [ refresh ] );
+	const overview = useCached( 'overview', () => api.overview(), [ refresh ] );
+	const data = overview.data;
 
-	if ( error ) {
-		return <ErrorNotice message={ error } onRetry={ load } />;
+	if ( overview.error && ! data ) {
+		return (
+			<ErrorNotice
+				message={ overview.error }
+				onRetry={ overview.reload }
+			/>
+		);
 	}
 	if ( ! data ) {
 		return <SkeletonBlock rows={ 4 } variant="tiles" />;

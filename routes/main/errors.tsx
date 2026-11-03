@@ -3,7 +3,7 @@
  * redirect many to one target, ignore, delete.
  */
 import { useDispatch } from '@wordpress/data';
-import { useEffect, useState } from '@wordpress/element';
+import { useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { arrowRight, trash, unseen } from '@wordpress/icons';
 import { store as noticesStore } from '@wordpress/notices';
@@ -26,6 +26,7 @@ import {
 } from '../../src/patterns';
 import type { Action, Field, View } from '../../src/patterns';
 import { api, message } from './api';
+import { useCached } from './cache';
 import type { ErrorEntry, Suggestion } from './api';
 import { formatNumber } from './labels';
 
@@ -56,11 +57,10 @@ export function ErrorList( {
 	const goTo = useGoToTab();
 	const { createSuccessNotice, createErrorNotice } =
 		useDispatch( noticesStore );
-	const [ items, setItems ] = useState< ErrorEntry[] >( [] );
-	const [ state, setState ] = useState< 'loading' | 'ready' | 'error' >(
-		'loading'
-	);
-	const [ loadError, setLoadError ] = useState( '' );
+	const cached = useCached( 'errors', () => api.errors() );
+	const items = cached.data ?? [];
+	const setItems = ( update: ( rows: ErrorEntry[] ) => ErrorEntry[] ) =>
+		cached.setData( ( rows ) => update( rows ?? [] ) );
 	const [ fixing, setFixing ] = useState< ErrorEntry[] >( [] );
 	const [ target, setTarget ] = useState( '' );
 	const [ suggestions, setSuggestions ] = useState< Suggestion[] | null >(
@@ -68,21 +68,6 @@ export function ErrorList( {
 	);
 	const [ saving, setSaving ] = useState( false );
 	const [ fixError, setFixError ] = useState( '' );
-
-	const load = () => {
-		setState( 'loading' );
-		api.errors().then(
-			( rows ) => {
-				setItems( rows );
-				setState( 'ready' );
-			},
-			( error ) => {
-				setLoadError( message( error ) );
-				setState( 'error' );
-			}
-		);
-	};
-	useEffect( load, [] );
 
 	const open = ( entries: ErrorEntry[] ) => {
 		setFixing( entries );
@@ -307,12 +292,15 @@ export function ErrorList( {
 						</Notice.Actions>
 					</Notice.Root>
 				) }
-				{ state === 'error' ? (
-					<ErrorNotice message={ loadError } onRetry={ load } />
+				{ cached.error && ! cached.data ? (
+					<ErrorNotice
+						message={ cached.error }
+						onRetry={ cached.reload }
+					/>
 				) : (
 					<ListView< ErrorEntry >
 						items={ items }
-						isLoading={ state === 'loading' }
+						isLoading={ cached.loading }
 						fields={ fields }
 						actions={ actions }
 						defaultView={ VIEW }
@@ -323,7 +311,7 @@ export function ErrorList( {
 							'fair-redirect'
 						) }
 						emptyActionLabel={ __( 'Reload', 'fair-redirect' ) }
-						onEmptyAction={ load }
+						onEmptyAction={ cached.reload }
 					/>
 				) }
 			</Stack>
