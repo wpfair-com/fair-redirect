@@ -99,7 +99,7 @@ Nothing personal is stored: no IP addresses, no cookies. The 404 log keeps the l
 3. Exact redirects: one indexed query on `source_hash`, with the four combinations of case and trailing slash. Candidates are checked against date window, query mode and conditions.
 4. Wildcard and regex redirects come from the autoloaded option `fair_redirect_patterns`, in `position` order. No query.
 5. A match passes the filter `fair_redirect_matched`, fires `fair_redirect_hit` (statistics: the redirect's counter, one `INSERT … ON DUPLICATE KEY UPDATE` on the daily row, one on the referring host) and sends the status code with `X-Redirect-By: Fair Redirect`. 410 and 451 have no target: the theme's 404 template is shown with that status.
-6. WordPress has resolved the request before `template_redirect`, so the condition "only when the page does not exist" is decided in the same pass. No match on a 404 fires `fair_redirect_404`, and the 404 log records the URL (#12).
+6. WordPress has resolved the request before `template_redirect`, so the condition "only when the page does not exist" is decided in the same pass. A 404 without a match is checked again at the end of `template_redirect`: WordPress redirects some 404s itself after priority 1 (old slugs, guessed permalinks, `/admin`, `/login`), and so may other plugins. Only a request still ending in a 404 fires `fair_redirect_404`, and the 404 log records the URL (#12).
 
 At most one query per page view for redirects, plus the statistics writes when a redirect fires or one write when a 404 is logged.
 

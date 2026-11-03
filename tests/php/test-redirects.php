@@ -852,4 +852,38 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'a%0Ab', $export );
 		$this->assertDoesNotMatchRegularExpression( "/a\nb/", $export );
 	}
+
+	public function test_a_404_that_wordpress_redirects_later_is_not_logged(): void {
+		$this->go_to( '/admin-shortcut-404' );
+		$this->assertTrue( is_404() );
+		$_SERVER['REQUEST_URI']    = '/admin-shortcut-404';
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		$logged                    = array();
+		$log                       = static function ( $uri ) use ( &$logged ) {
+			$logged[] = $uri;
+		};
+		add_action( 'fair_redirect_404', $log );
+		// Fair Redirect runs at priority 1 and only notes the 404; WordPress (priority 10 and later) redirects
+		// and exits, so the late check never runs. Here the exit is an exception.
+		$redirect = static function () {
+			throw new \RuntimeException( 'exit after wp_redirect()' );
+		};
+		add_action( 'template_redirect', $redirect, 10 );
+		try {
+			do_action( 'template_redirect' );
+		} catch ( \RuntimeException $e ) {
+			unset( $e );
+		}
+		$this->assertSame( array(), $logged );
+		remove_action( 'template_redirect', $redirect, 10 );
+		// A real request ends with the exit; the test removes the late check that never ran.
+		remove_all_actions( 'template_redirect', PHP_INT_MAX );
+
+		// Without a redirect the 404 is logged once, at the end of template_redirect.
+		$this->go_to( '/really-missing' );
+		$_SERVER['REQUEST_URI'] = '/really-missing';
+		do_action( 'template_redirect' );
+		remove_action( 'fair_redirect_404', $log );
+		$this->assertSame( array( '/really-missing' ), $logged );
+	}
 }

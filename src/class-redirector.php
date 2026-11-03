@@ -63,6 +63,25 @@ class Redirector {
 	}
 
 	/**
+	 * A request that ends in a 404: no redirect of Fair Redirect, WordPress or another plugin applied.
+	 *
+	 * @param string              $uri     Request URI.
+	 * @param array<string,mixed> $context Request context.
+	 */
+	public static function not_found( string $uri, array $context ): void {
+		if ( ! is_404() ) {
+			return;
+		}
+		/**
+		 * A front-end request ended in a 404 and no redirect applied.
+		 *
+		 * @param string              $uri     Request URI.
+		 * @param array<string,mixed> $context Request context.
+		 */
+		do_action( 'fair_redirect_404', $uri, $context );
+	}
+
+	/**
 	 * Matches and sends.
 	 */
 	public static function handle(): void {
@@ -89,13 +108,9 @@ class Redirector {
 
 		if ( ! $match ) {
 			if ( is_404() ) {
-				/**
-				 * A front-end request ended in a 404 and no redirect applied.
-				 *
-				 * @param string              $uri     Request URI.
-				 * @param array<string,mixed> $context Request context.
-				 */
-				do_action( 'fair_redirect_404', $uri, $context );
+				// Last on template_redirect: WordPress redirects some 404s itself afterwards (old slugs, guessed
+				// permalinks, /admin and /login), and so may other plugins. Those requests exit before this runs.
+				add_action( 'template_redirect', static fn() => self::not_found( $uri, $context ), PHP_INT_MAX );
 			}
 			return;
 		}
