@@ -1,119 +1,106 @@
-# wpfair boilerplate
+# Fair Redirect
 
-The template every wpfair plugin starts from: admin UI on WordPress 7 packages, build, CI, release workflow and the agent rules wired in. Status: V1 candidate (03.11.2026), in review by Chris; version 0.1.0 until the first two plugins run on it. How it works inside: `docs/ARCHITECTURE.md`; how it looks: `docs/DESIGN.md`.
+Fair Redirect is a WordPress plugin that redirects old URLs to new ones, shortens links and shows which URLs of your site end in a 404 error. It is free, has no Pro version and no limits, and stores nothing that identifies a visitor.
 
-## Start a new plugin
+![Overview with hits per day](.wordpress-org/screenshot-1.png)
 
-1. On GitHub: "Use this template" → `wpfair-com/<slug>` (slug = `fair-<name>`: WordPress.org does not allow "wp" in a slug).
-2. `git clone --recurse-submodules git@github.com:wpfair-com/<slug>.git`
-3. Install the tools and build: `mise install && pnpm install --frozen-lockfile && pnpm build`. Check before a pull request: `pnpm lint && pnpm typecheck && pnpm test && pnpm build`; PHP changes also `composer lint` and `pnpm test:php` (Docker, see Local WordPress).
-4. Rename: `pnpm rename <slug> "<Display Name>"`, for example `pnpm rename fair-redirect "Fair Redirect"`. It replaces slug, text domain, prefixes, namespace `Fair\<Name>` and display name in every tracked file, renames the main file and the translation files and prints what it changed. It runs once; commit the result as the first commit.
-5. Fill in `docs/ARCHITECTURE.md`. This is the first task of every new plugin; agents read it right after the rules.
-6. Create the standard labels: run `labels.sh wpfair-com/<slug>` from the `.github` repo.
-7. Set the merge settings (squash only, the commit is the pull request title, branches deleted after merge; `.wpfair/.claude/rules/branches-prs.md`):
-   `gh api -X PATCH repos/wpfair-com/<slug> -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=BLANK -F allow_merge_commit=false -F allow_rebase_merge=false -F delete_branch_on_merge=true`
-8. First commit per `.wpfair/.claude/rules/commits.md`, first issue per `issues.md`.
+## Get started
 
-## Local WordPress
+1. Install Fair Redirect: in WordPress under Plugins › Add New, or upload the ZIP of a [release](https://github.com/wpfair-com/fair-redirects/releases).
+2. Activate it. If another redirect plugin has data on your site, the Plugins screen offers to import it.
+3. Open Fair Redirect in the admin menu and add a redirect: the old URL, the new URL, done.
+4. After a few days, open the 404 errors tab and redirect what visitors did not find.
 
-WordPress 7.1 on PHP 8.2 with MariaDB in Docker, with this folder mounted read-only as the plugin.
+Requires WordPress 7.0 and PHP 8.2 or later.
 
-1. Build the plugin first: `pnpm install --frozen-lockfile && pnpm build`.
-2. `cp .env.example .env` and set the two database passwords and `WP_PASS`.
-3. `docker compose up -d`. The first start installs WordPress and activates the plugin.
-4. Log in at [localhost:8480/wp-admin](http://localhost:8480/wp-admin/) with `WP_USER` and `WP_PASS` from `.env`.
+## What it does
 
-- Fair Redirect → Development shows the tokens, components and patterns this boilerplate ships; the entry exists only while `WP_ENVIRONMENT_TYPE` is `local`.
-- WP-CLI: `docker compose run --rm cli wp <command>`, for example `docker compose run --rm cli wp plugin list`.
-- `pnpm build` runs `@wordpress/build` and then `bin/patch-build.mts`, which gives the generated PHP the `ABSPATH` guard, the text domain and prefixed variables, so Plugin Check passes (#24).
-- Watch mode: `pnpm dev` rebuilds on every change; reload the page to see it. It skips the PHP patch, so run `pnpm build` before Plugin Check.
-- PHP checks: `composer install` once, then `composer lint` (WordPress Coding Standards) and `pnpm test:php` (PHPUnit with the WordPress test suite in Docker, in its own database `wordpress_tests`; tests live in `tests/php/test-*.php`). CI runs these and the JS checks on every pull request, on PHP 8.2 with the latest WordPress; the full matrix (PHP 8.2 to 8.4, WordPress 7.0, latest and beta) runs weekly, by hand under Actions → CI → "Run workflow", and before a release.
-- Debug log: `docker compose exec wordpress tail -f wp-content/debug.log`.
-- Stop: `docker compose down`. Start from scratch (deletes the database): `docker compose down -v`.
-- Ports 8480 and 8481 are fixed, so only one plugin's stack runs at a time.
+- **Redirects:** exact, wildcard (`/blog/*` to `/news/*`) and regular expressions with `$1`. Status codes 301, 302, 303, 307 and 308, or 410 and 451 for pages that are gone. The target can be a URL or a post, page or term, which keeps working when its URL changes.
+- **Matching:** ignore upper and lower case, a trailing slash or the query string, or pass the query string on.
+- **Conditions and schedules:** logged in or out, user role, device, browser language, referrer, cookie, user agent, and "only when the page does not exist". Start and end date per redirect, groups and notes.
+- **Automatic redirects:** when the URL of a published post, page or term changes, the old URL redirects to the content. Changing it back removes the redirect. Trashing published content offers to redirect its URL or mark it as gone.
+- **Short links:** links like `example.com/go/partner` with a prefix of your choice, nofollow for sponsored links, clicks per day and the referring domains.
+- **404 log:** one entry per URL with a counter, so a scan cannot fill the database. Bots and typical attack scans are left out. Suggested targets from your posts, and many URLs redirected at once.
+- **Troubleshooting:** a redirect trace that records, for 15 to 60 minutes, every redirect of the site with the plugin, theme or WordPress function that sent it. A URL tester, and a check for loops, chains, missing targets, ended schedules and redirects that hide a page.
+- **Import and export:** from 27 redirect, SEO and link plugins (list below), and as CSV or JSON. Export as CSV, JSON, Apache (`.htaccess`) or Nginx rules.
+- **For developers:** WP-CLI commands, a REST API and hooks (see below).
+- **Languages:** English, and German in both the informal (du) and the formal (Sie) form.
 
-## Settings
+| Redirects | Short link statistics | Redirect trace |
+|---|---|---|
+| ![Redirect editor](.wordpress-org/screenshot-2.png) | ![Short link statistics](.wordpress-org/screenshot-3.png) | ![Redirect trace](.wordpress-org/screenshot-5.png) |
 
-The plugin stores its settings in one option, `fair_redirect_settings`, registered in `src/settings.php` with a schema, defaults and a sanitize callback. There is no own REST route: WordPress serves the option through `/wp/v2/settings`, which requires `manage_options`, and `apiFetch` sends the nonce. The page preloads the value, so the Settings tab opens without a loading state. `uninstall.php` deletes the option.
+## Privacy
 
-Add a setting:
+Fair Redirect sends no data anywhere, loads nothing from other servers and sets no cookies. It stores:
 
-1. `src/settings.php`: default, schema property and sanitizing.
-2. `routes/main/settings.ts`: the field in `Settings`, `StoredSettings`, `DEFAULTS`, `fromStored` and `toStored`.
-3. `routes/main/stage.tsx`: one `SettingRow`.
-4. Tests in `tests/php/test-settings.php` and `tests/main-route.test.tsx`.
+- per redirect: hits per day (with the share of mobile and bot visits) and the domains of referring pages, never the full page or the visitor;
+- per URL that ended in a 404 error: a counter, first and last visit, the last referring page without its query string, and the browser name only if you turn that on;
+- while a redirect trace runs: the redirects of the site with the code that sent them, with secrets in URLs masked, removed after 7 days.
 
-## Translations
+No IP addresses are stored. The privacy policy guide of WordPress gets a text you can use.
 
-English is the source. German ships in both forms, `de_DE` (du) and `de_DE_formal` (Sie), in `languages/`.
+## Speed
 
-1. `pnpm i18n` builds the plugin, writes `languages/fair-redirect.pot` from the PHP and the built routes, adds new strings to both PO files and compiles the MO, PHP and JSON files. It runs WP-CLI in Docker (`bin/i18n.sh`) and needs neither a WordPress install nor a `.env`.
-2. Translate the new strings in both PO files. `pnpm test` fails while a string is missing in one of them.
-3. Check it: `docker compose run --rm cli wp language core install de_DE`, then `docker compose run --rm cli wp site switch-language de_DE` (back with `en_US`).
+A page view costs at most one indexed database query, and none when there are no redirects. Wildcard and regex redirects come from a cached option. Statistics add one or two writes when a redirect fires.
 
-- Git holds the POT and PO files; the compiled files are generated and the release build compiles them again.
-- Strings of the Development page stay out of the POT; that page never ships.
-- Every route module gets the plugin's text domain automatically (`fair-redirect.php`). ESLint rejects a string with another text domain.
-- `load_plugin_textdomain()` stays, although Plugin Check warns that it is discouraged: paid plugins get no WordPress.org language packs, and this call is what loads their bundled translations.
-- WordPress.org language packs replace the bundled PHP translations. For the routes the bundled JSON files win, because WordPress looks in the path the plugin passes first.
+## Import from other plugins
 
-## Release
+Redirection, Rank Math, Yoast SEO Premium, All in One SEO Pro, SEOPress, SiteSEO, Slim SEO, Safe Redirect Manager, Simple 301 Redirects, 301 Redirects (WebFactory), Quick Page/Post Redirect, Pretty Links, BetterLinks, ThirstyAffiliates, URL Shortify, Permalink Manager, 404 to 301, Redirect Redirection, SEO Redirection, The SEO Framework, Page Links To, Simple Post Redirect, SmartCrawl, 404 Solution, Squirrly SEO, All 404 Redirect to Homepage and Link Juice Keeper.
 
-Versions, changelog and the flow are set in `.wpfair/.claude/rules/releases.md`; this is how the boilerplate does it.
+The import only reads: the other plugin's data stays as it is, you see every redirect before it comes in, and an import can be undone as a whole. Where each plugin stores its data: [docs/IMPORT-SOURCES.md](docs/IMPORT-SOURCES.md).
 
-1. Release pull request "release x.y.z": `pnpm version:set x.y.z` (plugin header, `readme.txt` Stable tag, `package.json`), `pnpm changelog` (writes `CHANGELOG.md` from the `feat` and `fix` commits), then the `readme.txt` changelog entry `= x.y.z =` in user language and `Tested up to` if WordPress has a new version.
-2. After the merge a human tags `main`: `git tag vx.y.z && git push origin vx.y.z`. `.github/workflows/release.yml` runs the full CI matrix and Plugin Check, then creates the GitHub release with the ZIP and the `readme.txt` entry as notes.
-3. Beta: tag `vx.y.z-beta.n`. It makes a pre-release with a WordPress Playground link (works once the repository is public) and never reaches WordPress.org.
-4. WordPress.org: once the plugin has its slug there, add the secrets `SVN_USERNAME` and `SVN_PASSWORD` and set the repository variable `WPORG_DEPLOY` to `true`. Every non-beta tag then deploys trunk and the tag; assets come from `.wordpress-org/`.
+Yoast SEO Premium and All in One SEO Pro do not document their formats. Their importers follow what other plugins read from them and are not yet checked against real exports ([#20](https://github.com/wpfair-com/fair-redirects/issues/20), [#21](https://github.com/wpfair-com/fair-redirects/issues/21)). If you use one of them, an export from your site helps.
 
-- `pnpm dist` builds the same ZIP locally in `dist/` (needs Docker for WP-CLI). It leaves out everything in `.distignore` and pages whose ID ends in `-dev`, such as the Development page, and stops if source, tests or the agent rules would ship.
-- Every pull request builds the ZIP and runs Plugin Check on it. Known warnings, none of them errors: hook names with a hyphen and one variable in the code `@wordpress/build` generates (#24), and `load_plugin_textdomain()` (Translations).
+## For developers
 
-## Agent rules
+**WP-CLI:** `wp fair-redirect` with the subcommands `list`, `get`, `add`, `update`, `delete`, `enable`, `disable`, `test`, `check`, `import`, `export`, `404` and `flush-cache`. For example:
 
-The rules live in `wpfair-com/conventions`, mounted as the submodule `.wpfair/` and pinned to a tag.
-
-- `CLAUDE.md` imports `.wpfair/AGENTS.md` and `docs/ARCHITECTURE.md` (Claude Code).
-- `AGENTS.md` points to the same files (Codex, Hermes).
-- `.claude` is a symlink to `.wpfair/.claude`, so Claude Code loads the rules automatically.
-- Update the rules: `git -C .wpfair fetch --tags && git -C .wpfair checkout v0.x.y`, commit the pointer.
-
-`.distignore` keeps all of this out of the release ZIP. Collaborators without access to the private conventions repo get no `.wpfair/`; the plugin builds without it.
-
-## Layout
-
-```
-<slug>.php            plugin header, bootstrap, admin menu
-uninstall.php         removes the plugin's options when it is deleted
-readme.txt            the WordPress.org readme: description, changelog, Stable tag
-routes/               admin pages as @wordpress/build routes (TypeScript), built to build/
-src/                  PHP (settings.php) and src/patterns/, the shared admin UI patterns
-languages/            POT and PO files; MO, PHP and JSON are generated
-bin/                  build patch, rename, version, release ZIP, translations
-docs/                 ARCHITECTURE.md, DESIGN.md and everything specific to this plugin
-tests/                Vitest (*.test.ts[x]) and PHPUnit (tests/php/)
-.wordpress-org/       assets for the directory, added with the first plugin: banner, icon, screenshots
-.github/workflows/    ci.yml (JS, PHPCS, Plugin Check, PHPUnit), release.yml (tag → ZIP → GitHub, SVN)
+```sh
+wp fair-redirect add /old-page /new-page/ --code=301
+wp fair-redirect test /old-page
+wp fair-redirect import redirection --dry-run
 ```
 
-The full map, how a route becomes a menu page and what the plugin stores: `docs/ARCHITECTURE.md`.
+`wp help fair-redirect <subcommand>` lists the options.
 
-Minimum versions: PHP 8.2, WordPress 7.0. Everything else: `.wpfair/.claude/rules/core.md`.
+**REST API:** routes under `fair-redirect/v1` for redirects, statistics, the 404 log, the URL tester and check, import, export and the trace. Every route needs the capability `fair_redirect_manage`; the trace needs `manage_options`.
 
-## Package manager
+**Hooks:**
 
-pnpm only (pinned in `mise.toml`, npm blocked in `package.json`): one content-addressable store for all plugins instead of a `node_modules` copy per repo. Work items for V1: the pinned overview issue #16.
+| Hook | Type | Use |
+|---|---|---|
+| `fair_redirect_matched` | filter | change a redirect before it is sent, or return `null` to cancel it |
+| `fair_redirect_hit` | action | a redirect fired |
+| `fair_redirect_404` | action | a request ended in a 404 and no redirect applied |
+| `fair_redirect_redirects_changed` | action | redirects were added, changed or deleted, for example to clear a page cache |
+| `fair_redirect_protected_paths` | filter | paths that are never redirected |
+| `fair_redirect_import_sources` | filter | add an import source |
+| `fair_redirect_migration_failed` | action | a database migration failed |
 
-## Dependencies
+How the plugin works inside, what it stores and why: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-Dependabot opens one pull request a week for minor and patch updates and a separate one for majors.
+## Build from source
 
-- Most `@wordpress/*` packages are not bundled: the admin pages use the copy inside WordPress (`api-fetch`, `components`, `data`, `element`, `i18n`, `notices`, `theme`). The version in `package.json` only provides types and tests. WordPress 7.0 ships older versions (`components` 32 against 43 here), so an export that is new in the package can be missing at runtime (#54).
-- Before merging a major, open the admin pages on WordPress 7.0 and on the latest version: `docker compose run --rm cli wp core update --version=7.0.4 --force`, check, then `docker compose run --rm cli wp core update --force` back to the latest.
-- Held back on purpose: `@wordpress/theme` stays below 3 (required by `@wordpress/build` 0.26), TypeScript stays on 6 (typescript-eslint does not support 7 yet), `@types/node` follows the Node version in `mise.toml`.
+The release ZIP contains the built admin page. To build it yourself you need Node.js and pnpm (versions in `mise.toml`):
 
-## Archive
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+```
 
-`wpfair-com/boilerplate-test-ak` keeps what V1 did not take over: 21 plugin prototypes (analytics, booking, cache, consent, directory, forms, import, inbox, LMS, media, membership, multilingual, newsletter, page builder, payments, redirects, reset, security, SEO, SMTP, snippets), the three theme sample pages, the patterns `builder`, `conditions`, `data-quality`, `field-hint`, `matrix`, `status` and `template`, and the research on the plugins ours replace (`docs/research/`).
+Local WordPress in Docker, tests, translations and releases: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
-Bring one back when a plugin needs it, not before: open an issue in this repository with the label `backport`, port the minimum onto the current patterns and tokens, add it to the Development page, and link the issue from the plugin that needed it (`.wpfair/.claude/rules/issues.md`).
+## Contributing
+
+Bug reports and ideas are welcome as [issues](https://github.com/wpfair-com/fair-redirects/issues). For a pull request, open an issue first, so we can agree on the approach. Commits follow [Conventional Commits](https://www.conventionalcommits.org/); a pull request needs green CI (coding standards, tests, Plugin Check).
+
+Ask questions about using the plugin in its support forum on WordPress.org.
+
+## Security
+
+Please do not report security issues in public issues. Write to security@wpfair.com; details in [SECURITY.md](SECURITY.md).
+
+## License
+
+GPL-2.0-or-later, like WordPress. Made by [wpfair](https://wpfair.com), a project of endcore GmbH.

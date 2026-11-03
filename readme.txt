@@ -47,7 +47,7 @@ One entry per URL with a counter, so a scan cannot fill your database. Bots and 
 = Tools =
 
 * Redirect trace: for 15 to 60 minutes, records every redirect of your site with the plugin, theme or WordPress function that sent it. For redirects nobody can explain. Stored only in your database, secrets in URLs masked.
-* URL tester: which redirect applies and where a visitor ends up, without any external service.
+* URL tester: which redirect of Fair Redirect applies and where a visitor ends up, without any external service.
 * Check: loops, chains (fixed with one click), missing targets, ended schedules, redirects that hide a page.
 * Import and export as CSV and JSON; export as Apache (.htaccess) or Nginx rules.
 * WP-CLI: `wp fair-redirect` and a REST API under `fair-redirect/v1`.
@@ -56,9 +56,11 @@ One entry per URL with a counter, so a scan cannot fill your database. Bots and 
 
 Redirection, Rank Math, Yoast SEO Premium, All in One SEO Pro, SEOPress, SiteSEO, Slim SEO, Safe Redirect Manager, Simple 301 Redirects, 301 Redirects (WebFactory), Quick Page/Post Redirect, Pretty Links, BetterLinks, ThirstyAffiliates, URL Shortify, Permalink Manager, 404 to 301, Redirect Redirection, SEO Redirection, The SEO Framework, Page Links To, Simple Post Redirect, SmartCrawl, 404 Solution, Squirrly SEO, All 404 Redirect to Homepage and Link Juice Keeper.
 
-The import only reads. The other plugin's data stays as it is, so you can compare first, and one import can be undone as a whole.
+The import only reads. The other plugin's data stays as it is, you see every redirect before it comes in, and one import can be undone as a whole.
 
-= Fast =
+Yoast SEO Premium and All in One SEO Pro do not document their formats. Their importers follow what other plugins read from them and are not yet checked against real data. Check the preview before you import.
+
+= Speed =
 
 One indexed database query per page view at most, none when there are no redirects. Wildcard and regex redirects come from a cache.
 
@@ -82,15 +84,29 @@ They are deleted with the 404 log and the statistics. Turn on "Keep redirects wh
 
 = My redirect does not work. =
 
-Open the Overview tab and test the URL. If the tester shows the redirect but the browser does not, a page cache or the web server answers first; clear the cache.
+Open the Tools tab and test the URL. If the tester shows the redirect but the browser does not, a page cache or the web server answers first; clear the cache. If the browser is redirected somewhere else, start a redirect trace on the same tab: it shows which plugin, theme or WordPress function sent the redirect.
 
 = Can editors manage redirects? =
 
-Yes. Choose the roles in the settings. Administrators always can.
+Yes. Choose the roles in the settings. Administrators always can. The settings and the redirect trace stay with administrators.
+
+= Does it work on multisite? =
+
+Yes. Each site has its own redirects, 404 log and settings. Network activation sets up every site, and new sites get their tables when they are created.
+
+= Where do I report a bug or a security issue? =
+
+Bugs in the support forum of the plugin or on GitHub. Security issues only by email to security@wpfair.com, please.
 
 == Privacy ==
 
-Fair Redirect does not send any data anywhere and sets no cookies. It stores requested URLs that ended in a 404 error with a counter, and per redirect a daily click count and the referring domain. Nothing that identifies a visitor is stored.
+Fair Redirect does not send any data anywhere, loads nothing from other servers and sets no cookies. It stores:
+
+* per redirect: hits per day, with the share of mobile and bot visits, and the domains of referring pages;
+* per URL that ended in a 404 error: a counter, first and last visit, the last referring page without its query string, and the browser name only if you turn that on;
+* while a redirect trace runs: the redirects of the site with the code that sent them, secrets in URLs masked, removed after 7 days.
+
+No IP addresses are stored. Nothing identifies a visitor.
 
 == Screenshots ==
 
