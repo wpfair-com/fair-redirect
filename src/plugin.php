@@ -13,15 +13,33 @@ require_once __DIR__ . '/class-redirect-store.php';
 require_once __DIR__ . '/class-matcher.php';
 require_once __DIR__ . '/class-stats.php';
 require_once __DIR__ . '/class-redirector.php';
+require_once __DIR__ . '/class-error-store.php';
+require_once __DIR__ . '/class-error-log.php';
+require_once __DIR__ . '/class-health.php';
 require_once __DIR__ . '/rest/class-controller.php';
 require_once __DIR__ . '/rest/class-redirects-controller.php';
+require_once __DIR__ . '/rest/class-errors-controller.php';
+require_once __DIR__ . '/rest/class-tools-controller.php';
 
 Fair\Redirect\Redirector::init();
 Fair\Redirect\Stats::init();
+Fair\Redirect\Error_Log::init();
+
+// Daily cleanup of the 404 log and the statistics. The cron option is autoloaded, so the check is free.
+add_action(
+	'init',
+	static function () {
+		if ( ! wp_next_scheduled( 'fair_redirect_daily' ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'fair_redirect_daily' );
+		}
+	}
+);
 
 add_action(
 	'rest_api_init',
 	static function () {
 		( new Fair\Redirect\Rest\Redirects_Controller() )->register_routes();
+		( new Fair\Redirect\Rest\Errors_Controller() )->register_routes();
+		( new Fair\Redirect\Rest\Tools_Controller() )->register_routes();
 	}
 );

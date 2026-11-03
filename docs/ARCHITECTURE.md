@@ -22,7 +22,8 @@ This file describes the target of V1 (milestone V1, issues #1 to #40). A part th
 | `src/class-redirector.php` | Front-end hook: match, send, hand 404s to the log (#5, #8) |
 | `src/class-stats.php` | Hit counting per day and referring host, summaries, cleanup (#11) |
 | `src/class-auto-redirects.php` | Redirects on permalink changes, trash and delete notices (#9) |
-| `src/class-error-log.php` | 404 logging, filters, cleanup (#12) |
+| `src/class-error-log.php` | 404 logging, filters, cleanup, privacy text, suggestions (#12, #13) |
+| `src/class-health.php` | URL tester (trace) and health check: loops, chains, missing targets, expired schedules, hidden pages (#14) |
 | `src/rest/` | One `WP_REST_Controller` per resource under `fair-redirect/v1` (#6, #12, #14, #16, #17) |
 | `src/import/` | Import framework and one source class per plugin (#17, #18 to #37) |
 | `src/class-onboarding.php` | The import notice after activation (#38) |
@@ -76,9 +77,10 @@ Nothing personal is stored: no IP addresses, no cookies. The 404 log keeps the l
 - Admin page `admin.php?page=fair-redirect-wp-admin` with the tabs Overview, Redirects, 404 errors, Import & export, Settings; capability `fair_redirect_manage`.
 - Notices on the Plugins screen only: the import offer after activation (#38). In the editors: the undo notice after an automatic redirect (#9).
 - REST under `fair-redirect/v1`, every route with a `permission_callback` on `fair_redirect_manage`, nonce from `apiFetch`:
-  - `redirects`, `redirects/<id>`, `redirects/batch` (#6)
-  - `404s`, `404s/<id>`, `404s/batch`, `404s/<id>/suggestions` (#12, #13)
-  - `test` (URL tester), `health` (#14)
+  - `redirects`, `redirects/<id>`, `redirects/<id>/stats`, `redirects/batch` (#6, #11)
+  - `404s` (list, clear), `404s/<id>`, `404s/batch` (ignore, reopen, delete, redirect to one target), `404s/<id>/suggestions` (#12, #13)
+  - `test` (URL tester), `health`, `health/<id>/shorten`, `overview` (#11, #14)
+  - `conditions` (condition types for the editor, #8)
   - `import/sources`, `import/<source>` (dry run and run), `import/file`, `export` (#16, #17)
 - Settings through the core route `/wp/v2/settings` (field `fair_redirect_settings`).
 - WP-CLI `wp fair-redirect` (#39).

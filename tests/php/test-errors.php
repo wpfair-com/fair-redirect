@@ -1,0 +1,247 @@
+<?php
+/**
+ * 404 log, suggestions, URL tester and health check.
+ *
+ * @package Fair\Redirect
+ */
+
+use Fair\Redirect\Error_Log;
+use Fair\Redirect\Error_Store;
+use Fair\Redirect\Health;
+use Fair\Redirect\Redirect_Store;
+
+/**
+ * Tests for src/class-error-log.php, src/class-error-store.php and src/class-health.php.
+ */
+class Test_Errors extends WP_UnitTestCase {
+
+	public function set_up(): void {
+		parent::set_up();
+		Redirect_Store::rebuild();
+		$this->set_permalink_structure( '/%postname%/' );
+	}
+
+	/**
+	 * Request context of a browser.
+	 *
+	 * @param array<string,mixed> $overrides Values to change.
+	 * @return array<string,mixed>
+	 */
+	private function context( array $overrides = array() ): array {
+		return array_merge(
+			Health::visitor(),
+			array(
+				'agent'    => 'Mozilla/5.0 (Macintosh)',
+				'referrer' => 'https://example.org/page',
+			),
+			$overrides
+		);
+	}
+
+	public function test_one_row_per_url_with_a_counter(): void {
+		Error_Log::log( '/missing', $this->context() );
+		Error_Log::log( '/missing', $this->context() );
+		Error_Log::log( '/other', $this->context() );
+		$rows = Error_Store::query(
+			array(
+				'orderby' => 'url',
+				'order'   => 'asc',
+			)
+		);
+		$this->assertCount( 2, $rows );
+		$this->assertSame( 2, $rows[0]['hits'] );
+		$this->assertSame( 'https://example.org/page', $rows[0]['referrer'] );
+		$this->assertSame( '', $rows[0]['agent'], 'The agent is kept only when the settings allow it.' );
+	}
+
+	public function test_bots_probes_and_ignored_paths_are_not_logged(): void {
+		update_option( 'fair_redirect_settings', array( 'log_ignore' => "/private\n*.map" ) );
+		Error_Log::log( '/a', $this->context( array( 'agent' => 'Googlebot/2.1' ) ) );
+		Error_Log::log( '/.env', $this->context() );
+		Error_Log::log( '/wp-config.php.bak', $this->context() );
+		Error_Log::log( '/private/file', $this->context() );
+		Error_Log::log( '/assets/app.js.map', $this->context() );
+		$this->assertSame( 0, Error_Store::count() );
+	}
+
+	public function test_logging_can_be_turned_off(): void {
+		update_option( 'fair_redirect_settings', array( 'log_404' => false ) );
+		Error_Log::log( '/missing', $this->context() );
+		$this->assertSame( 0, Error_Store::count() );
+	}
+
+	public function test_retention_and_row_limit(): void {
+		global $wpdb;
+		for ( $i = 1; $i <= 5; $i++ ) {
+			Error_Store::record( "/page-$i" );
+		}
+		// Make /page-1 old and /page-2 older than the others.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test data.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET last_seen = %s WHERE url = %s', Error_Store::table(), gmdate( 'Y-m-d H:i:s', time() - 40 * DAY_IN_SECONDS ), '/page-1' ) );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET last_seen = %s WHERE url = %s', Error_Store::table(), gmdate( 'Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS ), '/page-2' ) );
+		// phpcs:enable
+		Error_Store::cleanup( 30, 3 );
+		$this->assertSame(
+			array( '/page-3', '/page-4', '/page-5' ),
+			array_column(
+				Error_Store::query(
+					array(
+						'orderby' => 'url',
+						'order'   => 'asc',
+					)
+				),
+				'url'
+			)
+		);
+	}
+
+	public function test_a_new_redirect_marks_the_entries_it_covers_as_fixed(): void {
+		Error_Store::record( '/old-post' );
+		Error_Store::record( '/blog/one' );
+		Error_Store::record( '/unrelated' );
+		$exact    = Redirect_Store::insert(
+			array(
+				'source' => '/old-post',
+				'target' => '/new',
+			)
+		);
+		$wildcard = Redirect_Store::insert(
+			array(
+				'source'     => '/blog/*',
+				'target'     => '/news/*',
+				'match_type' => 'wildcard',
+			)
+		);
+		$rows     = array_column( Error_Store::query(), null, 'url' );
+		$this->assertSame( 'fixed', $rows['/old-post']['status'] );
+		$this->assertSame( $exact, $rows['/old-post']['redirect_id'] );
+		$this->assertSame( $wildcard, $rows['/blog/one']['redirect_id'] );
+		$this->assertSame( 'open', $rows['/unrelated']['status'] );
+	}
+
+	public function test_a_fixed_url_that_fails_again_is_open_again(): void {
+		Error_Store::record( '/again' );
+		$id = Error_Store::query()[0]['id'];
+		Error_Store::set_status( array( $id ), 'fixed', 1 );
+		Error_Store::record( '/again' );
+		$this->assertSame( 'open', Error_Store::get( $id )['status'] );
+	}
+
+	public function test_suggestions_rank_the_closest_slug_first(): void {
+		$exact   = self::factory()->post->create( array( 'post_name' => 'summer-recipes' ) );
+		$partial = self::factory()->post->create( array( 'post_name' => 'winter-recipes-for-two' ) );
+		self::factory()->post->create( array( 'post_name' => 'unrelated-post' ) );
+		$suggestions = Error_Log::suggest( '/blog/2019/summer-recipes.html' );
+		$this->assertSame( array( $exact, $partial ), array_column( $suggestions, 'id' ) );
+		$this->assertSame( 100, $suggestions[0]['score'] );
+	}
+
+	public function test_suggestions_need_one_query(): void {
+		self::factory()->post->create_many( 3, array( 'post_name' => 'sample-page' ) );
+		$queries = 0;
+		$count   = static function ( $sql ) use ( &$queries ) {
+			$queries += str_contains( $sql, 'post_name LIKE' ) ? 1 : 0;
+			return $sql;
+		};
+		add_filter( 'query', $count );
+		Error_Log::suggest( '/sample-page-old' );
+		remove_filter( 'query', $count );
+		$this->assertSame( 1, $queries );
+	}
+
+	public function test_trace_follows_a_chain_to_the_final_url(): void {
+		Redirect_Store::insert(
+			array(
+				'source' => '/a',
+				'target' => '/b',
+			)
+		);
+		Redirect_Store::insert(
+			array(
+				'source' => '/b',
+				'target' => '/c',
+			)
+		);
+		$trace = Health::trace( '/a' );
+		$this->assertSame( 'ok', $trace['result'] );
+		$this->assertCount( 2, $trace['steps'] );
+		$this->assertSame( home_url( '/c' ), $trace['final'] );
+	}
+
+	public function test_loops_are_found_including_regex(): void {
+		Redirect_Store::insert(
+			array(
+				'source' => '/x',
+				'target' => '/y',
+			)
+		);
+		Redirect_Store::insert(
+			array(
+				'source' => '/y',
+				'target' => '/x',
+			)
+		);
+		Redirect_Store::insert(
+			array(
+				'source'     => '^/shop/.*$',
+				'target'     => '/shop/all',
+				'match_type' => 'regex',
+			)
+		);
+		$this->assertSame( 'loop', Health::trace( '/x' )['result'] );
+		$types = array_column( Health::problems(), 'type', 'source' );
+		$this->assertSame( 'loop', $types['/x'] );
+		$this->assertSame( 'loop', $types['^/shop/.*$'] );
+	}
+
+	public function test_chain_fix_updates_the_first_redirect_and_keeps_the_others(): void {
+		$first  = Redirect_Store::insert(
+			array(
+				'source' => '/one',
+				'target' => '/two',
+			)
+		);
+		$second = Redirect_Store::insert(
+			array(
+				'source' => '/two',
+				'target' => '/three',
+			)
+		);
+		$chain  = array_values( array_filter( Health::problems(), static fn( $p ) => 'chain' === $p['type'] ) );
+		$this->assertSame( $first, $chain[0]['id'] );
+		$this->assertTrue( Health::shorten( $first ) );
+		$this->assertSame( '/three', Redirect_Store::get( $first )['target'] );
+		$this->assertSame( '/three', Redirect_Store::get( $second )['target'] );
+	}
+
+	public function test_deleted_targets_expired_schedules_and_hidden_pages(): void {
+		$post = self::factory()->post->create( array( 'post_name' => 'target-post' ) );
+		$live = self::factory()->post->create( array( 'post_name' => 'live-page' ) );
+		Redirect_Store::insert(
+			array(
+				'source'      => '/to-post',
+				'target_type' => 'post',
+				'target_id'   => $post,
+			)
+		);
+		Redirect_Store::insert(
+			array(
+				'source'  => '/expired',
+				'target'  => '/x',
+				'ends_at' => gmdate( 'c', time() - DAY_IN_SECONDS ),
+			)
+		);
+		Redirect_Store::insert(
+			array(
+				'source' => '/live-page',
+				'target' => '/x',
+			)
+		);
+		wp_delete_post( $post, true );
+		$types = array_column( Health::problems(), 'type', 'source' );
+		$this->assertSame( 'target_missing', $types['/to-post'] );
+		$this->assertSame( 'expired', $types['/expired'] );
+		$this->assertSame( 'hides_page', $types['/live-page'] );
+		$this->assertNotEmpty( $live );
+	}
+}

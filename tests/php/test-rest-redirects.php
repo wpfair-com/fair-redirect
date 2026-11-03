@@ -123,13 +123,13 @@ class Test_Rest_Redirects extends WP_UnitTestCase {
 	}
 
 	public function test_batch_disable_and_delete(): void {
-		$a = Redirect_Store::insert(
+		$a        = Redirect_Store::insert(
 			array(
 				'source' => '/a',
 				'target' => '/x',
 			)
 		);
-		$b = Redirect_Store::insert(
+		$b        = Redirect_Store::insert(
 			array(
 				'source' => '/b',
 				'target' => '/x',

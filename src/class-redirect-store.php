@@ -330,6 +330,15 @@ class Redirect_Store {
 		}
 		$id = (int) $wpdb->insert_id;
 		self::changed();
+		if ( ! self::$deferred ) {
+			/**
+			 * A redirect was created; the 404 log marks the entries it covers as fixed.
+			 *
+			 * @param int                 $id  Redirect ID.
+			 * @param array<string,mixed> $row Redirect.
+			 */
+			do_action( 'fair_redirect_created', $id, $row + array( 'id' => $id ) );
+		}
 		return $id;
 	}
 

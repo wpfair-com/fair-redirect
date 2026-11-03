@@ -144,7 +144,16 @@ class Test_Redirects extends WP_UnitTestCase {
 			Redirect_Store::CACHE,
 			array(
 				'exact'    => 0,
-				'patterns' => array( Redirect_Store::prepare( array( 'source' => '/(broken', 'match_type' => 'regex', 'target' => '/x' ), Redirect_Store::defaults() ) + array( 'id' => 99 ) ),
+				'patterns' => array(
+					Redirect_Store::prepare(
+						array(
+							'source'     => '/(broken',
+							'match_type' => 'regex',
+							'target'     => '/x',
+						),
+						Redirect_Store::defaults()
+					) + array( 'id' => 99 ),
+				),
 			)
 		);
 		$this->assertNull( $this->target( '/anything' ) );

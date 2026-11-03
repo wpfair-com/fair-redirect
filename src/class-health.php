@@ -1,0 +1,218 @@
+<?php
+/**
+ * URL tester and health check (#14). Both run the matcher locally; no request leaves the site.
+ *
+ * @package Fair\Redirect
+ */
+
+namespace Fair\Redirect;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Traces and problem detection.
+ */
+class Health {
+
+	/** Hops after which a trace stops. */
+	const MAX_HOPS = 10;
+
+	/** Redirects checked at most per run. */
+	const MAX_CHECKED = 5000;
+
+	/**
+	 * A visitor without login, cookies or referrer on a desktop browser; the tester can override parts.
+	 *
+	 * @param array<string,mixed> $overrides Context values.
+	 * @return array<string,mixed>
+	 */
+	public static function visitor( array $overrides = array() ): array {
+		return array_merge(
+			array(
+				'logged_in' => false,
+				'roles'     => array(),
+				'mobile'    => false,
+				'language'  => '',
+				'referrer'  => '',
+				'agent'     => 'Mozilla/5.0',
+				'cookies'   => array(),
+				'not_found' => false,
+			),
+			$overrides
+		);
+	}
+
+	/**
+	 * Whether a path of this site shows content (front page, a post or a term archive) rather than a 404.
+	 *
+	 * @param string $path Clean path.
+	 */
+	public static function exists( string $path ): bool {
+		if ( '/' === $path ) {
+			return true;
+		}
+		$url = home_url( $path );
+		if ( url_to_postid( $url ) ) {
+			return true;
+		}
+		// Term archives: the last segment as a slug of a public taxonomy whose base matches.
+		foreach ( get_taxonomies( array( 'public' => true ), 'objects' ) as $taxonomy ) {
+			$term = get_term_by( 'slug', basename( $path ), $taxonomy->name );
+			if ( $term && untrailingslashit( Path::split( (string) get_term_link( $term ) )['path'] ) === untrailingslashit( $path ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Follows a URL through the redirects of this site.
+	 *
+	 * @param string              $url     URL or path.
+	 * @param array<string,mixed> $context Context overrides for conditions.
+	 * @return array{steps: array<int,array<string,mixed>>, final: string, result: string, exists: bool}
+	 *         result: none (no redirect), ok, gone, loop, external, too_long.
+	 */
+	public static function trace( string $url, array $context = array() ): array {
+		$steps   = array();
+		$current = $url;
+		$seen    = array();
+		$result  = 'none';
+		for ( $hop = 0; $hop < self::MAX_HOPS; $hop++ ) {
+			$path = Path::split( $current )['path'];
+			if ( ! Path::is_local( $current ) ) {
+				$result = $steps ? 'external' : 'none';
+				break;
+			}
+			$key = Path::key( $path, true, true ) . '?' . Path::split( $current )['query'];
+			if ( isset( $seen[ $key ] ) ) {
+				$result = 'loop';
+				break;
+			}
+			$seen[ $key ] = true;
+			$match        = Matcher::find( $current, self::visitor( $context + array( 'not_found' => ! self::exists( $path ) ) ) );
+			if ( ! $match ) {
+				$result = $steps ? 'ok' : 'none';
+				break;
+			}
+			$steps[] = array(
+				'url'      => Path::absolute( $current ),
+				'id'       => (int) $match['redirect']['id'],
+				'source'   => $match['redirect']['source'],
+				'code'     => $match['code'],
+				'target'   => $match['url'],
+				'external' => '' !== $match['url'] && ! Path::is_local( $match['url'] ),
+			);
+			if ( '' === $match['url'] ) {
+				$result = 'gone';
+				break;
+			}
+			$current = $match['url'];
+			if ( self::MAX_HOPS - 1 === $hop ) {
+				$result = 'too_long';
+			}
+		}
+		$final = Path::absolute( $current );
+		return array(
+			'steps'  => $steps,
+			'final'  => $final,
+			'result' => $result,
+			'exists' => Path::is_local( $final ) ? self::exists( Path::split( $final )['path'] ) : true,
+		);
+	}
+
+	/**
+	 * Problems of the stored redirects.
+	 *
+	 * @return array<int,array{type: string, id: int, source: string, message: string, fixable: bool}>
+	 */
+	public static function problems(): array {
+		$problems = array();
+		$now      = gmdate( 'Y-m-d H:i:s' );
+		$add      = static function ( string $type, array $row, string $message, bool $fixable = false ) use ( &$problems ) {
+			$problems[] = array(
+				'type'    => $type,
+				'id'      => (int) $row['id'],
+				'source'  => $row['source'],
+				'message' => $message,
+				'fixable' => $fixable,
+			);
+		};
+		$rows     = Redirect_Store::query(
+			array(
+				'enabled'  => true,
+				'per_page' => self::MAX_CHECKED,
+				'orderby'  => 'id',
+				'order'    => 'asc',
+			)
+		);
+		foreach ( $rows as $row ) {
+			if ( $row['ends_at'] && $row['ends_at'] < $now ) {
+				$add( 'expired', $row, __( 'The schedule has ended, so this redirect no longer runs. Delete it or change the end date.', 'fair-redirect' ) );
+				continue;
+			}
+			if ( in_array( $row['target_type'], array( 'post', 'term' ), true ) && '' === Matcher::target( $row ) ) {
+				$add( 'target_missing', $row, __( 'The target was deleted or is not published. Choose a new target.', 'fair-redirect' ) );
+				continue;
+			}
+			if ( 'regex' === $row['match_type'] ) {
+				// A target without placeholders that the pattern matches again loops.
+				if ( 'url' === $row['target_type'] && ! str_contains( $row['target'], '$' ) && Path::is_local( $row['target'] ) && null !== Matcher::captures( $row, Path::split( $row['target'] ) ) ) {
+					$add( 'loop', $row, __( 'The target matches the pattern again, which loops. Change the pattern or the target.', 'fair-redirect' ) );
+				}
+				continue;
+			}
+			$sample = 'wildcard' === $row['match_type'] ? str_replace( '*', 'sample', $row['source'] ) : $row['source'];
+			if ( 'exact' === $row['match_type'] && ! $row['conditions'] && 'short' !== $row['kind'] && self::exists( Path::split( $sample )['path'] ) ) {
+				$add( 'hides_page', $row, __( 'A published page has this URL, and the redirect hides it. Delete the redirect or add the condition "Only when the page does not exist".', 'fair-redirect' ) );
+			}
+			if ( $row['conditions'] ) {
+				continue;
+			}
+			$trace = self::trace( $sample );
+			if ( 'loop' === $trace['result'] || 'too_long' === $trace['result'] ) {
+				$add( 'loop', $row, __( 'The redirects lead back to where they started, so browsers stop with an error. Change one of the targets.', 'fair-redirect' ) );
+			} elseif ( count( $trace['steps'] ) > 1 && 'exact' === $row['match_type'] ) {
+				$add(
+					'chain',
+					$row,
+					sprintf(
+						/* translators: %d: number of redirects in a row */
+						__( 'Visitors pass %d redirects in a row. Point this redirect straight to the final URL.', 'fair-redirect' ),
+						count( $trace['steps'] )
+					),
+					true
+				);
+			}
+		}
+		return $problems;
+	}
+
+	/**
+	 * Points a redirect at the end of its chain; the other redirects of the chain stay as they are.
+	 *
+	 * @param int $id Redirect ID.
+	 * @return true|\WP_Error
+	 */
+	public static function shorten( int $id ) {
+		$row = Redirect_Store::get( $id );
+		if ( ! $row ) {
+			return new \WP_Error( 'fair_redirect_not_found', __( 'This redirect does not exist. It may have been deleted already.', 'fair-redirect' ), array( 'status' => 404 ) );
+		}
+		$trace = self::trace( $row['source'] );
+		if ( count( $trace['steps'] ) < 2 || ! in_array( $trace['result'], array( 'ok', 'external', 'gone' ), true ) ) {
+			return new \WP_Error( 'fair_redirect_no_chain', __( 'This redirect is not part of a chain any more. Run the check again.', 'fair-redirect' ), array( 'status' => 409 ) );
+		}
+		$last = end( $trace['steps'] );
+		if ( 'gone' === $trace['result'] ) {
+			return Redirect_Store::update( $id, array( 'status_code' => $last['code'] ) );
+		}
+		return Redirect_Store::update(
+			$id,
+			array(
+				'target_type' => 'url',
+				'target'      => $trace['final'],
+			)
+		);
+	}
+}
