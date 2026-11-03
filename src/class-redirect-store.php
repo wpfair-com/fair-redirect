@@ -103,8 +103,10 @@ class Redirect_Store {
 		$row['starts_at']  = self::date( $row['starts_at'] );
 		$row['ends_at']    = self::date( $row['ends_at'] );
 
-		// A stored source is already clean; cleaning it again on every save would decode it again.
-		$unchanged = '' !== (string) $row['source'] && (string) ( $base['source'] ?? '' ) === (string) $row['source'];
+		// A stored source is already clean; cleaning it again on every save would decode it again. A new match
+		// type or kind needs the cleaning: a regex "old" that becomes exact is the path /old.
+		$unchanged = '' !== (string) $row['source'] && (string) ( $base['source'] ?? '' ) === (string) $row['source']
+			&& ( $base['match_type'] ?? '' ) === $row['match_type'] && ( $base['kind'] ?? '' ) === $row['kind'];
 		// Exact and wildcard sources are paths; a regular expression is kept as written.
 		$source = trim( (string) $row['source'] );
 		if ( 'short' === $row['kind'] && ! $unchanged ) {

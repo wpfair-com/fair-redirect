@@ -14,6 +14,7 @@ import { store as noticesStore } from '@wordpress/notices';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { stage as Main } from '../routes/main/stage';
 import { clearCache } from '../routes/main/cache';
+import { shortUrl } from '../routes/main/trace';
 import type { Redirect } from '../routes/main/api';
 import { DEFAULTS, toStored } from '../routes/main/settings';
 import type { StoredSettings } from '../routes/main/settings';
@@ -147,6 +148,61 @@ const handler = async ( options: APIFetchOptions ) => {
 				: [],
 		};
 	}
+	if ( path.startsWith( '/fair-redirect/v1/import/sources' ) ) {
+		return [
+			{
+				id: 'simple-301',
+				label: 'Simple 301 Redirects',
+				redirects: 3,
+				errors: 0,
+				imported: 0,
+				drops_data: false,
+				notes: '',
+			},
+		];
+	}
+	if ( path === '/fair-redirect/v1/import/simple-301/items' ) {
+		const items = ( options.data as { items: unknown[] } ).items;
+		return {
+			processed: items.length,
+			created: items.length,
+			exists: 0,
+			skipped: 0,
+			reasons: {},
+			examples: [],
+			next: 0,
+			done: true,
+			total: items.length,
+		};
+	}
+	if ( path === '/fair-redirect/v1/import/simple-301' ) {
+		const item = ( source: string, status: string ) => ( {
+			source,
+			target: '/new/',
+			code: 301,
+			match_type: 'exact',
+			kind: 'redirect',
+			status,
+			reason: '',
+			item: status === 'new' ? { source, target: '/new/' } : null,
+		} );
+		return {
+			processed: 3,
+			created: 2,
+			exists: 1,
+			skipped: 0,
+			reasons: {},
+			examples: [],
+			next: 3,
+			done: true,
+			total: 3,
+			items: [
+				item( '/one', 'new' ),
+				item( '/two', 'new' ),
+				item( '/three', 'exists' ),
+			],
+		};
+	}
 	if ( path.startsWith( '/fair-redirect/v1/health' ) ) {
 		return { problems: [], checked_at: '2026-11-03T10:00:00Z' };
 	}
@@ -176,6 +232,7 @@ const handler = async ( options: APIFetchOptions ) => {
 					last_seen: '2026-11-03 10:00:00',
 				},
 			],
+			referred: 4,
 		};
 	}
 	if ( path.startsWith( '/fair-redirect/v1/redirects' ) ) {
@@ -328,4 +385,39 @@ test( 'settings: a prefix that hides a page is reported', async () => {
 	expect(
 		await screen.findByText( /The prefix \/shop\/ is the URL of a page/ )
 	).toBeTruthy();
+} );
+
+test( 'the import action in a row menu imports that row only', async () => {
+	open( 'tools' );
+	fireEvent.click(
+		await screen.findByRole( 'button', { name: 'Import redirects' } )
+	);
+	const dialog = await screen.findByRole( 'dialog' );
+	const line = ( await within( dialog ).findByText( '/two' ) ).closest(
+		'tr'
+	)!;
+	// Both new rows are checked; the row menu still imports its own row, not the selection.
+	fireEvent.click(
+		within( line ).getByRole( 'button', { name: 'Actions' } )
+	);
+	fireEvent.click(
+		await screen.findByRole( 'menuitem', { name: 'Import' } )
+	);
+	await waitFor( () =>
+		expect(
+			posts.find(
+				( p ) => p.path === '/fair-redirect/v1/import/simple-301/items'
+			)?.data
+		).toEqual( { items: [ { source: '/two', target: '/new/' } ] } )
+	);
+} );
+
+test( 'the trace shortens URLs of this site only, an HTTPS redirect keeps both URLs', () => {
+	const { origin, host, protocol } = window.location;
+	expect( shortUrl( `${ origin }/old?x=1` ) ).toBe( '/old?x=1' );
+	const other = `${ protocol === 'https:' ? 'http' : 'https' }://${ host }/old`;
+	expect( shortUrl( other ) ).toBe( other );
+	expect( shortUrl( 'https://example.com/a' ) ).toBe(
+		'https://example.com/a'
+	);
 } );

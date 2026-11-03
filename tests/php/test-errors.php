@@ -325,4 +325,27 @@ class Test_Errors extends WP_UnitTestCase {
 		$this->assertSame( 12, $stats['referred'], 'The panel shows the rest of the 13 hits as direct.' );
 		$this->assertSame( 13, Redirect_Store::get( $id )['hits'] );
 	}
+
+	public function test_a_hit_that_loses_the_insert_race_still_counts(): void {
+		// The row appears between this request's UPDATE (no row yet) and its INSERT, as a parallel request
+		// would add it: the INSERT is ignored, and the hit counts on the existing row.
+		$add = static function ( $query ) {
+			static $done = false;
+			if ( ! $done && str_starts_with( ltrim( $query ), 'INSERT IGNORE' ) ) {
+				$done = true;
+				Error_Store::merge(
+					array(
+						'url'  => '/raced',
+						'hits' => 1,
+					)
+				);
+			}
+			return $query;
+		};
+		add_filter( 'query', $add );
+		Error_Store::record( '/raced' );
+		remove_filter( 'query', $add );
+		$rows = array_column( Error_Store::query( array( 'per_page' => 0 ) ), 'hits', 'url' );
+		$this->assertSame( 2, $rows['/raced'] );
+	}
 }

@@ -38,7 +38,7 @@ class Error_Store {
 		$table = self::table();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one or two writes per 404.
 		// A URL already in the log counts up; a fixed one that fails again is open again.
-		$known = (int) $wpdb->query(
+		$count_up = static fn() => (int) $wpdb->query(
 			$wpdb->prepare(
 				"UPDATE %i SET hits = hits + 1, last_seen = %s, referrer = IF(%s = '', referrer, %s), agent = IF(%s = '', agent, %s),
 				status = IF(status = 'fixed', 'open', status) WHERE url_hash = %s",
@@ -51,13 +51,12 @@ class Error_Store {
 				md5( $url )
 			)
 		);
-		if ( $known ) {
+		if ( $count_up() ) {
 			return;
 		}
 		// A new URL only while the log is below its limit (with 10 % room until the daily cleanup), checked
-		// in the same statement, so a scan of new URLs cannot grow the table. IGNORE: a parallel request
-		// may have added the same URL a moment ago.
-		$wpdb->query(
+		// in the same statement, so a scan of new URLs cannot grow the table.
+		$added = (int) $wpdb->query(
 			$wpdb->prepare(
 				"INSERT IGNORE INTO %i (url, url_hash, hits, first_seen, last_seen, referrer, agent, status)
 				SELECT %s, %s, 1, %s, %s, %s, %s, 'open' FROM DUAL WHERE (SELECT COUNT(*) FROM %i AS t) < %d",
@@ -72,6 +71,11 @@ class Error_Store {
 				(int) ( fair_redirect_get_settings()['log_max'] * 1.1 )
 			)
 		);
+		if ( ! $added ) {
+			// IGNORE skipped the row because a parallel request added the same URL a moment ago: count this
+			// request there. With a full log nothing matches, and nothing is written.
+			$count_up();
+		}
 		// phpcs:enable
 	}
 

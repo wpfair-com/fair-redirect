@@ -178,8 +178,8 @@ function PreviewList( {
 	items: PreviewItem[];
 	selection: string[];
 	onChangeSelection: ( selection: string[] ) => void;
-	/** Imports the chosen redirects, as the button of the dialog does. */
-	onImport: () => void;
+	/** Imports these redirects (keys); the bulk action passes the selection, a row menu its row. */
+	onImport: ( keys: string[] ) => void;
 } ) {
 	const fields: Field< PreviewItem >[] = [
 		{
@@ -285,12 +285,14 @@ function PreviewList( {
 				onChangeSelection={ onChangeSelection }
 				actions={ [
 					{
-						// The checked rows are the ones to import, so the action for them is the import.
+						// The checked rows are the ones to import, so the action for them is the import. DataViews
+						// also offers it in each row's menu; there it imports that row only.
 						id: 'import',
-						label: __( 'Import selected', 'fair-redirect' ),
+						label: __( 'Import', 'fair-redirect' ),
 						supportsBulk: true,
 						isEligible: ( item ) => item.status === 'new',
-						callback: () => onImport(),
+						callback: ( chosen ) =>
+							onImport( chosen.map( ( c ) => c.key ) ),
 					},
 				] }
 				emptyTitle={ __(
@@ -373,12 +375,12 @@ function ImportDialog( {
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the dialog opens.
 	}, [ open ] );
 
-	const runImport = async () => {
+	const runImport = async ( keys: string[] = selection ) => {
 		setStep( 'importing' );
 		setProgress( null );
 		try {
 			const chosen = preview.filter(
-				( p ) => p.item && selection.includes( p.key )
+				( p ) => p.item && keys.includes( p.key )
 			);
 			const totals = await runBatches( async ( offset ) => {
 				const chunk = chosen.slice( offset, offset + 500 );
@@ -630,7 +632,7 @@ function ImportDialog( {
 								{ __( 'Cancel', 'fair-redirect' ) }
 							</Button>
 							<Button
-								onClick={ runImport }
+								onClick={ () => runImport() }
 								disabled={
 									! selection.length && ! source.errors
 								}

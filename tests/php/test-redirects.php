@@ -886,4 +886,18 @@ class Test_Redirects extends WP_UnitTestCase {
 		remove_action( 'fair_redirect_404', $log );
 		$this->assertSame( array( '/really-missing' ), $logged );
 	}
+
+	public function test_a_regex_that_becomes_exact_gets_a_clean_path(): void {
+		$id                = $this->add(
+			array(
+				'source'     => 'old',
+				'match_type' => 'regex',
+			)
+		);
+		$row               = Redirect_Store::get( $id );
+		$row['match_type'] = 'exact';
+		Redirect_Store::update( $id, $row );
+		$this->assertSame( '/old', Redirect_Store::get( $id )['source'] );
+		$this->assertNotNull( $this->target( '/old' ) );
+	}
 }

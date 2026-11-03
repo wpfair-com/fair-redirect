@@ -59,11 +59,11 @@ const CONTEXTS: Record< string, string > = {
 	cron: __( 'Cron', 'fair-redirect' ),
 };
 
-/** A URL of this site as its path; other URLs stay whole. */
+/** A URL of this site as its path; other URLs stay whole, also http:// of this host (HTTPS redirects). */
 export const shortUrl = ( url: string ): string => {
 	try {
 		const parsed = new URL( url, window.location.origin );
-		return parsed.host === window.location.host
+		return parsed.origin === window.location.origin
 			? parsed.pathname + parsed.search
 			: url;
 	} catch {
