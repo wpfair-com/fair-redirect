@@ -203,4 +203,7 @@ update_option(
 );
 update_option( '301_redirects_wildcard', 'true' );
 
+// Automatic redirects were off only while the demo content was created.
+update_option( 'fair_redirect_settings', array_merge( fair_redirect_get_settings(), array( 'auto_posts' => true ) ) );
+
 WP_CLI::success( sprintf( 'Demo data: %d redirects and short links, 6 URLs in the 404 log.', Redirect_Store::count() ) );

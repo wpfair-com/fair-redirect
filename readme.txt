@@ -94,12 +94,13 @@ Fair Redirect does not send any data anywhere and sets no cookies. It stores req
 
 == Screenshots ==
 
-1. Overview with numbers, the most used redirects, the check and the URL tester.
-2. Redirects: add one in a single row, or edit everything in the drawer.
-3. Short links with clicks per day.
-4. 404 errors with suggested targets.
-5. Tools: redirect trace, URL tester, check, import and export.
-6. Import: every redirect of the other plugin, choose what comes in.
+1. Overview: numbers, hits per day and the most used redirects.
+2. Redirects: add one in a single row, or edit everything in the drawer, with conditions and statistics.
+3. Short links with clicks per day and the sites visitors came from.
+4. 404 errors with suggested targets from your posts.
+5. Redirect trace: which plugin, theme or WordPress function sent a redirect, with file, line and call stack.
+6. Import from another plugin: check every redirect first and choose what comes in.
+7. Settings: defaults, automatic redirects, short links, 404 log, statistics and access.
 
 == Changelog ==
 
