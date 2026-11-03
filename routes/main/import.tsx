@@ -278,7 +278,7 @@ function ImportDialog( {
 						{ step === 'checked' && check && (
 							<>
 								<Text variant="body-md">
-									{ check.created
+									{ check.created || source.errors
 										? __(
 												'This is what the import will do. The data of the other plugin stays as it is.',
 												'fair-redirect'
@@ -288,6 +288,20 @@ function ImportDialog( {
 												'fair-redirect'
 											) }
 								</Text>
+								{ source.errors > 0 && (
+									<Text variant="body-md">
+										{ sprintf(
+											/* translators: %s: number of 404 URLs */
+											_n(
+												'%s logged 404 URL comes along. Importing it again does not count its hits twice.',
+												'%s logged 404 URLs come along. Importing them again does not count their hits twice.',
+												source.errors,
+												'fair-redirect'
+											),
+											formatNumber( source.errors )
+										) }
+									</Text>
+								) }
 								<Result result={ check } dryRun />
 								{ source.drops_data && (
 									<Notice.Root intent="warning">
@@ -360,18 +374,23 @@ function ImportDialog( {
 							</Button>
 							<Button
 								onClick={ runImport }
-								disabled={ ! check?.created }
+								disabled={ ! check?.created && ! source.errors }
 							>
-								{ sprintf(
-									/* translators: %s: number of redirects */
-									_n(
-										'Import %s redirect',
-										'Import %s redirects',
-										check?.created ?? 0,
-										'fair-redirect'
-									),
-									formatNumber( check?.created ?? 0 )
-								) }
+								{ ! check?.created && source.errors
+									? __(
+											'Import the 404 log',
+											'fair-redirect'
+										)
+									: sprintf(
+											/* translators: %s: number of redirects */
+											_n(
+												'Import %s redirect',
+												'Import %s redirects',
+												check?.created ?? 0,
+												'fair-redirect'
+											),
+											formatNumber( check?.created ?? 0 )
+										) }
 							</Button>
 						</>
 					) }

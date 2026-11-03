@@ -81,19 +81,7 @@ class Onboarding {
 		$result = get_transient( 'fair_redirect_onboarding_result_' . get_current_user_id() );
 		if ( is_array( $result ) ) {
 			delete_transient( 'fair_redirect_onboarding_result_' . get_current_user_id() );
-			wp_admin_notice(
-				esc_html(
-					sprintf(
-						/* translators: %s: number of redirects */
-						_n( 'Fair Redirect imported %s redirect. The other plugin\'s data was not changed.', 'Fair Redirect imported %s redirects. The other plugin\'s data was not changed.', (int) $result['created'], 'fair-redirect' ),
-						number_format_i18n( (int) $result['created'] )
-					)
-				),
-				array(
-					'type'        => 'success',
-					'dismissible' => true,
-				)
-			);
+			echo wp_kses_post( self::result_markup( $result ) );
 			return;
 		}
 		$state = self::state();
@@ -170,10 +158,41 @@ class Onboarding {
 			. '<input type="hidden" name="action" value="fair_redirect_onboarding" />'
 			. wp_nonce_field( 'fair_redirect_onboarding', '_wpnonce', true, false )
 			. '<button type="submit" class="button button-primary" name="do" value="import">' . esc_html__( 'Import redirects', 'fair-redirect' ) . '</button> '
-			. '<a class="button" href="' . esc_url( admin_url( 'admin.php?page=fair-redirect-wp-admin&tab=import' ) ) . '">' . esc_html__( 'Check first', 'fair-redirect' ) . '</a> '
+			. '<a class="button" href="' . esc_url( admin_url( 'admin.php?page=fair-redirect-wp-admin&tab=tools' ) ) . '">' . esc_html__( 'Check first', 'fair-redirect' ) . '</a> '
 			. '<button type="submit" class="button-link" name="do" value="dismiss">' . esc_html__( 'Not now', 'fair-redirect' ) . '</button>'
 			. '</p></form></div>';
 		return $html;
+	}
+
+	/**
+	 * Notice after the import: what came in, what was already there, and every reason something was
+	 * left out, so nobody deletes the old plugin without knowing.
+	 *
+	 * @param array<string,mixed> $result Totals of import().
+	 */
+	public static function result_markup( array $result ): string {
+		$skipped = (int) ( $result['skipped'] ?? 0 );
+		$text    = sprintf(
+			/* translators: 1: imported, 2: already present */
+			__( 'Fair Redirect imported %1$s redirects; %2$s were already present. The other plugin\'s data was not changed.', 'fair-redirect' ),
+			number_format_i18n( (int) ( $result['created'] ?? 0 ) ),
+			number_format_i18n( (int) ( $result['exists'] ?? 0 ) )
+		);
+		$html = '<div class="notice notice-' . ( $skipped ? 'warning' : 'success' ) . ' is-dismissible"><p>' . esc_html( $text ) . '</p>';
+		if ( $skipped ) {
+			$html .= '<p>' . esc_html(
+				sprintf(
+					/* translators: %s: number of redirects */
+					_n( '%s redirect was not imported. Check it before you delete the other plugin:', '%s redirects were not imported. Check them before you delete the other plugin:', $skipped, 'fair-redirect' ),
+					number_format_i18n( $skipped )
+				)
+			) . '</p><ul class="ul-disc">';
+			foreach ( (array) $result['reasons'] as $reason => $count ) {
+				$html .= '<li>' . esc_html( number_format_i18n( (int) $count ) . ' × ' . $reason ) . '</li>';
+			}
+			$html .= '</ul><p><a href="' . esc_url( admin_url( 'admin.php?page=fair-redirect-wp-admin&tab=tools' ) ) . '">' . esc_html__( 'Open the import to see each one', 'fair-redirect' ) . '</a></p>';
+		}
+		return $html . '</div>';
 	}
 
 	/**
@@ -196,16 +215,28 @@ class Onboarding {
 	/**
 	 * Imports every detected source.
 	 *
-	 * @return array{created: int}
+	 * @return array{created: int, exists: int, skipped: int, reasons: array<string,int>}
 	 */
 	public static function import(): array {
-		$created = 0;
+		$totals = array(
+			'created' => 0,
+			'exists'  => 0,
+			'skipped' => 0,
+			'reasons' => array(),
+		);
 		foreach ( self::state()['sources'] ?? array() as $found ) {
 			$source = Importer::source( (string) $found['id'] );
-			if ( $source ) {
-				$created += Importer::run_all( $source )['created'];
+			if ( ! $source ) {
+				continue;
+			}
+			$result = Importer::run_all( $source );
+			foreach ( array( 'created', 'exists', 'skipped' ) as $key ) {
+				$totals[ $key ] += $result[ $key ];
+			}
+			foreach ( $result['reasons'] as $reason => $count ) {
+				$totals['reasons'][ $reason ] = ( $totals['reasons'][ $reason ] ?? 0 ) + $count;
 			}
 		}
-		return array( 'created' => $created );
+		return $totals;
 	}
 }

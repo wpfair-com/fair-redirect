@@ -36,15 +36,42 @@ class Path {
 			$parts = array( 'path' => $input );
 		}
 		$path = (string) ( $parts['path'] ?? '' );
-		// A full URL of this site, or a request in a subfolder install: compare from the home path on.
-		$home = self::home_path();
-		if ( '' !== $home && ( $path === $home || str_starts_with( $path, $home . '/' ) ) ) {
-			$path = substr( $path, strlen( $home ) );
+		// A full URL of this site in a subfolder install: compare from the home path on. A path without
+		// host is already relative to the home URL; stripping it again would break /blog/blog/old.
+		if ( isset( $parts['host'] ) ) {
+			$path = self::below_home( $path );
 		}
 		return array(
 			'path'  => self::clean( $path ),
 			'query' => (string) ( $parts['query'] ?? '' ),
 		);
+	}
+
+	/**
+	 * A path of this site relative to the home path.
+	 *
+	 * @param string $path Path from the server root.
+	 */
+	private static function below_home( string $path ): string {
+		$home = self::home_path();
+		if ( '' !== $home && ( $path === $home || str_starts_with( $path, $home . '/' ) ) ) {
+			return substr( $path, strlen( $home ) );
+		}
+		return $path;
+	}
+
+	/**
+	 * The request URI relative to the home URL, with its query: what the matcher compares.
+	 *
+	 * @param string $uri REQUEST_URI.
+	 */
+	public static function from_request( string $uri ): string {
+		$query = '';
+		if ( str_contains( $uri, '?' ) ) {
+			list( $uri, $query ) = explode( '?', $uri, 2 );
+		}
+		$path = self::below_home( $uri );
+		return ( '' === $path ? '/' : $path ) . ( '' !== $query ? '?' . $query : '' );
 	}
 
 	/**

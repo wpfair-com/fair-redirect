@@ -311,4 +311,27 @@ class Importer {
 		}
 		return $items;
 	}
+
+	/**
+	 * CSV records of a text; quoted fields may span lines (a note with a line break). A byte order mark
+	 * and empty lines are dropped.
+	 *
+	 * @param string $text CSV text.
+	 * @return array<int,array<int,string>>
+	 */
+	public static function csv_records( string $text ): array {
+		$text = (string) preg_replace( '/^\xEF\xBB\xBF/', '', $text );
+		// A stream in memory, not a file: fgetcsv() is the parser that understands quoted line breaks.
+		$stream = fopen( 'php://temp', 'r+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- memory stream for fgetcsv(), no file.
+		fwrite( $stream, $text ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- see above.
+		rewind( $stream );
+		$records = array();
+		while ( false !== ( $cells = fgetcsv( $stream, 0, ',', '"', '' ) ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition -- the usual fgetcsv() loop.
+			if ( array( null ) !== $cells ) {
+				$records[] = array_map( 'strval', $cells );
+			}
+		}
+		fclose( $stream ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- see above.
+		return $records;
+	}
 }

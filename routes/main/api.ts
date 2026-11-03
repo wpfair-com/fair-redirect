@@ -224,6 +224,7 @@ export const api = {
 	) =>
 		apiFetch< {
 			changed: number;
+			fixed?: number[];
 			errors?: { url: string; message: string }[];
 		} >( {
 			path: `${ NS }/404s/batch`,

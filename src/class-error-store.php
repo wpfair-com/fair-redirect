@@ -54,7 +54,8 @@ class Error_Store {
 	}
 
 	/**
-	 * Adds an imported entry, or adds its hits to the existing row for the URL.
+	 * Adds an imported entry, or its hits to the existing row for the URL. The imported hits are kept
+	 * apart, so the same import a second time (or a retry) does not count them again.
 	 *
 	 * @param array{url: string, hits?: int, first_seen?: string, last_seen?: string, referrer?: string} $entry Entry.
 	 */
@@ -67,11 +68,13 @@ class Error_Store {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, import.
 		$wpdb->query(
 			$wpdb->prepare(
-				"INSERT INTO %i (url, url_hash, hits, first_seen, last_seen, referrer, agent, status) VALUES (%s, %s, %d, %s, %s, %s, '', 'open')
-				ON DUPLICATE KEY UPDATE hits = hits + VALUES(hits), first_seen = LEAST(first_seen, VALUES(first_seen)), last_seen = GREATEST(last_seen, VALUES(last_seen))",
+				"INSERT INTO %i (url, url_hash, hits, imported_hits, first_seen, last_seen, referrer, agent, status) VALUES (%s, %s, %d, %d, %s, %s, %s, '', 'open')
+				ON DUPLICATE KEY UPDATE hits = hits - imported_hits + GREATEST(imported_hits, VALUES(imported_hits)), imported_hits = GREATEST(imported_hits, VALUES(imported_hits)),
+				first_seen = LEAST(first_seen, VALUES(first_seen)), last_seen = GREATEST(last_seen, VALUES(last_seen))",
 				self::table(),
 				$url,
 				md5( $url ),
+				max( 1, (int) ( $entry['hits'] ?? 1 ) ),
 				max( 1, (int) ( $entry['hits'] ?? 1 ) ),
 				$first,
 				$last,
@@ -274,7 +277,7 @@ class Error_Store {
 		foreach ( array( 'id', 'hits', 'redirect_id' ) as $key ) {
 			$row[ $key ] = (int) $row[ $key ];
 		}
-		unset( $row['url_hash'] );
+		unset( $row['url_hash'], $row['imported_hits'] );
 		return $row;
 	}
 }

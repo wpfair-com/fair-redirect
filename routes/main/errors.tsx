@@ -92,12 +92,16 @@ export function ErrorList( {
 		setSaving( true );
 		setFixError( '' );
 		try {
-			const ids = fixing.map( ( e ) => e.id );
-			const result = await api.errorBatch( 'redirect', ids, {
-				target: url,
-				target_id: postId,
-			} );
-			setStatus( ids, 'fixed' );
+			const result = await api.errorBatch(
+				'redirect',
+				fixing.map( ( e ) => e.id ),
+				{
+					target: url,
+					target_id: postId,
+				}
+			);
+			// Only the entries the server fixed; the others keep their status and show why.
+			setStatus( result.fixed ?? [], 'fixed' );
 			setFixing( [] );
 			onChanged?.();
 			createSuccessNotice(

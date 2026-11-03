@@ -190,6 +190,7 @@ class Matcher {
 			return is_wp_error( $link ) ? '' : $link;
 		}
 		$target = (string) $row['target'];
+		$host   = self::host( Path::absolute( $target ) );
 		if ( $captures ) {
 			// `$1` … `$9` in any target; a `*` in the target of a wildcard redirect takes the captures in order.
 			$target = (string) preg_replace_callback( '/\$(\d)/', static fn( $m ) => $captures[ (int) $m[1] - 1 ] ?? '', $target );
@@ -203,8 +204,28 @@ class Matcher {
 					$target
 				);
 			}
+			// A local target stays local: captures like "/evil.example" must not make it "//evil.example".
+			if ( ! preg_match( '#^[a-z][a-z0-9+.-]*:#i', $target ) ) {
+				$target = '/' . ltrim( $target, '/\\' );
+			}
 		}
-		return Path::absolute( $target );
+		$url = Path::absolute( $target );
+		// Captures come from the request: they may never change the host the redirect was made for
+		// ("https://example.com$1" with "@evil.example" would). No match is safer than a wrong one.
+		return self::host( $url ) === $host ? $url : '';
+	}
+
+	/**
+	 * Host of a URL, lowercase, with the port; what a browser would connect to.
+	 *
+	 * @param string $url Absolute URL.
+	 */
+	private static function host( string $url ): string {
+		$parts = wp_parse_url( $url );
+		if ( ! is_array( $parts ) ) {
+			return '';
+		}
+		return strtolower( ( $parts['host'] ?? '' ) . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' ) . ( isset( $parts['user'] ) ? '@' . $parts['user'] : '' ) );
 	}
 
 	/**

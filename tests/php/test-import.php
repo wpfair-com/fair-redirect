@@ -369,4 +369,31 @@ class Test_Import extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'location ~* "^/gone/?$" { return 410; }', $nginx['content'] );
 		$this->assertStringNotContainsString( '/mobile', $nginx['content'] );
 	}
+
+	public function test_importing_a_404_log_twice_does_not_count_hits_twice(): void {
+		$entry = array(
+			'url'  => '/twice',
+			'hits' => 10,
+		);
+		Error_Store::merge( $entry );
+		Error_Store::merge( $entry );
+		$this->assertSame( 10, Error_Store::query()[0]['hits'] );
+		Error_Store::record( '/twice' );
+		Error_Store::merge( $entry );
+		$this->assertSame( 11, Error_Store::query()[0]['hits'], 'Local hits stay.' );
+	}
+
+	public function test_csv_records_keep_line_breaks_inside_quotes(): void {
+		Redirect_Store::insert(
+			array(
+				'source' => '/note',
+				'target' => '/x',
+				'note'   => "line one\nline two",
+			)
+		);
+		$records = Importer::csv_records( "\xEF\xBB\xBF" . Exporter::export( 'csv' )['content'] );
+		$this->assertCount( 2, $records );
+		$header = array_flip( $records[0] );
+		$this->assertSame( "line one\nline two", $records[1][ $header['note'] ] );
+	}
 }

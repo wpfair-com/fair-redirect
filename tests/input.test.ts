@@ -5,24 +5,29 @@ import {
 	detectMatchType,
 } from '../routes/main/input';
 
-test( 'a pasted source URL becomes its path, from any domain', () => {
-	expect( cleanSource( 'https://old-site.com/blog/post?x=1' ) ).toBe(
-		'/blog/post?x=1'
+test( 'a pasted URL of another domain becomes its path; this site keeps its URL for the server', () => {
+	expect(
+		cleanSource(
+			'https://old-site.com/blog/post?x=1',
+			'exact',
+			'example.org'
+		)
+	).toBe( '/blog/post?x=1' );
+	expect( cleanSource( 'http://old.example', 'exact', 'example.org' ) ).toBe(
+		'/'
 	);
-	expect( cleanSource( 'http://example.org' ) ).toBe( '/' );
-	expect( cleanSource( '//cdn.example.org/a' ) ).toBe( '/a' );
+	expect(
+		cleanSource( 'https://example.org/blog/old', 'exact', 'example.org' )
+	).toBe( 'https://example.org/blog/old' );
 	expect( cleanSource( '/already/a/path' ) ).toBe( '/already/a/path' );
 	expect( cleanSource( '^https?://x/(.*)$', 'regex' ) ).toBe(
 		'^https?://x/(.*)$'
 	);
 } );
 
-test( 'only targets of this site become a path', () => {
-	expect( cleanTarget( 'https://example.org/new', 'example.org' ) ).toBe(
-		'/new'
-	);
-	expect( cleanTarget( 'https://other.com/new', 'example.org' ) ).toBe(
-		'https://other.com/new'
+test( 'targets are only trimmed; the server makes URLs of this site relative', () => {
+	expect( cleanTarget( '  https://example.org/blog/new ' ) ).toBe(
+		'https://example.org/blog/new'
 	);
 } );
 

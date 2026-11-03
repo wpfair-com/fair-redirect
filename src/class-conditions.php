@@ -75,7 +75,8 @@ class Conditions {
 	}
 
 	/**
-	 * Known types and operators only, values as text, at most MAX entries.
+	 * Known types and operators only, values as text. Unknown or empty conditions are left out; the caller
+	 * compares the counts, because a missing condition makes a redirect apply more widely.
 	 *
 	 * @param array<int,mixed> $conditions Input.
 	 * @return array<int,array{type: string, operator: string, value: string}>
@@ -102,7 +103,8 @@ class Conditions {
 				'value'    => $value,
 			);
 		}
-		return array_slice( $clean, 0, self::MAX );
+		// Not cut to MAX here: dropping a condition would widen the redirect. Redirect_Store::validate() refuses it.
+		return $clean;
 	}
 
 	/**

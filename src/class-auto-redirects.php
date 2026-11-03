@@ -121,20 +121,22 @@ class Auto_Redirects {
 		if ( 'publish' !== $after->post_status || 'publish' !== $before->post_status ) {
 			return;
 		}
-		$created = 0;
+		$created = array();
 		foreach ( $old_paths as $id => $old ) {
 			clean_post_cache( $id );
 			$new = self::path( (string) get_permalink( $id ) );
-			if ( self::create( $old, $new, 'post', (int) $id ) ) {
-				++$created;
+			$new = self::create( $old, $new, 'post', (int) $id );
+			if ( $new ) {
+				$created[] = $new;
 			}
 		}
 		if ( $created ) {
+			// The notice remembers exactly these redirects, so Undo removes this change and nothing else.
 			self::remember_notice(
 				array(
 					'type'  => 'created',
-					'count' => $created,
-					'post'  => $post_id,
+					'count' => count( $created ),
+					'ids'   => $created,
 				)
 			);
 		}
@@ -185,11 +187,11 @@ class Auto_Redirects {
 	 * @param string $current New path.
 	 * @param string $type post or term.
 	 * @param int    $id   Post or term ID.
-	 * @return bool Whether a redirect was created.
+	 * @return int ID of the new redirect, 0 when none was created.
 	 */
-	public static function create( string $old, string $current, string $type, int $id ): bool {
+	public static function create( string $old, string $current, string $type, int $id ): int {
 		if ( '' === $old || '' === $current || Path::key( $old, true, true ) === Path::key( $current, true, true ) ) {
-			return false;
+			return 0;
 		}
 		// The URL went back to an earlier one: the automatic redirect from it would point to itself.
 		foreach ( Redirect_Store::find_by_target( $type, $id ) as $row ) {
@@ -224,7 +226,7 @@ class Auto_Redirects {
 				),
 			)
 		);
-		return is_int( $result );
+		return is_int( $result ) ? $result : 0;
 	}
 
 	/**
@@ -290,7 +292,7 @@ class Auto_Redirects {
 				'actions' => array(
 					array(
 						'label' => __( 'Undo', 'fair-redirect' ),
-						'url'   => wp_nonce_url( admin_url( 'admin-post.php?action=fair_redirect_undo&post=' . (int) $notice['post'] ), 'fair_redirect_undo' ),
+						'url'   => wp_nonce_url( admin_url( 'admin-post.php?action=fair_redirect_undo&ids=' . implode( ',', array_map( 'intval', (array) ( $notice['ids'] ?? array() ) ) ) ), 'fair_redirect_undo' ),
 					),
 				),
 			);
@@ -337,34 +339,34 @@ class Auto_Redirects {
 	}
 
 	/**
-	 * Undo from the notice: deletes the automatic redirects to a post that were created in the last hour.
+	 * Undo from the notice: deletes the automatic redirects of one change.
 	 */
 	public static function undo(): void {
 		check_admin_referer( 'fair_redirect_undo' );
 		if ( ! current_user_can( 'fair_redirect_manage' ) ) {
 			wp_die( esc_html__( 'You are not allowed to manage redirects.', 'fair-redirect' ), 403 );
 		}
-		$post = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0;
-		self::undo_for( $post );
+		$ids = isset( $_GET['ids'] ) ? array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $_GET['ids'] ) ) ) ) : array();
+		self::undo_for( $ids );
 		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
 		exit;
 	}
 
 	/**
-	 * Deletes the recent automatic redirects to a post.
+	 * Deletes the automatic redirects of one change; other redirects among the IDs stay.
 	 *
-	 * @param int $post_id Post ID.
+	 * @param int[] $ids Redirect IDs from the notice.
 	 * @return int Redirects deleted.
 	 */
-	public static function undo_for( int $post_id ): int {
-		$since = gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS );
-		$ids   = array();
-		foreach ( Redirect_Store::find_by_target( 'post', $post_id ) as $row ) {
-			if ( 'auto' === $row['origin'] && $row['created_at'] >= $since ) {
-				$ids[] = $row['id'];
+	public static function undo_for( array $ids ): int {
+		$auto = array();
+		foreach ( array_filter( array_map( 'intval', $ids ) ) as $id ) {
+			$row = Redirect_Store::get( $id );
+			if ( $row && 'auto' === $row['origin'] ) {
+				$auto[] = $id;
 			}
 		}
-		return Redirect_Store::delete( $ids );
+		return Redirect_Store::delete( $auto );
 	}
 
 	/**

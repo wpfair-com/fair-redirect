@@ -561,8 +561,17 @@ class Test_Redirects extends WP_UnitTestCase {
 	public function test_a_site_in_a_subfolder_compares_paths_below_it(): void {
 		update_option( 'home', 'http://example.org/blog' );
 		$this->add( array( 'source' => 'http://example.org/blog/old' ) );
-		$this->assertSame( '/old', Redirect_Store::query()[0]['source'] );
-		$this->assertSame( 'http://example.org/blog/new', $this->target( '/blog/old' ) );
+		$this->add(
+			array(
+				'source' => 'http://example.org/blog/blog/older',
+				'target' => 'http://example.org/blog/newer',
+			)
+		);
+		$sources = array_column( Redirect_Store::query(), 'target', 'source' );
+		$this->assertSame( '/new', $sources['/old'] );
+		$this->assertSame( '/newer', $sources['/blog/older'], 'A path below /blog that starts with blog keeps it.' );
+		$this->assertSame( 'http://example.org/blog/new', $this->target( Path::from_request( '/blog/old' ) ) );
+		$this->assertSame( 'http://example.org/blog/newer', $this->target( Path::from_request( '/blog/blog/older' ) ) );
 		update_option( 'home', 'http://example.org' );
 	}
 
@@ -648,5 +657,97 @@ class Test_Redirects extends WP_UnitTestCase {
 			)
 		);
 		$this->assertSame( 'fair_redirect_short_name', $bad->get_error_code() );
+	}
+
+	public function test_captures_never_turn_a_local_target_into_another_host(): void {
+		$this->add(
+			array(
+				'source'     => '/old*',
+				'target'     => '/*',
+				'match_type' => 'wildcard',
+			)
+		);
+		$this->assertSame( home_url( '/evil.example' ), $this->target( '/old/evil.example' ) );
+		$this->assertSame( home_url( '/evil.example' ), $this->target( '/old/\\evil.example' ) );
+		$this->add(
+			array(
+				'source'     => '^/go/(.*)$',
+				'target'     => 'https://example.com$1',
+				'match_type' => 'regex',
+			)
+		);
+		$this->assertNull( $this->target( '/go/@evil.example' ), 'The host would change.' );
+		$this->add(
+			array(
+				'source'     => '^/shop/(.*)$',
+				'target'     => 'https://example.com/$1',
+				'match_type' => 'regex',
+			)
+		);
+		$this->assertSame( 'https://example.com/page', $this->target( '/shop/page' ) );
+	}
+
+	public function test_conditions_are_never_dropped_silently(): void {
+		$six = array_fill(
+			0,
+			6,
+			array(
+				'type'  => 'device',
+				'value' => 'mobile',
+			)
+		);
+		$this->assertSame(
+			'fair_redirect_conditions',
+			Redirect_Store::insert(
+				array(
+					'source'     => '/six',
+					'target'     => '/x',
+					'conditions' => $six,
+				)
+			)->get_error_code()
+		);
+		$this->assertSame(
+			'fair_redirect_conditions',
+			Redirect_Store::insert(
+				array(
+					'source'     => '/unknown',
+					'target'     => '/x',
+					'conditions' => array(
+						array(
+							'type'  => 'ip',
+							'value' => '1.2.3.4',
+						),
+					),
+				)
+			)->get_error_code()
+		);
+	}
+
+	public function test_a_410_stays_final_although_wordpress_knows_an_old_slug(): void {
+		$this->set_permalink_structure( '/%postname%/' );
+		// Without automatic redirects WordPress's own old-slug redirect is what competes with the 410.
+		update_option( 'fair_redirect_settings', array( 'auto_posts' => false ) );
+		$post = self::factory()->post->create( array( 'post_name' => 'first' ) );
+		wp_update_post(
+			array(
+				'ID'        => $post,
+				'post_name' => 'second',
+			)
+		);
+		$this->add(
+			array(
+				'source'      => '/first/',
+				'status_code' => 410,
+			)
+		);
+		$this->go_to( '/first/' );
+		$_SERVER['REQUEST_URI']    = '/first/';
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		Redirector::handle();
+		$this->assertFalse( has_action( 'template_redirect', 'wp_old_slug_redirect' ) );
+		$this->assertFalse( wp_redirect( home_url( '/second/' ) ), 'Later redirects are blocked.' ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- checks that wp_redirect() is blocked.
+		remove_filter( 'wp_redirect', '__return_false', PHP_INT_MAX );
+		add_action( 'template_redirect', 'wp_old_slug_redirect' );
+		add_action( 'template_redirect', 'redirect_canonical' );
 	}
 }

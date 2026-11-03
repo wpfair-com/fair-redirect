@@ -132,8 +132,33 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		$notices = Auto_Redirects::take_notices();
 		$this->assertSame( 'created', $notices[0]['type'] );
 		$this->assertSame( 'Undo', Auto_Redirects::describe( $notices[0] )['actions'][0]['label'] );
-		$this->assertSame( 1, Auto_Redirects::undo_for( $post ) );
+		$this->assertSame( 1, Auto_Redirects::undo_for( $notices[0]['ids'] ) );
 		$this->assertSame( 0, Redirect_Store::count() );
+	}
+
+	public function test_undo_removes_exactly_one_change_including_children(): void {
+		$parent = self::factory()->post->create(
+			array(
+				'post_type' => 'page',
+				'post_name' => 'p1',
+			)
+		);
+		self::factory()->post->create(
+			array(
+				'post_type'   => 'page',
+				'post_name'   => 'child',
+				'post_parent' => $parent,
+			)
+		);
+		$this->rename( $parent, 'p2' );
+		Auto_Redirects::take_notices();
+		$this->rename( $parent, 'p3' );
+		$second = Auto_Redirects::take_notices()[0];
+		$this->assertSame( 2, $second['count'], 'Parent and child.' );
+		$this->assertSame( 2, Auto_Redirects::undo_for( $second['ids'] ) );
+		$sources = array_column( Redirect_Store::query(), 'source' );
+		sort( $sources );
+		$this->assertSame( array( '/p1/', '/p1/child/' ), $sources, 'The first change stays.' );
 	}
 
 	public function test_trash_leaves_a_notice_with_redirect_and_gone(): void {

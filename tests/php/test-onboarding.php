@@ -80,7 +80,20 @@ class Test_Onboarding extends WP_UnitTestCase {
 		);
 		Onboarding::activated();
 		Onboarding::detect();
-		$this->assertSame( array( 'created' => 2 ), Onboarding::import() );
+		update_option(
+			'301_redirects',
+			array(
+				'/a'    => '/b',
+				'/c'    => '/d',
+				'/same' => '/same',
+			)
+		);
+		$result = Onboarding::import();
+		$this->assertSame( 2, $result['created'] );
+		$this->assertSame( 1, $result['skipped'] );
+		$html = Onboarding::result_markup( $result );
+		$this->assertStringContainsString( 'notice-warning', $html );
+		$this->assertStringContainsString( 'would loop', $html );
 		$this->assertSame( 2, Redirect_Store::count( array( 'origin' => 'import:simple-301-redirects' ) ) );
 		update_option( Onboarding::OPTION, array( 'done' => true ) );
 		$this->assertSame( '', $this->notice() );

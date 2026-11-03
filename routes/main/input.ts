@@ -6,38 +6,37 @@
 const HOST = /^(?:https?:)?\/\/([^/?#]+)(.*)$/i;
 
 /**
- * Source as users paste it: a full URL becomes its path (the request always comes to this site).
- * A regular expression stays as typed.
+ * Source as users paste it: a full URL of another domain (the old site) becomes its path. A URL of
+ * this site stays as it is, because only the server knows whether the site lives in a subfolder and
+ * which part of the path to keep. A regular expression stays as typed.
  *
  * @param value     Typed or pasted source.
  * @param matchType Current match type.
+ * @param host      Host of this site.
  */
-export function cleanSource( value: string, matchType = 'exact' ): string {
+export function cleanSource(
+	value: string,
+	matchType = 'exact',
+	host = typeof window === 'undefined' ? '' : window.location.host
+): string {
 	if ( matchType === 'regex' ) {
 		return value;
 	}
 	const match = value.trim().match( HOST );
-	if ( ! match ) {
+	if ( ! match || match[ 1 ].toLowerCase() === host.toLowerCase() ) {
 		return value;
 	}
 	return match[ 2 ] || '/';
 }
 
 /**
- * Target as users paste it: a URL of this site becomes its path, so the redirect survives a domain move.
+ * Target as users paste it, trimmed. A URL of this site becomes a path on the server, which knows the
+ * home URL; doing it here would double a subfolder (/blog/blog/new).
  *
  * @param value Typed or pasted target.
- * @param host  Host of this site.
  */
-export function cleanTarget(
-	value: string,
-	host = window.location.host
-): string {
-	const match = value.trim().match( HOST );
-	if ( ! match || match[ 1 ].toLowerCase() !== host.toLowerCase() ) {
-		return value;
-	}
-	return match[ 2 ] || '/';
+export function cleanTarget( value: string ): string {
+	return value.trim();
 }
 
 /**

@@ -71,7 +71,7 @@ class Redirector {
 		if ( ! in_array( $method, array( 'GET', 'HEAD' ), true ) || is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) || is_preview() ) {
 			return;
 		}
-		$uri  = self::request_uri();
+		$uri  = Path::from_request( self::request_uri() );
 		$path = Path::split( $uri )['path'];
 		if ( self::is_protected( $path ) ) {
 			return;
@@ -127,6 +127,11 @@ class Redirector {
 			$wp_query->set_404();
 			status_header( $found['code'] );
 			nocache_headers();
+			// The answer is final: WordPress must not turn it into a redirect to a renamed post or the
+			// canonical URL, and no later plugin may redirect this request.
+			remove_action( 'template_redirect', 'wp_old_slug_redirect' );
+			remove_action( 'template_redirect', 'redirect_canonical' );
+			add_filter( 'wp_redirect', '__return_false', PHP_INT_MAX );
 			return;
 		}
 		// External targets are allowed on purpose: an administrator entered them (wp_safe_redirect would drop them).

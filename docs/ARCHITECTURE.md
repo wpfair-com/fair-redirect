@@ -55,7 +55,7 @@ Most `@wordpress/*` packages are not bundled: the page uses the copy inside Word
 | Name | Type | Content | Removed on uninstall |
 |---|---|---|---|
 | `{prefix}fair_redirect` | table | one row per redirect or short link, see below | yes, unless "Keep redirects" |
-| `{prefix}fair_redirect_404` | table | one row per URL that ended in a 404: `url`, `url_hash` (unique), `hits`, `first_seen`, `last_seen`, `referrer`, `agent`, `status` (open, ignored, fixed), `redirect_id` | yes, unless "Keep redirects" |
+| `{prefix}fair_redirect_404` | table | one row per URL that ended in a 404: `url`, `url_hash` (unique), `hits`, `first_seen`, `last_seen`, `referrer`, `agent`, `status` (open, ignored, fixed), `redirect_id`, `imported_hits` (hits an import brought in, so a second import does not count them again; schema version 2) | yes, unless "Keep redirects" |
 | `{prefix}fair_redirect_stats` | table | per redirect and UTC day: `hits`, `mobile`, `bots`; primary key `(redirect_id, day)` | yes, unless "Keep redirects" |
 | `{prefix}fair_redirect_referrers` | table | per redirect and referring host: `hits`, `last_seen` | yes, unless "Keep redirects" |
 | `fair_redirect_settings` | option | settings of #15, defaults in `src/settings.php` | yes |
@@ -71,7 +71,7 @@ Nothing personal is stored: no IP addresses, no cookies. The 404 log keeps the l
 
 ### Migrations
 
-`src/schema.php` runs the migrations a site is missing on activation and on `init`; the version option is autoloaded, so the check costs no query. A step that fails keeps the previous version and runs again on a later request. Version 1 creates all four tables. A later schema change adds a version with the full new definition for `dbDelta()` and a data step that is safe to run twice. Multisite: network activation installs on every site, a new site gets the tables when it is created (#4).
+`src/schema.php` runs the migrations a site is missing on activation and on `init`; the version option is autoloaded, so the check costs no query. A step that fails keeps the previous version and runs again on a later request. Version 1 creates all four tables; version 2 adds `imported_hits` to the 404 log. A later schema change adds a version with the full new definition for `dbDelta()` and a data step that is safe to run twice. Multisite: network activation installs on every site, a new site gets the tables when it is created (#4).
 
 ## Entry points
 

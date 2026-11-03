@@ -173,6 +173,7 @@ function fair_redirect_table_definitions(): array {
   agent varchar(255) NOT NULL DEFAULT '',
   status varchar(10) NOT NULL DEFAULT 'open',
   redirect_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  imported_hits bigint(20) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY  (id),
   UNIQUE KEY url_hash (url_hash),
   KEY status (status,last_seen),
@@ -248,6 +249,8 @@ function fair_redirect_migrations(): array {
 			fair_redirect_create_tables();
 			fair_redirect_grant_capability();
 		},
+		// The 404 log remembers the hits an import brought in, so importing again does not count them twice.
+		2 => 'fair_redirect_create_tables',
 	);
 }
 

@@ -175,6 +175,7 @@ class Errors_Controller extends Controller {
 		}
 		$target_id = (int) $request['target_id'];
 		$created   = array();
+		$fixed     = array();
 		$errors    = array();
 		foreach ( Error_Store::get_many( $ids ) as $entry ) {
 			$result = Redirect_Store::insert(
@@ -198,6 +199,7 @@ class Errors_Controller extends Controller {
 			}
 			Error_Store::set_status( array( $entry['id'] ), 'fixed', $result );
 			$created[] = $result;
+			$fixed[]   = $entry['id'];
 		}
 		if ( ! $created && $errors ) {
 			return new WP_Error( 'fair_redirect_batch_failed', $errors[0]['message'], array( 'status' => 400 ) );
@@ -206,6 +208,7 @@ class Errors_Controller extends Controller {
 			array(
 				'changed' => count( $created ),
 				'created' => $created,
+				'fixed'   => $fixed,
 				'errors'  => $errors,
 			)
 		);

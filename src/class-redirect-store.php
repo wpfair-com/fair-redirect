@@ -95,7 +95,9 @@ class Redirect_Store {
 		$row['group_name']   = sanitize_text_field( (string) $row['group_name'] );
 		$row['note']         = sanitize_textarea_field( (string) $row['note'] );
 		$row['origin']       = sanitize_text_field( (string) $row['origin'] );
-		$row['conditions']   = Conditions::sanitize( is_array( $row['conditions'] ) ? $row['conditions'] : array() );
+		$given               = is_array( $row['conditions'] ) ? $row['conditions'] : array();
+		$row['conditions']   = Conditions::sanitize( $given );
+		$row['dropped']      = count( $given ) - count( $row['conditions'] );
 		$row['starts_at']    = self::date( $row['starts_at'] );
 		$row['ends_at']      = self::date( $row['ends_at'] );
 
@@ -212,6 +214,19 @@ class Redirect_Store {
 		}
 		if ( 'short' === $row['kind'] && self::taken( $row['source'] ) ) {
 			return self::error( 'fair_redirect_short_taken', __( 'A page of the site already uses this URL. Choose another name for the short link.', 'fair-redirect' ), 409 );
+		}
+		if ( ! empty( $row['dropped'] ) ) {
+			return self::error( 'fair_redirect_conditions', __( 'A condition is unknown or has no value, and leaving it out would make the redirect apply more widely. Fix or remove the condition.', 'fair-redirect' ) );
+		}
+		if ( count( $row['conditions'] ) > Conditions::MAX ) {
+			return self::error(
+				'fair_redirect_conditions',
+				sprintf(
+					/* translators: %d: maximum number of conditions */
+					__( 'A redirect can have at most %d conditions. Remove some, or split the redirect.', 'fair-redirect' ),
+					Conditions::MAX
+				)
+			);
 		}
 		if ( $row['starts_at'] && $row['ends_at'] && $row['starts_at'] >= $row['ends_at'] ) {
 			return self::error( 'fair_redirect_dates', __( 'The end date is before the start date. Change one of them.', 'fair-redirect' ) );

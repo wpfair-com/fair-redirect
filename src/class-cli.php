@@ -476,7 +476,7 @@ class CLI {
 			$data = json_decode( $text, true );
 			return is_array( $data ) ? ( $data['redirects'] ?? $data ) : array();
 		}
-		$lines  = array_map( 'str_getcsv', preg_split( '/\R/', trim( $text ) ) );
+		$lines  = Importer::csv_records( $text );
 		$header = array_map( static fn( $h ) => strtolower( trim( (string) $h ) ), $lines[0] ?? array() );
 		$named  = in_array( 'source', $header, true );
 		$cols   = $named ? $header : array( 'source', 'target', 'status_code' );
