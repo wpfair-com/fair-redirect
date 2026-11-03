@@ -1,7 +1,8 @@
 /**
  * Block editor: after a save, shows the notices of Fair Redirect (automatic redirect created, with Undo).
  * Plain script without a build step; the texts and links come translated from the REST route.
- * @param wp
+ *
+ * @param {Object} wp The WordPress globals.
  */
 ( function ( wp ) {
 	const { subscribe, select, dispatch } = wp.data;
