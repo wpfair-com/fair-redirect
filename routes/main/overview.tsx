@@ -135,9 +135,20 @@ function Health( { onChanged }: { onChanged: () => void } ) {
 	const { createSuccessNotice, createErrorNotice } =
 		useDispatch( noticesStore );
 	const health = useCached( 'health', () => api.health() );
-	const problems = health.data ?? null;
+	const problems = health.data?.problems ?? null;
 	const error = health.data ? '' : health.error;
-	const load = health.reload;
+	const [ checking, setChecking ] = useState( false );
+	// "Check again" runs the check on the server; opening the tab shows the stored result.
+	const load = async () => {
+		setChecking( true );
+		try {
+			health.setData( await api.health( true ) );
+		} catch ( e ) {
+			createErrorNotice( message( e ), { type: 'snackbar' } );
+		} finally {
+			setChecking( false );
+		}
+	};
 	const shorten = async ( problem: Problem ) => {
 		try {
 			await api.shorten( problem.id );
@@ -156,7 +167,7 @@ function Health( { onChanged }: { onChanged: () => void } ) {
 	};
 	let body;
 	if ( error ) {
-		body = <ErrorNotice message={ error } onRetry={ load } />;
+		body = <ErrorNotice message={ error } onRetry={ health.reload } />;
 	} else if ( ! problems ) {
 		body = <SkeletonBlock rows={ 3 } />;
 	} else if ( ! problems.length ) {
@@ -217,7 +228,12 @@ function Health( { onChanged }: { onChanged: () => void } ) {
 						)
 			}
 			actions={
-				<Button variant="minimal" onClick={ load }>
+				<Button
+					variant="minimal"
+					onClick={ load }
+					loading={ checking }
+					disabled={ checking }
+				>
 					{ __( 'Check again', 'fair-redirect' ) }
 				</Button>
 			}

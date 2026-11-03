@@ -121,6 +121,40 @@ class Health {
 		);
 	}
 
+	/** Transient with the last result of problems(); cleared when redirects or content change. */
+	const CACHE = 'fair_redirect_health';
+
+	/**
+	 * Registers the hooks that make the stored result stale.
+	 */
+	public static function init(): void {
+		$clear = static fn() => delete_transient( self::CACHE );
+		add_action( 'fair_redirect_redirects_changed', $clear );
+		add_action( 'save_post', $clear );
+		add_action( 'deleted_post', $clear );
+		add_action( 'edited_term', $clear );
+	}
+
+	/**
+	 * Problems from the stored result, or a new check when there is none. A check of thousands of
+	 * redirects takes seconds, so the Overview does not run it on every visit.
+	 *
+	 * @param bool $fresh Run the check even when a result is stored.
+	 * @return array{problems: array<int,array<string,mixed>>, checked_at: string}
+	 */
+	public static function cached( bool $fresh = false ): array {
+		$stored = $fresh ? false : get_transient( self::CACHE );
+		if ( is_array( $stored ) && isset( $stored['problems'], $stored['checked_at'] ) ) {
+			return $stored;
+		}
+		$result = array(
+			'problems'   => self::problems(),
+			'checked_at' => gmdate( 'Y-m-d\TH:i:s\Z' ),
+		);
+		set_transient( self::CACHE, $result, DAY_IN_SECONDS );
+		return $result;
+	}
+
 	/**
 	 * Problems of the stored redirects.
 	 *

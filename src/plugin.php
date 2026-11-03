@@ -30,6 +30,7 @@ require_once __DIR__ . '/rest/class-import-controller.php';
 Fair\Redirect\Redirector::init();
 Fair\Redirect\Stats::init();
 Fair\Redirect\Error_Log::init();
+Fair\Redirect\Health::init();
 Fair\Redirect\Auto_Redirects::init();
 Fair\Redirect\Onboarding::init();
 

@@ -54,8 +54,15 @@ class Tools_Controller extends Controller {
 			'/health',
 			array(
 				'methods'             => WP_REST_Server::READABLE,
-				'callback'            => static fn() => rest_ensure_response( Health::problems() ),
+				'callback'            => static fn( WP_REST_Request $request ) => rest_ensure_response( Health::cached( (bool) $request['fresh'] ) ),
 				'permission_callback' => $permission,
+				'args'                => array(
+					'fresh' => array(
+						'description' => __( 'Run the check again instead of returning the stored result.', 'fair-redirect' ),
+						'type'        => 'boolean',
+						'default'     => false,
+					),
+				),
 			)
 		);
 		register_rest_route(

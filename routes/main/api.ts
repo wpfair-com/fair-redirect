@@ -206,7 +206,10 @@ export const api = {
 			path: `${ NS }/redirects/${ id }/stats?days=${ days }`,
 		} ),
 	overview: () => apiFetch< Overview >( { path: `${ NS }/overview` } ),
-	health: () => apiFetch< Problem[] >( { path: `${ NS }/health` } ),
+	health: ( fresh = false ) =>
+		apiFetch< { problems: Problem[]; checked_at: string } >( {
+			path: `${ NS }/health${ fresh ? '?fresh=1' : '' }`,
+		} ),
 	shorten: ( id: number ) =>
 		apiFetch( { path: `${ NS }/health/${ id }/shorten`, method: 'POST' } ),
 	test: ( url: string ) =>

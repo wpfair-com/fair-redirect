@@ -100,7 +100,7 @@ const handler = async ( options: APIFetchOptions ) => {
 		};
 	}
 	if ( path.startsWith( '/fair-redirect/v1/health' ) ) {
-		return [];
+		return { problems: [], checked_at: '2026-11-03T10:00:00Z' };
 	}
 	if ( path.startsWith( '/fair-redirect/v1/conditions' ) ) {
 		return {
