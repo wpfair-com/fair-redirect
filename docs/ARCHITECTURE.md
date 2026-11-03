@@ -21,7 +21,8 @@ This file describes the target of V1 (milestone V1, issues #1 to #40). A part th
 | `src/class-matcher.php` | Finds the redirect for a path; no side effects, also used by the URL tester (#5, #14) |
 | `src/class-redirector.php` | Front-end hook: match, send, hand 404s to the log (#5, #8) |
 | `src/class-stats.php` | Hit counting per day and referring host, summaries, cleanup (#11) |
-| `src/class-auto-redirects.php` | Redirects on permalink changes, trash and delete notices (#9) |
+| `src/class-auto-redirects.php` | Redirects on permalink changes, trash and delete notices, undo (#9) |
+| `assets/editor.js` | Block editor: shows the notices of #9 after a save; plain script without build |
 | `src/class-error-log.php` | 404 logging, filters, cleanup, privacy text, suggestions (#12, #13) |
 | `src/class-health.php` | URL tester (trace) and health check: loops, chains, missing targets, expired schedules, hidden pages (#14) |
 | `src/rest/` | One `WP_REST_Controller` per resource under `fair-redirect/v1` (#6, #12, #14, #16, #17) |
@@ -111,6 +112,7 @@ At most one query per page view for redirects, plus the statistics writes when a
 - 2026-11-03: Importing never changes or deletes the other plugin's data. Some plugins delete their data when they are deleted (`docs/IMPORT-SOURCES.md`), so the notice tells users to import first.
 - 2026-11-03: Uninstall removes everything by default; "Keep redirects when the plugin is deleted" is a setting (`.wpfair/.claude/rules/core.md`). The prototype kept data by default.
 - 2026-11-03: Top-level admin menu as in the boilerplate, not Tools › Redirects like the prototype.
+- 2026-11-03: Automatic redirects target the post or term, not its URL, and carry the condition "only when the page does not exist": later renames need no new redirect, no chain appears, and new content at the old URL is never hidden.
 
 ## Known limits
 

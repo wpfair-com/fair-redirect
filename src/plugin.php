@@ -16,6 +16,7 @@ require_once __DIR__ . '/class-redirector.php';
 require_once __DIR__ . '/class-error-store.php';
 require_once __DIR__ . '/class-error-log.php';
 require_once __DIR__ . '/class-health.php';
+require_once __DIR__ . '/class-auto-redirects.php';
 require_once __DIR__ . '/rest/class-controller.php';
 require_once __DIR__ . '/rest/class-redirects-controller.php';
 require_once __DIR__ . '/rest/class-errors-controller.php';
@@ -24,6 +25,7 @@ require_once __DIR__ . '/rest/class-tools-controller.php';
 Fair\Redirect\Redirector::init();
 Fair\Redirect\Stats::init();
 Fair\Redirect\Error_Log::init();
+Fair\Redirect\Auto_Redirects::init();
 
 // Daily cleanup of the 404 log and the statistics. The cron option is autoloaded, so the check is free.
 add_action(
