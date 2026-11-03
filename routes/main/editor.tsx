@@ -452,7 +452,14 @@ export function Editor( {
 								'fair-redirect'
 							) }
 							onChange={ ( value ) =>
-								set( { status_code: Number( value ) } )
+								set( {
+									status_code: Number( value ),
+									// Leaving 410 or 451 needs a target again.
+									...( draft.target_type === 'none' &&
+									! [ '410', '451' ].includes( value )
+										? { target_type: 'url' as const }
+										: {} ),
+								} )
 							}
 						/>
 

@@ -105,7 +105,7 @@ class Redirect_Store {
 			// A short link is always exact. A name lives below the prefix ("partner" becomes /go/partner); a
 			// path stays where it is, so imported short links keep their URLs.
 			if ( '' !== $source && ! str_starts_with( $source, '/' ) && ! preg_match( '#^https?://#i', $source ) ) {
-				$source = '/' . fair_redirect_get_settings()['short_prefix'] . '/' . trim( $source, '/' );
+				$source = '/' . fair_redirect_get_settings()['short_prefix'] . '/' . trim( (string) preg_replace( '/\s+/', '-', $source ), '/' );
 			}
 			$row['match_type'] = 'exact';
 		}
@@ -113,6 +113,9 @@ class Redirect_Store {
 
 		if ( in_array( $row['status_code'], self::NO_TARGET, true ) ) {
 			$row['target_type'] = 'none';
+		} elseif ( 'none' === $row['target_type'] ) {
+			// A 410 that becomes a redirect needs a target again; validate() asks for it.
+			$row['target_type'] = 'url';
 		}
 		if ( 'none' === $row['target_type'] ) {
 			$row['target']    = '';
@@ -203,6 +206,9 @@ class Redirect_Store {
 		}
 		if ( 'exact' === $row['match_type'] && 'url' === $row['target_type'] && ! $row['conditions'] && self::is_self( $row ) ) {
 			return self::error( 'fair_redirect_loop', __( 'The source and the target are the same URL, which would loop. Enter a different target.', 'fair-redirect' ) );
+		}
+		if ( 'short' === $row['kind'] && ! preg_match( '~^/[^\s?#]+$~u', $row['source'] ) ) {
+			return self::error( 'fair_redirect_short_name', __( 'A short link name cannot contain spaces, ? or #. Use letters, digits and hyphens.', 'fair-redirect' ) );
 		}
 		if ( 'short' === $row['kind'] && self::taken( $row['source'] ) ) {
 			return self::error( 'fair_redirect_short_taken', __( 'A page of the site already uses this URL. Choose another name for the short link.', 'fair-redirect' ), 409 );

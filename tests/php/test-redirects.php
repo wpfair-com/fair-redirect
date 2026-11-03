@@ -608,4 +608,45 @@ class Test_Redirects extends WP_UnitTestCase {
 		);
 		$this->assertSame( home_url( '/page?x=1#part' ), $this->target( '/anchor?x=1' ) );
 	}
+
+	public function test_a_410_that_becomes_a_redirect_needs_a_target(): void {
+		$id     = $this->add(
+			array(
+				'source'      => '/was-gone',
+				'status_code' => 410,
+			)
+		);
+		$result = Redirect_Store::update( $id, array( 'status_code' => 301 ) );
+		$this->assertWPError( $result );
+		$this->assertSame( 'fair_redirect_target_missing', $result->get_error_code() );
+		$this->assertTrue(
+			Redirect_Store::update(
+				$id,
+				array(
+					'status_code' => 301,
+					'target'      => '/back',
+				)
+			)
+		);
+		$this->assertSame( home_url( '/back' ), $this->target( '/was-gone' ) );
+	}
+
+	public function test_short_link_names_turn_spaces_into_hyphens_and_refuse_query_characters(): void {
+		$id = $this->add(
+			array(
+				'source' => 'my link',
+				'kind'   => 'short',
+				'target' => 'https://example.com/',
+			)
+		);
+		$this->assertSame( '/go/my-link', Redirect_Store::get( $id )['source'] );
+		$bad = Redirect_Store::insert(
+			array(
+				'source' => '/go/a?b',
+				'kind'   => 'short',
+				'target' => 'https://example.com/',
+			)
+		);
+		$this->assertSame( 'fair_redirect_short_name', $bad->get_error_code() );
+	}
 }
