@@ -102,11 +102,11 @@ class Redirect_Store {
 		// Exact and wildcard sources are paths; a regular expression is kept as written.
 		$source = trim( (string) $row['source'] );
 		if ( 'short' === $row['kind'] ) {
-			// A short link is always exact and lives below the prefix: "partner" becomes /go/partner.
-			$prefix            = '/' . fair_redirect_get_settings()['short_prefix'] . '/';
-			$slug              = ltrim( self::clean_source( $source ), '/' );
-			$slug              = str_starts_with( '/' . $slug, $prefix ) ? substr( '/' . $slug, strlen( $prefix ) ) : $slug;
-			$source            = '' === trim( $slug, '/' ) ? '' : $prefix . trim( $slug, '/' );
+			// A short link is always exact. A name lives below the prefix ("partner" becomes /go/partner); a
+			// path stays where it is, so imported short links keep their URLs.
+			if ( '' !== $source && ! str_starts_with( $source, '/' ) && ! preg_match( '#^https?://#i', $source ) ) {
+				$source = '/' . fair_redirect_get_settings()['short_prefix'] . '/' . trim( $source, '/' );
+			}
 			$row['match_type'] = 'exact';
 		}
 		$row['source'] = 'regex' === $row['match_type'] ? $source : self::clean_source( $source );

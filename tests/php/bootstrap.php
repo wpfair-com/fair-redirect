@@ -25,3 +25,10 @@ tests_add_filter(
 );
 
 require getenv( 'WP_PHPUNIT__DIR' ) . '/includes/bootstrap.php';
+
+// Rows a failed run left behind would leak into the next one: the tables are real, not temporary.
+foreach ( fair_redirect_tables() as $fair_redirect_table ) {
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- clean start of the test run.
+	$GLOBALS['wpdb']->query( $GLOBALS['wpdb']->prepare( 'TRUNCATE TABLE %i', $fair_redirect_table ) );
+}
+delete_option( 'fair_redirect_patterns' );

@@ -54,6 +54,33 @@ class Error_Store {
 	}
 
 	/**
+	 * Adds an imported entry, or adds its hits to the existing row for the URL.
+	 *
+	 * @param array{url: string, hits?: int, first_seen?: string, last_seen?: string, referrer?: string} $entry Entry.
+	 */
+	public static function merge( array $entry ): void {
+		global $wpdb;
+		$url   = substr( (string) $entry['url'], 0, 2000 );
+		$now   = current_time( 'mysql', true );
+		$first = $entry['first_seen'] ?? $now;
+		$last  = $entry['last_seen'] ?? $first;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, import.
+		$wpdb->query(
+			$wpdb->prepare(
+				"INSERT INTO %i (url, url_hash, hits, first_seen, last_seen, referrer, agent, status) VALUES (%s, %s, %d, %s, %s, %s, '', 'open')
+				ON DUPLICATE KEY UPDATE hits = hits + VALUES(hits), first_seen = LEAST(first_seen, VALUES(first_seen)), last_seen = GREATEST(last_seen, VALUES(last_seen))",
+				self::table(),
+				$url,
+				md5( $url ),
+				max( 1, (int) ( $entry['hits'] ?? 1 ) ),
+				$first,
+				$last,
+				substr( (string) ( $entry['referrer'] ?? '' ), 0, 2000 )
+			)
+		);
+	}
+
+	/**
 	 * Rows for a list.
 	 *
 	 * @param array<string,mixed> $args search, status, orderby (hits, last_seen, first_seen, url), order, page, per_page (0 = all).

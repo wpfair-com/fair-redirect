@@ -17,10 +17,14 @@ require_once __DIR__ . '/class-error-store.php';
 require_once __DIR__ . '/class-error-log.php';
 require_once __DIR__ . '/class-health.php';
 require_once __DIR__ . '/class-auto-redirects.php';
+require_once __DIR__ . '/import/class-source.php';
+require_once __DIR__ . '/import/class-importer.php';
+require_once __DIR__ . '/import/class-exporter.php';
 require_once __DIR__ . '/rest/class-controller.php';
 require_once __DIR__ . '/rest/class-redirects-controller.php';
 require_once __DIR__ . '/rest/class-errors-controller.php';
 require_once __DIR__ . '/rest/class-tools-controller.php';
+require_once __DIR__ . '/rest/class-import-controller.php';
 
 Fair\Redirect\Redirector::init();
 Fair\Redirect\Stats::init();
@@ -43,5 +47,6 @@ add_action(
 		( new Fair\Redirect\Rest\Redirects_Controller() )->register_routes();
 		( new Fair\Redirect\Rest\Errors_Controller() )->register_routes();
 		( new Fair\Redirect\Rest\Tools_Controller() )->register_routes();
+		( new Fair\Redirect\Rest\Import_Controller() )->register_routes();
 	}
 );

@@ -100,7 +100,7 @@ At most one query per page view for redirects, plus the statistics writes when a
 
 ## Import
 
-`src/import/` holds one class per source plugin, each with `detect()` (cheap count) and `read()` (normalised redirects and 404 entries). The import is read-only towards the other plugin, runs in batches through REST, skips what already exists (same normalised source and match type) and marks rows with `origin = import:<source>`, so one import can be undone as a whole. `docs/IMPORT-SOURCES.md` lists the formats; the onboarding notice (#38) runs the detection once after activation and caches the result in `fair_redirect_onboarding`.
+`src/import/class-source.php` is the base class; `src/import/sources/` holds one class per source plugin, each with `detect()` (cheap count) and `read()` (normalised redirects, skip items with a reason, or several redirects for one row), and `detect_404()`/`read_404()` where the plugin logs 404s. `class-importer.php` registers every class in that folder, runs dry runs and batches, and undoes an import by origin; `class-exporter.php` writes CSV, JSON, .htaccess and Nginx. The import is read-only towards the other plugin, runs in batches through REST, skips what already exists (same normalised source and match type) and marks rows with `origin = import:<source>`, so one import can be undone as a whole. `docs/IMPORT-SOURCES.md` lists the formats; the onboarding notice (#38) runs the detection once after activation and caches the result in `fair_redirect_onboarding`.
 
 ## Decisions
 
