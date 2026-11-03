@@ -1,0 +1,565 @@
+/**
+ * The Settings tab (#15): one SettingRow per setting, one save bar, the danger zone last.
+ */
+import apiFetch from '@wordpress/api-fetch';
+import { useDispatch } from '@wordpress/data';
+import { useCallback, useEffect, useState } from '@wordpress/element';
+import { __, sprintf } from '@wordpress/i18n';
+import { store as noticesStore } from '@wordpress/notices';
+import {
+	CheckboxControl,
+	InputControl,
+	Stack,
+	TextareaControl,
+} from '@wordpress/ui';
+import {
+	DangerAction,
+	DangerZone,
+	ErrorNotice,
+	SettingRow,
+	SettingsGroup,
+	ToggleRow,
+	ViewState,
+} from '../../src/patterns';
+import { api, NS } from './api';
+import { Select } from './select';
+import { CODES, QUERY_MODES, REDIRECT_CODES } from './labels';
+import {
+	DEFAULTS,
+	countChanges,
+	formErrors,
+	loadSettings,
+	requestError,
+	saveSettings,
+} from './settings';
+import type { Settings } from './settings';
+
+/** State of the settings form; the stage renders the tab and its save bar from it. */
+export function useSettingsForm( onChanged: () => void ) {
+	const { createSuccessNotice } = useDispatch( noticesStore );
+	const [ state, setState ] = useState< 'loading' | 'ready' | 'error' >(
+		'loading'
+	);
+	const [ saved, setSaved ] = useState( DEFAULTS );
+	const [ draft, setDraft ] = useState( DEFAULTS );
+	const [ saving, setSaving ] = useState( false );
+	const [ saveError, setSaveError ] = useState( '' );
+
+	const load = useCallback( () => {
+		setState( 'loading' );
+		loadSettings().then(
+			( settings ) => {
+				setSaved( settings );
+				setDraft( settings );
+				setState( 'ready' );
+			},
+			() => setState( 'error' )
+		);
+	}, [] );
+	useEffect( load, [ load ] );
+
+	const set = ( patch: Partial< Settings > ) =>
+		setDraft( ( current ) => ( { ...current, ...patch } ) );
+	const errors = formErrors( draft );
+	const invalid = Object.keys( errors ).length > 0;
+
+	const save = async () => {
+		if ( invalid ) {
+			return;
+		}
+		const sent = draft;
+		setSaving( true );
+		setSaveError( '' );
+		try {
+			const stored = await saveSettings( sent );
+			setSaved( stored );
+			setDraft( ( current ) => ( current === sent ? stored : current ) );
+			onChanged();
+			if ( stored.short_prefix !== sent.short_prefix ) {
+				setSaveError(
+					sprintf(
+						/* translators: %s: prefix */
+						__(
+							'The prefix /%s/ is the URL of a page of this site, so short links would hide it. The other settings were saved; choose another prefix.',
+							'fair-redirect'
+						),
+						sent.short_prefix
+					)
+				);
+				return;
+			}
+			createSuccessNotice( __( 'Settings saved.', 'fair-redirect' ), {
+				type: 'snackbar',
+			} );
+		} catch ( error ) {
+			setSaveError( requestError( error ) );
+		} finally {
+			setSaving( false );
+		}
+	};
+
+	return {
+		state,
+		saved,
+		draft,
+		set,
+		load,
+		save,
+		saving,
+		saveError,
+		errors,
+		invalid,
+		changes: countChanges( saved, draft ),
+		discard: () => {
+			setDraft( saved );
+			setSaveError( '' );
+		},
+	};
+}
+
+export type SettingsForm = ReturnType< typeof useSettingsForm >;
+
+export function SettingsTab( {
+	form,
+	onChanged,
+}: {
+	form: SettingsForm;
+	onChanged: () => void;
+} ) {
+	const { state, draft, set, load, saveError, errors } = form;
+	const [ roles, setRoles ] = useState< Record< string, string > >( {} );
+	useEffect( () => {
+		apiFetch< { role?: { values?: Record< string, string > } } >( {
+			path: `${ NS }/conditions`,
+		} ).then(
+			( types ) => setRoles( types.role?.values ?? {} ),
+			() => {}
+		);
+	}, [] );
+
+	const toggle = (
+		key: keyof Settings,
+		label: string,
+		description: string
+	) => (
+		<ToggleRow
+			label={ label }
+			description={ description }
+			checked={ !! draft[ key ] }
+			onChange={ ( checked ) => set( { [ key ]: checked } ) }
+		/>
+	);
+	const number = (
+		key: 'log_days' | 'log_max' | 'stats_days',
+		label: string,
+		description: string
+	) => (
+		<SettingRow
+			label={ label }
+			description={ description }
+			error={ errors[ key ] }
+			control={
+				<InputControl
+					label={ label }
+					hideLabelFromVision
+					type="number"
+					aria-invalid={ !! errors[ key ] }
+					value={ draft[ key ] }
+					onValueChange={ ( value: string ) =>
+						set( { [ key ]: value } )
+					}
+				/>
+			}
+		/>
+	);
+
+	return (
+		<ViewState
+			state={ state }
+			onRecover={ load }
+			errorMessage={ __(
+				'The settings could not be loaded. Check your connection and try again.',
+				'fair-redirect'
+			) }
+		>
+			<Stack direction="column" gap="xl">
+				{ saveError && (
+					<ErrorNotice
+						title={ __(
+							'Not everything was saved.',
+							'fair-redirect'
+						) }
+						message={ saveError }
+					/>
+				) }
+				<SettingsGroup
+					title={ __( 'New redirects', 'fair-redirect' ) }
+					description={ __(
+						'Defaults for redirects you create. Each redirect can change them.',
+						'fair-redirect'
+					) }
+				>
+					<SettingRow
+						label={ __( 'Status code', 'fair-redirect' ) }
+						description={ __(
+							'301 tells search engines the move is permanent.',
+							'fair-redirect'
+						) }
+						control={
+							<Select
+								label={ __( 'Status code', 'fair-redirect' ) }
+								hideLabelFromVision
+								items={ CODES }
+								value={ String( draft.status_code ) }
+								onChange={ ( value ) =>
+									set( { status_code: Number( value ) } )
+								}
+							/>
+						}
+					/>
+					{ toggle(
+						'ignore_case',
+						__( 'Ignore upper and lower case', 'fair-redirect' ),
+						__(
+							'/Old-Page and /old-page find the same redirect.',
+							'fair-redirect'
+						)
+					) }
+					{ toggle(
+						'ignore_slash',
+						__( 'Ignore a trailing slash', 'fair-redirect' ),
+						__(
+							'/old-page and /old-page/ find the same redirect.',
+							'fair-redirect'
+						)
+					) }
+					<SettingRow
+						label={ __( 'Query string', 'fair-redirect' ) }
+						description={
+							QUERY_MODES.find(
+								( q ) => q.value === draft.query_mode
+							)?.description
+						}
+						control={
+							<Select
+								label={ __( 'Query string', 'fair-redirect' ) }
+								hideLabelFromVision
+								items={ QUERY_MODES }
+								value={ draft.query_mode }
+								onChange={ ( value ) =>
+									set( {
+										query_mode:
+											value as Settings[ 'query_mode' ],
+									} )
+								}
+							/>
+						}
+					/>
+				</SettingsGroup>
+
+				<SettingsGroup
+					title={ __( 'Automatic redirects', 'fair-redirect' ) }
+					description={ __(
+						'When the URL of published content changes, the old URL keeps working.',
+						'fair-redirect'
+					) }
+				>
+					{ toggle(
+						'auto_posts',
+						__( 'Posts and pages', 'fair-redirect' ),
+						__(
+							'Creates a redirect when the URL of a post, page or child page changes.',
+							'fair-redirect'
+						)
+					) }
+					{ toggle(
+						'auto_terms',
+						__( 'Categories and tags', 'fair-redirect' ),
+						__(
+							'Creates a redirect when the URL of a category, tag or other term changes.',
+							'fair-redirect'
+						)
+					) }
+					{ toggle(
+						'trash_notice',
+						__( 'Notice when content is removed', 'fair-redirect' ),
+						__(
+							'Offers to redirect the URL of published content that goes to the trash.',
+							'fair-redirect'
+						)
+					) }
+				</SettingsGroup>
+
+				<SettingsGroup
+					title={ __( 'Short links', 'fair-redirect' ) }
+					description={ __(
+						'Links like example.com/go/partner that count every click.',
+						'fair-redirect'
+					) }
+				>
+					<SettingRow
+						label={ __( 'Prefix', 'fair-redirect' ) }
+						description={ sprintf(
+							/* translators: %s: example URL */
+							__(
+								'Short links start with %s. Changing it moves every short link.',
+								'fair-redirect'
+							),
+							`${ window.location.host }/${ draft.short_prefix || '…' }/`
+						) }
+						error={ errors.short_prefix }
+						control={
+							<InputControl
+								label={ __( 'Prefix', 'fair-redirect' ) }
+								hideLabelFromVision
+								aria-invalid={ !! errors.short_prefix }
+								value={ draft.short_prefix }
+								onValueChange={ ( value: string ) =>
+									set( { short_prefix: value } )
+								}
+							/>
+						}
+					/>
+					<SettingRow
+						label={ __( 'Status code', 'fair-redirect' ) }
+						description={ __(
+							'307 lets you change the target later without search engines keeping the old one.',
+							'fair-redirect'
+						) }
+						control={
+							<Select
+								label={ __(
+									'Status code of short links',
+									'fair-redirect'
+								) }
+								hideLabelFromVision
+								items={ REDIRECT_CODES }
+								value={ String( draft.short_code ) }
+								onChange={ ( value ) =>
+									set( { short_code: Number( value ) } )
+								}
+							/>
+						}
+					/>
+					{ toggle(
+						'short_nofollow',
+						__( 'Hide from search engines', 'fair-redirect' ),
+						__(
+							'Sends noindex, nofollow, as search engines expect for sponsored links.',
+							'fair-redirect'
+						)
+					) }
+				</SettingsGroup>
+
+				<SettingsGroup
+					title={ __( '404 log', 'fair-redirect' ) }
+					description={ __(
+						'One entry per URL with a counter. IP addresses are never stored.',
+						'fair-redirect'
+					) }
+				>
+					{ toggle(
+						'log_404',
+						__( 'Log 404 errors', 'fair-redirect' ),
+						__(
+							'Records URLs of this site that visitors did not find.',
+							'fair-redirect'
+						)
+					) }
+					{ toggle(
+						'log_referrer',
+						__( 'Keep the referring page', 'fair-redirect' ),
+						__(
+							'Shows which page links to the missing URL.',
+							'fair-redirect'
+						)
+					) }
+					{ toggle(
+						'log_agent',
+						__( 'Keep the browser name', 'fair-redirect' ),
+						__(
+							'Stores the user agent of the last visit. Off keeps less data.',
+							'fair-redirect'
+						)
+					) }
+					{ toggle(
+						'log_bots',
+						__( 'Log bots too', 'fair-redirect' ),
+						__(
+							'Search engines and scripts also cause 404s; most sites leave them out.',
+							'fair-redirect'
+						)
+					) }
+					{ number(
+						'log_days',
+						__( 'Keep entries for (days)', 'fair-redirect' ),
+						__(
+							'Entries not seen for this long are removed every day.',
+							'fair-redirect'
+						)
+					) }
+					{ number(
+						'log_max',
+						__( 'Entries at most', 'fair-redirect' ),
+						__(
+							'The oldest entries above this number are removed every day.',
+							'fair-redirect'
+						)
+					) }
+					<SettingRow
+						stacked
+						label={ __( 'Paths to leave out', 'fair-redirect' ) }
+						description={ __(
+							'One path per line. A path also covers everything below it; * stands for any text.',
+							'fair-redirect'
+						) }
+						control={
+							<TextareaControl
+								label={ __(
+									'Paths to leave out',
+									'fair-redirect'
+								) }
+								hideLabelFromVision
+								rows={ 4 }
+								placeholder={ '/private\n*.map' }
+								value={ draft.log_ignore }
+								onValueChange={ ( value: string ) =>
+									set( { log_ignore: value } )
+								}
+							/>
+						}
+					/>
+				</SettingsGroup>
+
+				<SettingsGroup
+					title={ __( 'Statistics', 'fair-redirect' ) }
+					description={ __(
+						'Counted per day without IP addresses or cookies, so no consent banner is needed.',
+						'fair-redirect'
+					) }
+				>
+					{ toggle(
+						'stats',
+						__( 'Count hits', 'fair-redirect' ),
+						__(
+							'Counts how often each redirect and short link is used.',
+							'fair-redirect'
+						)
+					) }
+					{ number(
+						'stats_days',
+						__( 'Keep statistics for (days)', 'fair-redirect' ),
+						__(
+							'Older days are removed every day. The total per redirect stays.',
+							'fair-redirect'
+						)
+					) }
+				</SettingsGroup>
+
+				<SettingsGroup
+					title={ __( 'Access', 'fair-redirect' ) }
+					description={ __(
+						'Administrators can always manage redirects. The settings stay with administrators.',
+						'fair-redirect'
+					) }
+				>
+					<SettingRow
+						stacked
+						label={ __(
+							'Roles that may manage redirects',
+							'fair-redirect'
+						) }
+						control={
+							<Stack direction="row" gap="lg" wrap="wrap">
+								{ Object.entries( roles ).map(
+									( [ role, label ] ) => (
+										<CheckboxControl
+											key={ role }
+											label={ label }
+											disabled={
+												role === 'administrator'
+											}
+											checked={
+												role === 'administrator' ||
+												draft.roles.includes( role )
+											}
+											onCheckedChange={ (
+												checked: boolean
+											) =>
+												set( {
+													roles: checked
+														? [
+																...draft.roles,
+																role,
+															]
+														: draft.roles.filter(
+																( r ) =>
+																	r !== role
+															),
+												} )
+											}
+										/>
+									)
+								) }
+							</Stack>
+						}
+					/>
+					{ toggle(
+						'keep_data',
+						__(
+							'Keep redirects when the plugin is deleted',
+							'fair-redirect'
+						),
+						__(
+							'Off removes every redirect, the 404 log and the statistics when you delete Fair Redirect.',
+							'fair-redirect'
+						)
+					) }
+				</SettingsGroup>
+
+				<DangerZone>
+					<DangerAction
+						title={ __( 'Clear the 404 log', 'fair-redirect' ) }
+						description={ __(
+							'Deletes every entry of the 404 log. Redirects stay.',
+							'fair-redirect'
+						) }
+						actionLabel={ __( 'Clear log', 'fair-redirect' ) }
+						consequence={ __(
+							'Every 404 entry is deleted, including ignored and fixed ones.',
+							'fair-redirect'
+						) }
+						confirmWord={ __( 'clear', 'fair-redirect' ) }
+						onConfirm={ async () => {
+							await api.clearErrors();
+							onChanged();
+						} }
+					/>
+					<DangerAction
+						title={ __( 'Delete all statistics', 'fair-redirect' ) }
+						description={ __(
+							'Resets the counters of every redirect and short link.',
+							'fair-redirect'
+						) }
+						actionLabel={ __(
+							'Delete statistics',
+							'fair-redirect'
+						) }
+						consequence={ __(
+							'Clicks per day, referring domains and every counter are deleted.',
+							'fair-redirect'
+						) }
+						confirmWord={ __( 'delete', 'fair-redirect' ) }
+						onConfirm={ async () => {
+							await apiFetch( {
+								path: `${ NS }/stats`,
+								method: 'DELETE',
+							} );
+							onChanged();
+						} }
+					/>
+				</DangerZone>
+			</Stack>
+		</ViewState>
+	);
+}

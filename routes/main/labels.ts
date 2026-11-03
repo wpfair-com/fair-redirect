@@ -1,0 +1,153 @@
+/**
+ * Texts for codes and options, shared by the tabs: one sentence per status code, match type and query mode.
+ */
+import { __, sprintf } from '@wordpress/i18n';
+
+export const CODES = [
+	{
+		value: '301',
+		label: __( '301 Moved permanently', 'fair-redirect' ),
+		description: __(
+			'The page has a new URL for good. Search engines move the ranking.',
+			'fair-redirect'
+		),
+	},
+	{
+		value: '302',
+		label: __( '302 Found', 'fair-redirect' ),
+		description: __(
+			'Temporary. Search engines keep the old URL.',
+			'fair-redirect'
+		),
+	},
+	{
+		value: '303',
+		label: __( '303 See other', 'fair-redirect' ),
+		description: __(
+			'Temporary, the browser always loads the target with GET.',
+			'fair-redirect'
+		),
+	},
+	{
+		value: '307',
+		label: __( '307 Temporary redirect', 'fair-redirect' ),
+		description: __(
+			'Temporary and keeps the request method. Good for short links.',
+			'fair-redirect'
+		),
+	},
+	{
+		value: '308',
+		label: __( '308 Permanent redirect', 'fair-redirect' ),
+		description: __(
+			'Permanent and keeps the request method.',
+			'fair-redirect'
+		),
+	},
+	{
+		value: '410',
+		label: __( '410 Gone', 'fair-redirect' ),
+		description: __(
+			'The page was removed on purpose. Search engines drop it faster than a 404.',
+			'fair-redirect'
+		),
+	},
+	{
+		value: '451',
+		label: __( '451 Unavailable for legal reasons', 'fair-redirect' ),
+		description: __(
+			'The page was removed for legal reasons.',
+			'fair-redirect'
+		),
+	},
+];
+
+export const REDIRECT_CODES = CODES.filter(
+	( code ) => ! [ '410', '451' ].includes( code.value )
+);
+
+export const MATCH_TYPES = [
+	{
+		value: 'exact',
+		label: __( 'Exact', 'fair-redirect' ),
+		description: __(
+			'Only this URL, for example /old-page.',
+			'fair-redirect'
+		),
+	},
+	{
+		value: 'wildcard',
+		label: __( 'Wildcard', 'fair-redirect' ),
+		description: __(
+			'A * stands for any text: /blog/* to /news/* keeps the rest of the URL.',
+			'fair-redirect'
+		),
+	},
+	{
+		value: 'regex',
+		label: __( 'Regular expression', 'fair-redirect' ),
+		description: __(
+			'A pattern like ^/product/(\\d+)$ with $1 in the target.',
+			'fair-redirect'
+		),
+	},
+];
+
+export const QUERY_MODES = [
+	{
+		value: 'pass',
+		label: __( 'Pass on', 'fair-redirect' ),
+		description: __(
+			'Ignore the query string for matching and add it to the target.',
+			'fair-redirect'
+		),
+	},
+	{
+		value: 'ignore',
+		label: __( 'Ignore', 'fair-redirect' ),
+		description: __(
+			'Ignore the query string and drop it.',
+			'fair-redirect'
+		),
+	},
+	{
+		value: 'exact',
+		label: __( 'Match exactly', 'fair-redirect' ),
+		description: __(
+			'Redirect only when the query string is exactly the one in the source.',
+			'fair-redirect'
+		),
+	},
+];
+
+export const ORIGINS: Record< string, string > = {
+	manual: __( 'Manual', 'fair-redirect' ),
+	auto: __( 'Automatic', 'fair-redirect' ),
+	'import-file': __( 'File import', 'fair-redirect' ),
+};
+
+/** Label of an origin: manual, auto, import-file or import:<source>. */
+export const originLabel = ( origin: string ): string =>
+	ORIGINS[ origin ] ??
+	( origin.startsWith( 'import:' )
+		? sprintf(
+				/* translators: %s: plugin the redirect was imported from */
+				__( 'Import: %s', 'fair-redirect' ),
+				origin.slice( 7 )
+			)
+		: origin );
+
+/** Number in the site's language. */
+export const formatNumber = ( value: number ): string =>
+	new Intl.NumberFormat( document.documentElement.lang || undefined ).format(
+		value
+	);
+
+/** Date and time in the site's language, or a dash. */
+export const formatDate = ( value: string | null ): string =>
+	value
+		? new Intl.DateTimeFormat( document.documentElement.lang || undefined, {
+				dateStyle: 'medium',
+				timeStyle: 'short',
+			} ).format( new Date( value ) )
+		: '–';

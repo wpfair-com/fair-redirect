@@ -1,0 +1,344 @@
+/**
+ * Types and requests of the REST routes under fair-redirect/v1 (src/rest/). Every request goes through
+ * apiFetch, which sends the REST nonce.
+ */
+import apiFetch from '@wordpress/api-fetch';
+import { __ } from '@wordpress/i18n';
+
+export const NS = '/fair-redirect/v1';
+
+export type Condition = { type: string; operator: string; value: string };
+
+export type Redirect = {
+	id: number;
+	source: string;
+	match_type: 'exact' | 'wildcard' | 'regex';
+	ignore_case: boolean;
+	ignore_slash: boolean;
+	query_mode: 'pass' | 'ignore' | 'exact';
+	target_type: 'url' | 'post' | 'term' | 'none';
+	target: string;
+	target_id: number;
+	target_url: string;
+	target_title: string;
+	status_code: number;
+	conditions: Condition[];
+	group_name: string;
+	note: string;
+	enabled: boolean;
+	position: number;
+	starts_at: string | null;
+	ends_at: string | null;
+	hits: number;
+	last_hit: string | null;
+	origin: string;
+	kind: 'redirect' | 'short';
+	nofollow: boolean;
+	created_at: string;
+	updated_at: string;
+};
+
+export type RedirectInput = Partial<
+	Omit<
+		Redirect,
+		| 'id'
+		| 'hits'
+		| 'last_hit'
+		| 'created_at'
+		| 'updated_at'
+		| 'target_url'
+		| 'target_title'
+	>
+>;
+
+export type ErrorEntry = {
+	id: number;
+	url: string;
+	full_url: string;
+	hits: number;
+	first_seen: string;
+	last_seen: string;
+	referrer: string;
+	agent: string;
+	status: 'open' | 'ignored' | 'fixed';
+	redirect_id: number;
+};
+
+export type Suggestion = {
+	id: number;
+	title: string;
+	url: string;
+	type: string;
+	score: number;
+};
+
+export type Overview = {
+	redirects: number;
+	short: number;
+	disabled: number;
+	errors: { open: number; ignored: number; fixed: number };
+	stats: {
+		hits: number;
+		mobile: number;
+		bots: number;
+		top: { id: number; source: string; hits: number }[];
+	};
+	settings: { stats: boolean; log_404: boolean };
+};
+
+export type DayStat = {
+	day: string;
+	hits: number;
+	mobile: number;
+	bots: number;
+};
+export type RedirectStats = {
+	days: DayStat[];
+	referrers: { host: string; hits: number; last_seen: string }[];
+};
+
+export type Problem = {
+	type: 'expired' | 'target_missing' | 'loop' | 'chain' | 'hides_page';
+	id: number;
+	source: string;
+	message: string;
+	fixable: boolean;
+};
+
+export type Trace = {
+	steps: {
+		url: string;
+		id: number;
+		source: string;
+		code: number;
+		target: string;
+		external: boolean;
+	}[];
+	final: string;
+	result: 'none' | 'ok' | 'gone' | 'loop' | 'external' | 'too_long';
+	exists: boolean;
+};
+
+export type ImportSource = {
+	id: string;
+	label: string;
+	redirects: number;
+	errors: number;
+	imported: number;
+	drops_data: boolean;
+	notes: string;
+};
+
+export type BatchResult = {
+	processed: number;
+	created: number;
+	exists: number;
+	skipped: number;
+	reasons: Record< string, number >;
+	examples: { source: string; reason: string }[];
+	next: number;
+	done: boolean;
+	total: number;
+};
+
+/**
+ * The message of a failed request. For invalid input WordPress says only "Invalid parameter(s)" and puts
+ * the real message per field in data.params.
+ */
+export const message = ( error: unknown ): string => {
+	const { message: text, data } = ( error ?? {} ) as {
+		message?: string;
+		data?: { params?: Record< string, string > };
+	};
+	const field = Object.values( data?.params ?? {} )[ 0 ];
+	return field || text || __( 'The server did not answer.', 'fair-redirect' );
+};
+
+/**
+ * Every row of a list route, in pages of 1000.
+ * shortcut: loads the whole list into the browser for ListView; fine for tens of thousands of rows,
+ * server-side paging through DataViews once a site has more.
+ *
+ * @param path Route with query, without page arguments.
+ */
+export async function loadAll< T >( path: string ): Promise< T[] > {
+	const rows: T[] = [];
+	for ( let page = 1; page < 200; page++ ) {
+		const glue = path.includes( '?' ) ? '&' : '?';
+		const batch = await apiFetch< T[] >( {
+			path: `${ path }${ glue }per_page=1000&page=${ page }`,
+		} );
+		rows.push( ...batch );
+		if ( batch.length < 1000 ) {
+			break;
+		}
+	}
+	return rows;
+}
+
+export const api = {
+	redirects: ( kind: 'redirect' | 'short' ) =>
+		loadAll< Redirect >( `${ NS }/redirects?kind=${ kind }` ),
+	create: ( data: RedirectInput ) =>
+		apiFetch< Redirect >( {
+			path: `${ NS }/redirects`,
+			method: 'POST',
+			data,
+		} ),
+	update: ( id: number, data: RedirectInput ) =>
+		apiFetch< Redirect >( {
+			path: `${ NS }/redirects/${ id }`,
+			method: 'PUT',
+			data,
+		} ),
+	batch: (
+		action: 'enable' | 'disable' | 'delete' | 'group' | 'status_code',
+		ids: number[],
+		value?: string | number
+	) =>
+		apiFetch< { changed: number } >( {
+			path: `${ NS }/redirects/batch`,
+			method: 'POST',
+			data: { action, ids, value },
+		} ),
+	stats: ( id: number, days = 30 ) =>
+		apiFetch< RedirectStats >( {
+			path: `${ NS }/redirects/${ id }/stats?days=${ days }`,
+		} ),
+	overview: () => apiFetch< Overview >( { path: `${ NS }/overview` } ),
+	health: () => apiFetch< Problem[] >( { path: `${ NS }/health` } ),
+	shorten: ( id: number ) =>
+		apiFetch( { path: `${ NS }/health/${ id }/shorten`, method: 'POST' } ),
+	test: ( url: string ) =>
+		apiFetch< Trace >( {
+			path: `${ NS }/test?url=${ encodeURIComponent( url ) }`,
+		} ),
+	errors: () => loadAll< ErrorEntry >( `${ NS }/404s` ),
+	errorBatch: (
+		action: 'ignore' | 'open' | 'delete' | 'redirect',
+		ids: number[],
+		extra: Record< string, unknown > = {}
+	) =>
+		apiFetch< {
+			changed: number;
+			errors?: { url: string; message: string }[];
+		} >( {
+			path: `${ NS }/404s/batch`,
+			method: 'POST',
+			data: { action, ids, ...extra },
+		} ),
+	clearErrors: () =>
+		apiFetch< { deleted: number } >( {
+			path: `${ NS }/404s`,
+			method: 'DELETE',
+		} ),
+	suggestions: ( id: number ) =>
+		apiFetch< Suggestion[] >( {
+			path: `${ NS }/404s/${ id }/suggestions`,
+		} ),
+	sources: ( all = false ) =>
+		apiFetch< ImportSource[] >( {
+			path: `${ NS }/import/sources${ all ? '?all=1' : '' }`,
+		} ),
+	importBatch: (
+		source: string,
+		phase: 'redirects' | '404s',
+		offset: number,
+		dryRun: boolean
+	) =>
+		apiFetch< BatchResult >( {
+			path: `${ NS }/import/${ source }`,
+			method: 'POST',
+			data: { phase, offset, limit: 500, dry_run: dryRun },
+		} ),
+	undoImport: ( source: string ) =>
+		apiFetch< { deleted: number } >( {
+			path: `${ NS }/import/${ source }`,
+			method: 'DELETE',
+		} ),
+	importFile: (
+		rows: Record< string, unknown >[],
+		offset: number,
+		dryRun: boolean
+	) =>
+		apiFetch< BatchResult >( {
+			path: `${ NS }/import/file`,
+			method: 'POST',
+			data: { rows, offset, dry_run: dryRun },
+		} ),
+	export: ( format: string ) =>
+		apiFetch< {
+			filename: string;
+			type: string;
+			content: string;
+			count: number;
+			skipped: number;
+		} >( { path: `${ NS }/export?format=${ format }` } ),
+	searchPosts: ( search: string ) =>
+		apiFetch<
+			{ id: number; title: string; url: string; subtype: string }[]
+		>( {
+			path: `/wp/v2/search?type=post&per_page=10&search=${ encodeURIComponent(
+				search
+			) }`,
+		} ),
+};
+
+/**
+ * Imports every batch of a source or a dry run of it; reports progress after each batch.
+ *
+ * @param run        One batch from an offset.
+ * @param onProgress Called with the totals so far.
+ */
+export async function runBatches(
+	run: ( offset: number ) => Promise< BatchResult >,
+	onProgress: ( totals: BatchResult ) => void
+): Promise< BatchResult > {
+	const totals: BatchResult = {
+		processed: 0,
+		created: 0,
+		exists: 0,
+		skipped: 0,
+		reasons: {},
+		examples: [],
+		next: 0,
+		done: false,
+		total: 0,
+	};
+	let offset = 0;
+	for ( let i = 0; i < 1000; i++ ) {
+		const batch = await run( offset );
+		totals.processed += batch.processed;
+		totals.created += batch.created;
+		totals.exists += batch.exists;
+		totals.skipped += batch.skipped;
+		totals.total = batch.total;
+		for ( const [ reason, count ] of Object.entries( batch.reasons ) ) {
+			totals.reasons[ reason ] =
+				( totals.reasons[ reason ] ?? 0 ) + count;
+		}
+		totals.examples = [ ...totals.examples, ...batch.examples ].slice(
+			0,
+			20
+		);
+		offset = batch.next;
+		onProgress( { ...totals } );
+		if ( batch.done ) {
+			break;
+		}
+	}
+	totals.done = true;
+	return totals;
+}
+
+/** Saves a text file in the browser. */
+export function download( filename: string, type: string, content: string ) {
+	const url = URL.createObjectURL( new Blob( [ content ], { type } ) );
+	const link = document.createElement( 'a' );
+	link.href = url;
+	link.download = filename;
+	document.body.appendChild( link );
+	link.click();
+	link.remove();
+	URL.revokeObjectURL( url );
+}

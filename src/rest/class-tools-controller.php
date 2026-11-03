@@ -69,6 +69,18 @@ class Tools_Controller extends Controller {
 		);
 		register_rest_route(
 			$this->namespace,
+			'/stats',
+			array(
+				'methods'             => WP_REST_Server::DELETABLE,
+				'callback'            => static function () {
+					Stats::clear();
+					return rest_ensure_response( array( 'deleted' => true ) );
+				},
+				'permission_callback' => $permission,
+			)
+		);
+		register_rest_route(
+			$this->namespace,
 			'/overview',
 			array(
 				'methods'             => WP_REST_Server::READABLE,

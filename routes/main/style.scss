@@ -1,0 +1,276 @@
+// Fair Redirect page: only design tokens (design.md). Charts and meters for the statistics; motion only
+// when the user has not asked for less.
+
+// Line chart of clicks per day (routes/main/stats.tsx).
+.fair-chart {
+	--fair-chart-color: var(--wpds-color-background-interactive-brand-strong);
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-dimension-gap-sm);
+}
+
+.fair-chart__frame {
+	position: relative;
+	height: 160px;
+	border-bottom: var(--wpds-border-width-xs) solid var(--fair-line);
+}
+
+.fair-chart__svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+.fair-chart__grid {
+	stroke: var(--fair-line);
+	stroke-width: 1;
+	stroke-dasharray: 2 4;
+}
+
+.fair-chart__area {
+	fill: color-mix(in srgb, var(--fair-chart-color) 14%, transparent);
+}
+
+.fair-chart__line {
+	fill: none;
+	stroke: var(--fair-chart-color);
+	stroke-width: 2.5;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+
+	&--bots {
+		stroke: var(--fair-text-muted);
+		stroke-width: 2;
+		stroke-dasharray: 4 4;
+	}
+}
+
+.fair-chart__max {
+	position: absolute;
+	top: calc(-1 * var(--wpds-dimension-gap-sm));
+	left: 0;
+	font-size: var(--wpds-typography-font-size-xs);
+	color: var(--fair-text-muted);
+	background: var(--wpds-color-background-surface-neutral-strong, #fff);
+	padding-right: var(--wpds-dimension-gap-xs);
+}
+
+.fair-chart__hover {
+	position: absolute;
+	inset: 0;
+	display: flex;
+}
+
+.fair-chart__slot {
+	position: relative;
+	flex: 1 1 0;
+
+	&:hover {
+		background: linear-gradient(to right, transparent calc(50% - 0.5px), var(--fair-line) calc(50% - 0.5px), var(--fair-line) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+	}
+
+	&:first-child,
+	&:last-child {
+		flex-grow: 0.5;
+	}
+}
+
+.fair-chart__dot {
+	position: absolute;
+	transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+	transform: scale(0.6);
+	left: 50%;
+	top: var(--fair-chart-y);
+	width: 10px;
+	height: 10px;
+	margin: -5px 0 0 -5px;
+	border-radius: 50%;
+	background: var(--fair-chart-color);
+	box-shadow: 0 0 0 3px var(--wpds-color-background-surface-neutral-strong, #fff);
+	opacity: 0;
+}
+
+.fair-chart__slot:first-child .fair-chart__dot {
+	left: 0;
+}
+
+.fair-chart__slot:last-child .fair-chart__dot {
+	left: 100%;
+}
+
+.fair-chart__tip {
+	position: absolute;
+	bottom: calc(100% - var(--fair-chart-y) + var(--wpds-dimension-gap-md));
+	left: 50%;
+	transform: translateX(-50%);
+	display: none;
+	flex-direction: column;
+	gap: 2px;
+	white-space: nowrap;
+	padding: var(--wpds-dimension-padding-sm, 6px) var(--wpds-dimension-padding-md);
+	border-radius: var(--fair-radius);
+	background: var(--wpds-color-background-surface-neutral-strong, #fff);
+	box-shadow: var(--wpds-elevation-medium, 0 2px 8px rgb(0 0 0 / 15%));
+	font-size: var(--wpds-typography-font-size-xs);
+	z-index: 1;
+	pointer-events: none;
+}
+
+.fair-chart__slot:hover {
+	.fair-chart__dot {
+		opacity: 1;
+		transform: scale(1);
+	}
+
+	.fair-chart__tip {
+		display: flex;
+	}
+}
+
+.fair-chart__axis {
+	display: flex;
+	justify-content: space-between;
+	color: var(--fair-text-muted);
+	font-size: var(--wpds-typography-font-size-xs);
+}
+
+.fair-chart__legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wpds-dimension-gap-lg);
+	color: var(--fair-text-muted);
+	font-size: var(--wpds-typography-font-size-sm, 13px);
+}
+
+.fair-chart__key::before {
+	content: "";
+	display: inline-block;
+	width: 16px;
+	height: 0;
+	margin-right: var(--wpds-dimension-gap-xs);
+	vertical-align: middle;
+	border-top: 2.5px solid var(--fair-chart-color);
+}
+
+.fair-chart__key--bots::before {
+	border-top: 2px dashed var(--fair-text-muted);
+}
+
+.fair-referrers {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-dimension-gap-sm);
+
+	li {
+		display: grid;
+		grid-template-columns: minmax(0, 12rem) 1fr auto;
+		align-items: center;
+		gap: var(--wpds-dimension-gap-md);
+		overflow-wrap: anywhere;
+	}
+}
+
+.fair-referrers__bar {
+	display: block;
+	height: 8px;
+	border-radius: var(--wpds-border-radius-sm);
+	background: var(--wpds-color-background-interactive-brand-strong);
+}
+
+.fair-referrers__count {
+	font-variant-numeric: tabular-nums;
+	color: var(--fair-text-muted);
+}
+
+.fair-trace {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-dimension-gap-sm);
+
+	li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--wpds-dimension-gap-sm);
+		overflow-wrap: anywhere;
+	}
+}
+
+.fair-sources {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+	gap: var(--wpds-dimension-gap-lg);
+}
+
+.fair-code {
+	font-family: var(--wpds-typography-font-family-mono, monospace);
+	overflow-wrap: anywhere;
+}
+
+.fair-problems {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+
+	li {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--wpds-dimension-gap-md);
+		padding: var(--wpds-dimension-padding-md) 0;
+		border-bottom: var(--wpds-border-width-xs) solid var(--fair-line);
+
+		&:last-child {
+			border-bottom: 0;
+		}
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	// Reveals the chart from left to right; pathLength dashes break with non-scaling strokes.
+	.fair-chart__svg {
+		animation: fair-reveal 0.9s ease-out both;
+	}
+
+	.fair-referrers__bar {
+		transform-origin: left center;
+		animation: fair-grow 0.6s ease-out both;
+	}
+
+	.fair-stat__value {
+		animation: fair-appear 0.4s ease-out both;
+	}
+}
+
+@keyframes fair-reveal {
+	from {
+		clip-path: inset(0 100% 0 0);
+	}
+
+	to {
+		clip-path: inset(0 0 0 0);
+	}
+}
+
+@keyframes fair-grow {
+	from {
+		transform: scaleX(0);
+	}
+}
+
+@keyframes fair-appear {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+}

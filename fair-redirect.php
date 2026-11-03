@@ -147,6 +147,7 @@ add_action(
 			fair_redirect_menu_pages( wp_get_environment_type() ),
 			array(
 				'redirects' => __( 'Redirects', 'fair-redirect' ),
+				'links'     => __( 'Short links', 'fair-redirect' ),
 				'errors'    => __( '404 errors', 'fair-redirect' ),
 				'import'    => __( 'Import & export', 'fair-redirect' ),
 				'settings'  => __( 'Settings', 'fair-redirect' ),
