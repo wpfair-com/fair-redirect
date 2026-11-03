@@ -21,6 +21,7 @@ class Test_Menu extends WP_UnitTestCase {
 		require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		$menu    = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- reset between tests.
 		$submenu = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- reset between tests.
+		fair_redirect_grant_capability();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
 		do_action( 'admin_menu' );
 		return $submenu['fair-redirect-wp-admin'] ?? array();
@@ -29,13 +30,13 @@ class Test_Menu extends WP_UnitTestCase {
 	public function test_overview_comes_first_and_settings_opens_its_tab(): void {
 		$entries = $this->submenu_as( 'administrator' );
 		$this->assertSame(
-			array( 'fair-redirect-wp-admin', 'fair-redirect-wp-admin&tab=settings' ),
+			array( 'fair-redirect-wp-admin', 'fair-redirect-wp-admin&tab=redirects', 'fair-redirect-wp-admin&tab=errors', 'fair-redirect-wp-admin&tab=import', 'fair-redirect-wp-admin&tab=settings' ),
 			array_column( $entries, 2 )
 		);
-		$this->assertSame( array( 'manage_options', 'manage_options' ), array_column( $entries, 1 ) );
+		$this->assertSame( array( 'fair_redirect_manage', 'fair_redirect_manage', 'fair_redirect_manage', 'fair_redirect_manage', 'manage_options' ), array_column( $entries, 1 ) );
 	}
 
-	public function test_users_without_manage_options_get_no_menu(): void {
+	public function test_users_without_the_capability_get_no_menu(): void {
 		$this->assertSame( array(), $this->submenu_as( 'editor' ) );
 	}
 

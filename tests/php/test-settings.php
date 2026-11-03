@@ -38,13 +38,7 @@ class Test_Settings extends WP_UnitTestCase {
 	public function test_admin_reads_the_defaults(): void {
 		$response = $this->request( 'administrator' );
 		$this->assertSame( 200, $response->get_status() );
-		$this->assertSame(
-			array(
-				'show_stats' => true,
-				'per_page'   => 20,
-			),
-			$response->get_data()['fair_redirect_settings']
-		);
+		$this->assertSame( fair_redirect_settings_defaults(), $response->get_data()['fair_redirect_settings'] );
 	}
 
 	public function test_admin_saves_and_the_value_survives(): void {
@@ -52,30 +46,26 @@ class Test_Settings extends WP_UnitTestCase {
 			'administrator',
 			'POST',
 			array(
-				'show_stats' => false,
-				'per_page'   => 50,
+				'status_code' => 302,
+				'log_days'    => 90,
 			)
 		);
 		$this->assertSame( 200, $response->get_status() );
-		$this->assertSame(
-			array(
-				'show_stats' => false,
-				'per_page'   => 50,
-			),
-			fair_redirect_get_settings()
-		);
+		$this->assertSame( 302, fair_redirect_get_settings()['status_code'] );
+		$this->assertSame( 90, fair_redirect_get_settings()['log_days'] );
+		$this->assertTrue( fair_redirect_get_settings()['log_404'] );
 	}
 
 	public function test_non_admins_get_403_and_nothing_changes(): void {
 		foreach ( array( 'editor', 'subscriber' ) as $role ) {
-			$response = $this->request( $role, 'POST', array( 'per_page' => 99 ) );
+			$response = $this->request( $role, 'POST', array( 'log_days' => 99 ) );
 			$this->assertSame( 403, $response->get_status(), $role );
 		}
 		$this->assertSame( 'not stored', get_option( 'fair_redirect_settings', 'not stored' ) );
 	}
 
 	public function test_invalid_values_are_rejected_with_400(): void {
-		foreach ( array( array( 'per_page' => 0 ), array( 'per_page' => 101 ), array( 'unknown' => 1 ), array( 'show_stats' => 'maybe' ) ) as $settings ) {
+		foreach ( array( array( 'log_days' => 0 ), array( 'status_code' => 200 ), array( 'unknown' => 1 ), array( 'stats' => 'maybe' ), array( 'short_prefix' => 'a b' ) ) as $settings ) {
 			$response = $this->request( 'administrator', 'POST', $settings );
 			$this->assertSame( 400, $response->get_status(), wp_json_encode( $settings ) );
 		}
@@ -86,16 +76,23 @@ class Test_Settings extends WP_UnitTestCase {
 		update_option(
 			'fair_redirect_settings',
 			array(
-				'per_page' => '500',
+				'log_days' => '50000',
 				'extra'    => '<script>',
 			)
 		);
-		$this->assertSame(
-			array(
-				'show_stats' => true,
-				'per_page'   => 100,
-			),
-			get_option( 'fair_redirect_settings' )
-		);
+		$stored = get_option( 'fair_redirect_settings' );
+		$this->assertSame( 3650, $stored['log_days'] );
+		$this->assertArrayNotHasKey( 'extra', $stored );
+	}
+
+	public function test_roles_get_the_capability_and_administrators_always_keep_it(): void {
+		update_option( 'fair_redirect_settings', array( 'roles' => array( 'editor' ) ) );
+		$this->assertTrue( get_role( 'editor' )->has_cap( 'fair_redirect_manage' ) );
+		$this->assertTrue( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
+
+		update_option( 'fair_redirect_settings', array( 'roles' => array() ) );
+		$this->assertFalse( get_role( 'editor' )->has_cap( 'fair_redirect_manage' ) );
+		$this->assertTrue( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
+		$this->assertSame( array( 'administrator' ), fair_redirect_get_settings()['roles'] );
 	}
 }

@@ -1,0 +1,704 @@
+<?php
+/**
+ * All SQL of the redirects table. REST, WP-CLI, the importers and the front end go through this class,
+ * so validation and the pattern cache are the same everywhere.
+ *
+ * @package Fair\Redirect
+ */
+
+namespace Fair\Redirect;
+
+use WP_Error;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Redirects and short links.
+ */
+class Redirect_Store {
+
+	const MATCH_TYPES = array( 'exact', 'wildcard', 'regex' );
+	const QUERY_MODES = array( 'pass', 'ignore', 'exact' );
+	const TARGETS     = array( 'url', 'post', 'term', 'none' );
+	const CODES       = array( 301, 302, 303, 307, 308, 410, 451 );
+	const NO_TARGET   = array( 410, 451 );
+	const KINDS       = array( 'redirect', 'short' );
+
+	/** Option with the compiled pattern redirects and the number of exact ones; autoloaded. */
+	const CACHE = 'fair_redirect_patterns';
+
+	/**
+	 * While true, writes do not rebuild the pattern cache (imports call rebuild() once at the end).
+	 *
+	 * @var bool
+	 */
+	private static bool $deferred = false;
+
+	/**
+	 * Name of the table.
+	 */
+	public static function table(): string {
+		return fair_redirect_tables()['redirects'];
+	}
+
+	/**
+	 * A new redirect with the defaults from the settings.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function defaults(): array {
+		$settings = fair_redirect_get_settings();
+		return array(
+			'source'       => '',
+			'match_type'   => 'exact',
+			'ignore_case'  => $settings['ignore_case'],
+			'ignore_slash' => $settings['ignore_slash'],
+			'query_mode'   => $settings['query_mode'],
+			'target_type'  => 'url',
+			'target'       => '',
+			'target_id'    => 0,
+			'status_code'  => $settings['status_code'],
+			'conditions'   => array(),
+			'group_name'   => '',
+			'note'         => '',
+			'enabled'      => true,
+			'position'     => 0,
+			'starts_at'    => null,
+			'ends_at'      => null,
+			'origin'       => 'manual',
+			'kind'         => 'redirect',
+			'nofollow'     => false,
+		);
+	}
+
+	/**
+	 * Brings input into the stored form: known keys, cast values, clean source.
+	 *
+	 * @param array<string,mixed> $data Input; missing keys come from $base.
+	 * @param array<string,mixed> $base Current row or the defaults.
+	 * @return array<string,mixed>
+	 */
+	public static function prepare( array $data, array $base ): array {
+		$row = array_merge( $base, array_intersect_key( $data, $base ) );
+
+		$row['match_type']   = in_array( $row['match_type'], self::MATCH_TYPES, true ) ? $row['match_type'] : 'exact';
+		$row['query_mode']   = in_array( $row['query_mode'], self::QUERY_MODES, true ) ? $row['query_mode'] : 'pass';
+		$row['target_type']  = in_array( $row['target_type'], self::TARGETS, true ) ? $row['target_type'] : 'url';
+		$row['kind']         = in_array( $row['kind'], self::KINDS, true ) ? $row['kind'] : 'redirect';
+		$row['status_code']  = (int) $row['status_code'];
+		$row['target_id']    = absint( $row['target_id'] );
+		$row['position']     = (int) $row['position'];
+		$row['ignore_case']  = (bool) $row['ignore_case'];
+		$row['ignore_slash'] = (bool) $row['ignore_slash'];
+		$row['enabled']      = (bool) $row['enabled'];
+		$row['nofollow']     = (bool) $row['nofollow'];
+		$row['group_name']   = sanitize_text_field( (string) $row['group_name'] );
+		$row['note']         = sanitize_textarea_field( (string) $row['note'] );
+		$row['origin']       = sanitize_text_field( (string) $row['origin'] );
+		$row['conditions']   = Conditions::sanitize( is_array( $row['conditions'] ) ? $row['conditions'] : array() );
+		$row['starts_at']    = self::date( $row['starts_at'] );
+		$row['ends_at']      = self::date( $row['ends_at'] );
+
+		// Exact and wildcard sources are paths; a regular expression is kept as written.
+		$source = trim( (string) $row['source'] );
+		if ( 'short' === $row['kind'] ) {
+			// A short link is always exact and lives below the prefix: "partner" becomes /go/partner.
+			$prefix            = '/' . fair_redirect_get_settings()['short_prefix'] . '/';
+			$slug              = ltrim( self::clean_source( $source ), '/' );
+			$slug              = str_starts_with( '/' . $slug, $prefix ) ? substr( '/' . $slug, strlen( $prefix ) ) : $slug;
+			$source            = '' === trim( $slug, '/' ) ? '' : $prefix . trim( $slug, '/' );
+			$row['match_type'] = 'exact';
+		}
+		$row['source'] = 'regex' === $row['match_type'] ? $source : self::clean_source( $source );
+
+		if ( in_array( $row['status_code'], self::NO_TARGET, true ) ) {
+			$row['target_type'] = 'none';
+		}
+		if ( 'none' === $row['target_type'] ) {
+			$row['target']    = '';
+			$row['target_id'] = 0;
+		} elseif ( 'url' === $row['target_type'] ) {
+			$row['target']    = self::clean_target( (string) $row['target'] );
+			$row['target_id'] = 0;
+		} else {
+			$row['target'] = '';
+		}
+		return $row;
+	}
+
+	/**
+	 * Source path with the query kept as typed.
+	 *
+	 * @param string $source Source as entered.
+	 */
+	public static function clean_source( string $source ): string {
+		if ( '' === $source ) {
+			return '';
+		}
+		$parts = Path::split( $source );
+		return $parts['path'] . ( '' !== $parts['query'] ? '?' . $parts['query'] : '' );
+	}
+
+	/**
+	 * Target URL: a URL of this site becomes a path, so the redirect survives a domain move.
+	 *
+	 * @param string $target Target as entered.
+	 */
+	public static function clean_target( string $target ): string {
+		$target = trim( $target );
+		if ( '' === $target ) {
+			return '';
+		}
+		if ( Path::is_local( $target ) && ! str_starts_with( $target, '//' ) ) {
+			$parts = wp_parse_url( $target );
+			$path  = (string) ( $parts['path'] ?? '/' );
+			$home  = Path::home_path();
+			if ( isset( $parts['host'] ) && '' !== $home && str_starts_with( $path, $home ) ) {
+				$path = substr( $path, strlen( $home ) );
+			}
+			$path = '/' . ltrim( $path, '/' );
+			return $path . ( isset( $parts['query'] ) ? '?' . $parts['query'] : '' ) . ( isset( $parts['fragment'] ) ? '#' . $parts['fragment'] : '' );
+		}
+		return esc_url_raw( $target );
+	}
+
+	/**
+	 * Date in the stored form (UTC, `Y-m-d H:i:s`) or null.
+	 *
+	 * @param mixed $value ISO date, MySQL date or empty.
+	 */
+	private static function date( $value ): ?string {
+		if ( ! $value ) {
+			return null;
+		}
+		$time = strtotime( (string) $value . ( preg_match( '/Z|[+-]\d\d:?\d\d$/', (string) $value ) ? '' : ' UTC' ) );
+		return $time ? gmdate( 'Y-m-d H:i:s', $time ) : null;
+	}
+
+	/**
+	 * Checks a prepared row. Messages say what is wrong and what to do (voice.md).
+	 *
+	 * @param array<string,mixed> $row        Prepared row.
+	 * @param int                 $exclude_id ID of the row being updated, 0 for a new one.
+	 * @return true|WP_Error
+	 */
+	public static function validate( array $row, int $exclude_id = 0 ) {
+		if ( '' === $row['source'] || ( '/' === $row['source'] && 'exact' !== $row['match_type'] ) ) {
+			return self::error( 'fair_redirect_source_missing', __( 'The source is missing. Enter the path that should redirect, for example /old-page.', 'fair-redirect' ) );
+		}
+		if ( 'regex' === $row['match_type'] && ! self::regex_valid( $row['source'], $row['ignore_case'] ) ) {
+			return self::error( 'fair_redirect_regex_invalid', __( 'The regular expression is not valid. Check brackets and special characters, or use the match type Exact.', 'fair-redirect' ) );
+		}
+		if ( ! in_array( $row['status_code'], self::CODES, true ) ) {
+			return self::error( 'fair_redirect_code_invalid', __( 'This status code is not supported. Choose 301, 302, 303, 307, 308, 410 or 451.', 'fair-redirect' ) );
+		}
+		if ( 'url' === $row['target_type'] && '' === $row['target'] ) {
+			return self::error( 'fair_redirect_target_missing', __( 'The target is missing. Enter a URL or a path like /new-page.', 'fair-redirect' ) );
+		}
+		if ( 'post' === $row['target_type'] && ! get_post( $row['target_id'] ) ) {
+			return self::error( 'fair_redirect_target_missing', __( 'The target post does not exist. Choose another post or enter a URL.', 'fair-redirect' ) );
+		}
+		if ( 'term' === $row['target_type'] && ! get_term( $row['target_id'] ) ) {
+			return self::error( 'fair_redirect_target_missing', __( 'The target term does not exist. Choose another one or enter a URL.', 'fair-redirect' ) );
+		}
+		if ( 'exact' === $row['match_type'] && 'url' === $row['target_type'] && ! $row['conditions'] && self::is_self( $row ) ) {
+			return self::error( 'fair_redirect_loop', __( 'The source and the target are the same URL, which would loop. Enter a different target.', 'fair-redirect' ) );
+		}
+		if ( 'short' === $row['kind'] && url_to_postid( home_url( $row['source'] ) ) ) {
+			return self::error( 'fair_redirect_short_taken', __( 'A page of the site already uses this URL. Choose another name for the short link.', 'fair-redirect' ), 409 );
+		}
+		if ( $row['starts_at'] && $row['ends_at'] && $row['starts_at'] >= $row['ends_at'] ) {
+			return self::error( 'fair_redirect_dates', __( 'The end date is before the start date. Change one of them.', 'fair-redirect' ) );
+		}
+		$existing = self::find_duplicate( $row, $exclude_id );
+		if ( $existing ) {
+			return self::error(
+				'fair_redirect_duplicate',
+				sprintf(
+					/* translators: %d: ID of the existing redirect */
+					__( 'A redirect for this source already exists (ID %d). Edit that one or change the source.', 'fair-redirect' ),
+					$existing
+				),
+				409
+			);
+		}
+		return true;
+	}
+
+	/**
+	 * Whether a regular expression compiles. preg_match() warns on invalid patterns; the warning is
+	 * caught here instead of reaching the page.
+	 *
+	 * @param string $pattern     Pattern without delimiters.
+	 * @param bool   $ignore_case Case-insensitive.
+	 */
+	public static function regex_valid( string $pattern, bool $ignore_case ): bool {
+		set_error_handler( static fn() => true ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- turns the warning of an invalid pattern into a return value.
+		$result = preg_match( self::regex( $pattern, $ignore_case ), '' );
+		restore_error_handler();
+		return false !== $result;
+	}
+
+	/**
+	 * Pattern with delimiters and flags.
+	 *
+	 * @param string $pattern     Pattern as entered.
+	 * @param bool   $ignore_case Case-insensitive.
+	 */
+	public static function regex( string $pattern, bool $ignore_case ): string {
+		return '~' . str_replace( '~', '\~', $pattern ) . '~u' . ( $ignore_case ? 'i' : '' );
+	}
+
+	/**
+	 * Whether an exact redirect points to its own source.
+	 *
+	 * @param array<string,mixed> $row Prepared row.
+	 */
+	private static function is_self( array $row ): bool {
+		if ( ! Path::is_local( $row['target'] ) ) {
+			return false;
+		}
+		$source = Path::split( $row['source'] );
+		$target = Path::split( $row['target'] );
+		return Path::key( $source['path'], true, true ) === Path::key( $target['path'], true, true ) && $source['query'] === $target['query'];
+	}
+
+	/**
+	 * ID of another redirect with the same source and match type, 0 when there is none.
+	 *
+	 * @param array<string,mixed> $row        Prepared row.
+	 * @param int                 $exclude_id Row to leave out.
+	 */
+	public static function find_duplicate( array $row, int $exclude_id = 0 ): int {
+		global $wpdb;
+		$hash = self::source_hash( $row );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, source, conditions FROM %i WHERE source_hash = %s AND match_type = %s AND id <> %d', self::table(), $hash, $row['match_type'], $exclude_id ), ARRAY_A );
+		foreach ( (array) $rows as $other ) {
+			// Same source with different conditions or query arguments is allowed: that is how one path goes to
+			// two targets. The hash already says the paths are equal under the flags.
+			if ( self::decode( $other['conditions'] ) === $row['conditions'] && Path::args( Path::split( $other['source'] )['query'] ) == Path::args( Path::split( $row['source'] )['query'] ) ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- same arguments in any order.
+				return (int) $other['id'];
+			}
+		}
+		return 0;
+	}
+
+	/**
+	 * Hash of the source: for exact sources over the compared form of the path, for patterns over the pattern.
+	 *
+	 * @param array<string,mixed> $row Prepared row.
+	 */
+	public static function source_hash( array $row ): string {
+		if ( 'exact' !== $row['match_type'] ) {
+			return md5( $row['match_type'] . ':' . $row['source'] );
+		}
+		return Path::hash( Path::split( $row['source'] )['path'], $row['ignore_case'], $row['ignore_slash'] );
+	}
+
+	/**
+	 * Adds a redirect.
+	 *
+	 * @param array<string,mixed> $data Input.
+	 * @return int|WP_Error ID of the new row.
+	 */
+	public static function insert( array $data ) {
+		global $wpdb;
+		$base = self::defaults();
+		if ( 'short' === ( $data['kind'] ?? '' ) ) {
+			$settings            = fair_redirect_get_settings();
+			$base['status_code'] = $settings['short_code'];
+			$base['nofollow']    = $settings['short_nofollow'];
+		}
+		$row   = self::prepare( $data, $base );
+		$valid = self::validate( $row );
+		if ( true !== $valid ) {
+			return $valid;
+		}
+		$now = current_time( 'mysql', true );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- own table.
+		$ok = $wpdb->insert(
+			self::table(),
+			self::to_db( $row ) + array(
+				'created_by' => get_current_user_id(),
+				'created_at' => $now,
+				'updated_at' => $now,
+			)
+		);
+		if ( ! $ok ) {
+			return self::error( 'fair_redirect_db', __( 'The redirect was not saved. Try again; if it fails again, check the database connection.', 'fair-redirect' ), 500 );
+		}
+		$id = (int) $wpdb->insert_id;
+		self::changed();
+		return $id;
+	}
+
+	/**
+	 * Changes a redirect.
+	 *
+	 * @param int                 $id   Redirect ID.
+	 * @param array<string,mixed> $data Changed fields.
+	 * @return true|WP_Error
+	 */
+	public static function update( int $id, array $data ) {
+		global $wpdb;
+		$current = self::get( $id );
+		if ( ! $current ) {
+			return self::error( 'fair_redirect_not_found', __( 'This redirect does not exist. It may have been deleted already.', 'fair-redirect' ), 404 );
+		}
+		$row   = self::prepare( $data, array_intersect_key( $current, self::defaults() ) );
+		$valid = self::validate( $row, $id );
+		if ( true !== $valid ) {
+			return $valid;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+		$ok = $wpdb->update( self::table(), self::to_db( $row ) + array( 'updated_at' => current_time( 'mysql', true ) ), array( 'id' => $id ) );
+		if ( false === $ok ) {
+			return self::error( 'fair_redirect_db', __( 'The redirect was not saved. Try again; if it fails again, check the database connection.', 'fair-redirect' ), 500 );
+		}
+		self::changed();
+		return true;
+	}
+
+	/**
+	 * Sets one column on many rows without validation; for enable, disable and group changes.
+	 *
+	 * @param int[]  $ids    Redirect IDs.
+	 * @param string $column enabled, group_name or status_code.
+	 * @param mixed  $value  New value.
+	 * @return int Rows changed.
+	 */
+	public static function set( array $ids, string $column, $value ): int {
+		global $wpdb;
+		if ( ! $ids || ! in_array( $column, array( 'enabled', 'group_name', 'status_code' ), true ) ) {
+			return 0;
+		}
+		$ids = array_map( 'absint', $ids );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own table; the IN list is one %d per ID.
+		$count = (int) $wpdb->query( $wpdb->prepare( 'UPDATE %i SET %i = %s, updated_at = %s WHERE id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')', array_merge( array( self::table(), $column, $value, current_time( 'mysql', true ) ), $ids ) ) );
+		self::changed();
+		return $count;
+	}
+
+	/**
+	 * Deletes redirects and their statistics.
+	 *
+	 * @param int[] $ids Redirect IDs.
+	 * @return int Rows deleted.
+	 */
+	public static function delete( array $ids ): int {
+		global $wpdb;
+		$ids = array_values( array_filter( array_map( 'absint', $ids ) ) );
+		if ( ! $ids ) {
+			return 0;
+		}
+		$in     = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$tables = fair_redirect_tables();
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own tables; the IN list is one %d per ID.
+		$count = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE id IN ($in)", array_merge( array( $tables['redirects'] ), $ids ) ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE redirect_id IN ($in)", array_merge( array( $tables['stats'] ), $ids ) ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE redirect_id IN ($in)", array_merge( array( $tables['referrers'] ), $ids ) ) );
+		// phpcs:enable
+		self::changed();
+		return $count;
+	}
+
+	/**
+	 * Deletes every redirect with one origin, e.g. to undo an import.
+	 *
+	 * @param string $origin Origin, e.g. `import:redirection`.
+	 * @return int Rows deleted.
+	 */
+	public static function delete_origin( string $origin ): int {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+		$ids     = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE origin = %s', self::table(), $origin ) ) );
+		$deleted = 0;
+		foreach ( array_chunk( $ids, 500 ) as $chunk ) {
+			$deleted += self::delete( $chunk );
+		}
+		return $deleted;
+	}
+
+	/**
+	 * Moves every short link to a new prefix after the setting changed.
+	 *
+	 * @param string $from Previous prefix.
+	 * @param string $to   New prefix.
+	 * @return int Short links moved.
+	 */
+	public static function move_short_prefix( string $from, string $to ): int {
+		global $wpdb;
+		$moved = 0;
+		foreach ( self::query( array( 'kind' => 'short' ) ) as $row ) {
+			if ( ! str_starts_with( $row['source'], '/' . $from . '/' ) ) {
+				continue;
+			}
+			$source = '/' . $to . '/' . substr( $row['source'], strlen( $from ) + 2 );
+			$hash   = Path::hash( $source, $row['ignore_case'], $row['ignore_slash'] );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+			$moved += (int) $wpdb->update(
+				self::table(),
+				array(
+					'source'      => $source,
+					'source_hash' => $hash,
+				),
+				array( 'id' => $row['id'] )
+			);
+		}
+		self::changed();
+		return $moved;
+	}
+
+	/**
+	 * One redirect.
+	 *
+	 * @param int $id Redirect ID.
+	 * @return array<string,mixed>|null
+	 */
+	public static function get( int $id ): ?array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', self::table(), $id ), ARRAY_A );
+		return $row ? self::from_db( $row ) : null;
+	}
+
+	/**
+	 * Redirects for a list.
+	 *
+	 * @param array<string,mixed> $args search, kind, origin, enabled, match_type, status_code, group, orderby, order, page, per_page (0 = all).
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function query( array $args = array() ): array {
+		global $wpdb;
+		list( $where, $values ) = self::where( $args );
+		$orderby                = in_array( $args['orderby'] ?? '', array( 'id', 'source', 'hits', 'last_hit', 'created_at', 'updated_at', 'position', 'status_code' ), true ) ? $args['orderby'] : 'id';
+		$order                  = 'asc' === strtolower( (string) ( $args['order'] ?? 'desc' ) ) ? 'ASC' : 'DESC';
+		$per_page               = (int) ( $args['per_page'] ?? 0 );
+		$limit                  = '';
+		if ( $per_page > 0 ) {
+			$limit = $wpdb->prepare( ' LIMIT %d OFFSET %d', $per_page, max( 0, ( (int) ( $args['page'] ?? 1 ) - 1 ) * $per_page ) );
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- own table; $where holds placeholders only, $order is ASC or DESC, $limit is prepared.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE $where ORDER BY %i $order, id $order", array_merge( array( self::table() ), $values, array( $orderby ) ) ) . $limit, ARRAY_A );
+		return array_map( array( self::class, 'from_db' ), (array) $rows );
+	}
+
+	/**
+	 * Number of redirects for a list.
+	 *
+	 * @param array<string,mixed> $args As query().
+	 */
+	public static function count( array $args = array() ): int {
+		global $wpdb;
+		list( $where, $values ) = self::where( $args );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own table; $where holds placeholders only.
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE $where", array_merge( array( self::table() ), $values ) ) );
+	}
+
+	/**
+	 * WHERE clause with placeholders and its values.
+	 *
+	 * @param array<string,mixed> $args Filters.
+	 * @return array{0: string, 1: array<int,mixed>}
+	 */
+	private static function where( array $args ): array {
+		global $wpdb;
+		$where  = array( '1=1' );
+		$values = array();
+		foreach ( array( 'kind', 'origin', 'match_type', 'group_name' ) as $column ) {
+			if ( isset( $args[ $column ] ) && '' !== $args[ $column ] ) {
+				$where[]  = "$column = %s";
+				$values[] = (string) $args[ $column ];
+			}
+		}
+		if ( isset( $args['status_code'] ) && $args['status_code'] ) {
+			$where[]  = 'status_code = %d';
+			$values[] = (int) $args['status_code'];
+		}
+		if ( isset( $args['enabled'] ) && null !== $args['enabled'] && '' !== $args['enabled'] ) {
+			$where[]  = 'enabled = %d';
+			$values[] = (int) rest_sanitize_boolean( $args['enabled'] );
+		}
+		if ( isset( $args['origin_prefix'] ) && '' !== $args['origin_prefix'] ) {
+			$where[]  = 'origin LIKE %s';
+			$values[] = $wpdb->esc_like( (string) $args['origin_prefix'] ) . '%';
+		}
+		if ( ! empty( $args['search'] ) ) {
+			$like    = '%' . $wpdb->esc_like( (string) $args['search'] ) . '%';
+			$where[] = '(source LIKE %s OR target LIKE %s OR note LIKE %s OR group_name LIKE %s)';
+			$values  = array_merge( $values, array( $like, $like, $like, $like ) );
+		}
+		return array( implode( ' AND ', $where ), $values );
+	}
+
+	/**
+	 * Enabled exact redirects whose source hash is one of the given; the one query per page view.
+	 *
+	 * @param string[] $hashes Candidate hashes from Path::candidates().
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function find_exact( array $hashes ): array {
+		global $wpdb;
+		if ( ! $hashes ) {
+			return array();
+		}
+		$in = implode( ',', array_fill( 0, count( $hashes ), '%s' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- own table, read on every page view, the IN list is one %s per hash. Object cache would go stale across requests that change redirects.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE source_hash IN ($in) AND match_type = 'exact' AND enabled = 1 ORDER BY position ASC, id ASC", array_merge( array( self::table() ), $hashes ) ), ARRAY_A );
+		return array_map( array( self::class, 'from_db' ), (array) $rows );
+	}
+
+	/**
+	 * Every redirect with a given target; used when a post's URL changes and to find chains.
+	 *
+	 * @param string $type   post, term or url.
+	 * @param int    $id     Target ID for post and term.
+	 * @param string $target Target for url.
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function find_by_target( string $type, int $id = 0, string $target = '' ): array {
+		global $wpdb;
+		if ( 'url' === $type ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE target_type = 'url' AND target = %s", self::table(), $target ), ARRAY_A );
+		} else {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE target_type = %s AND target_id = %d', self::table(), $type, $id ), ARRAY_A );
+		}
+		return array_map( array( self::class, 'from_db' ), (array) $rows );
+	}
+
+	/**
+	 * The cache the front end reads instead of the table: number of enabled exact redirects and the enabled
+	 * pattern redirects in order. Autoloaded, so a page view without an exact candidate costs no query.
+	 *
+	 * @return array{exact: int, patterns: array<int,array<string,mixed>>}
+	 */
+	public static function cache(): array {
+		$cache = get_option( self::CACHE, null );
+		if ( ! is_array( $cache ) || ! isset( $cache['exact'], $cache['patterns'] ) ) {
+			$cache = self::rebuild();
+		}
+		return $cache;
+	}
+
+	/**
+	 * Rebuilds the cache from the table.
+	 *
+	 * @return array{exact: int, patterns: array<int,array<string,mixed>>}
+	 */
+	public static function rebuild(): array {
+		global $wpdb;
+		$table = self::table();
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, builds the cache.
+		$exact = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE match_type = 'exact' AND enabled = 1", $table ) );
+		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE match_type IN ('wildcard','regex') AND enabled = 1 ORDER BY position ASC, id ASC", $table ), ARRAY_A );
+		// phpcs:enable
+		$cache = array(
+			'exact'    => $exact,
+			'patterns' => array_map(
+				static fn( $row ) => array_diff_key( self::from_db( $row ), array_flip( array( 'note', 'hits', 'last_hit', 'created_by', 'created_at', 'updated_at', 'origin' ) ) ),
+				(array) $rows
+			),
+		);
+		update_option( self::CACHE, $cache, true );
+		return $cache;
+	}
+
+	/**
+	 * Defers cache rebuilds until resume(); for imports that write thousands of rows.
+	 */
+	public static function defer(): void {
+		self::$deferred = true;
+	}
+
+	/**
+	 * Ends defer() and rebuilds the cache once.
+	 */
+	public static function resume(): void {
+		self::$deferred = false;
+		self::changed();
+	}
+
+	/**
+	 * Called after every write.
+	 */
+	private static function changed(): void {
+		if ( self::$deferred ) {
+			return;
+		}
+		self::rebuild();
+		/**
+		 * Redirects changed: a page cache can purge here.
+		 */
+		do_action( 'fair_redirect_redirects_changed' );
+	}
+
+	/**
+	 * Counts a hit on the redirect's own counter.
+	 *
+	 * @param int $id Redirect ID.
+	 */
+	public static function count_hit( int $id ): void {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one write per redirect.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET hits = hits + 1, last_hit = %s WHERE id = %d', self::table(), current_time( 'mysql', true ), $id ) );
+	}
+
+	/**
+	 * Stored row → typed array.
+	 *
+	 * @param array<string,mixed> $row Database row.
+	 * @return array<string,mixed>
+	 */
+	public static function from_db( array $row ): array {
+		foreach ( array( 'id', 'target_id', 'status_code', 'position', 'hits', 'created_by' ) as $key ) {
+			$row[ $key ] = (int) ( $row[ $key ] ?? 0 );
+		}
+		foreach ( array( 'ignore_case', 'ignore_slash', 'enabled', 'nofollow' ) as $key ) {
+			$row[ $key ] = (bool) (int) ( $row[ $key ] ?? 0 );
+		}
+		$row['conditions'] = self::decode( $row['conditions'] ?? '' );
+		unset( $row['source_hash'] );
+		return $row;
+	}
+
+	/**
+	 * Prepared row → columns.
+	 *
+	 * @param array<string,mixed> $row Prepared row.
+	 * @return array<string,mixed>
+	 */
+	private static function to_db( array $row ): array {
+		$columns                = array_intersect_key( $row, self::defaults() );
+		$columns['source_hash'] = self::source_hash( $row );
+		$columns['conditions']  = $row['conditions'] ? wp_json_encode( $row['conditions'] ) : null;
+		foreach ( array( 'ignore_case', 'ignore_slash', 'enabled', 'nofollow' ) as $key ) {
+			$columns[ $key ] = (int) $row[ $key ];
+		}
+		return $columns;
+	}
+
+	/**
+	 * Conditions column → array.
+	 *
+	 * @param mixed $json Stored JSON.
+	 * @return array<int,array<string,string>>
+	 */
+	private static function decode( $json ): array {
+		$value = $json ? json_decode( (string) $json, true ) : array();
+		return is_array( $value ) ? $value : array();
+	}
+
+	/**
+	 * Error with a status for REST.
+	 *
+	 * @param string $code    Error code.
+	 * @param string $message Message for the user.
+	 * @param int    $status  HTTP status.
+	 */
+	private static function error( string $code, string $message, int $status = 400 ): WP_Error {
+		return new WP_Error( $code, $message, array( 'status' => $status ) );
+	}
+}

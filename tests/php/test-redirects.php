@@ -1,0 +1,551 @@
+<?php
+/**
+ * Redirect engine: store validation, matching (types, flags, query modes, schedule, conditions), the
+ * front-end hook and the number of queries per page view.
+ *
+ * @package Fair\Redirect
+ */
+
+use Fair\Redirect\Conditions;
+use Fair\Redirect\Matcher;
+use Fair\Redirect\Path;
+use Fair\Redirect\Redirect_Store;
+use Fair\Redirect\Redirector;
+
+/**
+ * Tests for src/class-redirect-store.php, src/class-matcher.php and src/class-redirector.php.
+ */
+class Test_Redirects extends WP_UnitTestCase {
+
+	/**
+	 * Redirects sent by Redirector::handle(): [location, status].
+	 *
+	 * @var array<int,array{0: string, 1: int}>
+	 */
+	private array $sent = array();
+
+	public function set_up(): void {
+		parent::set_up();
+		$this->sent = array();
+		add_filter( 'fair_redirect_exit', '__return_false' );
+		add_filter(
+			'wp_redirect',
+			function ( $location, $status ) {
+				$this->sent[] = array( $location, $status );
+				// Stops wp_redirect() before it sends headers, which PHPUnit has already sent.
+				return false;
+			},
+			10,
+			2
+		);
+		Redirect_Store::rebuild();
+	}
+
+	/**
+	 * Adds a redirect or fails the test.
+	 *
+	 * @param array<string,mixed> $data Redirect.
+	 */
+	private function add( array $data ): int {
+		$id = Redirect_Store::insert( $data + array( 'target' => '/new' ) );
+		$this->assertIsInt( $id, is_wp_error( $id ) ? $id->get_error_message() : '' );
+		return $id;
+	}
+
+	/**
+	 * Target URL for a request, or null.
+	 *
+	 * @param string              $uri     Request URI.
+	 * @param array<string,mixed> $context Context overrides.
+	 */
+	private function target( string $uri, array $context = array() ): ?string {
+		$match = Matcher::find( $uri, $context + $this->context() );
+		return $match ? $match['url'] : null;
+	}
+
+	/**
+	 * A neutral request context.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function context(): array {
+		return array(
+			'logged_in' => false,
+			'roles'     => array(),
+			'mobile'    => false,
+			'language'  => '',
+			'referrer'  => '',
+			'agent'     => 'Mozilla/5.0',
+			'cookies'   => array(),
+			'not_found' => true,
+		);
+	}
+
+	public function test_paths_are_compared_decoded_and_relative_to_the_home_url(): void {
+		$this->assertSame( '/café', Path::split( '/caf%C3%A9' )['path'] );
+		$this->assertSame( '/a/b', Path::split( home_url( '/a//b' ) )['path'] );
+		$this->assertSame( 'x=1', Path::split( '/a?x=1' )['query'] );
+	}
+
+	public function test_exact_redirect_with_case_and_slash_flags(): void {
+		$this->add( array( 'source' => '/Old-Page/' ) );
+		$this->assertSame( home_url( '/new' ), $this->target( '/old-page' ) );
+		$this->assertSame( home_url( '/new' ), $this->target( '/OLD-PAGE/' ) );
+
+		$this->add(
+			array(
+				'source'       => '/Strict',
+				'ignore_case'  => false,
+				'ignore_slash' => false,
+			)
+		);
+		$this->assertNotNull( $this->target( '/Strict' ) );
+		$this->assertNull( $this->target( '/strict' ) );
+		$this->assertNull( $this->target( '/Strict/' ) );
+	}
+
+	public function test_wildcard_carries_the_rest_over(): void {
+		$this->add(
+			array(
+				'source'     => '/blog/*',
+				'target'     => '/news/*',
+				'match_type' => 'wildcard',
+			)
+		);
+		$this->assertSame( home_url( '/news/2024/hello' ), $this->target( '/blog/2024/hello' ) );
+		$this->assertNull( $this->target( '/blogger' ) );
+	}
+
+	public function test_regex_with_captures(): void {
+		$this->add(
+			array(
+				'source'     => '^/product/(\d+)$',
+				'target'     => '/shop/item-$1',
+				'match_type' => 'regex',
+			)
+		);
+		$this->assertSame( home_url( '/shop/item-42' ), $this->target( '/product/42' ) );
+		$this->assertNull( $this->target( '/product/abc' ) );
+	}
+
+	public function test_invalid_regex_is_refused_on_save_and_never_breaks_a_page_view(): void {
+		$result = Redirect_Store::insert(
+			array(
+				'source'     => '/(unclosed',
+				'target'     => '/x',
+				'match_type' => 'regex',
+			)
+		);
+		$this->assertWPError( $result );
+		$this->assertSame( 'fair_redirect_regex_invalid', $result->get_error_code() );
+
+		// A broken pattern that reached the cache anyway is skipped.
+		update_option(
+			Redirect_Store::CACHE,
+			array(
+				'exact'    => 0,
+				'patterns' => array( Redirect_Store::prepare( array( 'source' => '/(broken', 'match_type' => 'regex', 'target' => '/x' ), Redirect_Store::defaults() ) + array( 'id' => 99 ) ),
+			)
+		);
+		$this->assertNull( $this->target( '/anything' ) );
+	}
+
+	public function test_query_modes(): void {
+		$this->add(
+			array(
+				'source'     => '/pass',
+				'query_mode' => 'pass',
+			)
+		);
+		$this->add(
+			array(
+				'source'     => '/ignore',
+				'query_mode' => 'ignore',
+			)
+		);
+		$this->add(
+			array(
+				'source'     => '/exact?id=5',
+				'query_mode' => 'exact',
+			)
+		);
+		$this->assertSame( home_url( '/new?utm=x' ), $this->target( '/pass?utm=x' ) );
+		$this->assertSame( home_url( '/new' ), $this->target( '/ignore?utm=x' ) );
+		$this->assertNotNull( $this->target( '/exact?id=5' ) );
+		$this->assertNull( $this->target( '/exact?id=5&b=1' ) );
+		$this->assertNull( $this->target( '/exact' ) );
+	}
+
+	public function test_a_source_with_a_query_needs_those_arguments(): void {
+		$this->add( array( 'source' => '/page?id=5' ) );
+		$this->assertNotNull( $this->target( '/page?id=5&utm=x' ) );
+		$this->assertNull( $this->target( '/page?id=6' ) );
+	}
+
+	public function test_status_codes_and_gone_without_target(): void {
+		foreach ( array( 301, 302, 303, 307, 308 ) as $code ) {
+			$this->add(
+				array(
+					'source'      => "/code-$code",
+					'status_code' => $code,
+				)
+			);
+			$this->assertSame( $code, Matcher::find( "/code-$code", $this->context() )['code'] );
+		}
+		$id    = $this->add(
+			array(
+				'source'      => '/gone',
+				'status_code' => 410,
+				'target'      => '/ignored',
+			)
+		);
+		$match = Matcher::find( '/gone', $this->context() );
+		$this->assertSame( 410, $match['code'] );
+		$this->assertSame( '', $match['url'] );
+		$this->assertSame( 'none', Redirect_Store::get( $id )['target_type'] );
+	}
+
+	public function test_post_target_follows_permalink_changes(): void {
+		$this->set_permalink_structure( '/%postname%/' );
+		$post = self::factory()->post->create( array( 'post_name' => 'first-name' ) );
+		$this->add(
+			array(
+				'source'      => '/old',
+				'target_type' => 'post',
+				'target_id'   => $post,
+			)
+		);
+		wp_update_post(
+			array(
+				'ID'        => $post,
+				'post_name' => 'second-name',
+			)
+		);
+		$this->assertSame( home_url( '/second-name/' ), $this->target( '/old' ) );
+	}
+
+	public function test_schedule(): void {
+		$this->add(
+			array(
+				'source'    => '/later',
+				'starts_at' => gmdate( 'c', time() + HOUR_IN_SECONDS ),
+			)
+		);
+		$this->add(
+			array(
+				'source'  => '/over',
+				'ends_at' => gmdate( 'c', time() - HOUR_IN_SECONDS ),
+			)
+		);
+		$this->add(
+			array(
+				'source'    => '/now',
+				'starts_at' => gmdate( 'c', time() - HOUR_IN_SECONDS ),
+				'ends_at'   => gmdate( 'c', time() + HOUR_IN_SECONDS ),
+			)
+		);
+		$this->assertNull( $this->target( '/later' ) );
+		$this->assertNull( $this->target( '/over' ) );
+		$this->assertNotNull( $this->target( '/now' ) );
+	}
+
+	public function test_disabled_redirects_do_not_match(): void {
+		$this->add(
+			array(
+				'source'  => '/off',
+				'enabled' => false,
+			)
+		);
+		$this->assertNull( $this->target( '/off' ) );
+	}
+
+	/**
+	 * Condition, a context that passes and one that fails.
+	 *
+	 * @return array<string,array{0: array<string,string>, 1: array<string,mixed>, 2: array<string,mixed>}>
+	 */
+	public static function conditions(): array {
+		return array(
+			'logged in'     => array(
+				array(
+					'type'  => 'login',
+					'value' => 'in',
+				),
+				array( 'logged_in' => true ),
+				array( 'logged_in' => false ),
+			),
+			'role'          => array(
+				array(
+					'type'  => 'role',
+					'value' => 'editor',
+				),
+				array( 'roles' => array( 'editor' ) ),
+				array( 'roles' => array( 'author' ) ),
+			),
+			'mobile'        => array(
+				array(
+					'type'  => 'device',
+					'value' => 'mobile',
+				),
+				array( 'mobile' => true ),
+				array( 'mobile' => false ),
+			),
+			'language'      => array(
+				array(
+					'type'  => 'language',
+					'value' => 'de',
+				),
+				array( 'language' => 'en-us,de;q=0.7' ),
+				array( 'language' => 'en-us,fr;q=0.7' ),
+			),
+			'referrer'      => array(
+				array(
+					'type'     => 'referrer',
+					'operator' => 'contains',
+					'value'    => 'google.',
+				),
+				array( 'referrer' => 'https://www.google.com/' ),
+				array( 'referrer' => '' ),
+			),
+			'cookie absent' => array(
+				array(
+					'type'     => 'cookie',
+					'operator' => 'not_exists',
+					'value'    => 'seen',
+				),
+				array( 'cookies' => array() ),
+				array( 'cookies' => array( 'seen' ) ),
+			),
+			'agent'         => array(
+				array(
+					'type'  => 'agent',
+					'value' => 'iPhone',
+				),
+				array( 'agent' => 'Mozilla (iPhone)' ),
+				array( 'agent' => 'Mozilla (Windows)' ),
+			),
+			'404 only'      => array(
+				array(
+					'type'  => 'not_found',
+					'value' => 'yes',
+				),
+				array( 'not_found' => true ),
+				array( 'not_found' => false ),
+			),
+		);
+	}
+
+	/**
+	 * Every condition type passes and fails.
+	 *
+	 * @dataProvider conditions
+	 *
+	 * @param array<string,string> $condition Condition.
+	 * @param array<string,mixed>  $pass      Context that passes.
+	 * @param array<string,mixed>  $fail      Context that fails.
+	 */
+	public function test_condition( array $condition, array $pass, array $fail ): void {
+		$this->add(
+			array(
+				'source'     => '/conditional',
+				'conditions' => array( $condition ),
+			)
+		);
+		$this->assertNotNull( $this->target( '/conditional', $pass ) );
+		$this->assertNull( $this->target( '/conditional', $fail ) );
+	}
+
+	public function test_same_source_with_different_conditions_is_allowed_but_a_duplicate_is_not(): void {
+		$this->add( array( 'source' => '/twice' ) );
+		$this->add(
+			array(
+				'source'     => '/twice',
+				'target'     => '/mobile',
+				'conditions' => array(
+					array(
+						'type'  => 'device',
+						'value' => 'mobile',
+					),
+				),
+			)
+		);
+		$duplicate = Redirect_Store::insert(
+			array(
+				'source' => '/TWICE/',
+				'target' => '/x',
+			)
+		);
+		$this->assertWPError( $duplicate );
+		$this->assertSame( 'fair_redirect_duplicate', $duplicate->get_error_code() );
+	}
+
+	public function test_validation_messages(): void {
+		$this->assertSame( 'fair_redirect_source_missing', Redirect_Store::insert( array( 'source' => '' ) )->get_error_code() );
+		$this->assertSame(
+			'fair_redirect_target_missing',
+			Redirect_Store::insert(
+				array(
+					'source' => '/a',
+					'target' => '',
+				)
+			)->get_error_code()
+		);
+		$this->assertSame(
+			'fair_redirect_loop',
+			Redirect_Store::insert(
+				array(
+					'source' => '/same',
+					'target' => home_url( '/same/' ),
+				)
+			)->get_error_code()
+		);
+	}
+
+	public function test_local_targets_are_stored_as_paths(): void {
+		$id = $this->add(
+			array(
+				'source' => '/a',
+				'target' => home_url( '/b?x=1' ),
+			)
+		);
+		$this->assertSame( '/b?x=1', Redirect_Store::get( $id )['target'] );
+	}
+
+	public function test_no_query_without_redirects_and_one_for_an_exact_lookup(): void {
+		global $wpdb;
+		Redirect_Store::rebuild();
+		$before = $wpdb->num_queries;
+		Matcher::find( '/nothing', $this->context() );
+		$this->assertSame( 0, $wpdb->num_queries - $before );
+
+		$this->add( array( 'source' => '/exists' ) );
+		$this->add(
+			array(
+				'source'     => '/pattern/*',
+				'match_type' => 'wildcard',
+			)
+		);
+		$before = $wpdb->num_queries;
+		Matcher::find( '/pattern/x', $this->context() );
+		$this->assertSame( 1, $wpdb->num_queries - $before );
+	}
+
+	public function test_protected_paths_never_redirect(): void {
+		$this->add(
+			array(
+				'source'     => '/*',
+				'match_type' => 'wildcard',
+				'target'     => '/elsewhere',
+			)
+		);
+		foreach ( array( '/wp-admin/', '/wp-login.php', '/wp-json/wp/v2/posts', '/xmlrpc.php', '/wp-cron.php' ) as $path ) {
+			$this->assertTrue( Redirector::is_protected( $path ), $path );
+		}
+		$this->assertFalse( Redirector::is_protected( '/wp-admin-guide' ) );
+	}
+
+	public function test_front_end_sends_the_redirect_and_counts_it(): void {
+		$id = $this->add(
+			array(
+				'source'      => '/from-here',
+				'status_code' => 302,
+			)
+		);
+		$this->go_to( '/from-here' );
+		$_SERVER['REQUEST_URI']    = '/from-here';
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		Redirector::handle();
+		$this->assertSame( array( array( home_url( '/new' ), 302 ) ), $this->sent );
+		$this->assertSame( 1, Redirect_Store::get( $id )['hits'] );
+	}
+
+	public function test_front_end_ignores_post_requests(): void {
+		$this->add( array( 'source' => '/form' ) );
+		$this->go_to( '/form' );
+		$_SERVER['REQUEST_URI']    = '/form';
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		Redirector::handle();
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		$this->assertSame( array(), $this->sent );
+	}
+
+	public function test_short_links_live_below_the_prefix(): void {
+		$id  = $this->add(
+			array(
+				'source' => 'partner',
+				'kind'   => 'short',
+				'target' => 'https://example.com/?ref=1',
+			)
+		);
+		$row = Redirect_Store::get( $id );
+		$this->assertSame( '/go/partner', $row['source'] );
+		$this->assertSame( 307, $row['status_code'] );
+		$this->assertTrue( $row['nofollow'] );
+		$this->assertSame( 'https://example.com/?ref=1', $this->target( '/go/partner' ) );
+
+		update_option( 'fair_redirect_settings', array_merge( fair_redirect_get_settings(), array( 'short_prefix' => 'out' ) ) );
+		$this->assertSame( '/out/partner', Redirect_Store::get( $id )['source'] );
+		$this->assertNotNull( $this->target( '/out/partner' ) );
+	}
+
+	public function test_short_link_prefix_that_hides_a_page_is_refused(): void {
+		self::factory()->post->create(
+			array(
+				'post_type'  => 'page',
+				'post_name'  => 'links',
+				'post_title' => 'Links',
+			)
+		);
+		update_option( 'fair_redirect_settings', array( 'short_prefix' => 'links' ) );
+		$this->assertSame( 'go', fair_redirect_get_settings()['short_prefix'] );
+	}
+
+	public function test_conditions_are_sanitized(): void {
+		$clean = Conditions::sanitize(
+			array(
+				array(
+					'type'  => 'unknown',
+					'value' => 'x',
+				),
+				array(
+					'type'     => 'device',
+					'operator' => 'bogus',
+					'value'    => 'tablet',
+				),
+			)
+		);
+		$this->assertSame(
+			array(
+				array(
+					'type'     => 'device',
+					'operator' => 'is',
+					'value'    => 'mobile',
+				),
+			),
+			$clean
+		);
+	}
+
+	public function test_delete_by_origin_removes_exactly_those_rows(): void {
+		$this->add(
+			array(
+				'source' => '/manual',
+				'origin' => 'manual',
+			)
+		);
+		$this->add(
+			array(
+				'source' => '/imported-1',
+				'origin' => 'import:redirection',
+			)
+		);
+		$this->add(
+			array(
+				'source' => '/imported-2',
+				'origin' => 'import:redirection',
+			)
+		);
+		$this->assertSame( 2, Redirect_Store::delete_origin( 'import:redirection' ) );
+		$this->assertSame( 1, Redirect_Store::count() );
+	}
+}

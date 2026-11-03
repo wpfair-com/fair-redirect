@@ -12,11 +12,15 @@ This file describes the target of V1 (milestone V1, issues #1 to #40). A part th
 |---|---|
 | `fair-redirect.php` | Plugin header, loads `build/build.php` and `src/`, admin menu, translations, activation |
 | `uninstall.php` | Drops the tables, options, capability and cron events unless "Keep redirects" is on |
-| `src/settings.php` | The settings option: defaults, schema, sanitizing, preload (#15) |
+| `src/plugin.php` | Loads the classes and registers their hooks; runs without the build, so redirects work while the admin page is not built |
+| `src/settings.php` | The settings option: defaults, schema, sanitizing, roles, preload (#15) |
 | `src/schema.php` | Migration runner and migrations, ported from wpfair-com/boilerplate#62 (#4) |
 | `src/class-redirect-store.php`, `src/class-error-store.php`, `src/class-stats-store.php` | All SQL of the plugin's tables, `$wpdb->prepare()` only (#4, #11, #12) |
+| `src/class-path.php` | Normalises paths: relative to the home URL, decoded, one leading slash; hashes for the lookup |
+| `src/class-conditions.php` | Condition types, sanitizing and checks (#8) |
 | `src/class-matcher.php` | Finds the redirect for a path; no side effects, also used by the URL tester (#5, #14) |
-| `src/class-redirector.php` | Front-end hooks: match, count, send (#5, #8) |
+| `src/class-redirector.php` | Front-end hook: match, send, hand 404s to the log (#5, #8) |
+| `src/class-stats.php` | Hit counting per day and referring host, summaries, cleanup (#11) |
 | `src/class-auto-redirects.php` | Redirects on permalink changes, trash and delete notices (#9) |
 | `src/class-error-log.php` | 404 logging, filters, cleanup (#12) |
 | `src/rest/` | One `WP_REST_Controller` per resource under `fair-redirect/v1` (#6, #12, #14, #16, #17) |
@@ -78,18 +82,18 @@ Nothing personal is stored: no IP addresses, no cookies. The 404 log keeps the l
   - `import/sources`, `import/<source>` (dry run and run), `import/file`, `export` (#16, #17)
 - Settings through the core route `/wp/v2/settings` (field `fair_redirect_settings`).
 - WP-CLI `wp fair-redirect` (#39).
-- Hooks for other code: `fair_redirect_matched` (filter, change or cancel a redirect before it is sent), `fair_redirect_protected_paths` (filter, paths never redirected), `fair_redirect_import_sources` (filter, add an import source), `fair_redirect_migration_failed` (action). Names are final once released.
+- Hooks for other code: `fair_redirect_matched` (filter, change or cancel a redirect before it is sent), `fair_redirect_hit` and `fair_redirect_404` (actions), `fair_redirect_redirects_changed` (action, for page caches), `fair_redirect_protected_paths` (filter, paths never redirected), `fair_redirect_import_sources` (filter, add an import source), `fair_redirect_migration_failed` (action). Names are final once released.
 
 ## Request flow
 
-1. `fair_redirect_redirect_early()` runs on `template_redirect` at priority 1 for front-end GET and HEAD requests only. Admin, login, REST, cron, AJAX, XML-RPC and the paths of `fair_redirect_protected_paths` never redirect.
-2. The path is normalised (relative to the home URL, decoded, one leading slash). With no redirects stored, nothing else happens: no query.
+1. `Redirector::handle()` runs on `template_redirect` at priority 1 (before `redirect_canonical()`) for front-end GET and HEAD requests only. Admin, login, REST, cron, AJAX, XML-RPC and the paths of `fair_redirect_protected_paths` never redirect.
+2. The path is normalised (relative to the home URL, decoded, one leading slash). With no exact redirects stored, no query runs.
 3. Exact redirects: one indexed query on `source_hash`, with the four combinations of case and trailing slash. Candidates are checked against date window, query mode and conditions.
 4. Wildcard and regex redirects come from the autoloaded option `fair_redirect_patterns`, in `position` order. No query.
-5. A match sends the status code (410 and 451 without target) with `X-Redirect-By: Fair Redirect`, counts the hit (one `INSERT … ON DUPLICATE KEY UPDATE` on the daily stats row and the redirect's counter) and exits.
-6. Redirects with the condition "only when the page does not exist" are checked again after WordPress decided the request is a 404. Then the 404 log records the URL (#12).
+5. A match passes the filter `fair_redirect_matched`, fires `fair_redirect_hit` (statistics: the redirect's counter, one `INSERT … ON DUPLICATE KEY UPDATE` on the daily row, one on the referring host) and sends the status code with `X-Redirect-By: Fair Redirect`. 410 and 451 have no target: the theme's 404 template is shown with that status.
+6. WordPress has resolved the request before `template_redirect`, so the condition "only when the page does not exist" is decided in the same pass. No match on a 404 fires `fair_redirect_404`, and the 404 log records the URL (#12).
 
-At most one query per page view for redirects, plus one write when a redirect fires or a 404 is logged.
+At most one query per page view for redirects, plus the statistics writes when a redirect fires or one write when a 404 is logged.
 
 ## Import
 
