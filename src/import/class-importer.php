@@ -1,0 +1,391 @@
+<?php
+/**
+ * Runs imports (#16, #17): the registry of sources, detection, dry run and import in batches, undo, and
+ * rows from a file. Every write goes through Redirect_Store, so imported redirects are validated like
+ * manual ones; what already exists (same source and match type) is counted and left alone.
+ *
+ * @package Fair\Redirect
+ */
+
+namespace Fair\Redirect\Import;
+
+use Fair\Redirect\Error_Log;
+use Fair\Redirect\Error_Store;
+use Fair\Redirect\Redirect_Store;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Import runner.
+ */
+class Importer {
+
+	/** Rows per batch unless the caller asks for fewer. */
+	const BATCH = 500;
+
+	/**
+	 * Every known source, keyed by ID.
+	 *
+	 * @return array<string,Source>
+	 */
+	public static function sources(): array {
+		$sources = array();
+		foreach ( glob( __DIR__ . '/sources/class-*.php' ) as $file ) {
+			require_once $file;
+		}
+		foreach ( get_declared_classes() as $class ) {
+			if ( is_subclass_of( $class, Source::class ) && ! ( new \ReflectionClass( $class ) )->isAbstract() ) {
+				$source                   = new $class();
+				$sources[ $source->id() ] = $source;
+			}
+		}
+		/**
+		 * Import sources; add an instance of a Fair\Redirect\Import\Source subclass to support another plugin.
+		 *
+		 * @param array<string,Source> $sources Sources keyed by ID.
+		 */
+		$sources = (array) apply_filters( 'fair_redirect_import_sources', $sources );
+		ksort( $sources );
+		return array_filter( $sources, static fn( $source ) => $source instanceof Source );
+	}
+
+	/**
+	 * One source.
+	 *
+	 * @param string $id Source ID.
+	 */
+	public static function source( string $id ): ?Source {
+		return self::sources()[ $id ] ?? null;
+	}
+
+	/**
+	 * Sources that have data, with their counts.
+	 *
+	 * @param bool $all Also list sources without data.
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function detect( bool $all = false ): array {
+		$found = array();
+		foreach ( self::sources() as $id => $source ) {
+			$redirects = $source->detect();
+			$errors    = $source->detect_404();
+			if ( ! $all && ! $redirects && ! $errors ) {
+				continue;
+			}
+			$found[] = array(
+				'id'         => $id,
+				'label'      => $source->label(),
+				'redirects'  => $redirects,
+				'errors'     => $errors,
+				'imported'   => Redirect_Store::count( array( 'origin' => 'import:' . $id ) ),
+				'drops_data' => $source->drops_data(),
+				'notes'      => $source->notes(),
+			);
+		}
+		return $found;
+	}
+
+	/**
+	 * One batch of an import or a dry run.
+	 *
+	 * @param Source $source  Source.
+	 * @param string $phase   redirects or 404s.
+	 * @param int    $offset  Items already processed.
+	 * @param int    $limit   Items in this batch.
+	 * @param bool   $dry_run Count only, write nothing.
+	 * @return array{processed: int, created: int, exists: int, skipped: int, reasons: array<string,int>, examples: array<int,array<string,string>>, next: int, done: bool, total: int}
+	 */
+	public static function run( Source $source, string $phase, int $offset, int $limit = self::BATCH, bool $dry_run = false ): array {
+		$limit = max( 1, min( 1000, $limit ) );
+		if ( '404s' === $phase ) {
+			$items = $source->read_404( $offset, $limit );
+			if ( ! $dry_run ) {
+				foreach ( $items as $entry ) {
+					Error_Store::merge( $entry );
+				}
+			}
+			return self::result( count( $items ), count( $items ), 0, array(), $offset, $limit, $source->detect_404() );
+		}
+		return self::items( $source->read( $offset, $limit ), 'import:' . $source->id(), $offset, $limit, $dry_run, $source->detect() );
+	}
+
+	/**
+	 * Imports or checks a list of items.
+	 *
+	 * @param array<int,array<string,mixed>> $items   Items in the stored form, skip items, or `many` groups.
+	 * @param string                         $origin  Origin of the new rows.
+	 * @param int                            $offset  Offset of the batch.
+	 * @param int                            $limit   Size of the batch.
+	 * @param bool                           $dry_run Count only.
+	 * @param int                            $total   Items in the whole source.
+	 * @return array<string,mixed>
+	 */
+	public static function items( array $items, string $origin, int $offset, int $limit, bool $dry_run, int $total ): array {
+		// One row of the other plugin can become several redirects (`many`), e.g. one per condition target.
+		$rows = count( $items );
+		$flat = array();
+		foreach ( $items as $item ) {
+			foreach ( isset( $item['many'] ) ? (array) $item['many'] : array( $item ) as $one ) {
+				$flat[] = $one;
+			}
+		}
+		$items   = $flat;
+		$preview = array();
+		$created = 0;
+		$exists  = 0;
+		$skipped = array();
+		$seen    = array();
+		if ( ! $dry_run ) {
+			Redirect_Store::defer();
+		}
+		foreach ( $items as $item ) {
+			if ( isset( $item['skip'] ) ) {
+				$skipped[] = array(
+					'source' => (string) ( $item['source'] ?? '' ),
+					'reason' => (string) $item['skip'],
+				);
+				$preview[] = self::preview( $item, null, 'skipped', (string) $item['skip'] );
+				continue;
+			}
+			$item['origin'] = $origin;
+			$base           = Redirect_Store::defaults();
+			if ( 'short' === ( $item['kind'] ?? '' ) ) {
+				$settings            = fair_redirect_get_settings();
+				$base['status_code'] = $settings['short_code'];
+				$base['nofollow']    = $settings['short_nofollow'];
+			}
+			$row   = Redirect_Store::prepare( $item, $base );
+			$valid = Redirect_Store::validate( $row );
+			// Two items of the same batch with the same source: the second one exists once the first is in.
+			$key = Redirect_Store::source_hash( $row ) . '|' . $row['match_type'] . '|' . wp_json_encode( $row['conditions'] ) . '|' . $row['source'];
+			if ( true === $valid && isset( $seen[ $key ] ) ) {
+				++$exists;
+				$preview[] = self::preview( $item, $row, 'exists', '' );
+				continue;
+			}
+			if ( true !== $valid ) {
+				if ( 'fair_redirect_duplicate' === $valid->get_error_code() ) {
+					++$exists;
+					$preview[] = self::preview( $item, $row, 'exists', '' );
+				} else {
+					$skipped[] = array(
+						'source' => (string) ( $item['source'] ?? '' ),
+						'reason' => $valid->get_error_message(),
+					);
+					$preview[] = self::preview( $item, $row, 'skipped', $valid->get_error_message() );
+				}
+				continue;
+			}
+			$seen[ $key ] = true;
+			if ( $dry_run ) {
+				++$created;
+				$preview[] = self::preview( $item, $row, 'new', '' );
+				continue;
+			}
+			$id = Redirect_Store::insert( $item );
+			if ( is_int( $id ) ) {
+				++$created;
+			} else {
+				$skipped[] = array(
+					'source' => (string) ( $item['source'] ?? '' ),
+					'reason' => $id->get_error_message(),
+				);
+			}
+		}
+		if ( ! $dry_run ) {
+			Redirect_Store::resume();
+			if ( $created ) {
+				Error_Log::resolve_open();
+			}
+		}
+		$result = self::result( $rows, $created, $exists, $skipped, $offset, $limit, $total );
+		if ( $dry_run ) {
+			// The dry run lists every item, so users can see and choose what comes in.
+			$result['items'] = $preview;
+		}
+		return $result;
+	}
+
+	/**
+	 * One line of the dry run: what the redirect will look like here, its status, and the item itself,
+	 * which the browser sends back for the items the user chose.
+	 *
+	 * @param array<string,mixed>      $item   Item as the source read it.
+	 * @param array<string,mixed>|null $row    Prepared row, null for items the source skipped.
+	 * @param string                   $status new, exists or skipped.
+	 * @param string                   $reason Why it is skipped.
+	 * @return array<string,mixed>
+	 */
+	private static function preview( array $item, ?array $row, string $status, string $reason ): array {
+		$target = '';
+		if ( $row ) {
+			if ( 'post' === $row['target_type'] ) {
+				// Titles of private or draft posts only for users who may read them.
+				$target = current_user_can( 'read_post', (int) $row['target_id'] ) ? (string) get_the_title( (int) $row['target_id'] ) : '#' . (int) $row['target_id'];
+			} elseif ( 'term' === $row['target_type'] ) {
+				$term   = get_term( (int) $row['target_id'] );
+				$target = $term && ! is_wp_error( $term ) ? $term->name : '';
+			} else {
+				$target = (string) $row['target'];
+			}
+		}
+		return array(
+			'source'     => $row ? (string) $row['source'] : (string) ( $item['source'] ?? '' ),
+			'target'     => $target,
+			'code'       => $row ? (int) $row['status_code'] : 0,
+			'match_type' => $row ? (string) $row['match_type'] : '',
+			'kind'       => $row ? (string) $row['kind'] : 'redirect',
+			'status'     => $status,
+			'reason'     => $reason,
+			'item'       => 'new' === $status ? array_diff_key( $item, array( 'origin' => true ) ) : null,
+		);
+	}
+
+	/**
+	 * Result of a batch.
+	 *
+	 * @param int                             $processed Items read.
+	 * @param int                             $created   Imported (or importable in a dry run).
+	 * @param int                             $exists    Already present.
+	 * @param array<int,array<string,string>> $skipped   Skipped items with reasons.
+	 * @param int                             $offset    Offset of the batch.
+	 * @param int                             $limit     Size of the batch.
+	 * @param int                             $total     Items in the source.
+	 * @return array<string,mixed>
+	 */
+	private static function result( int $processed, int $created, int $exists, array $skipped, int $offset, int $limit, int $total ): array {
+		$reasons = array();
+		foreach ( $skipped as $skip ) {
+			$reasons[ $skip['reason'] ] = ( $reasons[ $skip['reason'] ] ?? 0 ) + 1;
+		}
+		return array(
+			'processed' => $processed,
+			'created'   => $created,
+			'exists'    => $exists,
+			'skipped'   => count( $skipped ),
+			'reasons'   => $reasons,
+			'examples'  => array_slice( $skipped, 0, 20 ),
+			'next'      => $offset + $processed,
+			'done'      => $processed < $limit,
+			'total'     => $total,
+		);
+	}
+
+	/**
+	 * Runs every batch of a source; for WP-CLI and the onboarding notice.
+	 *
+	 * @param Source $source  Source.
+	 * @param bool   $dry_run Count only.
+	 * @return array{created: int, exists: int, skipped: int, errors: int, reasons: array<string,int>}
+	 */
+	public static function run_all( Source $source, bool $dry_run = false ): array {
+		$totals = array(
+			'created' => 0,
+			'exists'  => 0,
+			'skipped' => 0,
+			'errors'  => 0,
+			'reasons' => array(),
+		);
+		foreach ( array( 'redirects', '404s' ) as $phase ) {
+			$offset = 0;
+			do {
+				$batch  = self::run( $source, $phase, $offset, self::BATCH, $dry_run );
+				$offset = $batch['next'];
+				if ( '404s' === $phase ) {
+					$totals['errors'] += $batch['created'];
+					continue;
+				}
+				$totals['created'] += $batch['created'];
+				$totals['exists']  += $batch['exists'];
+				$totals['skipped'] += $batch['skipped'];
+				foreach ( $batch['reasons'] as $reason => $count ) {
+					$totals['reasons'][ $reason ] = ( $totals['reasons'][ $reason ] ?? 0 ) + $count;
+				}
+			} while ( ! $batch['done'] );
+		}
+		return $totals;
+	}
+
+	/**
+	 * Undoes an import: deletes exactly the rows it created.
+	 *
+	 * @param string $origin `import:<source>` or `import-file`.
+	 * @return int Rows deleted.
+	 */
+	public static function undo( string $origin ): int {
+		return Redirect_Store::delete_origin( $origin );
+	}
+
+	/**
+	 * Rows from a file (CSV mapped in the browser, or our JSON export) in the stored form.
+	 *
+	 * @param array<int,array<string,mixed>> $rows Rows with the column names of the export.
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function file_items( array $rows ): array {
+		$items = array();
+		foreach ( $rows as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$item = array();
+			foreach ( array( 'source', 'target', 'match_type', 'query_mode', 'group_name', 'note', 'kind', 'starts_at', 'ends_at', 'target_type' ) as $key ) {
+				if ( isset( $row[ $key ] ) && '' !== $row[ $key ] ) {
+					$item[ $key ] = (string) $row[ $key ];
+				}
+			}
+			foreach ( array( 'status_code', 'target_id', 'position' ) as $key ) {
+				if ( isset( $row[ $key ] ) && '' !== $row[ $key ] ) {
+					$item[ $key ] = (int) $row[ $key ];
+				}
+			}
+			foreach ( array( 'ignore_case', 'ignore_slash', 'enabled', 'nofollow' ) as $key ) {
+				if ( isset( $row[ $key ] ) && '' !== $row[ $key ] ) {
+					$item[ $key ] = rest_sanitize_boolean( $row[ $key ] );
+				}
+			}
+			if ( isset( $row['conditions'] ) ) {
+				$raw        = $row['conditions'];
+				$conditions = is_string( $raw ) && '' !== trim( $raw ) ? json_decode( $raw, true ) : $raw;
+				if ( is_array( $conditions ) ) {
+					$item['conditions'] = $conditions;
+				} elseif ( in_array( $raw, array( null, '' ), true ) ) {
+					$item['conditions'] = array();
+				} else {
+					// Broken JSON stays broken, so the redirect is refused instead of losing its conditions.
+					$item['conditions'] = array( 'unreadable' );
+				}
+			}
+			// A post target from another site has no meaning here; keep its URL instead.
+			if ( isset( $item['target_type'] ) && in_array( $item['target_type'], array( 'post', 'term' ), true ) && ! empty( $row['target_url'] ) ) {
+				$item['target_type'] = 'url';
+				$item['target']      = (string) $row['target_url'];
+			}
+			$items[] = $item;
+		}
+		return $items;
+	}
+
+	/**
+	 * CSV records of a text; quoted fields may span lines (a note with a line break). A byte order mark
+	 * and empty lines are dropped.
+	 *
+	 * @param string $text CSV text.
+	 * @return array<int,array<int,string>>
+	 */
+	public static function csv_records( string $text ): array {
+		$text = (string) preg_replace( '/^\xEF\xBB\xBF/', '', $text );
+		// A stream in memory, not a file: fgetcsv() is the parser that understands quoted line breaks.
+		$stream = fopen( 'php://temp', 'r+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- memory stream for fgetcsv(), no file.
+		fwrite( $stream, $text ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- see above.
+		rewind( $stream );
+		$records = array();
+		while ( false !== ( $cells = fgetcsv( $stream, 0, ',', '"', '' ) ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition -- the usual fgetcsv() loop.
+			if ( array( null ) !== $cells ) {
+				$records[] = array_map( 'strval', $cells );
+			}
+		}
+		fclose( $stream ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- see above.
+		return $records;
+	}
+}

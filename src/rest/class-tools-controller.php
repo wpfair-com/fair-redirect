@@ -1,0 +1,152 @@
+<?php
+/**
+ * `fair-redirect/v1/test`, `health`, `health/<id>/shorten` and `overview` (#11, #14): the URL tester, the
+ * health check with its one fix, and the numbers of the Overview tab.
+ *
+ * @package Fair\Redirect
+ */
+
+namespace Fair\Redirect\Rest;
+
+use Fair\Redirect\Error_Store;
+use Fair\Redirect\Health;
+use Fair\Redirect\Redirect_Store;
+use Fair\Redirect\Stats;
+use WP_REST_Request;
+use WP_REST_Response;
+use WP_REST_Server;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Tester, health check and overview.
+ */
+class Tools_Controller extends Controller {
+
+	/**
+	 * Registers the routes.
+	 */
+	public function register_routes(): void {
+		$permission = array( $this, 'permissions_check' );
+		register_rest_route(
+			$this->namespace,
+			'/test',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'test' ),
+				'permission_callback' => $permission,
+				'args'                => array(
+					'url'       => array(
+						'description' => __( 'URL or path of this site to test.', 'fair-redirect' ),
+						'type'        => 'string',
+						'required'    => true,
+						'maxLength'   => 2000,
+					),
+					'logged_in' => array( 'type' => 'boolean' ),
+					'mobile'    => array( 'type' => 'boolean' ),
+					'language'  => array( 'type' => 'string' ),
+					'referrer'  => array( 'type' => 'string' ),
+				),
+			)
+		);
+		register_rest_route(
+			$this->namespace,
+			'/health',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => static fn( WP_REST_Request $request ) => rest_ensure_response( Health::cached( (bool) $request['fresh'] ) ),
+				'permission_callback' => $permission,
+				'args'                => array(
+					'fresh' => array(
+						'description' => __( 'Run the check again instead of returning the stored result.', 'fair-redirect' ),
+						'type'        => 'boolean',
+						'default'     => false,
+					),
+				),
+			)
+		);
+		register_rest_route(
+			$this->namespace,
+			'/health/(?P<id>\d+)/shorten',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'shorten' ),
+				'permission_callback' => $permission,
+			)
+		);
+		register_rest_route(
+			$this->namespace,
+			'/stats',
+			array(
+				'methods'             => WP_REST_Server::DELETABLE,
+				'callback'            => static function () {
+					Stats::clear();
+					return rest_ensure_response( array( 'deleted' => true ) );
+				},
+				'permission_callback' => $permission,
+			)
+		);
+		register_rest_route(
+			$this->namespace,
+			'/overview',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'overview' ),
+				'permission_callback' => $permission,
+			)
+		);
+	}
+
+	/**
+	 * Traces a URL.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response
+	 */
+	public function test( $request ) {
+		$context = array();
+		foreach ( array( 'logged_in', 'mobile' ) as $key ) {
+			if ( null !== $request[ $key ] ) {
+				$context[ $key ] = (bool) $request[ $key ];
+			}
+		}
+		foreach ( array( 'language', 'referrer' ) as $key ) {
+			if ( $request[ $key ] ) {
+				$context[ $key ] = strtolower( (string) $request[ $key ] );
+			}
+		}
+		return rest_ensure_response( Health::trace( (string) $request['url'], $context ) );
+	}
+
+	/**
+	 * Fixes a chain.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|\WP_Error
+	 */
+	public function shorten( $request ) {
+		$result = Health::shorten( (int) $request['id'] );
+		return is_wp_error( $result ) ? $result : rest_ensure_response( array( 'fixed' => true ) );
+	}
+
+	/**
+	 * Numbers of the Overview tab.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function overview() {
+		return rest_ensure_response(
+			array(
+				'redirects' => Redirect_Store::count( array( 'kind' => 'redirect' ) ),
+				'short'     => Redirect_Store::count( array( 'kind' => 'short' ) ),
+				'disabled'  => Redirect_Store::count( array( 'enabled' => false ) ),
+				'errors'    => Error_Store::counts(),
+				'stats'     => Stats::summary( 30 ),
+				'settings'  => array(
+					'stats'   => (bool) fair_redirect_get_settings()['stats'],
+					'log_404' => (bool) fair_redirect_get_settings()['log_404'],
+				),
+			)
+		);
+	}
+}

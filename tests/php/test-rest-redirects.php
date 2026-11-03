@@ -1,0 +1,162 @@
+<?php
+/**
+ * REST route fair-redirect/v1/redirects: permissions, validation, CRUD and batch.
+ *
+ * @package Fair\Redirect
+ */
+
+use Fair\Redirect\Redirect_Store;
+
+/**
+ * Tests for src/rest/class-redirects-controller.php.
+ */
+class Test_Rest_Redirects extends WP_UnitTestCase {
+
+	public function set_up(): void {
+		parent::set_up();
+		global $wp_rest_server;
+		$wp_rest_server = new WP_REST_Server(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the REST test pattern of WordPress core.
+		do_action( 'rest_api_init', $wp_rest_server );
+		fair_redirect_grant_capability();
+	}
+
+	/**
+	 * Sends a request as a user with the given role.
+	 *
+	 * @param string              $role   Role or '' for anonymous.
+	 * @param string              $method Method.
+	 * @param string              $path   Path below /fair-redirect/v1.
+	 * @param array<string,mixed> $body   Body.
+	 */
+	private function request( string $role, string $method, string $path, array $body = array() ): WP_REST_Response {
+		wp_set_current_user( $role ? self::factory()->user->create( array( 'role' => $role ) ) : 0 );
+		$request = new WP_REST_Request( $method, '/fair-redirect/v1' . $path );
+		if ( $body ) {
+			$request->set_header( 'Content-Type', 'application/json' );
+			$request->set_body( wp_json_encode( $body ) );
+		}
+		return rest_do_request( $request );
+	}
+
+	public function test_anonymous_and_editors_are_refused(): void {
+		$this->assertSame( 401, $this->request( '', 'GET', '/redirects' )->get_status() );
+		$this->assertSame( 403, $this->request( 'editor', 'GET', '/redirects' )->get_status() );
+		$this->assertSame(
+			403,
+			$this->request(
+				'editor',
+				'POST',
+				'/redirects',
+				array(
+					'source' => '/a',
+					'target' => '/b',
+				)
+			)->get_status()
+		);
+	}
+
+	public function test_an_editor_with_the_capability_may_manage_redirects(): void {
+		get_role( 'editor' )->add_cap( 'fair_redirect_manage' );
+		$this->assertSame( 200, $this->request( 'editor', 'GET', '/redirects' )->get_status() );
+		get_role( 'editor' )->remove_cap( 'fair_redirect_manage' );
+	}
+
+	public function test_create_list_update_delete(): void {
+		$created = $this->request(
+			'administrator',
+			'POST',
+			'/redirects',
+			array(
+				'source' => '/old',
+				'target' => '/new',
+			)
+		);
+		$this->assertSame( 201, $created->get_status() );
+		$id = $created->get_data()['id'];
+		$this->assertSame( home_url( '/new' ), $created->get_data()['target_url'] );
+
+		$list = $this->request( 'administrator', 'GET', '/redirects' );
+		$this->assertSame( '1', (string) $list->get_headers()['X-WP-Total'] );
+
+		$updated = $this->request( 'administrator', 'PUT', "/redirects/$id", array( 'status_code' => 308 ) );
+		$this->assertSame( 308, $updated->get_data()['status_code'] );
+		$this->assertSame( '/old', $updated->get_data()['source'] );
+
+		$deleted = $this->request( 'administrator', 'DELETE', "/redirects/$id" );
+		$this->assertTrue( $deleted->get_data()['deleted'] );
+		$this->assertSame( 404, $this->request( 'administrator', 'GET', "/redirects/$id" )->get_status() );
+	}
+
+	public function test_validation_errors_say_what_to_do(): void {
+		$response = $this->request(
+			'administrator',
+			'POST',
+			'/redirects',
+			array(
+				'source' => '/a',
+				'target' => '',
+			)
+		);
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertStringContainsString( 'Enter a URL', $response->get_data()['message'] );
+
+		$bad_code = $this->request(
+			'administrator',
+			'POST',
+			'/redirects',
+			array(
+				'source'      => '/a',
+				'target'      => '/b',
+				'status_code' => 304,
+			)
+		);
+		$this->assertSame( 400, $bad_code->get_status() );
+	}
+
+	public function test_duplicate_source_is_refused_with_409(): void {
+		$body = array(
+			'source' => '/dupe',
+			'target' => '/x',
+		);
+		$this->request( 'administrator', 'POST', '/redirects', $body );
+		$this->assertSame( 409, $this->request( 'administrator', 'POST', '/redirects', $body )->get_status() );
+	}
+
+	public function test_batch_disable_and_delete(): void {
+		$a        = Redirect_Store::insert(
+			array(
+				'source' => '/a',
+				'target' => '/x',
+			)
+		);
+		$b        = Redirect_Store::insert(
+			array(
+				'source' => '/b',
+				'target' => '/x',
+			)
+		);
+		$response = $this->request(
+			'administrator',
+			'POST',
+			'/redirects/batch',
+			array(
+				'action' => 'disable',
+				'ids'    => array( $a, $b ),
+			)
+		);
+		$this->assertSame( 2, $response->get_data()['changed'] );
+		$this->assertFalse( Redirect_Store::get( $a )['enabled'] );
+
+		$this->request(
+			'administrator',
+			'POST',
+			'/redirects/batch',
+			array(
+				'action' => 'delete',
+				'ids'    => array( $a ),
+			)
+		);
+		$this->assertNull( Redirect_Store::get( $a ) );
+		$this->assertNotNull( Redirect_Store::get( $b ) );
+	}
+}

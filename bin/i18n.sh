@@ -4,9 +4,12 @@
 # The Development page never ships, so its strings stay out.
 # `sh bin/i18n.sh compile` only compiles, for the release build (`pnpm dist`).
 set -e
+# The built route bundles are large; the default 128 MB of WP-CLI is not enough to parse them.
+WP_BIN="$(command -v wp)"
+wp() { php -d memory_limit=1024M "$WP_BIN" "$@"; }
 if [ "$1" != compile ]; then
-	wp i18n make-pot . languages/fair-boilerplate.pot --slug=fair-boilerplate --domain=fair-boilerplate --exclude=bin,tests,languages,build/routes/dev
-	wp i18n update-po languages/fair-boilerplate.pot languages/
+	wp i18n make-pot . languages/fair-redirect.pot --slug=fair-redirect --domain=fair-redirect --exclude=bin,tests,languages,build/routes/dev
+	wp i18n update-po languages/fair-redirect.pot languages/
 fi
 wp i18n make-mo languages/
 wp i18n make-php languages/

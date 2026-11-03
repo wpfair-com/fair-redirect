@@ -1,33 +1,85 @@
 import apiFetch from '@wordpress/api-fetch';
-import { __ } from '@wordpress/i18n';
-
-/** Settings as the form edits them; the number stays a string while it is typed. */
-export type Settings = { showStats: boolean; perPage: string };
+import { __, sprintf } from '@wordpress/i18n';
 
 /** The option as WordPress stores it (src/settings.php). */
-export type StoredSettings = { show_stats: boolean; per_page: number };
+export type StoredSettings = {
+	status_code: number;
+	ignore_case: boolean;
+	ignore_slash: boolean;
+	query_mode: 'pass' | 'ignore' | 'exact';
+	auto_posts: boolean;
+	auto_terms: boolean;
+	trash_notice: boolean;
+	log_404: boolean;
+	log_referrer: boolean;
+	log_agent: boolean;
+	log_bots: boolean;
+	log_days: number;
+	log_max: number;
+	log_ignore: string;
+	stats: boolean;
+	stats_days: number;
+	short_prefix: string;
+	short_code: number;
+	short_nofollow: boolean;
+	roles: string[];
+	keep_data: boolean;
+};
 
-export const DEFAULTS: Settings = { showStats: true, perPage: '20' };
+/** Number fields stay strings while they are typed. */
+const NUMBERS = [ 'log_days', 'log_max', 'stats_days' ] as const;
+type NumberKey = ( typeof NUMBERS )[ number ];
+
+export type Settings = Omit< StoredSettings, NumberKey > &
+	Record< NumberKey, string >;
+
+export const DEFAULTS: Settings = {
+	status_code: 301,
+	ignore_case: true,
+	ignore_slash: true,
+	query_mode: 'pass',
+	auto_posts: true,
+	auto_terms: true,
+	trash_notice: true,
+	log_404: true,
+	log_referrer: true,
+	log_agent: false,
+	log_bots: false,
+	log_days: '30',
+	log_max: '10000',
+	log_ignore: '',
+	stats: true,
+	stats_days: '365',
+	short_prefix: 'go',
+	short_code: 307,
+	short_nofollow: true,
+	roles: [ 'administrator' ],
+	keep_data: false,
+};
 
 // Same path as the preload in src/settings.php, so the first load needs no request.
-const PATH = '/wp/v2/settings?_fields=fair_boilerplate_settings';
+const PATH = '/wp/v2/settings?_fields=fair_redirect_settings';
 
 export const fromStored = ( stored: StoredSettings ): Settings => ( {
-	showStats: stored.show_stats,
-	perPage: String( stored.per_page ),
+	...stored,
+	log_days: String( stored.log_days ),
+	log_max: String( stored.log_max ),
+	stats_days: String( stored.stats_days ),
 } );
 
 export const toStored = ( settings: Settings ): StoredSettings => ( {
-	show_stats: settings.showStats,
-	per_page: Number( settings.perPage ),
+	...settings,
+	log_days: Number( settings.log_days ),
+	log_max: Number( settings.log_max ),
+	stats_days: Number( settings.stats_days ),
 } );
 
-type Response = { fair_boilerplate_settings: StoredSettings };
+type Response = { fair_redirect_settings: StoredSettings };
 
 /** Reads the settings from /wp/v2/settings. */
 export async function loadSettings(): Promise< Settings > {
 	const response = await apiFetch< Response >( { path: PATH } );
-	return fromStored( response.fair_boilerplate_settings );
+	return fromStored( response.fair_redirect_settings );
 }
 
 /** Stores the settings and returns what WordPress saved. */
@@ -35,24 +87,70 @@ export async function saveSettings( settings: Settings ): Promise< Settings > {
 	const response = await apiFetch< Response >( {
 		path: PATH,
 		method: 'POST',
-		data: { fair_boilerplate_settings: toStored( settings ) },
+		data: { fair_redirect_settings: toStored( settings ) },
 	} );
-	return fromStored( response.fair_boilerplate_settings );
+	return fromStored( response.fair_redirect_settings );
 }
 
 /** The message of a failed request; apiFetch rejects with the REST error object. */
 export const requestError = ( error: unknown ): string =>
 	( error as { message?: string } )?.message ||
-	__( 'The server did not answer.', 'fair-boilerplate' );
+	__( 'The server did not answer.', 'fair-redirect' );
 
 /** Number of settings that differ between the draft and the saved state. */
 export const countChanges = ( saved: Settings, draft: Settings ): number =>
 	( Object.keys( draft ) as ( keyof Settings )[] ).filter(
-		( key ) => draft[ key ] !== saved[ key ]
+		( key ) =>
+			JSON.stringify( draft[ key ] ) !== JSON.stringify( saved[ key ] )
 	).length;
 
-/** Error message for "Items per page", or an empty string when the value is valid. */
-export const perPageError = ( value: string ): string =>
-	/^\d+$/.test( value ) && Number( value ) >= 1 && Number( value ) <= 100
+const RANGES: Record< NumberKey, [ number, number ] > = {
+	log_days: [ 1, 3650 ],
+	log_max: [ 100, 1000000 ],
+	stats_days: [ 1, 3650 ],
+};
+
+/** Error message for a number field, or an empty string when the value is valid. */
+export const numberError = ( key: NumberKey, value: string ): string => {
+	const [ min, max ] = RANGES[ key ];
+	return /^\d+$/.test( value ) &&
+		Number( value ) >= min &&
+		Number( value ) <= max
 		? ''
-		: __( 'Enter a whole number from 1 to 100.', 'fair-boilerplate' );
+		: sprintf(
+				/* translators: 1: minimum, 2: maximum */
+				__(
+					'Enter a whole number from %1$d to %2$d.',
+					'fair-redirect'
+				),
+				min,
+				max
+			);
+};
+
+/** Error message for the short link prefix, or an empty string. */
+export const prefixError = ( value: string ): string =>
+	/^[a-z0-9][a-z0-9_-]{0,39}$/.test( value )
+		? ''
+		: __(
+				'Use lowercase letters, digits, hyphens and underscores, starting with a letter or digit.',
+				'fair-redirect'
+			);
+
+/** Every validation error of the form, keyed by setting. */
+export const formErrors = (
+	draft: Settings
+): Partial< Record< keyof Settings, string > > => {
+	const errors: Partial< Record< keyof Settings, string > > = {};
+	for ( const key of NUMBERS ) {
+		const error = numberError( key, draft[ key ] );
+		if ( error ) {
+			errors[ key ] = error;
+		}
+	}
+	const prefix = prefixError( draft.short_prefix );
+	if ( prefix ) {
+		errors.short_prefix = prefix;
+	}
+	return errors;
+};

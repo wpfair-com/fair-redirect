@@ -3,14 +3,14 @@
  * Settings for the WordPress test suite. The database comes from the environment: the GitHub Actions
  * service in CI, the compose service `phpunit` locally. The suite empties every table with its prefix.
  *
- * @package Fair\Boilerplate
+ * @package Fair\Redirect
  */
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals, WordPress.WP.GlobalVariablesOverride -- names the WordPress test suite expects.
 define( 'ABSPATH', ( getenv( 'WP_CORE_DIR' ) ? getenv( 'WP_CORE_DIR' ) : dirname( __DIR__, 2 ) . '/vendor/roots/wordpress-no-content' ) . '/' );
 
 // The suite writes uploads; the plugin folder can be read-only (compose service `phpunit`).
-define( 'WP_CONTENT_DIR', sys_get_temp_dir() . '/fair-boilerplate-tests' );
+define( 'WP_CONTENT_DIR', sys_get_temp_dir() . '/fair-redirect-tests' );
 if ( ! is_dir( WP_CONTENT_DIR . '/uploads' ) ) {
 	mkdir( WP_CONTENT_DIR . '/uploads', 0777, true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- WordPress is not loaded yet.
 }

@@ -1,11 +1,54 @@
 <?php
 /**
- * Removes everything the plugin stored when it is deleted.
+ * Removes everything the plugin stored when it is deleted, unless the setting "Keep redirects when the
+ * plugin is deleted" is on: then the tables and the settings stay, so a reinstall finds them.
+ * On multisite every site is cleaned.
  *
- * @package Fair\Boilerplate
+ * @package Fair\Redirect
  */
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
-delete_option( 'fair_boilerplate_db_version' );
-delete_option( 'fair_boilerplate_settings' );
+// Cleans the current site. A closure, not a function: tests run this file more than once.
+$fair_redirect_uninstall_site = static function (): void {
+	global $wpdb;
+	wp_clear_scheduled_hook( 'fair_redirect_daily' );
+	foreach ( wp_roles()->role_objects as $role ) {
+		$role->remove_cap( 'fair_redirect_manage' );
+	}
+	delete_option( 'fair_redirect_patterns' );
+	delete_option( 'fair_redirect_onboarding' );
+	delete_option( 'fair_redirect_db_version_lock' );
+	delete_transient( 'fair_redirect_health' );
+	delete_option( 'fair_redirect_trace' );
+
+	// The trace is diagnostic data and is never kept.
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- removes the plugin's own table on uninstall.
+	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'fair_redirect_trace' ) );
+
+	$settings = get_option( 'fair_redirect_settings', array() );
+	if ( is_array( $settings ) && ! empty( $settings['keep_data'] ) ) {
+		return;
+	}
+	foreach ( array( 'fair_redirect', 'fair_redirect_404', 'fair_redirect_stats', 'fair_redirect_referrers' ) as $table ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- removes the plugin's own tables on uninstall.
+		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . $table ) );
+	}
+	delete_option( 'fair_redirect_db_version' );
+	delete_option( 'fair_redirect_settings' );
+};
+
+if ( is_multisite() ) {
+	foreach ( get_sites(
+		array(
+			'fields' => 'ids',
+			'number' => 0,
+		)
+	) as $fair_redirect_site ) {
+		switch_to_blog( (int) $fair_redirect_site );
+		$fair_redirect_uninstall_site();
+		restore_current_blog();
+	}
+} else {
+	$fair_redirect_uninstall_site();
+}

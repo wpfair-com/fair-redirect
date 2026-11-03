@@ -1,0 +1,886 @@
+/**
+ * Drawer to create or edit a redirect or a short link. Validation lives on the server
+ * (src/class-redirect-store.php); its message is shown at the top of the drawer.
+ */
+import { useEffect, useRef, useState } from '@wordpress/element';
+import { __, sprintf } from '@wordpress/i18n';
+import { closeSmall, plus } from '@wordpress/icons';
+import {
+	Button,
+	Drawer,
+	IconButton,
+	InputControl,
+	Notice,
+	RadioGroupControl,
+	Stack,
+	SwitchControl,
+	Text,
+	TextareaControl,
+} from '@wordpress/ui';
+import apiFetch from '@wordpress/api-fetch';
+import { CopyField } from '../../src/patterns';
+import { api, message, NS } from './api';
+import type { Condition, Redirect, RedirectInput } from './api';
+import { Select } from './select';
+import {
+	cleanSource,
+	cleanTarget,
+	detectMatchType,
+	foreignHost,
+	isPaste,
+} from './input';
+import { CODES, MATCH_TYPES, QUERY_MODES, REDIRECT_CODES } from './labels';
+import { StatsPanel } from './stats';
+import { DEFAULTS, loadSettings } from './settings';
+
+type ConditionTypes = Record<
+	string,
+	{ label: string; operators: string[]; values?: Record< string, string > }
+>;
+
+const OPERATORS: Record< string, string > = {
+	is: __( 'is', 'fair-redirect' ),
+	not: __( 'is not', 'fair-redirect' ),
+	contains: __( 'contains', 'fair-redirect' ),
+	not_contains: __( 'does not contain', 'fair-redirect' ),
+	exists: __( 'exists', 'fair-redirect' ),
+	not_exists: __( 'does not exist', 'fair-redirect' ),
+};
+
+/** Local input value (YYYY-MM-DDTHH:mm) of an ISO date. */
+const toLocal = ( iso: string | null ) => {
+	if ( ! iso ) {
+		return '';
+	}
+	const date = new Date( iso );
+	const pad = ( n: number ) => String( n ).padStart( 2, '0' );
+	return `${ date.getFullYear() }-${ pad( date.getMonth() + 1 ) }-${ pad(
+		date.getDate()
+	) }T${ pad( date.getHours() ) }:${ pad( date.getMinutes() ) }`;
+};
+const fromLocal = ( value: string ) =>
+	value ? new Date( value ).toISOString() : null;
+
+/** A new redirect or short link as the form starts it. */
+export const blank = (
+	kind: 'redirect' | 'short',
+	source = ''
+): RedirectInput => ( {
+	kind,
+	source,
+	target: '',
+	target_type: 'url',
+	target_id: 0,
+	match_type: 'exact',
+	group_name: '',
+	note: '',
+	enabled: true,
+	conditions: [],
+	starts_at: null,
+	ends_at: null,
+} );
+
+/** Group name with the existing groups as suggestions; a new name creates the group. */
+export function GroupInput( {
+	value,
+	onChange,
+	groups,
+}: {
+	value: string;
+	onChange: ( value: string ) => void;
+	groups: string[];
+} ) {
+	const others = groups.filter( ( g ) => g !== value );
+	return (
+		<Stack direction="column" gap="sm">
+			<InputControl
+				label={ __( 'Group', 'fair-redirect' ) }
+				description={ __(
+					'Optional. Groups sort redirects, for example by campaign or old site section.',
+					'fair-redirect'
+				) }
+				value={ value }
+				onValueChange={ onChange }
+			/>
+			{ others.length > 0 && (
+				<Stack direction="row" gap="xs" wrap="wrap">
+					{ others.slice( 0, 12 ).map( ( g ) => (
+						<Button
+							key={ g }
+							size="compact"
+							variant="outline"
+							tone="neutral"
+							onClick={ () => onChange( g ) }
+						>
+							{ g }
+						</Button>
+					) ) }
+				</Stack>
+			) }
+		</Stack>
+	);
+}
+
+export function Editor( {
+	open,
+	item,
+	initial,
+	prefix,
+	groups = [],
+	onClose,
+	onSaved,
+}: {
+	/** Existing groups, offered as suggestions. */
+	groups?: string[];
+	open: boolean;
+	/** The row being edited, or null for a new one. */
+	item: Redirect | null;
+	/** Values of a new row. */
+	initial: RedirectInput;
+	/** Short link prefix, e.g. "go". */
+	prefix: string;
+	onClose: () => void;
+	onSaved: ( row: Redirect, created: boolean ) => void;
+} ) {
+	const [ draft, setDraft ] = useState< RedirectInput >( initial );
+	const [ error, setError ] = useState( '' );
+	const [ saving, setSaving ] = useState( false );
+	const [ types, setTypes ] = useState< ConditionTypes >( {} );
+	// An existing redirect opens for reading its statistics as often as for editing: focus stays on the
+	// drawer, so a stray key press does not change a field. A new one starts in its first field.
+	const popupRef = useRef< HTMLDivElement >( null );
+	// The domain taken from a pasted URL, so the drawer can say that only the path is used.
+	const [ stripped, setStripped ] = useState( '' );
+	// What the server stores when the switch is not touched: the default of the settings.
+	const [ nofollowDefault, setNofollowDefault ] = useState(
+		DEFAULTS.short_nofollow
+	);
+	const [ search, setSearch ] = useState( '' );
+	const [ results, setResults ] = useState<
+		{ id: number; title: string; url: string }[]
+	>( [] );
+	const [ advanced, setAdvanced ] = useState( false );
+	const [ matchTouched, setMatchTouched ] = useState( false );
+
+	const isShort = ( item?.kind ?? initial.kind ) === 'short';
+	const set = ( patch: RedirectInput ) =>
+		setDraft( ( current ) => ( { ...current, ...patch } ) );
+
+	useEffect( () => {
+		if ( ! open ) {
+			return;
+		}
+		setDraft( item ? { ...item } : initial );
+		setError( '' );
+		setSearch( '' );
+		setResults( [] );
+		setMatchTouched( !! item );
+		setStripped( '' );
+		setAdvanced(
+			!! item &&
+				( item.conditions.length > 0 ||
+					!! item.starts_at ||
+					!! item.ends_at )
+		);
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- reset when the drawer opens.
+	}, [ open, item ] );
+
+	useEffect( () => {
+		if ( open && ! isShort && ! Object.keys( types ).length ) {
+			apiFetch< ConditionTypes >( { path: `${ NS }/conditions` } ).then(
+				setTypes,
+				() => {}
+			);
+		}
+	}, [ open, isShort, types ] );
+
+	useEffect( () => {
+		// Only administrators may read the settings; for other roles the built-in default stays.
+		if ( open && isShort && ! item ) {
+			loadSettings().then(
+				( settings ) => setNofollowDefault( settings.short_nofollow ),
+				() => {}
+			);
+		}
+	}, [ open, isShort, item ] );
+
+	useEffect( () => {
+		if ( search.trim().length < 2 ) {
+			setResults( [] );
+			return;
+		}
+		const timer = setTimeout( () => {
+			api.searchPosts( search ).then( setResults, () =>
+				setResults( [] )
+			);
+		}, 250 );
+		return () => clearTimeout( timer );
+	}, [ search ] );
+
+	const save = async () => {
+		setSaving( true );
+		setError( '' );
+		try {
+			const data = { ...draft };
+			if ( ! isShort && data.source ) {
+				// Saved with Enter, before the field was left.
+				data.source = cleanSource(
+					data.source,
+					data.match_type ?? 'exact'
+				);
+			}
+			if ( isShort ) {
+				// The name without the prefix; the server puts it below the prefix.
+				data.source = ( data.source ?? '' ).replace(
+					new RegExp( `^/?${ prefix }/` ),
+					''
+				);
+			}
+			const row = item
+				? await api.update( item.id, data )
+				: await api.create( data );
+			onSaved( row, ! item );
+		} catch ( e ) {
+			setError( message( e ) );
+		} finally {
+			setSaving( false );
+		}
+	};
+
+	const code = String( draft.status_code ?? '' );
+	const gone = [ '410', '451' ].includes( code );
+	const codeHelp = CODES.find( ( c ) => c.value === code )?.description;
+	const conditions = draft.conditions ?? [];
+	const setCondition = ( index: number, patch: Partial< Condition > ) =>
+		set( {
+			conditions: conditions.map( ( c, i ) =>
+				i === index ? { ...c, ...patch } : c
+			),
+		} );
+
+	const shortSlug = ( draft.source ?? '' ).replace(
+		new RegExp( `^/?${ prefix }/` ),
+		''
+	);
+
+	let title: string = item
+		? __( 'Edit redirect', 'fair-redirect' )
+		: __( 'Create redirect', 'fair-redirect' );
+	if ( isShort ) {
+		title = item
+			? __( 'Edit short link', 'fair-redirect' )
+			: __( 'Create short link', 'fair-redirect' );
+	}
+
+	return (
+		<Drawer.Root
+			swipeDirection="right"
+			open={ open }
+			onOpenChange={ ( next ) => ! next && onClose() }
+		>
+			<Drawer.Popup
+				ref={ popupRef }
+				initialFocus={ item ? popupRef : true }
+				size={ isShort && item ? 'large' : 'medium' }
+			>
+				<Drawer.Header>
+					<Drawer.Title>{ title }</Drawer.Title>
+					<Drawer.CloseIconButton />
+				</Drawer.Header>
+				<Drawer.Content>
+					<Stack direction="column" gap="lg">
+						{ error && (
+							<Notice.Root intent="error">
+								<Notice.Description>
+									{ error }
+								</Notice.Description>
+							</Notice.Root>
+						) }
+
+						{ isShort ? (
+							<>
+								<InputControl
+									label={ __( 'Name', 'fair-redirect' ) }
+									description={ sprintf(
+										/* translators: %s: example short link URL */
+										__(
+											'Letters, digits and hyphens. The link becomes %s.',
+											'fair-redirect'
+										),
+										`${ window.location.origin }/${ prefix }/${
+											shortSlug || 'name'
+										}`
+									) }
+									value={ shortSlug }
+									onValueChange={ ( source ) =>
+										set( { source } )
+									}
+								/>
+								{ item && (
+									<CopyField
+										label={ __(
+											'Short link',
+											'fair-redirect'
+										) }
+										value={ `${ window.location.origin }${ item.source }` }
+									/>
+								) }
+								{ item && <StatsPanel redirect={ item } /> }
+							</>
+						) : (
+							<InputControl
+								label={ __( 'Source', 'fair-redirect' ) }
+								description={
+									MATCH_TYPES.find(
+										( t ) =>
+											t.value ===
+											( draft.match_type ?? 'exact' )
+									)?.description
+								}
+								placeholder="/old-page"
+								value={ draft.source ?? '' }
+								onValueChange={ ( value ) => {
+									// A pasted URL becomes its path; * and ^ pick the match type until the user does.
+									const matchType =
+										draft.match_type ?? 'exact';
+									const pasted = isPaste(
+										draft.source ?? '',
+										value
+									);
+									const source = pasted
+										? cleanSource( value, matchType )
+										: value;
+									if ( pasted || ! value ) {
+										setStripped(
+											foreignHost( value, matchType )
+										);
+									}
+									set( {
+										source,
+										...( matchTouched
+											? {}
+											: {
+													match_type:
+														detectMatchType(
+															source
+														),
+												} ),
+									} );
+								} }
+								onBlur={ () => {
+									const matchType =
+										draft.match_type ?? 'exact';
+									const host = foreignHost(
+										draft.source ?? '',
+										matchType
+									);
+									if ( host ) {
+										setStripped( host );
+										set( {
+											source: cleanSource(
+												draft.source ?? '',
+												matchType
+											),
+										} );
+									}
+								} }
+							/>
+						) }
+						{ ! isShort && stripped && (
+							<Text variant="body-sm" className="fair-muted">
+								{ sprintf(
+									/* translators: %s: domain of the old site */
+									__(
+										'Only the path is used. The redirect works once %s points to this site.',
+										'fair-redirect'
+									),
+									stripped
+								) }
+							</Text>
+						) }
+
+						{ ! isShort && (
+							<RadioGroupControl
+								label={ __( 'Match', 'fair-redirect' ) }
+								value={ draft.match_type ?? 'exact' }
+								onValueChange={ ( value ) => {
+									setMatchTouched( true );
+									set( {
+										match_type:
+											value as Redirect[ 'match_type' ],
+									} );
+								} }
+								items={ MATCH_TYPES.map( ( m ) => ( {
+									value: m.value,
+									label: m.label,
+								} ) ) }
+							/>
+						) }
+
+						{ ! gone && ! isShort && (
+							<RadioGroupControl
+								label={ __( 'Target', 'fair-redirect' ) }
+								value={
+									draft.target_type === 'post'
+										? 'post'
+										: 'url'
+								}
+								onValueChange={ ( value ) =>
+									set( {
+										target_type: value as 'url' | 'post',
+									} )
+								}
+								items={ [
+									{
+										value: 'url',
+										label: __( 'URL', 'fair-redirect' ),
+									},
+									{
+										value: 'post',
+										label: __(
+											'Post or page',
+											'fair-redirect'
+										),
+									},
+								] }
+							/>
+						) }
+
+						{ ! gone &&
+							( draft.target_type === 'post' && ! isShort ? (
+								<Stack direction="column" gap="sm">
+									{ draft.target_id ? (
+										<Text variant="body-md">
+											{ sprintf(
+												/* translators: %s: post title */
+												__(
+													'Redirects to: %s',
+													'fair-redirect'
+												),
+												results.find(
+													( r ) =>
+														r.id === draft.target_id
+												)?.title ||
+													item?.target_title ||
+													`#${ draft.target_id }`
+											) }
+										</Text>
+									) : null }
+									<InputControl
+										label={ __(
+											'Search posts and pages',
+											'fair-redirect'
+										) }
+										description={ __(
+											'The redirect follows the post when its URL changes later.',
+											'fair-redirect'
+										) }
+										value={ search }
+										onValueChange={ setSearch }
+									/>
+									{ results.map( ( result ) => (
+										<Button
+											key={ result.id }
+											variant={
+												result.id === draft.target_id
+													? 'solid'
+													: 'outline'
+											}
+											onClick={ () =>
+												set( { target_id: result.id } )
+											}
+										>
+											{ result.title ||
+												__(
+													'(no title)',
+													'fair-redirect'
+												) }
+										</Button>
+									) ) }
+								</Stack>
+							) : (
+								<InputControl
+									label={ __(
+										'Target URL',
+										'fair-redirect'
+									) }
+									description={ __(
+										'A path of this site like /new-page, or a full URL.',
+										'fair-redirect'
+									) }
+									placeholder="/new-page"
+									value={ draft.target ?? '' }
+									onValueChange={ ( value ) =>
+										set( {
+											target: cleanTarget( value ),
+											target_type: 'url',
+										} )
+									}
+								/>
+							) ) }
+
+						<Select
+							label={ __( 'Status code', 'fair-redirect' ) }
+							description={ codeHelp }
+							items={ isShort ? REDIRECT_CODES : CODES }
+							value={ code || null }
+							placeholder={ __(
+								'Default from the settings',
+								'fair-redirect'
+							) }
+							onChange={ ( value ) =>
+								set( {
+									status_code: Number( value ),
+									// Leaving 410 or 451 needs a target again.
+									...( draft.target_type === 'none' &&
+									! [ '410', '451' ].includes( value )
+										? { target_type: 'url' as const }
+										: {} ),
+								} )
+							}
+						/>
+
+						{ isShort && (
+							<SwitchControl
+								label={ __(
+									'Hide from search engines (nofollow)',
+									'fair-redirect'
+								) }
+								checked={ draft.nofollow ?? nofollowDefault }
+								onCheckedChange={ ( nofollow: boolean ) =>
+									set( { nofollow } )
+								}
+							/>
+						) }
+
+						<GroupInput
+							value={ draft.group_name ?? '' }
+							onChange={ ( name ) => set( { group_name: name } ) }
+							groups={ groups }
+						/>
+						<TextareaControl
+							label={ __( 'Note', 'fair-redirect' ) }
+							value={ draft.note ?? '' }
+							onValueChange={ ( note ) => set( { note } ) }
+							rows={ 2 }
+						/>
+						<SwitchControl
+							label={ __( 'Active', 'fair-redirect' ) }
+							checked={ draft.enabled !== false }
+							onCheckedChange={ ( enabled: boolean ) =>
+								set( { enabled } )
+							}
+						/>
+
+						{ ! isShort && (
+							<SwitchControl
+								label={ __(
+									'Show advanced options',
+									'fair-redirect'
+								) }
+								checked={ advanced }
+								onCheckedChange={ setAdvanced }
+							/>
+						) }
+
+						{ advanced && ! isShort && (
+							<Stack direction="column" gap="lg">
+								<Select
+									label={ __(
+										'Query string',
+										'fair-redirect'
+									) }
+									description={
+										QUERY_MODES.find(
+											( q ) =>
+												q.value ===
+												( draft.query_mode ?? 'pass' )
+										)?.description
+									}
+									items={ QUERY_MODES }
+									value={ draft.query_mode ?? 'pass' }
+									onChange={ ( value ) =>
+										set( {
+											query_mode:
+												value as Redirect[ 'query_mode' ],
+										} )
+									}
+								/>
+								<SwitchControl
+									label={ __(
+										'Ignore upper and lower case',
+										'fair-redirect'
+									) }
+									checked={ draft.ignore_case !== false }
+									onCheckedChange={ ( value: boolean ) =>
+										set( { ignore_case: value } )
+									}
+								/>
+								<SwitchControl
+									label={ __(
+										'Ignore a trailing slash',
+										'fair-redirect'
+									) }
+									checked={ draft.ignore_slash !== false }
+									onCheckedChange={ ( value: boolean ) =>
+										set( { ignore_slash: value } )
+									}
+								/>
+								<Stack
+									direction="row"
+									gap="md"
+									className="fair-dates"
+								>
+									<InputControl
+										type="datetime-local"
+										label={ __(
+											'Active from',
+											'fair-redirect'
+										) }
+										value={ toLocal(
+											draft.starts_at ?? null
+										) }
+										onValueChange={ ( value ) =>
+											set( {
+												starts_at: fromLocal( value ),
+											} )
+										}
+									/>
+									<InputControl
+										type="datetime-local"
+										label={ __(
+											'Active until',
+											'fair-redirect'
+										) }
+										value={ toLocal(
+											draft.ends_at ?? null
+										) }
+										onValueChange={ ( value ) =>
+											set( {
+												ends_at: fromLocal( value ),
+											} )
+										}
+									/>
+								</Stack>
+
+								<Stack direction="column" gap="sm">
+									<Text variant="heading-sm">
+										{ __( 'Conditions', 'fair-redirect' ) }
+									</Text>
+									<Text
+										variant="body-sm"
+										className="fair-muted"
+									>
+										{ __(
+											'All conditions must apply. Without conditions the redirect always runs.',
+											'fair-redirect'
+										) }
+									</Text>
+									{ conditions.map( ( condition, index ) => {
+										const type = types[ condition.type ];
+										return (
+											<Stack
+												key={ index }
+												direction="row"
+												gap="sm"
+												align="end"
+											>
+												<Select
+													label={ __(
+														'Condition',
+														'fair-redirect'
+													) }
+													items={ Object.entries(
+														types
+													).map(
+														( [ value, t ] ) => ( {
+															value,
+															label: t.label,
+														} )
+													) }
+													value={ condition.type }
+													onChange={ ( value ) =>
+														setCondition( index, {
+															type: String(
+																value
+															),
+															operator:
+																types[
+																	String(
+																		value
+																	)
+																]
+																	?.operators[ 0 ] ??
+																'is',
+															value:
+																Object.keys(
+																	types[
+																		String(
+																			value
+																		)
+																	]?.values ??
+																		{}
+																)[ 0 ] ?? '',
+														} )
+													}
+												/>
+												{ type &&
+													type.operators.length >
+														1 && (
+														<Select
+															label={ __(
+																'Operator',
+																'fair-redirect'
+															) }
+															items={ type.operators.map(
+																( op ) => ( {
+																	value: op,
+																	label:
+																		OPERATORS[
+																			op
+																		] ?? op,
+																} )
+															) }
+															value={
+																condition.operator
+															}
+															onChange={ (
+																value
+															) =>
+																setCondition(
+																	index,
+																	{
+																		operator:
+																			String(
+																				value
+																			),
+																	}
+																)
+															}
+														/>
+													) }
+												{ type?.values ? (
+													Object.keys( type.values )
+														.length > 1 && (
+														<Select
+															label={ __(
+																'Value',
+																'fair-redirect'
+															) }
+															items={ Object.entries(
+																type.values
+															).map(
+																( [
+																	value,
+																	label,
+																] ) => ( {
+																	value,
+																	label,
+																} )
+															) }
+															value={
+																condition.value
+															}
+															onChange={ (
+																value
+															) =>
+																setCondition(
+																	index,
+																	{
+																		value: String(
+																			value
+																		),
+																	}
+																)
+															}
+														/>
+													)
+												) : (
+													<InputControl
+														label={ __(
+															'Value',
+															'fair-redirect'
+														) }
+														value={
+															condition.value
+														}
+														onValueChange={ (
+															value
+														) =>
+															setCondition(
+																index,
+																{
+																	value,
+																}
+															)
+														}
+													/>
+												) }
+												<IconButton
+													icon={ closeSmall }
+													label={ __(
+														'Remove condition',
+														'fair-redirect'
+													) }
+													variant="minimal"
+													tone="neutral"
+													onClick={ () =>
+														set( {
+															conditions:
+																conditions.filter(
+																	( _, i ) =>
+																		i !==
+																		index
+																),
+														} )
+													}
+												/>
+											</Stack>
+										);
+									} ) }
+									{ conditions.length < 5 && (
+										<Button
+											variant="outline"
+											onClick={ () =>
+												set( {
+													conditions: [
+														...conditions,
+														{
+															type: 'device',
+															operator: 'is',
+															value: 'mobile',
+														},
+													],
+												} )
+											}
+										>
+											<Button.Icon icon={ plus } />
+											{ __(
+												'Add condition',
+												'fair-redirect'
+											) }
+										</Button>
+									) }
+								</Stack>
+							</Stack>
+						) }
+
+						{ item && ! isShort && (
+							<StatsPanel redirect={ item } />
+						) }
+					</Stack>
+				</Drawer.Content>
+				<Drawer.Footer>
+					{ /* A plain button, not Drawer.Action: the drawer stays open when the server refuses the input. */ }
+					<Button
+						onClick={ save }
+						loading={ saving }
+						disabled={ saving }
+					>
+						{ item ? __( 'Save changes', 'fair-redirect' ) : title }
+					</Button>
+				</Drawer.Footer>
+			</Drawer.Popup>
+		</Drawer.Root>
+	);
+}

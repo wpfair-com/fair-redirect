@@ -24,13 +24,13 @@ import { ImportDemo } from './import-demo';
 import { ListDemo } from './list-demo';
 
 const FACTS: [ string, string ][] = [
-	[ __( 'Created', 'fair-boilerplate' ), '02.11.2026' ],
-	[ __( 'Items', 'fair-boilerplate' ), '128' ],
+	[ __( 'Created', 'fair-redirect' ), '02.11.2026' ],
+	[ __( 'Items', 'fair-redirect' ), '128' ],
 	[
-		__( 'Last change', 'fair-boilerplate' ),
-		__( '5 minutes ago', 'fair-boilerplate' ),
+		__( 'Last change', 'fair-redirect' ),
+		__( '5 minutes ago', 'fair-redirect' ),
 	],
-	[ __( 'Version', 'fair-boilerplate' ), '0.1.0' ],
+	[ __( 'Version', 'fair-redirect' ), '0.1.0' ],
 ];
 
 export function Patterns() {
@@ -45,14 +45,14 @@ export function Patterns() {
 				title="PluginPage, useGoToTab"
 				description={ __(
 					'This page: dark header, tab band with help links, grey canvas, optional footer per tab. Content can switch the tab.',
-					'fair-boilerplate'
+					'fair-redirect'
 				) }
 				actions={
 					<Button
 						variant="outline"
 						onClick={ () => goTo( 'foundation' ) }
 					>
-						{ __( 'Go to Foundation', 'fair-boilerplate' ) }
+						{ __( 'Go to Foundation', 'fair-redirect' ) }
 					</Button>
 				}
 			>
@@ -62,18 +62,18 @@ export function Patterns() {
 				title="Panel"
 				description={ __(
 					'Card with a head: title, one sentence and at most one action, any content below. SettingsGroup is a Panel with rows.',
-					'fair-boilerplate'
+					'fair-redirect'
 				) }
 				actions={
 					<Button variant="outline">
-						{ __( 'Export log', 'fair-boilerplate' ) }
+						{ __( 'Export log', 'fair-redirect' ) }
 					</Button>
 				}
 			>
 				<Text variant="body-md">
 					{ __(
 						'The last import added 12 items and skipped 2 that already existed.',
-						'fair-boilerplate'
+						'fair-redirect'
 					) }
 				</Text>
 			</Panel>
@@ -81,7 +81,7 @@ export function Patterns() {
 				title="ModeBadge, ModeBanner"
 				description={ __(
 					'A mode that changes behaviour stays visible: badge in the header, banner on the overview with one action to leave it.',
-					'fair-boilerplate'
+					'fair-redirect'
 				) }
 			>
 				<Stack direction="column" gap="md">
@@ -95,11 +95,11 @@ export function Patterns() {
 							mode="test"
 							description={ __(
 								'Emails go to the site admin only. Nothing is sent to customers.',
-								'fair-boilerplate'
+								'fair-redirect'
 							) }
 							actionLabel={ __(
 								'Turn off test mode',
-								'fair-boilerplate'
+								'fair-redirect'
 							) }
 							onAction={ () => setTestMode( false ) }
 						/>
@@ -108,7 +108,7 @@ export function Patterns() {
 							variant="outline"
 							onClick={ () => setTestMode( true ) }
 						>
-							{ __( 'Turn on test mode', 'fair-boilerplate' ) }
+							{ __( 'Turn on test mode', 'fair-redirect' ) }
 						</Button>
 					) }
 				</Stack>
@@ -117,12 +117,12 @@ export function Patterns() {
 				title="ViewState, SkeletonBlock, ErrorNotice"
 				description={ __(
 					'Loading as a skeleton in the shape of the content, empty with one action, error with a retry. Input survives.',
-					'fair-boilerplate'
+					'fair-redirect'
 				) }
 			>
 				<Stack direction="column" gap="lg">
 					<RadioGroupControl
-						label={ __( 'State', 'fair-boilerplate' ) }
+						label={ __( 'State', 'fair-redirect' ) }
 						value={ state }
 						onValueChange={ ( value ) =>
 							setState( value as ViewStateKind )
@@ -130,19 +130,19 @@ export function Patterns() {
 						items={ [
 							{
 								value: 'ready',
-								label: __( 'Content', 'fair-boilerplate' ),
+								label: __( 'Content', 'fair-redirect' ),
 							},
 							{
 								value: 'loading',
-								label: __( 'Loading', 'fair-boilerplate' ),
+								label: __( 'Loading', 'fair-redirect' ),
 							},
 							{
 								value: 'empty',
-								label: __( 'Empty', 'fair-boilerplate' ),
+								label: __( 'Empty', 'fair-redirect' ),
 							},
 							{
 								value: 'error',
-								label: __( 'Error', 'fair-boilerplate' ),
+								label: __( 'Error', 'fair-redirect' ),
 							},
 						] }
 					/>
@@ -158,21 +158,21 @@ export function Patterns() {
 				title="StatGrid, Stat"
 				description={ __(
 					'Up to 4 numbers at the top of an Overview tab.',
-					'fair-boilerplate'
+					'fair-redirect'
 				) }
 			>
 				<StatGrid>
 					<Stat
-						label={ __( 'Items', 'fair-boilerplate' ) }
+						label={ __( 'Items', 'fair-redirect' ) }
 						value={ 128 }
-						hint={ __( '12 added this week', 'fair-boilerplate' ) }
+						hint={ __( '12 added this week', 'fair-redirect' ) }
 					/>
 					<Stat
-						label={ __( 'Views today', 'fair-boilerplate' ) }
+						label={ __( 'Views today', 'fair-redirect' ) }
 						value={ 341 }
 					/>
 					<Stat
-						label={ __( 'Errors', 'fair-boilerplate' ) }
+						label={ __( 'Errors', 'fair-redirect' ) }
 						value={ 0 }
 					/>
 				</StatGrid>
@@ -181,7 +181,7 @@ export function Patterns() {
 				title="FactList"
 				description={ __(
 					'Key and value pairs for details: dates, counts, versions.',
-					'fair-boilerplate'
+					'fair-redirect'
 				) }
 			>
 				<FactList items={ FACTS } />
@@ -193,82 +193,79 @@ export function Patterns() {
 				title="SettingsGroup, SettingRow, ToggleRow, CopyField"
 				description={ __(
 					'One row per setting: label, one sentence, control. A locked option says why it is locked.',
-					'fair-boilerplate'
+					'fair-redirect'
 				) }
 			>
 				<ToggleRow
-					label={ __( 'Keep a log', 'fair-boilerplate' ) }
+					label={ __( 'Keep a log', 'fair-redirect' ) }
 					description={ __(
 						'Keeps a record of every change for 30 days.',
-						'fair-boilerplate'
+						'fair-redirect'
 					) }
 					checked={ log }
 					onChange={ setLog }
 				/>
 				<ToggleRow
-					label={ __(
-						'Delete data on uninstall',
-						'fair-boilerplate'
-					) }
+					label={ __( 'Delete data on uninstall', 'fair-redirect' ) }
 					description={ __(
 						'Removes all settings when the plugin is deleted.',
-						'fair-boilerplate'
+						'fair-redirect'
 					) }
 					locked={ __(
 						'Turned on by your host for all sites.',
-						'fair-boilerplate'
+						'fair-redirect'
 					) }
 					checked
 					onChange={ () => {} }
 				/>
 				<SettingRow
-					label={ __( 'Webhook URL', 'fair-boilerplate' ) }
+					label={ __( 'Webhook URL', 'fair-redirect' ) }
 					description={ __(
 						'Send this address to the service that calls the plugin.',
-						'fair-boilerplate'
+						'fair-redirect'
 					) }
 					stacked
 					control={
 						<CopyField
-							label={ __( 'Webhook URL', 'fair-boilerplate' ) }
-							value="https://example.com/wp-json/fair-boilerplate/v1/hook"
+							label={ __( 'Webhook URL', 'fair-redirect' ) }
+							value="https://example.com/wp-json/fair-redirect/v1/hook"
 						/>
 					}
 				/>
 				<SettingRow
-					label={ __( 'Status', 'fair-boilerplate' ) }
+					label={ __( 'Status', 'fair-redirect' ) }
 					control={
 						<Badge intent="stable">
-							{ __( 'Active', 'fair-boilerplate' ) }
+							{ __( 'Active', 'fair-redirect' ) }
 						</Badge>
 					}
 				/>
 			</SettingsGroup>
 			<DangerZone>
 				<DangerAction
-					title={ __( 'Clear log', 'fair-boilerplate' ) }
+					title={ __( 'Clear log', 'fair-redirect' ) }
 					description={ __(
 						'Deletes all log entries. Settings stay.',
-						'fair-boilerplate'
+						'fair-redirect'
 					) }
-					actionLabel={ __( 'Clear log', 'fair-boilerplate' ) }
+					actionLabel={ __( 'Clear log', 'fair-redirect' ) }
 					consequence={ __(
 						'Deletes 1,284 log entries. This cannot be undone.',
-						'fair-boilerplate'
+						'fair-redirect'
 					) }
 					confirmWord="CLEAR"
 					onConfirm={ () => {} }
 				/>
 				<DangerAction
-					title={ __( 'Reset settings', 'fair-boilerplate' ) }
+					title={ __( 'Reset settings', 'fair-redirect' ) }
 					description={ __(
 						'Sets every setting back to its default.',
-						'fair-boilerplate'
+						'fair-redirect'
 					) }
-					actionLabel={ __( 'Reset settings', 'fair-boilerplate' ) }
+					actionLabel={ __( 'Reset settings', 'fair-redirect' ) }
 					consequence={ __(
 						'Your settings are lost. Export them first if you may need them again.',
-						'fair-boilerplate'
+						'fair-redirect'
 					) }
 					confirmWord="RESET"
 					onConfirm={ () => {} }
@@ -278,7 +275,7 @@ export function Patterns() {
 				title="SaveBar"
 				description={ __(
 					'Footer of a settings tab; counts unsaved changes.',
-					'fair-boilerplate'
+					'fair-redirect'
 				) }
 			>
 				<SaveBar

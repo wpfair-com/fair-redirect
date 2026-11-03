@@ -67,7 +67,7 @@ jobs:
       - run: pnpm dist
       - uses: WordPress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
         with:
-          build-dir: dist/fair-boilerplate
+          build-dir: dist/fair-redirect
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: plugin-zip

@@ -1,0 +1,172 @@
+<?php
+/**
+ * Front end (#5): finds the redirect for the request and sends it, or hands a 404 to the error log.
+ * Runs on `template_redirect` at priority 1, after WordPress resolved the request, so redirects with the
+ * condition "only when the page does not exist" are decided in the same pass, and before
+ * redirect_canonical() at priority 10.
+ *
+ * @package Fair\Redirect
+ */
+
+namespace Fair\Redirect;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Front-end hooks.
+ */
+class Redirector {
+
+	/**
+	 * Registers the hook.
+	 */
+	public static function init(): void {
+		add_action( 'template_redirect', array( self::class, 'handle' ), 1 );
+	}
+
+	/**
+	 * Paths that never redirect, whatever is stored.
+	 *
+	 * @return string[]
+	 */
+	public static function protected_paths(): array {
+		/**
+		 * Paths that are never redirected; a path matches itself and everything below it.
+		 *
+		 * @param string[] $paths Paths relative to the home URL.
+		 */
+		return (array) apply_filters( 'fair_redirect_protected_paths', array( '/wp-admin', '/wp-login.php', '/wp-json', '/xmlrpc.php', '/wp-cron.php', '/wp-content', '/wp-includes' ) );
+	}
+
+	/**
+	 * Whether a path is protected.
+	 *
+	 * @param string $path Clean path.
+	 */
+	public static function is_protected( string $path ): bool {
+		$lower = strtolower( $path );
+		foreach ( self::protected_paths() as $protected ) {
+			$protected = strtolower( rtrim( $protected, '/' ) );
+			if ( $lower === $protected || str_starts_with( $lower, $protected . '/' ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * The request URI of the current request.
+	 */
+	public static function request_uri(): string {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared as a path, escaped by wp_redirect() where it leaves the site.
+		return isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '/';
+	}
+
+	/**
+	 * A request that ends in a 404: no redirect of Fair Redirect, WordPress or another plugin applied.
+	 *
+	 * @param string              $uri     Request URI.
+	 * @param array<string,mixed> $context Request context.
+	 */
+	public static function not_found( string $uri, array $context ): void {
+		if ( ! is_404() ) {
+			return;
+		}
+		/**
+		 * A front-end request ended in a 404 and no redirect applied.
+		 *
+		 * @param string              $uri     Request URI.
+		 * @param array<string,mixed> $context Request context.
+		 */
+		do_action( 'fair_redirect_404', $uri, $context );
+	}
+
+	/**
+	 * Matches and sends.
+	 */
+	public static function handle(): void {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared with two constants.
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : 'GET';
+		if ( ! in_array( $method, array( 'GET', 'HEAD' ), true ) || is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) || is_preview() ) {
+			return;
+		}
+		$uri  = Path::from_request( self::request_uri() );
+		$path = Path::split( $uri )['path'];
+		if ( self::is_protected( $path ) ) {
+			return;
+		}
+
+		$context = Conditions::context();
+		$match   = Matcher::find( $uri, $context );
+		/**
+		 * The redirect about to be sent. Return null to cancel it.
+		 *
+		 * @param array{redirect: array, code: int, url: string}|null $match   Redirect, status code and target URL.
+		 * @param string                                              $uri     Request URI.
+		 */
+		$match = apply_filters( 'fair_redirect_matched', $match, $uri );
+
+		if ( ! $match ) {
+			if ( is_404() ) {
+				// Last on template_redirect: WordPress redirects some 404s itself afterwards (old slugs, guessed
+				// permalinks, /admin and /login), and so may other plugins. Those requests exit before this runs.
+				add_action( 'template_redirect', static fn() => self::not_found( $uri, $context ), PHP_INT_MAX );
+			}
+			return;
+		}
+
+		/**
+		 * A redirect fires; statistics count it here.
+		 *
+		 * @param array<string,mixed> $redirect Redirect.
+		 * @param array<string,mixed> $context  Request context.
+		 */
+		do_action( 'fair_redirect_hit', $match['redirect'], $context );
+		self::send( $match );
+	}
+
+	/**
+	 * Sends a redirect, or a 410/451 with the theme's 404 template.
+	 *
+	 * @param array{redirect: array<string,mixed>, code: int, url: string} $found Match.
+	 */
+	public static function send( array $found ): void {
+		if ( ! headers_sent() ) {
+			header( 'X-Redirect-By: Fair Redirect' );
+			if ( $found['redirect']['nofollow'] ) {
+				header( 'X-Robots-Tag: noindex, nofollow' );
+			}
+		}
+		if ( '' === $found['url'] ) {
+			global $wp_query;
+			$wp_query->set_404();
+			status_header( $found['code'] );
+			nocache_headers();
+			// The answer is final: WordPress must not turn it into a redirect to a renamed post or the
+			// canonical URL, and no later plugin may redirect this request.
+			remove_action( 'template_redirect', 'wp_old_slug_redirect' );
+			remove_action( 'template_redirect', 'redirect_canonical' );
+			remove_action( 'template_redirect', 'wp_redirect_admin_locations', 1000 );
+			add_filter( 'wp_redirect', '__return_false', PHP_INT_MAX );
+			return;
+		}
+		// External targets are allowed on purpose: an administrator entered them (wp_safe_redirect would drop them).
+		if ( wp_redirect( $found['url'], $found['code'], 'Fair Redirect' ) ) { // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- see above.
+			self::finish();
+		}
+	}
+
+	/**
+	 * Ends the request after a redirect; tests replace it through the filter.
+	 */
+	private static function finish(): void {
+		/**
+		 * Whether to exit after sending a redirect. Tests return false.
+		 *
+		 * @param bool $exit Exit.
+		 */
+		if ( apply_filters( 'fair_redirect_exit', true ) ) {
+			exit;
+		}
+	}
+}

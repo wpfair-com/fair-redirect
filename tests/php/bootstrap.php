@@ -2,7 +2,7 @@
 /**
  * PHPUnit bootstrap: the WordPress test suite with this plugin loaded.
  *
- * @package Fair\Boilerplate
+ * @package Fair\Redirect
  */
 
 // The plugin registers its pages from the build; without it there is nothing to test.
@@ -20,8 +20,15 @@ require getenv( 'WP_PHPUNIT__DIR' ) . '/includes/functions.php';
 tests_add_filter(
 	'muplugins_loaded',
 	static function () {
-		require dirname( __DIR__, 2 ) . '/fair-boilerplate.php';
+		require dirname( __DIR__, 2 ) . '/fair-redirect.php';
 	}
 );
 
 require getenv( 'WP_PHPUNIT__DIR' ) . '/includes/bootstrap.php';
+
+// Rows a failed run left behind would leak into the next one: the tables are real, not temporary.
+foreach ( fair_redirect_tables() as $fair_redirect_table ) {
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- clean start of the test run.
+	$GLOBALS['wpdb']->query( $GLOBALS['wpdb']->prepare( 'TRUNCATE TABLE %i', $fair_redirect_table ) );
+}
+delete_option( 'fair_redirect_patterns' );

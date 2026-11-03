@@ -1,8 +1,8 @@
 {
-	"name": "fair-boilerplate",
+	"name": "fair-redirect",
 	"version": "0.1.0",
 	"private": true,
-	"description": "The template every wpfair plugin starts from.",
+	"description": "Redirects, short links and a 404 log for WordPress.",
 	"license": "GPL-2.0-or-later",
 	"sideEffects": [
 		"*.scss",
@@ -27,12 +27,12 @@
 		"i18n": "pnpm build && docker run --rm -v \"$PWD\":/plugin:ro -v \"$PWD/languages\":/plugin/languages -w /plugin -e WP_CLI_CACHE_DIR=/tmp/wp-cli-cache wordpress:cli-php8.2 sh bin/i18n.sh"
 	},
 	"wpPlugin": {
-		"name": "fair_boilerplate",
+		"name": "fair_redirect",
 		"scriptGlobal": false,
-		"packageNamespace": "fair-boilerplate",
+		"packageNamespace": "fair-redirect",
 		"pages": [
-			"fair-boilerplate",
-			"fair-boilerplate-dev"
+			"fair-redirect",
+			"fair-redirect-dev"
 		]
 	},
 	"devDependencies": {
@@ -48,6 +48,7 @@
 		"@wordpress/components": "43.0.0",
 		"@wordpress/data": "11.0.0",
 		"@wordpress/dataviews": "21.0.0",
+		"@wordpress/date": "6.0.0",
 		"@wordpress/element": "10.0.0",
 		"@wordpress/eslint-plugin": "28.0.0",
 		"@wordpress/i18n": "7.0.0",

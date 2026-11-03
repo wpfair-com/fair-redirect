@@ -1,0 +1,3334 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Fair Redirect 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/fair-redirect\n"
+"Last-Translator: wpfair\n"
+"Language-Team: German (Formal)\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-02T23:06:14+00:00\n"
+"PO-Revision-Date: 2026-11-03 00:00+0100\n"
+"Language: de_DE_formal\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: fair-redirect\n"
+
+#. Plugin Name of the plugin
+#: fair-redirect.php
+#: dist/fair-redirect/fair-redirect.php:145
+#: dist/fair-redirect/src/class-error-log.php:149
+#: fair-redirect.php:145
+#: src/class-error-log.php:149
+#: build/routes/main/content.js:67928
+#: build/routes/main/content.js:71918
+#: dist/fair-redirect/build/routes/main/content.js:67928
+#: dist/fair-redirect/build/routes/main/content.js:71918
+msgid "Fair Redirect"
+msgstr "Fair Redirect"
+
+#. Author of the plugin
+#: fair-redirect.php
+msgid "wpfair"
+msgstr "wpfair"
+
+#. Author URI of the plugin
+#: fair-redirect.php
+msgid "https://wpfair.com"
+msgstr "https://wpfair.com"
+
+#. translators: %s: build command
+#: dist/fair-redirect/fair-redirect.php:41
+#: fair-redirect.php:41
+#, php-format
+msgid "Fair Redirect is not built yet. Run %s in the plugin folder."
+msgstr "Fair Redirect ist noch nicht gebaut. Führen Sie %s im Plugin-Ordner aus."
+
+#: dist/fair-redirect/fair-redirect.php:133
+#: fair-redirect.php:133
+#: build/routes/main/content.js:71838
+#: dist/fair-redirect/build/routes/main/content.js:71838
+msgid "Overview"
+msgstr "Übersicht"
+
+#: dist/fair-redirect/fair-redirect.php:136
+#: fair-redirect.php:136
+msgid "Development"
+msgstr "Entwicklung"
+
+#: dist/fair-redirect/fair-redirect.php:153
+#: fair-redirect.php:153
+#: build/routes/main/content.js:71900
+#: dist/fair-redirect/build/routes/main/content.js:71900
+msgid "Settings"
+msgstr "Einstellungen"
+
+#. translators: %d: number of unsaved changes
+#: build/routes/main/content.js:49585
+#: dist/fair-redirect/build/routes/main/content.js:49585
+#, js-format
+msgid "%d unsaved change"
+msgid_plural "%d unsaved changes"
+msgstr[0] "%d ungespeicherte Änderung"
+msgstr[1] "%d ungespeicherte Änderungen"
+
+#: build/routes/main/content.js:49592
+#: dist/fair-redirect/build/routes/main/content.js:49592
+msgid "No unsaved changes."
+msgstr "Keine ungespeicherten Änderungen."
+
+#: build/routes/main/content.js:49619
+#: dist/fair-redirect/build/routes/main/content.js:49619
+msgid "Discard changes"
+msgstr "Änderungen verwerfen"
+
+#: build/routes/main/content.js:49629
+#: build/routes/main/content.js:70709
+#: dist/fair-redirect/build/routes/main/content.js:49629
+#: dist/fair-redirect/build/routes/main/content.js:70709
+msgid "Save changes"
+msgstr "Änderungen speichern"
+
+#: build/routes/main/content.js:49717
+#: dist/fair-redirect/build/routes/main/content.js:49717
+msgid "Locked"
+msgstr "Gesperrt"
+
+#: build/routes/main/content.js:71925
+#: dist/fair-redirect/build/routes/main/content.js:71925
+msgid "Documentation"
+msgstr "Dokumentation"
+
+#: build/routes/main/content.js:71929
+#: dist/fair-redirect/build/routes/main/content.js:71929
+msgid "Support"
+msgstr "Support"
+
+#: build/pages/fair-redirect-dev/page-wp-admin.php:340
+#: build/pages/fair-redirect-dev/page.php:301
+#: build/pages/fair-redirect/page-wp-admin.php:340
+#: build/pages/fair-redirect/page.php:301
+#: dist/fair-redirect/build/pages/fair-redirect/page-wp-admin.php:340
+#: dist/fair-redirect/build/pages/fair-redirect/page.php:301
+msgid "This screen requires JavaScript. Enable JavaScript in your browser settings and reload the page."
+msgstr "Diese Seite benötigt JavaScript. Aktivieren Sie JavaScript in den Einstellungen Ihres Browsers und laden Sie die Seite neu."
+
+#: build/pages/fair-redirect-dev/page.php:348
+#: build/pages/fair-redirect/page.php:348
+#: dist/fair-redirect/build/pages/fair-redirect/page.php:348
+msgid "Sorry, you are not allowed to access this page."
+msgstr "Sie haben leider nicht die nötigen Rechte, um diese Seite aufzurufen."
+
+#: build/routes/main/content.js:49627
+#: dist/fair-redirect/build/routes/main/content.js:49627
+msgid "Saving…"
+msgstr "Wird gespeichert …"
+
+#: build/routes/main/content.js:49858
+#: dist/fair-redirect/build/routes/main/content.js:49858
+msgid "The data could not be loaded."
+msgstr "Die Daten konnten nicht geladen werden."
+
+#: build/routes/main/content.js:49872
+#: dist/fair-redirect/build/routes/main/content.js:49872
+msgid "Hide details"
+msgstr "Details ausblenden"
+
+#: build/routes/main/content.js:49872
+#: dist/fair-redirect/build/routes/main/content.js:49872
+msgid "Show details"
+msgstr "Details anzeigen"
+
+#: build/routes/main/content.js:49881
+#: dist/fair-redirect/build/routes/main/content.js:49881
+msgid "Try again"
+msgstr "Erneut versuchen"
+
+#: build/routes/main/content.js:49888
+#: build/routes/main/content.js:66907
+#: dist/fair-redirect/build/routes/main/content.js:49888
+#: dist/fair-redirect/build/routes/main/content.js:66907
+msgid "No items yet"
+msgstr "Noch keine Einträge"
+
+#: build/routes/main/content.js:49889
+#: build/routes/main/content.js:66908
+#: dist/fair-redirect/build/routes/main/content.js:49889
+#: dist/fair-redirect/build/routes/main/content.js:66908
+msgid "Items you create appear here."
+msgstr "Einträge, die Sie erstellen, erscheinen hier."
+
+#: build/routes/main/content.js:49890
+#: dist/fair-redirect/build/routes/main/content.js:49890
+msgid "Create item"
+msgstr "Eintrag erstellen"
+
+#: build/routes/main/content.js:49891
+#: dist/fair-redirect/build/routes/main/content.js:49891
+msgid "Check your connection and try again. Your input is kept."
+msgstr "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut. Ihre Eingaben bleiben erhalten."
+
+#: build/routes/main/content.js:49906
+#: dist/fair-redirect/build/routes/main/content.js:49906
+msgid "Loading…"
+msgstr "Wird geladen …"
+
+#: build/routes/main/content.js:67092
+#: build/routes/main/content.js:69968
+#: dist/fair-redirect/build/routes/main/content.js:67092
+#: dist/fair-redirect/build/routes/main/content.js:69968
+msgid "The server did not answer."
+msgstr "Der Server hat nicht geantwortet."
+
+#: build/routes/main/content.js:71327
+#: dist/fair-redirect/build/routes/main/content.js:71327
+msgid "Settings saved."
+msgstr "Einstellungen gespeichert."
+
+#: build/routes/main/content.js:71402
+#: dist/fair-redirect/build/routes/main/content.js:71402
+msgid "The settings could not be loaded. Check your connection and try again."
+msgstr "Die Einstellungen konnten nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+
+#. Plugin URI of the plugin
+#: fair-redirect.php
+msgid "https://wpfair.com/plugins/fair-redirect/"
+msgstr "https://wpfair.com/plugins/fair-redirect/"
+
+#. Description of the plugin
+#: fair-redirect.php
+msgid "Redirects old URLs to new ones and shows which URLs end in a 404 error. Imports the redirects of other plugins."
+msgstr "Leitet alte URLs auf neue weiter und zeigt, welche URLs in einem 404-Fehler enden. Importiert die Weiterleitungen anderer Plugins."
+
+#: dist/fair-redirect/fair-redirect.php:149
+#: fair-redirect.php:149
+#: build/routes/main/content.js:69790
+#: build/routes/main/content.js:71063
+#: build/routes/main/content.js:71851
+#: dist/fair-redirect/build/routes/main/content.js:69790
+#: dist/fair-redirect/build/routes/main/content.js:71063
+#: dist/fair-redirect/build/routes/main/content.js:71851
+msgid "Redirects"
+msgstr "Weiterleitungen"
+
+#: dist/fair-redirect/fair-redirect.php:150
+#: fair-redirect.php:150
+#: build/routes/main/content.js:69802
+#: build/routes/main/content.js:71063
+#: build/routes/main/content.js:71525
+#: build/routes/main/content.js:71863
+#: dist/fair-redirect/build/routes/main/content.js:69802
+#: dist/fair-redirect/build/routes/main/content.js:71063
+#: dist/fair-redirect/build/routes/main/content.js:71525
+#: dist/fair-redirect/build/routes/main/content.js:71863
+msgid "Short links"
+msgstr "Kurzlinks"
+
+#: dist/fair-redirect/fair-redirect.php:151
+#: fair-redirect.php:151
+#: build/routes/main/content.js:67665
+#: build/routes/main/content.js:71875
+#: dist/fair-redirect/build/routes/main/content.js:67665
+#: dist/fair-redirect/build/routes/main/content.js:71875
+msgid "404 errors"
+msgstr "404-Fehler"
+
+#. translators: %d: number of redirects
+#: dist/fair-redirect/src/class-auto-redirects.php:289
+#: src/class-auto-redirects.php:289
+#, php-format
+msgid "The URL changed, so Fair Redirect created %d redirect from the old URL."
+msgid_plural "The URL changed, so Fair Redirect created %d redirects from the old URLs."
+msgstr[0] "Die URL hat sich geändert, daher hat Fair Redirect %d Weiterleitung von der alten URL erstellt."
+msgstr[1] "Die URL hat sich geändert, daher hat Fair Redirect %d Weiterleitungen von den alten URLs erstellt."
+
+#: dist/fair-redirect/src/class-auto-redirects.php:294
+#: src/class-auto-redirects.php:294
+#: build/routes/main/content.js:67506
+#: dist/fair-redirect/build/routes/main/content.js:67506
+msgid "Undo"
+msgstr "Rückgängig"
+
+#. translators: 1: post title, 2: path
+#: dist/fair-redirect/src/class-auto-redirects.php:311
+#: src/class-auto-redirects.php:311
+#, php-format
+msgid "\"%1$s\" is no longer published, so %2$s will end in a 404 error."
+msgstr "„%1$s“ ist nicht mehr veröffentlicht, daher endet %2$s in einem 404-Fehler."
+
+#: dist/fair-redirect/src/class-auto-redirects.php:317
+#: src/class-auto-redirects.php:317
+#: build/routes/main/content.js:67860
+#: build/routes/main/content.js:70182
+#: build/routes/main/content.js:71075
+#: build/routes/main/content.js:71202
+#: dist/fair-redirect/build/routes/main/content.js:67860
+#: dist/fair-redirect/build/routes/main/content.js:70182
+#: dist/fair-redirect/build/routes/main/content.js:71075
+#: dist/fair-redirect/build/routes/main/content.js:71202
+msgid "Create redirect"
+msgstr "Weiterleitung erstellen"
+
+#: dist/fair-redirect/src/class-auto-redirects.php:321
+#: src/class-auto-redirects.php:321
+msgid "Mark as gone (410)"
+msgstr "Als entfernt markieren (410)"
+
+#: dist/fair-redirect/src/class-auto-redirects.php:362
+#: dist/fair-redirect/src/class-auto-redirects.php:393
+#: dist/fair-redirect/src/class-onboarding.php:204
+#: dist/fair-redirect/src/rest/class-controller.php:38
+#: src/class-auto-redirects.php:362
+#: src/class-auto-redirects.php:393
+#: src/class-onboarding.php:204
+#: src/rest/class-controller.php:38
+msgid "You are not allowed to manage redirects."
+msgstr "Sie dürfen keine Weiterleitungen verwalten."
+
+#: dist/fair-redirect/src/class-conditions.php:33
+#: src/class-conditions.php:33
+msgid "Login status"
+msgstr "Anmeldestatus"
+
+#: dist/fair-redirect/src/class-conditions.php:36
+#: src/class-conditions.php:36
+msgid "Logged in"
+msgstr "Angemeldet"
+
+#: dist/fair-redirect/src/class-conditions.php:37
+#: src/class-conditions.php:37
+msgid "Logged out"
+msgstr "Nicht angemeldet"
+
+#: dist/fair-redirect/src/class-conditions.php:41
+#: src/class-conditions.php:41
+msgid "User role"
+msgstr "Benutzerrolle"
+
+#: dist/fair-redirect/src/class-conditions.php:46
+#: src/class-conditions.php:46
+msgid "Device"
+msgstr "Gerät"
+
+#: dist/fair-redirect/src/class-conditions.php:49
+#: src/class-conditions.php:49
+#: build/routes/main/content.js:69685
+#: dist/fair-redirect/build/routes/main/content.js:69685
+msgid "Mobile"
+msgstr "Mobil"
+
+#: dist/fair-redirect/src/class-conditions.php:50
+#: src/class-conditions.php:50
+msgid "Desktop"
+msgstr "Desktop"
+
+#: dist/fair-redirect/src/class-conditions.php:54
+#: src/class-conditions.php:54
+msgid "Browser language"
+msgstr "Browsersprache"
+
+#: dist/fair-redirect/src/class-conditions.php:58
+#: src/class-conditions.php:58
+msgid "Referrer"
+msgstr "Verweisende Seite"
+
+#: dist/fair-redirect/src/class-conditions.php:62
+#: src/class-conditions.php:62
+msgid "Cookie"
+msgstr "Cookie"
+
+#: dist/fair-redirect/src/class-conditions.php:66
+#: src/class-conditions.php:66
+msgid "User agent"
+msgstr "User-Agent"
+
+#: dist/fair-redirect/src/class-conditions.php:70
+#: src/class-conditions.php:70
+msgid "Only when the page does not exist"
+msgstr "Nur wenn die Seite nicht existiert"
+
+#: dist/fair-redirect/src/class-conditions.php:72
+#: src/class-conditions.php:72
+msgid "Yes"
+msgstr "Ja"
+
+#: dist/fair-redirect/src/class-error-log.php:151
+#: src/class-error-log.php:151
+msgid "When a page of this site is not found, the plugin stores the requested address, the time and how often it was requested. Depending on the settings it also stores the page the visitor came from and the browser name. It does not store IP addresses and sets no cookies."
+msgstr "Wenn eine Seite dieser Website nicht gefunden wird, speichert das Plugin die aufgerufene Adresse, den Zeitpunkt und wie oft sie aufgerufen wurde. Je nach Einstellungen speichert es auch die Seite, von der der Besuch kam, und den Namen des Browsers. Es speichert keine IP-Adressen und setzt keine Cookies."
+
+#: dist/fair-redirect/src/class-error-log.php:152
+#: src/class-error-log.php:152
+msgid "When a visitor is redirected, the plugin counts the redirect per day and stores the domain of the page the visitor came from. Nothing that identifies a visitor is stored."
+msgstr "Wenn ein Besuch weitergeleitet wird, zählt das Plugin die Weiterleitung pro Tag und speichert die Domain der Seite, von der der Besuch kam. Nichts, was Besuchende identifiziert, wird gespeichert."
+
+#: dist/fair-redirect/src/class-health.php:188
+#: src/class-health.php:188
+msgid "The schedule has ended, so this redirect no longer runs. Delete it or change the end date."
+msgstr "Der Zeitplan ist abgelaufen, daher greift diese Weiterleitung nicht mehr. Löschen Sie sie oder ändern Sie das Enddatum."
+
+#: dist/fair-redirect/src/class-health.php:192
+#: src/class-health.php:192
+msgid "The target was deleted or is not published. Choose a new target."
+msgstr "Das Ziel wurde gelöscht oder ist nicht veröffentlicht. Wählen Sie ein neues Ziel."
+
+#: dist/fair-redirect/src/class-health.php:198
+#: src/class-health.php:198
+msgid "The target matches the pattern again, which loops. Change the pattern or the target."
+msgstr "Das Ziel passt wieder auf das Muster, das ergibt eine Schleife. Ändern Sie das Muster oder das Ziel."
+
+#: dist/fair-redirect/src/class-health.php:204
+#: src/class-health.php:204
+msgid "A published page has this URL, and the redirect hides it. Delete the redirect or add the condition \"Only when the page does not exist\"."
+msgstr "Eine veröffentlichte Seite hat diese URL, und die Weiterleitung verdeckt sie. Löschen Sie die Weiterleitung oder fügen Sie die Bedingung „Nur wenn die Seite nicht existiert“ hinzu."
+
+#: dist/fair-redirect/src/class-health.php:211
+#: src/class-health.php:211
+msgid "The redirects lead back to where they started, so browsers stop with an error. Change one of the targets."
+msgstr "Die Weiterleitungen führen zurück zum Ausgangspunkt, daher brechen Browser mit einem Fehler ab. Ändern Sie eines der Ziele."
+
+#. translators: %d: number of redirects in a row
+#: dist/fair-redirect/src/class-health.php:218
+#: src/class-health.php:218
+#, php-format
+msgid "Visitors pass %d redirects in a row. Point this redirect straight to the final URL."
+msgstr "Besuchende durchlaufen %d Weiterleitungen hintereinander. Lassen Sie diese Weiterleitung direkt auf die End-URL zeigen."
+
+#: dist/fair-redirect/src/class-health.php:237
+#: dist/fair-redirect/src/class-redirect-store.php:405
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:465
+#: src/class-health.php:237
+#: src/class-redirect-store.php:405
+#: src/rest/class-redirects-controller.php:465
+msgid "This redirect does not exist. It may have been deleted already."
+msgstr "Diese Weiterleitung existiert nicht. Vielleicht wurde sie bereits gelöscht."
+
+#: dist/fair-redirect/src/class-health.php:241
+#: src/class-health.php:241
+msgid "This redirect is not part of a chain any more. Run the check again."
+msgstr "Diese Weiterleitung ist nicht mehr Teil einer Kette. Führen Sie die Prüfung erneut aus."
+
+#. translators: 1: plugin name, 2: number of redirects
+#: dist/fair-redirect/src/class-onboarding.php:135
+#: src/class-onboarding.php:135
+#, php-format
+msgid "%1$s: %2$s redirect"
+msgid_plural "%1$s: %2$s redirects"
+msgstr[0] "%1$s: %2$s Weiterleitung"
+msgstr[1] "%1$s: %2$s Weiterleitungen"
+
+#: dist/fair-redirect/src/class-onboarding.php:145
+#: src/class-onboarding.php:145
+msgid "Fair Redirect found redirects of another plugin."
+msgstr "Fair Redirect hat Weiterleitungen eines anderen Plugins gefunden."
+
+#. translators: %s: plugin names
+#. translators: %s: plugin name
+#: dist/fair-redirect/src/class-onboarding.php:152
+#: src/class-onboarding.php:152
+#: build/routes/main/content.js:68944
+#: dist/fair-redirect/build/routes/main/content.js:68944
+#, php-format,js-format
+msgid "%s deletes its data when it is deleted. Import before you delete it."
+msgstr "%s löscht seine Daten, wenn es gelöscht wird. Importieren Sie vorher."
+
+#: dist/fair-redirect/src/class-onboarding.php:160
+#: src/class-onboarding.php:160
+#: build/routes/main/content.js:69112
+#: build/routes/main/content.js:69784
+#: dist/fair-redirect/build/routes/main/content.js:69112
+#: dist/fair-redirect/build/routes/main/content.js:69784
+msgid "Import redirects"
+msgstr "Weiterleitungen importieren"
+
+#: dist/fair-redirect/src/class-onboarding.php:161
+#: src/class-onboarding.php:161
+msgid "Check first"
+msgstr "Erst prüfen"
+
+#: dist/fair-redirect/src/class-onboarding.php:162
+#: src/class-onboarding.php:162
+msgid "Not now"
+msgstr "Nicht jetzt"
+
+#: dist/fair-redirect/src/class-redirect-store.php:200
+#: src/class-redirect-store.php:200
+msgid "The source is missing. Enter the path that should redirect, for example /old-page."
+msgstr "Die Quelle fehlt. Geben Sie den Pfad ein, der weiterleiten soll, zum Beispiel /old-page."
+
+#: dist/fair-redirect/src/class-redirect-store.php:206
+#: src/class-redirect-store.php:206
+msgid "The regular expression is not valid. Check brackets and special characters, or use the match type Exact."
+msgstr "Der reguläre Ausdruck ist ungültig. Prüfen Sie Klammern und Sonderzeichen oder nutzen Sie die Vergleichsart „Exakt“."
+
+#: dist/fair-redirect/src/class-redirect-store.php:209
+#: src/class-redirect-store.php:209
+msgid "This status code is not supported. Choose 301, 302, 303, 307, 308, 410 or 451."
+msgstr "Dieser Statuscode wird nicht unterstützt. Wählen Sie 301, 302, 303, 307, 308, 410 oder 451."
+
+#: dist/fair-redirect/src/class-redirect-store.php:212
+#: src/class-redirect-store.php:212
+msgid "The target is missing. Enter a URL or a path like /new-page."
+msgstr "Das Ziel fehlt. Geben Sie eine URL oder einen Pfad wie /new-page ein."
+
+#: dist/fair-redirect/src/class-redirect-store.php:215
+#: src/class-redirect-store.php:215
+msgid "The target post does not exist. Choose another post or enter a URL."
+msgstr "Der Zielbeitrag existiert nicht. Wählen Sie einen anderen Beitrag oder geben Sie eine URL ein."
+
+#: dist/fair-redirect/src/class-redirect-store.php:218
+#: src/class-redirect-store.php:218
+msgid "The target term does not exist. Choose another one or enter a URL."
+msgstr "Der Zielbegriff existiert nicht. Wählen Sie einen anderen oder geben Sie eine URL ein."
+
+#: dist/fair-redirect/src/class-redirect-store.php:221
+#: src/class-redirect-store.php:221
+msgid "The source and the target are the same URL, which would loop. Enter a different target."
+msgstr "Quelle und Ziel sind dieselbe URL, das ergäbe eine Schleife. Geben Sie ein anderes Ziel ein."
+
+#: dist/fair-redirect/src/class-redirect-store.php:227
+#: src/class-redirect-store.php:227
+msgid "A page of the site already uses this URL. Choose another name for the short link."
+msgstr "Eine Seite der Website nutzt diese URL bereits. Wählen Sie einen anderen Namen für den Kurzlink."
+
+#: dist/fair-redirect/src/class-redirect-store.php:243
+#: src/class-redirect-store.php:243
+msgid "The end date is before the start date. Change one of them."
+msgstr "Das Enddatum liegt vor dem Startdatum. Ändern Sie eines davon."
+
+#. translators: %d: ID of the existing redirect
+#: dist/fair-redirect/src/class-redirect-store.php:251
+#: src/class-redirect-store.php:251
+#, php-format
+msgid "A redirect for this source already exists (ID %d). Edit that one or change the source."
+msgstr "Für diese Quelle gibt es bereits eine Weiterleitung (ID %d). Bearbeiten Sie diese oder ändern Sie die Quelle."
+
+#: dist/fair-redirect/src/class-redirect-store.php:378
+#: dist/fair-redirect/src/class-redirect-store.php:415
+#: src/class-redirect-store.php:378
+#: src/class-redirect-store.php:415
+msgid "The redirect was not saved. Try again; if it fails again, check the database connection."
+msgstr "Die Weiterleitung wurde nicht gespeichert. Versuchen Sie es erneut. Wenn es wieder fehlschlägt, prüfen Sie die Datenbankverbindung."
+
+#. translators: 1: date, 2: number of redirects left out
+#: dist/fair-redirect/src/import/class-exporter.php:159
+#: src/import/class-exporter.php:159
+#, php-format
+msgid "Fair Redirect export of %1$s. Left out: %2$d redirects with conditions, a schedule, a query string or disabled."
+msgstr "Export von Fair Redirect vom %1$s. Ausgelassen: %2$d Weiterleitungen, die deaktiviert sind oder Bedingungen, einen Zeitplan oder einen Query-String haben."
+
+#: dist/fair-redirect/src/import/sources/class-404-solution.php:48
+#: src/import/sources/class-404-solution.php:48
+msgid "Redirects that 404 Solution created by guessing a similar page are imported too, with a note. Check them in the list after the import."
+msgstr "Weiterleitungen, die 404 Solution durch Erraten einer ähnlichen Seite erstellt hat, werden mit einer Notiz ebenfalls importiert. Prüfen Sie sie nach dem Import in der Liste."
+
+#: dist/fair-redirect/src/import/sources/class-404-solution.php:134
+#: dist/fair-redirect/src/import/sources/class-smartcrawl.php:90
+#: src/import/sources/class-404-solution.php:134
+#: src/import/sources/class-smartcrawl.php:90
+msgid "This regular expression does not work in Fair Redirect. Create the redirect again with the match type Regex or Wildcard."
+msgstr "Dieser reguläre Ausdruck funktioniert in Fair Redirect nicht. Erstellen Sie die Weiterleitung neu mit der Vergleichsart „Regulärer Ausdruck“ oder „Platzhalter (*)“."
+
+#: dist/fair-redirect/src/import/sources/class-404-solution.php:145
+#: src/import/sources/class-404-solution.php:145
+msgid "Created automatically by 404 Solution."
+msgstr "Automatisch von 404 Solution erstellt."
+
+#. translators: %s: match score from 0 to 100
+#: dist/fair-redirect/src/import/sources/class-404-solution.php:148
+#: src/import/sources/class-404-solution.php:148
+#, php-format
+msgid "Created automatically by 404 Solution (match score %s)."
+msgstr "Automatisch von 404 Solution erstellt (Übereinstimmung %s)."
+
+#. translators: %d: HTTP status code
+#: dist/fair-redirect/src/import/sources/class-404-solution.php:161
+#: dist/fair-redirect/src/import/sources/class-smartcrawl.php:70
+#: src/import/sources/class-404-solution.php:161
+#: src/import/sources/class-smartcrawl.php:70
+#, php-format
+msgid "The status code %d is not supported. Create the redirect with 301, 302, 307, 308, 410 or 451."
+msgstr "Der Statuscode %d wird nicht unterstützt. Erstellen Sie die Weiterleitung mit 301, 302, 307, 308, 410 oder 451."
+
+#: dist/fair-redirect/src/import/sources/class-404-solution.php:184
+#: src/import/sources/class-404-solution.php:184
+msgid "This rule only shows the 404 page and has no target. The URL appears in the 404 errors tab instead."
+msgstr "Diese Regel zeigt nur die 404-Seite und hat kein Ziel. Die URL erscheint stattdessen im Tab „404-Fehler“."
+
+#: dist/fair-redirect/src/import/sources/class-404-solution.php:202
+#: src/import/sources/class-404-solution.php:202
+msgid "Conditions combined with OR are not supported; Fair Redirect checks all conditions together. Create this redirect again with one redirect per condition."
+msgstr "Mit ODER verknüpfte Bedingungen werden nicht unterstützt. Fair Redirect prüft alle Bedingungen zusammen. Erstellen Sie diese Weiterleitung neu, mit einer Weiterleitung pro Bedingung."
+
+#: dist/fair-redirect/src/import/sources/class-404-solution.php:235
+#: src/import/sources/class-404-solution.php:235
+msgid "This redirect has a condition Fair Redirect cannot check (IP range, HTTP header, or an exact or regex match on referrer or user agent). Create it again with the conditions Fair Redirect offers."
+msgstr "Diese Weiterleitung hat eine Bedingung, die Fair Redirect nicht prüfen kann (IP-Bereich, HTTP-Header oder ein exakter Vergleich oder regulärer Ausdruck auf verweisende Seite oder User-Agent). Erstellen Sie sie neu mit den Bedingungen, die Fair Redirect bietet."
+
+#: dist/fair-redirect/src/import/sources/class-404-to-301.php:103
+#: src/import/sources/class-404-to-301.php:103
+msgid "This status code is not supported. Create the redirect with 301, 302, 303, 307, 308, 410 or 451."
+msgstr "Dieser Statuscode wird nicht unterstützt. Erstellen Sie die Weiterleitung mit 301, 302, 303, 307, 308, 410 oder 451."
+
+#: dist/fair-redirect/src/import/sources/class-404-to-301.php:120
+#: src/import/sources/class-404-to-301.php:120
+msgid "The regular expression could not be converted. Create the redirect again with a valid pattern."
+msgstr "Der reguläre Ausdruck konnte nicht umgewandelt werden. Erstellen Sie die Weiterleitung neu mit einem gültigen Muster."
+
+#: dist/fair-redirect/src/import/sources/class-404-to-301.php:129
+#: src/import/sources/class-404-to-301.php:129
+msgid "This match type is unknown and is not imported. Create the redirect by hand."
+msgstr "Diese Vergleichsart ist unbekannt und wird nicht importiert. Erstellen Sie die Weiterleitung manuell."
+
+#: dist/fair-redirect/src/import/sources/class-404-to-301.php:145
+#: src/import/sources/class-404-to-301.php:145
+msgid "This redirect has no target and does not end with 410 or 451, so it never redirected."
+msgstr "Diese Weiterleitung hat kein Ziel und endet nicht mit 410 oder 451, daher hat sie nie weitergeleitet."
+
+#: dist/fair-redirect/src/import/sources/class-aioseo.php:48
+#: src/import/sources/class-aioseo.php:48
+msgid "All in One SEO Pro does not document how it stores redirects, so check the dry run before you import. Redirects with custom rules are not imported."
+msgstr "All in One SEO Pro dokumentiert nicht, wie es Weiterleitungen speichert. Nutzen Sie daher vor dem Import „Erst prüfen“. Weiterleitungen mit eigenen Regeln werden nicht importiert."
+
+#: dist/fair-redirect/src/import/sources/class-aioseo.php:83
+#: src/import/sources/class-aioseo.php:83
+msgid "Custom rules of All in One SEO have no exact equivalent. Create the redirect by hand with conditions."
+msgstr "Für eigene Regeln von All in One SEO gibt es keine genaue Entsprechung. Erstellen Sie die Weiterleitung manuell mit Bedingungen."
+
+#. translators: %d: HTTP status code
+#: dist/fair-redirect/src/import/sources/class-aioseo.php:90
+#: dist/fair-redirect/src/import/sources/class-rank-math.php:97
+#: dist/fair-redirect/src/import/sources/class-seopress.php:158
+#: dist/fair-redirect/src/import/sources/class-slim-seo.php:90
+#: dist/fair-redirect/src/import/sources/class-yoast-seo-premium.php:80
+#: src/import/sources/class-aioseo.php:90
+#: src/import/sources/class-rank-math.php:97
+#: src/import/sources/class-seopress.php:158
+#: src/import/sources/class-slim-seo.php:90
+#: src/import/sources/class-yoast-seo-premium.php:80
+#, php-format
+msgid "Status code %d is not supported. Create the redirect by hand with another code."
+msgstr "Der Statuscode %d wird nicht unterstützt. Erstellen Sie die Weiterleitung manuell mit einem anderen Code."
+
+#: dist/fair-redirect/src/import/sources/class-aioseo.php:122
+#: dist/fair-redirect/src/import/sources/class-rank-math.php:153
+#: dist/fair-redirect/src/import/sources/class-seopress.php:210
+#: dist/fair-redirect/src/import/sources/class-slim-seo.php:125
+#: dist/fair-redirect/src/import/sources/class-yoast-seo-premium.php:95
+#: src/import/sources/class-aioseo.php:122
+#: src/import/sources/class-rank-math.php:153
+#: src/import/sources/class-seopress.php:210
+#: src/import/sources/class-slim-seo.php:125
+#: src/import/sources/class-yoast-seo-premium.php:95
+msgid "This regular expression does not work in Fair Redirect. Rewrite it and create the redirect by hand."
+msgstr "Dieser reguläre Ausdruck funktioniert in Fair Redirect nicht. Schreiben Sie ihn um und erstellen Sie die Weiterleitung manuell."
+
+#: dist/fair-redirect/src/import/sources/class-all-404-redirect-to-homepage.php:40
+#: dist/fair-redirect/src/import/sources/class-link-juice-keeper.php:47
+#: src/import/sources/class-all-404-redirect-to-homepage.php:40
+#: src/import/sources/class-link-juice-keeper.php:47
+msgid "The rule that sends every 404 error to one page is not imported, because it hides real errors. The 404 errors tab shows these URLs instead, so you can redirect each one where it belongs."
+msgstr "Die Regel, die jeden 404-Fehler auf eine Seite schickt, wird nicht importiert, weil sie echte Fehler verdeckt. Stattdessen zeigt der Tab „404-Fehler“ diese URLs, so können Sie jede dorthin weiterleiten, wo sie hingehört."
+
+#: dist/fair-redirect/src/import/sources/class-betterlinks.php:46
+#: dist/fair-redirect/src/import/sources/class-pretty-link.php:45
+#: dist/fair-redirect/src/import/sources/class-thirstyaffiliates.php:43
+#: dist/fair-redirect/src/import/sources/class-url-shortify.php:39
+#: src/import/sources/class-betterlinks.php:46
+#: src/import/sources/class-pretty-link.php:45
+#: src/import/sources/class-thirstyaffiliates.php:43
+#: src/import/sources/class-url-shortify.php:39
+msgid "Click logs are not imported; the counters of the imported links start at 0."
+msgstr "Klick-Protokolle werden nicht importiert. Die Zähler der importierten Links beginnen bei 0."
+
+#: dist/fair-redirect/src/import/sources/class-betterlinks.php:121
+#: src/import/sources/class-betterlinks.php:121
+msgid "Wildcards were turned off in BetterLinks, so this link never matched. It is not imported."
+msgstr "Platzhalter waren in BetterLinks deaktiviert, daher hat dieser Link nie gegriffen. Er wird nicht importiert."
+
+#: dist/fair-redirect/src/import/sources/class-eps-301-redirects.php:119
+#: src/import/sources/class-eps-301-redirects.php:119
+msgid "The target post of this redirect could not be read. Create the redirect again with the target URL."
+msgstr "Der Zielbeitrag dieser Weiterleitung konnte nicht gelesen werden. Erstellen Sie die Weiterleitung neu mit der Ziel-URL."
+
+#: dist/fair-redirect/src/import/sources/class-page-links-to.php:44
+#: src/import/sources/class-page-links-to.php:44
+msgid "Each redirect starts at the current address of its post; redirects of unpublished posts are imported turned off. Page Links To also changes links in menus and can open them in a new tab; Fair Redirect imports only the redirect."
+msgstr "Jede Weiterleitung beginnt an der aktuellen Adresse ihres Beitrags. Weiterleitungen unveröffentlichter Beiträge werden deaktiviert importiert. Page Links To ändert auch Links in Menüs und kann sie in einem neuen Tab öffnen. Fair Redirect importiert nur die Weiterleitung."
+
+#: dist/fair-redirect/src/import/sources/class-permalink-manager.php:40
+#: src/import/sources/class-permalink-manager.php:40
+msgid "Only redirects are imported, not the custom permalinks: when Permalink Manager is deactivated, posts and terms get their WordPress permalinks back."
+msgstr "Nur Weiterleitungen werden importiert, nicht die eigenen Permalinks: Wenn Permalink Manager deaktiviert ist, erhalten Beiträge und Begriffe wieder ihre WordPress-Permalinks."
+
+#: dist/fair-redirect/src/import/sources/class-permalink-manager.php:110
+#: src/import/sources/class-permalink-manager.php:110
+msgid "The post or term this old URL led to no longer exists. Create the redirect by hand if you still need it."
+msgstr "Der Beitrag oder Begriff, zu dem diese alte URL führte, existiert nicht mehr. Erstellen Sie die Weiterleitung manuell, wenn Sie sie noch brauchen."
+
+#: dist/fair-redirect/src/import/sources/class-permalink-manager.php:127
+#: src/import/sources/class-permalink-manager.php:127
+msgid "The post or term of this external redirect no longer exists, so its URL is unknown. Create the redirect by hand if you still need it."
+msgstr "Der Beitrag oder Begriff dieser externen Weiterleitung existiert nicht mehr, daher ist seine URL unbekannt. Erstellen Sie die Weiterleitung manuell, wenn Sie sie noch brauchen."
+
+#: dist/fair-redirect/src/import/sources/class-permalink-manager.php:130
+#: src/import/sources/class-permalink-manager.php:130
+msgid "The external URL is not valid, so Permalink Manager never redirected to it. Create the redirect by hand with a full URL."
+msgstr "Die externe URL ist ungültig, daher hat Permalink Manager nie dorthin weitergeleitet. Erstellen Sie die Weiterleitung manuell mit einer vollständigen URL."
+
+#: dist/fair-redirect/src/import/sources/class-permalink-manager.php:139
+#: src/import/sources/class-permalink-manager.php:139
+msgid "The URL of the post or term could not be found. Create the redirect by hand if you still need it."
+msgstr "Die URL des Beitrags oder Begriffs wurde nicht gefunden. Erstellen Sie die Weiterleitung manuell, wenn Sie sie noch brauchen."
+
+#: dist/fair-redirect/src/import/sources/class-pretty-link.php:77
+#: src/import/sources/class-pretty-link.php:77
+msgid "Pixel links only count a visit and send nobody to a target, so there is nothing to redirect. They are not imported."
+msgstr "Pixel-Links zählen nur einen Besuch und schicken niemanden zu einem Ziel, daher gibt es nichts weiterzuleiten. Sie werden nicht importiert."
+
+#: dist/fair-redirect/src/import/sources/class-quick-pagepost-redirect.php:45
+#: src/import/sources/class-quick-pagepost-redirect.php:45
+msgid "All redirects are turned off in Quick Page/Post Redirect, so they are imported disabled."
+msgstr "In Quick Page/Post Redirect sind alle Weiterleitungen deaktiviert, daher werden sie deaktiviert importiert."
+
+#: dist/fair-redirect/src/import/sources/class-quick-pagepost-redirect.php:48
+#: src/import/sources/class-quick-pagepost-redirect.php:48
+msgid "Quick Page/Post Redirect sends every redirect to one URL. The import keeps the target of each redirect instead."
+msgstr "Quick Page/Post Redirect schickt jede Weiterleitung auf eine einzige URL. Der Import behält stattdessen das Ziel jeder Weiterleitung."
+
+#: dist/fair-redirect/src/import/sources/class-quick-pagepost-redirect.php:116
+#: src/import/sources/class-quick-pagepost-redirect.php:116
+msgid "The post of this redirect is not published, so visitors never reached it. Publish the post and create the redirect by hand if you need it."
+msgstr "Der Beitrag dieser Weiterleitung ist nicht veröffentlicht, daher haben Besuchende sie nie erreicht. Veröffentlichen Sie den Beitrag und erstellen Sie die Weiterleitung manuell, wenn Sie sie brauchen."
+
+#: dist/fair-redirect/src/import/sources/class-quick-pagepost-redirect.php:120
+#: src/import/sources/class-quick-pagepost-redirect.php:120
+msgid "This redirect has no target. Create it by hand if you need it."
+msgstr "Diese Weiterleitung hat kein Ziel. Erstellen Sie sie manuell, wenn Sie sie brauchen."
+
+#: dist/fair-redirect/src/import/sources/class-quick-pagepost-redirect.php:128
+#: src/import/sources/class-quick-pagepost-redirect.php:128
+msgid "Meta refresh redirects have no equivalent. Create the redirect by hand with status code 302."
+msgstr "Für Meta-Refresh-Weiterleitungen gibt es keine Entsprechung. Erstellen Sie die Weiterleitung manuell mit dem Statuscode 302."
+
+#. translators: 1: post title, 2: post ID.
+#: dist/fair-redirect/src/import/sources/class-quick-pagepost-redirect.php:139
+#: src/import/sources/class-quick-pagepost-redirect.php:139
+#, php-format
+msgid "Redirect of the post \"%1$s\" (ID %2$d)."
+msgstr "Weiterleitung des Beitrags „%1$s“ (ID %2$d)."
+
+#: dist/fair-redirect/src/import/sources/class-rank-math.php:90
+#: src/import/sources/class-rank-math.php:90
+msgid "The sources of this redirect could not be read. Create it by hand."
+msgstr "Die Quellen dieser Weiterleitung konnten nicht gelesen werden. Erstellen Sie sie manuell."
+
+#: dist/fair-redirect/src/import/sources/class-rank-math.php:132
+#: src/import/sources/class-rank-math.php:132
+msgid "This source is empty and never matched."
+msgstr "Diese Quelle ist leer und hat nie gegriffen."
+
+#: dist/fair-redirect/src/import/sources/class-rank-math.php:162
+#: src/import/sources/class-rank-math.php:162
+msgid "Browsers never send the part after # to the site, so this source never matched."
+msgstr "Browser senden den Teil nach # nie an die Website, daher hat diese Quelle nie gegriffen."
+
+#: dist/fair-redirect/src/import/sources/class-redirect-redirection.php:93
+#: src/import/sources/class-redirect-redirection.php:93
+msgid "Rules (contains, starts with, regular expression, permalink structure, all 404 errors) have no equivalent and are not imported. Create them again as wildcard or regex redirects."
+msgstr "Für Regeln (enthält, beginnt mit, regulärer Ausdruck, Permalink-Struktur, alle 404-Fehler) gibt es keine Entsprechung, sie werden nicht importiert. Erstellen Sie sie neu als Weiterleitungen mit Platzhalter (*) oder regulärem Ausdruck."
+
+#: dist/fair-redirect/src/import/sources/class-redirect-redirection.php:100
+#: src/import/sources/class-redirect-redirection.php:100
+msgid "Status code 304 is not a redirect and is not imported. Create the redirect with another code."
+msgstr "Der Statuscode 304 ist keine Weiterleitung und wird nicht importiert. Erstellen Sie die Weiterleitung mit einem anderen Code."
+
+#: dist/fair-redirect/src/import/sources/class-redirect-redirection.php:108
+#: src/import/sources/class-redirect-redirection.php:108
+msgid "The conditions of this redirect (IP, server, cookie, an exact referrer or agent, several roles or languages, or \"when these are not the case\") have no equivalent. Create the redirect by hand with the conditions that fit."
+msgstr "Für die Bedingungen dieser Weiterleitung (IP, Server, Cookie, eine exakte verweisende Seite oder ein exakter User-Agent, mehrere Rollen oder Sprachen oder „wenn diese nicht zutreffen“) gibt es keine Entsprechung. Erstellen Sie die Weiterleitung manuell mit den passenden Bedingungen."
+
+#: dist/fair-redirect/src/import/sources/class-redirection.php:143
+#: src/import/sources/class-redirection.php:143
+msgid "Status code 304 is not supported. Create the redirect with another code."
+msgstr "Der Statuscode 304 wird nicht unterstützt. Erstellen Sie die Weiterleitung mit einem anderen Code."
+
+#: dist/fair-redirect/src/import/sources/class-redirection.php:148
+#: src/import/sources/class-redirection.php:148
+msgid "Only the errors 410 and 451 can be imported; the page shows its normal 404 error without a redirect."
+msgstr "Nur die Fehler 410 und 451 können importiert werden. Die Seite zeigt ohne Weiterleitung ihren normalen 404-Fehler."
+
+#: dist/fair-redirect/src/import/sources/class-redirection.php:152
+#: src/import/sources/class-redirection.php:152
+msgid "The actions \"pass-through\", \"random post\" and \"do nothing\" have no equivalent and are not imported."
+msgstr "Für die Aktionen „pass-through“, „random post“ und „do nothing“ gibt es keine Entsprechung, sie werden nicht importiert."
+
+#: dist/fair-redirect/src/import/sources/class-redirection.php:176
+#: src/import/sources/class-redirection.php:176
+msgid "The condition data of this redirect could not be read."
+msgstr "Die Bedingungsdaten dieser Weiterleitung konnten nicht gelesen werden."
+
+#: dist/fair-redirect/src/import/sources/class-redirection.php:259
+#: src/import/sources/class-redirection.php:259
+msgid "This condition (header, server, IP, custom filter, or a regular expression in a condition) has no equivalent and is not imported."
+msgstr "Für diese Bedingung (Header, Server, IP, eigener Filter oder ein regulärer Ausdruck in einer Bedingung) gibt es keine Entsprechung, sie wird nicht importiert."
+
+#: dist/fair-redirect/src/import/sources/class-safe-redirect-manager.php:76
+#: src/import/sources/class-safe-redirect-manager.php:76
+msgid "The status codes 403 and 404 are not redirects and are not imported."
+msgstr "Die Statuscodes 403 und 404 sind keine Weiterleitungen und werden nicht importiert."
+
+#: dist/fair-redirect/src/import/sources/class-seo-redirection.php:73
+#: src/import/sources/class-seo-redirection.php:73
+msgid "SEO Redirection sends only 301, 302 and 307; with this code it never redirected. Create the redirect by hand if you need it."
+msgstr "SEO Redirection sendet nur 301, 302 und 307. Mit diesem Code hat es nie weitergeleitet. Erstellen Sie die Weiterleitung manuell, wenn Sie sie brauchen."
+
+#: dist/fair-redirect/src/import/sources/class-seo-redirection.php:87
+#: src/import/sources/class-seo-redirection.php:87
+msgid "This regex redirect adds the last part of the URL to the target folder, which has no equivalent. Create it again with a capture group and $1 in the target."
+msgstr "Diese Weiterleitung mit regulärem Ausdruck hängt den letzten Teil der URL an den Zielordner an, dafür gibt es keine Entsprechung. Erstellen Sie sie neu mit einer Gruppe in Klammern und $1 im Ziel."
+
+#: dist/fair-redirect/src/import/sources/class-seo-redirection.php:92
+#: src/import/sources/class-seo-redirection.php:92
+msgid "The regular expression uses MySQL syntax that has no equivalent here. Create the redirect again with a PCRE pattern."
+msgstr "Der reguläre Ausdruck nutzt MySQL-Syntax, für die es hier keine Entsprechung gibt. Erstellen Sie die Weiterleitung neu mit einem PCRE-Muster."
+
+#: dist/fair-redirect/src/import/sources/class-seopress.php:65
+#: src/import/sources/class-seopress.php:65
+msgid "Redirects of single posts and terms use their current URL as the source. The redirect manager of the Pro version is not documented, so check regular expressions in the dry run."
+msgstr "Weiterleitungen einzelner Beiträge und Begriffe nutzen deren aktuelle URL als Quelle. Die Weiterleitungsverwaltung der Pro-Version ist nicht dokumentiert. Prüfen Sie reguläre Ausdrücke daher mit „Erst prüfen“."
+
+#: dist/fair-redirect/src/import/sources/class-seopress.php:232
+#: src/import/sources/class-seopress.php:232
+msgid "The post is not published, so it has no URL to redirect from. Publish it and import again, or create the redirect by hand."
+msgstr "Der Beitrag ist nicht veröffentlicht und hat daher keine URL, von der weitergeleitet werden kann. Veröffentlichen Sie ihn und importieren Sie erneut oder erstellen Sie die Weiterleitung manuell."
+
+#. translators: %s: post title
+#: dist/fair-redirect/src/import/sources/class-seopress.php:244
+#: src/import/sources/class-seopress.php:244
+#, php-format
+msgid "Redirect of the post \"%s\""
+msgstr "Weiterleitung des Beitrags „%s“"
+
+#: dist/fair-redirect/src/import/sources/class-seopress.php:258
+#: src/import/sources/class-seopress.php:258
+msgid "The term no longer exists or its taxonomy is not active, so it has no URL to redirect from. Create the redirect by hand."
+msgstr "Der Begriff existiert nicht mehr oder seine Taxonomie ist nicht aktiv, daher hat er keine URL, von der weitergeleitet werden kann. Erstellen Sie die Weiterleitung manuell."
+
+#. translators: %s: term name
+#: dist/fair-redirect/src/import/sources/class-seopress.php:269
+#: src/import/sources/class-seopress.php:269
+#, php-format
+msgid "Redirect of the term \"%s\""
+msgstr "Weiterleitung des Begriffs „%s“"
+
+#: dist/fair-redirect/src/import/sources/class-simple-301-redirects.php:63
+#: src/import/sources/class-simple-301-redirects.php:63
+msgid "Wildcards were turned off in Simple 301 Redirects, so this rule never matched."
+msgstr "Platzhalter waren in Simple 301 Redirects deaktiviert, daher hat diese Regel nie gegriffen."
+
+#: dist/fair-redirect/src/import/sources/class-simple-post-redirect.php:44
+#: src/import/sources/class-simple-post-redirect.php:44
+msgid "Each redirect starts at the current address of its post. Redirects of unpublished posts are imported turned off."
+msgstr "Jede Weiterleitung beginnt an der aktuellen Adresse ihres Beitrags. Weiterleitungen unveröffentlichter Beiträge werden deaktiviert importiert."
+
+#: dist/fair-redirect/src/import/sources/class-siteseo.php:62
+#: src/import/sources/class-siteseo.php:62
+msgid "Redirects of single posts and terms use their current URL as the source."
+msgstr "Weiterleitungen einzelner Beiträge und Begriffe nutzen deren aktuelle URL als Quelle."
+
+#: dist/fair-redirect/src/import/sources/class-slim-seo.php:81
+#: dist/fair-redirect/src/import/sources/class-yoast-seo-premium.php:71
+#: src/import/sources/class-slim-seo.php:81
+#: src/import/sources/class-yoast-seo-premium.php:71
+msgid "This entry could not be read. Create the redirect by hand."
+msgstr "Dieser Eintrag konnte nicht gelesen werden. Erstellen Sie die Weiterleitung manuell."
+
+#: dist/fair-redirect/src/import/sources/class-smartcrawl.php:63
+#: src/import/sources/class-smartcrawl.php:63
+msgid "This redirect has no status code, so SmartCrawl never sent it."
+msgstr "Diese Weiterleitung hat keinen Statuscode, daher hat SmartCrawl sie nie gesendet."
+
+#: dist/fair-redirect/src/import/sources/class-smartcrawl.php:111
+#: src/import/sources/class-smartcrawl.php:111
+msgid "The country rules of this redirect are not imported. Visitors from every country now go to its main target."
+msgstr "Die Länderregeln dieser Weiterleitung werden nicht importiert. Besuchende aus allen Ländern landen künftig auf ihrem Hauptziel."
+
+#: dist/fair-redirect/src/import/sources/class-squirrly-seo.php:46
+#: src/import/sources/class-squirrly-seo.php:46
+msgid "Each redirect starts at the current address of its post or term. Redirects of unpublished posts, and of pages whose SEO settings are turned off in Squirrly SEO, are imported turned off."
+msgstr "Jede Weiterleitung beginnt an der aktuellen Adresse ihres Beitrags oder Begriffs. Weiterleitungen unveröffentlichter Beiträge und von Seiten, deren SEO-Einstellungen in Squirrly SEO deaktiviert sind, werden deaktiviert importiert."
+
+#: dist/fair-redirect/src/import/sources/class-squirrly-seo.php:91
+#: src/import/sources/class-squirrly-seo.php:91
+msgid "The SEO settings of this page could not be read."
+msgstr "Die SEO-Einstellungen dieser Seite konnten nicht gelesen werden."
+
+#: dist/fair-redirect/src/import/sources/class-squirrly-seo.php:97
+#: src/import/sources/class-squirrly-seo.php:97
+msgid "Squirrly SEO only sends the status codes 301, 302 and 307, so this redirect never ran."
+msgstr "Squirrly SEO sendet nur die Statuscodes 301, 302 und 307, daher hat diese Weiterleitung nie gegriffen."
+
+#: dist/fair-redirect/src/import/sources/class-the-seo-framework.php:48
+#: src/import/sources/class-the-seo-framework.php:48
+msgid "Each redirect starts at the current address of its post, term or archive. Redirects of unpublished posts are imported turned off."
+msgstr "Jede Weiterleitung beginnt an der aktuellen Adresse ihres Beitrags, Begriffs oder Archivs. Weiterleitungen unveröffentlichter Beiträge werden deaktiviert importiert."
+
+#: dist/fair-redirect/src/import/sources/class-the-seo-framework.php:101
+#: src/import/sources/class-the-seo-framework.php:101
+msgid "Homepage"
+msgstr "Startseite"
+
+#: dist/fair-redirect/src/import/sources/class-the-seo-framework.php:110
+#: src/import/sources/class-the-seo-framework.php:110
+msgid "This post type is not registered or has no archive. Activate the plugin that adds it and import again."
+msgstr "Dieser Inhaltstyp ist nicht registriert oder hat kein Archiv. Aktivieren Sie das Plugin, das ihn hinzufügt, und importieren Sie erneut."
+
+#. translators: %s: post type name
+#: dist/fair-redirect/src/import/sources/class-the-seo-framework.php:116
+#: src/import/sources/class-the-seo-framework.php:116
+#, php-format
+msgid "Archive of the post type %s"
+msgstr "Archiv des Inhaltstyps %s"
+
+#: dist/fair-redirect/src/import/sources/class-the-seo-framework.php:173
+#: src/import/sources/class-the-seo-framework.php:173
+msgid "The author of this redirect was deleted, so the redirect never ran."
+msgstr "Der Autor dieser Weiterleitung wurde gelöscht, daher hat die Weiterleitung nie gegriffen."
+
+#. translators: %s: display name of the author
+#: dist/fair-redirect/src/import/sources/class-the-seo-framework.php:179
+#: src/import/sources/class-the-seo-framework.php:179
+#, php-format
+msgid "Author archive of %s"
+msgstr "Autorenarchiv von %s"
+
+#: dist/fair-redirect/src/import/sources/class-thirstyaffiliates.php:145
+#: src/import/sources/class-thirstyaffiliates.php:145
+msgid "This link has no destination URL, so it never redirected. Add the URL in ThirstyAffiliates and import again."
+msgstr "Dieser Link hat keine Ziel-URL, daher hat er nie weitergeleitet. Fügen Sie die URL in ThirstyAffiliates hinzu und importieren Sie erneut."
+
+#: dist/fair-redirect/src/import/sources/class-url-shortify.php:85
+#: src/import/sources/class-url-shortify.php:85
+msgid "This link is protected by a password, which Fair Redirect does not support. Remove the password in URL Shortify and import again, or create the link by hand."
+msgstr "Dieser Link ist durch ein Passwort geschützt, das unterstützt Fair Redirect nicht. Entfernen Sie das Passwort in URL Shortify und importieren Sie erneut oder erstellen Sie den Link manuell."
+
+#: dist/fair-redirect/src/import/sources/class-yoast-seo-premium.php:42
+#: src/import/sources/class-yoast-seo-premium.php:42
+msgid "Yoast SEO Premium does not document how it stores redirects, so check the dry run before you import. Redirects that Yoast wrote to .htaccess or an Nginx file are not in the database; check those files too."
+msgstr "Yoast SEO Premium dokumentiert nicht, wie es Weiterleitungen speichert. Nutzen Sie daher vor dem Import „Erst prüfen“. Weiterleitungen, die Yoast in die .htaccess oder eine Nginx-Datei geschrieben hat, sind nicht in der Datenbank. Prüfen Sie auch diese Dateien."
+
+#: dist/fair-redirect/src/import/sources/trait-post-redirect.php:33
+#: src/import/sources/trait-post-redirect.php:33
+msgid "The post of this redirect is in the trash or was deleted, so the redirect never ran. Restore the post and import again."
+msgstr "Der Beitrag dieser Weiterleitung liegt im Papierkorb oder wurde gelöscht, daher hat die Weiterleitung nie gegriffen. Stellen Sie den Beitrag wieder her und importieren Sie erneut."
+
+#. translators: 1: post title, 2: post ID
+#: dist/fair-redirect/src/import/sources/trait-post-redirect.php:46
+#: src/import/sources/trait-post-redirect.php:46
+#, php-format
+msgid "Post \"%1$s\" (ID %2$d)"
+msgstr "Beitrag „%1$s“ (ID %2$d)"
+
+#: dist/fair-redirect/src/import/sources/trait-post-redirect.php:65
+#: src/import/sources/trait-post-redirect.php:65
+msgid "The term of this redirect was deleted or its taxonomy is not registered. Activate the plugin that adds the taxonomy and import again."
+msgstr "Der Begriff dieser Weiterleitung wurde gelöscht oder seine Taxonomie ist nicht registriert. Aktivieren Sie das Plugin, das die Taxonomie hinzufügt, und importieren Sie erneut."
+
+#. translators: 1: term name, 2: term ID
+#: dist/fair-redirect/src/import/sources/trait-post-redirect.php:70
+#: src/import/sources/trait-post-redirect.php:70
+#, php-format
+msgid "Term \"%1$s\" (ID %2$d)"
+msgstr "Begriff „%1$s“ (ID %2$d)"
+
+#: dist/fair-redirect/src/rest/class-controller.php:50
+#: src/rest/class-controller.php:50
+msgid "IDs of the rows to change."
+msgstr "IDs der zu ändernden Zeilen."
+
+#: dist/fair-redirect/src/rest/class-errors-controller.php:78
+#: src/rest/class-errors-controller.php:78
+msgid "Target URL or path for the action redirect."
+msgstr "Ziel-URL oder Pfad für die Aktion „redirect“."
+
+#: dist/fair-redirect/src/rest/class-errors-controller.php:83
+#: src/rest/class-errors-controller.php:83
+msgid "Target post ID for the action redirect."
+msgstr "ID des Zielbeitrags für die Aktion „redirect“."
+
+#: dist/fair-redirect/src/rest/class-errors-controller.php:274
+#: src/rest/class-errors-controller.php:274
+msgid "This entry does not exist. It may have been deleted already."
+msgstr "Dieser Eintrag existiert nicht. Vielleicht wurde er bereits gelöscht."
+
+#: dist/fair-redirect/src/rest/class-import-controller.php:72
+#: src/rest/class-import-controller.php:72
+msgid "Redirects with the columns of the CSV export."
+msgstr "Weiterleitungen mit den Spalten des CSV-Exports."
+
+#: dist/fair-redirect/src/rest/class-import-controller.php:206
+#: src/rest/class-import-controller.php:206
+msgid "This import source is not known. Reload the page and choose a source from the list."
+msgstr "Diese Importquelle ist unbekannt. Laden Sie die Seite neu und wählen Sie eine Quelle aus der Liste."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:75
+#: src/rest/class-redirects-controller.php:75
+msgid "New group or status code."
+msgstr "Neue Gruppe oder neuer Statuscode."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:217
+#: src/rest/class-redirects-controller.php:217
+msgid "The redirect was not deleted. Try again; if it fails again, check the database connection."
+msgstr "Die Weiterleitung wurde nicht gelöscht. Versuchen Sie es erneut. Wenn es wieder fehlschlägt, prüfen Sie die Datenbankverbindung."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:246
+#: src/rest/class-redirects-controller.php:246
+msgid "Choose 301, 302, 303, 307 or 308. For 410 or 451, edit the redirects one by one."
+msgstr "Wählen Sie 301, 302, 303, 307 oder 308. Für 410 oder 451 bearbeiten Sie die Weiterleitungen einzeln."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:354
+#: src/rest/class-redirects-controller.php:354
+msgid "Unique ID of the redirect."
+msgstr "Eindeutige ID der Weiterleitung."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:355
+#: src/rest/class-redirects-controller.php:355
+msgid "Path, wildcard pattern or regular expression that is redirected; for a short link its name."
+msgstr "Pfad, Platzhaltermuster oder regulärer Ausdruck, der weitergeleitet wird; bei einem Kurzlink dessen Name."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:357
+#: src/rest/class-redirects-controller.php:357
+msgid "How the source is compared."
+msgstr "Wie die Quelle verglichen wird."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:362
+#: src/rest/class-redirects-controller.php:362
+msgid "Compare without case."
+msgstr "Ohne Beachtung der Groß- und Kleinschreibung vergleichen."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:363
+#: src/rest/class-redirects-controller.php:363
+msgid "Compare without trailing slash."
+msgstr "Ohne abschließenden Schrägstrich vergleichen."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:365
+#: src/rest/class-redirects-controller.php:365
+msgid "What happens with the query string."
+msgstr "Was mit dem Query-String passiert."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:371
+#: src/rest/class-redirects-controller.php:371
+msgid "Kind of target."
+msgstr "Art des Ziels."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:376
+#: src/rest/class-redirects-controller.php:376
+msgid "Target URL or path."
+msgstr "Ziel-URL oder Pfad."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:378
+#: src/rest/class-redirects-controller.php:378
+msgid "Target post or term ID."
+msgstr "ID des Zielbeitrags oder Zielbegriffs."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:383
+#: src/rest/class-redirects-controller.php:383
+msgid "Resolved target URL."
+msgstr "Aufgelöste Ziel-URL."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:384
+#: src/rest/class-redirects-controller.php:384
+msgid "Title of the target post or term."
+msgstr "Titel des Zielbeitrags oder Zielbegriffs."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:386
+#: src/rest/class-redirects-controller.php:386
+msgid "HTTP status code."
+msgstr "HTTP-Statuscode."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:392
+#: src/rest/class-redirects-controller.php:392
+msgid "Conditions that must all pass."
+msgstr "Bedingungen, die alle erfüllt sein müssen."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:405
+#: src/rest/class-redirects-controller.php:405
+msgid "Group."
+msgstr "Gruppe."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:406
+#: src/rest/class-redirects-controller.php:406
+msgid "Note."
+msgstr "Notiz."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:407
+#: src/rest/class-redirects-controller.php:407
+msgid "Whether the redirect is active."
+msgstr "Ob die Weiterleitung aktiv ist."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:409
+#: src/rest/class-redirects-controller.php:409
+msgid "Order among pattern redirects; lower runs first."
+msgstr "Reihenfolge unter den Weiterleitungen mit Muster; niedrigere Werte laufen zuerst."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:413
+#: src/rest/class-redirects-controller.php:413
+msgid "Active from, UTC."
+msgstr "Aktiv ab, UTC."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:414
+#: src/rest/class-redirects-controller.php:414
+msgid "Active until, UTC."
+msgstr "Aktiv bis, UTC."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:415
+#: src/rest/class-redirects-controller.php:415
+msgid "Number of hits."
+msgstr "Anzahl der Aufrufe."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:416
+#: src/rest/class-redirects-controller.php:416
+msgid "Last hit, UTC."
+msgstr "Letzter Aufruf, UTC."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:417
+#: src/rest/class-redirects-controller.php:417
+msgid "Where the redirect came from: manual, auto or import:<source>."
+msgstr "Woher die Weiterleitung stammt: manual, auto oder import:<source>."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:419
+#: src/rest/class-redirects-controller.php:419
+msgid "Redirect or short link."
+msgstr "Weiterleitung oder Kurzlink."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:424
+#: src/rest/class-redirects-controller.php:424
+msgid "Send X-Robots-Tag: noindex, nofollow."
+msgstr "X-Robots-Tag: noindex, nofollow senden."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:425
+#: src/rest/class-redirects-controller.php:425
+msgid "User who created the redirect."
+msgstr "Benutzer, der die Weiterleitung erstellt hat."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:426
+#: src/rest/class-redirects-controller.php:426
+msgid "Created, UTC."
+msgstr "Erstellt, UTC."
+
+#: dist/fair-redirect/src/rest/class-redirects-controller.php:427
+#: src/rest/class-redirects-controller.php:427
+msgid "Last changed, UTC."
+msgstr "Zuletzt geändert, UTC."
+
+#: dist/fair-redirect/src/rest/class-tools-controller.php:40
+#: src/rest/class-tools-controller.php:40
+msgid "URL or path of this site to test."
+msgstr "Zu testende URL oder Pfad dieser Website."
+
+#: dist/fair-redirect/fair-redirect.php:152
+#: fair-redirect.php:152
+#: build/routes/main/content.js:71886
+#: dist/fair-redirect/build/routes/main/content.js:71886
+msgid "Tools"
+msgstr "Werkzeuge"
+
+#. translators: 1: imported, 2: already present
+#: dist/fair-redirect/src/class-onboarding.php:177
+#: src/class-onboarding.php:177
+#, php-format
+msgid "Fair Redirect imported %1$s redirects; %2$s were already present. The other plugin's data was not changed."
+msgstr "Fair Redirect hat %1$s Weiterleitungen importiert, %2$s waren bereits vorhanden. Die Daten des anderen Plugins wurden nicht geändert."
+
+#. translators: %s: number of redirects
+#: dist/fair-redirect/src/class-onboarding.php:186
+#: src/class-onboarding.php:186
+#, php-format
+msgid "%s redirect was not imported. Check it before you delete the other plugin:"
+msgid_plural "%s redirects were not imported. Check them before you delete the other plugin:"
+msgstr[0] "%s Weiterleitung wurde nicht importiert. Prüfen Sie sie, bevor Sie das andere Plugin löschen:"
+msgstr[1] "%s Weiterleitungen wurden nicht importiert. Prüfen Sie sie, bevor Sie das andere Plugin löschen:"
+
+#: dist/fair-redirect/src/class-onboarding.php:193
+#: src/class-onboarding.php:193
+msgid "Open the import to see each one"
+msgstr "Import öffnen, um jede einzeln zu sehen"
+
+#: dist/fair-redirect/src/class-redirect-store.php:203
+#: src/class-redirect-store.php:203
+msgid "The source or the target contains a line break or another control character. Remove it; a URL never contains one."
+msgstr "Quelle oder Ziel enthält einen Zeilenumbruch oder ein anderes Steuerzeichen. Entfernen Sie es, eine URL enthält nie eines."
+
+#: dist/fair-redirect/src/class-redirect-store.php:224
+#: src/class-redirect-store.php:224
+msgid "A short link name cannot contain spaces, ? or #. Use letters, digits and hyphens."
+msgstr "Der Name eines Kurzlinks darf keine Leerzeichen, ? oder # enthalten. Nutzen Sie Buchstaben, Ziffern und Bindestriche."
+
+#: dist/fair-redirect/src/class-redirect-store.php:230
+#: src/class-redirect-store.php:230
+msgid "A condition is unknown or has no value, and leaving it out would make the redirect apply more widely. Fix or remove the condition."
+msgstr "Eine Bedingung ist unbekannt oder hat keinen Wert. Ohne sie würde die Weiterleitung öfter greifen. Korrigieren oder entfernen Sie die Bedingung."
+
+#. translators: %d: maximum number of conditions
+#: dist/fair-redirect/src/class-redirect-store.php:237
+#: src/class-redirect-store.php:237
+#, php-format
+msgid "A redirect can have at most %d conditions. Remove some, or split the redirect."
+msgstr "Eine Weiterleitung kann höchstens %d Bedingungen haben. Entfernen Sie einige oder teilen Sie die Weiterleitung auf."
+
+#: dist/fair-redirect/src/rest/class-import-controller.php:96
+#: src/rest/class-import-controller.php:96
+msgid "The items of the dry run the user chose."
+msgstr "Die Einträge der Prüfung, die der Benutzer ausgewählt hat."
+
+#: dist/fair-redirect/src/rest/class-tools-controller.php:61
+#: src/rest/class-tools-controller.php:61
+msgid "Run the check again instead of returning the stored result."
+msgstr "Die Prüfung erneut ausführen, statt das gespeicherte Ergebnis zurückzugeben."
+
+#: dist/fair-redirect/src/rest/class-trace-controller.php:33
+#: src/rest/class-trace-controller.php:33
+msgid "Only administrators can trace redirects."
+msgstr "Nur Administratoren können einen Trace von Weiterleitungen starten."
+
+#: dist/fair-redirect/src/rest/class-trace-controller.php:56
+#: src/rest/class-trace-controller.php:56
+msgid "How long the trace runs."
+msgstr "Wie lange der Trace läuft."
+
+#: build/routes/main/content.js:49775
+#: build/routes/main/content.js:68053
+#: dist/fair-redirect/build/routes/main/content.js:49775
+#: dist/fair-redirect/build/routes/main/content.js:68053
+msgid "Copied."
+msgstr "Kopiert."
+
+#: build/routes/main/content.js:49778
+#: dist/fair-redirect/build/routes/main/content.js:49778
+msgid "Copying is not possible here. Select the text and copy it."
+msgstr "Kopieren ist hier nicht möglich. Markieren Sie den Text und kopieren Sie ihn."
+
+#. translators: %s: field label
+#: build/routes/main/content.js:49803
+#: dist/fair-redirect/build/routes/main/content.js:49803
+#, js-format
+msgid "Copy %s"
+msgstr "%s kopieren"
+
+#. translators: %s: word to type
+#: build/routes/main/content.js:49956
+#: dist/fair-redirect/build/routes/main/content.js:49956
+#, js-format
+msgid "Type %s to confirm."
+msgstr "Geben Sie zur Bestätigung %s ein."
+
+#: build/routes/main/content.js:49966
+#: dist/fair-redirect/build/routes/main/content.js:49966
+msgid "The action could not be completed. Try again."
+msgstr "Die Aktion konnte nicht abgeschlossen werden. Versuchen Sie es erneut."
+
+#: build/routes/main/content.js:49980
+#: build/routes/main/content.js:69003
+#: build/routes/main/content.js:69317
+#: dist/fair-redirect/build/routes/main/content.js:49980
+#: dist/fair-redirect/build/routes/main/content.js:69003
+#: dist/fair-redirect/build/routes/main/content.js:69317
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#. translators: %s: word to type
+#: build/routes/main/content.js:49988
+#: dist/fair-redirect/build/routes/main/content.js:49988
+#, js-format
+msgid "Type %s to confirm"
+msgstr "Zur Bestätigung %s eingeben"
+
+#: build/routes/main/content.js:50022
+#: dist/fair-redirect/build/routes/main/content.js:50022
+msgid "Danger zone"
+msgstr "Gefahrenbereich"
+
+#. translators: %s: action title
+#: build/routes/main/content.js:50061
+#: dist/fair-redirect/build/routes/main/content.js:50061
+#, js-format
+msgid "%s?"
+msgstr "%s?"
+
+#: build/routes/main/content.js:50064
+#: dist/fair-redirect/build/routes/main/content.js:50064
+msgid "This cannot be undone."
+msgstr "Das kann nicht rückgängig gemacht werden."
+
+#: build/routes/main/content.js:66925
+#: dist/fair-redirect/build/routes/main/content.js:66925
+msgid "No items match"
+msgstr "Keine passenden Einträge"
+
+#: build/routes/main/content.js:66926
+#: dist/fair-redirect/build/routes/main/content.js:66926
+msgid "Change the search or the filters to see more."
+msgstr "Ändern Sie die Suche oder die Filter, um mehr zu sehen."
+
+#: build/routes/main/content.js:66935
+#: build/routes/main/content.js:68731
+#: dist/fair-redirect/build/routes/main/content.js:66935
+#: dist/fair-redirect/build/routes/main/content.js:68731
+msgid "Clear search and filters"
+msgstr "Suche und Filter zurücksetzen"
+
+#: build/routes/main/content.js:67056
+#: dist/fair-redirect/build/routes/main/content.js:67056
+msgid "Drop a file here"
+msgstr "Datei hier ablegen"
+
+#: build/routes/main/content.js:67071
+#: dist/fair-redirect/build/routes/main/content.js:67071
+msgid "Choose file"
+msgstr "Datei auswählen"
+
+#: build/routes/main/content.js:67291
+#: dist/fair-redirect/build/routes/main/content.js:67291
+msgid "301 Moved permanently"
+msgstr "301 Dauerhaft verschoben"
+
+#: build/routes/main/content.js:67292
+#: dist/fair-redirect/build/routes/main/content.js:67292
+msgid "The page has a new URL for good. Search engines move the ranking."
+msgstr "Die Seite hat dauerhaft eine neue URL. Suchmaschinen übertragen das Ranking."
+
+#: build/routes/main/content.js:67299
+#: dist/fair-redirect/build/routes/main/content.js:67299
+msgid "302 Found"
+msgstr "302 Gefunden"
+
+#: build/routes/main/content.js:67300
+#: dist/fair-redirect/build/routes/main/content.js:67300
+msgid "Temporary. Search engines keep the old URL."
+msgstr "Vorübergehend. Suchmaschinen behalten die alte URL."
+
+#: build/routes/main/content.js:67307
+#: dist/fair-redirect/build/routes/main/content.js:67307
+msgid "303 See other"
+msgstr "303 Siehe andere Adresse"
+
+#: build/routes/main/content.js:67308
+#: dist/fair-redirect/build/routes/main/content.js:67308
+msgid "Temporary, the browser always loads the target with GET."
+msgstr "Vorübergehend, der Browser lädt das Ziel immer mit GET."
+
+#: build/routes/main/content.js:67315
+#: dist/fair-redirect/build/routes/main/content.js:67315
+msgid "307 Temporary redirect"
+msgstr "307 Vorübergehende Weiterleitung"
+
+#: build/routes/main/content.js:67316
+#: dist/fair-redirect/build/routes/main/content.js:67316
+msgid "Temporary and keeps the request method. Good for short links."
+msgstr "Vorübergehend und behält die Anfragemethode bei. Gut für Kurzlinks."
+
+#: build/routes/main/content.js:67323
+#: dist/fair-redirect/build/routes/main/content.js:67323
+msgid "308 Permanent redirect"
+msgstr "308 Dauerhafte Weiterleitung"
+
+#: build/routes/main/content.js:67324
+#: dist/fair-redirect/build/routes/main/content.js:67324
+msgid "Permanent and keeps the request method."
+msgstr "Dauerhaft und behält die Anfragemethode bei."
+
+#: build/routes/main/content.js:67331
+#: dist/fair-redirect/build/routes/main/content.js:67331
+msgid "410 Gone"
+msgstr "410 Entfernt"
+
+#: build/routes/main/content.js:67332
+#: dist/fair-redirect/build/routes/main/content.js:67332
+msgid "The page was removed on purpose. Search engines drop it faster than a 404."
+msgstr "Die Seite wurde absichtlich entfernt. Suchmaschinen nehmen sie schneller heraus als bei einem 404."
+
+#: build/routes/main/content.js:67339
+#: dist/fair-redirect/build/routes/main/content.js:67339
+msgid "451 Unavailable for legal reasons"
+msgstr "451 Aus rechtlichen Gründen nicht verfügbar"
+
+#: build/routes/main/content.js:67340
+#: dist/fair-redirect/build/routes/main/content.js:67340
+msgid "The page was removed for legal reasons."
+msgstr "Die Seite wurde aus rechtlichen Gründen entfernt."
+
+#: build/routes/main/content.js:67352
+#: dist/fair-redirect/build/routes/main/content.js:67352
+msgid "Exact"
+msgstr "Exakt"
+
+#: build/routes/main/content.js:67353
+#: dist/fair-redirect/build/routes/main/content.js:67353
+msgid "Only this URL, for example /old-page."
+msgstr "Nur diese URL, zum Beispiel /old-page."
+
+#: build/routes/main/content.js:67360
+#: dist/fair-redirect/build/routes/main/content.js:67360
+msgid "Wildcard"
+msgstr "Platzhalter (*)"
+
+#: build/routes/main/content.js:67361
+#: dist/fair-redirect/build/routes/main/content.js:67361
+msgid "A * stands for any text: /blog/* to /news/* keeps the rest of the URL."
+msgstr "Ein * steht für beliebigen Text: /blog/* nach /news/* behält den Rest der URL."
+
+#: build/routes/main/content.js:67368
+#: dist/fair-redirect/build/routes/main/content.js:67368
+msgid "Regular expression"
+msgstr "Regulärer Ausdruck"
+
+#: build/routes/main/content.js:67369
+#: dist/fair-redirect/build/routes/main/content.js:67369
+msgid "A pattern like ^/product/(\\d+)$ with $1 in the target."
+msgstr "Ein Muster wie ^/product/(\\d+)$ mit $1 im Ziel."
+
+#: build/routes/main/content.js:67378
+#: dist/fair-redirect/build/routes/main/content.js:67378
+msgid "Pass on"
+msgstr "Weitergeben"
+
+#: build/routes/main/content.js:67379
+#: dist/fair-redirect/build/routes/main/content.js:67379
+msgid "Ignore the query string for matching and add it to the target."
+msgstr "Den Query-String beim Vergleich ignorieren und an das Ziel anhängen."
+
+#: build/routes/main/content.js:67386
+#: build/routes/main/content.js:67637
+#: dist/fair-redirect/build/routes/main/content.js:67386
+#: dist/fair-redirect/build/routes/main/content.js:67637
+msgid "Ignore"
+msgstr "Ignorieren"
+
+#: build/routes/main/content.js:67387
+#: dist/fair-redirect/build/routes/main/content.js:67387
+msgid "Ignore the query string and drop it."
+msgstr "Den Query-String ignorieren und verwerfen."
+
+#: build/routes/main/content.js:67394
+#: dist/fair-redirect/build/routes/main/content.js:67394
+msgid "Match exactly"
+msgstr "Exakt vergleichen"
+
+#: build/routes/main/content.js:67395
+#: dist/fair-redirect/build/routes/main/content.js:67395
+msgid "Redirect only when the query string is exactly the one in the source."
+msgstr "Nur weiterleiten, wenn der Query-String genau dem in der Quelle entspricht."
+
+#: build/routes/main/content.js:67402
+#: dist/fair-redirect/build/routes/main/content.js:67402
+msgid "Manual"
+msgstr "Manuell"
+
+#: build/routes/main/content.js:67403
+#: dist/fair-redirect/build/routes/main/content.js:67403
+msgid "Automatic"
+msgstr "Automatisch"
+
+#: build/routes/main/content.js:67404
+#: dist/fair-redirect/build/routes/main/content.js:67404
+msgid "File import"
+msgstr "Dateiimport"
+
+#. translators: %s: plugin the redirect was imported from
+#: build/routes/main/content.js:67408
+#: dist/fair-redirect/build/routes/main/content.js:67408
+#, js-format
+msgid "Import: %s"
+msgstr "Import: %s"
+
+#: build/routes/main/content.js:67419
+#: dist/fair-redirect/build/routes/main/content.js:67419
+msgid "Open"
+msgstr "Offen"
+
+#: build/routes/main/content.js:67420
+#: dist/fair-redirect/build/routes/main/content.js:67420
+msgid "Ignored"
+msgstr "Ignoriert"
+
+#: build/routes/main/content.js:67421
+#: dist/fair-redirect/build/routes/main/content.js:67421
+msgid "Fixed"
+msgstr "Behoben"
+
+#. translators: %d: number of redirects
+#: build/routes/main/content.js:67494
+#: dist/fair-redirect/build/routes/main/content.js:67494
+#, js-format
+msgid "%d redirect created."
+msgid_plural "%d redirects created."
+msgstr[0] "%d Weiterleitung erstellt."
+msgstr[1] "%d Weiterleitungen erstellt."
+
+#: build/routes/main/content.js:67543
+#: build/routes/main/content.js:67563
+#: build/routes/main/content.js:70939
+#: build/routes/main/content.js:70959
+#: dist/fair-redirect/build/routes/main/content.js:67543
+#: dist/fair-redirect/build/routes/main/content.js:67563
+#: dist/fair-redirect/build/routes/main/content.js:70939
+#: dist/fair-redirect/build/routes/main/content.js:70959
+msgid "Delete"
+msgstr "Löschen"
+
+#. translators: %d: number of entries
+#: build/routes/main/content.js:67551
+#: dist/fair-redirect/build/routes/main/content.js:67551
+#, js-format
+msgid "Delete %d entry?"
+msgid_plural "Delete %d entries?"
+msgstr[0] "%d Eintrag löschen?"
+msgstr[1] "%d Einträge löschen?"
+
+#: build/routes/main/content.js:67559
+#: dist/fair-redirect/build/routes/main/content.js:67559
+msgid "The entries leave the log. If the URLs fail again, they come back."
+msgstr "Die Einträge verschwinden aus dem Protokoll. Wenn die URLs wieder fehlschlagen, kommen sie zurück."
+
+#: build/routes/main/content.js:67578
+#: build/routes/main/content.js:70317
+#: dist/fair-redirect/build/routes/main/content.js:67578
+#: dist/fair-redirect/build/routes/main/content.js:70317
+msgid "URL"
+msgstr "URL"
+
+#: build/routes/main/content.js:67586
+#: dist/fair-redirect/build/routes/main/content.js:67586
+msgid "Hits"
+msgstr "Aufrufe"
+
+#: build/routes/main/content.js:67592
+#: dist/fair-redirect/build/routes/main/content.js:67592
+msgid "Last seen"
+msgstr "Zuletzt aufgetreten"
+
+#: build/routes/main/content.js:67598
+#: dist/fair-redirect/build/routes/main/content.js:67598
+msgid "First seen"
+msgstr "Zuerst aufgetreten"
+
+#: build/routes/main/content.js:67604
+#: dist/fair-redirect/build/routes/main/content.js:67604
+msgid "Last referrer"
+msgstr "Letzte verweisende Seite"
+
+#: build/routes/main/content.js:67611
+#: build/routes/main/content.js:68653
+#: build/routes/main/content.js:70865
+#: dist/fair-redirect/build/routes/main/content.js:67611
+#: dist/fair-redirect/build/routes/main/content.js:68653
+#: dist/fair-redirect/build/routes/main/content.js:70865
+msgid "Status"
+msgstr "Status"
+
+#: build/routes/main/content.js:67628
+#: build/routes/main/content.js:67987
+#: dist/fair-redirect/build/routes/main/content.js:67628
+#: dist/fair-redirect/build/routes/main/content.js:67987
+msgid "Redirect"
+msgstr "Weiterleitung"
+
+#: build/routes/main/content.js:67650
+#: dist/fair-redirect/build/routes/main/content.js:67650
+msgid "Mark as open"
+msgstr "Als offen markieren"
+
+#: build/routes/main/content.js:67666
+#: dist/fair-redirect/build/routes/main/content.js:67666
+msgid "URLs of this site that visitors asked for and did not find. One row per URL; bots and scans are left out."
+msgstr "URLs dieser Website, die aufgerufen und nicht gefunden wurden. Eine Zeile pro URL, Bots und Scans sind ausgenommen."
+
+#: build/routes/main/content.js:67673
+#: dist/fair-redirect/build/routes/main/content.js:67673
+msgid "The 404 log is off."
+msgstr "Das 404-Protokoll ist ausgeschaltet."
+
+#: build/routes/main/content.js:67674
+#: dist/fair-redirect/build/routes/main/content.js:67674
+msgid "New 404 errors are not recorded. Turn the log on in the settings."
+msgstr "Neue 404-Fehler werden nicht erfasst. Schalten Sie das Protokoll in den Einstellungen ein."
+
+#: build/routes/main/content.js:67683
+#: dist/fair-redirect/build/routes/main/content.js:67683
+msgid "Open settings"
+msgstr "Einstellungen öffnen"
+
+#: build/routes/main/content.js:67702
+#: dist/fair-redirect/build/routes/main/content.js:67702
+msgid "No 404 errors"
+msgstr "Keine 404-Fehler"
+
+#: build/routes/main/content.js:67703
+#: dist/fair-redirect/build/routes/main/content.js:67703
+msgid "Every URL visitors asked for was found, or the log has just started. Check again in a few days."
+msgstr "Jede aufgerufene URL wurde gefunden oder das Protokoll läuft erst seit Kurzem. Schauen Sie in ein paar Tagen wieder nach."
+
+#: build/routes/main/content.js:67707
+#: dist/fair-redirect/build/routes/main/content.js:67707
+msgid "Reload"
+msgstr "Neu laden"
+
+#: build/routes/main/content.js:67721
+#: dist/fair-redirect/build/routes/main/content.js:67721
+msgid "Redirect this URL"
+msgstr "Diese URL weiterleiten"
+
+#. translators: %d: number of URLs
+#: build/routes/main/content.js:67723
+#: dist/fair-redirect/build/routes/main/content.js:67723
+#, js-format
+msgid "Redirect %d URLs"
+msgstr "%d URLs weiterleiten"
+
+#. translators: %d: number of further URLs
+#: build/routes/main/content.js:67742
+#: dist/fair-redirect/build/routes/main/content.js:67742
+#, js-format
+msgid "and %d more"
+msgstr "und %d weitere"
+
+#: build/routes/main/content.js:67752
+#: dist/fair-redirect/build/routes/main/content.js:67752
+msgid "Suggested targets"
+msgstr "Vorgeschlagene Ziele"
+
+#: build/routes/main/content.js:67762
+#: dist/fair-redirect/build/routes/main/content.js:67762
+msgid "No published post has a similar URL. Enter a target below."
+msgstr "Kein veröffentlichter Beitrag hat eine ähnliche URL. Geben Sie unten ein Ziel ein."
+
+#: build/routes/main/content.js:67777
+#: build/routes/main/content.js:70360
+#: dist/fair-redirect/build/routes/main/content.js:67777
+#: dist/fair-redirect/build/routes/main/content.js:70360
+msgid "(no title)"
+msgstr "(kein Titel)"
+
+#: build/routes/main/content.js:67845
+#: build/routes/main/content.js:70370
+#: build/routes/main/content.js:71137
+#: dist/fair-redirect/build/routes/main/content.js:67845
+#: dist/fair-redirect/build/routes/main/content.js:70370
+#: dist/fair-redirect/build/routes/main/content.js:71137
+msgid "Target URL"
+msgstr "Ziel-URL"
+
+#: build/routes/main/content.js:67906
+#: dist/fair-redirect/build/routes/main/content.js:67906
+msgid "WordPress canonical redirect: it corrects the URL, for example a missing slash, www or an old ?p= link."
+msgstr "Kanonische Weiterleitung von WordPress: Sie korrigiert die URL, zum Beispiel einen fehlenden Schrägstrich, www oder einen alten ?p=-Link."
+
+#: build/routes/main/content.js:67910
+#: dist/fair-redirect/build/routes/main/content.js:67910
+msgid "WordPress redirect from the old URL of a renamed post."
+msgstr "Weiterleitung von WordPress von der alten URL eines umbenannten Beitrags."
+
+#: build/routes/main/content.js:67914
+#: dist/fair-redirect/build/routes/main/content.js:67914
+msgid "WordPress sends visitors who are not logged in to the login page."
+msgstr "WordPress schickt nicht angemeldete Besuchende zur Anmeldeseite."
+
+#: build/routes/main/content.js:67918
+#: dist/fair-redirect/build/routes/main/content.js:67918
+msgid "WordPress shortcut, for example /admin or /login."
+msgstr "Kurzbefehl von WordPress, zum Beispiel /admin oder /login."
+
+#: build/routes/main/content.js:67924
+#: dist/fair-redirect/build/routes/main/content.js:67924
+msgid "Plugin"
+msgstr "Plugin"
+
+#: build/routes/main/content.js:67925
+#: dist/fair-redirect/build/routes/main/content.js:67925
+msgid "Must-use plugin"
+msgstr "Must-Use-Plugin"
+
+#: build/routes/main/content.js:67926
+#: dist/fair-redirect/build/routes/main/content.js:67926
+msgid "Theme"
+msgstr "Theme"
+
+#: build/routes/main/content.js:67927
+#: dist/fair-redirect/build/routes/main/content.js:67927
+msgid "WordPress"
+msgstr "WordPress"
+
+#: build/routes/main/content.js:67929
+#: build/routes/main/content.js:67930
+#: dist/fair-redirect/build/routes/main/content.js:67929
+#: dist/fair-redirect/build/routes/main/content.js:67930
+msgid "Unknown"
+msgstr "Unbekannt"
+
+#: build/routes/main/content.js:67933
+#: dist/fair-redirect/build/routes/main/content.js:67933
+msgid "Front end"
+msgstr "Frontend"
+
+#: build/routes/main/content.js:67934
+#: dist/fair-redirect/build/routes/main/content.js:67934
+msgid "Admin"
+msgstr "Adminbereich"
+
+#: build/routes/main/content.js:67935
+#: dist/fair-redirect/build/routes/main/content.js:67935
+msgid "Login"
+msgstr "Anmeldung"
+
+#: build/routes/main/content.js:67936
+#: dist/fair-redirect/build/routes/main/content.js:67936
+msgid "REST API"
+msgstr "REST API"
+
+#: build/routes/main/content.js:67937
+#: dist/fair-redirect/build/routes/main/content.js:67937
+msgid "AJAX"
+msgstr "AJAX"
+
+#: build/routes/main/content.js:67938
+#: dist/fair-redirect/build/routes/main/content.js:67938
+msgid "Cron"
+msgstr "Cron"
+
+#: build/routes/main/content.js:67951
+#: dist/fair-redirect/build/routes/main/content.js:67951
+msgid "Sent without wp_redirect()"
+msgstr "Ohne wp_redirect() gesendet"
+
+#: build/routes/main/content.js:67996
+#: dist/fair-redirect/build/routes/main/content.js:67996
+msgid "This redirect was sent with header() instead of wp_redirect(), so its code cannot be traced. Deactivate plugins one by one to find it."
+msgstr "Diese Weiterleitung wurde mit header() statt wp_redirect() gesendet, daher lässt sich ihr Code nicht ermitteln. Deaktivieren Sie Plugins nacheinander, um sie zu finden."
+
+#: build/routes/main/content.js:68006
+#: build/routes/main/content.js:68136
+#: dist/fair-redirect/build/routes/main/content.js:68006
+#: dist/fair-redirect/build/routes/main/content.js:68136
+msgid "Time"
+msgstr "Zeit"
+
+#: build/routes/main/content.js:68010
+#: build/routes/main/content.js:68110
+#: dist/fair-redirect/build/routes/main/content.js:68010
+#: dist/fair-redirect/build/routes/main/content.js:68110
+msgid "Sent by"
+msgstr "Gesendet von"
+
+#: build/routes/main/content.js:68016
+#: build/routes/main/content.js:68093
+#: dist/fair-redirect/build/routes/main/content.js:68016
+#: dist/fair-redirect/build/routes/main/content.js:68093
+msgid "Request"
+msgstr "Anfrage"
+
+#: build/routes/main/content.js:68017
+#: dist/fair-redirect/build/routes/main/content.js:68017
+msgid "logged in"
+msgstr "angemeldet"
+
+#: build/routes/main/content.js:68020
+#: dist/fair-redirect/build/routes/main/content.js:68020
+msgid "X-Redirect-By"
+msgstr "X-Redirect-By"
+
+#: build/routes/main/content.js:68024
+#: dist/fair-redirect/build/routes/main/content.js:68024
+msgid "File"
+msgstr "Datei"
+
+#: build/routes/main/content.js:68028
+#: dist/fair-redirect/build/routes/main/content.js:68028
+msgid "Function"
+msgstr "Funktion"
+
+#: build/routes/main/content.js:68033
+#: dist/fair-redirect/build/routes/main/content.js:68033
+msgid "Fair Redirect rule"
+msgstr "Regel von Fair Redirect"
+
+#: build/routes/main/content.js:68044
+#: dist/fair-redirect/build/routes/main/content.js:68044
+msgid "Call stack"
+msgstr "Aufrufstapel"
+
+#: build/routes/main/content.js:68062
+#: dist/fair-redirect/build/routes/main/content.js:68062
+msgid "Copy details"
+msgstr "Details kopieren"
+
+#: build/routes/main/content.js:68104
+#: build/routes/main/content.js:68637
+#: build/routes/main/content.js:70842
+#: build/routes/main/content.js:71150
+#: dist/fair-redirect/build/routes/main/content.js:68104
+#: dist/fair-redirect/build/routes/main/content.js:68637
+#: dist/fair-redirect/build/routes/main/content.js:70842
+#: dist/fair-redirect/build/routes/main/content.js:71150
+msgid "Code"
+msgstr "Code"
+
+#: build/routes/main/content.js:68124
+#: dist/fair-redirect/build/routes/main/content.js:68124
+msgid "Where"
+msgstr "Bereich"
+
+#: build/routes/main/content.js:68145
+#: build/routes/main/content.js:68160
+#: build/routes/main/content.js:68172
+#: dist/fair-redirect/build/routes/main/content.js:68145
+#: dist/fair-redirect/build/routes/main/content.js:68160
+#: dist/fair-redirect/build/routes/main/content.js:68172
+msgid "Find where a redirect comes from"
+msgstr "Herausfinden, woher eine Weiterleitung kommt"
+
+#: build/routes/main/content.js:68149
+#: dist/fair-redirect/build/routes/main/content.js:68149
+msgid "Only administrators can trace redirects, because the trace sees the requests of every user."
+msgstr "Nur Administratoren können einen Trace starten, weil der Trace die Anfragen aller Benutzer sieht."
+
+#: build/routes/main/content.js:68173
+#: dist/fair-redirect/build/routes/main/content.js:68173
+msgid "Records every redirect of this site for a while, from any plugin, theme or WordPress itself, with the code that sent it. Stored only in the database and visible only here; no IP addresses, and secrets in URLs are masked."
+msgstr "Zeichnet eine Zeit lang jede Weiterleitung dieser Website auf, ob von einem Plugin, einem Theme oder WordPress selbst, mit dem Code, der sie gesendet hat. Nur in der Datenbank gespeichert und nur hier sichtbar. Keine IP-Adressen, geheime Werte in URLs werden maskiert."
+
+#. translators: %d: minutes
+#: build/routes/main/content.js:68182
+#: dist/fair-redirect/build/routes/main/content.js:68182
+#, js-format
+msgid "Tracing redirects, %d minute left."
+msgid_plural "Tracing redirects, %d minutes left."
+msgstr[0] "Trace läuft, noch %d Minute."
+msgstr[1] "Trace läuft, noch %d Minuten."
+
+#: build/routes/main/content.js:68190
+#: dist/fair-redirect/build/routes/main/content.js:68190
+msgid "Open the page that redirects in another tab or browser; new entries show up here. The trace ends by itself."
+msgstr "Öffnen Sie die Seite, die weiterleitet, in einem anderen Tab oder Browser. Neue Einträge erscheinen hier. Der Trace endet von selbst."
+
+#: build/routes/main/content.js:68198
+#: build/routes/main/content.js:69763
+#: dist/fair-redirect/build/routes/main/content.js:68198
+#: dist/fair-redirect/build/routes/main/content.js:69763
+msgid "Stop trace"
+msgstr "Trace beenden"
+
+#: build/routes/main/content.js:68205
+#: dist/fair-redirect/build/routes/main/content.js:68205
+msgid "Run for"
+msgstr "Laufzeit"
+
+#. translators: %d: minutes
+#: build/routes/main/content.js:68210
+#: dist/fair-redirect/build/routes/main/content.js:68210
+#, js-format
+msgid "%d minutes"
+msgstr "%d Minuten"
+
+#: build/routes/main/content.js:68224
+#: dist/fair-redirect/build/routes/main/content.js:68224
+msgid "Start trace"
+msgstr "Trace starten"
+
+#: build/routes/main/content.js:68252
+#: dist/fair-redirect/build/routes/main/content.js:68252
+msgid "Details"
+msgstr "Details"
+
+#: build/routes/main/content.js:68257
+#: dist/fair-redirect/build/routes/main/content.js:68257
+msgid "No redirect yet"
+msgstr "Noch keine Weiterleitung"
+
+#: build/routes/main/content.js:68258
+#: dist/fair-redirect/build/routes/main/content.js:68258
+msgid "Open the page that redirects. Each redirect appears here within a few seconds."
+msgstr "Öffnen Sie die Seite, die weiterleitet. Jede Weiterleitung erscheint hier innerhalb weniger Sekunden."
+
+#: build/routes/main/content.js:68262
+#: dist/fair-redirect/build/routes/main/content.js:68262
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+#: build/routes/main/content.js:68272
+#: build/routes/main/content.js:68288
+#: build/routes/main/content.js:71772
+#: dist/fair-redirect/build/routes/main/content.js:68272
+#: dist/fair-redirect/build/routes/main/content.js:68288
+#: dist/fair-redirect/build/routes/main/content.js:71772
+msgid "Clear log"
+msgstr "Protokoll leeren"
+
+#: build/routes/main/content.js:68282
+#: dist/fair-redirect/build/routes/main/content.js:68282
+msgid "Clear the trace log?"
+msgstr "Trace-Protokoll leeren?"
+
+#. translators: %d: number of entries
+#: build/routes/main/content.js:68285
+#: dist/fair-redirect/build/routes/main/content.js:68285
+#, js-format
+msgid "Deletes %d recorded redirects."
+msgstr "Löscht %d aufgezeichnete Weiterleitungen."
+
+#: build/routes/main/content.js:68321
+#: dist/fair-redirect/build/routes/main/content.js:68321
+msgid "The visitor arrives at the final URL."
+msgstr "Der Besuch landet auf der End-URL."
+
+#: build/routes/main/content.js:68322
+#: dist/fair-redirect/build/routes/main/content.js:68322
+msgid "The URL answers that the page is gone."
+msgstr "Die URL meldet, dass die Seite entfernt wurde."
+
+#: build/routes/main/content.js:68323
+#: dist/fair-redirect/build/routes/main/content.js:68323
+msgid "The redirects lead back to a URL they already passed. Browsers stop with an error."
+msgstr "Die Weiterleitungen führen zurück zu einer URL, die sie schon durchlaufen haben. Browser brechen mit einem Fehler ab."
+
+#: build/routes/main/content.js:68327
+#: dist/fair-redirect/build/routes/main/content.js:68327
+msgid "The visitor leaves this site."
+msgstr "Der Besuch verlässt diese Website."
+
+#: build/routes/main/content.js:68328
+#: dist/fair-redirect/build/routes/main/content.js:68328
+msgid "More than 10 redirects in a row. Browsers give up before the end."
+msgstr "Mehr als 10 Weiterleitungen hintereinander. Browser geben vor dem Ende auf."
+
+#: build/routes/main/content.js:68353
+#: dist/fair-redirect/build/routes/main/content.js:68353
+msgid "Test a URL"
+msgstr "URL testen"
+
+#: build/routes/main/content.js:68370
+#: dist/fair-redirect/build/routes/main/content.js:68370
+msgid "URL or path"
+msgstr "URL oder Pfad"
+
+#: build/routes/main/content.js:68383
+#: dist/fair-redirect/build/routes/main/content.js:68383
+msgid "Test URL"
+msgstr "URL testen"
+
+#: build/routes/main/content.js:68399
+#: dist/fair-redirect/build/routes/main/content.js:68399
+msgid "The final URL does not show a page of this site; check it."
+msgstr "Die End-URL zeigt keine Seite dieser Website. Prüfen Sie sie."
+
+#: build/routes/main/content.js:68429
+#: dist/fair-redirect/build/routes/main/content.js:68429
+msgid "The redirect now points to the final URL."
+msgstr "Die Weiterleitung zeigt jetzt auf die End-URL."
+
+#: build/routes/main/content.js:68447
+#: dist/fair-redirect/build/routes/main/content.js:68447
+msgid "No loops, chains or broken targets found."
+msgstr "Keine Schleifen, Ketten oder defekten Ziele gefunden."
+
+#: build/routes/main/content.js:68462
+#: dist/fair-redirect/build/routes/main/content.js:68462
+msgid "Point to final URL"
+msgstr "Auf End-URL zeigen lassen"
+
+#: build/routes/main/content.js:68470
+#: dist/fair-redirect/build/routes/main/content.js:68470
+msgid "Check"
+msgstr "Prüfung"
+
+#. translators: %d: number of problems
+#: build/routes/main/content.js:68473
+#: dist/fair-redirect/build/routes/main/content.js:68473
+#, js-format
+msgid "%d redirect needs attention."
+msgid_plural "%d redirects need attention."
+msgstr[0] "%d Weiterleitung braucht Aufmerksamkeit."
+msgstr[1] "%d Weiterleitungen brauchen Aufmerksamkeit."
+
+#: build/routes/main/content.js:68480
+#: dist/fair-redirect/build/routes/main/content.js:68480
+msgid "Loops, chains, missing targets, ended schedules and redirects that hide a page."
+msgstr "Schleifen, Ketten, fehlende Ziele, abgelaufene Zeitpläne und Weiterleitungen, die eine Seite verdecken."
+
+#: build/routes/main/content.js:68491
+#: dist/fair-redirect/build/routes/main/content.js:68491
+msgid "Check again"
+msgstr "Erneut prüfen"
+
+#. translators: %d: line number
+#: build/routes/main/content.js:68512
+#: dist/fair-redirect/build/routes/main/content.js:68512
+#, js-format
+msgid "A quote on line %d is never closed. Fix the file and try again."
+msgstr "Ein Anführungszeichen in Zeile %d wird nie geschlossen. Korrigieren Sie die Datei und versuchen Sie es erneut."
+
+#: build/routes/main/content.js:68523
+#: dist/fair-redirect/build/routes/main/content.js:68523
+msgid "The file is empty."
+msgstr "Die Datei ist leer."
+
+#: build/routes/main/content.js:68555
+#: dist/fair-redirect/build/routes/main/content.js:68555
+msgid "Will be imported"
+msgstr "Wird importiert"
+
+#: build/routes/main/content.js:68555
+#: dist/fair-redirect/build/routes/main/content.js:68555
+msgid "Imported"
+msgstr "Importiert"
+
+#: build/routes/main/content.js:68559
+#: build/routes/main/content.js:68608
+#: build/routes/main/content.js:68920
+#: dist/fair-redirect/build/routes/main/content.js:68559
+#: dist/fair-redirect/build/routes/main/content.js:68608
+#: dist/fair-redirect/build/routes/main/content.js:68920
+msgid "Already present"
+msgstr "Bereits vorhanden"
+
+#: build/routes/main/content.js:68563
+#: build/routes/main/content.js:68611
+#: build/routes/main/content.js:68927
+#: dist/fair-redirect/build/routes/main/content.js:68563
+#: dist/fair-redirect/build/routes/main/content.js:68611
+#: dist/fair-redirect/build/routes/main/content.js:68927
+msgid "Skipped"
+msgstr "Übersprungen"
+
+#: build/routes/main/content.js:68606
+#: build/routes/main/content.js:68912
+#: dist/fair-redirect/build/routes/main/content.js:68606
+#: dist/fair-redirect/build/routes/main/content.js:68912
+msgid "New"
+msgstr "Neu"
+
+#: build/routes/main/content.js:68622
+#: build/routes/main/content.js:70236
+#: build/routes/main/content.js:70816
+#: build/routes/main/content.js:71089
+#: dist/fair-redirect/build/routes/main/content.js:68622
+#: dist/fair-redirect/build/routes/main/content.js:70236
+#: dist/fair-redirect/build/routes/main/content.js:70816
+#: dist/fair-redirect/build/routes/main/content.js:71089
+msgid "Source"
+msgstr "Quelle"
+
+#: build/routes/main/content.js:68630
+#: build/routes/main/content.js:70309
+#: build/routes/main/content.js:70827
+#: dist/fair-redirect/build/routes/main/content.js:68630
+#: dist/fair-redirect/build/routes/main/content.js:70309
+#: dist/fair-redirect/build/routes/main/content.js:70827
+msgid "Target"
+msgstr "Ziel"
+
+#: build/routes/main/content.js:68643
+#: build/routes/main/content.js:70292
+#: build/routes/main/content.js:71124
+#: dist/fair-redirect/build/routes/main/content.js:68643
+#: dist/fair-redirect/build/routes/main/content.js:70292
+#: dist/fair-redirect/build/routes/main/content.js:71124
+msgid "Match"
+msgstr "Vergleichsart"
+
+#. translators: %s: number of new redirects
+#: build/routes/main/content.js:68678
+#: dist/fair-redirect/build/routes/main/content.js:68678
+#, js-format
+msgid "Choose all %s new"
+msgstr "Alle %s neuen auswählen"
+
+#: build/routes/main/content.js:68691
+#: dist/fair-redirect/build/routes/main/content.js:68691
+msgid "Choose none"
+msgstr "Keine auswählen"
+
+#: build/routes/main/content.js:68723
+#: dist/fair-redirect/build/routes/main/content.js:68723
+msgid "No redirects in this source"
+msgstr "Keine Weiterleitungen in dieser Quelle"
+
+#: build/routes/main/content.js:68727
+#: dist/fair-redirect/build/routes/main/content.js:68727
+msgid "The other plugin has no redirects to import, only its 404 log."
+msgstr "Das andere Plugin hat keine Weiterleitungen zum Importieren, nur sein 404-Protokoll."
+
+#. translators: %s: plugin name
+#: build/routes/main/content.js:68857
+#: dist/fair-redirect/build/routes/main/content.js:68857
+#, js-format
+msgid "Import from %s"
+msgstr "Aus %s importieren"
+
+#: build/routes/main/content.js:68864
+#: dist/fair-redirect/build/routes/main/content.js:68864
+msgid "Checking what can be imported. Nothing is changed yet."
+msgstr "Es wird geprüft, was importiert werden kann. Noch wird nichts geändert."
+
+#: build/routes/main/content.js:68867
+#: dist/fair-redirect/build/routes/main/content.js:68867
+msgid "Importing. Keep this window open until it is done."
+msgstr "Import läuft. Lassen Sie dieses Fenster geöffnet, bis er fertig ist."
+
+#. translators: 1: processed, 2: total
+#: build/routes/main/content.js:68873
+#: dist/fair-redirect/build/routes/main/content.js:68873
+#, js-format
+msgid "%1$s of %2$s"
+msgstr "%1$s von %2$s"
+
+#: build/routes/main/content.js:68883
+#: dist/fair-redirect/build/routes/main/content.js:68883
+msgid "Starting…"
+msgstr "Wird gestartet …"
+
+#: build/routes/main/content.js:68889
+#: dist/fair-redirect/build/routes/main/content.js:68889
+msgid "This is what the import will do. The data of the other plugin stays as it is."
+msgstr "Das wird der Import tun. Die Daten des anderen Plugins bleiben unverändert."
+
+#: build/routes/main/content.js:68892
+#: dist/fair-redirect/build/routes/main/content.js:68892
+msgid "Nothing new to import: every redirect is already present or cannot be imported."
+msgstr "Nichts Neues zu importieren: Jede Weiterleitung ist bereits vorhanden oder kann nicht importiert werden."
+
+#. translators: %s: number of 404 URLs
+#: build/routes/main/content.js:68898
+#: dist/fair-redirect/build/routes/main/content.js:68898
+#, js-format
+msgid "%s logged 404 URL comes along. Importing it again does not count its hits twice."
+msgid_plural "%s logged 404 URLs come along. Importing them again does not count their hits twice."
+msgstr[0] "%s protokollierte 404-URL wird mit übernommen. Ein erneuter Import zählt ihre Aufrufe nicht doppelt."
+msgstr[1] "%s protokollierte 404-URLs werden mit übernommen. Ein erneuter Import zählt ihre Aufrufe nicht doppelt."
+
+#: build/routes/main/content.js:68916
+#: dist/fair-redirect/build/routes/main/content.js:68916
+msgid "Chosen"
+msgstr "Ausgewählt"
+
+#. translators: %s: number of redirects
+#: build/routes/main/content.js:68955
+#: build/routes/main/content.js:69243
+#: dist/fair-redirect/build/routes/main/content.js:68955
+#: dist/fair-redirect/build/routes/main/content.js:69243
+#, js-format
+msgid "%s redirect imported."
+msgid_plural "%s redirects imported."
+msgstr[0] "%s Weiterleitung importiert."
+msgstr[1] "%s Weiterleitungen importiert."
+
+#. translators: %s: number of 404 URLs
+#: build/routes/main/content.js:68965
+#: dist/fair-redirect/build/routes/main/content.js:68965
+#, js-format
+msgid "%s URL added to the 404 log."
+msgid_plural "%s URLs added to the 404 log."
+msgstr[0] "%s URL zum 404-Protokoll hinzugefügt."
+msgstr[1] "%s URLs zum 404-Protokoll hinzugefügt."
+
+#: build/routes/main/content.js:68986
+#: dist/fair-redirect/build/routes/main/content.js:68986
+msgid "The import stopped."
+msgstr "Der Import wurde abgebrochen."
+
+#: build/routes/main/content.js:69011
+#: dist/fair-redirect/build/routes/main/content.js:69011
+msgid "Import the 404 log"
+msgstr "404-Protokoll importieren"
+
+#. translators: %s: number of chosen redirects
+#: build/routes/main/content.js:69016
+#: dist/fair-redirect/build/routes/main/content.js:69016
+#, js-format
+msgid "Import %s redirect"
+msgid_plural "Import %s redirects"
+msgstr[0] "%s Weiterleitung importieren"
+msgstr[1] "%s Weiterleitungen importieren"
+
+#: build/routes/main/content.js:69034
+#: dist/fair-redirect/build/routes/main/content.js:69034
+msgid "Close"
+msgstr "Schließen"
+
+#: build/routes/main/content.js:69044
+#: dist/fair-redirect/build/routes/main/content.js:69044
+msgid "Show redirects"
+msgstr "Weiterleitungen anzeigen"
+
+#. translators: %s: number of redirects
+#: build/routes/main/content.js:69062
+#: dist/fair-redirect/build/routes/main/content.js:69062
+#, js-format
+msgid "%s redirect"
+msgid_plural "%s redirects"
+msgstr[0] "%s Weiterleitung"
+msgstr[1] "%s Weiterleitungen"
+
+#. translators: %s: number of logged 404 URLs
+#: build/routes/main/content.js:69072
+#: dist/fair-redirect/build/routes/main/content.js:69072
+#, js-format
+msgid "%s logged 404 URL"
+msgid_plural "%s logged 404 URLs"
+msgstr[0] "%s protokollierte 404-URL"
+msgstr[1] "%s protokollierte 404-URLs"
+
+#. translators: %s: number of imported redirects
+#: build/routes/main/content.js:69093
+#: dist/fair-redirect/build/routes/main/content.js:69093
+#, js-format
+msgid "%s imported"
+msgstr "%s importiert"
+
+#: build/routes/main/content.js:69101
+#: dist/fair-redirect/build/routes/main/content.js:69101
+msgid "Deletes its data when it is deleted. Import first."
+msgstr "Löscht seine Daten, wenn es gelöscht wird. Importieren Sie zuerst."
+
+#: build/routes/main/content.js:69112
+#: dist/fair-redirect/build/routes/main/content.js:69112
+msgid "Import again"
+msgstr "Erneut importieren"
+
+#: build/routes/main/content.js:69121
+#: build/routes/main/content.js:69154
+#: dist/fair-redirect/build/routes/main/content.js:69121
+#: dist/fair-redirect/build/routes/main/content.js:69154
+msgid "Undo import"
+msgstr "Import rückgängig machen"
+
+#. translators: %s: plugin name
+#: build/routes/main/content.js:69143
+#: dist/fair-redirect/build/routes/main/content.js:69143
+#, js-format
+msgid "Undo the import from %s?"
+msgstr "Import aus %s rückgängig machen?"
+
+#. translators: %s: number of redirects
+#: build/routes/main/content.js:69148
+#: dist/fair-redirect/build/routes/main/content.js:69148
+#, js-format
+msgid "Deletes the %s redirects this import created, with their statistics. The data of the other plugin stays as it is."
+msgstr "Löscht die %s Weiterleitungen, die dieser Import erstellt hat, samt ihrer Statistiken. Die Daten des anderen Plugins bleiben unverändert."
+
+#: build/routes/main/content.js:69181
+#: dist/fair-redirect/build/routes/main/content.js:69181
+msgid "The file is larger than 20 MB. Split it into smaller files."
+msgstr "Die Datei ist größer als 20 MB. Teilen Sie sie in kleinere Dateien auf."
+
+#: build/routes/main/content.js:69196
+#: dist/fair-redirect/build/routes/main/content.js:69196
+msgid "The file is not valid JSON. Use a file exported by Fair Redirect."
+msgstr "Die Datei ist kein gültiges JSON. Nutzen Sie eine von Fair Redirect exportierte Datei."
+
+#: build/routes/main/content.js:69265
+#: dist/fair-redirect/build/routes/main/content.js:69265
+msgid "From a file"
+msgstr "Aus einer Datei"
+
+#: build/routes/main/content.js:69266
+#: dist/fair-redirect/build/routes/main/content.js:69266
+msgid "CSV with a header row (source, target, status_code and the other columns of the export) or a JSON export of Fair Redirect."
+msgstr "CSV mit Kopfzeile (source, target, status_code und die übrigen Spalten des Exports) oder ein JSON-Export von Fair Redirect."
+
+#: build/routes/main/content.js:69274
+#: dist/fair-redirect/build/routes/main/content.js:69274
+msgid "Drop a CSV or JSON file here"
+msgstr "CSV- oder JSON-Datei hier ablegen"
+
+#: build/routes/main/content.js:69278
+#: dist/fair-redirect/build/routes/main/content.js:69278
+msgid "Nothing is imported before you confirm."
+msgstr "Nichts wird importiert, bevor Sie bestätigen."
+
+#. translators: %s: number of redirects
+#: build/routes/main/content.js:69300
+#: dist/fair-redirect/build/routes/main/content.js:69300
+#, js-format
+msgid "Import %s redirects"
+msgstr "%s Weiterleitungen importieren"
+
+#: build/routes/main/content.js:69330
+#: dist/fair-redirect/build/routes/main/content.js:69330
+msgid "CSV"
+msgstr "CSV"
+
+#: build/routes/main/content.js:69331
+#: dist/fair-redirect/build/routes/main/content.js:69331
+msgid "JSON"
+msgstr "JSON"
+
+#: build/routes/main/content.js:69332
+#: dist/fair-redirect/build/routes/main/content.js:69332
+msgid "Apache (.htaccess)"
+msgstr "Apache (.htaccess)"
+
+#: build/routes/main/content.js:69333
+#: dist/fair-redirect/build/routes/main/content.js:69333
+msgid "Nginx"
+msgstr "Nginx"
+
+#. translators: 1: exported, 2: left out
+#: build/routes/main/content.js:69343
+#: dist/fair-redirect/build/routes/main/content.js:69343
+#, js-format
+msgid "%1$s redirects exported. %2$s were left out because a web server cannot check their conditions, schedule or query string."
+msgstr "%1$s Weiterleitungen exportiert. %2$s wurden ausgelassen, weil ein Webserver ihre Bedingungen, ihren Zeitplan oder ihren Query-String nicht prüfen kann."
+
+#. translators: %s: number of redirects
+#: build/routes/main/content.js:69351
+#: dist/fair-redirect/build/routes/main/content.js:69351
+#, js-format
+msgid "%s redirects exported."
+msgstr "%s Weiterleitungen exportiert."
+
+#: build/routes/main/content.js:69365
+#: dist/fair-redirect/build/routes/main/content.js:69365
+msgid "Export"
+msgstr "Export"
+
+#: build/routes/main/content.js:69366
+#: dist/fair-redirect/build/routes/main/content.js:69366
+msgid "CSV and JSON keep every field and import again on another site. The server formats run the redirects in the web server, before WordPress."
+msgstr "CSV und JSON behalten jedes Feld und lassen sich auf einer anderen Website wieder importieren. Mit den Serverformaten laufen die Weiterleitungen im Webserver, noch vor WordPress."
+
+#: build/routes/main/content.js:69403
+#: dist/fair-redirect/build/routes/main/content.js:69403
+msgid "No redirects of another plugin were found on this site. If you used one before, its data may already be deleted; import its export file below."
+msgstr "Auf dieser Website wurden keine Weiterleitungen eines anderen Plugins gefunden. Falls Sie vorher eines genutzt haben, sind seine Daten vielleicht schon gelöscht. Importieren Sie dann unten seine Exportdatei."
+
+#: build/routes/main/content.js:69421
+#: dist/fair-redirect/build/routes/main/content.js:69421
+msgid "From other plugins"
+msgstr "Aus anderen Plugins"
+
+#: build/routes/main/content.js:69422
+#: dist/fair-redirect/build/routes/main/content.js:69422
+msgid "Fair Redirect reads the data of the other plugin and never changes it, so you can compare first. The other plugin may stay active until you are done."
+msgstr "Fair Redirect liest die Daten des anderen Plugins und ändert sie nie, so können Sie zuerst vergleichen. Das andere Plugin kann aktiv bleiben, bis Sie fertig sind."
+
+#: build/routes/main/content.js:69432
+#: dist/fair-redirect/build/routes/main/content.js:69432
+msgid "Hide supported plugins"
+msgstr "Unterstützte Plugins ausblenden"
+
+#: build/routes/main/content.js:69432
+#: dist/fair-redirect/build/routes/main/content.js:69432
+msgid "Show supported plugins"
+msgstr "Unterstützte Plugins anzeigen"
+
+#: build/routes/main/content.js:69454
+#: dist/fair-redirect/build/routes/main/content.js:69454
+msgid "Troubleshoot"
+msgstr "Fehlersuche"
+
+#: build/routes/main/content.js:69458
+#: dist/fair-redirect/build/routes/main/content.js:69458
+msgid "Import and export"
+msgstr "Import und Export"
+
+#. translators: %d: minutes left
+#: build/routes/main/content.js:69751
+#: dist/fair-redirect/build/routes/main/content.js:69751
+#, js-format
+msgid "Redirects are being traced, %d minute left."
+msgid_plural "Redirects are being traced, %d minutes left."
+msgstr[0] "Weiterleitungen werden aufgezeichnet, noch %d Minute."
+msgstr[1] "Weiterleitungen werden aufgezeichnet, noch %d Minuten."
+
+#: build/routes/main/content.js:69759
+#: dist/fair-redirect/build/routes/main/content.js:69759
+msgid "Every redirect of the site is recorded with the code that sent it. The trace ends by itself."
+msgstr "Jede Weiterleitung der Website wird mit dem Code aufgezeichnet, der sie gesendet hat. Der Trace endet von selbst."
+
+#. translators: %d: number of redirects
+#: build/routes/main/content.js:69768
+#: dist/fair-redirect/build/routes/main/content.js:69768
+#, js-format
+msgid "%d redirect needs attention: a loop, a chain, a missing target, an ended schedule or a hidden page."
+msgid_plural "%d redirects need attention: loops, chains, missing targets, ended schedules or hidden pages."
+msgstr[0] "%d Weiterleitung braucht Aufmerksamkeit: eine Schleife, eine Kette, ein fehlendes Ziel, ein abgelaufener Zeitplan oder eine verdeckte Seite."
+msgstr[1] "%d Weiterleitungen brauchen Aufmerksamkeit: Schleifen, Ketten, fehlende Ziele, abgelaufene Zeitpläne oder verdeckte Seiten."
+
+#: build/routes/main/content.js:69776
+#: dist/fair-redirect/build/routes/main/content.js:69776
+msgid "Open the check"
+msgstr "Prüfung öffnen"
+
+#: build/routes/main/content.js:69779
+#: dist/fair-redirect/build/routes/main/content.js:69779
+msgid "No redirects yet."
+msgstr "Noch keine Weiterleitungen."
+
+#: build/routes/main/content.js:69780
+#: dist/fair-redirect/build/routes/main/content.js:69780
+msgid "Create the first redirect, or import the redirects of the plugin you used before."
+msgstr "Erstellen Sie die erste Weiterleitung oder importieren Sie die Weiterleitungen des Plugins, das Sie vorher genutzt haben."
+
+#. translators: %s: number of redirects that are off
+#: build/routes/main/content.js:69794
+#: dist/fair-redirect/build/routes/main/content.js:69794
+#, js-format
+msgid "%s turned off"
+msgstr "%s deaktiviert"
+
+#: build/routes/main/content.js:69796
+#: dist/fair-redirect/build/routes/main/content.js:69796
+msgid "All active"
+msgstr "Alle aktiv"
+
+#: build/routes/main/content.js:69819
+#: dist/fair-redirect/build/routes/main/content.js:69819
+msgid "Hits in 30 days"
+msgstr "Aufrufe in 30 Tagen"
+
+#. translators: 1: percent mobile, 2: percent bots
+#: build/routes/main/content.js:69823
+#: dist/fair-redirect/build/routes/main/content.js:69823
+#, js-format
+msgid "%1$s %% mobile, %2$s %% bots"
+msgstr "%1$s %% mobil, %2$s %% Bots"
+
+#: build/routes/main/content.js:69829
+#: dist/fair-redirect/build/routes/main/content.js:69829
+msgid "Counting is off"
+msgstr "Zählung ist ausgeschaltet"
+
+#: build/routes/main/content.js:69835
+#: dist/fair-redirect/build/routes/main/content.js:69835
+msgid "Open 404 errors"
+msgstr "Offene 404-Fehler"
+
+#. translators: %s: number of fixed 404 errors
+#: build/routes/main/content.js:69839
+#: dist/fair-redirect/build/routes/main/content.js:69839
+#, js-format
+msgid "%s fixed"
+msgstr "%s behoben"
+
+#: build/routes/main/content.js:69841
+#: dist/fair-redirect/build/routes/main/content.js:69841
+msgid "The log is off"
+msgstr "Das Protokoll ist ausgeschaltet"
+
+#: build/routes/main/content.js:69856
+#: dist/fair-redirect/build/routes/main/content.js:69856
+msgid "Most used in 30 days"
+msgstr "Am meisten genutzt in 30 Tagen"
+
+#. translators: %s: number of clicks
+#: build/routes/main/content.js:69490
+#: dist/fair-redirect/build/routes/main/content.js:69490
+#, js-format
+msgid "%s click"
+msgid_plural "%s clicks"
+msgstr[0] "%s Klick"
+msgstr[1] "%s Klicks"
+
+#. translators: %s: number of bot clicks
+#: build/routes/main/content.js:69600
+#: dist/fair-redirect/build/routes/main/content.js:69600
+#, js-format
+msgid "%s by bots"
+msgstr "%s durch Bots"
+
+#. translators: %s: number of clicks
+#: build/routes/main/content.js:69494
+#: dist/fair-redirect/build/routes/main/content.js:69494
+#, js-format
+msgid "%s click in the last 30 days"
+msgid_plural "%s clicks in the last 30 days"
+msgstr[0] "%s Klick in den letzten 30 Tagen"
+msgstr[1] "%s Klicks in den letzten 30 Tagen"
+
+#: build/routes/main/content.js:69618
+#: dist/fair-redirect/build/routes/main/content.js:69618
+msgid "of these by bots"
+msgstr "davon durch Bots"
+
+#: build/routes/main/content.js:69621
+#: dist/fair-redirect/build/routes/main/content.js:69621
+msgid "Clicks per day"
+msgstr "Klicks pro Tag"
+
+#: build/routes/main/content.js:69623
+#: dist/fair-redirect/build/routes/main/content.js:69623
+msgid "Day"
+msgstr "Tag"
+
+#: build/routes/main/content.js:69624
+#: dist/fair-redirect/build/routes/main/content.js:69624
+msgid "Clicks"
+msgstr "Klicks"
+
+#: build/routes/main/content.js:69625
+#: build/routes/main/content.js:69689
+#: dist/fair-redirect/build/routes/main/content.js:69625
+#: dist/fair-redirect/build/routes/main/content.js:69689
+msgid "Bots"
+msgstr "Bots"
+
+#: build/routes/main/content.js:69670
+#: build/routes/main/content.js:71678
+#: dist/fair-redirect/build/routes/main/content.js:69670
+#: dist/fair-redirect/build/routes/main/content.js:71678
+msgid "Statistics"
+msgstr "Statistiken"
+
+#: build/routes/main/content.js:69677
+#: build/routes/main/content.js:70853
+#: dist/fair-redirect/build/routes/main/content.js:69677
+#: dist/fair-redirect/build/routes/main/content.js:70853
+msgid "Clicks in total"
+msgstr "Klicks insgesamt"
+
+#: build/routes/main/content.js:69681
+#: build/routes/main/content.js:70859
+#: dist/fair-redirect/build/routes/main/content.js:69681
+#: dist/fair-redirect/build/routes/main/content.js:70859
+msgid "Last click"
+msgstr "Letzter Klick"
+
+#: build/routes/main/content.js:69696
+#: dist/fair-redirect/build/routes/main/content.js:69696
+msgid "Where visitors came from"
+msgstr "Woher die Besuche kamen"
+
+#: build/routes/main/content.js:69665
+#: dist/fair-redirect/build/routes/main/content.js:69665
+msgid "Other sites"
+msgstr "Andere Websites"
+
+#: build/routes/main/content.js:69710
+#: dist/fair-redirect/build/routes/main/content.js:69710
+msgid "No other site has linked here yet, or visitors came directly."
+msgstr "Noch keine andere Website hat hierher verlinkt, oder die Besuche kamen direkt."
+
+#: build/routes/main/content.js:69714
+#: dist/fair-redirect/build/routes/main/content.js:69714
+msgid "Counted without IP addresses or cookies. Only the domain of the referring page is kept."
+msgstr "Gezählt ohne IP-Adressen oder Cookies. Nur die Domain der verweisenden Seite wird gespeichert."
+
+#: build/routes/main/content.js:70011
+#: dist/fair-redirect/build/routes/main/content.js:70011
+msgid "is"
+msgstr "ist"
+
+#: build/routes/main/content.js:70012
+#: dist/fair-redirect/build/routes/main/content.js:70012
+msgid "is not"
+msgstr "ist nicht"
+
+#: build/routes/main/content.js:70013
+#: dist/fair-redirect/build/routes/main/content.js:70013
+msgid "contains"
+msgstr "enthält"
+
+#: build/routes/main/content.js:70014
+#: dist/fair-redirect/build/routes/main/content.js:70014
+msgid "does not contain"
+msgstr "enthält nicht"
+
+#: build/routes/main/content.js:70015
+#: dist/fair-redirect/build/routes/main/content.js:70015
+msgid "exists"
+msgstr "existiert"
+
+#: build/routes/main/content.js:70016
+#: dist/fair-redirect/build/routes/main/content.js:70016
+msgid "does not exist"
+msgstr "existiert nicht"
+
+#: build/routes/main/content.js:70053
+#: build/routes/main/content.js:70877
+#: dist/fair-redirect/build/routes/main/content.js:70053
+#: dist/fair-redirect/build/routes/main/content.js:70877
+msgid "Group"
+msgstr "Gruppe"
+
+#: build/routes/main/content.js:70054
+#: dist/fair-redirect/build/routes/main/content.js:70054
+msgid "Optional. Groups sort redirects, for example by campaign or old site section."
+msgstr "Optional. Gruppen ordnen Weiterleitungen, zum Beispiel nach Kampagne oder altem Bereich der Website."
+
+#: build/routes/main/content.js:70182
+#: dist/fair-redirect/build/routes/main/content.js:70182
+msgid "Edit redirect"
+msgstr "Weiterleitung bearbeiten"
+
+#: build/routes/main/content.js:70184
+#: dist/fair-redirect/build/routes/main/content.js:70184
+msgid "Edit short link"
+msgstr "Kurzlink bearbeiten"
+
+#: build/routes/main/content.js:70184
+#: build/routes/main/content.js:71075
+#: build/routes/main/content.js:71202
+#: dist/fair-redirect/build/routes/main/content.js:70184
+#: dist/fair-redirect/build/routes/main/content.js:71075
+#: dist/fair-redirect/build/routes/main/content.js:71202
+msgid "Create short link"
+msgstr "Kurzlink erstellen"
+
+#: build/routes/main/content.js:70209
+#: build/routes/main/content.js:71089
+#: dist/fair-redirect/build/routes/main/content.js:70209
+#: dist/fair-redirect/build/routes/main/content.js:71089
+msgid "Name"
+msgstr "Name"
+
+#. translators: %s: example short link URL
+#: build/routes/main/content.js:70212
+#: dist/fair-redirect/build/routes/main/content.js:70212
+#, js-format
+msgid "Letters, digits and hyphens. The link becomes %s."
+msgstr "Buchstaben, Ziffern und Bindestriche. Der Link lautet dann %s."
+
+#: build/routes/main/content.js:70225
+#: build/routes/main/content.js:70816
+#: dist/fair-redirect/build/routes/main/content.js:70225
+#: dist/fair-redirect/build/routes/main/content.js:70816
+msgid "Short link"
+msgstr "Kurzlink"
+
+#: build/routes/main/content.js:70321
+#: dist/fair-redirect/build/routes/main/content.js:70321
+msgid "Post or page"
+msgstr "Beitrag oder Seite"
+
+#. translators: %s: post title
+#: build/routes/main/content.js:70332
+#: dist/fair-redirect/build/routes/main/content.js:70332
+#, js-format
+msgid "Redirects to: %s"
+msgstr "Leitet weiter zu: %s"
+
+#: build/routes/main/content.js:70343
+#: dist/fair-redirect/build/routes/main/content.js:70343
+msgid "Search posts and pages"
+msgstr "Beiträge und Seiten durchsuchen"
+
+#: build/routes/main/content.js:70347
+#: dist/fair-redirect/build/routes/main/content.js:70347
+msgid "The redirect follows the post when its URL changes later."
+msgstr "Die Weiterleitung folgt dem Beitrag, wenn sich seine URL später ändert."
+
+#: build/routes/main/content.js:70374
+#: dist/fair-redirect/build/routes/main/content.js:70374
+msgid "A path of this site like /new-page, or a full URL."
+msgstr "Ein Pfad dieser Website wie /new-page oder eine vollständige URL."
+
+#: build/routes/main/content.js:70389
+#: build/routes/main/content.js:71429
+#: build/routes/main/content.js:71437
+#: build/routes/main/content.js:71559
+#: dist/fair-redirect/build/routes/main/content.js:70389
+#: dist/fair-redirect/build/routes/main/content.js:71429
+#: dist/fair-redirect/build/routes/main/content.js:71437
+#: dist/fair-redirect/build/routes/main/content.js:71559
+msgid "Status code"
+msgstr "Statuscode"
+
+#: build/routes/main/content.js:70393
+#: dist/fair-redirect/build/routes/main/content.js:70393
+msgid "Default from the settings"
+msgstr "Standard aus den Einstellungen"
+
+#: build/routes/main/content.js:70407
+#: dist/fair-redirect/build/routes/main/content.js:70407
+msgid "Hide from search engines (nofollow)"
+msgstr "Vor Suchmaschinen verbergen (nofollow)"
+
+#: build/routes/main/content.js:70426
+#: dist/fair-redirect/build/routes/main/content.js:70426
+msgid "Note"
+msgstr "Notiz"
+
+#: build/routes/main/content.js:70435
+#: build/routes/main/content.js:70869
+#: build/routes/main/content.js:70873
+#: dist/fair-redirect/build/routes/main/content.js:70435
+#: dist/fair-redirect/build/routes/main/content.js:70869
+#: dist/fair-redirect/build/routes/main/content.js:70873
+msgid "Active"
+msgstr "Aktiv"
+
+#: build/routes/main/content.js:70443
+#: dist/fair-redirect/build/routes/main/content.js:70443
+msgid "Show advanced options"
+msgstr "Erweiterte Optionen anzeigen"
+
+#: build/routes/main/content.js:70455
+#: build/routes/main/content.js:71465
+#: build/routes/main/content.js:71472
+#: dist/fair-redirect/build/routes/main/content.js:70455
+#: dist/fair-redirect/build/routes/main/content.js:71465
+#: dist/fair-redirect/build/routes/main/content.js:71472
+msgid "Query string"
+msgstr "Query-String"
+
+#: build/routes/main/content.js:70472
+#: build/routes/main/content.js:71448
+#: dist/fair-redirect/build/routes/main/content.js:70472
+#: dist/fair-redirect/build/routes/main/content.js:71448
+msgid "Ignore upper and lower case"
+msgstr "Groß- und Kleinschreibung ignorieren"
+
+#: build/routes/main/content.js:70483
+#: build/routes/main/content.js:71456
+#: dist/fair-redirect/build/routes/main/content.js:70483
+#: dist/fair-redirect/build/routes/main/content.js:71456
+msgid "Ignore a trailing slash"
+msgstr "Abschließenden Schrägstrich ignorieren"
+
+#: build/routes/main/content.js:70502
+#: dist/fair-redirect/build/routes/main/content.js:70502
+msgid "Active from"
+msgstr "Aktiv ab"
+
+#: build/routes/main/content.js:70518
+#: dist/fair-redirect/build/routes/main/content.js:70518
+msgid "Active until"
+msgstr "Aktiv bis"
+
+#: build/routes/main/content.js:70534
+#: dist/fair-redirect/build/routes/main/content.js:70534
+msgid "Conditions"
+msgstr "Bedingungen"
+
+#: build/routes/main/content.js:70540
+#: dist/fair-redirect/build/routes/main/content.js:70540
+msgid "All conditions must apply. Without conditions the redirect always runs."
+msgstr "Alle Bedingungen müssen zutreffen. Ohne Bedingungen greift die Weiterleitung immer."
+
+#: build/routes/main/content.js:70558
+#: dist/fair-redirect/build/routes/main/content.js:70558
+msgid "Condition"
+msgstr "Bedingung"
+
+#: build/routes/main/content.js:70589
+#: dist/fair-redirect/build/routes/main/content.js:70589
+msgid "Operator"
+msgstr "Operator"
+
+#: build/routes/main/content.js:70613
+#: build/routes/main/content.js:70641
+#: dist/fair-redirect/build/routes/main/content.js:70613
+#: dist/fair-redirect/build/routes/main/content.js:70641
+msgid "Value"
+msgstr "Wert"
+
+#: build/routes/main/content.js:70658
+#: dist/fair-redirect/build/routes/main/content.js:70658
+msgid "Remove condition"
+msgstr "Bedingung entfernen"
+
+#: build/routes/main/content.js:70692
+#: dist/fair-redirect/build/routes/main/content.js:70692
+msgid "Add condition"
+msgstr "Bedingung hinzufügen"
+
+#: build/routes/main/content.js:70771
+#: dist/fair-redirect/build/routes/main/content.js:70771
+msgid "Created."
+msgstr "Erstellt."
+
+#: build/routes/main/content.js:70771
+#: dist/fair-redirect/build/routes/main/content.js:70771
+msgid "Changes saved."
+msgstr "Änderungen gespeichert."
+
+#: build/routes/main/content.js:69681
+#: build/routes/main/content.js:70859
+#: dist/fair-redirect/build/routes/main/content.js:69681
+#: dist/fair-redirect/build/routes/main/content.js:70859
+msgid "Last hit"
+msgstr "Letzter Aufruf"
+
+#: build/routes/main/content.js:70870
+#: build/routes/main/content.js:70873
+#: dist/fair-redirect/build/routes/main/content.js:70870
+#: dist/fair-redirect/build/routes/main/content.js:70873
+msgid "Off"
+msgstr "Aus"
+
+#: build/routes/main/content.js:70885
+#: dist/fair-redirect/build/routes/main/content.js:70885
+msgid "Match type"
+msgstr "Vergleichsart"
+
+#: build/routes/main/content.js:70895
+#: dist/fair-redirect/build/routes/main/content.js:70895
+msgid "Origin"
+msgstr "Herkunft"
+
+#: build/routes/main/content.js:70929
+#: dist/fair-redirect/build/routes/main/content.js:70929
+msgid "Turned on."
+msgstr "Aktiviert."
+
+#: build/routes/main/content.js:70929
+#: dist/fair-redirect/build/routes/main/content.js:70929
+msgid "Turned off."
+msgstr "Deaktiviert."
+
+#. translators: %d: number of redirects
+#: build/routes/main/content.js:70947
+#: dist/fair-redirect/build/routes/main/content.js:70947
+#, js-format
+msgid "Delete %d redirect?"
+msgid_plural "Delete %d redirects?"
+msgstr[0] "%d Weiterleitung löschen?"
+msgstr[1] "%d Weiterleitungen löschen?"
+
+#: build/routes/main/content.js:70955
+#: dist/fair-redirect/build/routes/main/content.js:70955
+msgid "The URLs stop redirecting and their statistics are deleted. Export first if you may need them again."
+msgstr "Die URLs leiten nicht mehr weiter und ihre Statistiken werden gelöscht. Exportieren Sie vorher, falls Sie sie wieder brauchen."
+
+#. translators: %d: number of redirects
+#: build/routes/main/content.js:70971
+#: dist/fair-redirect/build/routes/main/content.js:70971
+#, js-format
+msgid "%d deleted."
+msgid_plural "%d deleted."
+msgstr[0] "%d gelöscht."
+msgstr[1] "%d gelöscht."
+
+#: build/routes/main/content.js:70987
+#: dist/fair-redirect/build/routes/main/content.js:70987
+msgid "Edit and statistics"
+msgstr "Bearbeiten und Statistiken"
+
+#: build/routes/main/content.js:70987
+#: dist/fair-redirect/build/routes/main/content.js:70987
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#: build/routes/main/content.js:70995
+#: dist/fair-redirect/build/routes/main/content.js:70995
+msgid "Copy link"
+msgstr "Link kopieren"
+
+#: build/routes/main/content.js:71002
+#: dist/fair-redirect/build/routes/main/content.js:71002
+msgid "Link copied."
+msgstr "Link kopiert."
+
+#: build/routes/main/content.js:71016
+#: dist/fair-redirect/build/routes/main/content.js:71016
+msgid "Duplicate"
+msgstr "Duplizieren"
+
+#: build/routes/main/content.js:71031
+#: dist/fair-redirect/build/routes/main/content.js:71031
+msgid "Move to group"
+msgstr "In Gruppe verschieben"
+
+#: build/routes/main/content.js:71040
+#: dist/fair-redirect/build/routes/main/content.js:71040
+msgid "Turn on"
+msgstr "Aktivieren"
+
+#: build/routes/main/content.js:71048
+#: dist/fair-redirect/build/routes/main/content.js:71048
+msgid "Turn off"
+msgstr "Deaktivieren"
+
+#. translators: %s: example short link
+#: build/routes/main/content.js:71066
+#: dist/fair-redirect/build/routes/main/content.js:71066
+#, js-format
+msgid "Short, memorable links like %s that send visitors on and count every click."
+msgstr "Kurze, einprägsame Links wie %s, die Besuchende weiterleiten und jeden Klick zählen."
+
+#: build/routes/main/content.js:71071
+#: dist/fair-redirect/build/routes/main/content.js:71071
+msgid "Old URLs that send visitors and search engines to a new address."
+msgstr "Alte URLs, die Besuchende und Suchmaschinen zu einer neuen Adresse schicken."
+
+#: build/routes/main/content.js:71152
+#: dist/fair-redirect/build/routes/main/content.js:71152
+msgid "Default"
+msgstr "Standard"
+
+#: build/routes/main/content.js:71164
+#: dist/fair-redirect/build/routes/main/content.js:71164
+msgid "Add"
+msgstr "Hinzufügen"
+
+#: build/routes/main/content.js:71194
+#: dist/fair-redirect/build/routes/main/content.js:71194
+msgid "No short links yet"
+msgstr "Noch keine Kurzlinks"
+
+#: build/routes/main/content.js:71194
+#: dist/fair-redirect/build/routes/main/content.js:71194
+msgid "No redirects yet"
+msgstr "Noch keine Weiterleitungen"
+
+#: build/routes/main/content.js:71195
+#: dist/fair-redirect/build/routes/main/content.js:71195
+msgid "Short links make long or affiliate URLs easy to share, and show how often they were clicked."
+msgstr "Kurzlinks machen lange URLs oder Affiliate-URLs leicht teilbar und zeigen, wie oft sie geklickt wurden."
+
+#: build/routes/main/content.js:71198
+#: dist/fair-redirect/build/routes/main/content.js:71198
+msgid "Redirects send visitors from an old URL to a new one. Create one, or import them from another plugin."
+msgstr "Weiterleitungen schicken Besuchende von einer alten URL zu einer neuen. Erstellen Sie eine oder importieren Sie sie aus einem anderen Plugin."
+
+#. translators: %d: number of redirects
+#: build/routes/main/content.js:71215
+#: dist/fair-redirect/build/routes/main/content.js:71215
+#, js-format
+msgid "Move %d redirect to a group"
+msgid_plural "Move %d redirects to a group"
+msgstr[0] "%d Weiterleitung in eine Gruppe verschieben"
+msgstr[1] "%d Weiterleitungen in eine Gruppe verschieben"
+
+#: build/routes/main/content.js:71223
+#: dist/fair-redirect/build/routes/main/content.js:71223
+msgid "Choose a group or type a new name. Leave it empty to take them out of their group."
+msgstr "Wählen Sie eine Gruppe oder geben Sie einen neuen Namen ein. Lassen Sie das Feld leer, um sie aus ihrer Gruppe zu nehmen."
+
+#: build/routes/main/content.js:71227
+#: dist/fair-redirect/build/routes/main/content.js:71227
+msgid "Move"
+msgstr "Verschieben"
+
+#: build/routes/main/content.js:71237
+#: dist/fair-redirect/build/routes/main/content.js:71237
+msgid "Moved."
+msgstr "Verschoben."
+
+#. translators: 1: minimum, 2: maximum
+#: build/routes/main/content.js:69981
+#: dist/fair-redirect/build/routes/main/content.js:69981
+#, js-format
+msgid "Enter a whole number from %1$d to %2$d."
+msgstr "Geben Sie eine ganze Zahl von %1$d bis %2$d ein."
+
+#: build/routes/main/content.js:69989
+#: dist/fair-redirect/build/routes/main/content.js:69989
+msgid "Use lowercase letters, digits, hyphens and underscores, starting with a letter or digit."
+msgstr "Nutzen Sie Kleinbuchstaben, Ziffern, Bindestriche und Unterstriche, beginnend mit einem Buchstaben oder einer Ziffer."
+
+#. translators: %s: prefix
+#: build/routes/main/content.js:71318
+#: dist/fair-redirect/build/routes/main/content.js:71318
+#, js-format
+msgid "The prefix /%s/ is the URL of a page of this site, so short links would hide it. The other settings were saved; choose another prefix."
+msgstr "Das Präfix /%s/ ist die URL einer Seite dieser Website, Kurzlinks würden sie verdecken. Die anderen Einstellungen wurden gespeichert. Wählen Sie ein anderes Präfix."
+
+#: build/routes/main/content.js:71410
+#: dist/fair-redirect/build/routes/main/content.js:71410
+msgid "Not everything was saved."
+msgstr "Nicht alles wurde gespeichert."
+
+#: build/routes/main/content.js:71420
+#: dist/fair-redirect/build/routes/main/content.js:71420
+msgid "New redirects"
+msgstr "Neue Weiterleitungen"
+
+#: build/routes/main/content.js:71421
+#: dist/fair-redirect/build/routes/main/content.js:71421
+msgid "Defaults for redirects you create. Each redirect can change them."
+msgstr "Standardwerte für Weiterleitungen, die Sie erstellen. Jede Weiterleitung kann sie ändern."
+
+#: build/routes/main/content.js:71430
+#: dist/fair-redirect/build/routes/main/content.js:71430
+msgid "301 tells search engines the move is permanent."
+msgstr "301 teilt Suchmaschinen mit, dass der Umzug dauerhaft ist."
+
+#: build/routes/main/content.js:71449
+#: dist/fair-redirect/build/routes/main/content.js:71449
+msgid "/Old-Page and /old-page find the same redirect."
+msgstr "/Old-Page und /old-page finden dieselbe Weiterleitung."
+
+#: build/routes/main/content.js:71457
+#: dist/fair-redirect/build/routes/main/content.js:71457
+msgid "/old-page and /old-page/ find the same redirect."
+msgstr "/old-page und /old-page/ finden dieselbe Weiterleitung."
+
+#: build/routes/main/content.js:71489
+#: dist/fair-redirect/build/routes/main/content.js:71489
+msgid "Automatic redirects"
+msgstr "Automatische Weiterleitungen"
+
+#: build/routes/main/content.js:71490
+#: dist/fair-redirect/build/routes/main/content.js:71490
+msgid "When the URL of published content changes, the old URL keeps working."
+msgstr "Wenn sich die URL veröffentlichter Inhalte ändert, funktioniert die alte URL weiter."
+
+#: build/routes/main/content.js:71497
+#: dist/fair-redirect/build/routes/main/content.js:71497
+msgid "Posts and pages"
+msgstr "Beiträge und Seiten"
+
+#: build/routes/main/content.js:71498
+#: dist/fair-redirect/build/routes/main/content.js:71498
+msgid "Creates a redirect when the URL of a post, page or child page changes."
+msgstr "Erstellt eine Weiterleitung, wenn sich die URL eines Beitrags, einer Seite oder einer Unterseite ändert."
+
+#: build/routes/main/content.js:71505
+#: dist/fair-redirect/build/routes/main/content.js:71505
+msgid "Categories and tags"
+msgstr "Kategorien und Schlagwörter"
+
+#: build/routes/main/content.js:71506
+#: dist/fair-redirect/build/routes/main/content.js:71506
+msgid "Creates a redirect when the URL of a category, tag or other term changes."
+msgstr "Erstellt eine Weiterleitung, wenn sich die URL einer Kategorie, eines Schlagworts oder eines anderen Begriffs ändert."
+
+#: build/routes/main/content.js:71513
+#: dist/fair-redirect/build/routes/main/content.js:71513
+msgid "Notice when content is removed"
+msgstr "Hinweis, wenn Inhalte entfernt werden"
+
+#: build/routes/main/content.js:71514
+#: dist/fair-redirect/build/routes/main/content.js:71514
+msgid "Offers to redirect the URL of published content that goes to the trash."
+msgstr "Bietet an, die URL veröffentlichter Inhalte weiterzuleiten, die in den Papierkorb verschoben werden."
+
+#: build/routes/main/content.js:71526
+#: dist/fair-redirect/build/routes/main/content.js:71526
+msgid "Links like example.com/go/partner that count every click."
+msgstr "Links wie example.com/go/partner, die jeden Klick zählen."
+
+#: build/routes/main/content.js:71534
+#: build/routes/main/content.js:71547
+#: dist/fair-redirect/build/routes/main/content.js:71534
+#: dist/fair-redirect/build/routes/main/content.js:71547
+msgid "Prefix"
+msgstr "Präfix"
+
+#. translators: %s: example URL
+#: build/routes/main/content.js:71537
+#: dist/fair-redirect/build/routes/main/content.js:71537
+#, js-format
+msgid "Short links start with %s. Changing it moves every short link."
+msgstr "Kurzlinks beginnen mit %s. Eine Änderung verschiebt alle Kurzlinks."
+
+#: build/routes/main/content.js:71560
+#: dist/fair-redirect/build/routes/main/content.js:71560
+msgid "307 lets you change the target later without search engines keeping the old one."
+msgstr "Mit 307 können Sie das Ziel später ändern, ohne dass Suchmaschinen das alte behalten."
+
+#: build/routes/main/content.js:71567
+#: dist/fair-redirect/build/routes/main/content.js:71567
+msgid "Status code of short links"
+msgstr "Statuscode von Kurzlinks"
+
+#: build/routes/main/content.js:71581
+#: dist/fair-redirect/build/routes/main/content.js:71581
+msgid "Hide from search engines"
+msgstr "Vor Suchmaschinen verbergen"
+
+#: build/routes/main/content.js:71582
+#: dist/fair-redirect/build/routes/main/content.js:71582
+msgid "Sends noindex, nofollow, as search engines expect for sponsored links."
+msgstr "Sendet noindex, nofollow, wie es Suchmaschinen bei gesponserten Links erwarten."
+
+#: build/routes/main/content.js:71593
+#: dist/fair-redirect/build/routes/main/content.js:71593
+msgid "404 log"
+msgstr "404-Protokoll"
+
+#: build/routes/main/content.js:71594
+#: dist/fair-redirect/build/routes/main/content.js:71594
+msgid "One entry per URL with a counter. IP addresses are never stored."
+msgstr "Ein Eintrag pro URL mit Zähler. IP-Adressen werden nie gespeichert."
+
+#: build/routes/main/content.js:71601
+#: dist/fair-redirect/build/routes/main/content.js:71601
+msgid "Log 404 errors"
+msgstr "404-Fehler protokollieren"
+
+#: build/routes/main/content.js:71602
+#: dist/fair-redirect/build/routes/main/content.js:71602
+msgid "Records URLs of this site that visitors did not find."
+msgstr "Erfasst URLs dieser Website, die bei Besuchen nicht gefunden wurden."
+
+#: build/routes/main/content.js:71609
+#: dist/fair-redirect/build/routes/main/content.js:71609
+msgid "Keep the referring page"
+msgstr "Verweisende Seite speichern"
+
+#: build/routes/main/content.js:71610
+#: dist/fair-redirect/build/routes/main/content.js:71610
+msgid "Shows which page links to the missing URL."
+msgstr "Zeigt, welche Seite auf die fehlende URL verlinkt."
+
+#: build/routes/main/content.js:71617
+#: dist/fair-redirect/build/routes/main/content.js:71617
+msgid "Keep the browser name"
+msgstr "Browsernamen speichern"
+
+#: build/routes/main/content.js:71618
+#: dist/fair-redirect/build/routes/main/content.js:71618
+msgid "Stores the user agent of the last visit. Off keeps less data."
+msgstr "Speichert den User-Agent des letzten Besuchs. Ausgeschaltet werden weniger Daten gespeichert."
+
+#: build/routes/main/content.js:71625
+#: dist/fair-redirect/build/routes/main/content.js:71625
+msgid "Log bots too"
+msgstr "Auch Bots protokollieren"
+
+#: build/routes/main/content.js:71626
+#: dist/fair-redirect/build/routes/main/content.js:71626
+msgid "Search engines and scripts also cause 404s; most sites leave them out."
+msgstr "Auch Suchmaschinen und Skripte verursachen 404-Fehler. Die meisten Websites lassen sie aus."
+
+#: build/routes/main/content.js:71633
+#: dist/fair-redirect/build/routes/main/content.js:71633
+msgid "Keep entries for (days)"
+msgstr "Einträge aufbewahren (Tage)"
+
+#: build/routes/main/content.js:71634
+#: dist/fair-redirect/build/routes/main/content.js:71634
+msgid "Entries not seen for this long are removed every day."
+msgstr "Einträge, die so lange nicht mehr aufgetreten sind, werden täglich entfernt."
+
+#: build/routes/main/content.js:71641
+#: dist/fair-redirect/build/routes/main/content.js:71641
+msgid "Entries at most"
+msgstr "Maximale Anzahl Einträge"
+
+#: build/routes/main/content.js:71642
+#: dist/fair-redirect/build/routes/main/content.js:71642
+msgid "The oldest entries above this number are removed every day."
+msgstr "Die ältesten Einträge über dieser Anzahl werden täglich entfernt."
+
+#: build/routes/main/content.js:71651
+#: build/routes/main/content.js:71659
+#: dist/fair-redirect/build/routes/main/content.js:71651
+#: dist/fair-redirect/build/routes/main/content.js:71659
+msgid "Paths to leave out"
+msgstr "Auszulassende Pfade"
+
+#: build/routes/main/content.js:71652
+#: dist/fair-redirect/build/routes/main/content.js:71652
+msgid "One path per line. A path also covers everything below it; * stands for any text."
+msgstr "Ein Pfad pro Zeile. Ein Pfad umfasst auch alles darunter. * steht für beliebigen Text."
+
+#: build/routes/main/content.js:71679
+#: dist/fair-redirect/build/routes/main/content.js:71679
+msgid "Counted per day without IP addresses or cookies, so no consent banner is needed."
+msgstr "Pro Tag gezählt, ohne IP-Adressen oder Cookies, daher ist kein Einwilligungsbanner nötig."
+
+#: build/routes/main/content.js:71686
+#: dist/fair-redirect/build/routes/main/content.js:71686
+msgid "Count hits"
+msgstr "Aufrufe zählen"
+
+#: build/routes/main/content.js:71687
+#: dist/fair-redirect/build/routes/main/content.js:71687
+msgid "Counts how often each redirect and short link is used."
+msgstr "Zählt, wie oft jede Weiterleitung und jeder Kurzlink genutzt wird."
+
+#: build/routes/main/content.js:71694
+#: dist/fair-redirect/build/routes/main/content.js:71694
+msgid "Keep statistics for (days)"
+msgstr "Statistiken aufbewahren (Tage)"
+
+#: build/routes/main/content.js:71695
+#: dist/fair-redirect/build/routes/main/content.js:71695
+msgid "Older days are removed every day. The total per redirect stays."
+msgstr "Ältere Tage werden täglich entfernt. Die Gesamtzahl pro Weiterleitung bleibt erhalten."
+
+#: build/routes/main/content.js:71706
+#: dist/fair-redirect/build/routes/main/content.js:71706
+msgid "Access"
+msgstr "Zugriff"
+
+#: build/routes/main/content.js:71707
+#: dist/fair-redirect/build/routes/main/content.js:71707
+msgid "Administrators can always manage redirects. The settings stay with administrators."
+msgstr "Administratoren können Weiterleitungen immer verwalten. Die Einstellungen bleiben den Administratoren vorbehalten."
+
+#: build/routes/main/content.js:71715
+#: dist/fair-redirect/build/routes/main/content.js:71715
+msgid "Roles that may manage redirects"
+msgstr "Rollen, die Weiterleitungen verwalten dürfen"
+
+#: build/routes/main/content.js:71752
+#: dist/fair-redirect/build/routes/main/content.js:71752
+msgid "Keep redirects when the plugin is deleted"
+msgstr "Weiterleitungen behalten, wenn das Plugin gelöscht wird"
+
+#: build/routes/main/content.js:71756
+#: dist/fair-redirect/build/routes/main/content.js:71756
+msgid "Off removes every redirect, the 404 log and the statistics when you delete Fair Redirect."
+msgstr "Ausgeschaltet werden alle Weiterleitungen, das 404-Protokoll und die Statistiken entfernt, wenn Sie Fair Redirect löschen."
+
+#: build/routes/main/content.js:71767
+#: dist/fair-redirect/build/routes/main/content.js:71767
+msgid "Clear the 404 log"
+msgstr "404-Protokoll leeren"
+
+#: build/routes/main/content.js:71768
+#: dist/fair-redirect/build/routes/main/content.js:71768
+msgid "Deletes every entry of the 404 log. Redirects stay."
+msgstr "Löscht alle Einträge des 404-Protokolls. Weiterleitungen bleiben erhalten."
+
+#: build/routes/main/content.js:71773
+#: dist/fair-redirect/build/routes/main/content.js:71773
+msgid "Every 404 entry is deleted, including ignored and fixed ones."
+msgstr "Alle 404-Einträge werden gelöscht, auch ignorierte und behobene."
+
+#: build/routes/main/content.js:71777
+#: dist/fair-redirect/build/routes/main/content.js:71777
+msgid "clear"
+msgstr "leeren"
+
+#: build/routes/main/content.js:71787
+#: dist/fair-redirect/build/routes/main/content.js:71787
+msgid "Delete all statistics"
+msgstr "Alle Statistiken löschen"
+
+#: build/routes/main/content.js:71788
+#: dist/fair-redirect/build/routes/main/content.js:71788
+msgid "Resets the counters of every redirect and short link."
+msgstr "Setzt die Zähler aller Weiterleitungen und Kurzlinks zurück."
+
+#: build/routes/main/content.js:71792
+#: dist/fair-redirect/build/routes/main/content.js:71792
+msgid "Delete statistics"
+msgstr "Statistiken löschen"
+
+#: build/routes/main/content.js:71796
+#: dist/fair-redirect/build/routes/main/content.js:71796
+msgid "Clicks per day, referring domains and every counter are deleted."
+msgstr "Klicks pro Tag, verweisende Domains und alle Zähler werden gelöscht."
+
+#: build/routes/main/content.js:71800
+#: dist/fair-redirect/build/routes/main/content.js:71800
+msgid "delete"
+msgstr "löschen"
+
+#: build/routes/main/content.js:71919
+#: dist/fair-redirect/build/routes/main/content.js:71919
+msgid "Redirects old URLs to new ones, shortens links and shows which URLs end in a 404 error."
+msgstr "Leitet alte URLs auf neue weiter, kürzt Links und zeigt, welche URLs in einem 404-Fehler enden."
+
+#. translators: %d: minutes left
+#: build/routes/main/content.js:71935
+#: dist/fair-redirect/build/routes/main/content.js:71935
+#, js-format
+msgid "Tracing redirects, %d min"
+msgstr "Trace läuft, %d Min."
+
+#: dist/fair-redirect/src/class-onboarding.php:146
+#: src/class-onboarding.php:146
+msgid "Import them here; the other plugin keeps its data, so you can compare first. Redirects that already exist are skipped."
+msgstr "Importieren Sie sie hier. Das andere Plugin behält seine Daten, so können Sie zuerst vergleichen. Bereits vorhandene Weiterleitungen werden übersprungen."
+
+#. translators: %s: number of hits
+#: build/routes/main/content.js:69505
+#: dist/fair-redirect/build/routes/main/content.js:69505
+#, js-format
+msgid "%s hit"
+msgid_plural "%s hits"
+msgstr[0] "%s Aufruf"
+msgstr[1] "%s Aufrufe"
+
+#. translators: %s: number of hits
+#: build/routes/main/content.js:69509
+#: dist/fair-redirect/build/routes/main/content.js:69509
+#, js-format
+msgid "%s hit in the last 30 days"
+msgid_plural "%s hits in the last 30 days"
+msgstr[0] "%s Aufruf in den letzten 30 Tagen"
+msgstr[1] "%s Aufrufe in den letzten 30 Tagen"
+
+#: build/routes/main/content.js:69677
+#: build/routes/main/content.js:70853
+#: dist/fair-redirect/build/routes/main/content.js:69677
+#: dist/fair-redirect/build/routes/main/content.js:70853
+msgid "Hits in total"
+msgstr "Aufrufe insgesamt"
+
+#. translators: %s: number of clicks
+#: build/routes/main/content.js:69806
+#: dist/fair-redirect/build/routes/main/content.js:69806
+#, js-format
+msgid "%s click in 30 days"
+msgid_plural "%s clicks in 30 days"
+msgstr[0] "%s Klick in 30 Tagen"
+msgstr[1] "%s Klicks in 30 Tagen"
+
+#: build/routes/main/content.js:69848
+#: dist/fair-redirect/build/routes/main/content.js:69848
+msgid "Hits per day"
+msgstr "Aufrufe pro Tag"
+
+#: build/routes/main/content.js:69849
+#: dist/fair-redirect/build/routes/main/content.js:69849
+msgid "Every redirect and short link together. Counted without IP addresses or cookies."
+msgstr "Alle Weiterleitungen und Kurzlinks zusammen. Gezählt ohne IP-Adressen und Cookies."
+
+#. translators: %d: how closely the URLs match, in percent
+#: build/routes/main/content.js:67804
+#: dist/fair-redirect/build/routes/main/content.js:67804
+#, js-format
+msgid "%d %% similar"
+msgstr "%d %% ähnlich"
+
+#: build/routes/main/content.js:67823
+#: dist/fair-redirect/build/routes/main/content.js:67823
+msgid "Redirect here"
+msgstr "Hierhin weiterleiten"
+
+#: build/routes/main/content.js:68228
+#: dist/fair-redirect/build/routes/main/content.js:68228
+msgid "No trace is running. These are the redirects of the last trace; they are removed after 7 days."
+msgstr "Gerade läuft kein Trace. Das sind die Weiterleitungen des letzten Trace; sie werden nach 7 Tagen gelöscht."
+
+#: build/routes/main/content.js:68317
+#: dist/fair-redirect/build/routes/main/content.js:68317
+msgid "Fair Redirect has no redirect for this URL. WordPress, the theme or another plugin can still redirect it; the redirect trace shows those."
+msgstr "Fair Redirect hat keine Weiterleitung für diese URL. WordPress, das Theme oder ein anderes Plugin können sie trotzdem weiterleiten; das zeigt der Trace."
+
+#: build/routes/main/content.js:68354
+#: dist/fair-redirect/build/routes/main/content.js:68354
+msgid "Shows which redirects of Fair Redirect apply and where they lead. Runs on this site, no external service."
+msgstr "Zeigt, welche Weiterleitungen von Fair Redirect greifen und wohin sie führen. Läuft auf dieser Website, ohne externen Dienst."
+
+#: build/routes/main/content.js:68568
+#: dist/fair-redirect/build/routes/main/content.js:68568
+msgid "Left out by you"
+msgstr "Von Ihnen ausgelassen"
+
+#: build/routes/main/content.js:69667
+#: dist/fair-redirect/build/routes/main/content.js:69667
+msgid "Direct or unknown"
+msgstr "Direkt oder unbekannt"
+
+#. translators: %s: domain of the old site
+#: build/routes/main/content.js:70283
+#: build/routes/main/content.js:71172
+#: dist/fair-redirect/build/routes/main/content.js:70283
+#: dist/fair-redirect/build/routes/main/content.js:71172
+#, js-format
+msgid "Only the path is used. The redirect works once %s points to this site."
+msgstr "Nur der Pfad wird verwendet. Die Weiterleitung greift, sobald %s auf diese Website zeigt."
+
+#: build/routes/main/content.js:71745
+#: dist/fair-redirect/build/routes/main/content.js:71745
+msgid "Deleting the plugin"
+msgstr "Plugin löschen"
+
+#: build/routes/main/content.js:71746
+#: dist/fair-redirect/build/routes/main/content.js:71746
+msgid "What stays when you delete Fair Redirect on the Plugins screen."
+msgstr "Was bleibt, wenn Sie Fair Redirect unter „Plugins“ löschen."
+
+#: build/routes/main/content.js:68717
+#: dist/fair-redirect/build/routes/main/content.js:68717
+msgid "Import"
+msgstr "Importieren"

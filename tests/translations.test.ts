@@ -1,9 +1,9 @@
 // German is mandatory in both forms (.wpfair/.claude/rules/core.md): every string in the POT file needs a
 // translation in de_DE (du) and de_DE_formal (Sie). `pnpm i18n` refreshes the POT and the PO files.
 import { expect, test } from 'vitest';
-import pot from '../languages/fair-boilerplate.pot?raw';
-import du from '../languages/fair-boilerplate-de_DE.po?raw';
-import sie from '../languages/fair-boilerplate-de_DE_formal.po?raw';
+import pot from '../languages/fair-redirect.pot?raw';
+import du from '../languages/fair-redirect-de_DE.po?raw';
+import sie from '../languages/fair-redirect-de_DE_formal.po?raw';
 
 type Entry = { key: string; plural: boolean; translations: string[] };
 
@@ -72,13 +72,13 @@ test( 'a missing plural form or a different context counts as untranslated', () 
 } );
 
 test( 'du and Sie differ where the text speaks to the user', () => {
-	const key = '\u0004Enter a whole number from 1 to 100.';
+	const key = '\u0004Enter a whole number from %1$d to %2$d.';
 	const translation = ( po: string ) =>
 		entries( po ).find( ( e ) => e.key === key )?.translations[ 0 ];
 	expect( translation( du ) ).toBe(
-		'Gib eine ganze Zahl von 1 bis 100 ein.'
+		'Gib eine ganze Zahl von %1$d bis %2$d ein.'
 	);
 	expect( translation( sie ) ).toBe(
-		'Geben Sie eine ganze Zahl von 1 bis 100 ein.'
+		'Geben Sie eine ganze Zahl von %1$d bis %2$d ein.'
 	);
 } );

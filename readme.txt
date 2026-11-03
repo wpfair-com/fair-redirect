@@ -1,6 +1,6 @@
-=== Fair Boilerplate ===
+=== Fair Redirect ===
 Contributors: wpfair
-Tags: admin, settings
+Tags: redirect, 301, 404, short links, redirection
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.2
@@ -8,21 +8,107 @@ Stable tag: 0.1.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-The starting point for every wpfair plugin.
+Redirects old URLs to new ones, shortens links and shows which URLs of your site end in a 404 error.
 
 == Description ==
 
-Fair Boilerplate is the template wpfair plugins start from. It adds one admin page with an Overview and a Settings tab and nothing else.
+Fair Redirect sends visitors and search engines from old URLs to new ones and shows which URLs of your site end in a 404 error. It creates redirects by itself when a permalink changes, counts clicks without storing personal data, and imports the redirects of the plugin you used before.
 
-== Installation ==
+Free, no Pro version, no limits, no tracking.
 
-1. Upload the plugin folder to `wp-content/plugins/`.
-2. Activate Fair Boilerplate on the Plugins screen.
-3. Open Fair Boilerplate in the admin menu.
+= How to start =
+
+1. Activate Fair Redirect. If another redirect plugin has data on your site, the Plugins screen offers to import it.
+2. Open Fair Redirect in the admin menu and add a redirect: paste the old URL, the new URL, done.
+3. Check the 404 errors tab after a few days and redirect what visitors did not find.
+
+= Redirects =
+
+* Exact, wildcard (`/blog/*` to `/news/*`) and regular expressions with `$1`.
+* 301, 302, 303, 307, 308, and 410 or 451 for pages that are gone.
+* Target a URL, or a post or page that keeps working when its URL changes.
+* Ignore upper and lower case, a trailing slash, or the query string; or pass the query string on.
+* Conditions: logged in or out, user role, device, browser language, referrer, cookie, user agent, and "only when the page does not exist".
+* Start and end date per redirect, groups and notes.
+* Paste a full URL as source: the domain is removed for you.
+
+= Automatic redirects =
+
+When the URL of a published post, page, child page, category or tag changes, Fair Redirect redirects the old URL to the content. Changing the URL back removes the redirect, so it never hides a page. When published content goes to the trash, a notice offers to redirect its URL or mark it as gone.
+
+= Short links =
+
+Links like `example.com/go/partner` with a prefix of your choice, nofollow for sponsored links, and a chart of clicks per day with the referring domains.
+
+= 404 log =
+
+One entry per URL with a counter, so a scan cannot fill your database. Bots and typical attack scans are left out. Suggested targets from your posts, and many URLs redirected at once.
+
+= Tools =
+
+* Redirect trace: for 15 to 60 minutes, records every redirect of your site with the plugin, theme or WordPress function that sent it. For redirects nobody can explain. Stored only in your database, secrets in URLs masked.
+* URL tester: which redirect applies and where a visitor ends up, without any external service.
+* Check: loops, chains (fixed with one click), missing targets, ended schedules, redirects that hide a page.
+* Import and export as CSV and JSON; export as Apache (.htaccess) or Nginx rules.
+* WP-CLI: `wp fair-redirect` and a REST API under `fair-redirect/v1`.
+
+= Import from other plugins =
+
+Redirection, Rank Math, Yoast SEO Premium, All in One SEO Pro, SEOPress, SiteSEO, Slim SEO, Safe Redirect Manager, Simple 301 Redirects, 301 Redirects (WebFactory), Quick Page/Post Redirect, Pretty Links, BetterLinks, ThirstyAffiliates, URL Shortify, Permalink Manager, 404 to 301, Redirect Redirection, SEO Redirection, The SEO Framework, Page Links To, Simple Post Redirect, SmartCrawl, 404 Solution, Squirrly SEO, All 404 Redirect to Homepage and Link Juice Keeper.
+
+The import only reads. The other plugin's data stays as it is, so you can compare first, and one import can be undone as a whole.
+
+= Fast =
+
+One indexed database query per page view at most, none when there are no redirects. Wildcard and regex redirects come from a cache.
+
+= Source code =
+
+The plugin ships its admin page built. The source code (TypeScript, styles, build tools and tests) is public at https://github.com/wpfair-com/fair-redirects; `pnpm install && pnpm build` builds it.
+
+== Frequently Asked Questions ==
+
+= Do I have to delete my old redirect plugin first? =
+
+No. Import first, compare, then deactivate the old plugin. Redirection, both 301 Redirects plugins by WebFactory, 404 to 301, Redirect Redirection and Link Juice Keeper delete their data when you delete them, so import before you delete them.
+
+= Does Fair Redirect store personal data? =
+
+No IP addresses and no cookies. Clicks are counted per day; only the domain of the referring page is kept. The 404 log keeps the last referring page and, if you turn it on, the browser name. The privacy policy guide of WordPress gets a text you can use.
+
+= What happens to my redirects when I delete the plugin? =
+
+They are deleted with the 404 log and the statistics. Turn on "Keep redirects when the plugin is deleted" in the settings to keep them.
+
+= My redirect does not work. =
+
+Open the Overview tab and test the URL. If the tester shows the redirect but the browser does not, a page cache or the web server answers first; clear the cache.
+
+= Can editors manage redirects? =
+
+Yes. Choose the roles in the settings. Administrators always can.
+
+== Privacy ==
+
+Fair Redirect does not send any data anywhere and sets no cookies. It stores requested URLs that ended in a 404 error with a counter, and per redirect a daily click count and the referring domain. Nothing that identifies a visitor is stored.
+
+== Screenshots ==
+
+1. Overview: numbers, hits per day and the most used redirects.
+2. Redirects: add one in a single row, or edit everything in the drawer, with conditions and statistics.
+3. Short links with clicks per day and the sites visitors came from.
+4. 404 errors with suggested targets from your posts.
+5. Redirect trace: which plugin, theme or WordPress function sent a redirect, with file, line and call stack.
+6. Import from another plugin: check every redirect first and choose what comes in.
+7. Settings: defaults, automatic redirects, short links, 404 log, statistics and access.
 
 == Changelog ==
 
 = 0.1.0 =
-* First version: one admin page with an Overview and a Settings tab.
-* Settings are saved in WordPress and removed when you delete the plugin.
-* German translations, informal (du) and formal (Sie).
+* First version: redirects with wildcards, regular expressions, conditions and schedules.
+* Automatic redirects when a permalink changes.
+* Short links with click statistics.
+* 404 log with suggestions.
+* URL tester, check for loops and chains, and a redirect trace that finds where any redirect comes from.
+* Import from 27 plugins, CSV and JSON; export to CSV, JSON, Apache and Nginx.
+* WP-CLI commands and REST API.

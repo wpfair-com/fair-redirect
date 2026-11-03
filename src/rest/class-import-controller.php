@@ -1,0 +1,208 @@
+<?php
+/**
+ * `fair-redirect/v1/import/…` and `export` (#16, #17): detected sources, dry run and import in batches,
+ * undo, rows from a file, and the export formats.
+ *
+ * @package Fair\Redirect
+ */
+
+namespace Fair\Redirect\Rest;
+
+use Fair\Redirect\Import\Exporter;
+use Fair\Redirect\Import\Importer;
+use WP_Error;
+use WP_REST_Request;
+use WP_REST_Response;
+use WP_REST_Server;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Import and export.
+ */
+class Import_Controller extends Controller {
+
+	/**
+	 * Registers the routes.
+	 */
+	public function register_routes(): void {
+		$permission = array( $this, 'permissions_check' );
+		$batch      = array(
+			'offset'  => array(
+				'type'    => 'integer',
+				'minimum' => 0,
+				'default' => 0,
+			),
+			'limit'   => array(
+				'type'    => 'integer',
+				'minimum' => 1,
+				'maximum' => 1000,
+				'default' => Importer::BATCH,
+			),
+			'dry_run' => array(
+				'type'    => 'boolean',
+				'default' => false,
+			),
+		);
+		register_rest_route(
+			$this->namespace,
+			'/import/sources',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => static fn( WP_REST_Request $request ) => rest_ensure_response( Importer::detect( (bool) $request['all'] ) ),
+				'permission_callback' => $permission,
+				'args'                => array(
+					'all' => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
+				),
+			)
+		);
+		register_rest_route(
+			$this->namespace,
+			'/import/file',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'file' ),
+					'permission_callback' => $permission,
+					'args'                => $batch + array(
+						'rows' => array(
+							'description' => __( 'Redirects with the columns of the CSV export.', 'fair-redirect' ),
+							'type'        => 'array',
+							'items'       => array( 'type' => 'object' ),
+							'maxItems'    => 1000,
+							'required'    => true,
+						),
+					),
+				),
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => static fn() => rest_ensure_response( array( 'deleted' => Importer::undo( 'import-file' ) ) ),
+					'permission_callback' => $permission,
+				),
+			)
+		);
+		register_rest_route(
+			$this->namespace,
+			'/import/(?P<source>[a-z0-9-]+)/items',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'import_items' ),
+				'permission_callback' => $permission,
+				'args'                => array(
+					'items' => array(
+						'description' => __( 'The items of the dry run the user chose.', 'fair-redirect' ),
+						'type'        => 'array',
+						'items'       => array( 'type' => 'object' ),
+						'maxItems'    => 1000,
+						'required'    => true,
+					),
+				),
+			)
+		);
+		register_rest_route(
+			$this->namespace,
+			'/import/(?P<source>[a-z0-9-]+)',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'import' ),
+					'permission_callback' => $permission,
+					'args'                => $batch + array(
+						'phase' => array(
+							'type'    => 'string',
+							'enum'    => array( 'redirects', '404s' ),
+							'default' => 'redirects',
+						),
+					),
+				),
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => array( $this, 'undo' ),
+					'permission_callback' => $permission,
+				),
+			)
+		);
+		register_rest_route(
+			$this->namespace,
+			'/export',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => static fn( WP_REST_Request $request ) => rest_ensure_response( Exporter::export( (string) $request['format'] ) ),
+				'permission_callback' => $permission,
+				'args'                => array(
+					'format' => array(
+						'type'     => 'string',
+						'enum'     => Exporter::FORMATS,
+						'required' => true,
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * One batch of a source.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function import( $request ) {
+		$source = Importer::source( (string) $request['source'] );
+		if ( ! $source ) {
+			return $this->unknown();
+		}
+		return rest_ensure_response( Importer::run( $source, (string) $request['phase'], (int) $request['offset'], (int) $request['limit'], (bool) $request['dry_run'] ) );
+	}
+
+	/**
+	 * Imports the items the user chose from the dry run. They are validated like every redirect and
+	 * marked with the source's origin, so "Undo import" removes them too.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function import_items( $request ) {
+		$source = Importer::source( (string) $request['source'] );
+		if ( ! $source ) {
+			return $this->unknown();
+		}
+		$items = array_values( array_filter( (array) $request['items'], 'is_array' ) );
+		return rest_ensure_response( Importer::items( $items, 'import:' . $source->id(), 0, max( 1, count( $items ) ), false, count( $items ) ) );
+	}
+
+	/**
+	 * Undoes the import of a source.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function undo( $request ) {
+		$source = Importer::source( (string) $request['source'] );
+		if ( ! $source ) {
+			return $this->unknown();
+		}
+		return rest_ensure_response( array( 'deleted' => Importer::undo( 'import:' . $source->id() ) ) );
+	}
+
+	/**
+	 * Rows from a file, checked or imported.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response
+	 */
+	public function file( $request ) {
+		$rows  = (array) $request['rows'];
+		$items = Importer::file_items( $rows );
+		return rest_ensure_response( Importer::items( $items, 'import-file', (int) $request['offset'], max( 1, count( $rows ) ), (bool) $request['dry_run'], count( $rows ) ) );
+	}
+
+	/**
+	 * Error for an unknown source.
+	 */
+	private function unknown(): WP_Error {
+		return new WP_Error( 'rest_not_found', __( 'This import source is not known. Reload the page and choose a source from the list.', 'fair-redirect' ), array( 'status' => 404 ) );
+	}
+}

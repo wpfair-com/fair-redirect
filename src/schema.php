@@ -1,0 +1,316 @@
+<?php
+/**
+ * Schema versions and migrations. A plugin with its own tables lists one migration per schema version;
+ * the stored version says which ones have run. The check runs on activation and on every `init`, because
+ * WordPress installs updates without activation, often from cron, and the front end must not query a
+ * table or column that does not exist yet. The version option is autoloaded, so the check costs no query.
+ *
+ * A step signals failure by throwing. The run stops there, the version stays at the last step that
+ * worked, and a later request tries again; the page itself keeps working. Steps must be safe to run
+ * twice: `dbDelta()` is, for data changes check before you change. A lock keeps parallel requests from
+ * running the same step at once.
+ *
+ * @package Fair\Redirect
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Runs the migrations a stored schema version is missing, in order, and stores each version right after
+ * its step. Returns at once when nothing is missing or another request holds the lock.
+ *
+ * @param string                     $option     Option that holds the schema version, e.g. `fair_redirect_db_version`.
+ * @param array<int,callable():void> $migrations Schema version => step that brings the previous version to it; throws on failure.
+ * @return int The stored schema version after the run.
+ */
+function fair_redirect_migrate( string $option, array $migrations ): int {
+	$stored = (int) get_option( $option, 0 );
+	if ( ! $migrations || $stored >= max( array_keys( $migrations ) ) ) {
+		return $stored;
+	}
+
+	$lock  = $option . '_lock';
+	$token = fair_redirect_migration_lock( $lock );
+	if ( '' === $token ) {
+		return $stored;
+	}
+
+	try {
+		ksort( $migrations );
+		foreach ( $migrations as $version => $step ) {
+			if ( $version <= $stored ) {
+				continue;
+			}
+			$step();
+			$stored = $version;
+			// Stored per step: if the next one fails, this one does not run again.
+			update_option( $option, $stored, true );
+		}
+	} catch ( Throwable $error ) {
+		/**
+		 * A migration step failed; the stored version stays at the last step that worked.
+		 *
+		 * @param string    $option  Option of the schema version.
+		 * @param int       $version Version whose step failed.
+		 * @param Throwable $error   What the step threw.
+		 */
+		do_action( 'fair_redirect_migration_failed', $option, $stored + 1, $error );
+	} finally {
+		fair_redirect_migration_unlock( $lock, $token );
+	}
+	return $stored;
+}
+
+/**
+ * Takes the migration lock. The lock is an option row whose value starts with the time it was taken.
+ * A free lock is taken with INSERT IGNORE: of two requests only one inserts the row (add_option() would
+ * not do, it overwrites an existing row). A lock older than 10 minutes belongs to a request that died:
+ * the takeover is one UPDATE on the old value, so of two requests that see the same stale lock only one
+ * wins. Both are compare-and-set in one statement, which the options API cannot express.
+ *
+ * @param string $lock Option name of the lock.
+ * @return string Token of the lock, or an empty string when another request holds it.
+ */
+function fair_redirect_migration_lock( string $lock ): string {
+	global $wpdb;
+	$token = time() . '|' . wp_generate_uuid4();
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- atomic insert, see above.
+	$inserted = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO %i (option_name, option_value, autoload) VALUES (%s, %s, 'off')", $wpdb->options, $lock, $token ) );
+	wp_cache_delete( $lock, 'options' );
+	wp_cache_delete( 'notoptions', 'options' );
+	if ( 1 === $inserted ) {
+		return $token;
+	}
+	$held = (string) get_option( $lock, '' );
+	if ( (int) $held > time() - 10 * MINUTE_IN_SECONDS ) {
+		return '';
+	}
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- compare-and-set, see above.
+	$taken = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET option_value = %s WHERE option_name = %s AND option_value = %s', $wpdb->options, $token, $lock, $held ) );
+	wp_cache_delete( $lock, 'options' );
+	return 1 === $taken ? $token : '';
+}
+
+/**
+ * Releases the migration lock, but only if it is still ours.
+ *
+ * @param string $lock  Option name of the lock.
+ * @param string $token Token from fair_redirect_migration_lock().
+ */
+function fair_redirect_migration_unlock( string $lock, string $token ): void {
+	global $wpdb;
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- delete only our own lock; delete_option() cannot make it conditional.
+	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE option_name = %s AND option_value = %s', $wpdb->options, $lock, $token ) );
+	wp_cache_delete( $lock, 'options' );
+}
+
+/**
+ * Names of the plugin's tables for the current site.
+ *
+ * @return array{redirects: string, errors: string, stats: string, referrers: string, trace: string}
+ */
+function fair_redirect_tables(): array {
+	global $wpdb;
+	return array(
+		'redirects' => $wpdb->prefix . 'fair_redirect',
+		'errors'    => $wpdb->prefix . 'fair_redirect_404',
+		'stats'     => $wpdb->prefix . 'fair_redirect_stats',
+		'referrers' => $wpdb->prefix . 'fair_redirect_referrers',
+		'trace'     => $wpdb->prefix . 'fair_redirect_trace',
+	);
+}
+
+/**
+ * Schema version 1: the four tables. dbDelta() wants two spaces after PRIMARY KEY and one key per line.
+ *
+ * @return array<string,string> Table name => CREATE TABLE statement.
+ */
+function fair_redirect_table_definitions(): array {
+	global $wpdb;
+	$t       = fair_redirect_tables();
+	$charset = $wpdb->get_charset_collate();
+	return array(
+		$t['redirects'] => "CREATE TABLE {$t['redirects']} (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  source varchar(2000) NOT NULL DEFAULT '',
+  source_hash char(32) NOT NULL DEFAULT '',
+  match_type varchar(10) NOT NULL DEFAULT 'exact',
+  ignore_case tinyint(1) NOT NULL DEFAULT 1,
+  ignore_slash tinyint(1) NOT NULL DEFAULT 1,
+  query_mode varchar(10) NOT NULL DEFAULT 'pass',
+  target_type varchar(10) NOT NULL DEFAULT 'url',
+  target varchar(2000) NOT NULL DEFAULT '',
+  target_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  status_code smallint(3) unsigned NOT NULL DEFAULT 301,
+  conditions text NULL,
+  group_name varchar(100) NOT NULL DEFAULT '',
+  note varchar(500) NOT NULL DEFAULT '',
+  enabled tinyint(1) NOT NULL DEFAULT 1,
+  position int(11) NOT NULL DEFAULT 0,
+  starts_at datetime NULL DEFAULT NULL,
+  ends_at datetime NULL DEFAULT NULL,
+  hits bigint(20) unsigned NOT NULL DEFAULT 0,
+  last_hit datetime NULL DEFAULT NULL,
+  origin varchar(60) NOT NULL DEFAULT 'manual',
+  kind varchar(10) NOT NULL DEFAULT 'redirect',
+  nofollow tinyint(1) NOT NULL DEFAULT 0,
+  created_by bigint(20) unsigned NOT NULL DEFAULT 0,
+  created_at datetime NOT NULL,
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (id),
+  KEY source_hash (source_hash),
+  KEY match_type (match_type,enabled),
+  KEY origin (origin),
+  KEY target_id (target_type,target_id)
+) $charset;",
+		$t['errors']    => "CREATE TABLE {$t['errors']} (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  url varchar(2000) NOT NULL DEFAULT '',
+  url_hash char(32) NOT NULL DEFAULT '',
+  hits bigint(20) unsigned NOT NULL DEFAULT 0,
+  first_seen datetime NOT NULL,
+  last_seen datetime NOT NULL,
+  referrer varchar(2000) NOT NULL DEFAULT '',
+  agent varchar(255) NOT NULL DEFAULT '',
+  status varchar(10) NOT NULL DEFAULT 'open',
+  redirect_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  imported_hits bigint(20) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY  (id),
+  UNIQUE KEY url_hash (url_hash),
+  KEY status (status,last_seen),
+  KEY last_seen (last_seen)
+) $charset;",
+		$t['stats']     => "CREATE TABLE {$t['stats']} (
+  redirect_id bigint(20) unsigned NOT NULL,
+  day date NOT NULL,
+  hits int(10) unsigned NOT NULL DEFAULT 0,
+  mobile int(10) unsigned NOT NULL DEFAULT 0,
+  bots int(10) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY  (redirect_id,day),
+  KEY day (day)
+) $charset;",
+		$t['referrers'] => "CREATE TABLE {$t['referrers']} (
+  redirect_id bigint(20) unsigned NOT NULL,
+  host varchar(191) NOT NULL DEFAULT '',
+  hits int(10) unsigned NOT NULL DEFAULT 0,
+  last_seen datetime NOT NULL,
+  PRIMARY KEY  (redirect_id,host),
+  KEY last_seen (last_seen)
+) $charset;",
+		$t['trace']     => "CREATE TABLE {$t['trace']} (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  created datetime NOT NULL,
+  data longtext NOT NULL,
+  PRIMARY KEY  (id),
+  KEY created (created)
+) $charset;",
+	);
+}
+
+/**
+ * Creates or updates the tables and checks that every column and key exists afterwards: dbDelta() reports
+ * no errors, so the check is the only way to know the step worked.
+ *
+ * @throws RuntimeException When a table, column or key is missing after dbDelta().
+ */
+function fair_redirect_create_tables(): void {
+	global $wpdb;
+	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+	$definitions = fair_redirect_table_definitions();
+	dbDelta( array_values( $definitions ) );
+	foreach ( $definitions as $table => $sql ) {
+		preg_match_all( '/^  ([a-z_]+) [a-z]/m', $sql, $columns );
+		preg_match_all( '/KEY\s+(?:([a-z_]+)\s+)?\(/', $sql, $keys );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- schema check right after dbDelta().
+		$have_columns = (array) $wpdb->get_col( $wpdb->prepare( 'SHOW COLUMNS FROM %i', $table ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- schema check right after dbDelta().
+		$have_keys = (array) $wpdb->get_col( $wpdb->prepare( 'SHOW INDEX FROM %i', $table ), 2 );
+		$want_keys = array_map( static fn( $key ) => '' === $key ? 'PRIMARY' : $key, $keys[1] );
+		$missing   = array_merge(
+			array_diff( $columns[1], $have_columns ),
+			array_diff( $want_keys, $have_keys )
+		);
+		if ( $missing ) {
+			throw new RuntimeException( sprintf( 'Table %s is missing %s.', esc_html( $table ), esc_html( implode( ', ', $missing ) ) ) );
+		}
+	}
+}
+
+/**
+ * Gives the capability to manage redirects to administrators. Further roles come from the settings.
+ */
+function fair_redirect_grant_capability(): void {
+	$role = get_role( 'administrator' );
+	if ( $role && ! $role->has_cap( 'fair_redirect_manage' ) ) {
+		$role->add_cap( 'fair_redirect_manage' );
+	}
+}
+
+/**
+ * The plugin's migrations, schema version => step.
+ *
+ * @return array<int,callable():void>
+ */
+function fair_redirect_migrations(): array {
+	return array(
+		// Before the first release every table change goes into version 1; no site has another one.
+		1 => static function (): void {
+			fair_redirect_create_tables();
+			fair_redirect_grant_capability();
+		},
+	);
+}
+
+/**
+ * Brings the plugin's schema up to date.
+ */
+function fair_redirect_maybe_migrate(): void {
+	fair_redirect_migrate( 'fair_redirect_db_version', fair_redirect_migrations() );
+}
+
+add_action( 'init', 'fair_redirect_maybe_migrate', 1 );
+
+/**
+ * Activation, also network-wide: every site gets its tables right away instead of on its next request.
+ *
+ * @param bool $network_wide Whether the plugin is activated for the whole network.
+ */
+function fair_redirect_activate( bool $network_wide = false ): void {
+	$sites = is_multisite() && $network_wide ? get_sites(
+		array(
+			'fields' => 'ids',
+			'number' => 0,
+		)
+	) : array( get_current_blog_id() );
+	foreach ( $sites as $site_id ) {
+		if ( is_multisite() ) {
+			switch_to_blog( (int) $site_id );
+		}
+		fair_redirect_maybe_migrate();
+		// Uninstall drops the trace table even when the data is kept; a reinstall creates it again
+		// (dbDelta leaves existing tables as they are).
+		fair_redirect_create_tables();
+		// Uninstall takes the capability away even when the data is kept; a reinstall gives it back.
+		fair_redirect_sync_roles( fair_redirect_get_settings()['roles'] );
+		Fair\Redirect\Onboarding::activated();
+		if ( is_multisite() ) {
+			restore_current_blog();
+		}
+	}
+}
+
+// A site created after network activation gets the tables when it is created.
+add_action(
+	'wp_initialize_site',
+	static function ( WP_Site $site ): void {
+		if ( ! function_exists( 'is_plugin_active_for_network' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		if ( is_plugin_active_for_network( plugin_basename( FAIR_REDIRECT_FILE ) ) ) {
+			switch_to_blog( (int) $site->blog_id );
+			fair_redirect_maybe_migrate();
+			restore_current_blog();
+		}
+	},
+	200
+);

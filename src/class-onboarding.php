@@ -1,0 +1,242 @@
+<?php
+/**
+ * Import offer after activation (#38). On the Plugins screen only, for users who may manage redirects:
+ * if another plugin's redirects are found, one notice says which and how many, with one action that
+ * imports them. Nothing found, no notice. The detection runs once, on the first visit of the Plugins
+ * screen after activation, and is stored, so no other admin page pays for it (guideline 11).
+ *
+ * @package Fair\Redirect
+ */
+
+namespace Fair\Redirect;
+
+use Fair\Redirect\Import\Importer;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Onboarding notice.
+ */
+class Onboarding {
+
+	const OPTION = 'fair_redirect_onboarding';
+
+	/**
+	 * Registers the hooks.
+	 */
+	public static function init(): void {
+		add_action( 'load-plugins.php', array( self::class, 'detect' ) );
+		add_action( 'admin_notices', array( self::class, 'notice' ) );
+		add_action( 'admin_post_fair_redirect_onboarding', array( self::class, 'handle' ) );
+	}
+
+	/**
+	 * Called on activation: the next visit of the Plugins screen detects other plugins' redirects.
+	 */
+	public static function activated(): void {
+		$state = get_option( self::OPTION, array() );
+		if ( ! empty( $state['done'] ) ) {
+			return;
+		}
+		update_option( self::OPTION, array( 'pending' => true ), false );
+	}
+
+	/**
+	 * The stored state.
+	 *
+	 * @return array{pending?: bool, done?: bool, sources?: array<int,array<string,mixed>>}
+	 */
+	public static function state(): array {
+		$state = get_option( self::OPTION, array() );
+		return is_array( $state ) ? $state : array();
+	}
+
+	/**
+	 * Runs the detection once after activation.
+	 */
+	public static function detect(): void {
+		$state = self::state();
+		if ( empty( $state['pending'] ) || ! current_user_can( 'fair_redirect_manage' ) ) {
+			return;
+		}
+		$sources = array_values( array_filter( Importer::detect(), static fn( $source ) => $source['redirects'] > 0 && 0 === $source['imported'] ) );
+		update_option(
+			self::OPTION,
+			array(
+				'sources' => $sources,
+				'done'    => ! $sources,
+			),
+			false
+		);
+	}
+
+	/**
+	 * The notice on the Plugins screen.
+	 */
+	public static function notice(): void {
+		$screen = get_current_screen();
+		if ( ! $screen || 'plugins' !== $screen->id || ! current_user_can( 'fair_redirect_manage' ) ) {
+			return;
+		}
+		$result = get_transient( 'fair_redirect_onboarding_result_' . get_current_user_id() );
+		if ( is_array( $result ) ) {
+			delete_transient( 'fair_redirect_onboarding_result_' . get_current_user_id() );
+			echo wp_kses_post( self::result_markup( $result ) );
+			return;
+		}
+		$state = self::state();
+		if ( ! empty( $state['done'] ) || empty( $state['sources'] ) ) {
+			return;
+		}
+		echo wp_kses(
+			self::markup( $state['sources'] ),
+			array(
+				'div'    => array( 'class' => true ),
+				'p'      => array(),
+				'strong' => array(),
+				'ul'     => array( 'class' => true ),
+				'li'     => array(),
+				'form'   => array(
+					'method' => true,
+					'action' => true,
+				),
+				'input'  => array(
+					'type'  => true,
+					'name'  => true,
+					'value' => true,
+					'id'    => true,
+				),
+				'button' => array(
+					'type'  => true,
+					'class' => true,
+					'name'  => true,
+					'value' => true,
+				),
+				'a'      => array(
+					'class' => true,
+					'href'  => true,
+				),
+			)
+		);
+	}
+
+	/**
+	 * Markup of the notice.
+	 *
+	 * @param array<int,array<string,mixed>> $sources Detected sources.
+	 */
+	public static function markup( array $sources ): string {
+		$items = '';
+		$drops = array();
+		foreach ( $sources as $source ) {
+			$items .= '<li>' . esc_html(
+				sprintf(
+					/* translators: 1: plugin name, 2: number of redirects */
+					_n( '%1$s: %2$s redirect', '%1$s: %2$s redirects', (int) $source['redirects'], 'fair-redirect' ),
+					$source['label'],
+					number_format_i18n( (int) $source['redirects'] )
+				)
+			) . '</li>';
+			if ( ! empty( $source['drops_data'] ) ) {
+				$drops[] = $source['label'];
+			}
+		}
+		$url  = admin_url( 'admin-post.php' );
+		$html = '<div class="notice notice-info"><p><strong>' . esc_html__( 'Fair Redirect found redirects of another plugin.', 'fair-redirect' ) . '</strong> '
+			. esc_html__( 'Import them here; the other plugin keeps its data, so you can compare first. Redirects that already exist are skipped.', 'fair-redirect' ) . '</p>'
+			. '<ul class="ul-disc">' . $items . '</ul>';
+		if ( $drops ) {
+			$html .= '<p>' . esc_html(
+				sprintf(
+					/* translators: %s: plugin names */
+					__( '%s deletes its data when it is deleted. Import before you delete it.', 'fair-redirect' ),
+					implode( ', ', $drops )
+				)
+			) . '</p>';
+		}
+		$html .= '<form method="post" action="' . esc_url( $url ) . '"><p>'
+			. '<input type="hidden" name="action" value="fair_redirect_onboarding" />'
+			. wp_nonce_field( 'fair_redirect_onboarding', '_wpnonce', true, false )
+			. '<button type="submit" class="button button-primary" name="do" value="import">' . esc_html__( 'Import redirects', 'fair-redirect' ) . '</button> '
+			. '<a class="button" href="' . esc_url( admin_url( 'admin.php?page=fair-redirect-wp-admin&tab=tools' ) ) . '">' . esc_html__( 'Check first', 'fair-redirect' ) . '</a> '
+			. '<button type="submit" class="button-link" name="do" value="dismiss">' . esc_html__( 'Not now', 'fair-redirect' ) . '</button>'
+			. '</p></form></div>';
+		return $html;
+	}
+
+	/**
+	 * Notice after the import: what came in, what was already there, and every reason something was
+	 * left out, so nobody deletes the old plugin without knowing.
+	 *
+	 * @param array<string,mixed> $result Totals of import().
+	 */
+	public static function result_markup( array $result ): string {
+		$skipped = (int) ( $result['skipped'] ?? 0 );
+		$text    = sprintf(
+			/* translators: 1: imported, 2: already present */
+			__( 'Fair Redirect imported %1$s redirects; %2$s were already present. The other plugin\'s data was not changed.', 'fair-redirect' ),
+			number_format_i18n( (int) ( $result['created'] ?? 0 ) ),
+			number_format_i18n( (int) ( $result['exists'] ?? 0 ) )
+		);
+		$html = '<div class="notice notice-' . ( $skipped ? 'warning' : 'success' ) . ' is-dismissible"><p>' . esc_html( $text ) . '</p>';
+		if ( $skipped ) {
+			$html .= '<p>' . esc_html(
+				sprintf(
+					/* translators: %s: number of redirects */
+					_n( '%s redirect was not imported. Check it before you delete the other plugin:', '%s redirects were not imported. Check them before you delete the other plugin:', $skipped, 'fair-redirect' ),
+					number_format_i18n( $skipped )
+				)
+			) . '</p><ul class="ul-disc">';
+			foreach ( (array) $result['reasons'] as $reason => $count ) {
+				$html .= '<li>' . esc_html( number_format_i18n( (int) $count ) . ' × ' . $reason ) . '</li>';
+			}
+			$html .= '</ul><p><a href="' . esc_url( admin_url( 'admin.php?page=fair-redirect-wp-admin&tab=tools' ) ) . '">' . esc_html__( 'Open the import to see each one', 'fair-redirect' ) . '</a></p>';
+		}
+		return $html . '</div>';
+	}
+
+	/**
+	 * Import or dismiss from the notice.
+	 */
+	public static function handle(): void {
+		check_admin_referer( 'fair_redirect_onboarding' );
+		if ( ! current_user_can( 'fair_redirect_manage' ) ) {
+			wp_die( esc_html__( 'You are not allowed to manage redirects.', 'fair-redirect' ), 403 );
+		}
+		$action = isset( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
+		if ( 'import' === $action ) {
+			set_transient( 'fair_redirect_onboarding_result_' . get_current_user_id(), self::import(), MINUTE_IN_SECONDS * 5 );
+		}
+		update_option( self::OPTION, array( 'done' => true ), false );
+		wp_safe_redirect( admin_url( 'plugins.php' ) );
+		exit;
+	}
+
+	/**
+	 * Imports every detected source.
+	 *
+	 * @return array{created: int, exists: int, skipped: int, reasons: array<string,int>}
+	 */
+	public static function import(): array {
+		$totals = array(
+			'created' => 0,
+			'exists'  => 0,
+			'skipped' => 0,
+			'reasons' => array(),
+		);
+		foreach ( self::state()['sources'] ?? array() as $found ) {
+			$source = Importer::source( (string) $found['id'] );
+			if ( ! $source ) {
+				continue;
+			}
+			$result = Importer::run_all( $source );
+			foreach ( array( 'created', 'exists', 'skipped' ) as $key ) {
+				$totals[ $key ] += $result[ $key ];
+			}
+			foreach ( $result['reasons'] as $reason => $count ) {
+				$totals['reasons'][ $reason ] = ( $totals['reasons'][ $reason ] ?? 0 ) + $count;
+			}
+		}
+		return $totals;
+	}
+}

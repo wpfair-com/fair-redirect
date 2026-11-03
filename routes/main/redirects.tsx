@@ -1,0 +1,701 @@
+/**
+ * The Redirects and Short links tabs (#7, #10): ListView with search, filters, sort, row and bulk
+ * actions; quick add above the list; create and edit in a drawer.
+ */
+import { useDispatch } from '@wordpress/data';
+import { useMemo, useState } from '@wordpress/element';
+import { __, _n, sprintf } from '@wordpress/i18n';
+import { copy, pencil, seen, trash, unseen } from '@wordpress/icons';
+import { store as noticesStore } from '@wordpress/notices';
+import { Badge, Button, InputControl, Stack, Text } from '@wordpress/ui';
+import {
+	ErrorNotice,
+	ConfirmDialog,
+	ListView,
+	Panel,
+	useConfirmAction,
+} from '../../src/patterns';
+import type { Action, Field, View } from '../../src/patterns';
+import { api, message } from './api';
+import type { Redirect, RedirectInput } from './api';
+import { useCached } from './cache';
+import { blank, Editor, GroupInput } from './editor';
+import {
+	cleanSource,
+	cleanTarget,
+	detectMatchType,
+	foreignHost,
+	isPaste,
+} from './input';
+import {
+	CODES,
+	MATCH_TYPES,
+	REDIRECT_CODES,
+	formatNumber,
+	originLabel,
+} from './labels';
+import { Select } from './select';
+
+/** One empty list for every render, so memos do not run again. */
+const NONE: Redirect[] = [];
+
+const codeIntent = ( code: number ) => {
+	if ( code >= 400 ) {
+		return 'draft';
+	}
+	return code === 301 || code === 308 ? 'stable' : 'informational';
+};
+
+/** Initial source from the URL, set by the notice after trashing a post. */
+const sourceFromUrl = () =>
+	new URLSearchParams( window.location.search ).get( 'source' ) ?? '';
+
+export function RedirectList( {
+	kind,
+	prefix,
+	onChanged,
+}: {
+	kind: 'redirect' | 'short';
+	prefix: string;
+	onChanged?: () => void;
+} ) {
+	const isShort = kind === 'short';
+	const { createSuccessNotice, createErrorNotice } =
+		useDispatch( noticesStore );
+	const cached = useCached(
+		`redirects:${ kind }`,
+		() => api.redirects( kind ),
+		[ kind ]
+	);
+	const items = cached.data ?? NONE;
+	const setItems = ( update: ( rows: Redirect[] ) => Redirect[] ) =>
+		cached.setData( ( rows ) => update( rows ?? [] ) );
+	const [ editing, setEditing ] = useState< Redirect | null >( null );
+	const [ creating, setCreating ] = useState(
+		() => ! isShort && !! sourceFromUrl()
+	);
+	const [ initial, setInitial ] = useState( () =>
+		blank( kind, isShort ? '' : sourceFromUrl() )
+	);
+	const EMPTY_QUICK = {
+		source: '',
+		target: '',
+		code: '',
+		match: 'exact',
+		matchTouched: false,
+		// The domain taken from a pasted URL, so the row can say that only the path is used.
+		stripped: '',
+	};
+	const [ quick, setQuick ] = useState( EMPTY_QUICK );
+	const [ moving, setMoving ] = useState< Redirect[] >( [] );
+	const [ group, setGroup ] = useState( '' );
+	const [ adding, setAdding ] = useState( false );
+
+	const saved = ( row: Redirect, created: boolean ) => {
+		setItems( ( list ) =>
+			created
+				? [ row, ...list ]
+				: list.map( ( r ) => ( r.id === row.id ? row : r ) )
+		);
+		setEditing( null );
+		setCreating( false );
+		onChanged?.();
+		createSuccessNotice(
+			created
+				? __( 'Created.', 'fair-redirect' )
+				: __( 'Changes saved.', 'fair-redirect' ),
+			{ type: 'snackbar' }
+		);
+	};
+
+	const quickAdd = async () => {
+		setAdding( true );
+		try {
+			const gone = [ '410', '451' ].includes( quick.code );
+			const row = await api.create( {
+				kind,
+				source: isShort
+					? quick.source
+					: cleanSource( quick.source, quick.match ),
+				target: gone ? '' : quick.target,
+				...( quick.code ? { status_code: Number( quick.code ) } : {} ),
+				...( isShort
+					? {}
+					: {
+							match_type: quick.match as Redirect[ 'match_type' ],
+						} ),
+			} );
+			setQuick( EMPTY_QUICK );
+			saved( row, true );
+		} catch ( error ) {
+			createErrorNotice( message( error ), { type: 'snackbar' } );
+		} finally {
+			setAdding( false );
+		}
+	};
+
+	const groups = useMemo(
+		() =>
+			[
+				...new Set(
+					items.map( ( r ) => r.group_name ).filter( Boolean )
+				),
+			]
+				.sort()
+				.map( ( value ) => ( { value, label: value } ) ),
+		[ items ]
+	);
+	const origins = useMemo(
+		() =>
+			[ ...new Set( items.map( ( r ) => r.origin ) ) ].map(
+				( value ) => ( {
+					value,
+					label: originLabel( value ),
+				} )
+			),
+		[ items ]
+	);
+
+	const fields: Field< Redirect >[] = [
+		{
+			id: 'source',
+			label: isShort
+				? __( 'Short link', 'fair-redirect' )
+				: __( 'Source', 'fair-redirect' ),
+			type: 'text',
+			enableHiding: false,
+			enableGlobalSearch: true,
+			render: ( { item } ) => (
+				<Stack direction="column" gap="xs">
+					<span className="fair-code">{ item.source }</span>
+					{ item.note && (
+						<Text variant="body-sm" className="fair-muted">
+							{ item.note }
+						</Text>
+					) }
+				</Stack>
+			),
+		},
+		{
+			id: 'target',
+			label: __( 'Target', 'fair-redirect' ),
+			type: 'text',
+			enableGlobalSearch: true,
+			getValue: ( { item } ) =>
+				item.target_title || item.target_url || item.target,
+			render: ( { item } ) =>
+				item.target_type === 'none' ? (
+					<span className="fair-muted">–</span>
+				) : (
+					<span
+						className="fair-code fair-truncate"
+						title={ item.target_url }
+					>
+						{ item.target_title ||
+							( item.target_type === 'url'
+								? item.target
+								: item.target_url ) }
+					</span>
+				),
+		},
+		{
+			id: 'status_code',
+			label: __( 'Code', 'fair-redirect' ),
+			type: 'integer',
+			elements: CODES.map( ( c ) => ( {
+				value: Number( c.value ),
+				label: c.label,
+			} ) ),
+			filterBy: { operators: [ 'isAny' ] },
+			render: ( { item } ) => (
+				<Badge intent={ codeIntent( item.status_code ) }>
+					{ String( item.status_code ) }
+				</Badge>
+			),
+		},
+		{
+			id: 'hits',
+			label: isShort
+				? __( 'Clicks in total', 'fair-redirect' )
+				: __( 'Hits in total', 'fair-redirect' ),
+			type: 'integer',
+			render: ( { item } ) => <>{ formatNumber( item.hits ) }</>,
+		},
+		{
+			id: 'last_hit',
+			label: isShort
+				? __( 'Last click', 'fair-redirect' )
+				: __( 'Last hit', 'fair-redirect' ),
+			type: 'datetime',
+			getValue: ( { item } ) =>
+				item.last_hit ? new Date( item.last_hit ) : null,
+		},
+		{
+			id: 'enabled',
+			label: __( 'Status', 'fair-redirect' ),
+			type: 'text',
+			getValue: ( { item } ) => ( item.enabled ? 'on' : 'off' ),
+			elements: [
+				{ value: 'on', label: __( 'Active', 'fair-redirect' ) },
+				{ value: 'off', label: __( 'Off', 'fair-redirect' ) },
+			],
+			filterBy: { operators: [ 'isAny' ] },
+			render: ( { item } ) =>
+				item.enabled ? (
+					<Badge intent="stable">
+						{ __( 'Active', 'fair-redirect' ) }
+					</Badge>
+				) : (
+					<Badge intent="draft">
+						{ __( 'Off', 'fair-redirect' ) }
+					</Badge>
+				),
+		},
+		{
+			id: 'group_name',
+			label: __( 'Group', 'fair-redirect' ),
+			type: 'text',
+			elements: groups,
+			filterBy: { operators: [ 'isAny' ] },
+		},
+		...( isShort
+			? []
+			: ( [
+					{
+						id: 'match_type',
+						label: __( 'Match type', 'fair-redirect' ),
+						type: 'text',
+						elements: MATCH_TYPES.map( ( m ) => ( {
+							value: m.value,
+							label: m.label,
+						} ) ),
+						filterBy: { operators: [ 'isAny' ] },
+					},
+					{
+						id: 'origin',
+						label: __( 'Origin', 'fair-redirect' ),
+						type: 'text',
+						elements: origins,
+						filterBy: { operators: [ 'isAny' ] },
+					},
+				] as Field< Redirect >[] ) ),
+	];
+
+	const view: View = {
+		type: 'table',
+		titleField: 'source',
+		fields: isShort
+			? [ 'target', 'hits', 'last_hit', 'enabled' ]
+			: [ 'target', 'status_code', 'group_name', 'hits', 'enabled' ],
+		sort: {
+			field: isShort ? 'hits' : 'source',
+			direction: isShort ? 'desc' : 'asc',
+		},
+		page: 1,
+		perPage: 20,
+		filters: [],
+		layout: { density: 'balanced' },
+	};
+
+	const toggle = async ( selected: Redirect[], enabled: boolean ) => {
+		try {
+			await api.batch(
+				enabled ? 'enable' : 'disable',
+				selected.map( ( r ) => r.id )
+			);
+			const ids = selected.map( ( r ) => r.id );
+			setItems( ( list ) =>
+				list.map( ( r ) =>
+					ids.includes( r.id ) ? { ...r, enabled } : r
+				)
+			);
+			onChanged?.();
+			createSuccessNotice(
+				enabled
+					? __( 'Turned on.', 'fair-redirect' )
+					: __( 'Turned off.', 'fair-redirect' ),
+				{ type: 'snackbar' }
+			);
+		} catch ( error ) {
+			createErrorNotice( message( error ), { type: 'snackbar' } );
+		}
+	};
+
+	const del = useConfirmAction< Redirect >(
+		{
+			id: 'delete',
+			label: __( 'Delete', 'fair-redirect' ),
+			icon: trash,
+			isDestructive: true,
+			supportsBulk: true,
+		},
+		( selected ) => ( {
+			title: sprintf(
+				/* translators: %d: number of redirects */
+				_n(
+					'Delete %d redirect?',
+					'Delete %d redirects?',
+					selected.length,
+					'fair-redirect'
+				),
+				selected.length
+			),
+			description: __(
+				'The URLs stop redirecting and their statistics are deleted. Export first if you may need them again.',
+				'fair-redirect'
+			),
+			confirmLabel: __( 'Delete', 'fair-redirect' ),
+			irreversible: true,
+			onConfirm: async () => {
+				const ids = selected.map( ( r ) => r.id );
+				await api.batch( 'delete', ids );
+				setItems( ( list ) =>
+					list.filter( ( r ) => ! ids.includes( r.id ) )
+				);
+				onChanged?.();
+				createSuccessNotice(
+					sprintf(
+						/* translators: %d: number of redirects */
+						_n(
+							'%d deleted.',
+							'%d deleted.',
+							ids.length,
+							'fair-redirect'
+						),
+						ids.length
+					),
+					{ type: 'snackbar' }
+				);
+			},
+		} )
+	);
+
+	const actions: Action< Redirect >[] = [
+		{
+			id: 'edit',
+			label: isShort
+				? __( 'Edit and statistics', 'fair-redirect' )
+				: __( 'Edit', 'fair-redirect' ),
+			icon: pencil,
+			isPrimary: true,
+			callback: ( [ item ] ) => setEditing( item ),
+		},
+		...( isShort
+			? [
+					{
+						id: 'copy',
+						label: __( 'Copy link', 'fair-redirect' ),
+						icon: copy,
+						callback: ( [ item ]: Redirect[] ) => {
+							navigator.clipboard
+								.writeText(
+									`${ window.location.origin }${ item.source }`
+								)
+								.then(
+									() =>
+										createSuccessNotice(
+											__(
+												'Link copied.',
+												'fair-redirect'
+											),
+											{ type: 'snackbar' }
+										),
+									() => {}
+								);
+						},
+					},
+				]
+			: [
+					{
+						id: 'duplicate',
+						label: __( 'Duplicate', 'fair-redirect' ),
+						icon: copy,
+						callback: ( [ item ]: Redirect[] ) => {
+							setInitial( {
+								// Read-only fields like id and hits are ignored by the route.
+								...( item as RedirectInput ),
+								source: '',
+								origin: 'manual',
+							} );
+							setCreating( true );
+						},
+					},
+				] ),
+		{
+			id: 'group',
+			label: __( 'Move to group', 'fair-redirect' ),
+			supportsBulk: true,
+			callback: ( selected ) => {
+				setGroup( selected[ 0 ]?.group_name ?? '' );
+				setMoving( selected );
+			},
+		},
+		{
+			id: 'enable',
+			label: __( 'Turn on', 'fair-redirect' ),
+			icon: seen,
+			supportsBulk: true,
+			isEligible: ( item ) => ! item.enabled,
+			callback: ( selected ) => toggle( selected, true ),
+		},
+		{
+			id: 'disable',
+			label: __( 'Turn off', 'fair-redirect' ),
+			icon: unseen,
+			supportsBulk: true,
+			isEligible: ( item ) => item.enabled,
+			callback: ( selected ) => toggle( selected, false ),
+		},
+		del.action as Action< Redirect >,
+	];
+
+	const openNew = () => {
+		setInitial( blank( kind ) );
+		setCreating( true );
+	};
+
+	return (
+		<Panel
+			title={
+				isShort
+					? __( 'Short links', 'fair-redirect' )
+					: __( 'Redirects', 'fair-redirect' )
+			}
+			description={
+				isShort
+					? sprintf(
+							/* translators: %s: example short link */
+							__(
+								'Short, memorable links like %s that send visitors on and count every click.',
+								'fair-redirect'
+							),
+							`${ window.location.host }/${ prefix }/partner`
+						)
+					: __(
+							'Old URLs that send visitors and search engines to a new address.',
+							'fair-redirect'
+						)
+			}
+			actions={
+				<Button onClick={ openNew }>
+					{ isShort
+						? __( 'Create short link', 'fair-redirect' )
+						: __( 'Create redirect', 'fair-redirect' ) }
+				</Button>
+			}
+		>
+			<Stack direction="column" gap="lg">
+				<form
+					onSubmit={ ( event ) => {
+						event.preventDefault();
+						quickAdd();
+					} }
+				>
+					<Stack direction="row" gap="sm" align="end" wrap="wrap">
+						<InputControl
+							label={
+								isShort
+									? __( 'Name', 'fair-redirect' )
+									: __( 'Source', 'fair-redirect' )
+							}
+							placeholder={ isShort ? 'partner' : '/old-page' }
+							value={ quick.source }
+							onValueChange={ ( value ) => {
+								if ( isShort ) {
+									setQuick( { ...quick, source: value } );
+									return;
+								}
+								// A pasted URL becomes its path; * and ^ pick the match type until the user does.
+								const pasted = isPaste( quick.source, value );
+								const source = pasted
+									? cleanSource( value, quick.match )
+									: value;
+								setQuick( {
+									...quick,
+									source,
+									stripped:
+										pasted || ! value
+											? foreignHost( value, quick.match )
+											: quick.stripped,
+									match: quick.matchTouched
+										? quick.match
+										: detectMatchType( source ),
+								} );
+							} }
+							onBlur={ () => {
+								const host = isShort
+									? ''
+									: foreignHost( quick.source, quick.match );
+								if ( host ) {
+									setQuick( {
+										...quick,
+										source: cleanSource(
+											quick.source,
+											quick.match
+										),
+										stripped: host,
+									} );
+								}
+							} }
+						/>
+						{ ! isShort && (
+							<Select
+								label={ __( 'Match', 'fair-redirect' ) }
+								items={ MATCH_TYPES }
+								value={ quick.match }
+								onChange={ ( match ) =>
+									setQuick( {
+										...quick,
+										match,
+										matchTouched: true,
+									} )
+								}
+							/>
+						) }
+						<InputControl
+							label={ __( 'Target URL', 'fair-redirect' ) }
+							placeholder={
+								isShort
+									? 'https://example.com/?ref=you'
+									: '/new-page'
+							}
+							value={ quick.target }
+							disabled={ [ '410', '451' ].includes( quick.code ) }
+							onValueChange={ ( target ) =>
+								setQuick( {
+									...quick,
+									target: cleanTarget( target ),
+								} )
+							}
+						/>
+						<Select
+							label={ __( 'Code', 'fair-redirect' ) }
+							items={ isShort ? REDIRECT_CODES : CODES }
+							placeholder={ __( 'Default', 'fair-redirect' ) }
+							value={ quick.code || null }
+							onChange={ ( code ) =>
+								setQuick( { ...quick, code } )
+							}
+						/>
+						<Button
+							type="submit"
+							variant="outline"
+							loading={ adding }
+							disabled={
+								adding ||
+								! quick.source.trim() ||
+								( ! quick.target.trim() &&
+									! [ '410', '451' ].includes( quick.code ) )
+							}
+						>
+							{ __( 'Add', 'fair-redirect' ) }
+						</Button>
+					</Stack>
+				</form>
+				{ ! isShort && quick.stripped && (
+					<Text variant="body-sm" className="fair-muted">
+						{ sprintf(
+							/* translators: %s: domain of the old site */
+							__(
+								'Only the path is used. The redirect works once %s points to this site.',
+								'fair-redirect'
+							),
+							quick.stripped
+						) }
+					</Text>
+				) }
+				{ cached.error && ! cached.data ? (
+					<ErrorNotice
+						message={ cached.error }
+						onRetry={ cached.reload }
+					/>
+				) : (
+					<ListView< Redirect >
+						items={ items }
+						isLoading={ cached.loading }
+						fields={ fields }
+						actions={ actions }
+						defaultView={ view }
+						getItemId={ ( item ) => String( item.id ) }
+						onClickItem={ setEditing }
+						emptyTitle={
+							isShort
+								? __( 'No short links yet', 'fair-redirect' )
+								: __( 'No redirects yet', 'fair-redirect' )
+						}
+						emptyDescription={
+							isShort
+								? __(
+										'Short links make long or affiliate URLs easy to share, and show how often they were clicked.',
+										'fair-redirect'
+									)
+								: __(
+										'Redirects send visitors from an old URL to a new one. Create one, or import them from another plugin.',
+										'fair-redirect'
+									)
+						}
+						emptyActionLabel={
+							isShort
+								? __( 'Create short link', 'fair-redirect' )
+								: __( 'Create redirect', 'fair-redirect' )
+						}
+						onEmptyAction={ openNew }
+					/>
+				) }
+			</Stack>
+			{ del.element }
+			<ConfirmDialog
+				open={ moving.length > 0 }
+				onOpenChange={ ( next ) => ! next && setMoving( [] ) }
+				title={ sprintf(
+					/* translators: %d: number of redirects */
+					_n(
+						'Move %d redirect to a group',
+						'Move %d redirects to a group',
+						moving.length,
+						'fair-redirect'
+					),
+					moving.length
+				) }
+				description={ __(
+					'Choose a group or type a new name. Leave it empty to take them out of their group.',
+					'fair-redirect'
+				) }
+				confirmLabel={ __( 'Move', 'fair-redirect' ) }
+				onConfirm={ async () => {
+					const ids = moving.map( ( r ) => r.id );
+					const name = group.trim();
+					await api.batch( 'group', ids, name );
+					setItems( ( list ) =>
+						list.map( ( r ) =>
+							ids.includes( r.id )
+								? { ...r, group_name: name }
+								: r
+						)
+					);
+					createSuccessNotice( __( 'Moved.', 'fair-redirect' ), {
+						type: 'snackbar',
+					} );
+				} }
+			>
+				<GroupInput
+					value={ group }
+					onChange={ setGroup }
+					groups={ groups.map( ( g ) => g.value ) }
+				/>
+			</ConfirmDialog>
+			<Editor
+				groups={ groups.map( ( g ) => g.value ) }
+				open={ !! editing || creating }
+				item={ editing }
+				initial={ initial }
+				prefix={ prefix }
+				onClose={ () => {
+					setEditing( null );
+					setCreating( false );
+				} }
+				onSaved={ saved }
+			/>
+		</Panel>
+	);
+}
