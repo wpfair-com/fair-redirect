@@ -204,7 +204,7 @@ class Redirect_Store {
 		if ( 'exact' === $row['match_type'] && 'url' === $row['target_type'] && ! $row['conditions'] && self::is_self( $row ) ) {
 			return self::error( 'fair_redirect_loop', __( 'The source and the target are the same URL, which would loop. Enter a different target.', 'fair-redirect' ) );
 		}
-		if ( 'short' === $row['kind'] && url_to_postid( home_url( $row['source'] ) ) ) {
+		if ( 'short' === $row['kind'] && self::taken( $row['source'] ) ) {
 			return self::error( 'fair_redirect_short_taken', __( 'A page of the site already uses this URL. Choose another name for the short link.', 'fair-redirect' ), 409 );
 		}
 		if ( $row['starts_at'] && $row['ends_at'] && $row['starts_at'] >= $row['ends_at'] ) {
@@ -247,6 +247,23 @@ class Redirect_Store {
 	 */
 	public static function regex( string $pattern, bool $ignore_case ): string {
 		return '~' . str_replace( '~', '\~', $pattern ) . '~u' . ( $ignore_case ? 'i' : '' );
+	}
+
+	/**
+	 * Whether a page of the site has this URL. Links of link plugins (ThirstyAffiliates) do not count: they
+	 * are what an import replaces.
+	 *
+	 * @param string $source Path.
+	 */
+	private static function taken( string $source ): bool {
+		$post = url_to_postid( home_url( $source ) );
+		/**
+		 * Post types whose posts are links, not pages; a short link may take over their URL.
+		 *
+		 * @param string[] $types Post types.
+		 */
+		$links = (array) apply_filters( 'fair_redirect_link_post_types', array( 'thirstylink', 'pretty-link' ) );
+		return $post && ! in_array( get_post_type( $post ), $links, true );
 	}
 
 	/**

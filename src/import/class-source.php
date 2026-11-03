@@ -299,7 +299,8 @@ abstract class Source {
 	 * @param string $mode contains, starts or ends.
 	 */
 	protected function text_rule( string $text, string $mode ): string {
-		$quoted = preg_quote( $text, '~' );
+		// Not ~: Redirect_Store::regex() escapes the ~ delimiter itself.
+		$quoted = preg_quote( $text, '#' );
 		if ( 'starts' === $mode ) {
 			return '^' . ( str_starts_with( $text, '/' ) ? '' : '/' ) . $quoted;
 		}
