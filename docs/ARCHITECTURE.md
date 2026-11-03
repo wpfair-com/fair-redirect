@@ -2,7 +2,7 @@
 
 ## What the plugin does
 
-Fair Redirect redirects old URLs to new ones and shows which URLs on the site end in a 404 error. It creates redirects when a permalink changes, counts hits without storing personal data, and imports the redirects of 29 other plugins, offered right after activation. Free in the WordPress.org directory, no Pro version, no limits.
+Fair Redirect redirects old URLs to new ones and shows which URLs on the site end in a 404 error. It creates redirects when a permalink changes, counts hits without storing personal data, and imports the redirects of the plugins listed in `docs/IMPORT-SOURCES.md`, offered right after activation. Free in the WordPress.org directory, no Pro version, no limits.
 
 This file describes the target of V1 (milestone V1, issues #1 to #40). A part that is not built yet links its issue; the issue says what is done.
 
