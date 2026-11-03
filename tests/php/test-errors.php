@@ -308,4 +308,21 @@ class Test_Errors extends WP_UnitTestCase {
 		$this->assertCount( Fair\Redirect\Stats::MAX_HOSTS + 1, $hosts );
 		$this->assertContains( 'other', $hosts );
 	}
+
+	public function test_the_statistics_count_every_referred_hit_beyond_the_top_ten(): void {
+		$id = Redirect_Store::insert(
+			array(
+				'source' => '/many',
+				'target' => '/x',
+			)
+		);
+		for ( $i = 0; $i < 12; $i++ ) {
+			Fair\Redirect\Stats::record( Redirect_Store::get( $id ), $this->context( array( 'referrer' => "https://site-$i.example/" ) ) );
+		}
+		Fair\Redirect\Stats::record( Redirect_Store::get( $id ), $this->context( array( 'referrer' => '' ) ) );
+		$stats = Fair\Redirect\Stats::for_redirect( $id );
+		$this->assertCount( 10, $stats['referrers'] );
+		$this->assertSame( 12, $stats['referred'], 'The panel shows the rest of the 13 hits as direct.' );
+		$this->assertSame( 13, Redirect_Store::get( $id )['hits'] );
+	}
 }

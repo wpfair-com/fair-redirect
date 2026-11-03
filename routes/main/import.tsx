@@ -79,14 +79,17 @@ export function csvRows(
 function Result( {
 	result,
 	dryRun,
+	leftOut = 0,
 }: {
 	result: BatchResult;
 	dryRun: boolean;
+	/** New redirects the user did not choose. */
+	leftOut?: number;
 } ) {
 	return (
 		<Stack direction="column" gap="sm">
 			<FactList
-				columns={ 3 }
+				columns={ leftOut ? 4 : 3 }
 				items={ [
 					[
 						dryRun
@@ -102,6 +105,14 @@ function Result( {
 						__( 'Skipped', 'fair-redirect' ),
 						formatNumber( result.skipped ),
 					],
+					...( leftOut
+						? [
+								[
+									__( 'Left out by you', 'fair-redirect' ),
+									formatNumber( leftOut ),
+								] as [ string, string ],
+							]
+						: [] ),
 				] }
 			/>
 			{ Object.entries( result.reasons ).map( ( [ reason, count ] ) => {
@@ -162,10 +173,13 @@ function PreviewList( {
 	items,
 	selection,
 	onChangeSelection,
+	onImport,
 }: {
 	items: PreviewItem[];
 	selection: string[];
 	onChangeSelection: ( selection: string[] ) => void;
+	/** Imports the chosen redirects, as the button of the dialog does. */
+	onImport: () => void;
 } ) {
 	const fields: Field< PreviewItem >[] = [
 		{
@@ -271,18 +285,12 @@ function PreviewList( {
 				onChangeSelection={ onChangeSelection }
 				actions={ [
 					{
-						id: 'leave-out',
-						label: __( 'Leave out', 'fair-redirect' ),
+						// The checked rows are the ones to import, so the action for them is the import.
+						id: 'import',
+						label: __( 'Import selected', 'fair-redirect' ),
 						supportsBulk: true,
 						isEligible: ( item ) => item.status === 'new',
-						callback: ( chosen ) => {
-							const keys = chosen.map( ( c ) => c.key );
-							onChangeSelection(
-								selection.filter(
-									( k ) => ! keys.includes( k )
-								)
-							);
-						},
+						callback: () => onImport(),
 					},
 				] }
 				emptyTitle={ __(
@@ -322,6 +330,7 @@ function ImportDialog( {
 	const [ check, setCheck ] = useState< BatchResult | null >( null );
 	const [ result, setResult ] = useState< BatchResult | null >( null );
 	const [ errors, setErrors ] = useState( 0 );
+	const [ leftOut, setLeftOut ] = useState( 0 );
 	const [ error, setError ] = useState( '' );
 
 	const [ preview, setPreview ] = useState< PreviewItem[] >( [] );
@@ -397,7 +406,23 @@ function ImportDialog( {
 				);
 				logged = log.created;
 			}
-			setResult( totals );
+			// What the check found present or skipped was not sent again; the result still counts it.
+			const reasons = { ...totals.reasons };
+			Object.entries( check?.reasons ?? {} ).forEach(
+				( [ reason, count ] ) => {
+					reasons[ reason ] = ( reasons[ reason ] ?? 0 ) + count;
+				}
+			);
+			setResult( {
+				...totals,
+				exists: totals.exists + ( check?.exists ?? 0 ),
+				skipped: totals.skipped + ( check?.skipped ?? 0 ),
+				reasons,
+				examples: [ ...( check?.examples ?? [] ), ...totals.examples ],
+			} );
+			setLeftOut(
+				Math.max( 0, ( check?.created ?? 0 ) - chosen.length )
+			);
 			setErrors( logged );
 			setStep( 'done' );
 			onDone();
@@ -528,6 +553,7 @@ function ImportDialog( {
 										items={ preview }
 										selection={ selection }
 										onChangeSelection={ setSelection }
+										onImport={ runImport }
 									/>
 								) }
 								{ source.drops_data && (
@@ -574,7 +600,11 @@ function ImportDialog( {
 												) }
 									</Notice.Description>
 								</Notice.Root>
-								<Result result={ result } dryRun={ false } />
+								<Result
+									result={ result }
+									dryRun={ false }
+									leftOut={ leftOut }
+								/>
 							</>
 						) }
 						{ step === 'error' && (

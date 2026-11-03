@@ -3,6 +3,8 @@ import {
 	cleanSource,
 	cleanTarget,
 	detectMatchType,
+	foreignHost,
+	isPaste,
 } from '../routes/main/input';
 
 test( 'a pasted URL of another domain becomes its path; this site keeps its URL for the server', () => {
@@ -36,4 +38,25 @@ test( 'the match type follows the source', () => {
 	expect( detectMatchType( '/blog/*' ) ).toBe( 'wildcard' );
 	expect( detectMatchType( '^/product/(\\d+)$' ) ).toBe( 'regex' );
 	expect( detectMatchType( '/x$' ) ).toBe( 'regex' );
+} );
+
+test( 'a URL typed letter by letter is not cut while the domain is still being typed', () => {
+	// Typing changes one character at a time; only a paste (or leaving the field) cleans.
+	expect( isPaste( 'https://', 'https://o' ) ).toBe( false );
+	expect( isPaste( '', 'https://old.example/menu.html' ) ).toBe( true );
+	// Leaving the field after typing the whole URL takes the domain away and names it.
+	const typed = 'https://old-shop.example/menu-card.html';
+	expect( cleanSource( typed, 'exact', 'example.org' ) ).toBe(
+		'/menu-card.html'
+	);
+	expect( foreignHost( typed, 'exact', 'example.org' ) ).toBe(
+		'old-shop.example'
+	);
+	expect( foreignHost( '/menu-card.html', 'exact', 'example.org' ) ).toBe(
+		''
+	);
+	expect(
+		foreignHost( 'https://example.org/a', 'exact', 'example.org' )
+	).toBe( '' );
+	expect( foreignHost( typed, 'regex', 'example.org' ) ).toBe( '' );
 } );

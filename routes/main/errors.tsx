@@ -111,7 +111,9 @@ export function ErrorList( {
 				}
 			);
 			// Only the entries the server fixed; the others keep their status and show why.
-			setStatus( result.fixed ?? [], 'fixed' );
+			const fixed = result.fixed ?? [];
+			const created = result.created ?? [];
+			setStatus( fixed, 'fixed' );
 			setFixing( [] );
 			onChanged?.();
 			createSuccessNotice(
@@ -125,7 +127,34 @@ export function ErrorList( {
 					),
 					result.changed
 				),
-				{ type: 'snackbar' }
+				{
+					type: 'snackbar',
+					actions: created.length
+						? [
+								{
+									label: __( 'Undo', 'fair-redirect' ),
+									onClick: async () => {
+										try {
+											await api.batch(
+												'delete',
+												created
+											);
+											await api.errorBatch(
+												'open',
+												fixed
+											);
+											setStatus( fixed, 'open' );
+											onChanged?.();
+										} catch ( e ) {
+											createErrorNotice( message( e ), {
+												type: 'snackbar',
+											} );
+										}
+									},
+								},
+							]
+						: [],
+				}
 			);
 			if ( result.errors?.length ) {
 				createErrorNotice( result.errors[ 0 ].message, {
@@ -421,41 +450,50 @@ export function ErrorList( {
 															'fair-redirect'
 														) }
 												</Text>
-												<Text
-													variant="body-sm"
-													className="fair-muted fair-code"
+												<Stack
+													direction="row"
+													gap="sm"
+													align="center"
+													wrap="wrap"
 												>
-													{ pathOf( s.url ) }
-												</Text>
+													<Text
+														variant="body-sm"
+														className="fair-muted fair-code"
+													>
+														{ pathOf( s.url ) }
+													</Text>
+													<Badge
+														className="fair-nowrap"
+														intent={
+															s.score >= 80
+																? 'stable'
+																: 'informational'
+														}
+													>
+														{ sprintf(
+															/* translators: %d: how closely the URLs match, in percent */
+															__(
+																'%d %% similar',
+																'fair-redirect'
+															),
+															s.score
+														) }
+													</Badge>
+												</Stack>
 											</Stack>
-											<Stack
-												direction="row"
-												gap="sm"
-												align="center"
+											<Button
+												variant="outline"
+												className="fair-nowrap"
+												disabled={ saving }
+												onClick={ () =>
+													redirect( '', s.id )
+												}
 											>
-												<Badge
-													className="fair-nowrap"
-													intent={
-														s.score >= 80
-															? 'stable'
-															: 'informational'
-													}
-												>
-													{ `${ s.score } %` }
-												</Badge>
-												<Button
-													variant="outline"
-													disabled={ saving }
-													onClick={ () =>
-														redirect( '', s.id )
-													}
-												>
-													{ __(
-														'Use',
-														'fair-redirect'
-													) }
-												</Button>
-											</Stack>
+												{ __(
+													'Redirect here',
+													'fair-redirect'
+												) }
+											</Button>
 										</Stack>
 									) ) }
 								</Stack>

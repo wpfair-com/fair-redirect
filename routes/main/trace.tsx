@@ -457,6 +457,14 @@ export function TracePanel( {
 					</Stack>
 				) }
 
+				{ ! state.active && state.entries.length > 0 && (
+					<Text variant="body-sm" className="fair-muted">
+						{ __(
+							'No trace is running. These are the redirects of the last trace; they are removed after 7 days.',
+							'fair-redirect'
+						) }
+					</Text>
+				) }
 				{ ( state.active || state.entries.length > 0 ) && (
 					<ListView< TraceEntry >
 						items={ state.entries }

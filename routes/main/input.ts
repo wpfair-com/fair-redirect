@@ -30,6 +30,34 @@ export function cleanSource(
 }
 
 /**
+ * The host cleanSource() takes away, or an empty string.
+ *
+ * @param value     Typed or pasted source.
+ * @param matchType Current match type.
+ * @param host      Host of this site.
+ */
+export function foreignHost(
+	value: string,
+	matchType = 'exact',
+	host = typeof window === 'undefined' ? '' : window.location.host
+): string {
+	if ( cleanSource( value, matchType, host ) === value ) {
+		return '';
+	}
+	return value.trim().match( HOST )?.[ 1 ] ?? '';
+}
+
+/**
+ * Whether a change added more than one character at once, as pasting does. While typing, a URL is
+ * cleaned only when the field is left: cleaning "https://o" would cut the domain being typed.
+ *
+ * @param before Value before the change.
+ * @param after  Value after the change.
+ */
+export const isPaste = ( before: string, after: string ): boolean =>
+	after.length - before.length > 1;
+
+/**
  * Target as users paste it, trimmed. A URL of this site becomes a path on the server, which knows the
  * home URL; doing it here would double a subfolder (/blog/blog/new).
  *

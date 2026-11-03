@@ -230,6 +230,20 @@ export function StatsPanel( { redirect }: { redirect: Redirect } ) {
 	const hits = days.reduce( ( sum, d ) => sum + d.hits, 0 );
 	const mobile = days.reduce( ( sum, d ) => sum + d.mobile, 0 );
 	const bots = days.reduce( ( sum, d ) => sum + d.bots, 0 );
+	// Hits without a referring site: typed in, bookmarked, from an app or a mail program, or from a site
+	// that sends no referrer. The host list is cut at the top 10, so the rest comes from the full sum.
+	const direct = Math.max( 0, redirect.hits - stats.referred );
+	const sources = [
+		...stats.referrers,
+		...( direct ? [ { host: '', hits: direct, last_seen: '' } ] : [] ),
+	].sort( ( a, b ) => b.hits - a.hits );
+	const widest = Math.max( 1, ...sources.map( ( s ) => s.hits ) );
+	const hostLabel = ( host: string ) => {
+		if ( host === 'other' ) {
+			return __( 'Other sites', 'fair-redirect' );
+		}
+		return host || __( 'Direct or unknown', 'fair-redirect' );
+	};
 
 	return (
 		<Stack direction="column" gap="md" className="fair-stats-panel">
@@ -265,22 +279,15 @@ export function StatsPanel( { redirect }: { redirect: Redirect } ) {
 			<Text variant="heading-sm">
 				{ __( 'Where visitors came from', 'fair-redirect' ) }
 			</Text>
-			{ stats.referrers.length ? (
+			{ sources.length ? (
 				<ul className="fair-referrers">
-					{ stats.referrers.map( ( ref ) => (
+					{ sources.map( ( ref ) => (
 						<li key={ ref.host }>
-							<span>
-								{ ref.host === 'other'
-									? __( 'Other sites', 'fair-redirect' )
-									: ref.host }
-							</span>
+							<span>{ hostLabel( ref.host ) }</span>
 							<span
 								className="fair-referrers__bar"
 								style={ {
-									width: `${ share(
-										ref.hits,
-										stats.referrers[ 0 ].hits
-									) }%`,
+									width: `${ share( ref.hits, widest ) }%`,
 								} }
 								aria-hidden="true"
 							/>

@@ -20,7 +20,13 @@ import { api, message } from './api';
 import type { Redirect, RedirectInput } from './api';
 import { useCached } from './cache';
 import { blank, Editor, GroupInput } from './editor';
-import { cleanSource, cleanTarget, detectMatchType } from './input';
+import {
+	cleanSource,
+	cleanTarget,
+	detectMatchType,
+	foreignHost,
+	isPaste,
+} from './input';
 import {
 	CODES,
 	MATCH_TYPES,
@@ -77,6 +83,8 @@ export function RedirectList( {
 		code: '',
 		match: 'exact',
 		matchTouched: false,
+		// The domain taken from a pasted URL, so the row can say that only the path is used.
+		stripped: '',
 	};
 	const [ quick, setQuick ] = useState( EMPTY_QUICK );
 	const [ moving, setMoving ] = useState< Redirect[] >( [] );
@@ -106,7 +114,9 @@ export function RedirectList( {
 			const gone = [ '410', '451' ].includes( quick.code );
 			const row = await api.create( {
 				kind,
-				source: quick.source,
+				source: isShort
+					? quick.source
+					: cleanSource( quick.source, quick.match ),
 				target: gone ? '' : quick.target,
 				...( quick.code ? { status_code: Number( quick.code ) } : {} ),
 				...( isShort
@@ -206,8 +216,8 @@ export function RedirectList( {
 		{
 			id: 'hits',
 			label: isShort
-				? __( 'Clicks', 'fair-redirect' )
-				: __( 'Hits', 'fair-redirect' ),
+				? __( 'Clicks in total', 'fair-redirect' )
+				: __( 'Hits in total', 'fair-redirect' ),
 			type: 'integer',
 			render: ( { item } ) => <>{ formatNumber( item.hits ) }</>,
 		},
@@ -496,17 +506,36 @@ export function RedirectList( {
 									return;
 								}
 								// A pasted URL becomes its path; * and ^ pick the match type until the user does.
-								const source = cleanSource(
-									value,
-									quick.match
-								);
+								const pasted = isPaste( quick.source, value );
+								const source = pasted
+									? cleanSource( value, quick.match )
+									: value;
 								setQuick( {
 									...quick,
 									source,
+									stripped:
+										pasted || ! value
+											? foreignHost( value, quick.match )
+											: quick.stripped,
 									match: quick.matchTouched
 										? quick.match
 										: detectMatchType( source ),
 								} );
+							} }
+							onBlur={ () => {
+								const host = isShort
+									? ''
+									: foreignHost( quick.source, quick.match );
+								if ( host ) {
+									setQuick( {
+										...quick,
+										source: cleanSource(
+											quick.source,
+											quick.match
+										),
+										stripped: host,
+									} );
+								}
 							} }
 						/>
 						{ ! isShort && (
@@ -563,6 +592,18 @@ export function RedirectList( {
 						</Button>
 					</Stack>
 				</form>
+				{ ! isShort && quick.stripped && (
+					<Text variant="body-sm" className="fair-muted">
+						{ sprintf(
+							/* translators: %s: domain of the old site */
+							__(
+								'Only the path is used. The redirect works once %s points to this site.',
+								'fair-redirect'
+							),
+							quick.stripped
+						) }
+					</Text>
+				) }
 				{ cached.error && ! cached.data ? (
 					<ErrorNotice
 						message={ cached.error }

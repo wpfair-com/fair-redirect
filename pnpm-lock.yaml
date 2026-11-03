@@ -10,6 +10,10 @@ overrides:
 importers:
 
   .:
+    dependencies:
+      '@wordpress/date':
+        specifier: 6.0.0
+        version: 6.0.0
     devDependencies:
       '@testing-library/dom':
         specifier: 10.4.2

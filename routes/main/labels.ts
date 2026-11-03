@@ -1,6 +1,7 @@
 /**
  * Texts for codes and options, shared by the tabs: one sentence per status code, match type and query mode.
  */
+import { dateI18n, getDate, getSettings } from '@wordpress/date';
 import { __, sprintf } from '@wordpress/i18n';
 
 export const CODES = [
@@ -143,11 +144,6 @@ export const formatNumber = ( value: number ): string =>
 		value
 	);
 
-/** Date and time in the site's language, or a dash. */
+/** Date and time in the site's time zone and format, as the lists (DataViews) show them, or a dash. */
 export const formatDate = ( value: string | null ): string =>
-	value
-		? new Intl.DateTimeFormat( document.documentElement.lang || undefined, {
-				dateStyle: 'medium',
-				timeStyle: 'short',
-			} ).format( new Date( value ) )
-		: '–';
+	value ? dateI18n( getSettings().formats.datetime, getDate( value ) ) : '–';

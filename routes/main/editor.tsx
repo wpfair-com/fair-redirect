@@ -2,7 +2,7 @@
  * Drawer to create or edit a redirect or a short link. Validation lives on the server
  * (src/class-redirect-store.php); its message is shown at the top of the drawer.
  */
-import { useEffect, useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { closeSmall, plus } from '@wordpress/icons';
 import {
@@ -22,9 +22,16 @@ import { CopyField } from '../../src/patterns';
 import { api, message, NS } from './api';
 import type { Condition, Redirect, RedirectInput } from './api';
 import { Select } from './select';
-import { cleanSource, cleanTarget, detectMatchType } from './input';
+import {
+	cleanSource,
+	cleanTarget,
+	detectMatchType,
+	foreignHost,
+	isPaste,
+} from './input';
 import { CODES, MATCH_TYPES, QUERY_MODES, REDIRECT_CODES } from './labels';
 import { StatsPanel } from './stats';
+import { DEFAULTS, loadSettings } from './settings';
 
 type ConditionTypes = Record<
 	string,
@@ -139,6 +146,15 @@ export function Editor( {
 	const [ error, setError ] = useState( '' );
 	const [ saving, setSaving ] = useState( false );
 	const [ types, setTypes ] = useState< ConditionTypes >( {} );
+	// An existing redirect opens for reading its statistics as often as for editing: focus stays on the
+	// drawer, so a stray key press does not change a field. A new one starts in its first field.
+	const popupRef = useRef< HTMLDivElement >( null );
+	// The domain taken from a pasted URL, so the drawer can say that only the path is used.
+	const [ stripped, setStripped ] = useState( '' );
+	// What the server stores when the switch is not touched: the default of the settings.
+	const [ nofollowDefault, setNofollowDefault ] = useState(
+		DEFAULTS.short_nofollow
+	);
 	const [ search, setSearch ] = useState( '' );
 	const [ results, setResults ] = useState<
 		{ id: number; title: string; url: string }[]
@@ -159,6 +175,7 @@ export function Editor( {
 		setSearch( '' );
 		setResults( [] );
 		setMatchTouched( !! item );
+		setStripped( '' );
 		setAdvanced(
 			!! item &&
 				( item.conditions.length > 0 ||
@@ -178,6 +195,16 @@ export function Editor( {
 	}, [ open, isShort, types ] );
 
 	useEffect( () => {
+		// Only administrators may read the settings; for other roles the built-in default stays.
+		if ( open && isShort && ! item ) {
+			loadSettings().then(
+				( settings ) => setNofollowDefault( settings.short_nofollow ),
+				() => {}
+			);
+		}
+	}, [ open, isShort, item ] );
+
+	useEffect( () => {
 		if ( search.trim().length < 2 ) {
 			setResults( [] );
 			return;
@@ -195,6 +222,13 @@ export function Editor( {
 		setError( '' );
 		try {
 			const data = { ...draft };
+			if ( ! isShort && data.source ) {
+				// Saved with Enter, before the field was left.
+				data.source = cleanSource(
+					data.source,
+					data.match_type ?? 'exact'
+				);
+			}
 			if ( isShort ) {
 				// The name without the prefix; the server puts it below the prefix.
 				data.source = ( data.source ?? '' ).replace(
@@ -244,7 +278,11 @@ export function Editor( {
 			open={ open }
 			onOpenChange={ ( next ) => ! next && onClose() }
 		>
-			<Drawer.Popup size={ isShort && item ? 'large' : 'medium' }>
+			<Drawer.Popup
+				ref={ popupRef }
+				initialFocus={ item ? popupRef : true }
+				size={ isShort && item ? 'large' : 'medium' }
+			>
 				<Drawer.Header>
 					<Drawer.Title>{ title }</Drawer.Title>
 					<Drawer.CloseIconButton />
@@ -303,10 +341,20 @@ export function Editor( {
 								value={ draft.source ?? '' }
 								onValueChange={ ( value ) => {
 									// A pasted URL becomes its path; * and ^ pick the match type until the user does.
-									const source = cleanSource(
-										value,
-										draft.match_type ?? 'exact'
+									const matchType =
+										draft.match_type ?? 'exact';
+									const pasted = isPaste(
+										draft.source ?? '',
+										value
 									);
+									const source = pasted
+										? cleanSource( value, matchType )
+										: value;
+									if ( pasted || ! value ) {
+										setStripped(
+											foreignHost( value, matchType )
+										);
+									}
 									set( {
 										source,
 										...( matchTouched
@@ -319,7 +367,36 @@ export function Editor( {
 												} ),
 									} );
 								} }
+								onBlur={ () => {
+									const matchType =
+										draft.match_type ?? 'exact';
+									const host = foreignHost(
+										draft.source ?? '',
+										matchType
+									);
+									if ( host ) {
+										setStripped( host );
+										set( {
+											source: cleanSource(
+												draft.source ?? '',
+												matchType
+											),
+										} );
+									}
+								} }
 							/>
+						) }
+						{ ! isShort && stripped && (
+							<Text variant="body-sm" className="fair-muted">
+								{ sprintf(
+									/* translators: %s: domain of the old site */
+									__(
+										'Only the path is used. The redirect works once %s points to this site.',
+										'fair-redirect'
+									),
+									stripped
+								) }
+							</Text>
 						) }
 
 						{ ! isShort && (
@@ -469,7 +546,7 @@ export function Editor( {
 									'Hide from search engines (nofollow)',
 									'fair-redirect'
 								) }
-								checked={ !! draft.nofollow }
+								checked={ draft.nofollow ?? nofollowDefault }
 								onCheckedChange={ ( nofollow: boolean ) =>
 									set( { nofollow } )
 								}

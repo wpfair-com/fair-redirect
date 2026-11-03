@@ -123,7 +123,7 @@ class Stats {
 	 *
 	 * @param int $id   Redirect ID.
 	 * @param int $days Days back from today.
-	 * @return array{days: array<int,array<string,mixed>>, referrers: array<int,array<string,mixed>>}
+	 * @return array{days: array<int,array<string,mixed>>, referrers: array<int,array<string,mixed>>, referred: int}
 	 */
 	public static function for_redirect( int $id, int $days = 30 ): array {
 		global $wpdb;
@@ -132,6 +132,8 @@ class Stats {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own tables, admin only.
 		$rows      = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT day, hits, mobile, bots FROM %i WHERE redirect_id = %d AND day >= %s ORDER BY day ASC', $tables['stats'], $id, $since ), ARRAY_A );
 		$referrers = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT host, hits, last_seen FROM %i WHERE redirect_id = %d ORDER BY hits DESC LIMIT 10', $tables['referrers'], $id ), ARRAY_A );
+		// Every hit that came with a referring site; the rest of the redirect's hits came directly or without one.
+		$referred = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COALESCE(SUM(hits),0) FROM %i WHERE redirect_id = %d', $tables['referrers'], $id ) );
 		// phpcs:enable
 		return array(
 			'days'      => array_map(
@@ -151,6 +153,7 @@ class Stats {
 				),
 				$referrers
 			),
+			'referred'  => $referred,
 		);
 	}
 

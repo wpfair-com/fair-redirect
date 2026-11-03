@@ -97,6 +97,8 @@ export type DayStat = {
 export type RedirectStats = {
 	days: DayStat[];
 	referrers: { host: string; hits: number; last_seen: string }[];
+	/** Hits that came with a referring site, all of them, not only the listed ones. */
+	referred: number;
 };
 
 export type Problem = {
@@ -270,6 +272,7 @@ export const api = {
 	) =>
 		apiFetch< {
 			changed: number;
+			created?: number[];
 			fixed?: number[];
 			errors?: { url: string; message: string }[];
 		} >( {

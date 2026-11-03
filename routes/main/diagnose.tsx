@@ -19,7 +19,10 @@ import { useCached } from './cache';
 import type { Problem, Trace } from './api';
 
 const RESULTS: Record< Trace[ 'result' ], string > = {
-	none: __( 'No redirect applies to this URL.', 'fair-redirect' ),
+	none: __(
+		'Fair Redirect has no redirect for this URL. WordPress, the theme or another plugin can still redirect it; the redirect trace shows those.',
+		'fair-redirect'
+	),
 	ok: __( 'The visitor arrives at the final URL.', 'fair-redirect' ),
 	gone: __( 'The URL answers that the page is gone.', 'fair-redirect' ),
 	loop: __(
@@ -54,7 +57,7 @@ export function Tester() {
 		<Panel
 			title={ __( 'Test a URL', 'fair-redirect' ) }
 			description={ __(
-				'Shows which redirect applies and where a visitor ends up. Runs on this site, no external service.',
+				'Shows which redirects of Fair Redirect apply and where they lead. Runs on this site, no external service.',
 				'fair-redirect'
 			) }
 		>

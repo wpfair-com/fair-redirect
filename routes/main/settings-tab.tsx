@@ -504,6 +504,15 @@ export function SettingsTab( {
 							</Stack>
 						}
 					/>
+				</SettingsGroup>
+
+				<SettingsGroup
+					title={ __( 'Deleting the plugin', 'fair-redirect' ) }
+					description={ __(
+						'What stays when you delete Fair Redirect on the Plugins screen.',
+						'fair-redirect'
+					) }
+				>
 					{ toggle(
 						'keep_data',
 						__(
