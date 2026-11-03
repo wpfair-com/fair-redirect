@@ -1,5 +1,5 @@
 /**
- * The Import & export tab (#16, #17): redirects of other plugins with a dry run, import in batches and
+ * Import and export on the Tools tab (#16, #17): redirects of other plugins with a dry run, import in batches and
  * undo; CSV and JSON files; export as CSV, JSON, .htaccess and Nginx.
  */
 import { useDispatch } from '@wordpress/data';

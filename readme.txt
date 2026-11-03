@@ -46,6 +46,7 @@ One entry per URL with a counter, so a scan cannot fill your database. Bots and 
 
 = Tools =
 
+* Redirect trace: for 15 to 60 minutes, records every redirect of your site with the plugin, theme or WordPress function that sent it. For redirects nobody can explain. Stored only in your database, secrets in URLs masked.
 * URL tester: which redirect applies and where a visitor ends up, without any external service.
 * Check: loops, chains (fixed with one click), missing targets, ended schedules, redirects that hide a page.
 * Import and export as CSV and JSON; export as Apache (.htaccess) or Nginx rules.
@@ -93,7 +94,8 @@ Fair Redirect does not send any data anywhere and sets no cookies. It stores req
 2. Redirects: add one in a single row, or edit everything in the drawer.
 3. Short links with clicks per day.
 4. 404 errors with suggested targets.
-5. Import from other plugins and export.
+5. Tools: redirect trace, URL tester, check, import and export.
+6. Import: every redirect of the other plugin, choose what comes in.
 
 == Changelog ==
 
@@ -102,6 +104,6 @@ Fair Redirect does not send any data anywhere and sets no cookies. It stores req
 * Automatic redirects when a permalink changes.
 * Short links with click statistics.
 * 404 log with suggestions.
-* URL tester and check for loops and chains.
+* URL tester, check for loops and chains, and a redirect trace that finds where any redirect comes from.
 * Import from 27 plugins, CSV and JSON; export to CSV, JSON, Apache and Nginx.
 * WP-CLI commands and REST API.

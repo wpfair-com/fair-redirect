@@ -62,9 +62,16 @@ let stored: StoredSettings;
 let redirects: Redirect[];
 let posts: { path: string; data: unknown }[];
 let keepPrefix: boolean;
+let tracing: boolean;
 
 const handler = async ( options: APIFetchOptions ) => {
-	const method = options.method ?? 'GET';
+	// apiFetch sends DELETE and PUT as POST with an override header.
+	const method =
+		( options.headers as Record< string, string > | undefined )?.[
+			'X-HTTP-Method-Override'
+		] ??
+		options.method ??
+		'GET';
 	const path = ( options.path ?? '' ).replace( /[?&]_locale=user/, '' );
 	if ( method !== 'GET' ) {
 		posts.push( { path, data: options.data } );
@@ -97,6 +104,45 @@ const handler = async ( options: APIFetchOptions ) => {
 				top: [ { id: 1, source: '/old', hits: 1234 } ],
 			},
 			settings: { stats: true, log_404: true },
+		};
+	}
+	if ( path.startsWith( '/fair-redirect/v1/trace' ) ) {
+		if ( method === 'POST' ) {
+			tracing = true;
+		}
+		if ( method === 'DELETE' ) {
+			tracing = false;
+		}
+		return {
+			active: tracing,
+			until: tracing ? '2026-11-03T10:30:00Z' : null,
+			started: tracing ? '2026-11-03T10:00:00Z' : null,
+			now: '2026-11-03T10:00:00Z',
+			entries: tracing
+				? [
+						{
+							id: 'a',
+							time: '2026-11-03T10:00:05Z',
+							method: 'GET',
+							url: 'http://example.org/old',
+							target: 'http://example.org/new',
+							code: 301,
+							by: 'Some Plugin',
+							context: 'front',
+							logged_in: false,
+							redirect_id: 0,
+							origin: {
+								type: 'plugin',
+								slug: 'some-plugin',
+								name: 'Some Plugin',
+								file: 'wp-content/plugins/some-plugin/x.php',
+								line: 12,
+								function: 'go',
+							},
+							frames: [],
+						},
+					]
+				: [],
 		};
 	}
 	if ( path.startsWith( '/fair-redirect/v1/health' ) ) {
@@ -177,6 +223,7 @@ beforeEach( () => {
 	];
 	posts = [];
 	keepPrefix = false;
+	tracing = false;
 	apiFetch.setFetchHandler( handler );
 } );
 afterEach( cleanup );
@@ -187,9 +234,30 @@ test( 'the overview shows the numbers of the site', async () => {
 		( await screen.findAllByText( /^1[,.]234$/ ) ).length
 	).toBeGreaterThan( 0 );
 	expect( screen.getByText( '7' ) ).toBeTruthy();
+	expect( screen.queryByText( /Redirects are being traced/ ) ).toBeNull();
+} );
+
+test( 'the tools tab has the trace, the check and the import', async () => {
+	open( 'tools' );
 	expect(
 		await screen.findByText( 'No loops, chains or broken targets found.' )
 	).toBeTruthy();
+	fireEvent.click(
+		await screen.findByRole( 'button', { name: 'Start trace' } )
+	);
+	expect(
+		await screen.findByText( /Tracing redirects, 30 minutes left/ )
+	).toBeTruthy();
+	expect( await screen.findByText( 'Some Plugin' ) ).toBeTruthy();
+	expect(
+		screen.getAllByText( /Tracing redirects, 30 min/ ).length
+	).toBeGreaterThan( 0 );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Stop trace' } ) );
+	await waitFor( () =>
+		expect(
+			screen.queryByText( /Tracing redirects, 30 minutes/ )
+		).toBeNull()
+	);
 } );
 
 test( 'the redirects tab lists redirects and adds one with the quick form', async () => {

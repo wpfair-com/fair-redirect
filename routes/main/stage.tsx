@@ -1,13 +1,17 @@
 /**
- * The Fair Redirect admin page (#3): Overview, Redirects, Short links, 404 errors, Import & export,
+ * The Fair Redirect admin page (#3): Overview, Redirects, Short links, 404 errors, Tools,
  * Settings. The Settings tab is shown to users who may change the settings (manage_options).
  */
 import { useState } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
+import { Badge } from '@wordpress/ui';
 import { PluginPage, SaveBar } from '../../src/patterns';
 import type { PluginTab } from '../../src/patterns';
 import { ErrorList } from './errors';
-import { ImportExport } from './import';
+import { api } from './api';
+import { useCached } from './cache';
+import { minutesLeft, useTracePolling } from './trace';
+import { Tools } from './tools';
 import { Overview } from './overview';
 import { RedirectList } from './redirects';
 import { SettingsTab, useSettingsForm } from './settings-tab';
@@ -18,6 +22,10 @@ function Main() {
 	const [ refresh, setRefresh ] = useState( 0 );
 	const changed = () => setRefresh( ( n ) => n + 1 );
 	const form = useSettingsForm( changed );
+	const trace = useCached( 'trace', () => api.trace() );
+	const tracing = !! trace.data?.active;
+	useTracePolling( tracing, trace.reload );
+	const stopTrace = async () => trace.setData( await api.stopTrace() );
 	// /wp/v2/settings answers 403 without manage_options; then the tab is left out.
 	const canSettings = form.state !== 'error';
 
@@ -25,7 +33,14 @@ function Main() {
 		{
 			id: 'overview',
 			label: __( 'Overview', 'fair-redirect' ),
-			content: <Overview refresh={ refresh } onChanged={ changed } />,
+			content: (
+				<Overview
+					refresh={ refresh }
+					onChanged={ changed }
+					trace={ trace.data }
+					onStopTrace={ stopTrace }
+				/>
+			),
 		},
 		{
 			id: 'redirects',
@@ -60,9 +75,15 @@ function Main() {
 			),
 		},
 		{
-			id: 'import',
-			label: __( 'Import & export', 'fair-redirect' ),
-			content: <ImportExport onChanged={ changed } />,
+			id: 'tools',
+			label: __( 'Tools', 'fair-redirect' ),
+			content: (
+				<Tools
+					trace={ trace }
+					onTraceChange={ trace.setData }
+					onChanged={ changed }
+				/>
+			),
 		},
 	];
 	if ( canSettings ) {
@@ -101,6 +122,18 @@ function Main() {
 					href: 'https://wordpress.org/support/plugin/fair-redirect/',
 				},
 			] }
+			// A running trace changes behaviour (every redirect is recorded), so it stays visible (design.md).
+			badges={
+				tracing && trace.data ? (
+					<Badge intent="medium">
+						{ sprintf(
+							/* translators: %d: minutes left */
+							__( 'Tracing redirects, %d min', 'fair-redirect' ),
+							minutesLeft( trace.data )
+						) }
+					</Badge>
+				) : undefined
+			}
 			tabs={ tabs }
 		/>
 	);

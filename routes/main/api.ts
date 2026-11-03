@@ -129,6 +129,36 @@ export type ImportSource = {
 	notes: string;
 };
 
+export type TraceEntry = {
+	id: string;
+	time: string;
+	method: string;
+	url: string;
+	target: string;
+	code: number;
+	by: string;
+	context: string;
+	logged_in: boolean;
+	redirect_id: number;
+	origin: {
+		type: string;
+		slug: string;
+		name?: string;
+		file?: string;
+		line?: number;
+		function?: string;
+	};
+	frames: string[];
+};
+
+export type TraceState = {
+	active: boolean;
+	until: string | null;
+	started: string | null;
+	now: string;
+	entries: TraceEntry[];
+};
+
 /** One line of a dry run: what the redirect will be, and the item to send back when it is chosen. */
 export type PreviewItem = {
 	key: string;
@@ -274,6 +304,20 @@ export const api = {
 			path: `${ NS }/import/${ source }/items`,
 			method: 'POST',
 			data: { items },
+		} ),
+	trace: () => apiFetch< TraceState >( { path: `${ NS }/trace` } ),
+	startTrace: ( minutes: number ) =>
+		apiFetch< TraceState >( {
+			path: `${ NS }/trace`,
+			method: 'POST',
+			data: { minutes },
+		} ),
+	stopTrace: () =>
+		apiFetch< TraceState >( { path: `${ NS }/trace`, method: 'DELETE' } ),
+	clearTrace: () =>
+		apiFetch< TraceState >( {
+			path: `${ NS }/trace/log`,
+			method: 'DELETE',
 		} ),
 	undoImport: ( source: string ) =>
 		apiFetch< { deleted: number } >( {

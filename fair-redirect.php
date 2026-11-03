@@ -149,7 +149,7 @@ add_action(
 				'redirects' => __( 'Redirects', 'fair-redirect' ),
 				'links'     => __( 'Short links', 'fair-redirect' ),
 				'errors'    => __( '404 errors', 'fair-redirect' ),
-				'import'    => __( 'Import & export', 'fair-redirect' ),
+				'tools'     => __( 'Tools', 'fair-redirect' ),
 				'settings'  => __( 'Settings', 'fair-redirect' ),
 			)
 		);
