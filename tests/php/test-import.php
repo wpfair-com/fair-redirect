@@ -82,31 +82,33 @@ class Test_Import extends WP_UnitTestCase {
 			)
 		);
 		$apache = $wpdb->insert_id;
-		$rows   = array(
+		// phpcs:disable WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- fixture in Redirection's format.
+		$rows = array(
 			array( '/old', 0, 'url', 'url', 301, '/new', null, 1, 'Plain' ),
 			array( '^/product/(\d+)$', 1, 'url', 'url', 302, '/shop/$1', null, 1, '' ),
 			array( '/gone', 0, 'error', 'url', 410, '', null, 1, '' ),
 			array( '/error-404', 0, 'error', 'url', 404, '', null, 1, '' ),
 			array( '/pass', 0, 'pass', 'url', 0, '/elsewhere', null, 1, '' ),
 			array(
-			'/members',
-			0,
-			'url',
-			'login',
-			301,
-			serialize(
-				array(
-				'logged_in'  => '/dashboard',
-				'logged_out' => '/login',
-				)
-			),
+				'/members',
+				0,
+				'url',
+				'login',
+				301,
+				serialize(
+					array(
+						'logged_in'  => '/dashboard',
+						'logged_out' => '/login',
+					)
+				),
 				null,
 				1,
 				'',
-			), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- fixture in Redirection's format.
+			),
 			array( '/case', 0, 'url', 'url', 301, '/x', '{"source":{"flag_case":false,"flag_query":"pass"}}', 1, '' ),
 			array( '/apache', 0, 'url', 'url', 301, '/x', null, 2, '' ),
 		);
+		// phpcs:enable WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize
 		foreach ( $rows as $row ) {
 			$wpdb->insert(
 				$items,
