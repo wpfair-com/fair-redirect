@@ -81,6 +81,8 @@ export type Overview = {
 		hits: number;
 		mobile: number;
 		bots: number;
+		short: number;
+		days: DayStat[];
 		top: { id: number; source: string; hits: number }[];
 	};
 	settings: { stats: boolean; log_404: boolean };

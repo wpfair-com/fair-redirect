@@ -101,6 +101,8 @@ const handler = async ( options: APIFetchOptions ) => {
 				hits: 1234,
 				mobile: 600,
 				bots: 100,
+				short: 99,
+				days: [],
 				top: [ { id: 1, source: '/old', hits: 1234 } ],
 			},
 			settings: { stats: true, log_404: true },

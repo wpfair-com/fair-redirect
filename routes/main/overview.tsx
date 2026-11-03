@@ -16,6 +16,7 @@ import { api } from './api';
 import { useCached } from './cache';
 import type { TraceState } from './api';
 import { minutesLeft } from './trace';
+import { DayChart, fillDays } from './stats';
 import { formatNumber } from './labels';
 
 export function Overview( {
@@ -134,6 +135,20 @@ export function Overview( {
 				<Stat
 					label={ __( 'Short links', 'fair-redirect' ) }
 					value={ formatNumber( data.short ) }
+					hint={
+						data.settings.stats
+							? sprintf(
+									/* translators: %s: number of clicks */
+									_n(
+										'%s click in 30 days',
+										'%s clicks in 30 days',
+										stats.short,
+										'fair-redirect'
+									),
+									formatNumber( stats.short )
+								)
+							: undefined
+					}
 				/>
 				<Stat
 					label={ __( 'Hits in 30 days', 'fair-redirect' ) }
@@ -172,6 +187,17 @@ export function Overview( {
 					}
 				/>
 			</StatGrid>
+			{ data.settings.stats && stats.hits > 0 && (
+				<Panel
+					title={ __( 'Hits per day', 'fair-redirect' ) }
+					description={ __(
+						'Every redirect and short link together. Counted without IP addresses or cookies.',
+						'fair-redirect'
+					) }
+				>
+					<DayChart days={ fillDays( stats.days ) } noun="hits" />
+				</Panel>
+			) }
 			{ stats.top.length > 0 && (
 				<Panel title={ __( 'Most used in 30 days', 'fair-redirect' ) }>
 					<ul className="fair-referrers">

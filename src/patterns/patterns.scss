@@ -4,7 +4,9 @@
 
 /* ---------------------------------------------------------------- Tokens */
 
-// Also on the boot stage, which draws the dark strip behind the header corners.
+// Also on the boot stage, which draws the dark strip behind the header corners, and on the body of the
+// plugin page: drawers and dialogs render in a portal outside .fair-plugin and need the same tokens.
+body:has(.fair-plugin),
 .boot-layout__stage:has(.fair-plugin),
 .fair-plugin {
 	// The only values not taken from --wpds-* tokens; one place, documented in docs/DESIGN.md.

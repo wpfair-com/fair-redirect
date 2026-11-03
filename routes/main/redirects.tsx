@@ -157,11 +157,7 @@ export function RedirectList( {
 			enableGlobalSearch: true,
 			render: ( { item } ) => (
 				<Stack direction="column" gap="xs">
-					<span className="fair-code">
-						{ isShort
-							? `${ window.location.host }${ item.source }`
-							: item.source }
-					</span>
+					<span className="fair-code">{ item.source }</span>
 					{ item.note && (
 						<Text variant="body-sm" className="fair-muted">
 							{ item.note }
@@ -181,7 +177,10 @@ export function RedirectList( {
 				item.target_type === 'none' ? (
 					<span className="fair-muted">–</span>
 				) : (
-					<span className="fair-code">
+					<span
+						className="fair-code fair-truncate"
+						title={ item.target_url }
+					>
 						{ item.target_title ||
 							( item.target_type === 'url'
 								? item.target

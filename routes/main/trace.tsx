@@ -59,6 +59,18 @@ const CONTEXTS: Record< string, string > = {
 	cron: __( 'Cron', 'fair-redirect' ),
 };
 
+/** A URL of this site as its path; other URLs stay whole. */
+export const shortUrl = ( url: string ): string => {
+	try {
+		const parsed = new URL( url, window.location.origin );
+		return parsed.host === window.location.host
+			? parsed.pathname + parsed.search
+			: url;
+	} catch {
+		return url;
+	}
+};
+
 /** Who sent the redirect, in words. */
 export const originName = ( entry: TraceEntry ): string => {
 	const { origin } = entry;
@@ -123,9 +135,11 @@ function Details( {
 					<Drawer.Content>
 						<Stack direction="column" gap="lg">
 							<Stack direction="column" gap="xs">
-								<span className="fair-code">{ entry.url }</span>
+								<span className="fair-code">
+									{ shortUrl( entry.url ) }
+								</span>
 								<Text variant="body-sm" className="fair-muted">
-									{ `→ ${ entry.code } ${ entry.target }` }
+									{ `→ ${ entry.code } ${ shortUrl( entry.target ) }` }
 								</Text>
 							</Stack>
 							{ entry.origin.type === 'core' &&
@@ -183,9 +197,13 @@ function Details( {
 									],
 									[
 										__( 'File', 'fair-redirect' ),
-										entry.origin.file
-											? `${ entry.origin.file }:${ entry.origin.line }`
-											: '–',
+										entry.origin.file ? (
+											<span className="fair-code">
+												{ `${ entry.origin.file }:${ entry.origin.line }` }
+											</span>
+										) : (
+											'–'
+										),
 									],
 									[
 										__( 'Function', 'fair-redirect' ),
@@ -285,9 +303,9 @@ export function TracePanel( {
 			enableGlobalSearch: true,
 			render: ( { item } ) => (
 				<Stack direction="column" gap="xs">
-					<span className="fair-code">{ item.url }</span>
+					<span className="fair-code">{ shortUrl( item.url ) }</span>
 					<Text variant="body-sm" className="fair-muted fair-code">
-						{ `→ ${ item.target }` }
+						{ `→ ${ shortUrl( item.target ) }` }
 					</Text>
 				</Stack>
 			),

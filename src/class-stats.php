@@ -90,11 +90,23 @@ class Stats {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own tables, admin only.
 		$totals = (array) $wpdb->get_row( $wpdb->prepare( 'SELECT COALESCE(SUM(hits),0) AS hits, COALESCE(SUM(mobile),0) AS mobile, COALESCE(SUM(bots),0) AS bots FROM %i WHERE day >= %s', $tables['stats'], $since ), ARRAY_A );
 		$top    = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT s.redirect_id AS id, r.source, SUM(s.hits) AS hits FROM %i s JOIN %i r ON r.id = s.redirect_id WHERE s.day >= %s GROUP BY s.redirect_id, r.source ORDER BY hits DESC LIMIT 5', $tables['stats'], $tables['redirects'], $since ), ARRAY_A );
+		$daily  = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT day, SUM(hits) AS hits, SUM(mobile) AS mobile, SUM(bots) AS bots FROM %i WHERE day >= %s GROUP BY day ORDER BY day ASC', $tables['stats'], $since ), ARRAY_A );
+		$short  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE(SUM(s.hits),0) FROM %i s JOIN %i r ON r.id = s.redirect_id WHERE s.day >= %s AND r.kind = 'short'", $tables['stats'], $tables['redirects'], $since ) );
 		// phpcs:enable
 		return array(
 			'hits'   => (int) ( $totals['hits'] ?? 0 ),
 			'mobile' => (int) ( $totals['mobile'] ?? 0 ),
 			'bots'   => (int) ( $totals['bots'] ?? 0 ),
+			'short'  => $short,
+			'days'   => array_map(
+				static fn( $row ) => array(
+					'day'    => $row['day'],
+					'hits'   => (int) $row['hits'],
+					'mobile' => (int) $row['mobile'],
+					'bots'   => (int) $row['bots'],
+				),
+				$daily
+			),
 			'top'    => array_map(
 				static fn( $row ) => array(
 					'id'     => (int) $row['id'],

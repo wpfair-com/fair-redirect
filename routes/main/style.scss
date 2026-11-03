@@ -216,6 +216,29 @@
 	overflow-wrap: anywhere;
 }
 
+// Long targets are cut with an ellipsis (the full URL is in the title) instead of widening the table.
+.fair-truncate {
+	display: block;
+	max-width: min(16rem, 22vw);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.fair-nowrap {
+	white-space: nowrap;
+}
+
+.fair-dates > * {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.fair-dates input {
+	width: 100%;
+	min-width: 0;
+}
+
 .fair-frames {
 	margin: 0;
 	padding-left: var(--wpds-dimension-padding-lg);
@@ -248,7 +271,7 @@
 @media (prefers-reduced-motion: no-preference) {
 	// Only the chart in the statistics drawer moves: it opens on request. Tabs never animate, so
 	// switching tabs stays calm. pathLength dashes break with non-scaling strokes, hence the clip.
-	.fair-chart__svg {
+	.fair-stats-panel .fair-chart__svg {
 		animation: fair-reveal 0.9s ease-out both;
 	}
 }

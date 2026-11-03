@@ -36,6 +36,16 @@ const STATUS = [
 	{ value: 'fixed', label: __( 'Fixed', 'fair-redirect' ) },
 ];
 
+/** Path of a URL of this site, shorter to read than the full URL. */
+const pathOf = ( url: string ): string => {
+	try {
+		const parsed = new URL( url );
+		return parsed.pathname + parsed.search;
+	} catch {
+		return url;
+	}
+};
+
 const VIEW: View = {
 	type: 'table',
 	titleField: 'url',
@@ -415,7 +425,7 @@ export function ErrorList( {
 													variant="body-sm"
 													className="fair-muted fair-code"
 												>
-													{ s.url }
+													{ pathOf( s.url ) }
 												</Text>
 											</Stack>
 											<Stack
@@ -424,6 +434,7 @@ export function ErrorList( {
 												align="center"
 											>
 												<Badge
+													className="fair-nowrap"
 													intent={
 														s.score >= 80
 															? 'stable'

@@ -549,7 +549,11 @@ export function Editor( {
 										set( { ignore_slash: value } )
 									}
 								/>
-								<Stack direction="row" gap="md">
+								<Stack
+									direction="row"
+									gap="md"
+									className="fair-dates"
+								>
 									<InputControl
 										type="datetime-local"
 										label={ __(

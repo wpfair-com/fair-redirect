@@ -41,7 +41,43 @@ const linePath = ( points: [ number, number ][] ) =>
 		)
 		.join( ' ' );
 
-export function DayChart( { days }: { days: DayStat[] } ) {
+/** Words of the chart: clicks of a short link, or hits of every redirect. */
+const NOUNS = {
+	clicks: {
+		day: ( n: number ) =>
+			/* translators: %s: number of clicks */
+			_n( '%s click', '%s clicks', n, 'fair-redirect' ),
+		total: ( n: number ) =>
+			/* translators: %s: number of clicks */
+			_n(
+				'%s click in the last 30 days',
+				'%s clicks in the last 30 days',
+				n,
+				'fair-redirect'
+			),
+	},
+	hits: {
+		day: ( n: number ) =>
+			/* translators: %s: number of hits */
+			_n( '%s hit', '%s hits', n, 'fair-redirect' ),
+		total: ( n: number ) =>
+			/* translators: %s: number of hits */
+			_n(
+				'%s hit in the last 30 days',
+				'%s hits in the last 30 days',
+				n,
+				'fair-redirect'
+			),
+	},
+};
+
+export function DayChart( {
+	days,
+	noun = 'clicks',
+}: {
+	days: DayStat[];
+	noun?: keyof typeof NOUNS;
+} ) {
 	const max = Math.max( 1, ...days.map( ( d ) => d.hits ) );
 	const total = days.reduce( ( sum, d ) => sum + d.hits, 0 );
 	const x = ( i: number ) => ( i / Math.max( 1, days.length - 1 ) ) * 100;
@@ -113,13 +149,7 @@ export function DayChart( { days }: { days: DayStat[] } ) {
 								<strong>{ dayLabel( d.day ) }</strong>
 								<span>
 									{ sprintf(
-										/* translators: %s: number of clicks */
-										_n(
-											'%s click',
-											'%s clicks',
-											d.hits,
-											'fair-redirect'
-										),
+										NOUNS[ noun ].day( d.hits ),
 										formatNumber( d.hits )
 									) }
 								</span>
@@ -144,13 +174,7 @@ export function DayChart( { days }: { days: DayStat[] } ) {
 			<figcaption className="fair-chart__legend">
 				<span className="fair-chart__key">
 					{ sprintf(
-						/* translators: %s: number of clicks */
-						_n(
-							'%s click in the last 30 days',
-							'%s clicks in the last 30 days',
-							total,
-							'fair-redirect'
-						),
+						NOUNS[ noun ].total( total ),
 						formatNumber( total )
 					) }
 				</span>
@@ -202,6 +226,7 @@ export function StatsPanel( { redirect }: { redirect: Redirect } ) {
 		return <SkeletonBlock rows={ 4 } />;
 	}
 	const days = fillDays( stats.days );
+	const isShort = redirect.kind === 'short';
 	const hits = days.reduce( ( sum, d ) => sum + d.hits, 0 );
 	const mobile = days.reduce( ( sum, d ) => sum + d.mobile, 0 );
 	const bots = days.reduce( ( sum, d ) => sum + d.bots, 0 );
@@ -215,11 +240,15 @@ export function StatsPanel( { redirect }: { redirect: Redirect } ) {
 				columns={ 2 }
 				items={ [
 					[
-						__( 'Clicks in total', 'fair-redirect' ),
+						isShort
+							? __( 'Clicks in total', 'fair-redirect' )
+							: __( 'Hits in total', 'fair-redirect' ),
 						formatNumber( redirect.hits ),
 					],
 					[
-						__( 'Last click', 'fair-redirect' ),
+						isShort
+							? __( 'Last click', 'fair-redirect' )
+							: __( 'Last hit', 'fair-redirect' ),
 						formatDate( redirect.last_hit ),
 					],
 					[
@@ -232,7 +261,7 @@ export function StatsPanel( { redirect }: { redirect: Redirect } ) {
 					],
 				] }
 			/>
-			<DayChart days={ days } />
+			<DayChart days={ days } noun={ isShort ? 'clicks' : 'hits' } />
 			<Text variant="heading-sm">
 				{ __( 'Where visitors came from', 'fair-redirect' ) }
 			</Text>
