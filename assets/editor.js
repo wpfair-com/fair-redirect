@@ -1,6 +1,7 @@
 /**
  * Block editor: after a save, shows the notices of Fair Redirect (automatic redirect created, with Undo).
  * Plain script without a build step; the texts and links come translated from the REST route.
+ * @param wp
  */
 ( function ( wp ) {
 	const { subscribe, select, dispatch } = wp.data;
@@ -21,9 +22,14 @@
 							notice.message,
 							{
 								isDismissible: true,
-								actions: notice.actions.map( function ( action ) {
-									return { label: action.label, url: action.url };
-								} ),
+								actions: notice.actions.map(
+									function ( action ) {
+										return {
+											label: action.label,
+											url: action.url,
+										};
+									}
+								),
 							}
 						);
 					} );
