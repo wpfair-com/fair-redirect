@@ -2,7 +2,7 @@
 
 Where other redirect plugins keep their redirects and 404 logs, read from their code, so the importers (#18 to #37) and the onboarding notice (#38) know what to read and what to watch out for. Research of 2026-11-03 for #1.
 
-Method: metadata from the WordPress.org API, the latest stable ZIPs unpacked in `~/Projekte/wpfair/plugin-research/fair-redirects/<slug>/` (outside git, read only) and read with grep and sed. No foreign code was run, so runtime behaviour is inferred from the code. Premium-only parts come from other plugins' importers and vendor docs and carry a confidence tag: **[code]** read in the source, **[importer]** read in another plugin's importer, **[docs]** vendor docs or web, **[unverified]** not confirmed. File paths and line numbers refer to the unpacked copies, so a later agent can recheck them after an update.
+Method: metadata from the WordPress.org API, the latest stable ZIPs unpacked in `~/Projekte/wpfair/plugin-research/fair-redirect/<slug>/` (outside git, read only) and read with grep and sed. No foreign code was run, so runtime behaviour is inferred from the code. Premium-only parts come from other plugins' importers and vendor docs and carry a confidence tag: **[code]** read in the source, **[importer]** read in another plugin's importer, **[docs]** vendor docs or web, **[unverified]** not confirmed. File paths and line numbers refer to the unpacked copies, so a later agent can recheck them after an update.
 
 Recheck a source before its importer ships and whenever its plugin has a new major version.
 
@@ -607,7 +607,7 @@ Evidence: Rank Math's SEOPress importer (`RM/includes/admin/importers/class-seop
 
 ## Further plugins
 
-Research date: 2026-11-03. Method: WordPress.org plugin API (`query_plugins` for `redirect`, `404`, `301`, `redirection`, `short link`, `url redirect`, `link cloaking`, `broken link`, 2 pages each; `plugin_information` per slug), `latest-stable.zip` per plugin unzipped into `~/Projekte/wpfair/plugin-research/fair-redirects/<slug>/`, read with grep/sed/cat only. Nothing was executed or installed. Everything below is read from source; no plugin was run, so no behaviour was observed at runtime. Install counts are the API's rounded buckets.
+Research date: 2026-11-03. Method: WordPress.org plugin API (`query_plugins` for `redirect`, `404`, `301`, `redirection`, `short link`, `url redirect`, `link cloaking`, `broken link`, 2 pages each; `plugin_information` per slug), `latest-stable.zip` per plugin unzipped into `~/Projekte/wpfair/plugin-research/fair-redirect/<slug>/`, read with grep/sed/cat only. Nothing was executed or installed. Everything below is read from source; no plugin was run, so no behaviour was observed at runtime. Install counts are the API's rounded buckets.
 
 Redirection (5.10.1) importers, read from `redirection/redirection/includes/import-export/importer/class-plugin-registry.php` and the CLI help (`includes/plugin/class-cli.php:125`): `wp-simple-redirect`, `seo-redirection`, `safe-redirect-manager`, `wordpress-old-slugs`, `rank-math`, `quick-redirects`, `pretty-links`, `seopress`, `slim-seo`, `eps-301-redirects`, `yoast-seo`. Not covered by others and therefore researched here: SEO Redirection, Pretty Links, Slim SEO, WordPress old slugs (core).
 
@@ -721,7 +721,7 @@ Priority: A = real redirect manager or large base with its own data, worth an im
 - Version 5.8, 200,000 installs, last updated 2026-10-24. Publisher Clogica (same as SEO Redirection).
 - Storage: no per-URL rules. Option `options-404-redirect-group` (`OPTIONS404`, `all-404-redirect-to-homepage.php:16`): `p404_redirect_to` (target URL, default `site_url()`), `p404_status` ('1' on), `p404_redirect_type` ('301' or '302' only, `:589-593`), `p404_execlude_media`, `p404_logging_status`, `p404_logging_expiration_date`, `img_p404_status`, `image_id_p404_redirect_to`, `links` (counter).
 - 404 log: table `{prefix}redirects_404` (`functions.php:82-99`): `id`, `url` TEXT, `ip_address` varchar(45), `referrer` TEXT, `count`, `last_redirected`, `created_at`. One row per URL with a counter; written only when the plugin redirects a 404.
-- Mapping: one global fallback rule "any unmatched request -> `p404_redirect_to`". Fair Redirects can only import this if it has a global 404 fallback setting; otherwise only the log is useful. The log rows are 404 URLs, not redirects.
+- Mapping: one global fallback rule "any unmatched request -> `p404_redirect_to`". Fair Redirect can only import this if it has a global 404 fallback setting; otherwise only the log is useful. The log rows are 404 URLs, not redirects.
 - Detection: `get_option('options-404-redirect-group')`, and `SELECT COUNT(*) FROM {prefix}redirects_404`.
 - Survives uninstall: yes. `uninstall.php` only clears an htaccess marker for images in uploads.
 
@@ -881,7 +881,7 @@ Priority: A = real redirect manager or large base with its own data, worth an im
 
 ### WordPress core: old slugs (`_wp_old_slug`)
 
-- Not a plugin; Redirection has an importer for it, so it is on the market's list. Post meta `_wp_old_slug`, one row per previous slug, written by core `wp_check_for_changed_slugs`. The importer joins published posts of public post types except attachments (`class-wordpress-old-slugs.php:70-90`) and maps old slug -> `get_permalink()`. Core already redirects these at runtime on a 404, so importing is only useful when Fair Redirects should own them. It also offers `delete_source` to remove the meta.
+- Not a plugin; Redirection has an importer for it, so it is on the market's list. Post meta `_wp_old_slug`, one row per previous slug, written by core `wp_check_for_changed_slugs`. The importer joins published posts of public post types except attachments (`class-wordpress-old-slugs.php:70-90`) and maps old slug -> `get_permalink()`. Core already redirects these at runtime on a 404, so importing is only useful when Fair Redirect should own them. It also offers `delete_source` to remove the meta.
 - Detection: `SELECT COUNT(*) FROM {prefix}postmeta pm JOIN {prefix}posts p ON p.ID = pm.post_id WHERE pm.meta_key = '_wp_old_slug' AND pm.meta_value <> '' AND p.post_status = 'publish'`.
 
 ### Not verified (further plugins)
