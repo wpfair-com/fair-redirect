@@ -2,7 +2,7 @@
 
 ## What the plugin does
 
-Fair Redirects redirects old URLs to new ones and shows which URLs on the site end in a 404 error. It creates redirects when a permalink changes, counts hits without storing personal data, and imports the redirects of 29 other plugins, offered right after activation. Free in the WordPress.org directory, no Pro version, no limits.
+Fair Redirect redirects old URLs to new ones and shows which URLs on the site end in a 404 error. It creates redirects when a permalink changes, counts hits without storing personal data, and imports the redirects of 29 other plugins, offered right after activation. Free in the WordPress.org directory, no Pro version, no limits.
 
 This file describes the target of V1 (milestone V1, issues #1 to #40). A part that is not built yet links its issue; the issue says what is done.
 
@@ -10,7 +10,7 @@ This file describes the target of V1 (milestone V1, issues #1 to #40). A part th
 
 | Path | Holds |
 |---|---|
-| `fair-redirects.php` | Plugin header, loads `build/build.php` and `src/`, admin menu, translations, activation |
+| `fair-redirect.php` | Plugin header, loads `build/build.php` and `src/`, admin menu, translations, activation |
 | `uninstall.php` | Drops the tables, options, capability and cron events unless "Keep redirects" is on |
 | `src/settings.php` | The settings option: defaults, schema, sanitizing, preload (#15) |
 | `src/schema.php` | Migration runner and migrations, ported from wpfair-com/boilerplate#62 (#4) |
@@ -19,10 +19,10 @@ This file describes the target of V1 (milestone V1, issues #1 to #40). A part th
 | `src/class-redirector.php` | Front-end hooks: match, count, send (#5, #8) |
 | `src/class-auto-redirects.php` | Redirects on permalink changes, trash and delete notices (#9) |
 | `src/class-error-log.php` | 404 logging, filters, cleanup (#12) |
-| `src/rest/` | One `WP_REST_Controller` per resource under `fair-redirects/v1` (#6, #12, #14, #16, #17) |
+| `src/rest/` | One `WP_REST_Controller` per resource under `fair-redirect/v1` (#6, #12, #14, #16, #17) |
 | `src/import/` | Import framework and one source class per plugin (#17, #18 to #37) |
 | `src/class-onboarding.php` | The import notice after activation (#38) |
-| `src/class-cli.php` | `wp fair-redirects` (#39) |
+| `src/class-cli.php` | `wp fair-redirect` (#39) |
 | `src/patterns/` | Admin UI patterns from the boilerplate (list in `docs/DESIGN.md`); do not fork, backport instead |
 | `routes/main/` | The admin page: tabs Overview, Redirects, 404 errors, Import & export, Settings (#3) |
 | `routes/dev/` | The Development page, local only, never ships |
@@ -30,13 +30,13 @@ This file describes the target of V1 (milestone V1, issues #1 to #40). A part th
 | `languages/`, `bin/`, `tests/` | As in the boilerplate; PHPUnit in `tests/php/` |
 | `docs/` | This file, `DESIGN.md`, `IMPORT-SOURCES.md` (where other plugins store their data, #1) |
 
-Class files live in the namespace `Fair\Redirects`; functions and hooks are prefixed `fair_redirects_`.
+Class files live in the namespace `Fair\Redirect`; functions and hooks are prefixed `fair_redirect_`.
 
 ### How a route becomes a menu page
 
-1. `package.json` lists the page IDs in `wpPlugin.pages`; `routes/main/package.json` maps the route to the page `fair-redirects`.
-2. `pnpm build` runs `@wordpress/build`. It generates, per page, the slug `<page>-wp-admin`, a render callback `fair_redirects_<page>_wp_admin_render_page` and the hook `<page>-wp-admin_init`; `bin/patch-build.mts` then makes that PHP pass Plugin Check.
-3. `fair_redirects_register_menu()` in the main file adds the top-level entry, one submenu entry per page and one per further tab (`&tab=redirects`). Pages missing from the build are skipped, not fatal. Every entry checks `fair_redirects_manage`.
+1. `package.json` lists the page IDs in `wpPlugin.pages`; `routes/main/package.json` maps the route to the page `fair-redirect`.
+2. `pnpm build` runs `@wordpress/build`. It generates, per page, the slug `<page>-wp-admin`, a render callback `fair_redirect_<page>_wp_admin_render_page` and the hook `<page>-wp-admin_init`; `bin/patch-build.mts` then makes that PHP pass Plugin Check.
+3. `fair_redirect_register_menu()` in the main file adds the top-level entry, one submenu entry per page and one per further tab (`&tab=redirects`). Pages missing from the build are skipped, not fatal. Every entry checks `fair_redirect_manage`.
 4. The route's `stage` renders `PluginPage` (`src/patterns/core.tsx`): header, tabs, content, save bar. The active tab lives in the URL.
 5. Strings in the route go through `@wordpress/i18n`; the main file gives every route module the plugin's text domain and the bundled JSON translations.
 
@@ -48,18 +48,18 @@ Most `@wordpress/*` packages are not bundled: the page uses the copy inside Word
 
 | Name | Type | Content | Removed on uninstall |
 |---|---|---|---|
-| `{prefix}fair_redirects` | table | one row per redirect or short link, see below | yes, unless "Keep redirects" |
-| `{prefix}fair_redirects_404` | table | one row per URL that ended in a 404: `url`, `url_hash` (unique), `hits`, `first_seen`, `last_seen`, `referrer`, `agent`, `status` (open, ignored, fixed), `redirect_id` | yes, unless "Keep redirects" |
-| `{prefix}fair_redirects_stats` | table | per redirect and UTC day: `hits`, `mobile`, `bots`; primary key `(redirect_id, day)` | yes, unless "Keep redirects" |
-| `{prefix}fair_redirects_referrers` | table | per redirect and referring host: `hits`, `last_seen` | yes, unless "Keep redirects" |
-| `fair_redirects_settings` | option | settings of #15, defaults in `src/settings.php` | yes |
-| `fair_redirects_db_version` | option, autoloaded | schema version (`src/schema.php`) | yes |
-| `fair_redirects_patterns` | option, autoloaded | compiled wildcard and regex redirects, rebuilt on every change | yes |
-| `fair_redirects_onboarding` | option | detected import sources and whether the notice was dismissed (#38) | yes |
-| `fair_redirects_manage` | capability | given to administrators on activation, to further roles in the settings | yes |
-| `fair_redirects_daily` | cron event | cleanup of the 404 log and old statistics | yes |
+| `{prefix}fair_redirect` | table | one row per redirect or short link, see below | yes, unless "Keep redirects" |
+| `{prefix}fair_redirect_404` | table | one row per URL that ended in a 404: `url`, `url_hash` (unique), `hits`, `first_seen`, `last_seen`, `referrer`, `agent`, `status` (open, ignored, fixed), `redirect_id` | yes, unless "Keep redirects" |
+| `{prefix}fair_redirect_stats` | table | per redirect and UTC day: `hits`, `mobile`, `bots`; primary key `(redirect_id, day)` | yes, unless "Keep redirects" |
+| `{prefix}fair_redirect_referrers` | table | per redirect and referring host: `hits`, `last_seen` | yes, unless "Keep redirects" |
+| `fair_redirect_settings` | option | settings of #15, defaults in `src/settings.php` | yes |
+| `fair_redirect_db_version` | option, autoloaded | schema version (`src/schema.php`) | yes |
+| `fair_redirect_patterns` | option, autoloaded | compiled wildcard and regex redirects, rebuilt on every change | yes |
+| `fair_redirect_onboarding` | option | detected import sources and whether the notice was dismissed (#38) | yes |
+| `fair_redirect_manage` | capability | given to administrators on activation, to further roles in the settings | yes |
+| `fair_redirect_daily` | cron event | cleanup of the 404 log and old statistics | yes |
 
-Columns of `{prefix}fair_redirects`: `id`, `source` (path with leading slash, or pattern), `source_hash` (md5 of the normalised source, indexed), `match_type` (exact, wildcard, regex), `ignore_case`, `ignore_slash`, `query_mode` (pass, ignore, exact), `target_type` (url, post, term, none), `target`, `target_id`, `status_code` (301, 302, 303, 307, 308, 410, 451), `conditions` (JSON, #8), `group_name`, `note`, `enabled`, `position`, `starts_at`, `ends_at` (UTC), `hits`, `last_hit`, `origin` (manual, auto, `import:<source>`, `import-file`), `kind` (redirect, short), `nofollow`, `created_by`, `created_at`, `updated_at`.
+Columns of `{prefix}fair_redirect`: `id`, `source` (path with leading slash, or pattern), `source_hash` (md5 of the normalised source, indexed), `match_type` (exact, wildcard, regex), `ignore_case`, `ignore_slash`, `query_mode` (pass, ignore, exact), `target_type` (url, post, term, none), `target`, `target_id`, `status_code` (301, 302, 303, 307, 308, 410, 451), `conditions` (JSON, #8), `group_name`, `note`, `enabled`, `position`, `starts_at`, `ends_at` (UTC), `hits`, `last_hit`, `origin` (manual, auto, `import:<source>`, `import-file`), `kind` (redirect, short), `nofollow`, `created_by`, `created_at`, `updated_at`.
 
 Nothing personal is stored: no IP addresses, no cookies. The 404 log keeps the last referrer and user agent only when the settings allow it, and is cleaned by age and by a row limit.
 
@@ -69,35 +69,35 @@ Nothing personal is stored: no IP addresses, no cookies. The 404 log keeps the l
 
 ## Entry points
 
-- Admin page `admin.php?page=fair-redirects-wp-admin` with the tabs Overview, Redirects, 404 errors, Import & export, Settings; capability `fair_redirects_manage`.
+- Admin page `admin.php?page=fair-redirect-wp-admin` with the tabs Overview, Redirects, 404 errors, Import & export, Settings; capability `fair_redirect_manage`.
 - Notices on the Plugins screen only: the import offer after activation (#38). In the editors: the undo notice after an automatic redirect (#9).
-- REST under `fair-redirects/v1`, every route with a `permission_callback` on `fair_redirects_manage`, nonce from `apiFetch`:
+- REST under `fair-redirect/v1`, every route with a `permission_callback` on `fair_redirect_manage`, nonce from `apiFetch`:
   - `redirects`, `redirects/<id>`, `redirects/batch` (#6)
   - `404s`, `404s/<id>`, `404s/batch`, `404s/<id>/suggestions` (#12, #13)
   - `test` (URL tester), `health` (#14)
   - `import/sources`, `import/<source>` (dry run and run), `import/file`, `export` (#16, #17)
-- Settings through the core route `/wp/v2/settings` (field `fair_redirects_settings`).
-- WP-CLI `wp fair-redirects` (#39).
-- Hooks for other code: `fair_redirects_matched` (filter, change or cancel a redirect before it is sent), `fair_redirects_protected_paths` (filter, paths never redirected), `fair_redirects_import_sources` (filter, add an import source), `fair_redirects_migration_failed` (action). Names are final once released.
+- Settings through the core route `/wp/v2/settings` (field `fair_redirect_settings`).
+- WP-CLI `wp fair-redirect` (#39).
+- Hooks for other code: `fair_redirect_matched` (filter, change or cancel a redirect before it is sent), `fair_redirect_protected_paths` (filter, paths never redirected), `fair_redirect_import_sources` (filter, add an import source), `fair_redirect_migration_failed` (action). Names are final once released.
 
 ## Request flow
 
-1. `fair_redirects_redirect_early()` runs on `template_redirect` at priority 1 for front-end GET and HEAD requests only. Admin, login, REST, cron, AJAX, XML-RPC and the paths of `fair_redirects_protected_paths` never redirect.
+1. `fair_redirect_redirect_early()` runs on `template_redirect` at priority 1 for front-end GET and HEAD requests only. Admin, login, REST, cron, AJAX, XML-RPC and the paths of `fair_redirect_protected_paths` never redirect.
 2. The path is normalised (relative to the home URL, decoded, one leading slash). With no redirects stored, nothing else happens: no query.
 3. Exact redirects: one indexed query on `source_hash`, with the four combinations of case and trailing slash. Candidates are checked against date window, query mode and conditions.
-4. Wildcard and regex redirects come from the autoloaded option `fair_redirects_patterns`, in `position` order. No query.
-5. A match sends the status code (410 and 451 without target) with `X-Redirect-By: Fair Redirects`, counts the hit (one `INSERT … ON DUPLICATE KEY UPDATE` on the daily stats row and the redirect's counter) and exits.
+4. Wildcard and regex redirects come from the autoloaded option `fair_redirect_patterns`, in `position` order. No query.
+5. A match sends the status code (410 and 451 without target) with `X-Redirect-By: Fair Redirect`, counts the hit (one `INSERT … ON DUPLICATE KEY UPDATE` on the daily stats row and the redirect's counter) and exits.
 6. Redirects with the condition "only when the page does not exist" are checked again after WordPress decided the request is a 404. Then the 404 log records the URL (#12).
 
 At most one query per page view for redirects, plus one write when a redirect fires or a 404 is logged.
 
 ## Import
 
-`src/import/` holds one class per source plugin, each with `detect()` (cheap count) and `read()` (normalised redirects and 404 entries). The import is read-only towards the other plugin, runs in batches through REST, skips what already exists (same normalised source and match type) and marks rows with `origin = import:<source>`, so one import can be undone as a whole. `docs/IMPORT-SOURCES.md` lists the formats; the onboarding notice (#38) runs the detection once after activation and caches the result in `fair_redirects_onboarding`.
+`src/import/` holds one class per source plugin, each with `detect()` (cheap count) and `read()` (normalised redirects and 404 entries). The import is read-only towards the other plugin, runs in batches through REST, skips what already exists (same normalised source and match type) and marks rows with `origin = import:<source>`, so one import can be undone as a whole. `docs/IMPORT-SOURCES.md` lists the formats; the onboarding notice (#38) runs the detection once after activation and caches the result in `fair_redirect_onboarding`.
 
 ## Decisions
 
-- 2026-11-03: Slug and repository are `fair-redirects`, display name Fair Redirects. The Notion decision of 02.11. names `fair-redirect`; open entry in the decision log.
+- 2026-11-03: Slug `fair-redirect`, display name Fair Redirect, as decided in Notion on 02.11. and confirmed by Chris; the repository keeps the name `fair-redirects`. #41.
 - 2026-11-03: The feature set of the earlier prototype (`_archiv/fair-plugins-test/fair-redirects`) is rebuilt on the boilerplate, not copied. Minimum PHP 8.2 and WordPress 7.0 instead of 7.4 and 6.2.
 - 2026-11-03: Own tables instead of posts or options: one indexed lookup per page view, regardless of the number of redirects. Pattern redirects in an autoloaded option, so they cost no query.
 - 2026-11-03: The 404 log has one row per URL with a counter, not one row per hit, so a scan cannot fill the database.
@@ -110,5 +110,5 @@ At most one query per page view for redirects, plus one write when a redirect fi
 
 - Plugin Check reports 9 warnings in the PHP that `@wordpress/build` generates and one for `load_plugin_textdomain()`; see the boilerplate README.
 - Server-side export (.htaccess, Nginx) leaves out redirects with conditions or a date window, because the web server cannot evaluate them.
-- Redirects handled by the web server or a page cache run before WordPress; Fair Redirects cannot see or count them. The URL tester says so when a cached response differs.
+- Redirects handled by the web server or a page cache run before WordPress; Fair Redirect cannot see or count them. The URL tester says so when a cached response differs.
 - AIOSEO Pro and Yoast SEO Premium store redirects in formats that are not public; their importers rely on other plugins' importers until we have real data (#20, #21).
