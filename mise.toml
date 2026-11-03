@@ -1,0 +1,6 @@
+# Node and pnpm for the plugin build, git-cliff for CHANGELOG.md (`pnpm changelog`). mise is the only
+# version manager.
+[tools]
+node = "26.13.0"
+pnpm = "12.16.1"
+git-cliff = "2.14.2"

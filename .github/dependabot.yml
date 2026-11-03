@@ -1,0 +1,46 @@
+# Dependency updates as pull requests (.wpfair/.claude/rules/security.md). Weekly, one pull request for minor
+# and patch updates and a separate one for majors, so a major never blocks the small updates (#51).
+# Majors of @wordpress/* change code that runs inside WordPress: before merging, check the admin pages on
+# WordPress 7.0 and the latest version.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Held back on purpose (README, Dependencies); remove an entry once its blocker is gone.
+    ignore:
+      # Follows the Node version in mise.toml.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      # @wordpress/build 0.26 requires @wordpress/theme below 3.
+      - dependency-name: '@wordpress/theme'
+        update-types: ['version-update:semver-major']
+      # typescript-eslint does not support TypeScript 7 yet.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+    groups:
+      npm:
+        patterns: ['*']
+        update-types: [minor, patch]
+      npm-major:
+        patterns: ['*']
+        update-types: [major]
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      composer:
+        patterns: ['*']
+        update-types: [minor, patch]
+      composer-major:
+        patterns: ['*']
+        update-types: [major]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']

@@ -1,0 +1,47 @@
+# Not part of the release ZIP (`pnpm dist`, rsync patterns). A leading slash means the plugin folder only:
+# /routes is the route source, build/routes the built routes that ship. bin/dist.mts fails if source, tests
+# or the agent rules would still ship.
+/.wpfair
+/.claude
+/CLAUDE.md
+/AGENTS.md
+/README.md
+/CHANGELOG.md
+/docs
+/tests
+/bin
+/routes
+/.github
+/.wordpress-org
+/.git
+/.gitignore
+/.gitmodules
+/.distignore
+/.editorconfig
+/.idea
+/mise.toml
+/mise.lock
+/cliff.toml
+/.npmrc
+/pnpm-workspace.yaml
+/node_modules
+/vendor
+/dist
+/src/**/*.ts
+/src/**/*.tsx
+/src/**/*.scss
+/package.json
+/pnpm-lock.yaml
+/composer.json
+/composer.lock
+/phpcs.xml.dist
+/phpunit.xml.dist
+/.phpunit.result.cache
+/tsconfig.json
+/eslint.config.mjs
+/types.d.ts
+/compose.yaml
+/.env
+/.env.*
+.DS_Store
+*.log

@@ -1,0 +1,542 @@
+/**
+ * Core patterns for plugin pages: page frame, save bar, stats, settings rows.
+ * Built on `@wordpress/ui` and design tokens only. Add new patterns here first, then use them in routes.
+ */
+import { Page } from '@wordpress/admin-ui';
+import {
+	Children,
+	createContext,
+	useContext,
+	useEffect,
+	useState,
+} from '@wordpress/element';
+import { __, _n, sprintf } from '@wordpress/i18n';
+import { ThemeProvider } from '@wordpress/theme';
+import { copySmall, lock } from '@wordpress/icons';
+import {
+	Badge,
+	Button,
+	Card,
+	Icon,
+	IconButton,
+	InputControl,
+	Link,
+	Stack,
+	SwitchControl,
+	Tabs,
+	Text,
+} from '@wordpress/ui';
+import type { CSSProperties, ReactNode } from 'react';
+import { markSubmenu, readTab } from './tabs';
+import './patterns.scss';
+
+/* ------------------------------------------------------------------ Page */
+
+// WordPress 7 blue, the @wordpress/theme default and the admin menu color; set here so one value
+// controls hover, active, focus and selection of every page (docs/DESIGN.md).
+const PRIMARY = '#3858e9';
+
+// WordPress 7.0 ships @wordpress/theme without a public ThemeProvider (7.1 has it), and the package runs from
+// WordPress, so the import is undefined there (#54). Without it the page keeps the default, the same blue.
+function NoTheme( {
+	children,
+}: {
+	color: { primary: string };
+	children: ReactNode;
+} ) {
+	return <>{ children }</>;
+}
+
+const TabContext = createContext< ( id: string ) => void >( () => {} );
+
+/** Switch the tab from inside the content, e.g. an empty state that sends the user to Settings: `useGoToTab()( 'settings' )`. */
+export const useGoToTab = () => useContext( TabContext );
+
+export type PluginTab = {
+	id: string;
+	label: string;
+	content: ReactNode;
+	/** Bar fixed at the bottom, e.g. <SaveBar />. Only for tabs with settings to save. */
+	footer?: ReactNode;
+	/** "narrow" (forms, settings) or "full" (tables, lists). */
+	width?: 'narrow' | 'full';
+};
+
+/** Help link on the right of the tab bar, e.g. Documentation or Support. Opens in a new tab. */
+export type PluginLink = { label: string; href: string };
+
+/**
+ * Frame of every plugin page: header (title, badges, actions) → tabs → scrolling content → optional footer.
+ */
+export function PluginPage( {
+	title,
+	subTitle,
+	badges,
+	actions,
+	tabs,
+	links = [],
+}: {
+	title: string;
+	subTitle?: string;
+	badges?: ReactNode;
+	actions?: ReactNode;
+	tabs: PluginTab[];
+	links?: PluginLink[];
+} ) {
+	const [ active, setActive ] = useState( () =>
+		readTab(
+			window.location.search,
+			tabs.map( ( tab ) => tab.id )
+		)
+	);
+	const current = tabs.find( ( tab ) => tab.id === active ) ?? tabs[ 0 ];
+
+	// Keep the tab in the URL (?tab=…) so reloads and links open the same tab.
+	const select = ( id: string ) => {
+		setActive( id );
+		const url = new URL( window.location.href );
+		url.searchParams.set( 'tab', id );
+		window.history.replaceState( null, '', url );
+		markSubmenu( id, tabs[ 0 ].id );
+	};
+
+	const Theme = ThemeProvider ?? NoTheme;
+
+	return (
+		<Theme color={ { primary: PRIMARY } }>
+			<TabContext.Provider value={ select }>
+				<Page
+					title={ title }
+					subTitle={ subTitle }
+					badges={ badges }
+					actions={ actions }
+					className="fair-plugin"
+				>
+					<Tabs.Root
+						value={ current.id }
+						onValueChange={ ( value ) => select( String( value ) ) }
+						className="fair-plugin__tabs-root"
+					>
+						{ ( tabs.length > 1 || links.length > 0 ) && (
+							<div className="fair-plugin__tabs">
+								{ tabs.length > 1 && (
+									<Tabs.List>
+										{ tabs.map( ( tab ) => (
+											<Tabs.Tab
+												key={ tab.id }
+												value={ tab.id }
+											>
+												{ tab.label }
+											</Tabs.Tab>
+										) ) }
+									</Tabs.List>
+								) }
+								{ links.length > 0 && (
+									<Stack
+										direction="row"
+										gap="lg"
+										className="fair-plugin__links"
+									>
+										{ links.map( ( link ) => (
+											<Link
+												key={ link.href }
+												href={ link.href }
+												openInNewTab
+											>
+												{ link.label }
+											</Link>
+										) ) }
+									</Stack>
+								) }
+							</div>
+						) }
+						<div className="fair-plugin__body">
+							{ /* One tab has no tab list, so its content is a plain region, not an orphaned tab panel. */ }
+							{ tabs.length > 1 ? (
+								tabs.map( ( tab ) => (
+									<Tabs.Panel
+										key={ tab.id }
+										value={ tab.id }
+										className={ `fair-plugin__panel fair-plugin__panel--${ tab.width ?? 'full' }` }
+									>
+										{ tab.content }
+									</Tabs.Panel>
+								) )
+							) : (
+								<div
+									className={ `fair-plugin__panel fair-plugin__panel--${ current.width ?? 'full' }` }
+								>
+									{ current.content }
+								</div>
+							) }
+						</div>
+						{ current.footer && (
+							<div className="fair-plugin__footer">
+								{ current.footer }
+							</div>
+						) }
+					</Tabs.Root>
+				</Page>
+			</TabContext.Provider>
+		</Theme>
+	);
+}
+
+/**
+ * Footer for settings tabs. Counts unsaved changes; both buttons are inactive at 0.
+ */
+export function SaveBar( {
+	changes,
+	onSave,
+	onDiscard,
+	saveDisabled = false,
+	saving = false,
+}: {
+	changes: number;
+	onSave: () => void;
+	onDiscard: () => void;
+	/** For example while a setting has an error. */
+	saveDisabled?: boolean;
+	/** While the request runs: Save shows progress, both buttons wait. */
+	saving?: boolean;
+} ) {
+	const text = changes
+		? sprintf(
+				/* translators: %d: number of unsaved changes */
+				_n(
+					'%d unsaved change',
+					'%d unsaved changes',
+					changes,
+					'fair-boilerplate'
+				),
+				changes
+			)
+		: __( 'No unsaved changes.', 'fair-boilerplate' );
+	return (
+		<Stack
+			direction="row"
+			justify="space-between"
+			align="center"
+			gap="lg"
+			className="fair-savebar"
+		>
+			<Text
+				render={ <span role="status" /> }
+				variant="body-sm"
+				className={ changes ? 'fair-savebar__dirty' : 'fair-muted' }
+			>
+				{ text }
+			</Text>
+			<Stack direction="row" gap="sm">
+				<Button
+					variant="minimal"
+					tone="neutral"
+					disabled={ ! changes || saving }
+					onClick={ onDiscard }
+				>
+					{ __( 'Discard changes', 'fair-boilerplate' ) }
+				</Button>
+				<Button
+					disabled={ ! changes || saveDisabled || saving }
+					loading={ saving }
+					loadingAnnouncement={ __( 'Saving…', 'fair-boilerplate' ) }
+					onClick={ onSave }
+				>
+					{ __( 'Save changes', 'fair-boilerplate' ) }
+				</Button>
+			</Stack>
+		</Stack>
+	);
+}
+
+/* ------------------------------------------------------------------ Stats */
+
+/**
+ * Row of up to 4 stats at the top of the Overview tab.
+ */
+export function StatGrid( { children }: { children: ReactNode } ) {
+	// Column count = number of stats (max. 4), so 3 stats leave no empty fourth column.
+	const count = Math.min( Children.toArray( children ).length, 4 );
+	return (
+		<div
+			className="fair-stats"
+			style={ { '--fair-stats-count': count } as CSSProperties }
+		>
+			{ children }
+		</div>
+	);
+}
+
+export function Stat( {
+	label,
+	value,
+	hint,
+}: {
+	label: string;
+	value: ReactNode;
+	hint?: ReactNode;
+} ) {
+	return (
+		<Card.Root className="fair-stat">
+			<Card.Content>
+				<Stack direction="column" gap="xs">
+					<Text variant="body-sm" className="fair-muted">
+						{ label }
+					</Text>
+					<Text variant="heading-xl" className="fair-stat__value">
+						{ value }
+					</Text>
+					{ hint && (
+						<Text variant="body-sm" className="fair-muted">
+							{ hint }
+						</Text>
+					) }
+				</Stack>
+			</Card.Content>
+		</Card.Root>
+	);
+}
+
+/* ------------------------------------------------------------------ Settings */
+
+/**
+ * Card with a classic head (title, one sentence, at most one action) and any content below.
+ */
+export function Panel( {
+	title,
+	description,
+	actions,
+	bodyClassName,
+	children,
+}: {
+	title: string;
+	description?: ReactNode;
+	actions?: ReactNode;
+	bodyClassName?: string;
+	children: ReactNode;
+} ) {
+	return (
+		<Card.Root className="fair-panel">
+			<Card.Header className="fair-panel__head">
+				<Stack
+					direction="row"
+					justify="space-between"
+					align="center"
+					gap="md"
+				>
+					<Stack direction="column" gap="xs">
+						<Card.Title>{ title }</Card.Title>
+						{ description && (
+							<Text variant="body-sm" className="fair-muted">
+								{ description }
+							</Text>
+						) }
+					</Stack>
+					{ actions }
+				</Stack>
+			</Card.Header>
+			<Card.Content className={ bodyClassName }>
+				{ children }
+			</Card.Content>
+		</Card.Root>
+	);
+}
+
+/**
+ * Panel that holds setting rows.
+ */
+export function SettingsGroup( {
+	title,
+	description,
+	children,
+}: {
+	title: string;
+	description?: ReactNode;
+	children: ReactNode;
+} ) {
+	return (
+		<Panel
+			title={ title }
+			description={ description }
+			bodyClassName="fair-settings__rows"
+		>
+			{ children }
+		</Panel>
+	);
+}
+
+/**
+ * One setting: label and one-sentence description on the left, control on the right. The control keeps its own label for screen readers.
+ */
+export function SettingRow( {
+	label,
+	description,
+	control,
+	error,
+	locked,
+	stacked = false,
+}: {
+	label: string;
+	description?: ReactNode;
+	control: ReactNode;
+	/** What is wrong and what to do; shown under the description. */
+	error?: string;
+	/** Why the option cannot be changed; shows a Locked badge and this sentence. The caller disables the control. */
+	locked?: string;
+	/** Control below the text at full width, for wide controls (chip selects). */
+	stacked?: boolean;
+} ) {
+	return (
+		<div
+			className={ `fair-setting${ stacked ? ' fair-setting--stacked' : '' }` }
+		>
+			<Stack direction="column" gap="xs">
+				<Stack direction="row" gap="sm" align="center">
+					<Text variant="body-md" className="fair-setting__label">
+						{ label }
+					</Text>
+					{ locked && (
+						<Badge intent="draft">
+							{ __( 'Locked', 'fair-boilerplate' ) }
+						</Badge>
+					) }
+				</Stack>
+				{ description && (
+					<Text variant="body-sm" className="fair-muted">
+						{ description }
+					</Text>
+				) }
+				{ locked && (
+					<Text variant="body-sm" className="fair-setting__lock">
+						<Icon icon={ lock } size={ 16 } />
+						{ locked }
+					</Text>
+				) }
+				{ error && (
+					<Text
+						render={ <span role="alert" /> }
+						variant="body-sm"
+						className="fair-setting__error"
+					>
+						{ error }
+					</Text>
+				) }
+			</Stack>
+			<div className="fair-setting__control">{ control }</div>
+		</div>
+	);
+}
+
+/** The common SettingRow: an on/off switch whose label is the row label. */
+export function ToggleRow( {
+	label,
+	description,
+	checked,
+	onChange,
+	locked,
+}: {
+	label: string;
+	description?: ReactNode;
+	checked: boolean;
+	onChange: ( checked: boolean ) => void;
+	/** Why it cannot be changed; disables the switch. */
+	locked?: string;
+} ) {
+	return (
+		<SettingRow
+			label={ label }
+			description={ description }
+			locked={ locked }
+			control={
+				<SwitchControl
+					label={ label }
+					hideLabelFromVision
+					checked={ checked }
+					disabled={ !! locked }
+					onCheckedChange={ onChange }
+				/>
+			}
+		/>
+	);
+}
+
+/** Read-only value with a copy button, for URLs, keys and shortcodes. */
+export function CopyField( {
+	label,
+	value,
+	description,
+}: {
+	label: string;
+	value: string;
+	description?: string;
+} ) {
+	const [ result, setResult ] = useState( '' );
+	useEffect( () => setResult( '' ), [ value ] );
+	const copy = async () => {
+		try {
+			await navigator.clipboard.writeText( value );
+			setResult( __( 'Copied.', 'fair-boilerplate' ) );
+		} catch {
+			setResult(
+				__(
+					'Copying is not possible here. Select the text and copy it.',
+					'fair-boilerplate'
+				)
+			);
+		}
+	};
+	return (
+		<Stack direction="column" gap="xs">
+			<Stack direction="row" gap="sm" align="end">
+				<InputControl
+					label={ label }
+					description={ description }
+					value={ value }
+					readOnly
+					className="fair-copy__input"
+				/>
+				<IconButton
+					icon={ copySmall }
+					label={ sprintf(
+						/* translators: %s: field label */
+						__( 'Copy %s', 'fair-boilerplate' ),
+						label
+					) }
+					variant="outline"
+					tone="neutral"
+					onClick={ copy }
+				/>
+			</Stack>
+			<Text
+				render={ <span role="status" /> }
+				variant="body-sm"
+				className="fair-muted"
+			>
+				{ result }
+			</Text>
+		</Stack>
+	);
+}
+
+/** Key and value pairs for details: dates, counts, versions. */
+export function FactList( {
+	items,
+	columns = 2,
+}: {
+	items: [ string, ReactNode ][];
+	columns?: 1 | 2 | 3 | 4;
+} ) {
+	return (
+		<dl
+			className="fair-facts"
+			style={ { '--fair-facts-columns': columns } as CSSProperties }
+		>
+			{ items.map( ( [ label, value ] ) => (
+				<div key={ label } className="fair-facts__item">
+					<dt className="fair-muted">{ label }</dt>
+					<dd>{ value }</dd>
+				</div>
+			) ) }
+		</dl>
+	);
+}

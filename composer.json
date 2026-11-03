@@ -1,0 +1,30 @@
+{
+	"name": "wpfair-com/fair-boilerplate",
+	"description": "Development tools only: coding standards and tests. The plugin itself has no Composer dependencies.",
+	"license": "GPL-2.0-or-later",
+	"type": "project",
+	"require-dev": {
+		"dealerdirect/phpcodesniffer-composer-installer": "1.2.1",
+		"phpcompatibility/php-compatibility": "10.0.0-alpha2@alpha",
+		"phpcompatibility/phpcompatibility-paragonie": "2.0.0-alpha2@alpha",
+		"phpcompatibility/phpcompatibility-wp": "3.0.0-alpha2@alpha",
+		"phpunit/phpunit": "9.6.38",
+		"roots/wordpress-no-content": "7.1.4",
+		"wp-coding-standards/wpcs": "3.4.1",
+		"wp-phpunit/wp-phpunit": "7.1.3",
+		"yoast/phpunit-polyfills": "4.0.0"
+	},
+	"config": {
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		},
+		"platform": {
+			"php": "8.2.0"
+		},
+		"sort-packages": true
+	},
+	"scripts": {
+		"lint": "phpcs",
+		"test": "phpunit"
+	}
+}

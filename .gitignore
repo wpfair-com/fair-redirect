@@ -1,0 +1,17 @@
+node_modules/
+vendor/
+build/
+# Compiled from languages/*.po by `pnpm i18n`; the release build compiles them again.
+languages/*.mo
+languages/*.l10n.php
+languages/*.json
+dist/
+*.zip
+.env
+.env.*
+.DS_Store
+*.log
+.phpunit.result.cache
+mise.lock
+!.env.example
+.idea/

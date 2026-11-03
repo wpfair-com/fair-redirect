@@ -1,0 +1,65 @@
+// Development page only (local environments): samples for tokens.
+
+.fair-dev__sample {
+	flex-shrink: 0;
+	inline-size: var(--wpds-dimension-padding-2xl);
+	block-size: var(--wpds-dimension-padding-2xl);
+	border-radius: var(--wpds-border-radius-sm);
+	background: var(--wpds-color-background-surface-neutral-strong);
+	box-shadow: inset 0 0 0 var(--wpds-border-width-xs) var(--fair-line);
+}
+
+.fair-dev__value {
+	color: var(--fair-text-muted);
+	font-size: var(--wpds-typography-font-size-sm);
+}
+
+.fair-dev__gap {
+	block-size: var(--wpds-dimension-padding-sm);
+	background: var(--wpds-color-background-interactive-brand-strong);
+}
+
+.fair-dev__icons {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(calc(3 * var(--wpds-dimension-size-lg)), 1fr));
+	gap: var(--wpds-dimension-gap-sm);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+// Small tile: icon above its name; the name is plain text, so it can be selected and copied.
+.fair-dev__icon {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--wpds-dimension-gap-xs);
+	min-width: 0;
+	margin: 0;
+	padding: var(--wpds-dimension-padding-md) var(--wpds-dimension-padding-sm);
+	border: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
+	border-radius: var(--wpds-border-radius-md);
+
+	code {
+		max-width: 100%;
+		overflow-wrap: anywhere;
+		text-align: center;
+		font-size: var(--wpds-typography-font-size-xs);
+		background: none;
+		user-select: all;
+	}
+}
+
+.fair-dev__skeleton {
+	block-size: var(--wpds-dimension-size-3xs);
+}
+
+.fair-dev__skeleton--short {
+	inline-size: 70%;
+}
+
+// Empty states sit centered across the full width, as they will in lists and tables.
+.fair-dev__center {
+	display: flex;
+	justify-content: center;
+}

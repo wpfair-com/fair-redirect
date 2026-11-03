@@ -1,0 +1,8 @@
+// DataViews ships its own stylesheet; it loads only with this pattern.
+@use "../../node_modules/@wordpress/dataviews/build-style/style";
+
+// A list sits flush in its panel: no extra frame around the table.
+.fair-list {
+	margin-inline: calc(-1 * var(--wp-ui-card-padding));
+	margin-block-end: calc(-1 * var(--wp-ui-card-padding));
+}

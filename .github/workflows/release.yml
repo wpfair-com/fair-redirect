@@ -1,0 +1,71 @@
+# Tag vx.y.z on main (.wpfair/.claude/rules/releases.md): the full CI matrix and Plugin Check, then a GitHub
+# release with the ZIP from CI and the readme.txt changelog entry of that version. vx.y.z-beta.n makes a
+# pre-release with a WordPress Playground link and never reaches WordPress.org.
+# WordPress.org SVN deploy (trunk and tag) runs only when the repository variable WPORG_DEPLOY is "true"
+# and the secrets SVN_USERNAME and SVN_PASSWORD exist; set them once the plugin has its slug there.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    name: GitHub release
+    needs: ci
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plugin-zip
+          path: dist/
+      # Node from mise.toml for bin/release-notes.mts.
+      - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
+      - name: Version check and release notes from the readme.txt changelog
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          slug=$(jq -r .name package.json)
+          test -f "dist/$slug-$version.zip" || { echo "::error::dist/$slug-$version.zip is missing."; exit 1; }
+          node bin/release-notes.mts "$version" > notes.md
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "SLUG=$slug" >> "$GITHUB_ENV"
+      - name: Pre-release with a WordPress Playground link
+        if: contains(github.ref_name, '-')
+        run: |
+          zip_url="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$SLUG-$VERSION.zip"
+          blueprint=$(jq -nc --arg url "$zip_url" --arg page "/wp-admin/admin.php?page=$SLUG-wp-admin" \
+            '{landingPage: $page, login: true, steps: [{step: "installPlugin", pluginData: {resource: "url", url: $url}}]}')
+          printf '\n[Try it in WordPress Playground](https://playground.wordpress.net/#%s) (works once the repository is public).\n' \
+            "$(jq -rn --arg b "$blueprint" '$b | @uri')" >> notes.md
+          echo "PRERELEASE=true" >> "$GITHUB_ENV"
+      - run: gh release create "$GITHUB_REF_NAME" "dist/$SLUG-$VERSION.zip" --title "$VERSION" --notes-file notes.md --verify-tag ${PRERELEASE:+--prerelease}
+
+  wordpress-org:
+    name: WordPress.org SVN
+    needs: release
+    if: vars.WPORG_DEPLOY == 'true' && !contains(github.ref_name, '-')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plugin-zip
+          path: dist/
+      - run: cd dist && unzip -q ./*.zip
+      - uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: fair-boilerplate
+          BUILD_DIR: dist/fair-boilerplate

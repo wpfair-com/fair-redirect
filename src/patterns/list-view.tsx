@@ -1,0 +1,118 @@
+/**
+ * Lists are always DataViews (design.md): search, filters, sort, pagination, the native view options
+ * (columns, items per page, density), row and bulk actions. ListView adds the house defaults, the two
+ * empty states and a skeleton while loading.
+ */
+import { DataViews, filterSortAndPaginate } from '@wordpress/dataviews';
+import type { Action, Field, View } from '@wordpress/dataviews';
+import { useState } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
+import { inbox, search as searchIcon } from '@wordpress/icons';
+import { Button, EmptyState } from '@wordpress/ui';
+import { SkeletonBlock } from './states';
+import './list-view.scss';
+
+export type { Action, Field, View };
+
+/**
+ * shortcut: filters, sorts and pages in the browser, fine for a few thousand rows; pass server results
+ * and paginationInfo through DataViews directly once a plugin lists more.
+ */
+export function ListView< Item >( {
+	items,
+	fields,
+	actions,
+	defaultView,
+	getItemId,
+	isLoading = false,
+	onClickItem,
+	emptyTitle = __( 'No items yet', 'fair-boilerplate' ),
+	emptyDescription = __(
+		'Items you create appear here.',
+		'fair-boilerplate'
+	),
+	emptyActionLabel,
+	onEmptyAction,
+}: {
+	items: Item[];
+	fields: Field< Item >[];
+	actions?: Action< Item >[];
+	/** The first view; users change it with the view options and the change stays for the session. */
+	defaultView: View;
+	getItemId: ( item: Item ) => string;
+	isLoading?: boolean;
+	onClickItem?: ( item: Item ) => void;
+	emptyTitle?: string;
+	emptyDescription?: string;
+	/** The one action of the empty state (design.md: exactly one), e.g. "Create item". */
+	emptyActionLabel: string;
+	onEmptyAction: () => void;
+} ) {
+	const [ view, setView ] = useState< View >( defaultView );
+	const { data, paginationInfo } = filterSortAndPaginate(
+		items,
+		view,
+		fields
+	);
+
+	if ( isLoading ) {
+		return <SkeletonBlock rows={ Math.min( view.perPage ?? 10, 10 ) } />;
+	}
+
+	// No items at all: say why and offer the first step. Items but no match: offer to clear the search.
+	const empty = items.length ? (
+		<EmptyState.Root>
+			<EmptyState.Icon icon={ searchIcon } />
+			<EmptyState.Title>
+				{ __( 'No items match', 'fair-boilerplate' ) }
+			</EmptyState.Title>
+			<EmptyState.Description>
+				{ __(
+					'Change the search or the filters to see more.',
+					'fair-boilerplate'
+				) }
+			</EmptyState.Description>
+			<EmptyState.Actions>
+				<Button
+					variant="outline"
+					onClick={ () =>
+						setView( { ...view, search: '', filters: [], page: 1 } )
+					}
+				>
+					{ __( 'Clear search and filters', 'fair-boilerplate' ) }
+				</Button>
+			</EmptyState.Actions>
+		</EmptyState.Root>
+	) : (
+		<EmptyState.Root>
+			<EmptyState.Icon icon={ inbox } />
+			<EmptyState.Title>{ emptyTitle }</EmptyState.Title>
+			<EmptyState.Description>
+				{ emptyDescription }
+			</EmptyState.Description>
+			<EmptyState.Actions>
+				<Button onClick={ onEmptyAction }>{ emptyActionLabel }</Button>
+			</EmptyState.Actions>
+		</EmptyState.Root>
+	);
+
+	return (
+		<div className="fair-list">
+			{ /* @ts-expect-error DataViews types getItemId through a conditional type that TypeScript cannot resolve for a generic Item; it is always passed here. */ }
+			<DataViews< Item >
+				data={ data }
+				fields={ fields }
+				view={ view }
+				onChangeView={ setView }
+				paginationInfo={ paginationInfo }
+				defaultLayouts={ { table: {}, list: {} } }
+				actions={ actions }
+				getItemId={ getItemId }
+				onClickItem={ onClickItem }
+				isItemClickable={ () => !! onClickItem }
+				config={ { perPageSizes: [ 10, 20, 50, 100 ] } }
+				empty={ empty }
+			/>
+		</div>
+	);
+}

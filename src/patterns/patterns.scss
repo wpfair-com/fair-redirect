@@ -1,0 +1,408 @@
+// Pattern styles. The look is WordPress 7 (the @wordpress/* packages) plus a few
+// wpfair touches: dark page header, white tab band, grey canvas, cards with a grey
+// head, a small radius and a soft shadow. docs/DESIGN.md explains every token.
+
+/* ---------------------------------------------------------------- Tokens */
+
+// Also on the boot stage, which draws the dark strip behind the header corners.
+.boot-layout__stage:has(.fair-plugin),
+.fair-plugin {
+	// The only values not taken from --wpds-* tokens; one place, documented in docs/DESIGN.md.
+	--fair-canvas: #f0f0f1;
+	--fair-line: var(--wpds-color-stroke-surface-neutral);
+	--fair-radius: var(--wpds-border-radius-md);
+	--fair-shadow: 0 1px 2px rgb(16 24 40 / 6%), 0 2px 6px rgb(16 24 40 / 8%);
+	--fair-text-muted: #50575e;
+	--fair-head-bg: #2c3338;
+	--fair-head-text: #f0f0f1;
+	--fair-head-muted: #c3c4c7;
+	--fair-head-line: #8c8f94;
+	--fair-head-hover: rgb(255 255 255 / 8%);
+}
+
+/* ---------------------------------------------------------------- Page */
+
+.fair-plugin {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+	overflow: clip;
+
+	// wp-admin (common.css) sets margins on p/h2/h3 that @wordpress/ui does not expect.
+	:where(p, h2, h3) {
+		margin: 0;
+	}
+}
+
+// Dark header: title and subtitle get light colors, actions keep native buttons with
+// redefined interactive tokens, badges keep their own colors. Page has no header hook,
+// so the first child is the header.
+.fair-plugin > :first-child {
+	--wpds-color-foreground-interactive-neutral: var(--fair-head-text);
+	--wpds-color-foreground-interactive-neutral-active: var(--fair-head-text);
+	--wpds-color-stroke-interactive-neutral: var(--fair-head-line);
+	--wpds-color-stroke-interactive-neutral-active: var(--fair-head-text);
+	--wpds-color-background-interactive-neutral-weak: transparent;
+	--wpds-color-background-interactive-neutral-weak-active: var(--fair-head-hover);
+	--wpds-color-stroke-focus: var(--fair-head-text);
+	// Outline and minimal buttons in the brand tone; the filled primary button keeps its colors.
+	--wpds-color-foreground-interactive-brand: var(--fair-head-text);
+	--wpds-color-foreground-interactive-brand-active: var(--fair-head-text);
+	--wpds-color-stroke-interactive-brand: var(--fair-head-line);
+	--wpds-color-stroke-interactive-brand-active: var(--fair-head-text);
+	--wpds-color-background-interactive-brand-weak: transparent;
+	--wpds-color-background-interactive-brand-weak-active: var(--fair-head-hover);
+
+	background: var(--fair-head-bg);
+	border-bottom: 0;
+
+	h1 {
+		color: var(--fair-head-text);
+	}
+
+	> p {
+		color: var(--fair-head-muted);
+	}
+}
+
+// The rounded boot panel is white; keep its top strip dark so no light seam shows at the header corners.
+.boot-layout__stage:has(.fair-plugin),
+.fair-plugin {
+	background: linear-gradient(to bottom, var(--fair-head-bg) 0, var(--fair-head-bg) 24px, var(--wpds-color-background-surface-neutral-strong) 24px);
+}
+
+.fair-plugin__tabs-root {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-height: 0;
+}
+
+// White tab band between the dark header and the grey canvas; help links sit on its right.
+.fair-plugin__tabs {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	column-gap: var(--wpds-dimension-gap-lg);
+	flex-shrink: 0;
+	padding: 0 var(--wpds-dimension-padding-2xl);
+	border-bottom: var(--wpds-border-width-xs) solid var(--fair-line);
+	background: var(--wpds-color-background-surface-neutral-strong);
+
+	[role="tab"] {
+		color: var(--fair-text-muted);
+
+		&:hover {
+			background: var(--fair-canvas);
+		}
+
+		&[aria-selected="true"] {
+			color: var(--wpds-color-foreground-content-neutral);
+			font-weight: var(--wpds-typography-font-weight-emphasis);
+		}
+	}
+
+	// The bold active tab changes the list width; without this the overflow mask would stay on.
+	// The moving indicator briefly overflows the list on a tab change; with classic scrollbars
+	// (macOS with a mouse) Chrome then shows a scrollbar that makes the band taller until the next
+	// repaint. The list still scrolls on narrow screens, just without a visible scrollbar.
+	[role="tablist"] {
+		min-width: 0;
+		overflow-y: hidden;
+		scrollbar-width: none;
+		mask-image: none;
+	}
+
+	// Tab indicator: a 3 px accent line instead of the thin neutral one.
+	[role="tablist"] > [role="presentation"] {
+		height: 3px;
+		background: var(--wpds-color-background-interactive-brand-strong);
+	}
+}
+
+// Narrow screens: the links move to their own line below the tabs instead of squeezing the tab labels.
+.fair-plugin__links {
+	flex-shrink: 0;
+	margin-inline-start: auto;
+	padding-block: var(--wpds-dimension-padding-sm);
+}
+
+.fair-plugin__body {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	background: var(--fair-canvas);
+}
+
+.fair-plugin__panel {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-dimension-gap-2xl);
+	padding: var(--wpds-dimension-padding-2xl);
+}
+
+.fair-plugin__panel--narrow {
+	max-width: var(--wpds-dimension-surface-width-2xl);
+}
+
+.fair-plugin__footer {
+	flex-shrink: 0;
+	padding: var(--wpds-dimension-padding-md) var(--wpds-dimension-padding-2xl);
+	border-top: var(--wpds-border-width-xs) solid var(--fair-line);
+	background: var(--wpds-color-background-surface-neutral-strong);
+}
+
+.fair-muted {
+	color: var(--fair-text-muted);
+}
+
+.fair-savebar {
+	flex-wrap: wrap;
+}
+
+.fair-savebar__dirty {
+	color: var(--wpds-color-foreground-content-warning);
+	font-weight: var(--wpds-typography-font-weight-emphasis);
+}
+
+/* ---------------------------------------------------------------- Cards */
+
+// Cards lie on the grey canvas: no border, small radius, soft shadow.
+.fair-stat,
+.fair-panel {
+	border: 0;
+	border-radius: var(--fair-radius);
+	box-shadow: var(--fair-shadow);
+}
+
+// Forced colors (Windows high contrast) drop shadows; a system-color border keeps the card edge.
+@media (forced-colors: active) {
+	.fair-stat,
+	.fair-panel {
+		border: var(--wpds-border-width-xs) solid CanvasText;
+	}
+}
+
+/* ---------------------------------------------------------------- Stats */
+
+// Four columns on wide screens, two up to 1280 px, one up to 480 px (design.md).
+.fair-stats {
+	display: grid;
+	grid-template-columns: repeat(var(--fair-stats-count, 4), minmax(0, 1fr));
+	gap: var(--wpds-dimension-gap-lg);
+
+	@media (max-width: 1280px) {
+		grid-template-columns: repeat(min(var(--fair-stats-count, 4), 2), minmax(0, 1fr));
+	}
+
+	@media (max-width: 480px) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.fair-stat {
+	--wp-ui-card-padding: var(--wpds-dimension-padding-lg);
+	min-width: 0;
+}
+
+.fair-stat__value {
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- Settings */
+
+// Notices without a border and with the card radius. @wordpress/ui sets the border color on the
+// notice itself and has no hook, so the CSS module class (…__notice) is the selector.
+.fair-plugin :is([class*="__notice "], [class$="__notice"]) {
+	border-color: transparent;
+	border-radius: var(--fair-radius);
+}
+
+/* ---------------------------------------------------------------- Panels */
+
+// Classic card head: grey band with a line, then the white body.
+.fair-panel {
+	--wp-ui-card-padding: var(--wpds-dimension-padding-xl);
+	--wp-ui-card-header-content-gap: var(--wp-ui-card-padding);
+}
+
+// The card removes the top padding of the body below a head; with a separate head band it needs it back.
+.fair-panel__head + * {
+	padding-block-start: var(--wp-ui-card-padding);
+}
+
+.fair-panel__head {
+	padding-block: var(--wpds-dimension-padding-md);
+	border-bottom: var(--wpds-border-width-xs) solid var(--fair-line);
+	background: var(--wpds-color-background-surface-neutral-weak);
+}
+
+.fair-settings__rows {
+	display: flex;
+	flex-direction: column;
+	padding-block: var(--wpds-dimension-padding-xs);
+}
+
+// Text in two thirds, controls in one third: all controls of a card start on the same line.
+.fair-setting {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	align-items: center;
+	gap: var(--wpds-dimension-gap-xl);
+	padding: var(--wpds-dimension-padding-lg) 0;
+
+	& + & {
+		border-top: var(--wpds-border-width-xs) solid var(--wpds-color-stroke-surface-neutral-weak);
+	}
+}
+
+.fair-setting--stacked {
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--wpds-dimension-gap-md);
+
+	.fair-setting__control {
+		justify-self: stretch;
+	}
+}
+
+.fair-setting__label {
+	font-weight: var(--wpds-typography-font-weight-emphasis);
+}
+
+.fair-setting__lock {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wpds-dimension-gap-xs);
+	color: var(--fair-text-muted);
+}
+
+.fair-setting__error {
+	color: var(--wpds-color-foreground-content-error);
+}
+
+.fair-setting__control {
+	min-width: 0;
+	justify-self: start;
+}
+
+// Small screens: control below its text.
+@media (max-width: 782px) {
+	.fair-setting {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--wpds-dimension-gap-md);
+	}
+}
+
+/* ---------------------------------------------------------------- Admin frame */
+
+// Core uses the 32 px admin bar height at exactly 782 px while the toolbar is still 46 px high.
+@media (min-width: 600px) {
+	.boot-layout-container .boot-layout:has(.fair-plugin) {
+		min-height: calc(100vh - var(--wp-admin--admin-bar--height, 0px));
+	}
+}
+
+// Wide tables must not raise the intrinsic minimum width of the boot columns.
+.boot-layout__surfaces:has(.fair-plugin),
+.boot-layout__stage:has(.fair-plugin) {
+	min-width: 0;
+}
+
+/* ---------------------------------------------------------------- Destructive */
+
+// Destructive actions (delete, reset, clear a log) through the documented @wordpress/ui button properties.
+.fair-button-destructive {
+	--wp-ui-button-background-color: var(--wpds-color-background-interactive-error-strong);
+	--wp-ui-button-background-color-active: var(--wpds-color-background-interactive-error-strong-active);
+	--wp-ui-button-border-color: var(--wpds-color-background-interactive-error-strong);
+	--wp-ui-button-border-color-active: var(--wpds-color-background-interactive-error-strong-active);
+	--wp-ui-button-foreground-color: var(--wpds-color-foreground-interactive-error-strong);
+	--wp-ui-button-foreground-color-active: var(--wpds-color-foreground-interactive-error-strong-active);
+}
+
+/* ---------------------------------------------------------------- Overlays */
+
+// Type-to-confirm field in a confirmation dialog: space between the consequence and the field.
+.fair-confirm-word {
+	margin-block-start: var(--wpds-dimension-gap-md);
+}
+
+// Side drawers open below the WordPress admin bar instead of under it; drawers from the bottom stay at the bottom. They render in a portal outside
+// .fair-plugin and have no hook, so the selector is the dialog with a swipe direction.
+:is([role="dialog"], [role="alertdialog"]):is([data-swipe-direction="left"], [data-swipe-direction="right"]) {
+	inset-block-start: var(--wp-admin--admin-bar--height, 0px);
+}
+
+/* ---------------------------------------------------------------- States */
+
+.fair-view-state {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-dimension-gap-xl);
+}
+
+.fair-view-state--center {
+	align-items: center;
+}
+
+// The wrapper only hides the content while loading; without a box of its own the blocks inside keep the
+// gap of the panel around them.
+.fair-view-state__content {
+	display: contents;
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.fair-skeleton {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-dimension-gap-sm);
+}
+
+.fair-skeleton__item {
+	block-size: var(--wpds-dimension-size-3xs);
+}
+
+.fair-skeleton--tiles {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: var(--wpds-dimension-gap-lg);
+
+	.fair-skeleton__item {
+		block-size: calc(2 * var(--wpds-dimension-size-lg));
+		border-radius: var(--fair-radius);
+	}
+}
+
+/* ---------------------------------------------------------------- Details */
+
+.fair-facts {
+	display: grid;
+	grid-template-columns: repeat(var(--fair-facts-columns, 2), minmax(0, 1fr));
+	gap: var(--wpds-dimension-gap-lg);
+	margin: 0;
+
+	dd {
+		margin: 0;
+	}
+
+	@media (max-width: 782px) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.fair-facts__item {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-dimension-gap-xs);
+}
+
+.fair-copy__input {
+	flex: 1;
+	min-width: 0;
+}
+

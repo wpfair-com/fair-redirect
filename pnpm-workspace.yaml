@@ -1,0 +1,22 @@
+# pnpm settings for this single-package plugin.
+
+# Abort when an installed package declares an incompatible Node engine.
+engineStrict: true
+
+# mise pins pnpm; never let pnpm download a different version of itself.
+pmOnFail: error
+
+# Dependency install scripts run only for these reviewed exact versions.
+# A new version stops the install with ERR_PNPM_IGNORED_BUILDS until its
+# script is reviewed and its exact entry is added here.
+#   @parcel/watcher: install builds from source only with npm_config_build_from_source.
+#   esbuild: postinstall verifies the platform binary (registry fallback only).
+strictDepBuilds: true
+allowBuilds:
+  '@parcel/watcher@2.6.0': true
+  esbuild@0.27.7: true
+
+# WordPress formats with its Prettier fork (spaces inside parentheses and
+# brackets); @wordpress/eslint-plugin pulls in stock Prettier otherwise.
+overrides:
+  prettier: npm:wp-prettier@3.9.6

@@ -1,0 +1,60 @@
+.fair-hierarchy {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-dimension-gap-sm);
+
+	ul {
+		margin: 0;
+		padding: 0 0 0 var(--wpds-dimension-padding-lg);
+		list-style: none;
+	}
+
+	li {
+		margin: 0;
+	}
+}
+
+.fair-hierarchy__head {
+	justify-content: flex-start;
+	font-weight: var(--wpds-typography-font-weight-emphasis);
+}
+
+.fair-hierarchy__item {
+	display: flex;
+	align-items: center;
+	gap: var(--wpds-dimension-gap-xs);
+	border: var(--wpds-border-width-xs) solid transparent;
+	border-radius: var(--wpds-border-radius-sm);
+
+	&.is-selected {
+		border-color: var(--wpds-color-stroke-focus);
+		background: var(--wpds-color-background-surface-neutral-weak);
+	}
+}
+
+.fair-hierarchy__label {
+	flex: 1;
+	min-width: 0;
+	justify-content: flex-start;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+// Drop zones: thin at rest, taller while dragging, primary color under the pointer.
+.fair-hierarchy__gap {
+	block-size: var(--wpds-dimension-gap-xs);
+
+	&.is-dragging {
+		block-size: var(--wpds-dimension-gap-md);
+	}
+
+	&.is-target {
+		background: var(--wpds-color-background-interactive-brand-strong);
+		border-radius: var(--wpds-border-radius-sm);
+	}
+}
+
+.fair-hierarchy__empty {
+	padding: var(--wpds-dimension-padding-sm) 0;
+}

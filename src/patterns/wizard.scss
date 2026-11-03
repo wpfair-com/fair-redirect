@@ -1,0 +1,61 @@
+.fair-steps {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wpds-dimension-gap-sm) var(--wpds-dimension-gap-xl);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.fair-steps__item {
+	display: flex;
+	align-items: center;
+	gap: var(--wpds-dimension-gap-sm);
+	margin: 0;
+	color: var(--fair-text-muted);
+
+	&.is-current {
+		color: var(--wpds-color-foreground-content-neutral);
+		font-weight: var(--wpds-typography-font-weight-emphasis);
+	}
+}
+
+// Number or check in a circle; the current step is filled with the primary color.
+.fair-steps__dot {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: var(--wpds-dimension-size-sm);
+	block-size: var(--wpds-dimension-size-sm);
+	border: var(--wpds-border-width-xs) solid currentColor;
+	border-radius: 50%;
+	font-size: var(--wpds-typography-font-size-xs);
+
+	.is-current & {
+		border-color: var(--wpds-color-background-interactive-brand-strong);
+		background: var(--wpds-color-background-interactive-brand-strong);
+		color: var(--wpds-color-foreground-interactive-brand-strong);
+	}
+
+	.is-done & {
+		border-color: var(--wpds-color-foreground-content-success);
+		color: var(--wpds-color-foreground-content-success);
+	}
+}
+
+.fair-wizard-footer {
+	flex-wrap: wrap;
+}
+
+// Dashed frame so it reads as a place to drop something; DropZone covers it while a file is dragged.
+.fair-droparea {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-block-size: calc(4 * var(--wpds-dimension-size-lg));
+	padding: var(--wpds-dimension-padding-2xl);
+	border: var(--wpds-border-width-sm) dashed var(--wpds-color-stroke-surface-neutral);
+	border-radius: var(--fair-radius);
+	text-align: center;
+}
