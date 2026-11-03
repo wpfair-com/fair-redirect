@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<ruleset name="fair-redirects">
+<ruleset name="fair-redirect">
 	<description>WordPress Coding Standards and PHP 8.2 compatibility for this plugin.</description>
 
 	<file>.</file>
@@ -24,15 +24,15 @@
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="fair-redirects"/>
+				<element value="fair-redirect"/>
 			</property>
 		</properties>
 	</rule>
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
 			<property name="prefixes" type="array">
-				<element value="fair_redirects"/>
-				<element value="Fair\Redirects"/>
+				<element value="fair_redirect"/>
+				<element value="Fair\Redirect"/>
 			</property>
 		</properties>
 	</rule>

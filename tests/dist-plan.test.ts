@@ -4,7 +4,7 @@ import { forbidden, planRelease } from '../bin/dist-plan.mjs';
 const files = [
 	'.wpfair',
 	'.claude',
-	'fair-redirects.php',
+	'fair-redirect.php',
 	'routes/main/package.json',
 	'routes/main/stage.tsx',
 	'routes/dev/package.json',
@@ -13,22 +13,22 @@ const files = [
 ];
 const routePage = ( file: string ) =>
 	( {
-		'routes/main/package.json': 'fair-redirects',
-		'routes/dev/package.json': 'fair-redirects-dev',
+		'routes/main/package.json': 'fair-redirect',
+		'routes/dev/package.json': 'fair-redirect-dev',
 	} )[ file ];
 
 test( 'planRelease leaves out the rules and the routes and pages of local-only pages', () => {
 	expect(
 		planRelease(
 			files,
-			[ 'fair-redirects', 'fair-redirects-dev' ],
+			[ 'fair-redirect', 'fair-redirect-dev' ],
 			routePage
 		)
 	).toEqual( {
 		devRoutes: [ 'dev' ],
-		pages: [ 'fair-redirects' ],
+		pages: [ 'fair-redirect' ],
 		copy: [
-			'fair-redirects.php',
+			'fair-redirect.php',
 			'routes/main/package.json',
 			'routes/main/stage.tsx',
 			'src/patterns/core.tsx',
@@ -40,11 +40,11 @@ test( 'forbidden finds source, tests, rules and built local-only pages, and keep
 	expect(
 		forbidden(
 			[
-				'fair-redirects.php',
+				'fair-redirect.php',
 				'build/routes/main/content.js',
-				'build/pages/fair-redirects/page.php',
+				'build/pages/fair-redirect/page.php',
 				'build/routes/dev/content.js',
-				'build/pages/fair-redirects-dev/page.php',
+				'build/pages/fair-redirect-dev/page.php',
 				'src/patterns/core.tsx',
 				'tests',
 				'.wpfair',
@@ -54,7 +54,7 @@ test( 'forbidden finds source, tests, rules and built local-only pages, and keep
 		)
 	).toEqual( [
 		'build/routes/dev/content.js',
-		'build/pages/fair-redirects-dev/page.php',
+		'build/pages/fair-redirect-dev/page.php',
 		'src/patterns/core.tsx',
 		'tests',
 		'.wpfair',

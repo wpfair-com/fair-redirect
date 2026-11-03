@@ -2,7 +2,7 @@
 /**
  * Settings through the core REST endpoint /wp/v2/settings: who may read and write, and what is stored.
  *
- * @package Fair\Redirects
+ * @package Fair\Redirect
  */
 
 /**
@@ -23,14 +23,14 @@ class Test_Settings extends WP_UnitTestCase {
 	 *
 	 * @param string     $role     User role.
 	 * @param string     $method   GET or POST.
-	 * @param array|null $settings Value for fair_redirects_settings on POST.
+	 * @param array|null $settings Value for fair_redirect_settings on POST.
 	 * @return WP_REST_Response
 	 */
 	private function request( string $role, string $method = 'GET', ?array $settings = null ): WP_REST_Response {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
 		$request = new WP_REST_Request( $method, '/wp/v2/settings' );
 		if ( null !== $settings ) {
-			$request->set_body_params( array( 'fair_redirects_settings' => $settings ) );
+			$request->set_body_params( array( 'fair_redirect_settings' => $settings ) );
 		}
 		return rest_do_request( $request );
 	}
@@ -43,7 +43,7 @@ class Test_Settings extends WP_UnitTestCase {
 				'show_stats' => true,
 				'per_page'   => 20,
 			),
-			$response->get_data()['fair_redirects_settings']
+			$response->get_data()['fair_redirect_settings']
 		);
 	}
 
@@ -62,7 +62,7 @@ class Test_Settings extends WP_UnitTestCase {
 				'show_stats' => false,
 				'per_page'   => 50,
 			),
-			fair_redirects_get_settings()
+			fair_redirect_get_settings()
 		);
 	}
 
@@ -71,7 +71,7 @@ class Test_Settings extends WP_UnitTestCase {
 			$response = $this->request( $role, 'POST', array( 'per_page' => 99 ) );
 			$this->assertSame( 403, $response->get_status(), $role );
 		}
-		$this->assertSame( 'not stored', get_option( 'fair_redirects_settings', 'not stored' ) );
+		$this->assertSame( 'not stored', get_option( 'fair_redirect_settings', 'not stored' ) );
 	}
 
 	public function test_invalid_values_are_rejected_with_400(): void {
@@ -79,12 +79,12 @@ class Test_Settings extends WP_UnitTestCase {
 			$response = $this->request( 'administrator', 'POST', $settings );
 			$this->assertSame( 400, $response->get_status(), wp_json_encode( $settings ) );
 		}
-		$this->assertSame( 'not stored', get_option( 'fair_redirects_settings', 'not stored' ) );
+		$this->assertSame( 'not stored', get_option( 'fair_redirect_settings', 'not stored' ) );
 	}
 
 	public function test_direct_writes_are_sanitized(): void {
 		update_option(
-			'fair_redirects_settings',
+			'fair_redirect_settings',
 			array(
 				'per_page' => '500',
 				'extra'    => '<script>',
@@ -95,7 +95,7 @@ class Test_Settings extends WP_UnitTestCase {
 				'show_stats' => true,
 				'per_page'   => 100,
 			),
-			get_option( 'fair_redirects_settings' )
+			get_option( 'fair_redirect_settings' )
 		);
 	}
 }

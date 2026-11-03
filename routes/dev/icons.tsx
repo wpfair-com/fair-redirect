@@ -21,19 +21,19 @@ export function Icons() {
 		: ALL_ICONS;
 	return (
 		<Panel
-			title={ __( 'Icons', 'fair-redirects' ) }
+			title={ __( 'Icons', 'fair-redirect' ) }
 			description={ sprintf(
 				/* translators: %d: number of icons */
 				__(
 					'All %d icons of @wordpress/icons. Search by name; select a name to copy it.',
-					'fair-redirects'
+					'fair-redirect'
 				),
 				ALL_ICONS.length
 			) }
 		>
 			<Stack direction="column" gap="lg">
 				<InputControl
-					label={ __( 'Search icons', 'fair-redirects' ) }
+					label={ __( 'Search icons', 'fair-redirect' ) }
 					type="search"
 					value={ query }
 					onValueChange={ setQuery }
@@ -51,7 +51,7 @@ export function Icons() {
 					<Text variant="body-md" className="fair-muted">
 						{ __(
 							'No icon matches this search. Try another icon name.',
-							'fair-redirects'
+							'fair-redirect'
 						) }
 					</Text>
 				) }

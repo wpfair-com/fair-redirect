@@ -23,7 +23,7 @@ export function HierarchyList( {
 	onMove,
 	selectedId,
 	onSelect,
-	label = __( 'Structure', 'fair-redirects' ),
+	label = __( 'Structure', 'fair-redirect' ),
 }: {
 	groups: HierarchyGroup[];
 	/** Called with the item, the target group and the gap (see hierarchy-model.ts). */
@@ -62,7 +62,7 @@ export function HierarchyList( {
 		setAnnouncement(
 			sprintf(
 				/* translators: 1: item label, 2: position, 3: group label */
-				__( '%1$s moved to position %2$d in %3$s.', 'fair-redirects' ),
+				__( '%1$s moved to position %2$d in %3$s.', 'fair-redirect' ),
 				item?.label ?? id,
 				position,
 				group.label
@@ -125,7 +125,7 @@ export function HierarchyList( {
 							/>
 							{ sprintf(
 								/* translators: 1: group label, 2: number of items */
-								__( '%1$s (%2$d)', 'fair-redirects' ),
+								__( '%1$s (%2$d)', 'fair-redirect' ),
 								group.label,
 								group.items.length
 							) }
@@ -145,7 +145,7 @@ export function HierarchyList( {
 												/* translators: %s: item label */
 												__(
 													'Drag %s',
-													'fair-redirects'
+													'fair-redirect'
 												),
 												item.label
 											) }
@@ -195,7 +195,7 @@ export function HierarchyList( {
 												/* translators: %s: item label */
 												__(
 													'Move %s up',
-													'fair-redirects'
+													'fair-redirect'
 												),
 												item.label
 											) }
@@ -217,7 +217,7 @@ export function HierarchyList( {
 												/* translators: %s: item label */
 												__(
 													'Move %s down',
-													'fair-redirects'
+													'fair-redirect'
 												),
 												item.label
 											) }
@@ -248,7 +248,7 @@ export function HierarchyList( {
 																/* translators: %s: item label */
 																__(
 																	'Move %s to another group',
-																	'fair-redirects'
+																	'fair-redirect'
 																),
 																item.label
 															) }
@@ -286,7 +286,7 @@ export function HierarchyList( {
 																		/* translators: %s: group label */
 																		__(
 																			'Move to %s',
-																			'fair-redirects'
+																			'fair-redirect'
 																		),
 																		other.label
 																	) }
@@ -307,7 +307,7 @@ export function HierarchyList( {
 										>
 											{ __(
 												'No items in this group yet. Drag one here.',
-												'fair-redirects'
+												'fair-redirect'
 											) }
 										</Text>
 									</li>

@@ -2,10 +2,10 @@ import { expect, test } from 'vitest';
 import { patchPhp } from '../bin/build-patch.mjs';
 
 const patch = ( text: string, file = 'pages/x/page.php' ) =>
-	patchPhp( text, file, 'fair-redirects', 'fair_redirects' );
+	patchPhp( text, file, 'fair-redirect', 'fair_redirect' );
 
 const HEADER =
-	'<?php\n/**\n * Generated.\n *\n * @package fair_redirects\n */\n';
+	'<?php\n/**\n * Generated.\n *\n * @package fair_redirect\n */\n';
 
 test( 'adds the ABSPATH guard after the docblock or after the opening tag', () => {
 	expect( patch( `${ HEADER }\nreturn 1;\n` ) ).toBe(
@@ -22,14 +22,14 @@ test( 'gives __() the text domain and escapes wp_die()', () => {
 			`${ HEADER }wp_admin_notice(\n\t__( 'This screen requires JavaScript.' ),\n\tarray()\n);\nwp_die(\n\t__( 'Sorry, you can\\'t.' ),\n\t403\n);\n__( 'Keep', 'other' );\n`
 		)
 	).toContain(
-		"__( 'This screen requires JavaScript.', 'fair-redirects' ),\n\tarray()\n);\nwp_die(\n\tesc_html__( 'Sorry, you can\\'t.', 'fair-redirects' ),\n\t403\n);\n__( 'Keep', 'other' );"
+		"__( 'This screen requires JavaScript.', 'fair-redirect' ),\n\tarray()\n);\nwp_die(\n\tesc_html__( 'Sorry, you can\\'t.', 'fair-redirect' ),\n\t403\n);\n__( 'Keep', 'other' );"
 	);
 } );
 
 test( 'prefixes the variables of loader files and leaves other files alone', () => {
-	const loader = `${ HEADER }$routes = require $routes_file;\n$GLOBALS[ $name ] = $_GET['x'];\n$fair_redirects_done = 1;\n`;
+	const loader = `${ HEADER }$routes = require $routes_file;\n$GLOBALS[ $name ] = $_GET['x'];\n$fair_redirect_done = 1;\n`;
 	expect( patch( loader, 'routes.php' ) ).toContain(
-		"$fair_redirects_routes = require $fair_redirects_routes_file;\n$GLOBALS[ $fair_redirects_name ] = $_GET['x'];\n$fair_redirects_done = 1;"
+		"$fair_redirect_routes = require $fair_redirect_routes_file;\n$GLOBALS[ $fair_redirect_name ] = $_GET['x'];\n$fair_redirect_done = 1;"
 	);
 	expect( patch( loader, 'pages/x/page.php' ) ).toContain(
 		'$routes = require $routes_file;'

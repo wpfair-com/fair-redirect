@@ -67,5 +67,5 @@ jobs:
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
-          SLUG: fair-redirects
-          BUILD_DIR: dist/fair-redirects
+          SLUG: fair-redirect
+          BUILD_DIR: dist/fair-redirect

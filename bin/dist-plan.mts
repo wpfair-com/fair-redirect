@@ -3,7 +3,7 @@
  * bin/dist.mts does the work.
  */
 
-/** Local-only pages: IDs ending in `-dev`, shown by fair_redirects_menu_pages() on local sites only. */
+/** Local-only pages: IDs ending in `-dev`, shown by fair_redirect_menu_pages() on local sites only. */
 export const isDevPage = ( page: string ) => page.endsWith( '-dev' );
 
 /**

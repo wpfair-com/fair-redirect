@@ -2,11 +2,11 @@
 /**
  * Admin menu: entries, capability, the highlighted tab and the local-only Development page.
  *
- * @package Fair\Redirects
+ * @package Fair\Redirect
  */
 
 /**
- * Tests for fair_redirects_register_menu() and fair_redirects_menu_pages().
+ * Tests for fair_redirect_register_menu() and fair_redirect_menu_pages().
  */
 class Test_Menu extends WP_UnitTestCase {
 
@@ -23,13 +23,13 @@ class Test_Menu extends WP_UnitTestCase {
 		$submenu = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- reset between tests.
 		wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
 		do_action( 'admin_menu' );
-		return $submenu['fair-redirects-wp-admin'] ?? array();
+		return $submenu['fair-redirect-wp-admin'] ?? array();
 	}
 
 	public function test_overview_comes_first_and_settings_opens_its_tab(): void {
 		$entries = $this->submenu_as( 'administrator' );
 		$this->assertSame(
-			array( 'fair-redirects-wp-admin', 'fair-redirects-wp-admin&tab=settings' ),
+			array( 'fair-redirect-wp-admin', 'fair-redirect-wp-admin&tab=settings' ),
 			array_column( $entries, 2 )
 		);
 		$this->assertSame( array( 'manage_options', 'manage_options' ), array_column( $entries, 1 ) );
@@ -41,18 +41,18 @@ class Test_Menu extends WP_UnitTestCase {
 
 	public function test_the_tab_in_the_url_picks_the_highlighted_entry(): void {
 		$this->submenu_as( 'administrator' );
-		$_GET['page'] = 'fair-redirects-wp-admin';
+		$_GET['page'] = 'fair-redirect-wp-admin';
 		$_GET['tab']  = 'settings';
-		$this->assertSame( 'fair-redirects-wp-admin&tab=settings', apply_filters( 'submenu_file', null ) );
+		$this->assertSame( 'fair-redirect-wp-admin&tab=settings', apply_filters( 'submenu_file', null ) );
 		$_GET['tab'] = 'unknown';
 		$this->assertNull( apply_filters( 'submenu_file', null ) );
 		unset( $_GET['page'], $_GET['tab'] );
 	}
 
 	public function test_development_page_only_in_a_local_environment(): void {
-		$this->assertArrayHasKey( 'fair-redirects-dev', fair_redirects_menu_pages( 'local' ) );
+		$this->assertArrayHasKey( 'fair-redirect-dev', fair_redirect_menu_pages( 'local' ) );
 		foreach ( array( 'development', 'staging', 'production' ) as $environment ) {
-			$this->assertSame( array( 'fair-redirects' ), array_keys( fair_redirects_menu_pages( $environment ) ) );
+			$this->assertSame( array( 'fair-redirect' ), array_keys( fair_redirect_menu_pages( $environment ) ) );
 		}
 	}
 }

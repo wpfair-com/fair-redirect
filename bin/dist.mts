@@ -1,7 +1,7 @@
 /**
  * `pnpm dist`: the release ZIP, dist/<slug>-<version>.zip, and its unpacked folder dist/<slug>/ for Plugin
  * Check (#12). Builds a copy of the plugin without its local-only pages (page IDs ending in `-dev`, see
- * fair_redirects_menu_pages()), compiles the translations and leaves out everything in .distignore.
+ * fair_redirect_menu_pages()), compiles the translations and leaves out everything in .distignore.
  * Needs Docker for WP-CLI, like `pnpm i18n`.
  */
 import { execFileSync } from 'node:child_process';

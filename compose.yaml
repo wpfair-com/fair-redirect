@@ -1,6 +1,6 @@
 # Local WordPress for this plugin. Ports on 127.0.0.1 only: 8480 HTTP, 8481 MariaDB.
 # Start: docker compose up -d · WP-CLI: docker compose run --rm cli wp <command>
-name: fair-redirects
+name: fair-redirect
 
 services:
   mysql:
@@ -28,7 +28,7 @@ services:
     volumes:
       - wp-core:/var/www/html
       # Read-only, so deleting the plugin in wp-admin cannot delete this repository.
-      - ./:/var/www/html/wp-content/plugins/fair-redirects/:ro
+      - ./:/var/www/html/wp-content/plugins/fair-redirect/:ro
     configs:
       - source: hide-dotfiles
         target: /etc/apache2/conf-enabled/hide-dotfiles.conf
@@ -76,7 +76,7 @@ services:
     user: "33:33"
     volumes:
       - wp-core:/var/www/html
-      - ./:/var/www/html/wp-content/plugins/fair-redirects/:ro
+      - ./:/var/www/html/wp-content/plugins/fair-redirect/:ro
     environment:
       <<: *wpenv
       WP_CLI_CACHE_DIR: /tmp/wp-cli-cache
@@ -87,8 +87,8 @@ services:
       - -c
       - |
         until [ -f wp-config.php ]; do sleep 1; done
-        wp core is-installed --url=http://localhost:8480 || wp core install --url=http://localhost:8480 --title="Fair Redirects" --admin_user="$$WP_USER" --admin_password="$$WP_PASS" --admin_email=admin@example.test --skip-email
-        wp plugin activate fair-redirects
+        wp core is-installed --url=http://localhost:8480 || wp core install --url=http://localhost:8480 --title="Fair Redirect" --admin_user="$$WP_USER" --admin_password="$$WP_PASS" --admin_email=admin@example.test --skip-email
+        wp plugin activate fair-redirect
     depends_on:
       mysql:
         condition: service_healthy

@@ -64,7 +64,7 @@ function Main() {
 			setSaved( stored );
 			// Keep what the user typed while the request ran.
 			setDraft( ( current ) => ( current === sent ? stored : current ) );
-			createSuccessNotice( __( 'Settings saved.', 'fair-redirects' ), {
+			createSuccessNotice( __( 'Settings saved.', 'fair-redirect' ), {
 				type: 'snackbar',
 			} );
 		} catch ( error ) {
@@ -80,7 +80,7 @@ function Main() {
 			onRecover={ load }
 			errorMessage={ __(
 				'The settings could not be loaded. Check your connection and try again.',
-				'fair-redirects'
+				'fair-redirect'
 			) }
 		>
 			{ content }
@@ -91,23 +91,23 @@ function Main() {
 		<>
 			<Notice.Root intent="info">
 				<Notice.Title>
-					{ __( 'This is the plugin skeleton.', 'fair-redirects' ) }
+					{ __( 'This is the plugin skeleton.', 'fair-redirect' ) }
 				</Notice.Title>
 				<Notice.Description>
 					{ __(
 						'Replace this tab with the plugin overview.',
-						'fair-redirects'
+						'fair-redirect'
 					) }
 				</Notice.Description>
 			</Notice.Root>
 			{ saved.showStats && (
 				<StatGrid>
 					<Stat
-						label={ __( 'Items', 'fair-redirects' ) }
+						label={ __( 'Items', 'fair-redirect' ) }
 						value={ 0 }
 					/>
 					<Stat
-						label={ __( 'Errors', 'fair-redirects' ) }
+						label={ __( 'Errors', 'fair-redirect' ) }
 						value={ 0 }
 					/>
 				</StatGrid>
@@ -121,22 +121,22 @@ function Main() {
 				<ErrorNotice
 					title={ __(
 						'The settings were not saved.',
-						'fair-redirects'
+						'fair-redirect'
 					) }
 					message={ saveError }
 					onRetry={ save }
 				/>
 			) }
-			<SettingsGroup title={ __( 'General', 'fair-redirects' ) }>
+			<SettingsGroup title={ __( 'General', 'fair-redirect' ) }>
 				<SettingRow
-					label={ __( 'Show stats', 'fair-redirects' ) }
+					label={ __( 'Show stats', 'fair-redirect' ) }
 					description={ __(
 						'Shows the numbers at the top of the Overview tab.',
-						'fair-redirects'
+						'fair-redirect'
 					) }
 					control={
 						<SwitchControl
-							label={ __( 'Show stats', 'fair-redirects' ) }
+							label={ __( 'Show stats', 'fair-redirect' ) }
 							hideLabelFromVision
 							checked={ draft.showStats }
 							onCheckedChange={ ( showStats: boolean ) =>
@@ -146,15 +146,15 @@ function Main() {
 					}
 				/>
 				<SettingRow
-					label={ __( 'Items per page', 'fair-redirects' ) }
+					label={ __( 'Items per page', 'fair-redirect' ) }
 					description={ __(
 						'How many items a list shows before it starts a new page.',
-						'fair-redirects'
+						'fair-redirect'
 					) }
 					error={ perPageInvalid }
 					control={
 						<InputControl
-							label={ __( 'Items per page', 'fair-redirects' ) }
+							label={ __( 'Items per page', 'fair-redirect' ) }
 							hideLabelFromVision
 							type="number"
 							min={ 1 }
@@ -173,31 +173,31 @@ function Main() {
 
 	return (
 		<PluginPage
-			title={ __( 'Fair Redirects', 'fair-redirects' ) }
+			title={ __( 'Fair Redirect', 'fair-redirect' ) }
 			subTitle={ __(
 				'The starting point for every wpfair plugin.',
-				'fair-redirects'
+				'fair-redirect'
 			) }
 			// shortcut: placeholder URLs; set the real ones once wpfair.com docs and the WordPress.org listing exist.
 			links={ [
 				{
-					label: __( 'Documentation', 'fair-redirects' ),
-					href: 'https://wpfair.com/docs/fair-redirects/',
+					label: __( 'Documentation', 'fair-redirect' ),
+					href: 'https://wpfair.com/docs/fair-redirect/',
 				},
 				{
-					label: __( 'Support', 'fair-redirects' ),
-					href: 'https://wordpress.org/support/plugin/fair-redirects/',
+					label: __( 'Support', 'fair-redirect' ),
+					href: 'https://wordpress.org/support/plugin/fair-redirect/',
 				},
 			] }
 			tabs={ [
 				{
 					id: 'overview',
-					label: __( 'Overview', 'fair-redirects' ),
+					label: __( 'Overview', 'fair-redirect' ),
 					content: view( overview ),
 				},
 				{
 					id: 'settings',
-					label: __( 'Settings', 'fair-redirects' ),
+					label: __( 'Settings', 'fair-redirect' ),
 					content: view( settings ),
 					width: 'narrow',
 					footer: (

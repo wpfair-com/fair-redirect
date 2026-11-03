@@ -14,7 +14,7 @@ import { afterEach, beforeEach, expect, test } from 'vitest';
 import { stage as Main } from '../routes/main/stage';
 import type { StoredSettings } from '../routes/main/settings';
 
-const ADMIN_URL = '/wp-admin/admin.php?page=fair-redirects-wp-admin';
+const ADMIN_URL = '/wp-admin/admin.php?page=fair-redirect-wp-admin';
 
 // jsdom has no ResizeObserver; the @wordpress/ui tab list measures itself with one.
 globalThis.ResizeObserver ??= class {
@@ -37,17 +37,17 @@ const handler = async ( options: APIFetchOptions ) => {
 	if ( fail[ method ] ) {
 		throw {
 			code: 'rest_invalid_param',
-			message: 'Invalid parameter(s): fair_redirects_settings',
+			message: 'Invalid parameter(s): fair_redirect_settings',
 		};
 	}
 	if ( method === 'POST' ) {
 		const data = options.data as {
-			fair_redirects_settings: StoredSettings;
+			fair_redirect_settings: StoredSettings;
 		};
 		posted.push( data );
-		stored = data.fair_redirects_settings;
+		stored = data.fair_redirect_settings;
 	}
-	return { fair_redirects_settings: stored };
+	return { fair_redirect_settings: stored };
 };
 
 const save = () => screen.getByRole( 'button', { name: 'Save changes' } );
@@ -94,7 +94,7 @@ test( 'Save stores the option, reports it and Discard restores the saved state',
 	fireEvent.click( save() );
 	await waitFor( () => expect( status() ).toBe( 'No unsaved changes.' ) );
 	expect( posted ).toEqual( [
-		{ fair_redirects_settings: { show_stats: true, per_page: 50 } },
+		{ fair_redirect_settings: { show_stats: true, per_page: 50 } },
 	] );
 	expect( snackbars() ).toContain( 'Settings saved.' );
 
@@ -113,7 +113,7 @@ test( 'a failed save keeps the changes and says what happened', async () => {
 			.textContent
 	).toBeTruthy();
 	expect(
-		screen.getByText( 'Invalid parameter(s): fair_redirects_settings' )
+		screen.getByText( 'Invalid parameter(s): fair_redirect_settings' )
 	).toBeTruthy();
 	expect( status() ).toBe( '1 unsaved change' );
 	expect( perPage().value ).toBe( '50' );
@@ -144,10 +144,10 @@ test( 'typing while a save runs keeps the newer input', async () => {
 		if ( options.method === 'POST' ) {
 			await reply;
 			stored = (
-				options.data as { fair_redirects_settings: StoredSettings }
-			 ).fair_redirects_settings;
+				options.data as { fair_redirect_settings: StoredSettings }
+			 ).fair_redirect_settings;
 		}
-		return { fair_redirects_settings: stored };
+		return { fair_redirect_settings: stored };
 	} );
 	fireEvent.change( perPage(), { target: { value: '50' } } );
 	fireEvent.click( save() );

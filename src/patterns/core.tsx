@@ -207,11 +207,11 @@ export function SaveBar( {
 					'%d unsaved change',
 					'%d unsaved changes',
 					changes,
-					'fair-redirects'
+					'fair-redirect'
 				),
 				changes
 			)
-		: __( 'No unsaved changes.', 'fair-redirects' );
+		: __( 'No unsaved changes.', 'fair-redirect' );
 	return (
 		<Stack
 			direction="row"
@@ -234,15 +234,15 @@ export function SaveBar( {
 					disabled={ ! changes || saving }
 					onClick={ onDiscard }
 				>
-					{ __( 'Discard changes', 'fair-redirects' ) }
+					{ __( 'Discard changes', 'fair-redirect' ) }
 				</Button>
 				<Button
 					disabled={ ! changes || saveDisabled || saving }
 					loading={ saving }
-					loadingAnnouncement={ __( 'Saving…', 'fair-redirects' ) }
+					loadingAnnouncement={ __( 'Saving…', 'fair-redirect' ) }
 					onClick={ onSave }
 				>
-					{ __( 'Save changes', 'fair-redirects' ) }
+					{ __( 'Save changes', 'fair-redirect' ) }
 				</Button>
 			</Stack>
 		</Stack>
@@ -397,7 +397,7 @@ export function SettingRow( {
 					</Text>
 					{ locked && (
 						<Badge intent="draft">
-							{ __( 'Locked', 'fair-redirects' ) }
+							{ __( 'Locked', 'fair-redirect' ) }
 						</Badge>
 					) }
 				</Stack>
@@ -475,12 +475,12 @@ export function CopyField( {
 	const copy = async () => {
 		try {
 			await navigator.clipboard.writeText( value );
-			setResult( __( 'Copied.', 'fair-redirects' ) );
+			setResult( __( 'Copied.', 'fair-redirect' ) );
 		} catch {
 			setResult(
 				__(
 					'Copying is not possible here. Select the text and copy it.',
-					'fair-redirects'
+					'fair-redirect'
 				)
 			);
 		}
@@ -499,7 +499,7 @@ export function CopyField( {
 					icon={ copySmall }
 					label={ sprintf(
 						/* translators: %s: field label */
-						__( 'Copy %s', 'fair-redirects' ),
+						__( 'Copy %s', 'fair-redirect' ),
 						label
 					) }
 					variant="outline"

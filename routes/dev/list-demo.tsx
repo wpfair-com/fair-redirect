@@ -24,15 +24,15 @@ type Item = {
 };
 
 const STATUS = [
-	{ value: 'active', label: __( 'Active', 'fair-redirects' ) },
-	{ value: 'inactive', label: __( 'Inactive', 'fair-redirects' ) },
-	{ value: 'draft', label: __( 'Draft', 'fair-redirects' ) },
+	{ value: 'active', label: __( 'Active', 'fair-redirect' ) },
+	{ value: 'inactive', label: __( 'Inactive', 'fair-redirect' ) },
+	{ value: 'draft', label: __( 'Draft', 'fair-redirect' ) },
 ];
 const BADGE = { active: 'stable', inactive: 'none', draft: 'draft' } as const;
 const TYPES = [
-	{ value: 'page', label: __( 'Page', 'fair-redirects' ) },
-	{ value: 'post', label: __( 'Post', 'fair-redirects' ) },
-	{ value: 'product', label: __( 'Product', 'fair-redirects' ) },
+	{ value: 'page', label: __( 'Page', 'fair-redirect' ) },
+	{ value: 'post', label: __( 'Post', 'fair-redirect' ) },
+	{ value: 'product', label: __( 'Product', 'fair-redirect' ) },
 ];
 
 // 50 deterministic sample rows, so screenshots and tests stay stable.
@@ -40,7 +40,7 @@ const SAMPLE: Item[] = Array.from( { length: 50 }, ( _, i ) => ( {
 	id: i + 1,
 	title: sprintf(
 		/* translators: %d: item number */
-		__( 'Item %d', 'fair-redirects' ),
+		__( 'Item %d', 'fair-redirect' ),
 		i + 1
 	),
 	status: ( [ 'active', 'active', 'inactive', 'draft' ] as Status[] )[
@@ -56,14 +56,14 @@ const SAMPLE: Item[] = Array.from( { length: 50 }, ( _, i ) => ( {
 const FIELDS: Field< Item >[] = [
 	{
 		id: 'title',
-		label: __( 'Title', 'fair-redirects' ),
+		label: __( 'Title', 'fair-redirect' ),
 		type: 'text',
 		enableHiding: false,
 		enableGlobalSearch: true,
 	},
 	{
 		id: 'status',
-		label: __( 'Status', 'fair-redirects' ),
+		label: __( 'Status', 'fair-redirect' ),
 		type: 'text',
 		elements: STATUS,
 		filterBy: { operators: [ 'isAny' ] },
@@ -76,15 +76,15 @@ const FIELDS: Field< Item >[] = [
 	},
 	{
 		id: 'type',
-		label: __( 'Type', 'fair-redirects' ),
+		label: __( 'Type', 'fair-redirect' ),
 		type: 'text',
 		elements: TYPES,
 		filterBy: { operators: [ 'isAny' ] },
 	},
-	{ id: 'views', label: __( 'Views', 'fair-redirects' ), type: 'integer' },
+	{ id: 'views', label: __( 'Views', 'fair-redirect' ), type: 'integer' },
 	{
 		id: 'updated',
-		label: __( 'Updated', 'fair-redirects' ),
+		label: __( 'Updated', 'fair-redirect' ),
 		type: 'date',
 	},
 ];
@@ -116,7 +116,7 @@ export function ListDemo() {
 	const del = useConfirmAction< Item >(
 		{
 			id: 'delete',
-			label: __( 'Delete', 'fair-redirects' ),
+			label: __( 'Delete', 'fair-redirect' ),
 			icon: trash,
 			isDestructive: true,
 			supportsBulk: true,
@@ -128,12 +128,12 @@ export function ListDemo() {
 					'Delete %d item?',
 					'Delete %d items?',
 					selected.length,
-					'fair-redirects'
+					'fair-redirect'
 				),
 				selected.length
 			),
-			description: __( 'This cannot be undone.', 'fair-redirects' ),
-			confirmLabel: __( 'Delete', 'fair-redirects' ),
+			description: __( 'This cannot be undone.', 'fair-redirect' ),
+			confirmLabel: __( 'Delete', 'fair-redirect' ),
 			irreversible: true,
 			onConfirm: () => {
 				const ids = selected.map( ( s ) => s.id );
@@ -147,7 +147,7 @@ export function ListDemo() {
 							'%d item deleted.',
 							'%d items deleted.',
 							ids.length,
-							'fair-redirects'
+							'fair-redirect'
 						),
 						ids.length
 					)
@@ -158,14 +158,14 @@ export function ListDemo() {
 	const actions: Action< Item >[] = [
 		{
 			id: 'edit',
-			label: __( 'Edit', 'fair-redirects' ),
+			label: __( 'Edit', 'fair-redirect' ),
 			icon: pencil,
 			isPrimary: true,
 			callback: ( [ item ] ) => edit( item ),
 		},
 		{
 			id: 'duplicate',
-			label: __( 'Duplicate', 'fair-redirects' ),
+			label: __( 'Duplicate', 'fair-redirect' ),
 			icon: copy,
 			callback: ( [ item ] ) => {
 				const id = Math.max( ...items.map( ( it ) => it.id ) ) + 1;
@@ -175,7 +175,7 @@ export function ListDemo() {
 						id,
 						title: sprintf(
 							/* translators: %s: item title */
-							__( '%s (copy)', 'fair-redirects' ),
+							__( '%s (copy)', 'fair-redirect' ),
 							item.title
 						),
 						status: 'draft',
@@ -183,12 +183,12 @@ export function ListDemo() {
 					},
 					...list,
 				] );
-				done( __( 'Item duplicated.', 'fair-redirects' ) );
+				done( __( 'Item duplicated.', 'fair-redirect' ) );
 			},
 		},
 		{
 			id: 'deactivate',
-			label: __( 'Deactivate', 'fair-redirects' ),
+			label: __( 'Deactivate', 'fair-redirect' ),
 			icon: unseen,
 			supportsBulk: true,
 			isEligible: ( item ) => item.status === 'active',
@@ -201,7 +201,7 @@ export function ListDemo() {
 							: it
 					)
 				);
-				done( __( 'Deactivated.', 'fair-redirects' ) );
+				done( __( 'Deactivated.', 'fair-redirect' ) );
 			},
 		},
 		del.action as Action< Item >,
@@ -212,12 +212,12 @@ export function ListDemo() {
 			title="ListView"
 			description={ __(
 				'DataViews with search, filters, sort, view options (columns, items per page, density), row and bulk actions. Click a row to edit it.',
-				'fair-redirects'
+				'fair-redirect'
 			) }
 		>
 			<Stack direction="column" gap="lg">
 				<RadioGroupControl
-					label={ __( 'Data', 'fair-redirects' ) }
+					label={ __( 'Data', 'fair-redirect' ) }
 					value={ data }
 					onValueChange={ ( value ) => {
 						setData( String( value ) );
@@ -231,15 +231,15 @@ export function ListDemo() {
 					items={ [
 						{
 							value: 'sample',
-							label: __( '50 sample items', 'fair-redirects' ),
+							label: __( '50 sample items', 'fair-redirect' ),
 						},
 						{
 							value: 'none',
-							label: __( 'No items', 'fair-redirects' ),
+							label: __( 'No items', 'fair-redirect' ),
 						},
 						{
 							value: 'loading',
-							label: __( 'Loading', 'fair-redirects' ),
+							label: __( 'Loading', 'fair-redirect' ),
 						},
 					] }
 				/>
@@ -253,7 +253,7 @@ export function ListDemo() {
 					onClickItem={ edit }
 					emptyActionLabel={ __(
 						'Add sample items',
-						'fair-redirects'
+						'fair-redirect'
 					) }
 					onEmptyAction={ () => {
 						setItems( SAMPLE );
@@ -270,7 +270,7 @@ export function ListDemo() {
 				<Drawer.Popup size="small">
 					<Drawer.Header>
 						<Drawer.Title>
-							{ __( 'Edit item', 'fair-redirects' ) }
+							{ __( 'Edit item', 'fair-redirect' ) }
 						</Drawer.Title>
 						<Drawer.CloseIconButton />
 					</Drawer.Header>
@@ -278,14 +278,14 @@ export function ListDemo() {
 						<Drawer.Content>
 							<Stack direction="column" gap="lg">
 								<InputControl
-									label={ __( 'Title', 'fair-redirects' ) }
+									label={ __( 'Title', 'fair-redirect' ) }
 									value={ draft.title }
 									onValueChange={ ( title ) =>
 										setDraft( { ...draft, title } )
 									}
 								/>
 								<RadioGroupControl
-									label={ __( 'Status', 'fair-redirects' ) }
+									label={ __( 'Status', 'fair-redirect' ) }
 									value={ draft.status }
 									onValueChange={ ( status ) =>
 										setDraft( {
@@ -314,13 +314,13 @@ export function ListDemo() {
 										)
 									);
 									done(
-										__( 'Changes saved.', 'fair-redirects' )
+										__( 'Changes saved.', 'fair-redirect' )
 									);
 								}
 								setEditing( null );
 							} }
 						>
-							{ __( 'Save changes', 'fair-redirects' ) }
+							{ __( 'Save changes', 'fair-redirect' ) }
 						</Drawer.Action>
 					</Drawer.Footer>
 				</Drawer.Popup>
