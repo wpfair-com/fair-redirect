@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       Fair Boilerplate
+ * Plugin Name:       Fair Redirects
  * Description:       The starting point for every wpfair plugin.
  * Version:           0.1.0
  * Requires at least: 7.0
@@ -9,10 +9,10 @@
  * Author URI:        https://wpfair.com
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       fair-boilerplate
+ * Text Domain:       fair-redirects
  * Domain Path:       /languages
  *
- * @package Fair\Boilerplate
+ * @package Fair\Redirects
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -28,7 +28,7 @@ if ( ! file_exists( __DIR__ . '/build/build.php' ) ) {
 			wp_admin_notice(
 				sprintf(
 					/* translators: %s: build command */
-					esc_html__( 'Fair Boilerplate is not built yet. Run %s in the plugin folder.', 'fair-boilerplate' ),
+					esc_html__( 'Fair Redirects is not built yet. Run %s in the plugin folder.', 'fair-redirects' ),
 					'<code>pnpm install --frozen-lockfile &amp;&amp; pnpm build</code>'
 				),
 				array( 'type' => 'error' )
@@ -47,31 +47,31 @@ require_once __DIR__ . '/src/settings.php';
 add_action(
 	'init',
 	static function () {
-		load_plugin_textdomain( 'fair-boilerplate', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+		load_plugin_textdomain( 'fair-redirects', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 	}
 );
 
 // Script modules use the "default" text domain unless told otherwise: set this plugin's for every route
 // module, after @wordpress/build has registered it on the page's init hook.
-foreach ( require __DIR__ . '/build/routes/registry.php' as $fair_boilerplate_route ) {
+foreach ( require __DIR__ . '/build/routes/registry.php' as $fair_redirects_route ) {
 	add_action(
-		$fair_boilerplate_route['page'] . '-wp-admin_init',
-		static function () use ( $fair_boilerplate_route ) {
+		$fair_redirects_route['page'] . '-wp-admin_init',
+		static function () use ( $fair_redirects_route ) {
 			foreach ( array( 'content', 'route' ) as $part ) {
-				if ( $fair_boilerplate_route[ "has_$part" ] ) {
-					wp_set_script_module_translations( "fair-boilerplate/routes/{$fair_boilerplate_route['name']}/$part", 'fair-boilerplate', __DIR__ . '/languages' );
+				if ( $fair_redirects_route[ "has_$part" ] ) {
+					wp_set_script_module_translations( "fair-redirects/routes/{$fair_redirects_route['name']}/$part", 'fair-redirects', __DIR__ . '/languages' );
 				}
 			}
 		},
 		20
 	);
 }
-unset( $fair_boilerplate_route );
+unset( $fair_redirects_route );
 
 register_activation_hook(
 	__FILE__,
 	static function () {
-		add_option( 'fair_boilerplate_db_version', 1, '', false );
+		add_option( 'fair_redirects_db_version', 1, '', false );
 	}
 );
 
@@ -79,17 +79,17 @@ register_activation_hook(
  * Registers admin menu entries for pages from `wpPlugin.pages` in package.json.
  *
  * @wordpress/build generates the slug `<page-id>-wp-admin` and the callback
- * `fair_boilerplate_<page_id>_wp_admin_render_page` for each page.
+ * `fair_redirects_<page_id>_wp_admin_render_page` for each page.
  *
  * @param string               $menu_title Top-level menu title.
  * @param string               $icon       Dashicon class.
  * @param array<string,string> $pages      Page ID => submenu title; the first page is the top-level entry and its first tab.
  * @param array<string,string> $tabs       Tab ID => submenu title for further tabs of the first page.
  */
-function fair_boilerplate_register_menu( string $menu_title, string $icon, array $pages, array $tabs = array() ): void {
+function fair_redirects_register_menu( string $menu_title, string $icon, array $pages, array $tabs = array() ): void {
 	$parent = array_key_first( $pages ) . '-wp-admin';
 	foreach ( $pages as $id => $title ) {
-		$callback = 'fair_boilerplate_' . str_replace( '-', '_', $id ) . '_wp_admin_render_page';
+		$callback = 'fair_redirects_' . str_replace( '-', '_', $id ) . '_wp_admin_render_page';
 		// Page missing from the build (added, not built yet): skip the entry instead of a fatal error.
 		if ( ! function_exists( $callback ) ) {
 			continue;
@@ -126,11 +126,11 @@ function fair_boilerplate_register_menu( string $menu_title, string $icon, array
  * @param string $environment Value of wp_get_environment_type().
  * @return array<string,string> Page ID => submenu title.
  */
-function fair_boilerplate_menu_pages( string $environment ): array {
-	$pages = array( 'fair-boilerplate' => __( 'Overview', 'fair-boilerplate' ) );
+function fair_redirects_menu_pages( string $environment ): array {
+	$pages = array( 'fair-redirects' => __( 'Overview', 'fair-redirects' ) );
 	// Tokens, components and patterns of the boilerplate, for local development only (release ZIP: #12).
 	if ( 'local' === $environment ) {
-		$pages['fair-boilerplate-dev'] = __( 'Development', 'fair-boilerplate' );
+		$pages['fair-redirects-dev'] = __( 'Development', 'fair-redirects' );
 	}
 	return $pages;
 }
@@ -138,11 +138,11 @@ function fair_boilerplate_menu_pages( string $environment ): array {
 add_action(
 	'admin_menu',
 	static function () {
-		fair_boilerplate_register_menu(
-			__( 'Fair Boilerplate', 'fair-boilerplate' ),
+		fair_redirects_register_menu(
+			__( 'Fair Redirects', 'fair-redirects' ),
 			'dashicons-admin-generic',
-			fair_boilerplate_menu_pages( wp_get_environment_type() ),
-			array( 'settings' => __( 'Settings', 'fair-boilerplate' ) )
+			fair_redirects_menu_pages( wp_get_environment_type() ),
+			array( 'settings' => __( 'Settings', 'fair-redirects' ) )
 		);
 	}
 );

@@ -25,7 +25,7 @@ export default [
 		rules: {
 			'@wordpress/i18n-text-domain': [
 				'error',
-				{ allowedTextDomain: 'fair-boilerplate' },
+				{ allowedTextDomain: 'fair-redirects' },
 			],
 		},
 	},

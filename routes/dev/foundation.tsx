@@ -52,72 +52,69 @@ const color = ( value: string ) => (
 const TOKENS: [ string, string ][] = [
 	[
 		'var(--fair-canvas)',
-		__( 'Content area under the tab band.', 'fair-boilerplate' ),
+		__( 'Content area under the tab band.', 'fair-redirects' ),
 	],
 	[
 		'var(--fair-line)',
-		__(
-			'Lines of the tab band, card heads and footer.',
-			'fair-boilerplate'
-		),
+		__( 'Lines of the tab band, card heads and footer.', 'fair-redirects' ),
 	],
 	[
 		'var(--fair-text-muted)',
-		__( 'Descriptions, stat labels, inactive tabs.', 'fair-boilerplate' ),
+		__( 'Descriptions, stat labels, inactive tabs.', 'fair-redirects' ),
 	],
-	[ 'var(--fair-head-bg)', __( 'Page header.', 'fair-boilerplate' ) ],
+	[ 'var(--fair-head-bg)', __( 'Page header.', 'fair-redirects' ) ],
 	[
 		'var(--fair-head-text)',
-		__( 'Header title and header buttons.', 'fair-boilerplate' ),
+		__( 'Header title and header buttons.', 'fair-redirects' ),
 	],
-	[ 'var(--fair-head-muted)', __( 'Header subtitle.', 'fair-boilerplate' ) ],
+	[ 'var(--fair-head-muted)', __( 'Header subtitle.', 'fair-redirects' ) ],
 	[
 		'var(--fair-head-line)',
-		__( 'Outline button border in the header.', 'fair-boilerplate' ),
+		__( 'Outline button border in the header.', 'fair-redirects' ),
 	],
 ];
 
 const WPDS: [ string, string ][] = [
 	[
 		'var(--wpds-color-background-interactive-brand-strong)',
-		__( 'Primary action, active tab line, selection.', 'fair-boilerplate' ),
+		__( 'Primary action, active tab line, selection.', 'fair-redirects' ),
 	],
 	[
 		'var(--wpds-color-foreground-content-neutral)',
-		__( 'Body text and titles.', 'fair-boilerplate' ),
+		__( 'Body text and titles.', 'fair-redirects' ),
 	],
 	[
 		'var(--wpds-color-background-surface-neutral-strong)',
-		__( 'Cards, tab band, footer.', 'fair-boilerplate' ),
+		__( 'Cards, tab band, footer.', 'fair-redirects' ),
 	],
 	[
 		'var(--wpds-color-background-surface-neutral-weak)',
-		__( 'Card heads.', 'fair-boilerplate' ),
+		__( 'Card heads.', 'fair-redirects' ),
 	],
 	[
 		'var(--wpds-color-stroke-interactive-neutral)',
-		__( 'Field borders.', 'fair-boilerplate' ),
+		__( 'Field borders.', 'fair-redirects' ),
 	],
 ];
 
 const SIGNALS: [ string, string, string ][] = [
 	[
-		__( 'Success', 'fair-boilerplate' ),
+		__( 'Success', 'fair-redirects' ),
 		'var(--wpds-color-foreground-content-success)',
 		'var(--wpds-color-background-surface-success-weak)',
 	],
 	[
-		__( 'Info', 'fair-boilerplate' ),
+		__( 'Info', 'fair-redirects' ),
 		'var(--wpds-color-foreground-content-info)',
 		'var(--wpds-color-background-surface-info-weak)',
 	],
 	[
-		__( 'Warning', 'fair-boilerplate' ),
+		__( 'Warning', 'fair-redirects' ),
 		'var(--wpds-color-foreground-content-warning)',
 		'var(--wpds-color-background-surface-warning-weak)',
 	],
 	[
-		__( 'Error', 'fair-boilerplate' ),
+		__( 'Error', 'fair-redirects' ),
 		'var(--wpds-color-foreground-content-error)',
 		'var(--wpds-color-background-surface-error-weak)',
 	],
@@ -149,19 +146,19 @@ const FONTS = [
 ];
 
 const BREAKPOINTS: [ string, string ][] = [
-	[ '480 px', __( 'Stats in one column.', 'fair-boilerplate' ) ],
+	[ '480 px', __( 'Stats in one column.', 'fair-redirects' ) ],
 	[
 		'782 px',
 		__(
 			'WordPress switches the admin to its small-screen layout.',
-			'fair-boilerplate'
+			'fair-redirects'
 		),
 	],
 	[
 		'1280 px',
 		__(
 			'Stats in two columns; side panels become drawers.',
-			'fair-boilerplate'
+			'fair-redirects'
 		),
 	],
 ];
@@ -169,10 +166,10 @@ const BREAKPOINTS: [ string, string ][] = [
 export const foundation = (
 	<>
 		<SettingsGroup
-			title={ __( 'Plugin tokens', 'fair-boilerplate' ) }
+			title={ __( 'Plugin tokens', 'fair-redirects' ) }
 			description={ __(
 				'The only values not taken from WordPress. Defined at the top of src/patterns/patterns.scss and explained in docs/DESIGN.md.',
-				'fair-boilerplate'
+				'fair-redirects'
 			) }
 		>
 			{ TOKENS.map( ( [ token, use ] ) => (
@@ -185,7 +182,7 @@ export const foundation = (
 			) ) }
 			<SettingRow
 				label="--fair-radius"
-				description={ __( 'Cards.', 'fair-boilerplate' ) }
+				description={ __( 'Cards.', 'fair-redirects' ) }
 				control={
 					<Sample
 						style={ { borderRadius: 'var(--fair-radius)' } }
@@ -195,7 +192,7 @@ export const foundation = (
 			/>
 			<SettingRow
 				label="--fair-shadow"
-				description={ __( 'Cards on the canvas.', 'fair-boilerplate' ) }
+				description={ __( 'Cards on the canvas.', 'fair-redirects' ) }
 				control={
 					<Sample
 						style={ { boxShadow: 'var(--fair-shadow)' } }
@@ -205,10 +202,10 @@ export const foundation = (
 			/>
 		</SettingsGroup>
 		<SettingsGroup
-			title={ __( 'WordPress tokens', 'fair-boilerplate' ) }
+			title={ __( 'WordPress tokens', 'fair-redirects' ) }
 			description={ __(
 				'From @wordpress/theme; the primary color comes from the ThemeProvider in PluginPage.',
-				'fair-boilerplate'
+				'fair-redirects'
 			) }
 		>
 			{ WPDS.map( ( [ token, use ] ) => (
@@ -221,10 +218,10 @@ export const foundation = (
 			) ) }
 		</SettingsGroup>
 		<SettingsGroup
-			title={ __( 'Signal colors', 'fair-boilerplate' ) }
+			title={ __( 'Signal colors', 'fair-redirects' ) }
 			description={ __(
 				'WordPress defaults: text color and weak surface.',
-				'fair-boilerplate'
+				'fair-redirects'
 			) }
 		>
 			{ SIGNALS.map( ( [ label, text, surface ] ) => (
@@ -242,10 +239,10 @@ export const foundation = (
 			) ) }
 		</SettingsGroup>
 		<SettingsGroup
-			title={ __( 'Error strong', 'fair-boilerplate' ) }
+			title={ __( 'Error strong', 'fair-redirects' ) }
 			description={ __(
 				'Destructive actions only: delete, reset, clear a log.',
-				'fair-boilerplate'
+				'fair-redirects'
 			) }
 		>
 			<SettingRow
@@ -254,7 +251,7 @@ export const foundation = (
 				) }
 				description={ __(
 					'Fill of a destructive button.',
-					'fair-boilerplate'
+					'fair-redirects'
 				) }
 				control={ color(
 					'var(--wpds-color-background-interactive-error-strong)'
@@ -264,17 +261,17 @@ export const foundation = (
 				label={ tokenName(
 					'var(--wpds-color-foreground-interactive-error-strong)'
 				) }
-				description={ __( 'Text on that fill.', 'fair-boilerplate' ) }
+				description={ __( 'Text on that fill.', 'fair-redirects' ) }
 				control={ color(
 					'var(--wpds-color-foreground-interactive-error-strong)'
 				) }
 			/>
 		</SettingsGroup>
 		<SettingsGroup
-			title={ __( 'Font families', 'fair-boilerplate' ) }
+			title={ __( 'Font families', 'fair-redirects' ) }
 			description={ __(
 				'The system fonts WordPress uses; no web fonts.',
-				'fair-boilerplate'
+				'fair-redirects'
 			) }
 		>
 			{ FONTS.map( ( font ) => (
@@ -285,14 +282,14 @@ export const foundation = (
 						<span style={ { fontFamily: font } }>
 							{ __(
 								'Keeps your settings in one place.',
-								'fair-boilerplate'
+								'fair-redirects'
 							) }
 						</span>
 					}
 				/>
 			) ) }
 		</SettingsGroup>
-		<SettingsGroup title={ __( 'Type', 'fair-boilerplate' ) }>
+		<SettingsGroup title={ __( 'Type', 'fair-redirects' ) }>
 			{ TYPE.map( ( variant ) => (
 				<SettingRow
 					key={ variant }
@@ -301,14 +298,14 @@ export const foundation = (
 						<Text variant={ variant }>
 							{ __(
 								'Keeps your settings in one place.',
-								'fair-boilerplate'
+								'fair-redirects'
 							) }
 						</Text>
 					}
 				/>
 			) ) }
 		</SettingsGroup>
-		<SettingsGroup title={ __( 'Spacing', 'fair-boilerplate' ) }>
+		<SettingsGroup title={ __( 'Spacing', 'fair-redirects' ) }>
 			{ GAPS.map( ( gap ) => (
 				<SettingRow
 					key={ gap }
@@ -322,12 +319,12 @@ export const foundation = (
 				/>
 			) ) }
 		</SettingsGroup>
-		<SettingsGroup title={ __( 'Focus', 'fair-boilerplate' ) }>
+		<SettingsGroup title={ __( 'Focus', 'fair-redirects' ) }>
 			<SettingRow
 				label={ `${ tokenName( 'var(--wpds-color-stroke-focus)' ) }, ${ tokenName( 'var(--wpds-border-width-focus)' ) }` }
 				description={ __(
 					'Keyboard focus on every control; never remove it.',
-					'fair-boilerplate'
+					'fair-redirects'
 				) }
 				control={
 					<Sample
@@ -342,10 +339,10 @@ export const foundation = (
 			/>
 		</SettingsGroup>
 		<SettingsGroup
-			title={ __( 'Breakpoints', 'fair-boilerplate' ) }
+			title={ __( 'Breakpoints', 'fair-redirects' ) }
 			description={ __(
 				'Widths where the patterns change their layout.',
-				'fair-boilerplate'
+				'fair-redirects'
 			) }
 		>
 			{ BREAKPOINTS.map( ( [ width, change ] ) => (

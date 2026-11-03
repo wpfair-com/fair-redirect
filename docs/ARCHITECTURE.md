@@ -4,13 +4,13 @@
 
 ## What the plugin does
 
-Fair Boilerplate is the template every wpfair plugin starts from. It adds one admin page, Fair Boilerplate, with an Overview and a Settings tab, stores two example settings and nothing else. What it really provides is the setup around that page: admin UI patterns on the WordPress 7 packages, translations, tests, CI and the release ZIP. Work items and status: issue #16.
+Fair Redirects is the template every wpfair plugin starts from. It adds one admin page, Fair Redirects, with an Overview and a Settings tab, stores two example settings and nothing else. What it really provides is the setup around that page: admin UI patterns on the WordPress 7 packages, translations, tests, CI and the release ZIP. Work items and status: issue #16.
 
 ## Structure
 
 | Path | Holds |
 |---|---|
-| `fair-boilerplate.php` | Plugin header, loads `build/build.php` and `src/settings.php`, admin menu, translations |
+| `fair-redirects.php` | Plugin header, loads `build/build.php` and `src/settings.php`, admin menu, translations |
 | `uninstall.php` | Deletes the plugin's options |
 | `src/settings.php` | The settings option: defaults, schema, sanitizing, preload |
 | `src/patterns/` | Admin UI patterns every page uses (list in `docs/DESIGN.md`) |
@@ -23,13 +23,13 @@ Fair Boilerplate is the template every wpfair plugin starts from. It adds one ad
 
 ### How a route becomes a menu page
 
-1. `package.json` lists the page IDs in `wpPlugin.pages`; `routes/main/package.json` maps the route to the page `fair-boilerplate`.
-2. `pnpm build` runs `@wordpress/build`. It generates, per page, the slug `<page>-wp-admin`, a render callback `fair_boilerplate_<page>_wp_admin_render_page` and the hook `<page>-wp-admin_init`; `bin/patch-build.mts` then makes that PHP pass Plugin Check (#24).
-3. `fair_boilerplate_register_menu()` in the main file adds the top-level entry, one submenu entry per page and one per further tab (`&tab=settings`). Pages missing from the build are skipped, not fatal.
+1. `package.json` lists the page IDs in `wpPlugin.pages`; `routes/main/package.json` maps the route to the page `fair-redirects`.
+2. `pnpm build` runs `@wordpress/build`. It generates, per page, the slug `<page>-wp-admin`, a render callback `fair_redirects_<page>_wp_admin_render_page` and the hook `<page>-wp-admin_init`; `bin/patch-build.mts` then makes that PHP pass Plugin Check (#24).
+3. `fair_redirects_register_menu()` in the main file adds the top-level entry, one submenu entry per page and one per further tab (`&tab=settings`). Pages missing from the build are skipped, not fatal.
 4. The route's `stage` renders `PluginPage` (`src/patterns/core.tsx`): header, tabs, content, save bar. The active tab lives in the URL; `src/patterns/tabs.ts` keeps the admin submenu highlight in step.
 5. Strings in the route go through `@wordpress/i18n`; the main file gives every route module the plugin's text domain and the bundled JSON translations.
 
-The Development page (`routes/dev`, page `fair-boilerplate-dev`) shows tokens, components and patterns. It appears only when `WP_ENVIRONMENT_TYPE` is `local`, and `pnpm dist` leaves out every page whose ID ends in `-dev`.
+The Development page (`routes/dev`, page `fair-redirects-dev`) shows tokens, components and patterns. It appears only when `WP_ENVIRONMENT_TYPE` is `local`, and `pnpm dist` leaves out every page whose ID ends in `-dev`.
 
 ### Packages at runtime
 
@@ -39,16 +39,16 @@ Most `@wordpress/*` packages are not bundled: the page uses the copy inside Word
 
 | Name | Type | Content | Removed on uninstall |
 |---|---|---|---|
-| `fair_boilerplate_settings` | option | `show_stats` (bool, default true), `per_page` (1 to 100, default 20) | yes |
-| `fair_boilerplate_db_version` | option, not autoloaded | schema version for future migrations, set on activation | yes |
+| `fair_redirects_settings` | option | `show_stats` (bool, default true), `per_page` (1 to 100, default 20) | yes |
+| `fair_redirects_db_version` | option, not autoloaded | schema version for future migrations, set on activation | yes |
 
 No custom tables, transients or cron events.
 
 ## Entry points
 
-- Admin page `admin.php?page=fair-boilerplate-wp-admin`, tabs Overview and Settings; `manage_options`.
-- Settings through the core route `/wp/v2/settings` (field `fair_boilerplate_settings`, `manage_options`, nonce from `apiFetch`). No own REST routes, no WP-CLI commands.
-- Hooks for other code: none of its own. The filter `fair_boilerplate_fair_boilerplate_wp_admin_preload_paths` comes from `@wordpress/build`.
+- Admin page `admin.php?page=fair-redirects-wp-admin`, tabs Overview and Settings; `manage_options`.
+- Settings through the core route `/wp/v2/settings` (field `fair_redirects_settings`, `manage_options`, nonce from `apiFetch`). No own REST routes, no WP-CLI commands.
+- Hooks for other code: none of its own. The filter `fair_redirects_fair_redirects_wp_admin_preload_paths` comes from `@wordpress/build`.
 - A plugin with its own data adds a file in `src/` that registers a REST route under `fair-<plugin>/v1` with a `permission_callback` (`.wpfair/.claude/rules/security.md`), requires it from the main file, lists the route here and removes the data in `uninstall.php`. The page reads it with `apiFetch`, like `routes/main/settings.ts`.
 
 ## Decisions
@@ -65,4 +65,4 @@ No custom tables, transients or cron events.
 - Plugin Check reports 9 warnings in the PHP that `@wordpress/build` generates (hook names with a hyphen, one variable variable). They are not errors; the fix belongs upstream.
 - The dark header and the borderless notice depend on package markup without a public hook; `docs/DESIGN.md`, Known limits.
 - The release workflow publishes to GitHub and WordPress.org; the wpfair.com update server for paid plugins does not exist yet.
-- No example yet of an own REST route, a custom table or a migration: `fair_boilerplate_db_version` is set on activation, but nothing compares it on update. The first plugin that needs a table adds the check (on `admin_init`: stored version lower than the code's → run the migrations, store the new version) and backports it.
+- No example yet of an own REST route, a custom table or a migration: `fair_redirects_db_version` is set on activation, but nothing compares it on update. The first plugin that needs a table adds the check (on `admin_init`: stored version lower than the code's → run the migrations, store the new version) and backports it.

@@ -1,9 +1,9 @@
 // German is mandatory in both forms (.wpfair/.claude/rules/core.md): every string in the POT file needs a
 // translation in de_DE (du) and de_DE_formal (Sie). `pnpm i18n` refreshes the POT and the PO files.
 import { expect, test } from 'vitest';
-import pot from '../languages/fair-boilerplate.pot?raw';
-import du from '../languages/fair-boilerplate-de_DE.po?raw';
-import sie from '../languages/fair-boilerplate-de_DE_formal.po?raw';
+import pot from '../languages/fair-redirects.pot?raw';
+import du from '../languages/fair-redirects-de_DE.po?raw';
+import sie from '../languages/fair-redirects-de_DE_formal.po?raw';
 
 type Entry = { key: string; plural: boolean; translations: string[] };
 

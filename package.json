@@ -1,5 +1,5 @@
 {
-	"name": "fair-boilerplate",
+	"name": "fair-redirects",
 	"version": "0.1.0",
 	"private": true,
 	"description": "The template every wpfair plugin starts from.",
@@ -27,12 +27,12 @@
 		"i18n": "pnpm build && docker run --rm -v \"$PWD\":/plugin:ro -v \"$PWD/languages\":/plugin/languages -w /plugin -e WP_CLI_CACHE_DIR=/tmp/wp-cli-cache wordpress:cli-php8.2 sh bin/i18n.sh"
 	},
 	"wpPlugin": {
-		"name": "fair_boilerplate",
+		"name": "fair_redirects",
 		"scriptGlobal": false,
-		"packageNamespace": "fair-boilerplate",
+		"packageNamespace": "fair-redirects",
 		"pages": [
-			"fair-boilerplate",
-			"fair-boilerplate-dev"
+			"fair-redirects",
+			"fair-redirects-dev"
 		]
 	},
 	"devDependencies": {

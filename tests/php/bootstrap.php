@@ -2,7 +2,7 @@
 /**
  * PHPUnit bootstrap: the WordPress test suite with this plugin loaded.
  *
- * @package Fair\Boilerplate
+ * @package Fair\Redirects
  */
 
 // The plugin registers its pages from the build; without it there is nothing to test.
@@ -20,7 +20,7 @@ require getenv( 'WP_PHPUNIT__DIR' ) . '/includes/functions.php';
 tests_add_filter(
 	'muplugins_loaded',
 	static function () {
-		require dirname( __DIR__, 2 ) . '/fair-boilerplate.php';
+		require dirname( __DIR__, 2 ) . '/fair-redirects.php';
 	}
 );
 

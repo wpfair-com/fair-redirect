@@ -23,7 +23,7 @@ WordPress 7.1 on PHP 8.2 with MariaDB in Docker, with this folder mounted read-o
 3. `docker compose up -d`. The first start installs WordPress and activates the plugin.
 4. Log in at [localhost:8480/wp-admin](http://localhost:8480/wp-admin/) with `WP_USER` and `WP_PASS` from `.env`.
 
-- Fair Boilerplate → Development shows the tokens, components and patterns this boilerplate ships; the entry exists only while `WP_ENVIRONMENT_TYPE` is `local`.
+- Fair Redirects → Development shows the tokens, components and patterns this boilerplate ships; the entry exists only while `WP_ENVIRONMENT_TYPE` is `local`.
 - WP-CLI: `docker compose run --rm cli wp <command>`, for example `docker compose run --rm cli wp plugin list`.
 - `pnpm build` runs `@wordpress/build` and then `bin/patch-build.mts`, which gives the generated PHP the `ABSPATH` guard, the text domain and prefixed variables, so Plugin Check passes (#24).
 - Watch mode: `pnpm dev` rebuilds on every change; reload the page to see it. It skips the PHP patch, so run `pnpm build` before Plugin Check.
@@ -34,7 +34,7 @@ WordPress 7.1 on PHP 8.2 with MariaDB in Docker, with this folder mounted read-o
 
 ## Settings
 
-The plugin stores its settings in one option, `fair_boilerplate_settings`, registered in `src/settings.php` with a schema, defaults and a sanitize callback. There is no own REST route: WordPress serves the option through `/wp/v2/settings`, which requires `manage_options`, and `apiFetch` sends the nonce. The page preloads the value, so the Settings tab opens without a loading state. `uninstall.php` deletes the option.
+The plugin stores its settings in one option, `fair_redirects_settings`, registered in `src/settings.php` with a schema, defaults and a sanitize callback. There is no own REST route: WordPress serves the option through `/wp/v2/settings`, which requires `manage_options`, and `apiFetch` sends the nonce. The page preloads the value, so the Settings tab opens without a loading state. `uninstall.php` deletes the option.
 
 Add a setting:
 
@@ -47,13 +47,13 @@ Add a setting:
 
 English is the source. German ships in both forms, `de_DE` (du) and `de_DE_formal` (Sie), in `languages/`.
 
-1. `pnpm i18n` builds the plugin, writes `languages/fair-boilerplate.pot` from the PHP and the built routes, adds new strings to both PO files and compiles the MO, PHP and JSON files. It runs WP-CLI in Docker (`bin/i18n.sh`) and needs neither a WordPress install nor a `.env`.
+1. `pnpm i18n` builds the plugin, writes `languages/fair-redirects.pot` from the PHP and the built routes, adds new strings to both PO files and compiles the MO, PHP and JSON files. It runs WP-CLI in Docker (`bin/i18n.sh`) and needs neither a WordPress install nor a `.env`.
 2. Translate the new strings in both PO files. `pnpm test` fails while a string is missing in one of them.
 3. Check it: `docker compose run --rm cli wp language core install de_DE`, then `docker compose run --rm cli wp site switch-language de_DE` (back with `en_US`).
 
 - Git holds the POT and PO files; the compiled files are generated and the release build compiles them again.
 - Strings of the Development page stay out of the POT; that page never ships.
-- Every route module gets the plugin's text domain automatically (`fair-boilerplate.php`). ESLint rejects a string with another text domain.
+- Every route module gets the plugin's text domain automatically (`fair-redirects.php`). ESLint rejects a string with another text domain.
 - `load_plugin_textdomain()` stays, although Plugin Check warns that it is discouraged: paid plugins get no WordPress.org language packs, and this call is what loads their bundled translations.
 - WordPress.org language packs replace the bundled PHP translations. For the routes the bundled JSON files win, because WordPress looks in the path the plugin passes first.
 

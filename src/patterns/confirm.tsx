@@ -54,7 +54,7 @@ export function ConfirmDialog( {
 						close: false,
 						error: sprintf(
 							/* translators: %s: word to type */
-							__( 'Type %s to confirm.', 'fair-boilerplate' ),
+							__( 'Type %s to confirm.', 'fair-redirects' ),
 							confirmWord
 						),
 					};
@@ -66,7 +66,7 @@ export function ConfirmDialog( {
 						close: false,
 						error: __(
 							'The action could not be completed. Try again.',
-							'fair-boilerplate'
+							'fair-redirects'
 						),
 					};
 				}
@@ -77,14 +77,14 @@ export function ConfirmDialog( {
 				title={ title }
 				description={ description }
 				confirmButtonText={ confirmLabel }
-				cancelButtonText={ __( 'Cancel', 'fair-boilerplate' ) }
+				cancelButtonText={ __( 'Cancel', 'fair-redirects' ) }
 			>
 				{ children }
 				{ confirmWord && (
 					<InputControl
 						label={ sprintf(
 							/* translators: %s: word to type */
-							__( 'Type %s to confirm', 'fair-boilerplate' ),
+							__( 'Type %s to confirm', 'fair-redirects' ),
 							confirmWord
 						) }
 						value={ typed }
@@ -134,7 +134,7 @@ export function useConfirmAction< Item >(
 
 /** The last block of a settings tab (design.md). Holds DangerAction rows. */
 export function DangerZone( {
-	title = __( 'Danger zone', 'fair-boilerplate' ),
+	title = __( 'Danger zone', 'fair-redirects' ),
 	children,
 }: {
 	title?: string;
@@ -188,12 +188,12 @@ export function DangerAction( {
 				irreversible
 				title={ sprintf(
 					/* translators: %s: action title */
-					__( '%s?', 'fair-boilerplate' ),
+					__( '%s?', 'fair-redirects' ),
 					title
 				) }
 				description={
 					consequence ??
-					__( 'This cannot be undone.', 'fair-boilerplate' )
+					__( 'This cannot be undone.', 'fair-redirects' )
 				}
 				confirmLabel={ actionLabel }
 				confirmWord={ confirmWord }

@@ -2,7 +2,7 @@
 import { beforeEach, expect, test } from 'vitest';
 import { markSubmenu } from '../src/patterns/tabs';
 
-const PAGE = '/wp-admin/admin.php?page=fair-boilerplate-wp-admin';
+const PAGE = '/wp-admin/admin.php?page=fair-redirects-wp-admin';
 
 beforeEach( () => {
 	window.history.replaceState( null, '', `${ PAGE }&tab=overview` );

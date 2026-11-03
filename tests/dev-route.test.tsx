@@ -19,7 +19,7 @@ test( 'the Development page shows Foundation, Components and Patterns', () => {
 	window.history.replaceState(
 		null,
 		'',
-		'/wp-admin/admin.php?page=fair-boilerplate-dev-wp-admin'
+		'/wp-admin/admin.php?page=fair-redirects-dev-wp-admin'
 	);
 	render( <Development /> );
 	expect( screen.getByText( '--fair-canvas' ) ).toBeTruthy();

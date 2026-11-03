@@ -26,10 +26,10 @@ import {
 import { Panel, SettingRow, SettingsGroup } from '../../src/patterns';
 
 const CONTENT_TYPES = [
-	{ value: 'post', label: __( 'Posts', 'fair-boilerplate' ) },
-	{ value: 'page', label: __( 'Pages', 'fair-boilerplate' ) },
-	{ value: 'attachment', label: __( 'Media', 'fair-boilerplate' ) },
-	{ value: 'product', label: __( 'Products', 'fair-boilerplate' ) },
+	{ value: 'post', label: __( 'Posts', 'fair-redirects' ) },
+	{ value: 'page', label: __( 'Pages', 'fair-redirects' ) },
+	{ value: 'attachment', label: __( 'Media', 'fair-redirects' ) },
+	{ value: 'product', label: __( 'Products', 'fair-redirects' ) },
 ];
 
 export function Components() {
@@ -37,79 +37,76 @@ export function Components() {
 	return (
 		<>
 			<SettingsGroup
-				title={ __( 'Buttons', 'fair-boilerplate' ) }
+				title={ __( 'Buttons', 'fair-redirects' ) }
 				description={ __(
 					'At most one primary action per area; buttons say verb plus object.',
-					'fair-boilerplate'
+					'fair-redirects'
 				) }
 			>
 				<SettingRow
-					label={ __( 'Solid', 'fair-boilerplate' ) }
-					description={ __( 'Primary action.', 'fair-boilerplate' ) }
+					label={ __( 'Solid', 'fair-redirects' ) }
+					description={ __( 'Primary action.', 'fair-redirects' ) }
 					control={
 						<Button>
-							{ __( 'Save changes', 'fair-boilerplate' ) }
+							{ __( 'Save changes', 'fair-redirects' ) }
 						</Button>
 					}
 				/>
 				<SettingRow
-					label={ __( 'Outline', 'fair-boilerplate' ) }
-					description={ __(
-						'Secondary action.',
-						'fair-boilerplate'
-					) }
+					label={ __( 'Outline', 'fair-redirects' ) }
+					description={ __( 'Secondary action.', 'fair-redirects' ) }
 					control={
 						<Button variant="outline">
-							{ __( 'Export log', 'fair-boilerplate' ) }
+							{ __( 'Export log', 'fair-redirects' ) }
 						</Button>
 					}
 				/>
 				<SettingRow
-					label={ __( 'Minimal', 'fair-boilerplate' ) }
+					label={ __( 'Minimal', 'fair-redirects' ) }
 					description={ __(
 						'Quiet action next to a primary one.',
-						'fair-boilerplate'
+						'fair-redirects'
 					) }
 					control={
 						<Button variant="minimal" tone="neutral">
-							{ __( 'Discard changes', 'fair-boilerplate' ) }
+							{ __( 'Discard changes', 'fair-redirects' ) }
 						</Button>
 					}
 				/>
 				<SettingRow
-					label={ __( 'Disabled', 'fair-boilerplate' ) }
+					label={ __( 'Disabled', 'fair-redirects' ) }
 					description={ __(
 						'Say why it is disabled next to it.',
-						'fair-boilerplate'
+						'fair-redirects'
 					) }
 					control={
 						<Button disabled>
-							{ __( 'Save changes', 'fair-boilerplate' ) }
+							{ __( 'Save changes', 'fair-redirects' ) }
 						</Button>
 					}
 				/>
 				<SettingRow
-					label={ __( 'Destructive', 'fair-boilerplate' ) }
+					label={ __( 'Destructive', 'fair-redirects' ) }
 					description={ __(
 						'Deletes or resets data; always behind a confirmation.',
-						'fair-boilerplate'
+						'fair-redirects'
 					) }
 					control={
 						<Button className="fair-button-destructive">
-							{ __( 'Delete log', 'fair-boilerplate' ) }
+							{ __( 'Delete log', 'fair-redirects' ) }
 						</Button>
 					}
 				/>
 			</SettingsGroup>
 			<SettingsGroup
-				title={ __( 'Badges', 'fair-boilerplate' ) }
+				title={ __( 'Badges', 'fair-redirects' ) }
 				description={ __(
 					'States, at most 2 in the header.',
-					'fair-boilerplate'
+					'fair-redirects'
 				) }
 			>
 				<SettingRow
-					label={ __( 'Intents', 'fair-boilerplate' ) }
+					label={ __( 'Intents', 'fair-redirects' ) }
 					stacked
 					control={
 						<Stack direction="row" gap="sm" wrap="wrap">
@@ -124,28 +121,28 @@ export function Components() {
 				/>
 			</SettingsGroup>
 			<Panel
-				title={ __( 'Notices', 'fair-boilerplate' ) }
+				title={ __( 'Notices', 'fair-redirects' ) }
 				description={ __(
 					'Lasting states; one action per notice.',
-					'fair-boilerplate'
+					'fair-redirects'
 				) }
 			>
 				<Stack direction="column" gap="md">
 					<Notice.Root intent="info">
 						<Notice.Title>
-							{ __( 'Test mode is on.', 'fair-boilerplate' ) }
+							{ __( 'Test mode is on.', 'fair-redirects' ) }
 						</Notice.Title>
 					</Notice.Root>
 					<Notice.Root intent="success">
 						<Notice.Title>
-							{ __( 'Import finished.', 'fair-boilerplate' ) }
+							{ __( 'Import finished.', 'fair-redirects' ) }
 						</Notice.Title>
 					</Notice.Root>
 					<Notice.Root intent="warning">
 						<Notice.Title>
 							{ __(
 								'3 items need your attention.',
-								'fair-boilerplate'
+								'fair-redirects'
 							) }
 						</Notice.Title>
 					</Notice.Root>
@@ -153,22 +150,22 @@ export function Components() {
 						<Notice.Title>
 							{ __(
 								'The log could not be saved.',
-								'fair-boilerplate'
+								'fair-redirects'
 							) }
 						</Notice.Title>
 					</Notice.Root>
 				</Stack>
 			</Panel>
-			<SettingsGroup title={ __( 'Form controls', 'fair-boilerplate' ) }>
+			<SettingsGroup title={ __( 'Form controls', 'fair-redirects' ) }>
 				<SettingRow
-					label={ __( 'Switch', 'fair-boilerplate' ) }
+					label={ __( 'Switch', 'fair-redirects' ) }
 					description={ __(
 						'On or off, takes effect after saving.',
-						'fair-boilerplate'
+						'fair-redirects'
 					) }
 					control={
 						<SwitchControl
-							label={ __( 'Switch', 'fair-boilerplate' ) }
+							label={ __( 'Switch', 'fair-redirects' ) }
 							hideLabelFromVision
 							checked={ on }
 							onCheckedChange={ setOn }
@@ -176,35 +173,32 @@ export function Components() {
 					}
 				/>
 				<SettingRow
-					label={ __( 'Input', 'fair-boilerplate' ) }
+					label={ __( 'Input', 'fair-redirects' ) }
 					description={ __(
 						'Short text or a number.',
-						'fair-boilerplate'
+						'fair-redirects'
 					) }
 					control={
 						<InputControl
-							label={ __( 'Input', 'fair-boilerplate' ) }
+							label={ __( 'Input', 'fair-redirects' ) }
 							hideLabelFromVision
 							defaultValue="https://"
 						/>
 					}
 				/>
 				<SettingRow
-					label={ __( 'Input with error', 'fair-boilerplate' ) }
+					label={ __( 'Input with error', 'fair-redirects' ) }
 					description={ __(
 						'The row says what is wrong and what to enter.',
-						'fair-boilerplate'
+						'fair-redirects'
 					) }
 					error={ __(
 						'Enter a URL that starts with https://.',
-						'fair-boilerplate'
+						'fair-redirects'
 					) }
 					control={
 						<InputControl
-							label={ __(
-								'Input with error',
-								'fair-boilerplate'
-							) }
+							label={ __( 'Input with error', 'fair-redirects' ) }
 							hideLabelFromVision
 							aria-invalid
 							defaultValue="example.com"
@@ -212,19 +206,19 @@ export function Components() {
 					}
 				/>
 			</SettingsGroup>
-			<SettingsGroup title={ __( 'Links', 'fair-boilerplate' ) }>
+			<SettingsGroup title={ __( 'Links', 'fair-redirects' ) }>
 				<SettingRow
-					label={ __( 'Brand', 'fair-boilerplate' ) }
-					description={ __( 'Links in text.', 'fair-boilerplate' ) }
+					label={ __( 'Brand', 'fair-redirects' ) }
+					description={ __( 'Links in text.', 'fair-redirects' ) }
 					control={
 						<Link href="https://wordpress.org/">WordPress.org</Link>
 					}
 				/>
 				<SettingRow
-					label={ __( 'New tab', 'fair-boilerplate' ) }
+					label={ __( 'New tab', 'fair-redirects' ) }
 					description={ __(
 						'Shows an arrow and tells screen readers.',
-						'fair-boilerplate'
+						'fair-redirects'
 					) }
 					control={
 						<Link href="https://wordpress.org/" openInNewTab>
@@ -234,14 +228,14 @@ export function Components() {
 				/>
 			</SettingsGroup>
 			<SettingsGroup
-				title={ __( 'Menu', 'fair-boilerplate' ) }
+				title={ __( 'Menu', 'fair-redirects' ) }
 				description={ __(
 					'Three or more secondary actions of a row or card; one action stays a button.',
-					'fair-boilerplate'
+					'fair-redirects'
 				) }
 			>
 				<SettingRow
-					label={ __( 'More actions', 'fair-boilerplate' ) }
+					label={ __( 'More actions', 'fair-redirects' ) }
 					control={
 						<Menu.Root>
 							<Menu.Trigger
@@ -250,7 +244,7 @@ export function Components() {
 										icon={ wpIcons.moreVertical }
 										label={ __(
 											'More actions',
-											'fair-boilerplate'
+											'fair-redirects'
 										) }
 										variant="minimal"
 										tone="neutral"
@@ -266,7 +260,7 @@ export function Components() {
 									}
 								>
 									<Menu.ItemLabel>
-										{ __( 'Edit', 'fair-boilerplate' ) }
+										{ __( 'Edit', 'fair-redirects' ) }
 									</Menu.ItemLabel>
 								</Menu.Item>
 								<Menu.Item
@@ -277,10 +271,7 @@ export function Components() {
 									}
 								>
 									<Menu.ItemLabel>
-										{ __(
-											'Duplicate',
-											'fair-boilerplate'
-										) }
+										{ __( 'Duplicate', 'fair-redirects' ) }
 									</Menu.ItemLabel>
 								</Menu.Item>
 								<Menu.Separator />
@@ -292,7 +283,7 @@ export function Components() {
 									}
 								>
 									<Menu.ItemLabel>
-										{ __( 'Delete', 'fair-boilerplate' ) }
+										{ __( 'Delete', 'fair-redirects' ) }
 									</Menu.ItemLabel>
 								</Menu.Item>
 							</Menu.Popup>
@@ -301,83 +292,83 @@ export function Components() {
 				/>
 			</SettingsGroup>
 			<SettingsGroup
-				title={ __( 'Choices', 'fair-boilerplate' ) }
+				title={ __( 'Choices', 'fair-redirects' ) }
 				description={ __(
 					'Checkbox for independent yes or no, radio for 2 to 5 exclusive options, chips for several items from a list.',
-					'fair-boilerplate'
+					'fair-redirects'
 				) }
 			>
 				<SettingRow
-					label={ __( 'Checkbox', 'fair-boilerplate' ) }
+					label={ __( 'Checkbox', 'fair-redirects' ) }
 					control={
 						<Stack direction="column" gap="sm">
 							<CheckboxControl
 								label={ __(
 									'Send email notifications',
-									'fair-boilerplate'
+									'fair-redirects'
 								) }
 								defaultChecked
 							/>
 							<CheckboxControl
-								label={ __( 'Keep a log', 'fair-boilerplate' ) }
+								label={ __( 'Keep a log', 'fair-redirects' ) }
 							/>
 						</Stack>
 					}
 				/>
 				<SettingRow
-					label={ __( 'Radio group', 'fair-boilerplate' ) }
+					label={ __( 'Radio group', 'fair-redirects' ) }
 
 					control={
 						<RadioGroupControl
-							label={ __( 'Frequency', 'fair-boilerplate' ) }
+							label={ __( 'Frequency', 'fair-redirects' ) }
 							hideLabelFromVision
 							defaultValue="daily"
 							items={ [
 								{
 									value: 'daily',
-									label: __( 'Daily', 'fair-boilerplate' ),
+									label: __( 'Daily', 'fair-redirects' ),
 								},
 								{
 									value: 'weekly',
-									label: __( 'Weekly', 'fair-boilerplate' ),
+									label: __( 'Weekly', 'fair-redirects' ),
 									description: __(
 										'Every Monday at 8:00.',
-										'fair-boilerplate'
+										'fair-redirects'
 									),
 								},
 								{
 									value: 'monthly',
-									label: __( 'Monthly', 'fair-boilerplate' ),
+									label: __( 'Monthly', 'fair-redirects' ),
 								},
 							] }
 						/>
 					}
 				/>
 				<SettingRow
-					label={ __( 'Chip select', 'fair-boilerplate' ) }
+					label={ __( 'Chip select', 'fair-redirects' ) }
 					stacked
 					control={
 						<SearchableChipSelectControl
-							label={ __( 'Content types', 'fair-boilerplate' ) }
+							label={ __( 'Content types', 'fair-redirects' ) }
 							items={ CONTENT_TYPES }
 							defaultValue={ CONTENT_TYPES.slice( 0, 2 ) }
 							searchPlaceholder={ __(
 								'Search content types',
-								'fair-boilerplate'
+								'fair-redirects'
 							) }
 						/>
 					}
 				/>
 			</SettingsGroup>
 			<SettingsGroup
-				title={ __( 'Overlays', 'fair-boilerplate' ) }
+				title={ __( 'Overlays', 'fair-redirects' ) }
 				description={ __(
 					'Dialog for short tasks, alert dialog before irreversible actions, drawer for details next to a list, tooltip for optional hints.',
-					'fair-boilerplate'
+					'fair-redirects'
 				) }
 			>
 				<SettingRow
-					label={ __( 'Dialog', 'fair-boilerplate' ) }
+					label={ __( 'Dialog', 'fair-redirects' ) }
 					control={
 						<Dialog.Root>
 							<Dialog.Trigger
@@ -385,7 +376,7 @@ export function Components() {
 									<Button variant="outline">
 										{ __(
 											'Create item',
-											'fair-boilerplate'
+											'fair-redirects'
 										) }
 									</Button>
 								}
@@ -395,7 +386,7 @@ export function Components() {
 									<Dialog.Title>
 										{ __(
 											'Create item',
-											'fair-boilerplate'
+											'fair-redirects'
 										) }
 									</Dialog.Title>
 									<Dialog.CloseIconButton />
@@ -405,20 +396,20 @@ export function Components() {
 										<Dialog.Description>
 											{ __(
 												'Adds an item to the list.',
-												'fair-boilerplate'
+												'fair-redirects'
 											) }
 										</Dialog.Description>
 										<InputControl
 											label={ __(
 												'Name',
-												'fair-boilerplate'
+												'fair-redirects'
 											) }
 											placeholder=""
 										/>
 										<InputControl
 											label={ __(
 												'Description',
-												'fair-boilerplate'
+												'fair-redirects'
 											) }
 											placeholder=""
 										/>
@@ -426,12 +417,12 @@ export function Components() {
 								</Dialog.Content>
 								<Dialog.Footer>
 									<Dialog.Action variant="minimal">
-										{ __( 'Cancel', 'fair-boilerplate' ) }
+										{ __( 'Cancel', 'fair-redirects' ) }
 									</Dialog.Action>
 									<Dialog.Action>
 										{ __(
 											'Create item',
-											'fair-boilerplate'
+											'fair-redirects'
 										) }
 									</Dialog.Action>
 								</Dialog.Footer>
@@ -440,10 +431,10 @@ export function Components() {
 					}
 				/>
 				<SettingRow
-					label={ __( 'Alert dialog', 'fair-boilerplate' ) }
+					label={ __( 'Alert dialog', 'fair-redirects' ) }
 					description={ __(
 						'Irreversible: focus starts on Cancel.',
-						'fair-boilerplate'
+						'fair-redirects'
 					) }
 					control={
 						<AlertDialog.Root onConfirm={ () => {} }>
@@ -452,7 +443,7 @@ export function Components() {
 									<Button variant="outline" tone="neutral">
 										{ __(
 											'Delete 3 items',
-											'fair-boilerplate'
+											'fair-redirects'
 										) }
 									</Button>
 								}
@@ -461,45 +452,39 @@ export function Components() {
 								intent="irreversible"
 								title={ __(
 									'Delete 3 items?',
-									'fair-boilerplate'
+									'fair-redirects'
 								) }
 								description={ __(
 									'This cannot be undone.',
-									'fair-boilerplate'
+									'fair-redirects'
 								) }
 								confirmButtonText={ __(
 									'Delete items',
-									'fair-boilerplate'
+									'fair-redirects'
 								) }
 							/>
 						</AlertDialog.Root>
 					}
 				/>
 				<SettingRow
-					label={ __( 'Drawer', 'fair-boilerplate' ) }
+					label={ __( 'Drawer', 'fair-redirects' ) }
 					description={ __(
 						'Opens from the right, for example to edit a row.',
-						'fair-boilerplate'
+						'fair-redirects'
 					) }
 					control={
 						<Drawer.Root swipeDirection="right">
 							<Drawer.Trigger
 								render={
 									<Button variant="outline">
-										{ __(
-											'Edit item',
-											'fair-boilerplate'
-										) }
+										{ __( 'Edit item', 'fair-redirects' ) }
 									</Button>
 								}
 							/>
 							<Drawer.Popup size="small">
 								<Drawer.Header>
 									<Drawer.Title>
-										{ __(
-											'Edit item',
-											'fair-boilerplate'
-										) }
+										{ __( 'Edit item', 'fair-redirects' ) }
 									</Drawer.Title>
 									<Drawer.CloseIconButton />
 								</Drawer.Header>
@@ -508,21 +493,21 @@ export function Components() {
 										<InputControl
 											label={ __(
 												'Name',
-												'fair-boilerplate'
+												'fair-redirects'
 											) }
 											defaultValue={ __(
 												'First item',
-												'fair-boilerplate'
+												'fair-redirects'
 											) }
 										/>
 										<InputControl
 											label={ __(
 												'Description',
-												'fair-boilerplate'
+												'fair-redirects'
 											) }
 											defaultValue={ __(
 												'A short description.',
-												'fair-boilerplate'
+												'fair-redirects'
 											) }
 										/>
 									</Stack>
@@ -531,7 +516,7 @@ export function Components() {
 									<Drawer.Action>
 										{ __(
 											'Save changes',
-											'fair-boilerplate'
+											'fair-redirects'
 										) }
 									</Drawer.Action>
 								</Drawer.Footer>
@@ -540,7 +525,7 @@ export function Components() {
 					}
 				/>
 				<SettingRow
-					label={ __( 'Tooltip', 'fair-boilerplate' ) }
+					label={ __( 'Tooltip', 'fair-redirects' ) }
 					control={
 						<Tooltip.Root>
 							<Tooltip.Trigger
@@ -549,7 +534,7 @@ export function Components() {
 										icon={ wpIcons.help }
 										label={ __(
 											'What does this mean?',
-											'fair-boilerplate'
+											'fair-redirects'
 										) }
 										variant="minimal"
 										tone="neutral"
@@ -559,7 +544,7 @@ export function Components() {
 							<Tooltip.Popup>
 								{ __(
 									'Explains a setting in one sentence.',
-									'fair-boilerplate'
+									'fair-redirects'
 								) }
 							</Tooltip.Popup>
 						</Tooltip.Root>
@@ -576,30 +561,30 @@ function Feedback() {
 	const { createSuccessNotice } = useDispatch( noticesStore );
 	return (
 		<SettingsGroup
-			title={ __( 'Feedback', 'fair-boilerplate' ) }
+			title={ __( 'Feedback', 'fair-redirects' ) }
 			description={ __(
 				'Snackbar for the result of an action, skeleton while content loads, empty state with one action.',
-				'fair-boilerplate'
+				'fair-redirects'
 			) }
 		>
 			<SettingRow
-				label={ __( 'Snackbar', 'fair-boilerplate' ) }
+				label={ __( 'Snackbar', 'fair-redirects' ) }
 				control={
 					<Button
 						variant="outline"
 						onClick={ () =>
 							createSuccessNotice(
-								__( 'Settings saved.', 'fair-boilerplate' ),
+								__( 'Settings saved.', 'fair-redirects' ),
 								{ type: 'snackbar' }
 							)
 						}
 					>
-						{ __( 'Show snackbar', 'fair-boilerplate' ) }
+						{ __( 'Show snackbar', 'fair-redirects' ) }
 					</Button>
 				}
 			/>
 			<SettingRow
-				label={ __( 'Skeleton', 'fair-boilerplate' ) }
+				label={ __( 'Skeleton', 'fair-redirects' ) }
 				stacked
 				control={
 					<Stack direction="column" gap="xs">
@@ -609,24 +594,24 @@ function Feedback() {
 				}
 			/>
 			<SettingRow
-				label={ __( 'Empty state', 'fair-boilerplate' ) }
+				label={ __( 'Empty state', 'fair-redirects' ) }
 				stacked
 				control={
 					<div className="fair-dev__center">
 						<EmptyState.Root>
 							<EmptyState.Icon icon={ wpIcons.arrowRight } />
 							<EmptyState.Title>
-								{ __( 'No items yet', 'fair-boilerplate' ) }
+								{ __( 'No items yet', 'fair-redirects' ) }
 							</EmptyState.Title>
 							<EmptyState.Description>
 								{ __(
 									'Items you create appear here.',
-									'fair-boilerplate'
+									'fair-redirects'
 								) }
 							</EmptyState.Description>
 							<EmptyState.Actions>
 								<Button>
-									{ __( 'Create item', 'fair-boilerplate' ) }
+									{ __( 'Create item', 'fair-redirects' ) }
 								</Button>
 							</EmptyState.Actions>
 						</EmptyState.Root>

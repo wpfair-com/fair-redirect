@@ -37,7 +37,7 @@ export function SkeletonBlock( {
 
 /** Error state: what happened in one sentence, one action to retry, technical details folded away. */
 export function ErrorNotice( {
-	title = __( 'The data could not be loaded.', 'fair-boilerplate' ),
+	title = __( 'The data could not be loaded.', 'fair-redirects' ),
 	message,
 	onRetry,
 	details,
@@ -59,13 +59,10 @@ export function ErrorNotice( {
 							render={
 								<Button variant="minimal" tone="neutral">
 									{ open
-										? __(
-												'Hide details',
-												'fair-boilerplate'
-											)
+										? __( 'Hide details', 'fair-redirects' )
 										: __(
 												'Show details',
-												'fair-boilerplate'
+												'fair-redirects'
 											) }
 								</Button>
 							}
@@ -79,7 +76,7 @@ export function ErrorNotice( {
 			{ onRetry && (
 				<Notice.Actions>
 					<Notice.ActionButton onClick={ onRetry }>
-						{ __( 'Try again', 'fair-boilerplate' ) }
+						{ __( 'Try again', 'fair-redirects' ) }
 					</Notice.ActionButton>
 				</Notice.Actions>
 			) }
@@ -97,15 +94,12 @@ export function ViewState( {
 	state,
 	children,
 	onRecover,
-	emptyTitle = __( 'No items yet', 'fair-boilerplate' ),
-	emptyDescription = __(
-		'Items you create appear here.',
-		'fair-boilerplate'
-	),
-	emptyActionLabel = __( 'Create item', 'fair-boilerplate' ),
+	emptyTitle = __( 'No items yet', 'fair-redirects' ),
+	emptyDescription = __( 'Items you create appear here.', 'fair-redirects' ),
+	emptyActionLabel = __( 'Create item', 'fair-redirects' ),
 	errorMessage = __(
 		'Check your connection and try again. Your input is kept.',
-		'fair-boilerplate'
+		'fair-redirects'
 	),
 }: {
 	state: ViewStateKind;
@@ -128,7 +122,7 @@ export function ViewState( {
 			{ state === 'loading' && (
 				<div className="fair-view-state">
 					<Text render={ <p role="status" /> } className="fair-muted">
-						{ __( 'Loading…', 'fair-boilerplate' ) }
+						{ __( 'Loading…', 'fair-redirects' ) }
 					</Text>
 					<SkeletonBlock variant="tiles" />
 					<SkeletonBlock rows={ 5 } />
@@ -172,9 +166,9 @@ const MODES = {
 
 const modeLabel = ( mode: ModeKind ) =>
 	( {
-		test: __( 'Test mode', 'fair-boilerplate' ),
-		setup: __( 'Setup', 'fair-boilerplate' ),
-		safe: __( 'Safe mode', 'fair-boilerplate' ),
+		test: __( 'Test mode', 'fair-redirects' ),
+		setup: __( 'Setup', 'fair-redirects' ),
+		safe: __( 'Safe mode', 'fair-redirects' ),
 	} )[ mode ];
 
 /** Header badge for a mode that changes behaviour (put it in PluginPage `badges`). */

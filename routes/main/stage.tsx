@@ -64,7 +64,7 @@ function Main() {
 			setSaved( stored );
 			// Keep what the user typed while the request ran.
 			setDraft( ( current ) => ( current === sent ? stored : current ) );
-			createSuccessNotice( __( 'Settings saved.', 'fair-boilerplate' ), {
+			createSuccessNotice( __( 'Settings saved.', 'fair-redirects' ), {
 				type: 'snackbar',
 			} );
 		} catch ( error ) {
@@ -80,7 +80,7 @@ function Main() {
 			onRecover={ load }
 			errorMessage={ __(
 				'The settings could not be loaded. Check your connection and try again.',
-				'fair-boilerplate'
+				'fair-redirects'
 			) }
 		>
 			{ content }
@@ -91,23 +91,23 @@ function Main() {
 		<>
 			<Notice.Root intent="info">
 				<Notice.Title>
-					{ __( 'This is the plugin skeleton.', 'fair-boilerplate' ) }
+					{ __( 'This is the plugin skeleton.', 'fair-redirects' ) }
 				</Notice.Title>
 				<Notice.Description>
 					{ __(
 						'Replace this tab with the plugin overview.',
-						'fair-boilerplate'
+						'fair-redirects'
 					) }
 				</Notice.Description>
 			</Notice.Root>
 			{ saved.showStats && (
 				<StatGrid>
 					<Stat
-						label={ __( 'Items', 'fair-boilerplate' ) }
+						label={ __( 'Items', 'fair-redirects' ) }
 						value={ 0 }
 					/>
 					<Stat
-						label={ __( 'Errors', 'fair-boilerplate' ) }
+						label={ __( 'Errors', 'fair-redirects' ) }
 						value={ 0 }
 					/>
 				</StatGrid>
@@ -121,22 +121,22 @@ function Main() {
 				<ErrorNotice
 					title={ __(
 						'The settings were not saved.',
-						'fair-boilerplate'
+						'fair-redirects'
 					) }
 					message={ saveError }
 					onRetry={ save }
 				/>
 			) }
-			<SettingsGroup title={ __( 'General', 'fair-boilerplate' ) }>
+			<SettingsGroup title={ __( 'General', 'fair-redirects' ) }>
 				<SettingRow
-					label={ __( 'Show stats', 'fair-boilerplate' ) }
+					label={ __( 'Show stats', 'fair-redirects' ) }
 					description={ __(
 						'Shows the numbers at the top of the Overview tab.',
-						'fair-boilerplate'
+						'fair-redirects'
 					) }
 					control={
 						<SwitchControl
-							label={ __( 'Show stats', 'fair-boilerplate' ) }
+							label={ __( 'Show stats', 'fair-redirects' ) }
 							hideLabelFromVision
 							checked={ draft.showStats }
 							onCheckedChange={ ( showStats: boolean ) =>
@@ -146,15 +146,15 @@ function Main() {
 					}
 				/>
 				<SettingRow
-					label={ __( 'Items per page', 'fair-boilerplate' ) }
+					label={ __( 'Items per page', 'fair-redirects' ) }
 					description={ __(
 						'How many items a list shows before it starts a new page.',
-						'fair-boilerplate'
+						'fair-redirects'
 					) }
 					error={ perPageInvalid }
 					control={
 						<InputControl
-							label={ __( 'Items per page', 'fair-boilerplate' ) }
+							label={ __( 'Items per page', 'fair-redirects' ) }
 							hideLabelFromVision
 							type="number"
 							min={ 1 }
@@ -173,31 +173,31 @@ function Main() {
 
 	return (
 		<PluginPage
-			title={ __( 'Fair Boilerplate', 'fair-boilerplate' ) }
+			title={ __( 'Fair Redirects', 'fair-redirects' ) }
 			subTitle={ __(
 				'The starting point for every wpfair plugin.',
-				'fair-boilerplate'
+				'fair-redirects'
 			) }
 			// shortcut: placeholder URLs; set the real ones once wpfair.com docs and the WordPress.org listing exist.
 			links={ [
 				{
-					label: __( 'Documentation', 'fair-boilerplate' ),
-					href: 'https://wpfair.com/docs/fair-boilerplate/',
+					label: __( 'Documentation', 'fair-redirects' ),
+					href: 'https://wpfair.com/docs/fair-redirects/',
 				},
 				{
-					label: __( 'Support', 'fair-boilerplate' ),
-					href: 'https://wordpress.org/support/plugin/fair-boilerplate/',
+					label: __( 'Support', 'fair-redirects' ),
+					href: 'https://wordpress.org/support/plugin/fair-redirects/',
 				},
 			] }
 			tabs={ [
 				{
 					id: 'overview',
-					label: __( 'Overview', 'fair-boilerplate' ),
+					label: __( 'Overview', 'fair-redirects' ),
 					content: view( overview ),
 				},
 				{
 					id: 'settings',
-					label: __( 'Settings', 'fair-boilerplate' ),
+					label: __( 'Settings', 'fair-redirects' ),
 					content: view( settings ),
 					width: 'narrow',
 					footer: (

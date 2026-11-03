@@ -1,4 +1,4 @@
-=== Fair Boilerplate ===
+=== Fair Redirects ===
 Contributors: wpfair
 Tags: admin, settings
 Requires at least: 7.0
@@ -12,13 +12,13 @@ The starting point for every wpfair plugin.
 
 == Description ==
 
-Fair Boilerplate is the template wpfair plugins start from. It adds one admin page with an Overview and a Settings tab and nothing else.
+Fair Redirects is the template wpfair plugins start from. It adds one admin page with an Overview and a Settings tab and nothing else.
 
 == Installation ==
 
 1. Upload the plugin folder to `wp-content/plugins/`.
-2. Activate Fair Boilerplate on the Plugins screen.
-3. Open Fair Boilerplate in the admin menu.
+2. Activate Fair Redirects on the Plugins screen.
+3. Open Fair Redirects in the admin menu.
 
 == Changelog ==
 

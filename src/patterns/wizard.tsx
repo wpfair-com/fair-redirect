@@ -58,7 +58,7 @@ export function WizardFooter( {
 	onBack,
 	onNext,
 	nextDisabled = false,
-	nextLabel = __( 'Next', 'fair-boilerplate' ),
+	nextLabel = __( 'Next', 'fair-redirects' ),
 	finalAction,
 	summary,
 }: {
@@ -84,7 +84,7 @@ export function WizardFooter( {
 			<Text variant="body-sm" className="fair-muted">
 				{ sprintf(
 					/* translators: 1: current step, 2: number of steps */
-					__( 'Step %1$d of %2$d', 'fair-boilerplate' ),
+					__( 'Step %1$d of %2$d', 'fair-redirects' ),
 					step + 1,
 					total
 				) }
@@ -97,7 +97,7 @@ export function WizardFooter( {
 					disabled={ step === 0 }
 					onClick={ onBack }
 				>
-					{ __( 'Back', 'fair-boilerplate' ) }
+					{ __( 'Back', 'fair-redirects' ) }
 				</Button>
 				{ last && finalAction ? (
 					finalAction
@@ -116,7 +116,7 @@ export function WizardFooter( {
 
 /** Upload area: drop a file or pick one; the picker is the keyboard and touch path. */
 export function DropArea( {
-	label = __( 'Drop a file here', 'fair-boilerplate' ),
+	label = __( 'Drop a file here', 'fair-redirects' ),
 	hint,
 	accept,
 	onFiles,
@@ -145,7 +145,7 @@ export function DropArea( {
 					}
 					render={ ( { openFileDialog } ) => (
 						<Button variant="outline" onClick={ openFileDialog }>
-							{ __( 'Choose file', 'fair-boilerplate' ) }
+							{ __( 'Choose file', 'fair-redirects' ) }
 						</Button>
 					) }
 				/>

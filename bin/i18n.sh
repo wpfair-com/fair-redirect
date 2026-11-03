@@ -5,8 +5,8 @@
 # `sh bin/i18n.sh compile` only compiles, for the release build (`pnpm dist`).
 set -e
 if [ "$1" != compile ]; then
-	wp i18n make-pot . languages/fair-boilerplate.pot --slug=fair-boilerplate --domain=fair-boilerplate --exclude=bin,tests,languages,build/routes/dev
-	wp i18n update-po languages/fair-boilerplate.pot languages/
+	wp i18n make-pot . languages/fair-redirects.pot --slug=fair-redirects --domain=fair-redirects --exclude=bin,tests,languages,build/routes/dev
+	wp i18n update-po languages/fair-redirects.pot languages/
 fi
 wp i18n make-mo languages/
 wp i18n make-php languages/

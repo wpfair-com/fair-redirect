@@ -26,11 +26,8 @@ export function ListView< Item >( {
 	getItemId,
 	isLoading = false,
 	onClickItem,
-	emptyTitle = __( 'No items yet', 'fair-boilerplate' ),
-	emptyDescription = __(
-		'Items you create appear here.',
-		'fair-boilerplate'
-	),
+	emptyTitle = __( 'No items yet', 'fair-redirects' ),
+	emptyDescription = __( 'Items you create appear here.', 'fair-redirects' ),
 	emptyActionLabel,
 	onEmptyAction,
 }: {
@@ -64,12 +61,12 @@ export function ListView< Item >( {
 		<EmptyState.Root>
 			<EmptyState.Icon icon={ searchIcon } />
 			<EmptyState.Title>
-				{ __( 'No items match', 'fair-boilerplate' ) }
+				{ __( 'No items match', 'fair-redirects' ) }
 			</EmptyState.Title>
 			<EmptyState.Description>
 				{ __(
 					'Change the search or the filters to see more.',
-					'fair-boilerplate'
+					'fair-redirects'
 				) }
 			</EmptyState.Description>
 			<EmptyState.Actions>
@@ -79,7 +76,7 @@ export function ListView< Item >( {
 						setView( { ...view, search: '', filters: [], page: 1 } )
 					}
 				>
-					{ __( 'Clear search and filters', 'fair-boilerplate' ) }
+					{ __( 'Clear search and filters', 'fair-redirects' ) }
 				</Button>
 			</EmptyState.Actions>
 		</EmptyState.Root>

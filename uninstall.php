@@ -2,10 +2,10 @@
 /**
  * Removes everything the plugin stored when it is deleted.
  *
- * @package Fair\Boilerplate
+ * @package Fair\Redirects
  */
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
-delete_option( 'fair_boilerplate_db_version' );
-delete_option( 'fair_boilerplate_settings' );
+delete_option( 'fair_redirects_db_version' );
+delete_option( 'fair_redirects_settings' );
