@@ -396,4 +396,59 @@ class Test_Import extends WP_UnitTestCase {
 		$header = array_flip( $records[0] );
 		$this->assertSame( "line one\nline two", $records[1][ $header['note'] ] );
 	}
+
+	public function test_the_dry_run_lists_every_item_and_the_chosen_ones_import(): void {
+		update_option(
+			'301_redirects',
+			array(
+				'/a'    => '/b',
+				'/c'    => '/d',
+				'/same' => '/same',
+			)
+		);
+		$source = Importer::source( 'simple-301-redirects' );
+		$dry    = Importer::run( $source, 'redirects', 0, 500, true );
+		$this->assertSame( array( 'new', 'new', 'skipped' ), array_column( $dry['items'], 'status' ) );
+		$this->assertNull( $dry['items'][2]['item'], 'Skipped items cannot be chosen.' );
+		$this->assertSame( 0, Redirect_Store::count() );
+
+		// Only the second one is chosen; it comes in with the source's origin, so undo removes it.
+		$result = Importer::items( array( $dry['items'][1]['item'] ), 'import:simple-301-redirects', 0, 1, false, 1 );
+		$this->assertSame( 1, $result['created'] );
+		$this->assertSame( array( '/c' ), array_column( Redirect_Store::query(), 'source' ) );
+		$this->assertSame( 1, Importer::undo( 'import:simple-301-redirects' ) );
+	}
+
+	public function test_chosen_items_go_through_validation_and_the_capability(): void {
+		global $wp_rest_server;
+		$wp_rest_server = new WP_REST_Server(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the REST test pattern of WordPress core.
+		do_action( 'rest_api_init', $wp_rest_server );
+		fair_redirect_grant_capability();
+		$request = new WP_REST_Request( 'POST', '/fair-redirect/v1/import/simple-301-redirects/items' );
+		$request->set_header( 'Content-Type', 'application/json' );
+		$request->set_body(
+			wp_json_encode(
+				array(
+					'items' => array(
+						array(
+							'source' => '/ok',
+							'target' => '/x',
+						),
+						array(
+							'source'     => '/(bad',
+							'match_type' => 'regex',
+							'target'     => '/x',
+						),
+					),
+				)
+			)
+		);
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$this->assertSame( 403, rest_do_request( $request )->get_status() );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$data = rest_do_request( $request )->get_data();
+		$this->assertSame( 1, $data['created'] );
+		$this->assertSame( 1, $data['skipped'] );
+		$this->assertSame( 'import:simple-301-redirects', Redirect_Store::query()[0]['origin'] );
+	}
 }

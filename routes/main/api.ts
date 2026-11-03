@@ -129,6 +129,19 @@ export type ImportSource = {
 	notes: string;
 };
 
+/** One line of a dry run: what the redirect will be, and the item to send back when it is chosen. */
+export type PreviewItem = {
+	key: string;
+	source: string;
+	target: string;
+	code: number;
+	match_type: string;
+	kind: string;
+	status: 'new' | 'exists' | 'skipped';
+	reason: string;
+	item: Record< string, unknown > | null;
+};
+
 export type BatchResult = {
 	processed: number;
 	created: number;
@@ -139,6 +152,7 @@ export type BatchResult = {
 	next: number;
 	done: boolean;
 	total: number;
+	items?: Omit< PreviewItem, 'key' >[];
 };
 
 /**
@@ -255,6 +269,12 @@ export const api = {
 			method: 'POST',
 			data: { phase, offset, limit: 500, dry_run: dryRun },
 		} ),
+	importItems: ( source: string, items: Record< string, unknown >[] ) =>
+		apiFetch< BatchResult >( {
+			path: `${ NS }/import/${ source }/items`,
+			method: 'POST',
+			data: { items },
+		} ),
 	undoImport: ( source: string ) =>
 		apiFetch< { deleted: number } >( {
 			path: `${ NS }/import/${ source }`,
@@ -297,7 +317,8 @@ export const api = {
 export async function runBatches(
 	run: ( offset: number ) => Promise< BatchResult >,
 	onProgress: ( totals: BatchResult ) => void
-): Promise< BatchResult > {
+): Promise< BatchResult & { preview: PreviewItem[] } > {
+	const preview: PreviewItem[] = [];
 	const totals: BatchResult = {
 		processed: 0,
 		created: 0,
@@ -325,6 +346,9 @@ export async function runBatches(
 			0,
 			20
 		);
+		( batch.items ?? [] ).forEach( ( item ) =>
+			preview.push( { ...item, key: String( preview.length ) } )
+		);
 		offset = batch.next;
 		onProgress( { ...totals } );
 		if ( batch.done ) {
@@ -332,7 +356,7 @@ export async function runBatches(
 		}
 	}
 	totals.done = true;
-	return totals;
+	return { ...totals, preview };
 }
 
 /** Saves a text file in the browser. */

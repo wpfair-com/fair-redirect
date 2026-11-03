@@ -130,6 +130,7 @@ class Importer {
 			}
 		}
 		$items   = $flat;
+		$preview = array();
 		$created = 0;
 		$exists  = 0;
 		$skipped = array();
@@ -143,6 +144,7 @@ class Importer {
 					'source' => (string) ( $item['source'] ?? '' ),
 					'reason' => (string) $item['skip'],
 				);
+				$preview[] = self::preview( $item, null, 'skipped', (string) $item['skip'] );
 				continue;
 			}
 			$item['origin'] = $origin;
@@ -158,22 +160,26 @@ class Importer {
 			$key = Redirect_Store::source_hash( $row ) . '|' . $row['match_type'] . '|' . wp_json_encode( $row['conditions'] ) . '|' . $row['source'];
 			if ( true === $valid && isset( $seen[ $key ] ) ) {
 				++$exists;
+				$preview[] = self::preview( $item, $row, 'exists', '' );
 				continue;
 			}
 			if ( true !== $valid ) {
 				if ( 'fair_redirect_duplicate' === $valid->get_error_code() ) {
 					++$exists;
+					$preview[] = self::preview( $item, $row, 'exists', '' );
 				} else {
 					$skipped[] = array(
 						'source' => (string) ( $item['source'] ?? '' ),
 						'reason' => $valid->get_error_message(),
 					);
+					$preview[] = self::preview( $item, $row, 'skipped', $valid->get_error_message() );
 				}
 				continue;
 			}
 			$seen[ $key ] = true;
 			if ( $dry_run ) {
 				++$created;
+				$preview[] = self::preview( $item, $row, 'new', '' );
 				continue;
 			}
 			$id = Redirect_Store::insert( $item );
@@ -192,7 +198,46 @@ class Importer {
 				Error_Log::resolve_open();
 			}
 		}
-		return self::result( $rows, $created, $exists, $skipped, $offset, $limit, $total );
+		$result = self::result( $rows, $created, $exists, $skipped, $offset, $limit, $total );
+		if ( $dry_run ) {
+			// The dry run lists every item, so users can see and choose what comes in.
+			$result['items'] = $preview;
+		}
+		return $result;
+	}
+
+	/**
+	 * One line of the dry run: what the redirect will look like here, its status, and the item itself,
+	 * which the browser sends back for the items the user chose.
+	 *
+	 * @param array<string,mixed>      $item   Item as the source read it.
+	 * @param array<string,mixed>|null $row    Prepared row, null for items the source skipped.
+	 * @param string                   $status new, exists or skipped.
+	 * @param string                   $reason Why it is skipped.
+	 * @return array<string,mixed>
+	 */
+	private static function preview( array $item, ?array $row, string $status, string $reason ): array {
+		$target = '';
+		if ( $row ) {
+			if ( 'post' === $row['target_type'] ) {
+				$target = (string) get_the_title( (int) $row['target_id'] );
+			} elseif ( 'term' === $row['target_type'] ) {
+				$term   = get_term( (int) $row['target_id'] );
+				$target = $term && ! is_wp_error( $term ) ? $term->name : '';
+			} else {
+				$target = (string) $row['target'];
+			}
+		}
+		return array(
+			'source'     => $row ? (string) $row['source'] : (string) ( $item['source'] ?? '' ),
+			'target'     => $target,
+			'code'       => $row ? (int) $row['status_code'] : 0,
+			'match_type' => $row ? (string) $row['match_type'] : '',
+			'kind'       => $row ? (string) $row['kind'] : 'redirect',
+			'status'     => $status,
+			'reason'     => $reason,
+			'item'       => 'new' === $status ? array_diff_key( $item, array( 'origin' => true ) ) : null,
+		);
 	}
 
 	/**

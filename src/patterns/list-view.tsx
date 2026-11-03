@@ -30,6 +30,8 @@ export function ListView< Item >( {
 	emptyDescription = __( 'Items you create appear here.', 'fair-redirect' ),
 	emptyActionLabel,
 	onEmptyAction,
+	selection,
+	onChangeSelection,
 }: {
 	items: Item[];
 	fields: Field< Item >[];
@@ -44,6 +46,9 @@ export function ListView< Item >( {
 	/** The one action of the empty state (design.md: exactly one), e.g. "Create item". */
 	emptyActionLabel: string;
 	onEmptyAction: () => void;
+	/** Controlled selection (item IDs), e.g. to choose rows before an import. Needs a bulk action. */
+	selection?: string[];
+	onChangeSelection?: ( selection: string[] ) => void;
 } ) {
 	const [ view, setView ] = useState< View >( defaultView );
 	const { data, paginationInfo } = filterSortAndPaginate(
@@ -108,6 +113,32 @@ export function ListView< Item >( {
 				onClickItem={ onClickItem }
 				isItemClickable={ () => !! onClickItem }
 				config={ { perPageSizes: [ 10, 20, 50, 100 ] } }
+				{ ...( selection && onChangeSelection
+					? {
+							selection,
+							// DataViews reports the selection of the visible page only; keep what is
+							// chosen on the other pages, so paging never loses a choice.
+							onChangeSelection: (
+								next:
+									| string[]
+									| ( ( current: string[] ) => string[] )
+							) => {
+								const page = data.map( getItemId );
+								const value =
+									typeof next === 'function'
+										? next( selection )
+										: next;
+								onChangeSelection( [
+									...selection.filter(
+										( id ) => ! page.includes( id )
+									),
+									...value.filter( ( id ) =>
+										page.includes( id )
+									),
+								] );
+							},
+						}
+					: {} ) }
 				empty={ empty }
 			/>
 		</div>

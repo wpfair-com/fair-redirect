@@ -86,6 +86,24 @@ class Import_Controller extends Controller {
 		);
 		register_rest_route(
 			$this->namespace,
+			'/import/(?P<source>[a-z0-9-]+)/items',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'import_items' ),
+				'permission_callback' => $permission,
+				'args'                => array(
+					'items' => array(
+						'description' => __( 'The items of the dry run the user chose.', 'fair-redirect' ),
+						'type'        => 'array',
+						'items'       => array( 'type' => 'object' ),
+						'maxItems'    => 1000,
+						'required'    => true,
+					),
+				),
+			)
+		);
+		register_rest_route(
+			$this->namespace,
 			'/import/(?P<source>[a-z0-9-]+)',
 			array(
 				array(
@@ -137,6 +155,22 @@ class Import_Controller extends Controller {
 			return $this->unknown();
 		}
 		return rest_ensure_response( Importer::run( $source, (string) $request['phase'], (int) $request['offset'], (int) $request['limit'], (bool) $request['dry_run'] ) );
+	}
+
+	/**
+	 * Imports the items the user chose from the dry run. They are validated like every redirect and
+	 * marked with the source's origin, so "Undo import" removes them too.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function import_items( $request ) {
+		$source = Importer::source( (string) $request['source'] );
+		if ( ! $source ) {
+			return $this->unknown();
+		}
+		$items = array_values( array_filter( (array) $request['items'], 'is_array' ) );
+		return rest_ensure_response( Importer::items( $items, 'import:' . $source->id(), 0, max( 1, count( $items ) ), false, count( $items ) ) );
 	}
 
 	/**

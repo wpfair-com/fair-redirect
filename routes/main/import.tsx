@@ -21,14 +21,16 @@ import {
 	DropArea,
 	ErrorNotice,
 	FactList,
+	ListView,
 	Panel,
 	SkeletonBlock,
 	parseCsv,
 	useGoToTab,
 } from '../../src/patterns';
+import type { Field } from '../../src/patterns';
 import { api, download, message, runBatches } from './api';
-import type { BatchResult, ImportSource } from './api';
-import { formatNumber } from './labels';
+import type { BatchResult, ImportSource, PreviewItem } from './api';
+import { formatNumber, MATCH_TYPES } from './labels';
 
 /** CSV text to rows keyed by the column names of our export; a file without them maps source, target, code. */
 export function csvRows(
@@ -134,16 +136,185 @@ type Step = 'checking' | 'checked' | 'importing' | 'done' | 'error';
  * Import of one source in a dialog: a dry run first, then the import with progress, then the result.
  * The dialog cannot be closed while the import runs.
  */
+const EMPTY_BATCH: BatchResult = {
+	processed: 0,
+	created: 0,
+	exists: 0,
+	skipped: 0,
+	reasons: {},
+	examples: [],
+	next: 0,
+	done: true,
+	total: 0,
+};
+
+const STATUS = {
+	new: { label: __( 'New', 'fair-redirect' ), intent: 'stable' },
+	exists: {
+		label: __( 'Already present', 'fair-redirect' ),
+		intent: 'draft',
+	},
+	skipped: { label: __( 'Skipped', 'fair-redirect' ), intent: 'high' },
+} as const;
+
+/** The redirects of a dry run with their status; new ones can be chosen. Pages through thousands. */
+function PreviewList( {
+	items,
+	selection,
+	onChangeSelection,
+}: {
+	items: PreviewItem[];
+	selection: string[];
+	onChangeSelection: ( selection: string[] ) => void;
+} ) {
+	const fields: Field< PreviewItem >[] = [
+		{
+			id: 'source',
+			label: __( 'Source', 'fair-redirect' ),
+			type: 'text',
+			enableHiding: false,
+			enableGlobalSearch: true,
+			render: ( { item } ) => (
+				<span className="fair-code">{ item.source }</span>
+			),
+		},
+		{
+			id: 'target',
+			label: __( 'Target', 'fair-redirect' ),
+			type: 'text',
+			enableGlobalSearch: true,
+			render: ( { item } ) => (
+				<span className="fair-code">{ item.target || '–' }</span>
+			),
+		},
+		{
+			id: 'code',
+			label: __( 'Code', 'fair-redirect' ),
+			type: 'integer',
+			render: ( { item } ) => <>{ item.code || '–' }</>,
+		},
+		{
+			id: 'match_type',
+			label: __( 'Match', 'fair-redirect' ),
+			type: 'text',
+			elements: MATCH_TYPES.map( ( m ) => ( {
+				value: m.value,
+				label: m.label,
+			} ) ),
+			filterBy: { operators: [ 'isAny' ] },
+		},
+		{
+			id: 'status',
+			label: __( 'Status', 'fair-redirect' ),
+			type: 'text',
+			elements: Object.entries( STATUS ).map( ( [ value, s ] ) => ( {
+				value,
+				label: s.label,
+			} ) ),
+			filterBy: { operators: [ 'isAny' ] },
+			render: ( { item } ) => (
+				<Stack direction="column" gap="xs">
+					<Badge intent={ STATUS[ item.status ].intent }>
+						{ STATUS[ item.status ].label }
+					</Badge>
+					{ item.reason && (
+						<Text variant="body-sm" className="fair-muted">
+							{ item.reason }
+						</Text>
+					) }
+				</Stack>
+			),
+		},
+	];
+	const fresh = items.filter( ( p ) => p.status === 'new' );
+	return (
+		<Stack direction="column" gap="sm">
+			<Stack direction="row" gap="sm" align="center" wrap="wrap">
+				<Button
+					variant="outline"
+					size="compact"
+					disabled={ selection.length === fresh.length }
+					onClick={ () =>
+						onChangeSelection( fresh.map( ( p ) => p.key ) )
+					}
+				>
+					{ sprintf(
+						/* translators: %s: number of new redirects */
+						__( 'Choose all %s new', 'fair-redirect' ),
+						formatNumber( fresh.length )
+					) }
+				</Button>
+				<Button
+					variant="minimal"
+					size="compact"
+					tone="neutral"
+					disabled={ ! selection.length }
+					onClick={ () => onChangeSelection( [] ) }
+				>
+					{ __( 'Choose none', 'fair-redirect' ) }
+				</Button>
+			</Stack>
+			<ListView< PreviewItem >
+				items={ items }
+				fields={ fields }
+				defaultView={ {
+					type: 'table',
+					titleField: 'source',
+					fields: [ 'target', 'code', 'status' ],
+					page: 1,
+					perPage: 20,
+					filters: [],
+					layout: { density: 'compact' },
+				} }
+				getItemId={ ( item ) => item.key }
+				selection={ selection }
+				onChangeSelection={ onChangeSelection }
+				actions={ [
+					{
+						id: 'leave-out',
+						label: __( 'Leave out', 'fair-redirect' ),
+						supportsBulk: true,
+						isEligible: ( item ) => item.status === 'new',
+						callback: ( chosen ) => {
+							const keys = chosen.map( ( c ) => c.key );
+							onChangeSelection(
+								selection.filter(
+									( k ) => ! keys.includes( k )
+								)
+							);
+						},
+					},
+				] }
+				emptyTitle={ __(
+					'No redirects in this source',
+					'fair-redirect'
+				) }
+				emptyDescription={ __(
+					'The other plugin has no redirects to import, only its 404 log.',
+					'fair-redirect'
+				) }
+				emptyActionLabel={ __(
+					'Clear search and filters',
+					'fair-redirect'
+				) }
+				onEmptyAction={ () => {} }
+			/>
+		</Stack>
+	);
+}
+
 function ImportDialog( {
 	source,
 	open,
 	onClose,
 	onDone,
+	onRefresh,
 }: {
 	source: ImportSource;
 	open: boolean;
 	onClose: () => void;
 	onDone: () => void;
+	onRefresh: () => void;
 } ) {
 	const goTo = useGoToTab();
 	const [ step, setStep ] = useState< Step >( 'checking' );
@@ -153,19 +324,30 @@ function ImportDialog( {
 	const [ errors, setErrors ] = useState( 0 );
 	const [ error, setError ] = useState( '' );
 
+	const [ preview, setPreview ] = useState< PreviewItem[] >( [] );
+	const [ selection, setSelection ] = useState< string[] >( [] );
+
 	const runCheck = async () => {
 		setStep( 'checking' );
 		setError( '' );
 		setProgress( null );
 		try {
-			setCheck(
-				await runBatches(
-					( offset ) =>
-						api.importBatch( source.id, 'redirects', offset, true ),
-					setProgress
-				)
+			const checked = await runBatches(
+				( offset ) =>
+					api.importBatch( source.id, 'redirects', offset, true ),
+				setProgress
+			);
+			setCheck( checked );
+			setPreview( checked.preview );
+			// Every new redirect is chosen; users take out what they do not want.
+			setSelection(
+				checked.preview
+					.filter( ( p ) => p.status === 'new' )
+					.map( ( p ) => p.key )
 			);
 			setStep( 'checked' );
+			// The counts on the card may be from before another import or an undo.
+			onRefresh();
 		} catch ( e ) {
 			setError( message( e ) );
 			setStep( 'error' );
@@ -186,11 +368,26 @@ function ImportDialog( {
 		setStep( 'importing' );
 		setProgress( null );
 		try {
-			const totals = await runBatches(
-				( offset ) =>
-					api.importBatch( source.id, 'redirects', offset, false ),
-				setProgress
+			const chosen = preview.filter(
+				( p ) => p.item && selection.includes( p.key )
 			);
+			const totals = await runBatches( async ( offset ) => {
+				const chunk = chosen.slice( offset, offset + 500 );
+				const batch = chunk.length
+					? await api.importItems(
+							source.id,
+							chunk.map(
+								( p ) => p.item as Record< string, unknown >
+							)
+						)
+					: { ...EMPTY_BATCH };
+				return {
+					...batch,
+					next: offset + chunk.length,
+					done: offset + chunk.length >= chosen.length,
+					total: chosen.length,
+				};
+			}, setProgress );
 			let logged = 0;
 			if ( source.errors ) {
 				const log = await runBatches(
@@ -225,7 +422,7 @@ function ImportDialog( {
 			onOpenChange={ ( next ) => ! next && ! busy && onClose() }
 			disablePointerDismissal={ busy }
 		>
-			<Dialog.Popup size="medium">
+			<Dialog.Popup size="large">
 				<Dialog.Header>
 					<Dialog.Title>
 						{ sprintf(
@@ -302,7 +499,37 @@ function ImportDialog( {
 										) }
 									</Text>
 								) }
-								<Result result={ check } dryRun />
+								<FactList
+									columns={ 4 }
+									items={ [
+										[
+											__( 'New', 'fair-redirect' ),
+											formatNumber( check.created ),
+										],
+										[
+											__( 'Chosen', 'fair-redirect' ),
+											formatNumber( selection.length ),
+										],
+										[
+											__(
+												'Already present',
+												'fair-redirect'
+											),
+											formatNumber( check.exists ),
+										],
+										[
+											__( 'Skipped', 'fair-redirect' ),
+											formatNumber( check.skipped ),
+										],
+									] }
+								/>
+								{ preview.length > 0 && (
+									<PreviewList
+										items={ preview }
+										selection={ selection }
+										onChangeSelection={ setSelection }
+									/>
+								) }
 								{ source.drops_data && (
 									<Notice.Root intent="warning">
 										<Notice.Description>
@@ -374,22 +601,24 @@ function ImportDialog( {
 							</Button>
 							<Button
 								onClick={ runImport }
-								disabled={ ! check?.created && ! source.errors }
+								disabled={
+									! selection.length && ! source.errors
+								}
 							>
-								{ ! check?.created && source.errors
+								{ ! selection.length && source.errors
 									? __(
 											'Import the 404 log',
 											'fair-redirect'
 										)
 									: sprintf(
-											/* translators: %s: number of redirects */
+											/* translators: %s: number of chosen redirects */
 											_n(
 												'Import %s redirect',
 												'Import %s redirects',
-												check?.created ?? 0,
+												selection.length,
 												'fair-redirect'
 											),
-											formatNumber( check?.created ?? 0 )
+											formatNumber( selection.length )
 										) }
 							</Button>
 						</>
@@ -518,6 +747,7 @@ function SourceCard( {
 				open={ importing }
 				onClose={ () => setImporting( false ) }
 				onDone={ onDone }
+				onRefresh={ onDone }
 			/>
 			<ConfirmDialog
 				open={ undo }
