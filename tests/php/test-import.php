@@ -82,7 +82,7 @@ class Test_Import extends WP_UnitTestCase {
 			)
 		);
 		$apache = $wpdb->insert_id;
-		$rows = array(
+		$rows   = array(
 			array( '/old', 0, 'url', 'url', 301, '/new', null, 1, 'Plain' ),
 			array( '^/product/(\d+)$', 1, 'url', 'url', 302, '/shop/$1', null, 1, '' ),
 			array( '/gone', 0, 'error', 'url', 410, '', null, 1, '' ),
