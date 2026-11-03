@@ -72,13 +72,13 @@ test( 'a missing plural form or a different context counts as untranslated', () 
 } );
 
 test( 'du and Sie differ where the text speaks to the user', () => {
-	const key = '\u0004Enter a whole number from 1 to 100.';
+	const key = '\u0004Enter a whole number from %1$d to %2$d.';
 	const translation = ( po: string ) =>
 		entries( po ).find( ( e ) => e.key === key )?.translations[ 0 ];
 	expect( translation( du ) ).toBe(
-		'Gib eine ganze Zahl von 1 bis 100 ein.'
+		'Gib eine ganze Zahl von %1$d bis %2$d ein.'
 	);
 	expect( translation( sie ) ).toBe(
-		'Geben Sie eine ganze Zahl von 1 bis 100 ein.'
+		'Geben Sie eine ganze Zahl von %1$d bis %2$d ein.'
 	);
 } );

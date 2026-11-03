@@ -143,7 +143,7 @@ class Onboarding {
 		}
 		$url  = admin_url( 'admin-post.php' );
 		$html = '<div class="notice notice-info"><p><strong>' . esc_html__( 'Fair Redirect found redirects of another plugin.', 'fair-redirect' ) . '</strong> '
-			. esc_html__( 'Import them now; the other plugin keeps its data, so you can compare first. Redirects that already exist are skipped.', 'fair-redirect' ) . '</p>'
+			. esc_html__( 'Import them here; the other plugin keeps its data, so you can compare first. Redirects that already exist are skipped.', 'fair-redirect' ) . '</p>'
 			. '<ul class="ul-disc">' . $items . '</ul>';
 		if ( $drops ) {
 			$html .= '<p>' . esc_html(
