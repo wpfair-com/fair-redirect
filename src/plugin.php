@@ -20,6 +20,7 @@ require_once __DIR__ . '/class-auto-redirects.php';
 require_once __DIR__ . '/import/class-source.php';
 require_once __DIR__ . '/import/class-importer.php';
 require_once __DIR__ . '/import/class-exporter.php';
+require_once __DIR__ . '/class-onboarding.php';
 require_once __DIR__ . '/rest/class-controller.php';
 require_once __DIR__ . '/rest/class-redirects-controller.php';
 require_once __DIR__ . '/rest/class-errors-controller.php';
@@ -30,6 +31,7 @@ Fair\Redirect\Redirector::init();
 Fair\Redirect\Stats::init();
 Fair\Redirect\Error_Log::init();
 Fair\Redirect\Auto_Redirects::init();
+Fair\Redirect\Onboarding::init();
 
 // Daily cleanup of the 404 log and the statistics. The cron option is autoloaded, so the check is free.
 add_action(
@@ -50,3 +52,8 @@ add_action(
 		( new Fair\Redirect\Rest\Import_Controller() )->register_routes();
 	}
 );
+
+if ( defined( 'WP_CLI' ) && WP_CLI ) {
+	require_once __DIR__ . '/class-cli.php';
+	WP_CLI::add_command( 'fair-redirect', Fair\Redirect\CLI::class );
+}

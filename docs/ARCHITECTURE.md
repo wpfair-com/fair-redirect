@@ -27,8 +27,8 @@ This file describes the target of V1 (milestone V1, issues #1 to #40). A part th
 | `src/class-health.php` | URL tester (trace) and health check: loops, chains, missing targets, expired schedules, hidden pages (#14) |
 | `src/rest/` | One `WP_REST_Controller` per resource under `fair-redirect/v1` (#6, #12, #14, #16, #17) |
 | `src/import/` | Import framework and one source class per plugin (#17, #18 to #37) |
-| `src/class-onboarding.php` | The import notice after activation (#38) |
-| `src/class-cli.php` | `wp fair-redirect` (#39) |
+| `src/class-onboarding.php` | The import notice after activation: detection once on the next visit of the Plugins screen, one notice with one action, gone for good after import or "Not now" (#38) |
+| `src/class-cli.php` | `wp fair-redirect` list, get, add, update, delete, enable, disable, test, check, import, export, 404, flush-cache (#39) |
 | `src/patterns/` | Admin UI patterns from the boilerplate (list in `docs/DESIGN.md`); do not fork, backport instead |
 | `routes/main/` | The admin page: tabs Overview, Redirects, Short links, 404 errors, Import & export, Settings (#3). `api.ts` holds the REST types and requests, one file per tab, `editor.tsx` the drawer for redirects and short links, `stats.tsx` the click chart, `input.ts` the help while typing (pasted URLs become paths, the match type follows the source) |
 | `routes/dev/` | The Development page, local only, never ships |

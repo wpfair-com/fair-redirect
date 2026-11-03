@@ -279,6 +279,7 @@ function fair_redirect_activate( bool $network_wide = false ): void {
 		fair_redirect_maybe_migrate();
 		// Uninstall takes the capability away even when the data is kept; a reinstall gives it back.
 		fair_redirect_sync_roles( fair_redirect_get_settings()['roles'] );
+		Fair\Redirect\Onboarding::activated();
 		if ( is_multisite() ) {
 			restore_current_blog();
 		}
