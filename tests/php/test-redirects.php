@@ -557,4 +557,55 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertSame( 2, Redirect_Store::delete_origin( 'import:redirection' ) );
 		$this->assertSame( 1, Redirect_Store::count() );
 	}
+
+	public function test_a_site_in_a_subfolder_compares_paths_below_it(): void {
+		update_option( 'home', 'http://example.org/blog' );
+		$this->add( array( 'source' => 'http://example.org/blog/old' ) );
+		$this->assertSame( '/old', Redirect_Store::query()[0]['source'] );
+		$this->assertSame( 'http://example.org/blog/new', $this->target( '/blog/old' ) );
+		update_option( 'home', 'http://example.org' );
+	}
+
+	public function test_catastrophic_regex_never_breaks_a_page_view(): void {
+		$this->add(
+			array(
+				'source'     => '^/(a+)+$',
+				'match_type' => 'regex',
+			)
+		);
+		$this->assertNull( $this->target( '/' . str_repeat( 'a', 5000 ) . 'b' ) );
+	}
+
+	public function test_wildcard_sources_with_regex_characters_are_literal(): void {
+		$this->add(
+			array(
+				'source'     => '/a+b.(c)/*',
+				'target'     => '/x/*',
+				'match_type' => 'wildcard',
+			)
+		);
+		$this->assertSame( home_url( '/x/rest' ), $this->target( '/a+b.(c)/rest' ) );
+		$this->assertNull( $this->target( '/aab.(c)/rest' ) );
+	}
+
+	public function test_the_front_page_can_redirect(): void {
+		$this->add(
+			array(
+				'source' => '/',
+				'target' => 'https://example.com/',
+			)
+		);
+		$this->assertSame( 'https://example.com/', $this->target( '/' ) );
+		$this->assertNull( $this->target( '/other' ) );
+	}
+
+	public function test_a_target_with_a_fragment_keeps_it_after_the_query(): void {
+		$this->add(
+			array(
+				'source' => '/anchor',
+				'target' => '/page#part',
+			)
+		);
+		$this->assertSame( home_url( '/page?x=1#part' ), $this->target( '/anchor?x=1' ) );
+	}
 }
