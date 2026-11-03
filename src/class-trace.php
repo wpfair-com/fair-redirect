@@ -23,8 +23,6 @@ class Trace {
 	/** State: until (Unix time), started, by (user ID). Autoloaded, so the check costs no query. */
 	const OPTION = 'fair_redirect_trace';
 
-	/** The entries, newest first. Not autoloaded. */
-	const LOG = 'fair_redirect_trace_log';
 
 	/** Entries at most. */
 	const MAX = 200;
@@ -35,8 +33,14 @@ class Trace {
 	/** Durations users can choose, in minutes. */
 	const DURATIONS = array( 15, 30, 60 );
 
-	/** Query arguments whose values are never stored. */
-	const SECRET = '/(key|token|pass|pwd|nonce|secret|session|sig|signature|hash|otp|mail)$|^(code|auth|password|email|login_token)$/i';
+	/**
+	 * Query arguments whose values are never stored: anything that names a credential, a session, a
+	 * user or an address. Matched anywhere in the name, so new_password and auth_code count too.
+	 */
+	const SECRET = '/pass|pwd|token|secret|key|nonce|session|sid|auth|code|otp|jwt|ticket|verifier|sig|hash|mail|login|user|state/i';
+
+	/** Longest URL kept per entry. */
+	const URL_LENGTH = 500;
 
 	/**
 	 * Whether this request was recorded through wp_redirect(), so shutdown does not record it again.
@@ -115,36 +119,43 @@ class Trace {
 	}
 
 	/**
+	 * Name of the table; one row per entry, so parallel requests never overwrite each other.
+	 */
+	private static function table(): string {
+		return fair_redirect_tables()['trace'];
+	}
+
+	/**
 	 * The entries, newest first.
 	 *
 	 * @return array<int,array<string,mixed>>
 	 */
 	public static function entries(): array {
-		$log = get_option( self::LOG, array() );
-		return is_array( $log ) ? array_values( $log ) : array();
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, admin only.
+		$rows = (array) $wpdb->get_col( $wpdb->prepare( 'SELECT data FROM %i ORDER BY id DESC LIMIT %d', self::table(), self::MAX ) );
+		return array_values( array_filter( array_map( static fn( $json ) => json_decode( (string) $json, true ), $rows ), 'is_array' ) );
 	}
 
 	/**
 	 * Deletes every entry.
 	 */
 	public static function clear(): void {
-		delete_option( self::LOG );
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, on request.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i', self::table() ) );
 	}
 
 	/**
 	 * Removes entries older than KEEP_DAYS, and the state of an ended trace.
 	 */
 	public static function prune(): void {
+		global $wpdb;
 		if ( ! self::active() ) {
 			delete_option( self::OPTION );
 		}
-		$since = gmdate( 'Y-m-d\TH:i:s\Z', time() - self::KEEP_DAYS * DAY_IN_SECONDS );
-		$log   = array_values( array_filter( self::entries(), static fn( $entry ) => ( $entry['time'] ?? '' ) >= $since ) );
-		if ( $log ) {
-			update_option( self::LOG, $log, false );
-		} else {
-			delete_option( self::LOG );
-		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, daily cron.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE created < %s', self::table(), gmdate( 'Y-m-d H:i:s', time() - self::KEEP_DAYS * DAY_IN_SECONDS ) ) );
 	}
 
 	/**
@@ -173,7 +184,7 @@ class Trace {
 			array(
 				'code'   => (int) $status,
 				'target' => self::mask( (string) $location ),
-				'by'     => is_string( $by ) ? sanitize_text_field( $by ) : '',
+				'by'     => is_string( $by ) ? substr( sanitize_text_field( $by ), 0, 100 ) : '',
 			) + self::origin( $frames )
 		);
 		return $by;
@@ -231,9 +242,22 @@ class Trace {
 			),
 			$entry
 		);
-		$log   = self::entries();
-		array_unshift( $log, $entry );
-		update_option( self::LOG, array_slice( $log, 0, self::MAX ), false );
+		global $wpdb;
+		$table = self::table();
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table; one insert per redirect while the trace runs.
+		$wpdb->insert(
+			$table,
+			array(
+				'created' => gmdate( 'Y-m-d H:i:s' ),
+				'data'    => (string) wp_json_encode( $entry ),
+			)
+		);
+		// Keep the newest MAX entries, so a flood of redirects cannot grow the table.
+		$cutoff = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i ORDER BY id DESC LIMIT 1 OFFSET %d', $table, self::MAX ) );
+		if ( $cutoff ) {
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE id <= %d', $table, (int) $cutoff ) );
+		}
+		// phpcs:enable
 	}
 
 	/**
@@ -285,7 +309,7 @@ class Trace {
 		$stack  = array();
 		foreach ( array_slice( $frames, $index, 15 ) as $frame ) {
 			$name    = ( isset( $frame['class'] ) ? $frame['class'] . ( $frame['type'] ?? '::' ) : '' ) . ( $frame['function'] ?? '' ) . '()';
-			$stack[] = self::relative( (string) ( $frame['file'] ?? '' ) ) . ( isset( $frame['line'] ) ? ':' . $frame['line'] : '' ) . '  ' . $name;
+			$stack[] = substr( self::relative( (string) ( $frame['file'] ?? '' ) ) . ( isset( $frame['line'] ) ? ':' . $frame['line'] : '' ) . '  ' . $name, 0, 300 );
 		}
 		return array(
 			'origin' => $origin,
@@ -347,22 +371,39 @@ class Trace {
 	}
 
 	/**
-	 * A URL with the values of secret-looking query arguments replaced.
+	 * A URL without what could be a credential, at most URL_LENGTH characters: the fragment (OAuth
+	 * tokens live there) is dropped, a user and password in the URL are removed, values of arguments
+	 * that name a secret and long random values are replaced, and URLs inside arguments (redirect_to)
+	 * are cleaned the same way.
 	 *
-	 * @param string $url URL.
+	 * @param string $url   URL.
+	 * @param int    $depth Nesting level of URLs inside arguments.
 	 */
-	public static function mask( string $url ): string {
+	public static function mask( string $url, int $depth = 0 ): string {
+		$url   = (string) preg_replace( '/#.*$/s', '', $url );
+		$url   = (string) preg_replace( '#^((?:[a-z][a-z0-9+.-]*:)?//)[^/?@]*@#i', '$1', $url );
 		$parts = explode( '?', $url, 2 );
-		if ( 2 !== count( $parts ) ) {
-			return $url;
+		if ( 2 === count( $parts ) ) {
+			$pairs = array();
+			foreach ( explode( '&', $parts[1] ) as $pair ) {
+				if ( ! str_contains( $pair, '=' ) ) {
+					$pairs[] = $pair;
+					continue;
+				}
+				list( $name, $value ) = explode( '=', $pair, 2 );
+				$key                  = (string) preg_replace( '/\[.*$/', '', rawurldecode( $name ) );
+				$decoded              = rawurldecode( str_replace( '+', ' ', $value ) );
+				if ( preg_match( self::SECRET, $key ) || preg_match( '/^[A-Za-z0-9._~+\/=-]{24,}$/', $decoded ) ) {
+					$pairs[] = $name . '=***';
+				} elseif ( $depth < 3 && preg_match( '#[?\#@]|://#', $decoded ) ) {
+					$pairs[] = $name . '=' . rawurlencode( self::mask( $decoded, $depth + 1 ) );
+				} else {
+					$pairs[] = $pair;
+				}
+			}
+			$url = $parts[0] . '?' . implode( '&', $pairs );
 		}
-		list( $query, $fragment ) = array_pad( explode( '#', $parts[1], 2 ), 2, null );
-		$pairs                    = array();
-		foreach ( explode( '&', $query ) as $pair ) {
-			list( $name ) = explode( '=', $pair, 2 );
-			$pairs[]      = preg_match( self::SECRET, rawurldecode( $name ) ) && str_contains( $pair, '=' ) ? $name . '=***' : $pair;
-		}
-		return $parts[0] . '?' . implode( '&', $pairs ) . ( null !== $fragment ? '#' . $fragment : '' );
+		return 0 === $depth && strlen( $url ) > self::URL_LENGTH ? substr( $url, 0, self::URL_LENGTH ) . '…' : $url;
 	}
 
 	/**

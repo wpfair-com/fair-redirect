@@ -95,11 +95,13 @@ class Redirect_Store {
 		$row['group_name']   = sanitize_text_field( (string) $row['group_name'] );
 		$row['note']         = sanitize_textarea_field( (string) $row['note'] );
 		$row['origin']       = sanitize_text_field( (string) $row['origin'] );
-		$given               = is_array( $row['conditions'] ) ? $row['conditions'] : array();
-		$row['conditions']   = Conditions::sanitize( $given );
-		$row['dropped']      = count( $given ) - count( $row['conditions'] );
-		$row['starts_at']    = self::date( $row['starts_at'] );
-		$row['ends_at']      = self::date( $row['ends_at'] );
+		// Anything that is not a list of conditions counts as one condition that cannot be read, so the
+		// redirect is refused instead of applying without conditions.
+		$given             = is_array( $row['conditions'] ) ? $row['conditions'] : ( in_array( $row['conditions'], array( null, '' ), true ) ? array() : array( $row['conditions'] ) );
+		$row['conditions'] = Conditions::sanitize( $given );
+		$row['dropped']    = count( $given ) - count( $row['conditions'] );
+		$row['starts_at']  = self::date( $row['starts_at'] );
+		$row['ends_at']    = self::date( $row['ends_at'] );
 
 		// Exact and wildcard sources are paths; a regular expression is kept as written.
 		$source = trim( (string) $row['source'] );
@@ -191,6 +193,9 @@ class Redirect_Store {
 		if ( '' === $row['source'] || ( '/' === $row['source'] && 'exact' !== $row['match_type'] ) ) {
 			return self::error( 'fair_redirect_source_missing', __( 'The source is missing. Enter the path that should redirect, for example /old-page.', 'fair-redirect' ) );
 		}
+		if ( preg_match( '/[\x00-\x1F\x7F]/', $row['source'] . $row['target'] ) ) {
+			return self::error( 'fair_redirect_control', __( 'The source or the target contains a line break or another control character. Remove it; a URL never contains one.', 'fair-redirect' ) );
+		}
 		if ( 'regex' === $row['match_type'] && ! self::regex_valid( $row['source'], $row['ignore_case'] ) ) {
 			return self::error( 'fair_redirect_regex_invalid', __( 'The regular expression is not valid. Check brackets and special characters, or use the match type Exact.', 'fair-redirect' ) );
 		}
@@ -200,7 +205,7 @@ class Redirect_Store {
 		if ( 'url' === $row['target_type'] && '' === $row['target'] ) {
 			return self::error( 'fair_redirect_target_missing', __( 'The target is missing. Enter a URL or a path like /new-page.', 'fair-redirect' ) );
 		}
-		if ( 'post' === $row['target_type'] && ! get_post( $row['target_id'] ) ) {
+		if ( 'post' === $row['target_type'] && ( ! get_post( $row['target_id'] ) || ( is_user_logged_in() && ! current_user_can( 'read_post', $row['target_id'] ) ) ) ) {
 			return self::error( 'fair_redirect_target_missing', __( 'The target post does not exist. Choose another post or enter a URL.', 'fair-redirect' ) );
 		}
 		if ( 'term' === $row['target_type'] && ! get_term( $row['target_id'] ) ) {
@@ -421,8 +426,10 @@ class Redirect_Store {
 			return 0;
 		}
 		$ids = array_map( 'absint', $ids );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own table; the IN list is one %d per ID.
-		$count = (int) $wpdb->query( $wpdb->prepare( 'UPDATE %i SET %i = %s, updated_at = %s WHERE id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')', array_merge( array( self::table(), $column, $value, current_time( 'mysql', true ) ), $ids ) ) );
+		// A 410 or 451 has no target; giving it a redirect code would send visitors to the front page.
+		$only = 'status_code' === $column ? " AND target_type <> 'none'" : '';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- own table; the IN list is one %d per ID, $only is a constant.
+		$count = (int) $wpdb->query( $wpdb->prepare( 'UPDATE %i SET %i = %s, updated_at = %s WHERE id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')' . $only, array_merge( array( self::table(), $column, $value, current_time( 'mysql', true ) ), $ids ) ) );
 		self::changed();
 		return $count;
 	}

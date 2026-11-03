@@ -63,13 +63,39 @@ class Test_Trace extends WP_UnitTestCase {
 		$this->assertSame( 'fair-redirect', Trace::owner( dirname( FAIR_REDIRECT_FILE ) . '/src/class-redirector.php' )['type'] );
 	}
 
-	public function test_secrets_in_query_strings_are_masked(): void {
-		$this->assertSame(
-			'https://example.org/wp-login.php?action=rp&key=***&login=bob&_wpnonce=***#x',
-			Trace::mask( 'https://example.org/wp-login.php?action=rp&key=abc123&login=bob&_wpnonce=f00#x' )
+	/**
+	 * URL with a credential and what may be stored of it.
+	 *
+	 * @return array<string,array{0: string, 1: string}>
+	 */
+	public static function secrets(): array {
+		return array(
+			'reset link'         => array( 'https://example.org/wp-login.php?action=rp&key=abc123&login=bob', 'https://example.org/wp-login.php?action=rp&key=***&login=***' ),
+			'fragment token'     => array( 'https://example.org/cb#access_token=DEMO&x=1', 'https://example.org/cb' ),
+			'password in URL'    => array( 'https://user:secret@example.org/a', 'https://example.org/a' ),
+			'nested return URL'  => array( '/wp-login.php?redirect_to=' . rawurlencode( 'https://example.org/x?token=DEMO&a=1' ), '/wp-login.php?redirect_to=' . rawurlencode( 'https://example.org/x?token=***&a=1' ) ),
+			'names inside'       => array( '/a?new_password=x&auth_code=y&pass1=z&user_email=q&oauth_verifier=v&PHPSESSID=s', '/a?new_password=***&auth_code=***&pass1=***&user_email=***&oauth_verifier=***&PHPSESSID=***' ),
+			'array names'        => array( '/a?key%5B%5D=x', '/a?key%5B%5D=***' ),
+			'long random value'  => array( '/a?x=eyJhbGciOiJIUzI1NiJ9abcdefghijkl', '/a?x=***' ),
+			'harmless stays'     => array( '/a?page=2&reauth=1', '/a?page=2&reauth=***' ),
+			'path without query' => array( '/plain', '/plain' ),
 		);
-		$this->assertSame( '/plain', Trace::mask( '/plain' ) );
-		$this->assertSame( '/wp-login.php?reauth=1&access_token=***&email=***', Trace::mask( '/wp-login.php?reauth=1&access_token=x&email=a%40b.c' ) );
+	}
+
+	/**
+	 * Every way a credential travels in a URL is masked.
+	 *
+	 * @dataProvider secrets
+	 *
+	 * @param string $url      URL.
+	 * @param string $expected Stored form.
+	 */
+	public function test_secrets_are_masked( string $url, string $expected ): void {
+		$this->assertSame( $expected, Trace::mask( $url ) );
+	}
+
+	public function test_long_urls_are_shortened(): void {
+		$this->assertLessThanOrEqual( Trace::URL_LENGTH + 3, strlen( Trace::mask( '/' . str_repeat( 'a', 9000 ) ) ) );
 	}
 
 	public function test_a_recorded_redirect_is_stored_without_secrets_and_the_log_is_capped(): void {
@@ -91,17 +117,26 @@ class Test_Trace extends WP_UnitTestCase {
 		$_SERVER['REQUEST_URI'] = '/';
 	}
 
+	public function test_parallel_entries_are_all_kept(): void {
+		Trace::clear();
+		// Two requests that both read before either writes lost one entry with an option; rows do not.
+		Trace::record( false, 301, '/one' );
+		Trace::record( false, 302, '/two' );
+		$this->assertSame( array( '/two', '/one' ), array_column( Trace::entries(), 'target' ) );
+		Trace::clear();
+	}
+
 	public function test_old_entries_and_an_ended_trace_are_cleaned_up(): void {
-		update_option(
-			Trace::LOG,
-			array(
-				array( 'time' => gmdate( 'Y-m-d\TH:i:s\Z' ) ),
-				array( 'time' => gmdate( 'Y-m-d\TH:i:s\Z', time() - 8 * DAY_IN_SECONDS ) ),
-			)
-		);
+		global $wpdb;
+		Trace::clear();
+		Trace::record( false, 301, '/new' );
+		Trace::record( false, 301, '/old' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test data.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET created = %s ORDER BY id DESC LIMIT 1', fair_redirect_tables()['trace'], gmdate( 'Y-m-d H:i:s', time() - 8 * DAY_IN_SECONDS ) ) );
 		update_option( Trace::OPTION, array( 'until' => time() - 10 ) );
 		Trace::prune();
 		$this->assertCount( 1, Trace::entries() );
+		$this->assertSame( '/new', Trace::entries()[0]['target'] );
 		$this->assertFalse( get_option( Trace::OPTION ) );
 	}
 
@@ -110,12 +145,14 @@ class Test_Trace extends WP_UnitTestCase {
 		$wp_rest_server = new WP_REST_Server(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the REST test pattern of WordPress core.
 		do_action( 'rest_api_init', $wp_rest_server );
 		fair_redirect_grant_capability();
+		get_role( 'editor' )->add_cap( 'fair_redirect_manage' );
 		foreach ( array( 'GET', 'POST', 'DELETE' ) as $method ) {
 			wp_set_current_user( 0 );
 			$this->assertSame( 401, rest_do_request( new WP_REST_Request( $method, '/fair-redirect/v1/trace' ) )->get_status(), $method );
 			wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
-			$this->assertSame( 403, rest_do_request( new WP_REST_Request( $method, '/fair-redirect/v1/trace' ) )->get_status(), $method );
+			$this->assertSame( 403, rest_do_request( new WP_REST_Request( $method, '/fair-redirect/v1/trace' ) )->get_status(), 'An editor who may manage redirects still cannot trace: ' . $method );
 		}
+		get_role( 'editor' )->remove_cap( 'fair_redirect_manage' );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$start = new WP_REST_Request( 'POST', '/fair-redirect/v1/trace' );
 		$start->set_param( 'minutes', 60 );

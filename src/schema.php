@@ -107,7 +107,7 @@ function fair_redirect_migration_unlock( string $lock, string $token ): void {
 /**
  * Names of the plugin's tables for the current site.
  *
- * @return array{redirects: string, errors: string, stats: string, referrers: string}
+ * @return array{redirects: string, errors: string, stats: string, referrers: string, trace: string}
  */
 function fair_redirect_tables(): array {
 	global $wpdb;
@@ -116,6 +116,7 @@ function fair_redirect_tables(): array {
 		'errors'    => $wpdb->prefix . 'fair_redirect_404',
 		'stats'     => $wpdb->prefix . 'fair_redirect_stats',
 		'referrers' => $wpdb->prefix . 'fair_redirect_referrers',
+		'trace'     => $wpdb->prefix . 'fair_redirect_trace',
 	);
 }
 
@@ -196,6 +197,13 @@ function fair_redirect_table_definitions(): array {
   PRIMARY KEY  (redirect_id,host),
   KEY last_seen (last_seen)
 ) $charset;",
+		$t['trace']     => "CREATE TABLE {$t['trace']} (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  created datetime NOT NULL,
+  data longtext NOT NULL,
+  PRIMARY KEY  (id),
+  KEY created (created)
+) $charset;",
 	);
 }
 
@@ -245,12 +253,11 @@ function fair_redirect_grant_capability(): void {
  */
 function fair_redirect_migrations(): array {
 	return array(
+		// Before the first release every table change goes into version 1; no site has another one.
 		1 => static function (): void {
 			fair_redirect_create_tables();
 			fair_redirect_grant_capability();
 		},
-		// The 404 log remembers the hits an import brought in, so importing again does not count them twice.
-		2 => 'fair_redirect_create_tables',
 	);
 }
 

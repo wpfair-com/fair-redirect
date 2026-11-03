@@ -13,7 +13,12 @@ export function Tools( {
 	onTraceChange,
 	onChanged,
 }: {
-	trace: { data?: TraceState; loading: boolean; reload: () => void };
+	trace: {
+		data?: TraceState;
+		error?: string;
+		loading: boolean;
+		reload: () => void;
+	};
 	onTraceChange: ( state: TraceState ) => void;
 	onChanged: () => void;
 } ) {

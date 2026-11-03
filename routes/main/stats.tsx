@@ -240,7 +240,11 @@ export function StatsPanel( { redirect }: { redirect: Redirect } ) {
 				<ul className="fair-referrers">
 					{ stats.referrers.map( ( ref ) => (
 						<li key={ ref.host }>
-							<span>{ ref.host }</span>
+							<span>
+								{ ref.host === 'other'
+									? __( 'Other sites', 'fair-redirect' )
+									: ref.host }
+							</span>
 							<span
 								className="fair-referrers__bar"
 								style={ {

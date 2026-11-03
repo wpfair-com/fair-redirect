@@ -750,4 +750,84 @@ class Test_Redirects extends WP_UnitTestCase {
 		add_action( 'template_redirect', 'wp_old_slug_redirect' );
 		add_action( 'template_redirect', 'redirect_canonical' );
 	}
+
+	public function test_conditions_in_a_wrong_format_are_refused(): void {
+		$this->assertSame(
+			'fair_redirect_conditions',
+			Redirect_Store::insert(
+				array(
+					'source'     => '/broken',
+					'target'     => '/x',
+					'conditions' => 'not a list',
+				)
+			)->get_error_code()
+		);
+		$items = Fair\Redirect\Import\Importer::file_items(
+			array(
+				array(
+					'source'     => '/broken-json',
+					'target'     => '/x',
+					'conditions' => '[{"type":"device",',
+				),
+			)
+		);
+		$this->assertSame( 'fair_redirect_conditions', Redirect_Store::insert( $items[0] )->get_error_code() );
+	}
+
+	public function test_a_410_on_an_admin_shortcut_keeps_its_page(): void {
+		$this->add(
+			array(
+				'source'      => '/dashboard',
+				'status_code' => 410,
+			)
+		);
+		$this->go_to( '/dashboard' );
+		$_SERVER['REQUEST_URI']    = '/dashboard';
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		Redirector::handle();
+		$this->assertFalse( has_action( 'template_redirect', 'wp_redirect_admin_locations' ) );
+		remove_filter( 'wp_redirect', '__return_false', PHP_INT_MAX );
+		add_action( 'template_redirect', 'wp_old_slug_redirect' );
+		add_action( 'template_redirect', 'redirect_canonical' );
+		add_action( 'template_redirect', 'wp_redirect_admin_locations', 1000 );
+	}
+
+	public function test_passed_query_keys_cannot_add_arguments_to_the_target(): void {
+		$this->add(
+			array(
+				'source'     => '/partner',
+				'target'     => 'https://partner.example/?ref=site',
+				'query_mode' => 'pass',
+			)
+		);
+		$url = $this->target( '/partner?x%26ref=evil' );
+		parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $args );
+		$this->assertSame( 'site', $args['ref'] );
+		$this->assertSame( 'evil', $args['x&ref'] );
+	}
+
+	public function test_control_characters_are_refused(): void {
+		$this->assertSame(
+			'fair_redirect_control',
+			Redirect_Store::insert(
+				array(
+					'source' => '/a%0Aphp_value auto_prepend_file x',
+					'target' => '/x',
+				)
+			)->get_error_code()
+		);
+	}
+
+	public function test_a_batch_status_code_leaves_410_rows_alone(): void {
+		$gone = $this->add(
+			array(
+				'source'      => '/gone-batch',
+				'status_code' => 410,
+			)
+		);
+		$live = $this->add( array( 'source' => '/live-batch' ) );
+		Redirect_Store::set( array( $gone, $live ), 'status_code', 302 );
+		$this->assertSame( 410, Redirect_Store::get( $gone )['status_code'] );
+		$this->assertSame( 302, Redirect_Store::get( $live )['status_code'] );
+	}
 }

@@ -131,6 +131,7 @@ class Redirector {
 			// canonical URL, and no later plugin may redirect this request.
 			remove_action( 'template_redirect', 'wp_old_slug_redirect' );
 			remove_action( 'template_redirect', 'redirect_canonical' );
+			remove_action( 'template_redirect', 'wp_redirect_admin_locations', 1000 );
 			add_filter( 'wp_redirect', '__return_false', PHP_INT_MAX );
 			return;
 		}

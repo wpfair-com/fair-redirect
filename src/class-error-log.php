@@ -44,8 +44,10 @@ class Error_Log {
 		if ( self::ignored( $parts['path'], $agent, $settings ) ) {
 			return;
 		}
-		$url      = $parts['path'] . ( '' !== $parts['query'] ? '?' . $parts['query'] : '' );
-		$referrer = $settings['log_referrer'] ? esc_url_raw( (string) $context['referrer'] ) : '';
+		// Query strings can carry addresses and tokens (newsletter and login links): masked like in the
+		// trace. The referrer keeps only scheme, host and path.
+		$url      = Trace::mask( $parts['path'] . ( '' !== $parts['query'] ? '?' . $parts['query'] : '' ) );
+		$referrer = $settings['log_referrer'] ? esc_url_raw( (string) strtok( (string) preg_replace( '/#.*$/s', '', (string) $context['referrer'] ), '?' ) ) : '';
 		Error_Store::record( $url, $referrer, $settings['log_agent'] ? sanitize_text_field( $agent ) : '' );
 	}
 
@@ -133,6 +135,7 @@ class Error_Log {
 	public static function cleanup(): void {
 		$settings = fair_redirect_get_settings();
 		Error_Store::cleanup( (int) $settings['log_days'], (int) $settings['log_max'] );
+		delete_transient( 'fair_redirect_404_rows' );
 		Stats::cleanup();
 	}
 

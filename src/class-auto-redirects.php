@@ -292,7 +292,15 @@ class Auto_Redirects {
 				'actions' => array(
 					array(
 						'label' => __( 'Undo', 'fair-redirect' ),
-						'url'   => wp_nonce_url( admin_url( 'admin-post.php?action=fair_redirect_undo&ids=' . implode( ',', array_map( 'intval', (array) ( $notice['ids'] ?? array() ) ) ) ), 'fair_redirect_undo' ),
+						// add_query_arg(), not wp_nonce_url(): its &amp; breaks the link in the block editor.
+						'url'   => add_query_arg(
+							array(
+								'action'   => 'fair_redirect_undo',
+								'ids'      => implode( ',', array_map( 'intval', (array) ( $notice['ids'] ?? array() ) ) ),
+								'_wpnonce' => wp_create_nonce( 'fair_redirect_undo' ),
+							),
+							admin_url( 'admin-post.php' )
+						),
 					),
 				),
 			);
@@ -311,7 +319,14 @@ class Auto_Redirects {
 				),
 				array(
 					'label' => __( 'Mark as gone (410)', 'fair-redirect' ),
-					'url'   => wp_nonce_url( admin_url( 'admin-post.php?action=fair_redirect_gone&path=' . rawurlencode( $notice['path'] ) ), 'fair_redirect_gone' ),
+					'url'   => add_query_arg(
+						array(
+							'action'   => 'fair_redirect_gone',
+							'path'     => rawurlencode( $notice['path'] ),
+							'_wpnonce' => wp_create_nonce( 'fair_redirect_gone' ),
+						),
+						admin_url( 'admin-post.php' )
+					),
 				),
 			),
 		);

@@ -250,7 +250,12 @@ export function TracePanel( {
 	trace,
 	onChange,
 }: {
-	trace: { data?: TraceState; loading: boolean; reload: () => void };
+	trace: {
+		data?: TraceState;
+		error?: string;
+		loading: boolean;
+		reload: () => void;
+	};
 	onChange: ( state: TraceState ) => void;
 } ) {
 	const { createErrorNotice } = useDispatch( noticesStore );
@@ -337,6 +342,24 @@ export function TracePanel( {
 		},
 	];
 
+	if ( ! state && trace.error ) {
+		// The trace sees every user's redirects, so only administrators may use it.
+		return (
+			<Panel
+				title={ __(
+					'Find where a redirect comes from',
+					'fair-redirect'
+				) }
+			>
+				<Text variant="body-md" className="fair-muted">
+					{ __(
+						'Only administrators can trace redirects, because the trace sees the requests of every user.',
+						'fair-redirect'
+					) }
+				</Text>
+			</Panel>
+		);
+	}
 	if ( ! state ) {
 		return (
 			<Panel

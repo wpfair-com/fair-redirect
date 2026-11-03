@@ -244,4 +244,43 @@ class Test_Errors extends WP_UnitTestCase {
 		$this->assertSame( 'hides_page', $types['/live-page'] );
 		$this->assertNotEmpty( $live );
 	}
+
+	public function test_query_strings_are_masked_and_the_referrer_has_no_query(): void {
+		Error_Log::log(
+			'/old?email=a%40b.c&token=x&page=2',
+			$this->context( array( 'referrer' => 'https://mail.example/inbox?id=secret#x' ) )
+		);
+		$row = Error_Store::query()[0];
+		$this->assertSame( '/old?email=***&token=***&page=2', $row['url'] );
+		$this->assertSame( 'https://mail.example/inbox', $row['referrer'] );
+	}
+
+	public function test_a_full_log_only_counts_known_urls(): void {
+		update_option( 'fair_redirect_settings', array( 'log_max' => 100 ) );
+		Error_Store::record( '/known' );
+		set_transient( 'fair_redirect_404_rows', 200 );
+		Error_Store::record( '/new-in-a-scan' );
+		Error_Store::record( '/known' );
+		$rows = array_column( Error_Store::query(), 'hits', 'url' );
+		$this->assertArrayNotHasKey( '/new-in-a-scan', $rows );
+		$this->assertSame( 2, $rows['/known'] );
+		delete_transient( 'fair_redirect_404_rows' );
+	}
+
+	public function test_made_up_referrers_count_as_other_beyond_the_limit(): void {
+		global $wpdb;
+		$id = Redirect_Store::insert(
+			array(
+				'source' => '/ref',
+				'target' => '/x',
+			)
+		);
+		for ( $i = 0; $i < Fair\Redirect\Stats::MAX_HOSTS + 5; $i++ ) {
+			Fair\Redirect\Stats::record( Redirect_Store::get( $id ), $this->context( array( 'referrer' => "https://site-$i.example/" ) ) );
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- reads the test result.
+		$hosts = $wpdb->get_col( $wpdb->prepare( 'SELECT host FROM %i WHERE redirect_id = %d', fair_redirect_tables()['referrers'], $id ) );
+		$this->assertCount( Fair\Redirect\Stats::MAX_HOSTS + 1, $hosts );
+		$this->assertContains( 'other', $hosts );
+	}
 }

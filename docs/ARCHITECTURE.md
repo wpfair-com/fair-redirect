@@ -56,16 +56,17 @@ Most `@wordpress/*` packages are not bundled: the page uses the copy inside Word
 | Name | Type | Content | Removed on uninstall |
 |---|---|---|---|
 | `{prefix}fair_redirect` | table | one row per redirect or short link, see below | yes, unless "Keep redirects" |
-| `{prefix}fair_redirect_404` | table | one row per URL that ended in a 404: `url`, `url_hash` (unique), `hits`, `first_seen`, `last_seen`, `referrer`, `agent`, `status` (open, ignored, fixed), `redirect_id`, `imported_hits` (hits an import brought in, so a second import does not count them again; schema version 2) | yes, unless "Keep redirects" |
+| `{prefix}fair_redirect_404` | table | one row per URL that ended in a 404: `url`, `url_hash` (unique), `hits`, `first_seen`, `last_seen`, `referrer`, `agent`, `status` (open, ignored, fixed), `redirect_id`, `imported_hits` (hits an import brought in, so a second import does not count them again). URLs at most 500 characters, query values that look like credentials masked, referrer without query; when the log is 10 % above its row limit, only known URLs count up until the daily cleanup | yes, unless "Keep redirects" |
 | `{prefix}fair_redirect_stats` | table | per redirect and UTC day: `hits`, `mobile`, `bots`; primary key `(redirect_id, day)` | yes, unless "Keep redirects" |
-| `{prefix}fair_redirect_referrers` | table | per redirect and referring host: `hits`, `last_seen` | yes, unless "Keep redirects" |
+| `{prefix}fair_redirect_referrers` | table | per redirect and referring host: `hits`, `last_seen`; at most 100 hosts per redirect, more count as `other` | yes, unless "Keep redirects" |
+| `{prefix}fair_redirect_trace` | table | the last 200 traced redirects as JSON, one row each (no lost entries under parallel requests), removed after 7 days | always |
 | `fair_redirect_settings` | option | settings of #15, defaults in `src/settings.php` | yes |
 | `fair_redirect_db_version` | option, autoloaded | schema version (`src/schema.php`) | yes |
 | `fair_redirect_patterns` | option, autoloaded | compiled wildcard and regex redirects, rebuilt on every change | yes |
 | `fair_redirect_onboarding` | option | detected import sources and whether the notice was dismissed (#38) | yes |
 | `fair_redirect_manage` | capability | given to administrators on activation, to further roles in the settings | yes |
 | `fair_redirect_trace` | option, autoloaded | while a trace runs: until, started, user; so the check costs no query | yes |
-| `fair_redirect_trace_log` | option | the last 200 traced redirects, removed after 7 days by the daily cron | yes |
+| `fair_redirect_404_rows` | transient | row count of the 404 log, refreshed every 10 minutes | yes |
 | `fair_redirect_health` | transient | last result of the check, cleared when redirects or content change | yes |
 | `fair_redirect_daily` | cron event | cleanup of the 404 log and old statistics | yes |
 
@@ -75,7 +76,7 @@ Nothing personal is stored: no IP addresses, no cookies. The 404 log keeps the l
 
 ### Migrations
 
-`src/schema.php` runs the migrations a site is missing on activation and on `init`; the version option is autoloaded, so the check costs no query. A step that fails keeps the previous version and runs again on a later request. Version 1 creates all four tables; version 2 adds `imported_hits` to the 404 log. A later schema change adds a version with the full new definition for `dbDelta()` and a data step that is safe to run twice. Multisite: network activation installs on every site, a new site gets the tables when it is created (#4).
+`src/schema.php` runs the migrations a site is missing on activation and on `init`; the version option is autoloaded, so the check costs no query. A step that fails keeps the previous version and runs again on a later request. Version 1 creates all tables. Until the first release every table change goes into version 1, because no site has another version; after the release a change adds a version. A later schema change adds a version with the full new definition for `dbDelta()` and a data step that is safe to run twice. Multisite: network activation installs on every site, a new site gets the tables when it is created (#4).
 
 ## Entry points
 
@@ -87,7 +88,7 @@ Nothing personal is stored: no IP addresses, no cookies. The 404 log keeps the l
   - `test` (URL tester), `health`, `health/<id>/shorten`, `overview` (#11, #14)
   - `conditions` (condition types for the editor, #8)
   - `import/sources`, `import/<source>` (dry run with every item, and run), `import/<source>/items` (the items the user chose), `import/file`, `export` (#16, #17)
-  - `trace` (state and log, start, stop), `trace/log` (clear)
+  - `trace` (state and log, start, stop), `trace/log` (clear); `manage_options`, not `fair_redirect_manage`: the trace sees every user's requests
 - Settings through the core route `/wp/v2/settings` (field `fair_redirect_settings`).
 - WP-CLI `wp fair-redirect` (#39).
 - Hooks for other code: `fair_redirect_matched` (filter, change or cancel a redirect before it is sent), `fair_redirect_hit` and `fair_redirect_404` (actions), `fair_redirect_redirects_changed` (action, for page caches), `fair_redirect_protected_paths` (filter, paths never redirected), `fair_redirect_import_sources` (filter, add an import source), `fair_redirect_migration_failed` (action). Names are final once released.
@@ -118,7 +119,8 @@ At most one query per page view for redirects, plus the statistics writes when a
 - 2026-11-03: Uninstall removes everything by default; "Keep redirects when the plugin is deleted" is a setting (`.wpfair/.claude/rules/core.md`). The prototype kept data by default.
 - 2026-11-03: Top-level admin menu as in the boilerplate, not Tools › Redirects like the prototype.
 - 2026-11-03: Six tabs at most (design.md): troubleshooting (trace, URL tester, check) and import and export share the Tools tab. A running trace shows a header badge and a banner on the Overview, like any mode that changes behaviour.
-- 2026-11-03: The redirect trace stores entries in an option, never in a file: nothing of it can be fetched from outside, and uninstall removes it.
+- 2026-11-03: The redirect trace stores entries in its own table, never in a file: nothing of it can be fetched from outside, and uninstall removes it. Fragments, passwords in URLs, credential-like arguments (also inside return URLs) and long random values are masked; it is for administrators only.
+- 2026-11-03: Anonymous visitors write to the 404 log and the referrer table, so both have limits that hold between the daily cleanups (row limit at write time, 100 hosts per redirect).
 - 2026-11-03: Automatic redirects target the post or term, not its URL, and carry the condition "only when the page does not exist": later renames need no new redirect, no chain appears, and new content at the old URL is never hidden.
 
 ## Known limits

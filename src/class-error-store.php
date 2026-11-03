@@ -33,8 +33,15 @@ class Error_Store {
 	 */
 	public static function record( string $url, string $referrer = '', string $agent = '' ): void {
 		global $wpdb;
-		$url = substr( $url, 0, 2000 );
+		$url = substr( $url, 0, 500 );
 		$now = current_time( 'mysql', true );
+		// Full log: only URLs already in it count up, so a scan of new URLs cannot grow it until the
+		// daily cleanup. The row count is checked now and then, not on every 404.
+		if ( self::full() ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one write per 404.
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET hits = hits + 1, last_seen = %s WHERE url_hash = %s', self::table(), $now, md5( $url ) ) );
+			return;
+		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one write per 404.
 		$wpdb->query(
 			$wpdb->prepare(
@@ -47,10 +54,25 @@ class Error_Store {
 				md5( $url ),
 				$now,
 				$now,
-				substr( $referrer, 0, 2000 ),
+				substr( $referrer, 0, 500 ),
 				substr( $agent, 0, 255 )
 			)
 		);
+	}
+
+	/**
+	 * Whether the log has reached its row limit (with 10 % room until the daily cleanup). The count is
+	 * kept for 10 minutes, so a 404 costs no COUNT query.
+	 */
+	public static function full(): bool {
+		global $wpdb;
+		$count = get_transient( 'fair_redirect_404_rows' );
+		if ( false === $count ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table; counted every 10 minutes at most.
+			$count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', self::table() ) );
+			set_transient( 'fair_redirect_404_rows', $count, 10 * MINUTE_IN_SECONDS );
+		}
+		return (int) $count >= (int) ( fair_redirect_get_settings()['log_max'] * 1.1 );
 	}
 
 	/**
@@ -208,6 +230,7 @@ class Error_Store {
 	 */
 	public static function clear( string $status = '' ): int {
 		global $wpdb;
+		delete_transient( 'fair_redirect_404_rows' );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, on request.
 		if ( in_array( $status, self::STATUSES, true ) ) {
 			return (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE status = %s', self::table(), $status ) );

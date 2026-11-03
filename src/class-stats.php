@@ -15,6 +15,9 @@ defined( 'ABSPATH' ) || exit;
  */
 class Stats {
 
+	/** Referring hosts kept per redirect; more count as "other". */
+	const MAX_HOSTS = 100;
+
 	/** User agents of crawlers, monitors and scripts. */
 	const BOTS = '#bot|crawl|spider|slurp|scan|curl|wget|python|go-http|java/|libwww|httpclient|headless|phantom|lighthouse|pingdom|uptime|monitor|facebookexternalhit|preview|feed|okhttp|axios|node-fetch#i';
 
@@ -62,7 +65,14 @@ class Stats {
 		);
 		$host = strtolower( (string) wp_parse_url( (string) $context['referrer'], PHP_URL_HOST ) );
 		if ( '' !== $host && ! Path::is_local( (string) $context['referrer'] ) ) {
-			$wpdb->query( $wpdb->prepare( 'INSERT INTO %i (redirect_id, host, hits, last_seen) VALUES (%d, %s, 1, %s) ON DUPLICATE KEY UPDATE hits = hits + 1, last_seen = VALUES(last_seen)', $tables['referrers'], $id, substr( $host, 0, 191 ), $now ) );
+			$host = substr( $host, 0, 191 );
+			// A known host costs one UPDATE. New hosts are kept up to MAX_HOSTS per redirect; beyond that they
+			// count as "other", so made-up referrers cannot grow the table.
+			$known = (int) $wpdb->query( $wpdb->prepare( 'UPDATE %i SET hits = hits + 1, last_seen = %s WHERE redirect_id = %d AND host = %s', $tables['referrers'], $now, $id, $host ) );
+			if ( ! $known ) {
+				$hosts = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE redirect_id = %d', $tables['referrers'], $id ) );
+				$wpdb->query( $wpdb->prepare( 'INSERT INTO %i (redirect_id, host, hits, last_seen) VALUES (%d, %s, 1, %s) ON DUPLICATE KEY UPDATE hits = hits + 1, last_seen = VALUES(last_seen)', $tables['referrers'], $id, $hosts >= self::MAX_HOSTS ? 'other' : $host, $now ) );
+			}
 		}
 		// phpcs:enable
 	}

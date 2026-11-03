@@ -298,7 +298,14 @@ class Redirects_Controller extends Controller {
 		} else {
 			$item['target_url'] = Matcher::target( $item );
 		}
-		$item['target_title'] = 'post' === $item['target_type'] ? get_the_title( $item['target_id'] ) : ( 'term' === $item['target_type'] ? (string) ( get_term( $item['target_id'] )->name ?? '' ) : '' );
+		// The title of a private or draft post only for users who may read it.
+		$item['target_title'] = '';
+		if ( 'post' === $item['target_type'] && current_user_can( 'read_post', $item['target_id'] ) ) {
+			$item['target_title'] = get_the_title( $item['target_id'] );
+		} elseif ( 'term' === $item['target_type'] ) {
+			$term                 = get_term( $item['target_id'] );
+			$item['target_title'] = $term && ! is_wp_error( $term ) ? $term->name : '';
+		}
 		foreach ( array( 'starts_at', 'ends_at', 'last_hit', 'created_at', 'updated_at' ) as $key ) {
 			$item[ $key ] = $item[ $key ] ? str_replace( ' ', 'T', $item[ $key ] ) . 'Z' : null;
 		}

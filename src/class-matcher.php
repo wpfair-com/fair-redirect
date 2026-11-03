@@ -245,7 +245,12 @@ class Matcher {
 			list( $url, $fragment ) = explode( '#', $url, 2 );
 			$fragment               = '#' . $fragment;
 		}
-		$own = Path::args( (string) wp_parse_url( $url, PHP_URL_QUERY ) );
-		return add_query_arg( urlencode_deep( array_diff_key( $args, $own ) ), $url ) . $fragment;
+		$own  = Path::args( (string) wp_parse_url( $url, PHP_URL_QUERY ) );
+		$args = array_diff_key( $args, $own );
+		if ( ! $args ) {
+			return $url . $fragment;
+		}
+		// Keys and values encoded (RFC 3986): a request key like "x&ref" cannot add a second argument.
+		return $url . ( str_contains( $url, '?' ) ? '&' : '?' ) . http_build_query( $args, '', '&', PHP_QUERY_RFC3986 ) . $fragment;
 	}
 }

@@ -133,6 +133,9 @@ class Health {
 		add_action( 'save_post', $clear );
 		add_action( 'deleted_post', $clear );
 		add_action( 'edited_term', $clear );
+		add_action( 'created_term', $clear );
+		add_action( 'delete_term', $clear );
+		add_action( 'transition_post_status', $clear );
 	}
 
 	/**

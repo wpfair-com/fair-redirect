@@ -344,8 +344,16 @@ class Importer {
 				}
 			}
 			if ( isset( $row['conditions'] ) ) {
-				$conditions         = is_string( $row['conditions'] ) ? json_decode( $row['conditions'], true ) : $row['conditions'];
-				$item['conditions'] = is_array( $conditions ) ? $conditions : array();
+				$raw        = $row['conditions'];
+				$conditions = is_string( $raw ) && '' !== trim( $raw ) ? json_decode( $raw, true ) : $raw;
+				if ( is_array( $conditions ) ) {
+					$item['conditions'] = $conditions;
+				} elseif ( in_array( $raw, array( null, '' ), true ) ) {
+					$item['conditions'] = array();
+				} else {
+					// Broken JSON stays broken, so the redirect is refused instead of losing its conditions.
+					$item['conditions'] = array( 'unreadable' );
+				}
 			}
 			// A post target from another site has no meaning here; keep its URL instead.
 			if ( isset( $item['target_type'] ) && in_array( $item['target_type'], array( 'post', 'term' ), true ) && ! empty( $row['target_url'] ) ) {

@@ -181,7 +181,8 @@ class Errors_Controller extends Controller {
 			$result = Redirect_Store::insert(
 				array_filter(
 					array(
-						'source'      => $entry['url'],
+						// The log stores decoded URLs; a literal % must not be decoded a second time.
+						'source'      => str_replace( '%', '%25', $entry['url'] ),
 						'target_type' => $target_id ? 'post' : 'url',
 						'target'      => (string) $request['target'],
 						'target_id'   => $target_id,

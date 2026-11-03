@@ -53,7 +53,7 @@ class Test_Uninstall extends WP_UnitTestCase {
 		foreach ( fair_redirect_tables() as $table ) {
 			$this->assertTrue( $this->table_exists( $table ), $table );
 		}
-		$this->assertSame( 2, (int) get_option( 'fair_redirect_db_version' ) );
+		$this->assertSame( 1, (int) get_option( 'fair_redirect_db_version' ) );
 		$this->assertTrue( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
 	}
 

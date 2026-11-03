@@ -1,7 +1,7 @@
 <?php
 /**
- * `fair-redirect/v1/trace`: start, stop and read the redirect trace, and clear its log. Only for users
- * who may manage redirects; nothing of the trace is reachable any other way.
+ * `fair-redirect/v1/trace`: start, stop and read the redirect trace, and clear its log. Only for
+ * administrators (manage_options); nothing of the trace is reachable any other way.
  *
  * @package Fair\Redirect
  */
@@ -19,6 +19,19 @@ defined( 'ABSPATH' ) || exit;
  * Redirect trace.
  */
 class Trace_Controller extends Controller {
+
+	/**
+	 * The trace sees every redirect of the site, including other users' logins and the admin, so it
+	 * is for administrators only, not for roles that may manage redirects.
+	 *
+	 * @return true|\WP_Error
+	 */
+	public function permissions_check() {
+		if ( current_user_can( 'manage_options' ) ) {
+			return true;
+		}
+		return new \WP_Error( 'rest_forbidden', __( 'Only administrators can trace redirects.', 'fair-redirect' ), array( 'status' => rest_authorization_required_code() ) );
+	}
 
 	/**
 	 * Registers the routes.
