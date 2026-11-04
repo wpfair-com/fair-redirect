@@ -58,7 +58,10 @@ export function readVersions(
 	};
 }
 
-/** The `= <version> =` entry of the readme.txt changelog, without its heading; `null` if missing or empty. */
+/**
+ * The list lines of the readme.txt changelog entry `= <version> – <date> =` (or `= <version> =`), without
+ * the heading or the closing history link; `null` if missing or empty.
+ */
 export function changelogEntry(
 	readme: string,
 	version: string
@@ -69,7 +72,11 @@ export function changelogEntry(
 	const entry = section
 		?.split( /^= (.+) =$/m )
 		.find(
-			( part, i, parts ) => i % 2 === 0 && parts[ i - 1 ] === version
+			( part, i, parts ) =>
+				i % 2 === 0 && parts[ i - 1 ]?.split( ' – ' )[ 0 ] === version
 		);
-	return entry?.trim() || null;
+	const lines = entry
+		?.split( '\n' )
+		.filter( ( line ) => /^[*-]\s/.test( line ) );
+	return lines?.join( '\n' ) || null;
 }
