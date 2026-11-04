@@ -180,6 +180,7 @@ class Test_Export extends WP_UnitTestCase {
 				),
 			),
 			'start or end date'              => array( 'ends_at' => gmdate( 'Y-m-d H:i:s', time() + 3600 ) ),
+			'number of hits'                 => array( 'max_hits' => 100 ),
 			'Ignore or Exact'                => array( 'source' => '/s?q=1' ),
 			'Set the query string to Ignore' => array( 'target' => '/t?ref=1' ),
 			'tests the query string'         => array(

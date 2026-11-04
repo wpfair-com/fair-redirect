@@ -51,6 +51,14 @@ const codeIntent = ( code: number ) => {
 const sourceFromUrl = () =>
 	new URLSearchParams( window.location.search ).get( 'source' ) ?? '';
 
+/** Whether a redirect is past its end date or its hit limit (Redirect_Store::ended()). */
+export const hasEnded = (
+	item: Pick< Redirect, 'ends_at' | 'max_hits' | 'hits' >,
+	now = Date.now()
+): boolean =>
+	( !! item.ends_at && new Date( item.ends_at ).getTime() <= now ) ||
+	( item.max_hits > 0 && item.hits >= item.max_hits );
+
 export function RedirectList( {
 	kind,
 	prefix,
@@ -242,16 +250,34 @@ export function RedirectList( {
 				{ value: 'off', label: __( 'Off', 'fair-redirect' ) },
 			],
 			filterBy: { operators: [ 'isAny' ] },
-			render: ( { item } ) =>
-				item.enabled ? (
+			render: ( { item } ) => {
+				if ( ! item.enabled ) {
+					return (
+						<Badge intent="draft">
+							{ __( 'Off', 'fair-redirect' ) }
+						</Badge>
+					);
+				}
+				// After the end date or the hit limit; with a fallback URL it still sends visitors there.
+				if ( hasEnded( item ) ) {
+					return (
+						<Badge
+							intent={
+								item.fallback ? 'informational' : 'medium'
+							}
+						>
+							{ item.fallback
+								? __( 'Ended, to fallback', 'fair-redirect' )
+								: __( 'Ended', 'fair-redirect' ) }
+						</Badge>
+					);
+				}
+				return (
 					<Badge intent="stable">
 						{ __( 'Active', 'fair-redirect' ) }
 					</Badge>
-				) : (
-					<Badge intent="draft">
-						{ __( 'Off', 'fair-redirect' ) }
-					</Badge>
-				),
+				);
+			},
 		},
 		{
 			id: 'group_name',

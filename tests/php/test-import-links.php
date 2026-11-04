@@ -17,7 +17,8 @@ class Test_Import_Links extends WP_UnitTestCase {
 
 	/** Fixture tables of other plugins: name without prefix => CREATE TABLE with {table}. */
 	const TABLES = array(
-		'prli_links'                      => "CREATE TABLE {table} (id int NOT NULL AUTO_INCREMENT, name varchar(255), description text, url text, slug varchar(255), nofollow tinyint(1) DEFAULT 0, sponsored tinyint(1) DEFAULT 0, track_me tinyint(1) DEFAULT 1, param_forwarding varchar(255), redirect_type varchar(255) DEFAULT '307', created_at datetime NOT NULL, prettypay_link tinyint(1) DEFAULT 0, deleted_at datetime DEFAULT NULL, PRIMARY KEY (id))",
+		'prli_links'                      => "CREATE TABLE {table} (id int NOT NULL AUTO_INCREMENT, name varchar(255), description text, url text, slug varchar(255), nofollow tinyint(1) DEFAULT 0, sponsored tinyint(1) DEFAULT 0, track_me tinyint(1) DEFAULT 1, param_forwarding varchar(255), redirect_type varchar(255) DEFAULT '307', created_at datetime NOT NULL, prettypay_link tinyint(1) DEFAULT 0, deleted_at datetime DEFAULT NULL, uniques int DEFAULT 0, PRIMARY KEY (id))",
+		'prli_link_metas'                 => 'CREATE TABLE {table} (id int NOT NULL AUTO_INCREMENT, meta_key varchar(255), meta_value longtext, link_id int NOT NULL, PRIMARY KEY (id))',
 		'betterlinks'                     => "CREATE TABLE {table} (ID bigint unsigned NOT NULL AUTO_INCREMENT, link_title text NOT NULL, link_note text NOT NULL, link_status varchar(20) NOT NULL DEFAULT 'publish', nofollow varchar(10), param_forwarding varchar(10), redirect_type varchar(255) DEFAULT '307', target_url text, short_url varchar(255), wildcards tinyint(1) NOT NULL DEFAULT 0, expire text, PRIMARY KEY (ID))",
 		'betterlinks_terms'               => 'CREATE TABLE {table} (ID bigint unsigned NOT NULL AUTO_INCREMENT, term_name text NOT NULL, term_slug varchar(200) NOT NULL, term_type varchar(15) NOT NULL, PRIMARY KEY (ID))',
 		'betterlinks_terms_relationships' => 'CREATE TABLE {table} (ID bigint unsigned NOT NULL AUTO_INCREMENT, term_id bigint DEFAULT 0, link_id bigint DEFAULT 0, PRIMARY KEY (ID))',
@@ -152,6 +153,68 @@ class Test_Import_Links extends WP_UnitTestCase {
 		$this->assertSame( 'ignore', $rows['/plain']['query_mode'] );
 		$this->assertSame( 307, $rows['/framed']['status_code'], 'A cloaked link still ends at the target.' );
 		$this->assertSame( 'import:pretty-link', $rows['/plain']['origin'] );
+	}
+
+	public function test_pretty_links_pro_expiry_becomes_end_date_hit_limit_and_fallback(): void {
+		update_option( 'timezone_string', 'Europe/Berlin' );
+		$base  = array(
+			'created_at'    => '2026-10-01 10:00:00',
+			'redirect_type' => '302',
+			'url'           => 'https://shop.example/',
+		);
+		$ids   = $this->insert(
+			'prli_links',
+			array(
+				array( 'slug' => 'until' ) + $base,
+				array(
+					'slug'    => 'limited',
+					'uniques' => 30,
+				) + $base,
+				array(
+					'slug'    => 'used-up',
+					'uniques' => 120,
+				) + $base,
+				array( 'slug' => 'switched-off' ) + $base,
+			)
+		);
+		$metas = array(
+			array( $ids[0], 'enable_expire', '1' ),
+			array( $ids[0], 'expire_type', 'date' ),
+			array( $ids[0], 'expire_date', '2027-01-31 18:00:00' ),
+			array( $ids[0], 'enable_expired_url', '1' ),
+			array( $ids[0], 'expired_url', 'https://shop.example/ended' ),
+			array( $ids[1], 'enable_expire', '1' ),
+			array( $ids[1], 'expire_type', 'clicks' ),
+			array( $ids[1], 'expire_clicks', '100' ),
+			array( $ids[2], 'enable_expire', '1' ),
+			array( $ids[2], 'expire_type', 'clicks' ),
+			array( $ids[2], 'expire_clicks', '100' ),
+			array( $ids[3], 'enable_expire', '0' ),
+			array( $ids[3], 'expire_type', 'date' ),
+			array( $ids[3], 'expire_date', '2020-01-01 00:00:00' ),
+		);
+		$this->insert(
+			'prli_link_metas',
+			array_map(
+				static fn( array $m ) => array(
+					'link_id'    => $m[0],
+					'meta_key'   => $m[1], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- fixture row.
+					'meta_value' => $m[2], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- fixture row.
+				),
+				$metas
+			)
+		);
+		Importer::run_all( Importer::source( 'pretty-link' ) );
+		$rows = $this->imported();
+		// Site time Berlin (UTC+1 in winter) becomes UTC.
+		$this->assertSame( '2027-01-31 17:00:00', $rows['/until']['ends_at'] );
+		$this->assertSame( 'https://shop.example/ended', $rows['/until']['fallback'] );
+		$this->assertSame( 70, $rows['/limited']['max_hits'], 'The clicks the link had left.' );
+		$this->assertNull( $rows['/limited']['ends_at'] );
+		$this->assertNotNull( $rows['/used-up']['ends_at'], 'A used-up link ends at once.' );
+		$this->assertSame( 0, $rows['/used-up']['max_hits'] );
+		$this->assertNull( $rows['/switched-off']['ends_at'], 'Expiry that is turned off is not taken over.' );
+		update_option( 'timezone_string', '' );
 	}
 
 	public function test_betterlinks_maps_categories_wildcards_and_types(): void {

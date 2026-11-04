@@ -86,7 +86,71 @@ export const blank = (
 	conditions: [],
 	starts_at: null,
 	ends_at: null,
+	max_hits: 0,
+	fallback: '',
 } );
+
+/** Hit limit and the URL for after the end; with `until`, the end date as well (short links). */
+function EndFields( {
+	draft,
+	set,
+	until,
+	short,
+}: {
+	draft: RedirectInput;
+	set: ( patch: RedirectInput ) => void;
+	until: boolean;
+	short: boolean;
+} ) {
+	return (
+		<Stack direction="column" gap="md">
+			<Stack direction="row" gap="md" className="fair-dates">
+				{ until && (
+					<InputControl
+						type="datetime-local"
+						label={ __( 'Active until', 'fair-redirect' ) }
+						value={ toLocal( draft.ends_at ?? null ) }
+						onValueChange={ ( value ) =>
+							set( { ends_at: fromLocal( value ) } )
+						}
+					/>
+				) }
+				<InputControl
+					type="number"
+					min={ 0 }
+					label={
+						short
+							? __( 'End after clicks', 'fair-redirect' )
+							: __( 'End after hits', 'fair-redirect' )
+					}
+					description={ __( 'Empty for no limit.', 'fair-redirect' ) }
+					value={ draft.max_hits ? String( draft.max_hits ) : '' }
+					onValueChange={ ( value ) =>
+						set( {
+							max_hits: Math.max(
+								0,
+								Math.floor( Number( value ) || 0 )
+							),
+						} )
+					}
+				/>
+			</Stack>
+			<InputControl
+				label={ __(
+					'After the end, send visitors to',
+					'fair-redirect'
+				) }
+				placeholder="/offer-ended"
+				description={ __(
+					'Optional. Without it, the URL shows the 404 page of the site after the end.',
+					'fair-redirect'
+				) }
+				value={ draft.fallback ?? '' }
+				onValueChange={ ( fallback ) => set( { fallback } ) }
+			/>
+		</Stack>
+	);
+}
 
 /** Group name with the existing groups as suggestions; a new name creates the group. */
 export function GroupInput( {
@@ -168,6 +232,8 @@ export function Editor( {
 		{ id: number; title: string; url: string }[]
 	>( [] );
 	const [ advanced, setAdvanced ] = useState( false );
+	// Short links: the end fields show once an end is set or asked for.
+	const [ ending, setEnding ] = useState( false );
 	const [ matchTouched, setMatchTouched ] = useState( false );
 
 	const isShort = ( item?.kind ?? initial.kind ) === 'short';
@@ -184,11 +250,17 @@ export function Editor( {
 		setResults( [] );
 		setMatchTouched( !! item );
 		setStripped( '' );
+		setEnding(
+			!! item &&
+				( !! item.ends_at || item.max_hits > 0 || !! item.fallback )
+		);
 		setAdvanced(
 			!! item &&
 				( item.conditions.length > 0 ||
 					!! item.starts_at ||
-					!! item.ends_at )
+					!! item.ends_at ||
+					item.max_hits > 0 ||
+					!! item.fallback )
 		);
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- reset when the drawer opens.
 	}, [ open, item ] );
@@ -580,6 +652,34 @@ export function Editor( {
 							}
 						/>
 
+						{ isShort && (
+							<SwitchControl
+								label={ __(
+									'End after a date or a number of clicks',
+									'fair-redirect'
+								) }
+								checked={ ending }
+								onCheckedChange={ ( on: boolean ) => {
+									setEnding( on );
+									if ( ! on ) {
+										set( {
+											ends_at: null,
+											max_hits: 0,
+											fallback: '',
+										} );
+									}
+								} }
+							/>
+						) }
+						{ isShort && ending && (
+							<EndFields
+								draft={ draft }
+								set={ set }
+								until
+								short
+							/>
+						) }
+
 						{ ! isShort && (
 							<SwitchControl
 								label={ __(
@@ -670,6 +770,12 @@ export function Editor( {
 										}
 									/>
 								</Stack>
+								<EndFields
+									draft={ draft }
+									set={ set }
+									until={ false }
+									short={ false }
+								/>
 
 								<Stack direction="column" gap="sm">
 									<Text variant="heading-sm">

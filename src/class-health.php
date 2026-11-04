@@ -188,8 +188,16 @@ class Health {
 			)
 		);
 		foreach ( $rows as $row ) {
-			if ( $row['ends_at'] && $row['ends_at'] < $now ) {
-				$add( 'expired', $row, __( 'The schedule has ended, so this redirect no longer runs. Delete it or change the end date.', 'fair-redirect' ) );
+			// After the end a fallback URL keeps the redirect running; without one it is dead weight.
+			if ( '' === $row['fallback'] && Redirect_Store::ended( $row, $now ) ) {
+				$hit_limit = $row['max_hits'] && $row['hits'] >= $row['max_hits'];
+				$add(
+					'expired',
+					$row,
+					$hit_limit
+						? __( 'The hit limit is reached, so this redirect no longer runs. Delete it, raise the limit or add a URL for after the end.', 'fair-redirect' )
+						: __( 'The schedule has ended, so this redirect no longer runs. Delete it or change the end date.', 'fair-redirect' )
+				);
 				continue;
 			}
 			if ( in_array( $row['target_type'], array( 'post', 'term' ), true ) && '' === Matcher::target( $row ) ) {

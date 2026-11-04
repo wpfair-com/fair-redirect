@@ -50,6 +50,8 @@ const row = ( patch: Partial< Redirect > ): Redirect => ( {
 	position: 0,
 	starts_at: null,
 	ends_at: null,
+	max_hits: 0,
+	fallback: '',
 	hits: 12,
 	last_hit: '2026-11-03T10:00:00Z',
 	origin: 'manual',

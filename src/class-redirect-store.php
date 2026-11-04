@@ -17,6 +17,9 @@ defined( 'ABSPATH' ) || exit;
  */
 class Redirect_Store {
 
+	/** Highest hit limit, so the column cannot overflow. */
+	const MAX_HITS = 1000000000;
+
 	const MATCH_TYPES = array( 'exact', 'wildcard', 'regex' );
 	const QUERY_MODES = array( 'pass', 'ignore', 'exact' );
 	const TARGETS     = array( 'url', 'post', 'term', 'none' );
@@ -77,6 +80,8 @@ class Redirect_Store {
 			'position'     => 0,
 			'starts_at'    => null,
 			'ends_at'      => null,
+			'max_hits'     => 0,
+			'fallback'     => '',
 			'origin'       => 'manual',
 			'kind'         => 'redirect',
 			'nofollow'     => false,
@@ -100,6 +105,8 @@ class Redirect_Store {
 		$row['status_code']  = (int) $row['status_code'];
 		$row['target_id']    = absint( $row['target_id'] );
 		$row['position']     = (int) $row['position'];
+		$row['max_hits']     = min( self::MAX_HITS, absint( $row['max_hits'] ) );
+		$row['fallback']     = self::clean_target( (string) $row['fallback'] );
 		$row['ignore_case']  = (bool) $row['ignore_case'];
 		$row['ignore_slash'] = (bool) $row['ignore_slash'];
 		$row['enabled']      = (bool) $row['enabled'];
@@ -254,6 +261,9 @@ class Redirect_Store {
 		if ( $row['starts_at'] && $row['ends_at'] && $row['starts_at'] >= $row['ends_at'] ) {
 			return self::error( 'fair_redirect_dates', __( 'The end date is before the start date. Change one of them.', 'fair-redirect' ) );
 		}
+		if ( '' !== $row['fallback'] && ! $row['ends_at'] && ! $row['max_hits'] ) {
+			return self::error( 'fair_redirect_fallback', __( 'A URL for after the end needs an end: an end date or a number of hits. Add one, or remove the URL.', 'fair-redirect' ) );
+		}
 		$existing = self::find_duplicate( $row, $exclude_id );
 		if ( $existing ) {
 			return self::error(
@@ -355,6 +365,16 @@ class Redirect_Store {
 			return md5( $row['match_type'] . ':' . $row['source'] );
 		}
 		return Path::hash( Path::stored( $row['source'] )['path'], $row['ignore_case'], $row['ignore_slash'] );
+	}
+
+	/**
+	 * Whether a redirect has ended: after its end date, or after its hit limit.
+	 *
+	 * @param array<string,mixed> $row Redirect.
+	 * @param string              $now Current UTC time, Y-m-d H:i:s.
+	 */
+	public static function ended( array $row, string $now ): bool {
+		return ( ! empty( $row['ends_at'] ) && $now >= $row['ends_at'] ) || ( ! empty( $row['max_hits'] ) && (int) $row['hits'] >= (int) $row['max_hits'] );
 	}
 
 	/**
@@ -751,7 +771,7 @@ class Redirect_Store {
 	 * @return array<string,mixed>
 	 */
 	public static function from_db( array $row ): array {
-		foreach ( array( 'id', 'target_id', 'status_code', 'position', 'hits', 'created_by' ) as $key ) {
+		foreach ( array( 'id', 'target_id', 'status_code', 'position', 'hits', 'max_hits', 'created_by' ) as $key ) {
 			$row[ $key ] = (int) ( $row[ $key ] ?? 0 );
 		}
 		foreach ( array( 'ignore_case', 'ignore_slash', 'enabled', 'nofollow' ) as $key ) {

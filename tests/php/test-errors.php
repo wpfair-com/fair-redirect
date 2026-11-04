@@ -237,8 +237,29 @@ class Test_Errors extends WP_UnitTestCase {
 				'target' => '/x',
 			)
 		);
+		$used_up = Redirect_Store::insert(
+			array(
+				'source'   => '/used-up',
+				'target'   => '/x',
+				'max_hits' => 2,
+			)
+		);
+		Redirect_Store::insert(
+			array(
+				'source'   => '/ended-with-fallback',
+				'target'   => '/x',
+				'ends_at'  => gmdate( 'c', time() - DAY_IN_SECONDS ),
+				'fallback' => '/offer-ended',
+			)
+		);
+		global $wpdb;
+		$wpdb->update( Redirect_Store::table(), array( 'hits' => 2 ), array( 'id' => $used_up ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test setup.
 		wp_delete_post( $post, true );
-		$types = array_column( Health::problems(), 'type', 'source' );
+		$problems = Health::problems();
+		$types    = array_column( $problems, 'type', 'source' );
+		$this->assertSame( 'expired', $types['/used-up'] );
+		$this->assertStringContainsString( 'hit limit', array_column( $problems, 'message', 'source' )['/used-up'] ?? wp_json_encode( $problems ) );
+		$this->assertArrayNotHasKey( '/ended-with-fallback', $types, 'A fallback URL keeps it running.' );
 		$this->assertSame( 'target_missing', $types['/to-post'] );
 		$this->assertSame( 'expired', $types['/expired'] );
 		$this->assertSame( 'hides_page', $types['/live-page'] );

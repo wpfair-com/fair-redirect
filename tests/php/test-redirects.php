@@ -263,6 +263,86 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertNotNull( $this->target( '/now' ) );
 	}
 
+	public function test_a_hit_limit_ends_a_redirect_and_a_fallback_url_takes_over(): void {
+		global $wpdb;
+		$limited  = $this->add(
+			array(
+				'source'   => '/limited',
+				'max_hits' => 3,
+			)
+		);
+		$fallback = $this->add(
+			array(
+				'source'      => '/promo',
+				'max_hits'    => 1,
+				'fallback'    => '/promo-ended',
+				'status_code' => 307,
+			)
+		);
+		$dated    = $this->add(
+			array(
+				'source'   => '/dated',
+				'ends_at'  => gmdate( 'c', time() - HOUR_IN_SECONDS ),
+				'fallback' => 'https://example.com/later',
+			)
+		);
+		$gone     = $this->add(
+			array(
+				'source'      => '/gone',
+				'status_code' => 410,
+				'ends_at'     => gmdate( 'c', time() - HOUR_IN_SECONDS ),
+				'fallback'    => '/back',
+			)
+		);
+		$this->add(
+			array(
+				'source'    => '/not-yet',
+				'starts_at' => gmdate( 'c', time() + HOUR_IN_SECONDS ),
+				'ends_at'   => gmdate( 'c', time() + 2 * HOUR_IN_SECONDS ),
+				'fallback'  => '/never',
+			)
+		);
+		$this->add(
+			array(
+				'source'   => '/self',
+				'max_hits' => 1,
+				'fallback' => '/self',
+			)
+		);
+		$this->assertSame( home_url( '/new' ), $this->target( '/limited' ) );
+		$this->assertSame( home_url( '/new' ), $this->target( '/promo' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test setup: the counter as Stats leaves it.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET hits = 3 WHERE id IN (%d, %d)', Redirect_Store::table(), $limited, $fallback ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test setup.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET hits = 1 WHERE source = %s', Redirect_Store::table(), '/self' ) );
+		$this->assertNull( $this->target( '/limited' ), 'Ended without a fallback: no redirect.' );
+		$match = Matcher::find( '/promo', $this->context() );
+		$this->assertSame( array( 307, home_url( '/promo-ended' ) ), array( $match['code'], $match['url'] ) );
+		$this->assertSame( 'https://example.com/later', $this->target( '/dated' ) );
+		$this->assertSame( array( 302, home_url( '/back' ) ), array( Matcher::find( '/gone', $this->context() )['code'], Matcher::find( '/gone', $this->context() )['url'] ), 'A 410 has no target; the fallback is temporary.' );
+		$this->assertNull( $this->target( '/not-yet' ), 'Before the start there is no fallback.' );
+		$this->assertNull( $this->target( '/self' ), 'A fallback to the same URL would loop.' );
+		$this->assertNotEmpty( $dated . $gone );
+	}
+
+	public function test_a_fallback_url_needs_an_end(): void {
+		$result = Redirect_Store::insert(
+			array(
+				'source'   => '/no-end',
+				'target'   => '/x',
+				'fallback' => '/after',
+			)
+		);
+		$this->assertSame( 'fair_redirect_fallback', $result->get_error_code() );
+		$id = $this->add(
+			array(
+				'source'   => '/capped',
+				'max_hits' => -5,
+			)
+		);
+		$this->assertSame( 5, Redirect_Store::get( $id )['max_hits'], 'absint, as the REST schema refuses negatives anyway.' );
+	}
+
 	public function test_disabled_redirects_do_not_match(): void {
 		$this->add(
 			array(

@@ -21,7 +21,7 @@ Recheck a source before its importer ships and whenever its plugin has a new maj
 | 301 Redirects – Redirect Manager (`eps-301-redirects`) | 300,000 | table `redirects`, legacy option `eps_redirects` | option `eps_redirects_404_log` | dropped | table exists and has rows | #25 |
 | 301 Redirects (`301-redirects`) | 30,000 | table `ts_redirects` | option | dropped | table exists and has rows | #25 |
 | Quick Page/Post Redirect | closed 2026-04-14 | options `quickppr_redirects`, `_meta`; post meta `_pprredirect_*` | none | kept | option or meta exists | #26 |
-| Pretty Links | 200,000 | table `prli_links` | none (click log only) | kept | table has live, non-pay rows | #27 |
+| Pretty Links | 200,000 | table `prli_links`; Pro expiry in `prli_link_metas` (`enable_expire`, `expire_type` date or clicks, `expire_date` in site time, `expire_clicks` against `uniques`, `enable_expired_url`, `expired_url`; checked against 4.0.11, #61) | none (click log only) | kept | table has live, non-pay rows | #27 |
 | 404 to 301 | 100,000 | own tables (v4), legacy table and option (v3) | own table | dropped | tables exist and have rows | #28 |
 | Redirect Redirection | 100,000 | own tables | own table | dropped | tables exist and have rows | #29 |
 | Slim SEO | 70,000 | option `ss_redirects` | own table | kept (unless a constant opts in) | option is a non-empty array | #30 |

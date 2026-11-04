@@ -259,13 +259,26 @@ class Matcher {
 		if ( ! self::query_matches( $row['query_mode'], $source_query, $request['query'] ) ) {
 			return null;
 		}
-		if ( ( $row['starts_at'] && $now < $row['starts_at'] ) || ( $row['ends_at'] && $now >= $row['ends_at'] ) ) {
+		if ( $row['starts_at'] && $now < $row['starts_at'] ) {
 			return null;
 		}
 		if ( $row['conditions'] && ! Conditions::pass( $row['conditions'], $context ) ) {
 			return null;
 		}
 		$code = (int) $row['status_code'];
+		if ( Redirect_Store::ended( $row, $now ) ) {
+			// After the end: on to the fallback URL, if there is one; a 410 or 451 becomes a temporary 302.
+			$fallback = '' === (string) ( $row['fallback'] ?? '' ) ? '' : Path::absolute( $row['fallback'] );
+			$target   = Path::split( $fallback );
+			if ( '' === $fallback || ( Path::is_local( $fallback ) && $target['path'] === $request['path'] ) ) {
+				return null;
+			}
+			return array(
+				'redirect' => $row,
+				'code'     => in_array( $code, Redirect_Store::NO_TARGET, true ) ? 302 : $code,
+				'url'      => $fallback,
+			);
+		}
 		if ( in_array( $code, Redirect_Store::NO_TARGET, true ) ) {
 			return array(
 				'redirect' => $row,

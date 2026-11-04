@@ -397,12 +397,12 @@ class Importer {
 				continue;
 			}
 			$item = array();
-			foreach ( array( 'source', 'target', 'match_type', 'query_mode', 'group_name', 'note', 'kind', 'starts_at', 'ends_at', 'target_type' ) as $key ) {
+			foreach ( array( 'source', 'target', 'match_type', 'query_mode', 'group_name', 'note', 'kind', 'starts_at', 'ends_at', 'fallback', 'target_type' ) as $key ) {
 				if ( isset( $row[ $key ] ) && '' !== $row[ $key ] ) {
 					$item[ $key ] = (string) $row[ $key ];
 				}
 			}
-			foreach ( array( 'status_code', 'target_id', 'position' ) as $key ) {
+			foreach ( array( 'status_code', 'target_id', 'position', 'max_hits' ) as $key ) {
 				if ( isset( $row[ $key ] ) && '' !== $row[ $key ] ) {
 					$item[ $key ] = (int) $row[ $key ];
 				}
