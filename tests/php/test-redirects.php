@@ -938,23 +938,33 @@ class Test_Redirects extends WP_UnitTestCase {
 		}
 	}
 
-	public function test_the_country_comes_from_the_first_valid_header_only(): void {
+	public function test_the_country_comes_only_from_the_source_chosen_in_the_settings(): void {
+		$_SERVER['HTTP_CF_IPCOUNTRY']  = 'DE';
+		$_SERVER['GEOIP_COUNTRY_CODE'] = 'AT';
+		// No source chosen: a header a visitor can send is not trusted.
 		$this->assertSame( '', Conditions::country() );
+		$this->assertNotEmpty( Conditions::types()['country']['warning'] );
+		$this->assertSame( array( 'cloudflare', 'geoip' ), Conditions::types()['country']['detected'] );
+
+		update_option( 'fair_redirect_settings', array( 'country_source' => 'geoip' ) );
+		// A spoofed CF-IPCountry does not override the server's GeoIP value.
+		$this->assertSame( 'AT', Conditions::country() );
+		$this->assertArrayNotHasKey( 'warning', Conditions::types()['country'] );
+
+		update_option( 'fair_redirect_settings', array( 'country_source' => 'cloudflare' ) );
+		$this->assertSame( 'DE', Conditions::country() );
 		$_SERVER['HTTP_CF_IPCOUNTRY'] = 'XX';
 		$this->assertSame( '', Conditions::country() );
-		$_SERVER['HTTP_CLOUDFRONT_VIEWER_COUNTRY'] = 'at';
-		$this->assertSame( 'AT', Conditions::country() );
-		$_SERVER['HTTP_CF_IPCOUNTRY'] = 'DE';
-		$this->assertSame( 'DE', Conditions::country() );
-		$this->assertArrayNotHasKey( 'warning', Conditions::types()['country'] );
-		unset( $_SERVER['HTTP_CF_IPCOUNTRY'], $_SERVER['HTTP_CLOUDFRONT_VIEWER_COUNTRY'] );
-		$this->assertNotEmpty( Conditions::types()['country']['warning'] );
-		$_SERVER['HTTP_X_SITE_COUNTRY'] = 'CH';
-		$headers                        = static fn() => array( 'HTTP_X_SITE_COUNTRY' );
-		add_filter( 'fair_redirect_country_headers', $headers );
+
+		$_SERVER['HTTP_X_SITE_COUNTRY'] = 'ch';
+		$header                         = static fn() => 'HTTP_X_SITE_COUNTRY';
+		add_filter( 'fair_redirect_country_header', $header );
 		$this->assertSame( 'CH', Conditions::country() );
-		remove_filter( 'fair_redirect_country_headers', $headers );
-		unset( $_SERVER['HTTP_X_SITE_COUNTRY'] );
+		remove_filter( 'fair_redirect_country_header', $header );
+
+		update_option( 'fair_redirect_settings', array( 'country_source' => 'somewhere' ) );
+		$this->assertSame( 'none', fair_redirect_get_settings()['country_source'] );
+		unset( $_SERVER['HTTP_CF_IPCOUNTRY'], $_SERVER['GEOIP_COUNTRY_CODE'], $_SERVER['HTTP_X_SITE_COUNTRY'] );
 	}
 
 	public function test_a_410_on_an_admin_shortcut_keeps_its_page(): void {

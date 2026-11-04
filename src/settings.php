@@ -41,6 +41,8 @@ function fair_redirect_settings_defaults(): array {
 		'short_code'     => 307,
 		'short_nofollow' => true,
 		// Access and uninstall.
+		// Conditions (#63): where the country condition reads the visitor's country; none by default.
+		'country_source' => 'none',
 		'roles'          => array( 'administrator' ),
 		'keep_data'      => false,
 	);
@@ -104,6 +106,10 @@ function fair_redirect_settings_schema(): array {
 			),
 			'short_code'     => $code,
 			'short_nofollow' => $bool,
+			'country_source' => array(
+				'type' => 'string',
+				'enum' => array( 'none', 'cloudflare', 'cloudfront', 'vercel', 'appengine', 'geoip' ),
+			),
 			'roles'          => array(
 				'type'  => 'array',
 				'items' => array( 'type' => 'string' ),
@@ -152,9 +158,10 @@ function fair_redirect_sanitize_settings( $value ): array {
 				$clean[ $key ] = is_string( $raw ) ? $raw : $default;
 		}
 	}
-	$clean['query_mode']   = in_array( $clean['query_mode'], array( 'pass', 'ignore', 'exact' ), true ) ? $clean['query_mode'] : 'pass';
-	$clean['log_ignore']   = sanitize_textarea_field( $clean['log_ignore'] );
-	$clean['short_prefix'] = sanitize_title( $clean['short_prefix'] );
+	$clean['query_mode']     = in_array( $clean['query_mode'], array( 'pass', 'ignore', 'exact' ), true ) ? $clean['query_mode'] : 'pass';
+	$clean['country_source'] = in_array( $clean['country_source'], $schema['country_source']['enum'], true ) ? $clean['country_source'] : 'none';
+	$clean['log_ignore']     = sanitize_textarea_field( $clean['log_ignore'] );
+	$clean['short_prefix']   = sanitize_title( $clean['short_prefix'] );
 	if ( '' === $clean['short_prefix'] || fair_redirect_prefix_conflict( $clean['short_prefix'] ) ) {
 		// A prefix that hides a page is refused; the Settings tab says so before saving.
 		$clean['short_prefix'] = (string) ( get_option( 'fair_redirect_settings', array() )['short_prefix'] ?? $defaults['short_prefix'] );

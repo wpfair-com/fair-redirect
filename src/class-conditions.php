@@ -71,8 +71,9 @@ class Conditions {
 				array(
 					'label'     => __( 'Country', 'fair-redirect' ),
 					'operators' => array( 'is', 'not' ),
-					'help'      => __( 'Two-letter country codes, separated by commas, for example DE, AT, CH. The country comes from the header your host or CDN sends; Fair Redirect looks up no IP address.', 'fair-redirect' ),
-					'warning'   => '' === self::country() ? __( 'Your site receives no country header, so this condition never applies. Hosts and CDNs such as Cloudflare can add one.', 'fair-redirect' ) : '',
+					'help'      => __( 'Two-letter country codes, separated by commas, for example DE, AT, CH. The country comes from your host or CDN, as chosen in the settings; Fair Redirect looks up no IP address.', 'fair-redirect' ),
+					'warning'   => '' === self::country_header() ? __( 'Choose where the country comes from under Settings, Conditions. Until then this condition never applies.', 'fair-redirect' ) : '',
+					'detected'  => self::detected_sources(),
 				)
 			),
 			'time'      => array(
@@ -165,27 +166,60 @@ class Conditions {
 	}
 
 	/**
-	 * The visitor's country as a two-letter code from a header the host or CDN adds, or an empty string.
-	 * Unknown and Tor (`XX`, `T1`) count as none. No IP lookup and no external service.
+	 * Where a host or CDN puts the visitor's country, by the setting `country_source`. Every one is a value a
+	 * visitor could also send; it is trusted only when the site owner chose it, because their host or CDN
+	 * overwrites it on every request.
+	 */
+	const COUNTRY_SOURCES = array(
+		'cloudflare' => 'HTTP_CF_IPCOUNTRY',
+		'cloudfront' => 'HTTP_CLOUDFRONT_VIEWER_COUNTRY',
+		'vercel'     => 'HTTP_X_VERCEL_IP_COUNTRY',
+		'appengine'  => 'HTTP_X_APPENGINE_COUNTRY',
+		'geoip'      => 'GEOIP_COUNTRY_CODE',
+	);
+
+	/**
+	 * The visitor's country as a two-letter code from the source chosen in the settings, or an empty
+	 * string. Unknown (`XX`) and Tor (`T1`) count as none. No IP lookup and no external service.
 	 */
 	public static function country(): string {
+		$key = self::country_header();
+		return '' === $key ? '' : self::country_code( $key );
+	}
+
+	/**
+	 * The key of $_SERVER the country is read from, or an empty string when no source is chosen.
+	 */
+	private static function country_header(): string {
+		$source = (string) ( fair_redirect_get_settings()['country_source'] ?? 'none' );
 		/**
-		 * Server variables that may hold the visitor's country, first match wins.
+		 * The server variable that holds the visitor's country, for a host with its own header. Return a key
+		 * of $_SERVER only when the host sets it on every request, or an empty string for none.
 		 *
-		 * @param string[] $headers Keys of $_SERVER.
+		 * @param string $key    Key of $_SERVER from the setting, or an empty string.
+		 * @param string $source The setting `country_source`.
 		 */
-		$headers = apply_filters(
-			'fair_redirect_country_headers',
-			array( 'HTTP_CF_IPCOUNTRY', 'HTTP_CLOUDFRONT_VIEWER_COUNTRY', 'HTTP_X_VERCEL_IP_COUNTRY', 'HTTP_X_APPENGINE_COUNTRY', 'HTTP_X_COUNTRY_CODE', 'GEOIP_COUNTRY_CODE' )
-		);
-		foreach ( (array) $headers as $header ) {
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated against two letters right below.
-			$code = isset( $_SERVER[ $header ] ) ? strtoupper( trim( wp_unslash( (string) $_SERVER[ $header ] ) ) ) : '';
-			if ( preg_match( '/^[A-Z]{2}$/', $code ) && 'XX' !== $code ) {
-				return $code;
-			}
-		}
-		return '';
+		return (string) apply_filters( 'fair_redirect_country_header', self::COUNTRY_SOURCES[ $source ] ?? '', $source );
+	}
+
+	/**
+	 * The sources that carry a country on the current request, so the settings can say what the host sends.
+	 *
+	 * @return string[] Keys of COUNTRY_SOURCES.
+	 */
+	public static function detected_sources(): array {
+		return array_keys( array_filter( self::COUNTRY_SOURCES, static fn( string $key ): bool => '' !== self::country_code( $key ) ) );
+	}
+
+	/**
+	 * A valid country code from one server variable, or an empty string.
+	 *
+	 * @param string $key Key of $_SERVER.
+	 */
+	private static function country_code( string $key ): string {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated against two letters right below.
+		$code = isset( $_SERVER[ $key ] ) ? strtoupper( trim( wp_unslash( (string) $_SERVER[ $key ] ) ) ) : '';
+		return preg_match( '/^[A-Z]{2}$/', $code ) && 'XX' !== $code ? $code : '';
 	}
 
 	/**

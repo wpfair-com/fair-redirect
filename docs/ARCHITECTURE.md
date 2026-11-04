@@ -91,7 +91,7 @@ Nothing personal is stored: no IP addresses, no cookies. The 404 log keeps the l
   - `trace` (state and log, start, stop), `trace/log` (clear); `manage_options`, not `fair_redirect_manage`: the trace sees every user's requests
 - Settings through the core route `/wp/v2/settings` (field `fair_redirect_settings`).
 - WP-CLI `wp fair-redirect` (#39).
-- Hooks for other code: `fair_redirect_matched` (filter, change or cancel a redirect before it is sent), `fair_redirect_hit` and `fair_redirect_404` (actions), `fair_redirect_redirects_changed` (action, for page caches), `fair_redirect_protected_paths` (filter, paths never redirected), `fair_redirect_country_headers` (filter, server variables with the visitor's country), `fair_redirect_import_sources` (filter, add an import source), `fair_redirect_migration_failed` (action). Names are final once released.
+- Hooks for other code: `fair_redirect_matched` (filter, change or cancel a redirect before it is sent), `fair_redirect_hit` and `fair_redirect_404` (actions), `fair_redirect_redirects_changed` (action, for page caches), `fair_redirect_protected_paths` (filter, paths never redirected), `fair_redirect_country_header` (filter, the server variable with the visitor's country), `fair_redirect_import_sources` (filter, add an import source), `fair_redirect_migration_failed` (action). Names are final once released.
 
 ## Request flow
 
@@ -158,7 +158,7 @@ The Redirects list (bulk action "Export for the web server"), the Tools tab (all
 - 2026-11-03: Paths are decoded once, when they come in (request, input, import). Stored sources and 404 URLs are read with `Path::stored()` and never decoded again; code that matches a stored path like a request encodes it with `Path::encode()` first.
 - 2026-11-03: Automatic redirects target the post or term, not its URL, and carry the condition "only when the page does not exist": later renames need no new redirect, no chain appears, and new content at the old URL is never hidden.
 - 2026-11-04: The server export writes only rules that answer exactly like Fair Redirect; everything else is left out with its reason and, where there is one, the setting that makes it exportable (#45).
-- 2026-11-04: The country condition reads only the country header a host or CDN adds (`Conditions::country()`); without one it never applies. No IP lookup and no external service, unlike Pretty Links, which sends the IP to a geolocation service. Time of day and weekday use the site's time zone. #63.
+- 2026-11-04: The country condition reads only the one source chosen in the settings (`country_source`: Cloudflare, CloudFront, Vercel, App Engine or the server's GeoIP module); none by default. A visitor can send any of these headers, so only a source the host overwrites on every request is trusted, and the settings show which ones the current request carries. No IP lookup and no external service, unlike Pretty Links, which sends the IP to a geolocation service. Time of day and weekday use the site's time zone. #63.
 
 ## Known limits
 

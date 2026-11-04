@@ -121,7 +121,8 @@ class Tools_Controller extends Controller {
 				$context[ $key ] = strtolower( (string) $request[ $key ] );
 			}
 		}
-		if ( $request['country'] ) {
+		// `XX` means unknown, as in Conditions::country().
+		if ( $request['country'] && 'XX' !== strtoupper( (string) $request['country'] ) ) {
 			$context['country'] = strtoupper( (string) $request['country'] );
 		}
 		return rest_ensure_response( Health::trace( (string) $request['url'], $context ) );
