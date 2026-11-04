@@ -27,7 +27,7 @@ import {
 	Text,
 } from '@wordpress/ui';
 import type { CSSProperties, ReactNode } from 'react';
-import { markSubmenu, readTab } from './tabs';
+import { markSubmenu, readTab, tabTitle } from './tabs';
 import './patterns.scss';
 
 /* ------------------------------------------------------------------ Page */
@@ -90,6 +90,15 @@ export function PluginPage( {
 		)
 	);
 	const current = tabs.find( ( tab ) => tab.id === active ) ?? tabs[ 0 ];
+
+	// Browser tab and history name the active tab, not the first submenu entry WordPress rendered; also on
+	// load, for a link with ?tab=. A page with one tab has no tab bar and keeps WordPress's title, also when
+	// it drops to one (a tab the user may not see).
+	const [ wpTitle ] = useState( () => document.title );
+	useEffect( () => {
+		document.title =
+			tabs.length > 1 ? tabTitle( wpTitle, current.label ) : wpTitle;
+	}, [ current.label, tabs.length, wpTitle ] );
 
 	// Keep the tab in the URL (?tab=…) so reloads and links open the same tab.
 	const select = ( id: string ) => {

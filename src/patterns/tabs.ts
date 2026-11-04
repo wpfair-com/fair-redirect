@@ -36,3 +36,13 @@ export const markSubmenu = ( id: string, firstId: string ): void => {
 		}
 	}
 };
+
+/**
+ * The browser title with the active tab's label in front. WordPress titles an admin page
+ * "<menu entry> ‹ <site> — WordPress"; the part before the first " ‹ " becomes the label. A title without
+ * that separator (a translation that writes it differently) stays as it is.
+ */
+export const tabTitle = ( title: string, label: string ): string => {
+	const at = title.indexOf( ' ‹ ' );
+	return at < 0 ? title : label + title.slice( at );
+};

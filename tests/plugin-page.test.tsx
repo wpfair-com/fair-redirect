@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, fireEvent, render } from '@testing-library/react';
 import { ThemeProvider } from '@wordpress/theme';
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeAll, expect, test, vi } from 'vitest';
 import { Panel, PluginPage, SettingRow } from '../src/patterns';
 
 // WordPress 7.0 has no public ThemeProvider (#54); a test switches it off.
@@ -12,6 +12,14 @@ vi.mock( '@wordpress/theme', () => {
 		get ThemeProvider() {
 			return theme.available ? provider : undefined;
 		},
+	};
+} );
+
+beforeAll( () => {
+	globalThis.ResizeObserver ??= class {
+		observe() {}
+		unobserve() {}
+		disconnect() {}
 	};
 } );
 
@@ -52,6 +60,57 @@ test( 'a page with one tab shows its content without an orphaned tab panel', () 
 	);
 	expect( getByText( 'Content' ) ).toBeTruthy();
 	expect( container.querySelector( '[role="tabpanel"]' ) ).toBeNull();
+} );
+
+test( 'the browser title names the active tab, from a link and after a tab change', () => {
+	window.history.replaceState(
+		null,
+		'',
+		'/wp-admin/admin.php?page=x&tab=tools'
+	);
+	document.title = 'Overview ‹ Northwind — WordPress';
+	const { getByRole } = render(
+		<PluginPage
+			title="Title"
+			tabs={ [
+				{ id: 'overview', label: 'Overview', content: 'A' },
+				{ id: 'tools', label: 'Tools', content: 'B' },
+			] }
+		/>
+	);
+	expect( document.title ).toBe( 'Tools ‹ Northwind — WordPress' );
+	fireEvent.click( getByRole( 'tab', { name: 'Overview' } ) );
+	expect( document.title ).toBe( 'Overview ‹ Northwind — WordPress' );
+	window.history.replaceState( null, '', '/' );
+} );
+
+test( 'a page with one tab keeps the title WordPress gave it', () => {
+	document.title = 'Fair Reset ‹ Northwind — WordPress';
+	render(
+		<PluginPage
+			title="Title"
+			tabs={ [ { id: 'only', label: 'Only', content: 'Content' } ] }
+		/>
+	);
+	expect( document.title ).toBe( 'Fair Reset ‹ Northwind — WordPress' );
+} );
+
+test( 'the title goes back to the one of WordPress when the page drops to one tab', () => {
+	window.history.replaceState(
+		null,
+		'',
+		'/wp-admin/admin.php?page=x&tab=settings'
+	);
+	document.title = 'Overview ‹ Northwind — WordPress';
+	const both = [
+		{ id: 'overview', label: 'Overview', content: 'A' },
+		{ id: 'settings', label: 'Settings', content: 'B' },
+	];
+	const { rerender } = render( <PluginPage title="Title" tabs={ both } /> );
+	expect( document.title ).toBe( 'Settings ‹ Northwind — WordPress' );
+	rerender( <PluginPage title="Title" tabs={ [ both[ 0 ] ] } /> );
+	expect( document.title ).toBe( 'Overview ‹ Northwind — WordPress' );
+	window.history.replaceState( null, '', '/' );
 } );
 
 test( 'Panel shows its title, description, action and content', () => {

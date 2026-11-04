@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { readTab } from '../src/patterns/tabs';
+import { readTab, tabTitle } from '../src/patterns/tabs';
 import {
 	DEFAULTS,
 	countChanges,
@@ -81,4 +81,14 @@ test( 'fillDays returns 30 days with zeros where nothing was counted', () => {
 test( 'originLabel names imports by their source', () => {
 	expect( originLabel( 'import:redirection' ) ).toBe( 'Import: redirection' );
 	expect( originLabel( 'auto' ) ).toBe( 'Automatic' );
+} );
+
+test( 'tabTitle puts the tab label in front of the WordPress title', () => {
+	expect( tabTitle( 'Overview ‹ Northwind — WordPress', 'Settings' ) ).toBe(
+		'Settings ‹ Northwind — WordPress'
+	);
+	expect(
+		tabTitle( 'Settings ‹ Shop ‹ Northwind — WordPress', 'Tools' )
+	).toBe( 'Tools ‹ Shop ‹ Northwind — WordPress' );
+	expect( tabTitle( 'Northwind', 'Tools' ) ).toBe( 'Northwind' );
 } );
