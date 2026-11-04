@@ -31,6 +31,7 @@ import type { Field } from '../../src/patterns';
 import { api, download, message, runBatches } from './api';
 import type { BatchResult, ImportSource, PreviewItem } from './api';
 import { formatNumber, MATCH_TYPES } from './labels';
+import { StillActiveNotice } from './still-active';
 
 /** CSV text to rows keyed by the column names of our export; a file without them maps source, target, code. */
 export function csvRows(
@@ -607,6 +608,9 @@ function ImportDialog( {
 									dryRun={ false }
 									leftOut={ leftOut }
 								/>
+								{ source.active && source.redirects > 0 && (
+									<StillActiveNotice source={ source } />
+								) }
 							</>
 						) }
 						{ step === 'error' && (

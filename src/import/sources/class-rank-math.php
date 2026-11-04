@@ -27,6 +27,20 @@ class Rank_Math extends Source {
 	}
 
 	/**
+	 * Rank Math redirects on `wp`, before Fair Redirect on `template_redirect`; its module has to go off.
+	 */
+	public function turn_off(): string {
+		return __( 'In Rank Math › Dashboard, turn off the module Redirections. Rank Math redirects before Fair Redirect while it is on.', 'fair-redirect' );
+	}
+
+	/**
+	 * Rank Math's module list.
+	 */
+	public function turn_off_url(): string {
+		return admin_url( 'admin.php?page=rank-math' );
+	}
+
+	/**
 	 * Name.
 	 */
 	public function label(): string {

@@ -73,13 +73,45 @@ class Importer {
 				continue;
 			}
 			$found[] = array(
-				'id'         => $id,
-				'label'      => $source->label(),
-				'redirects'  => $redirects,
-				'errors'     => $errors,
-				'imported'   => Redirect_Store::count( array( 'origin' => 'import:' . $id ) ),
-				'drops_data' => $source->drops_data(),
-				'notes'      => $source->notes(),
+				'id'           => $id,
+				'label'        => $source->label(),
+				'redirects'    => $redirects,
+				'errors'       => $errors,
+				'imported'     => Redirect_Store::count( array( 'origin' => 'import:' . $id ) ),
+				'drops_data'   => $source->drops_data(),
+				'notes'        => $source->notes(),
+				'active'       => $source->active(),
+				'turn_off'     => $source->turn_off(),
+				'turn_off_url' => $source->turn_off_url(),
+			);
+		}
+		return $found;
+	}
+
+	/**
+	 * Plugins whose redirects were imported and that still redirect: active, with redirects left. Shown on
+	 * the Overview until they are turned off, because they may answer before Fair Redirect.
+	 *
+	 * @return array<int,array{id: string, label: string, redirects: int, imported: int, turn_off: string, turn_off_url: string}>
+	 */
+	public static function still_active(): array {
+		$found = array();
+		foreach ( self::sources() as $id => $source ) {
+			$imported = Redirect_Store::count( array( 'origin' => 'import:' . $id ) );
+			if ( ! $imported || ! $source->active() ) {
+				continue;
+			}
+			$redirects = $source->detect();
+			if ( ! $redirects ) {
+				continue;
+			}
+			$found[] = array(
+				'id'           => $id,
+				'label'        => $source->label(),
+				'redirects'    => $redirects,
+				'imported'     => $imported,
+				'turn_off'     => $source->turn_off(),
+				'turn_off_url' => $source->turn_off_url(),
 			);
 		}
 		return $found;

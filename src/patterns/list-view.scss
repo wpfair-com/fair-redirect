@@ -6,3 +6,8 @@
 	margin-inline: calc(-1 * var(--wp-ui-card-padding));
 	margin-block-end: calc(-1 * var(--wp-ui-card-padding));
 }
+
+// Without rows DataViews shows no footer, so the empty state keeps the space the panel's padding gives.
+.fair-list .dataviews-no-results {
+	padding-block-end: var(--wp-ui-card-padding);
+}

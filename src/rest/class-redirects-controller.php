@@ -298,6 +298,13 @@ class Redirects_Controller extends Controller {
 		} else {
 			$item['target_url'] = Matcher::target( $item );
 		}
+		// The URL to open to try the redirect: exact sources only, a pattern has no single URL. Each path
+		// segment encoded, so umlauts, spaces and a literal % reach the server as the source means them.
+		$item['source_url'] = '';
+		if ( 'exact' === $item['match_type'] ) {
+			$stored             = Path::stored( (string) $item['source'] );
+			$item['source_url'] = home_url( implode( '/', array_map( 'rawurlencode', explode( '/', $stored['path'] ) ) ) ) . ( '' !== $stored['query'] ? '?' . $stored['query'] : '' );
+		}
 		// The title of a private or draft post only for users who may read it.
 		$item['target_title'] = '';
 		if ( 'post' === $item['target_type'] && current_user_can( 'read_post', $item['target_id'] ) ) {
@@ -381,6 +388,7 @@ class Redirects_Controller extends Controller {
 					'context'     => $ctx,
 				),
 				'target_url'   => $read( __( 'Resolved target URL.', 'fair-redirect' ) ),
+				'source_url'   => $read( __( 'URL of an exact source on this site, to try the redirect; empty for patterns.', 'fair-redirect' ) ),
 				'target_title' => $read( __( 'Title of the target post or term.', 'fair-redirect' ) ),
 				'status_code'  => array(
 					'description' => __( 'HTTP status code.', 'fair-redirect' ),
