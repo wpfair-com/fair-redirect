@@ -88,6 +88,38 @@ class Importer {
 		return $found;
 	}
 
+	/** Option with the sources whose warning the user closed: they turned the redirects off themselves. */
+	const DISMISSED = 'fair_redirect_dismissed';
+
+	/**
+	 * Sources whose warning was closed.
+	 *
+	 * @return string[]
+	 */
+	public static function dismissed(): array {
+		return array_values( array_filter( (array) get_option( self::DISMISSED, array() ), 'is_string' ) );
+	}
+
+	/**
+	 * Closes the warning of a source: users turned its redirects off where Fair Redirect cannot see it.
+	 *
+	 * @param string $id Source ID.
+	 */
+	public static function dismiss( string $id ): void {
+		update_option( self::DISMISSED, array_values( array_unique( array_merge( self::dismissed(), array( $id ) ) ) ), false );
+	}
+
+	/**
+	 * Opens the warning of a source again.
+	 *
+	 * @param string $id Source ID.
+	 */
+	private static function undismiss( string $id ): void {
+		if ( in_array( $id, self::dismissed(), true ) ) {
+			update_option( self::DISMISSED, array_values( array_diff( self::dismissed(), array( $id ) ) ), false );
+		}
+	}
+
 	/**
 	 * Plugins whose redirects were imported and that still redirect: active, with redirects left. Shown on
 	 * the Overview until they are turned off, because they may answer before Fair Redirect.
@@ -98,7 +130,7 @@ class Importer {
 		$found = array();
 		foreach ( self::sources() as $id => $source ) {
 			$imported = Redirect_Store::count( array( 'origin' => 'import:' . $id ) );
-			if ( ! $imported || ! $source->active() ) {
+			if ( ! $imported || in_array( $id, self::dismissed(), true ) || ! $source->active() ) {
 				continue;
 			}
 			$redirects = $source->detect();
@@ -153,6 +185,10 @@ class Importer {
 	 * @return array<string,mixed>
 	 */
 	public static function items( array $items, string $origin, int $offset, int $limit, bool $dry_run, int $total ): array {
+		if ( ! $dry_run && str_starts_with( $origin, 'import:' ) ) {
+			// A new import of a source brings its warning back, if the plugin still redirects.
+			self::undismiss( substr( $origin, 7 ) );
+		}
 		// One row of the other plugin can become several redirects (`many`), e.g. one per condition target.
 		$rows = count( $items );
 		$flat = array();

@@ -451,7 +451,30 @@ class Test_Import extends WP_UnitTestCase {
 		$rank_math = Importer::source( 'rank-math' );
 		$this->assertStringContainsString( 'module Redirections', $rank_math->turn_off() );
 		update_option( 'active_plugins', array( 'seo-by-rank-math/rank-math.php' ) );
+		update_option( 'rank_math_modules', array( 'redirections', '404-monitor' ) );
 		$this->assertTrue( $rank_math->active() );
+		update_option( 'rank_math_modules', array( '404-monitor' ) );
+		$this->assertFalse( $rank_math->active(), 'Module off: Rank Math keeps its data but redirects nothing.' );
 		$this->assertStringContainsString( 'in the settings of SEOPress', Importer::source( 'seopress' )->turn_off() );
+	}
+
+	public function test_a_closed_warning_stays_closed_until_the_next_import(): void {
+		update_option( '301_redirects', array( '/closed' => '/new' ) );
+		update_option( 'active_plugins', array( 'simple-301-redirects/wp-simple-301-redirects.php' ) );
+		$source = Importer::source( 'simple-301-redirects' );
+		Importer::run_all( $source );
+		$this->assertCount( 1, Importer::still_active() );
+		Importer::dismiss( 'simple-301-redirects' );
+		$this->assertSame( array(), Importer::still_active() );
+		update_option(
+			'301_redirects',
+			array(
+				'/closed' => '/new',
+				'/later'  => '/new',
+			)
+		);
+		Importer::run_all( $source );
+		$this->assertCount( 1, Importer::still_active(), 'A new import opens it again.' );
+		update_option( 'active_plugins', array() );
 	}
 }

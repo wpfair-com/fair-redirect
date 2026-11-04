@@ -512,6 +512,19 @@ test( 'the overview warns while a plugin whose redirects were imported still red
 				.getByRole( 'link', { name: 'Open Rank Math' } )
 				.getAttribute( 'href' )
 		).toBe( '/wp-admin/admin.php?page=rank-math' );
+		fireEvent.click(
+			screen.getByRole( 'button', {
+				name: 'I turned these redirects off',
+			} )
+		);
+		await waitFor( () =>
+			expect(
+				posts.some(
+					( p ) =>
+						p.path === '/fair-redirect/v1/import/rank-math/dismiss'
+				)
+			).toBe( true )
+		);
 	} finally {
 		stillActive = false;
 	}
@@ -526,9 +539,9 @@ test( 'a redirect opens its source in a new tab with one click', async () => {
 	} ) as typeof window.open;
 	try {
 		open( 'redirects' );
-		const row = ( await screen.findByText( '/old' ) ).closest( 'tr' )!;
+		const line = ( await screen.findByText( '/old' ) ).closest( 'tr' )!;
 		fireEvent.click(
-			within( row ).getByRole( 'button', { name: 'Open in a new tab' } )
+			within( line ).getByRole( 'button', { name: 'Open in a new tab' } )
 		);
 		expect( opened ).toEqual( [
 			[ 'http://example.org/old', '_blank', 'noopener' ],

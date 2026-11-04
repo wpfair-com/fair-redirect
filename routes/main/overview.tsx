@@ -54,7 +54,15 @@ export function Overview( {
 	return (
 		<Stack direction="column" gap="xl">
 			{ ( data.still_active ?? [] ).map( ( source ) => (
-				<StillActiveNotice key={ source.id } source={ source } />
+				<StillActiveNotice
+					key={ source.id }
+					source={ source }
+					onDismiss={ () =>
+						api
+							.dismissStillActive( source.id )
+							.then( overview.reload, () => {} )
+					}
+				/>
 			) ) }
 			{ trace?.active && (
 				<Notice.Root intent="warning">

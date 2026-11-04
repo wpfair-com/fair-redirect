@@ -9,11 +9,14 @@ import { formatNumber } from './labels';
 
 export function StillActiveNotice( {
 	source,
+	onDismiss,
 }: {
 	source: Pick<
 		StillActive,
 		'label' | 'redirects' | 'turn_off' | 'turn_off_url'
 	>;
+	/** Closes the warning for good: the user turned the redirects off where Fair Redirect cannot see it. */
+	onDismiss?: () => void;
 } ) {
 	return (
 		<Notice.Root intent="warning">
@@ -52,6 +55,15 @@ export function StillActiveNotice( {
 					) }
 				</Notice.ActionLink>
 			</Notice.Actions>
+			{ onDismiss && (
+				<Notice.CloseIconButton
+					label={ __(
+						'I turned these redirects off',
+						'fair-redirect'
+					) }
+					onClick={ onDismiss }
+				/>
+			) }
 		</Notice.Root>
 	);
 }

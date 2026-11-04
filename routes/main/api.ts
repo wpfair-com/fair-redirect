@@ -332,6 +332,11 @@ export const api = {
 			method: 'POST',
 			data: { phase, offset, limit: 500, dry_run: dryRun },
 		} ),
+	dismissStillActive: ( source: string ) =>
+		apiFetch< StillActive[] >( {
+			path: `${ NS }/import/${ source }/dismiss`,
+			method: 'POST',
+		} ),
 	importItems: ( source: string, items: Record< string, unknown >[] ) =>
 		apiFetch< BatchResult >( {
 			path: `${ NS }/import/${ source }/items`,

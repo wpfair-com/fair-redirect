@@ -27,6 +27,14 @@ class Rank_Math extends Source {
 	}
 
 	/**
+	 * Active means the plugin and its module Redirections; with the module off it keeps its data, but
+	 * redirects nothing.
+	 */
+	public function active(): bool {
+		return parent::active() && in_array( 'redirections', (array) get_option( 'rank_math_modules', array() ), true );
+	}
+
+	/**
 	 * Rank Math redirects on `wp`, before Fair Redirect on `template_redirect`; its module has to go off.
 	 */
 	public function turn_off(): string {
