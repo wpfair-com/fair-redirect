@@ -75,7 +75,7 @@ English is the source. German ships in both forms, `de_DE` (du) and `de_DE_forma
 1. Pull request "release x.y.z": `pnpm version:set x.y.z` (plugin header, `readme.txt` Stable tag, `package.json`), `pnpm changelog` (writes `CHANGELOG.md` from the `feat` and `fix` commits), then the `readme.txt` changelog entry in user language, and `Tested up to` when WordPress has a new version.
 2. After the merge, tag `main`: `git tag vx.y.z && git push origin vx.y.z`. `.github/workflows/release.yml` runs the full CI matrix and Plugin Check, creates the GitHub release with the ZIP and deploys to WordPress.org.
 3. Beta: tag `vx.y.z-beta.n`. It makes a pre-release with a WordPress Playground link and never reaches WordPress.org.
-4. The deploy to WordPress.org needs the secrets `SVN_USERNAME` and `SVN_PASSWORD` and the repository variable `WPORG_DEPLOY` set to `true`. Assets (icon, banners, screenshots) come from `.wordpress-org/`; their sources are in `bin/wordpress-org/`.
+4. The deploy to WordPress.org needs the secrets `SVN_USERNAME` and `SVN_PASSWORD` and the repository variable `WPORG_DEPLOY` set to `true`. Assets (icon, banners, screenshots) come from `.wordpress-org/`; their sources are in `bin/wordpress-org/`, rendered with the skill `wordpress-org-assets` (`bin/wordpress-org/README.md`).
 
 `pnpm dist` builds the same ZIP locally in `dist/` (needs Docker for WP-CLI). It leaves out everything in `.distignore` and the Development page, and stops if source, tests or agent files would ship.
 
