@@ -52,6 +52,8 @@ const row = ( patch: Partial< Redirect > ): Redirect => ( {
 	ends_at: null,
 	max_hits: 0,
 	fallback: '',
+	target_status: 0,
+	target_checked: null,
 	hits: 12,
 	last_hit: '2026-11-03T10:00:00Z',
 	origin: 'manual',

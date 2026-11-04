@@ -441,8 +441,14 @@ class Redirect_Store {
 		if ( true !== $valid ) {
 			return $valid;
 		}
+		$columns = self::to_db( $row ) + array( 'updated_at' => current_time( 'mysql', true ) );
+		// A new target has not been checked yet (#60).
+		if ( $row['target'] !== $current['target'] || $row['target_type'] !== $current['target_type'] ) {
+			$columns['target_status']  = 0;
+			$columns['target_checked'] = null;
+		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
-		$ok = $wpdb->update( self::table(), self::to_db( $row ) + array( 'updated_at' => current_time( 'mysql', true ) ), array( 'id' => $id ) );
+		$ok = $wpdb->update( self::table(), $columns, array( 'id' => $id ) );
 		if ( false === $ok ) {
 			return self::error( 'fair_redirect_db', __( 'The redirect was not saved. Try again; if it fails again, check the database connection.', 'fair-redirect' ), 500 );
 		}
@@ -771,7 +777,7 @@ class Redirect_Store {
 	 * @return array<string,mixed>
 	 */
 	public static function from_db( array $row ): array {
-		foreach ( array( 'id', 'target_id', 'status_code', 'position', 'hits', 'max_hits', 'created_by' ) as $key ) {
+		foreach ( array( 'id', 'target_id', 'status_code', 'position', 'hits', 'max_hits', 'target_status', 'created_by' ) as $key ) {
 			$row[ $key ] = (int) ( $row[ $key ] ?? 0 );
 		}
 		foreach ( array( 'ignore_case', 'ignore_slash', 'enabled', 'nofollow' ) as $key ) {

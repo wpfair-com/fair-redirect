@@ -13,6 +13,8 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 $fair_redirect_uninstall_site = static function (): void {
 	global $wpdb;
 	wp_clear_scheduled_hook( 'fair_redirect_daily' );
+	wp_clear_scheduled_hook( 'fair_redirect_target_check' );
+	wp_clear_scheduled_hook( 'fair_redirect_target_check_more' );
 	foreach ( wp_roles()->role_objects as $role ) {
 		$role->remove_cap( 'fair_redirect_manage' );
 	}

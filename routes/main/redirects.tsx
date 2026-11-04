@@ -52,6 +52,36 @@ const codeIntent = ( code: number ) => {
 const sourceFromUrl = () =>
 	new URLSearchParams( window.location.search ).get( 'source' ) ?? '';
 
+/** Whether a stored target answer means the target is broken (Target_Check::broken()). */
+export const isFailing = ( status: number ): boolean =>
+	status === 1 || status === 404 || status === 410 || status >= 500;
+
+/** Badge text of a failing target: the status code, or that it did not answer. */
+const targetFails = ( status: number ) =>
+	status === 1
+		? __( 'Target does not answer', 'fair-redirect' )
+		: sprintf(
+				/* translators: %d: HTTP status code, such as 404 */
+				__( 'Target fails (%d)', 'fair-redirect' ),
+				status
+			);
+
+/** Status for the list filter: off, failing target, ended, or active. */
+const status = (
+	item: Pick<
+		Redirect,
+		'enabled' | 'ends_at' | 'max_hits' | 'hits' | 'target_status'
+	>
+) => {
+	if ( ! item.enabled ) {
+		return 'off';
+	}
+	if ( ! hasEnded( item ) && isFailing( item.target_status ?? 0 ) ) {
+		return 'failing';
+	}
+	return hasEnded( item ) ? 'ended' : 'on';
+};
+
 /** Whether a redirect is past its end date or its hit limit (Redirect_Store::ended()). */
 export const hasEnded = (
 	item: Pick< Redirect, 'ends_at' | 'max_hits' | 'hits' >,
@@ -247,9 +277,14 @@ export function RedirectList( {
 			id: 'enabled',
 			label: __( 'Status', 'fair-redirect' ),
 			type: 'text',
-			getValue: ( { item } ) => ( item.enabled ? 'on' : 'off' ),
+			getValue: ( { item } ) => status( item ),
 			elements: [
 				{ value: 'on', label: __( 'Active', 'fair-redirect' ) },
+				{
+					value: 'failing',
+					label: __( 'Target fails', 'fair-redirect' ),
+				},
+				{ value: 'ended', label: __( 'Ended', 'fair-redirect' ) },
 				{ value: 'off', label: __( 'Off', 'fair-redirect' ) },
 			],
 			filterBy: { operators: [ 'isAny' ] },
@@ -258,6 +293,13 @@ export function RedirectList( {
 					return (
 						<Badge intent="draft">
 							{ __( 'Off', 'fair-redirect' ) }
+						</Badge>
+					);
+				}
+				if ( 'failing' === status( item ) ) {
+					return (
+						<Badge intent="high">
+							{ targetFails( item.target_status ) }
 						</Badge>
 					);
 				}

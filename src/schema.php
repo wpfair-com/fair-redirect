@@ -151,6 +151,8 @@ function fair_redirect_table_definitions(): array {
   ends_at datetime NULL DEFAULT NULL,
   max_hits int(10) unsigned NOT NULL DEFAULT 0,
   fallback varchar(2000) NOT NULL DEFAULT '',
+  target_status smallint(3) unsigned NOT NULL DEFAULT 0,
+  target_checked datetime NULL DEFAULT NULL,
   hits bigint(20) unsigned NOT NULL DEFAULT 0,
   last_hit datetime NULL DEFAULT NULL,
   origin varchar(60) NOT NULL DEFAULT 'manual',
@@ -261,6 +263,8 @@ function fair_redirect_migrations(): array {
 		},
 		// Hit limit and fallback URL (#61). dbDelta() adds the columns of the full definition.
 		2 => 'fair_redirect_create_tables',
+		// Answer of the external target and when it was checked (#60).
+		3 => 'fair_redirect_create_tables',
 	);
 }
 

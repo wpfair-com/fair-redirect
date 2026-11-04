@@ -203,6 +203,20 @@ class Health {
 			// An ended redirect with a fallback sends visitors there, not to its target: the target checks do not
 			// apply, and a chain through the fallback cannot be shortened by changing the target. Loops still count.
 			$ended = Redirect_Store::ended( $row, $now );
+			if ( ! $ended && 'url' === $row['target_type'] && Target_Check::broken( (int) $row['target_status'] ) ) {
+				$add(
+					'target_failing',
+					$row,
+					Target_Check::NO_ANSWER === (int) $row['target_status']
+						? __( 'The target did not answer when Fair Redirect checked it. Check the URL, or change the target.', 'fair-redirect' )
+						: sprintf(
+							/* translators: %d: HTTP status code, such as 404 */
+							__( 'The target answered with %d when Fair Redirect checked it, so visitors end on an error page. Change the target.', 'fair-redirect' ),
+							(int) $row['target_status']
+						)
+				);
+				continue;
+			}
 			if ( ! $ended && in_array( $row['target_type'], array( 'post', 'term' ), true ) && '' === Matcher::target( $row ) ) {
 				$add( 'target_missing', $row, __( 'The target was deleted or is not published. Choose a new target.', 'fair-redirect' ) );
 				continue;

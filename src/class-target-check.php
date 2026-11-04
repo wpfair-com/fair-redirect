@@ -1,0 +1,184 @@
+<?php
+/**
+ * Target check (#60): asks the external targets of redirects and short links whether they still answer.
+ * Only on request (Tools tab, WP-CLI) or, when the setting is on, once a week. One HEAD request per target
+ * (GET when the server refuses HEAD), from the site's server, with no visitor data; wp_safe_remote_*()
+ * refuses local and private addresses.
+ *
+ * @package Fair\Redirect
+ */
+
+namespace Fair\Redirect;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Checks targets in small batches and stores the answer per redirect.
+ */
+class Target_Check {
+
+	/** Weekly event while the setting is on. */
+	const EVENT = 'fair_redirect_target_check';
+
+	/** Targets per batch: a REST request or one step of the cron run. */
+	const BATCH = 10;
+
+	/** Seconds a target may take to answer. */
+	const TIMEOUT = 5;
+
+	/** Stored answer when the target did not answer at all (no connection, timeout). */
+	const NO_ANSWER = 1;
+
+	/** Stored answer when the target is not checked: local, private address, or a pattern target. */
+	const SKIPPED = 2;
+
+	/**
+	 * Registers the weekly event while the setting is on, and its handler.
+	 */
+	public static function init(): void {
+		add_action( self::EVENT, array( self::class, 'cron' ) );
+		add_action( self::EVENT . '_more', array( self::class, 'cron' ) );
+		add_action(
+			'init',
+			static function (): void {
+				$on        = ! empty( fair_redirect_get_settings()['check_targets'] );
+				$scheduled = wp_next_scheduled( self::EVENT );
+				if ( $on && ! $scheduled ) {
+					wp_schedule_event( time() + HOUR_IN_SECONDS, 'weekly', self::EVENT );
+				} elseif ( ! $on && $scheduled ) {
+					wp_clear_scheduled_hook( self::EVENT );
+				}
+			}
+		);
+	}
+
+	/**
+	 * The weekly run: targets not checked for six days, in batches for at most 25 seconds; what is left
+	 * runs again in five minutes.
+	 */
+	public static function cron(): void {
+		$since = gmdate( 'Y-m-d H:i:s', time() - 6 * DAY_IN_SECONDS );
+		$start = microtime( true );
+		do {
+			$result = self::run( $since );
+		} while ( $result['remaining'] > 0 && $result['checked'] > 0 && microtime( true ) - $start < 25 );
+		if ( $result['remaining'] > 0 && ! wp_next_scheduled( self::EVENT . '_more' ) ) {
+			wp_schedule_single_event( time() + 5 * MINUTE_IN_SECONDS, self::EVENT . '_more' );
+		}
+	}
+
+	/**
+	 * Checks one batch of targets that were not checked since a time.
+	 *
+	 * @param string $since UTC time; targets checked before it, or never, are due.
+	 * @return array{checked: int, remaining: int}
+	 */
+	public static function run( string $since ): array {
+		global $wpdb;
+		$table = Redirect_Store::table();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one batch.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, target, match_type FROM %i WHERE enabled = 1 AND target_type = 'url' AND target LIKE %s AND (target_checked IS NULL OR target_checked < %s) ORDER BY target_checked IS NOT NULL, target_checked, id LIMIT %d", $table, 'http%', $since, self::BATCH ), ARRAY_A );
+		foreach ( $rows as $row ) {
+			self::store( (int) $row['id'], self::status( (string) $row['target'] ) );
+		}
+		if ( $rows ) {
+			delete_transient( Health::CACHE );
+		}
+		return array(
+			'checked'   => count( $rows ),
+			'remaining' => self::due( $since ),
+		);
+	}
+
+	/**
+	 * Number of external targets not checked since a time.
+	 *
+	 * @param string $since UTC time.
+	 */
+	public static function due( string $since ): int {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, a count.
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE enabled = 1 AND target_type = 'url' AND target LIKE %s AND (target_checked IS NULL OR target_checked < %s)", Redirect_Store::table(), 'http%', $since ) );
+	}
+
+	/**
+	 * The answer of one target: its HTTP status, NO_ANSWER or SKIPPED.
+	 *
+	 * @param string $target Stored target URL.
+	 */
+	public static function status( string $target ): int {
+		// A target with captures depends on the request; a local one is covered by the other checks.
+		if ( preg_match( '/\$\d|\*/', $target ) || Path::is_local( $target ) || self::private_host( $target ) ) {
+			return self::SKIPPED;
+		}
+		$args     = array(
+			'timeout'     => self::TIMEOUT,
+			'redirection' => 3,
+			'user-agent'  => 'Mozilla/5.0 (compatible; Fair Redirect target check; +' . home_url( '/' ) . ')',
+		);
+		$response = wp_safe_remote_head( $target, $args );
+		$code     = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
+		// Some servers refuse HEAD or answer it wrongly; GET with a small body limit is the fallback.
+		if ( in_array( $code, array( 0, 403, 404, 405, 501 ), true ) ) {
+			$response = wp_safe_remote_get( $target, $args + array( 'limit_response_size' => 1024 ) );
+			$code     = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
+		}
+		if ( ! $code && self::private_host( $target, true ) ) {
+			// wp_safe_remote_*() refused a host that resolves to a private address: not ours to judge.
+			return self::SKIPPED;
+		}
+		return $code ? $code : self::NO_ANSWER;
+	}
+
+	/**
+	 * Whether a target's host is local or private: localhost, a private or reserved IP address, or with
+	 * $resolve a name that resolves to one. A name that does not resolve is not private; it is dead.
+	 *
+	 * @param string $target  URL.
+	 * @param bool   $resolve Look the name up in DNS.
+	 */
+	private static function private_host( string $target, bool $resolve = false ): bool {
+		$host = strtolower( trim( (string) wp_parse_url( $target, PHP_URL_HOST ), '[]' ) );
+		if ( '' === $host || 'localhost' === $host || str_ends_with( $host, '.localhost' ) ) {
+			return true;
+		}
+		$literal = (bool) filter_var( $host, FILTER_VALIDATE_IP );
+		$ip      = $literal ? $host : ( $resolve ? gethostbyname( $host ) : '' );
+		// gethostbyname() returns the name itself when it does not resolve.
+		if ( '' === $ip || ( ! $literal && $ip === $host ) ) {
+			return false;
+		}
+		return ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE );
+	}
+
+	/**
+	 * Whether a stored answer means the target is broken: no answer, gone, or a server error. 401, 403 and
+	 * 429 are not counted: many shops answer automated requests that way and work for visitors.
+	 *
+	 * @param int $status Stored answer.
+	 */
+	public static function broken( int $status ): bool {
+		return self::NO_ANSWER === $status || in_array( $status, array( 404, 410 ), true ) || $status >= 500;
+	}
+
+	/**
+	 * Stores the answer of a target.
+	 *
+	 * @param int $id     Redirect ID.
+	 * @param int $status Answer.
+	 */
+	private static function store( int $id, int $status ): void {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one row.
+		$wpdb->update(
+			Redirect_Store::table(),
+			array(
+				'target_status'  => $status,
+				'target_checked' => current_time( 'mysql', true ),
+			),
+			array( 'id' => $id ),
+			array( '%d', '%s' ),
+			array( '%d' )
+		);
+	}
+}

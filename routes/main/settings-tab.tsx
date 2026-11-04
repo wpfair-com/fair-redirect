@@ -288,6 +288,26 @@ export function SettingsTab( {
 				</SettingsGroup>
 
 				<SettingsGroup
+					title={ __( 'External targets', 'fair-redirect' ) }
+					description={ __(
+						'Whether the sites your redirects and short links lead to still answer.',
+						'fair-redirect'
+					) }
+				>
+					{ toggle(
+						'check_targets',
+						__(
+							'Check external targets every week',
+							'fair-redirect'
+						),
+						__(
+							'Your server sends one request to each external target URL, without any visitor data. Targets that answer with an error show up in Tools, Check. Off sends nothing; you can still check by hand there.',
+							'fair-redirect'
+						)
+					) }
+				</SettingsGroup>
+
+				<SettingsGroup
 					title={ __( 'Conditions', 'fair-redirect' ) }
 					description={ __(
 						'What the conditions of redirects may read.',

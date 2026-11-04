@@ -10,6 +10,7 @@ namespace Fair\Redirect\Rest;
 
 use Fair\Redirect\Error_Store;
 use Fair\Redirect\Health;
+use Fair\Redirect\Target_Check;
 use Fair\Redirect\Import\Importer;
 use Fair\Redirect\Redirect_Store;
 use Fair\Redirect\Stats;
@@ -67,6 +68,27 @@ class Tools_Controller extends Controller {
 						'description' => __( 'Run the check again instead of returning the stored result.', 'fair-redirect' ),
 						'type'        => 'boolean',
 						'default'     => false,
+					),
+				),
+			)
+		);
+		register_rest_route(
+			$this->namespace,
+			'/health/targets',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => static function ( WP_REST_Request $request ) {
+					// The server's clock decides, never the browser's: the first batch starts the check and
+					// returns its start, the next batches send it back.
+					$since = $request['since'] ? gmdate( 'Y-m-d H:i:s', (int) strtotime( (string) $request['since'] ) ) : current_time( 'mysql', true );
+					return rest_ensure_response( Target_Check::run( $since ) + array( 'since' => str_replace( ' ', 'T', $since ) . 'Z' ) );
+				},
+				'permission_callback' => $permission,
+				'args'                => array(
+					'since' => array(
+						'description' => __( 'Start of this check as the first batch returned it, UTC; empty for a new check.', 'fair-redirect' ),
+						'type'        => 'string',
+						'format'      => 'date-time',
 					),
 				),
 			)

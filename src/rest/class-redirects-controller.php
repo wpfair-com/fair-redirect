@@ -313,7 +313,7 @@ class Redirects_Controller extends Controller {
 			$term                 = get_term( $item['target_id'] );
 			$item['target_title'] = $term && ! is_wp_error( $term ) ? $term->name : '';
 		}
-		foreach ( array( 'starts_at', 'ends_at', 'last_hit', 'created_at', 'updated_at' ) as $key ) {
+		foreach ( array( 'starts_at', 'ends_at', 'last_hit', 'target_checked', 'created_at', 'updated_at' ) as $key ) {
 			$item[ $key ] = $item[ $key ] ? str_replace( ' ', 'T', $item[ $key ] ) . 'Z' : null;
 		}
 		return rest_ensure_response( $this->filter_response_by_context( $item, $request['context'] ?? 'view' ) );
@@ -358,45 +358,45 @@ class Redirects_Controller extends Controller {
 			'title'      => 'fair-redirect',
 			'type'       => 'object',
 			'properties' => array(
-				'id'           => $read( __( 'Unique ID of the redirect.', 'fair-redirect' ), 'integer' ),
-				'source'       => array( 'required' => true ) + $text( __( 'Path, wildcard pattern or regular expression that is redirected; for a short link its name.', 'fair-redirect' ) ),
-				'match_type'   => array(
+				'id'             => $read( __( 'Unique ID of the redirect.', 'fair-redirect' ), 'integer' ),
+				'source'         => array( 'required' => true ) + $text( __( 'Path, wildcard pattern or regular expression that is redirected; for a short link its name.', 'fair-redirect' ) ),
+				'match_type'     => array(
 					'description' => __( 'How the source is compared.', 'fair-redirect' ),
 					'type'        => 'string',
 					'enum'        => Redirect_Store::MATCH_TYPES,
 					'context'     => $ctx,
 				),
-				'ignore_case'  => $bool( __( 'Compare without case.', 'fair-redirect' ) ),
-				'ignore_slash' => $bool( __( 'Compare without trailing slash.', 'fair-redirect' ) ),
-				'query_mode'   => array(
+				'ignore_case'    => $bool( __( 'Compare without case.', 'fair-redirect' ) ),
+				'ignore_slash'   => $bool( __( 'Compare without trailing slash.', 'fair-redirect' ) ),
+				'query_mode'     => array(
 					'description' => __( 'What happens with the query string.', 'fair-redirect' ),
 					'type'        => 'string',
 					'enum'        => Redirect_Store::QUERY_MODES,
 					'context'     => $ctx,
 				),
-				'target_type'  => array(
+				'target_type'    => array(
 					'description' => __( 'Kind of target.', 'fair-redirect' ),
 					'type'        => 'string',
 					'enum'        => Redirect_Store::TARGETS,
 					'context'     => $ctx,
 				),
-				'target'       => $text( __( 'Target URL or path.', 'fair-redirect' ) ),
-				'target_id'    => array(
+				'target'         => $text( __( 'Target URL or path.', 'fair-redirect' ) ),
+				'target_id'      => array(
 					'description' => __( 'Target post or term ID.', 'fair-redirect' ),
 					'type'        => 'integer',
 					'minimum'     => 0,
 					'context'     => $ctx,
 				),
-				'target_url'   => $read( __( 'Resolved target URL.', 'fair-redirect' ) ),
-				'source_url'   => $read( __( 'URL of an exact source on this site, to try the redirect; empty for patterns.', 'fair-redirect' ) ),
-				'target_title' => $read( __( 'Title of the target post or term.', 'fair-redirect' ) ),
-				'status_code'  => array(
+				'target_url'     => $read( __( 'Resolved target URL.', 'fair-redirect' ) ),
+				'source_url'     => $read( __( 'URL of an exact source on this site, to try the redirect; empty for patterns.', 'fair-redirect' ) ),
+				'target_title'   => $read( __( 'Title of the target post or term.', 'fair-redirect' ) ),
+				'status_code'    => array(
 					'description' => __( 'HTTP status code.', 'fair-redirect' ),
 					'type'        => 'integer',
 					'enum'        => Redirect_Store::CODES,
 					'context'     => $ctx,
 				),
-				'conditions'   => array(
+				'conditions'     => array(
 					'description' => __( 'Conditions that must all pass.', 'fair-redirect' ),
 					'type'        => 'array',
 					'maxItems'    => Conditions::MAX,
@@ -410,37 +410,39 @@ class Redirects_Controller extends Controller {
 					),
 					'context'     => $ctx,
 				),
-				'group_name'   => $text( __( 'Group.', 'fair-redirect' ), 100 ),
-				'note'         => $text( __( 'Note.', 'fair-redirect' ), 500 ),
-				'enabled'      => $bool( __( 'Whether the redirect is active.', 'fair-redirect' ) ),
-				'position'     => array(
+				'group_name'     => $text( __( 'Group.', 'fair-redirect' ), 100 ),
+				'note'           => $text( __( 'Note.', 'fair-redirect' ), 500 ),
+				'enabled'        => $bool( __( 'Whether the redirect is active.', 'fair-redirect' ) ),
+				'position'       => array(
 					'description' => __( 'Order among pattern redirects; lower runs first.', 'fair-redirect' ),
 					'type'        => 'integer',
 					'context'     => $ctx,
 				),
-				'starts_at'    => $date( __( 'Active from, UTC.', 'fair-redirect' ) ),
-				'ends_at'      => $date( __( 'Active until, UTC.', 'fair-redirect' ) ),
-				'max_hits'     => array(
+				'starts_at'      => $date( __( 'Active from, UTC.', 'fair-redirect' ) ),
+				'ends_at'        => $date( __( 'Active until, UTC.', 'fair-redirect' ) ),
+				'max_hits'       => array(
 					'description' => __( 'Hits after which the redirect ends; 0 for no limit.', 'fair-redirect' ),
 					'type'        => 'integer',
 					'minimum'     => 0,
 					'maximum'     => Redirect_Store::MAX_HITS,
 					'context'     => $ctx,
 				),
-				'fallback'     => $text( __( 'Where visitors go after the end (end date or hit limit); empty for nowhere.', 'fair-redirect' ), 2000 ),
-				'hits'         => $read( __( 'Number of hits.', 'fair-redirect' ), 'integer' ),
-				'last_hit'     => $read( __( 'Last hit, UTC.', 'fair-redirect' ), array( 'string', 'null' ) ),
-				'origin'       => $text( __( 'Where the redirect came from: manual, auto or import:<source>.', 'fair-redirect' ), 60 ),
-				'kind'         => array(
+				'fallback'       => $text( __( 'Where visitors go after the end (end date or hit limit); empty for nowhere.', 'fair-redirect' ), 2000 ),
+				'hits'           => $read( __( 'Number of hits.', 'fair-redirect' ), 'integer' ),
+				'last_hit'       => $read( __( 'Last hit, UTC.', 'fair-redirect' ), array( 'string', 'null' ) ),
+				'target_status'  => $read( __( 'Answer of the external target at the last check: HTTP status, 1 for no answer, 2 for not checked, 0 for never checked.', 'fair-redirect' ), 'integer' ),
+				'target_checked' => $read( __( 'When the target was last checked, UTC.', 'fair-redirect' ), array( 'string', 'null' ) ),
+				'origin'         => $text( __( 'Where the redirect came from: manual, auto or import:<source>.', 'fair-redirect' ), 60 ),
+				'kind'           => array(
 					'description' => __( 'Redirect or short link.', 'fair-redirect' ),
 					'type'        => 'string',
 					'enum'        => Redirect_Store::KINDS,
 					'context'     => $ctx,
 				),
-				'nofollow'     => $bool( __( 'Send X-Robots-Tag: noindex, nofollow.', 'fair-redirect' ) ),
-				'created_by'   => $read( __( 'User who created the redirect.', 'fair-redirect' ), 'integer' ),
-				'created_at'   => $read( __( 'Created, UTC.', 'fair-redirect' ) ),
-				'updated_at'   => $read( __( 'Last changed, UTC.', 'fair-redirect' ) ),
+				'nofollow'       => $bool( __( 'Send X-Robots-Tag: noindex, nofollow.', 'fair-redirect' ) ),
+				'created_by'     => $read( __( 'User who created the redirect.', 'fair-redirect' ), 'integer' ),
+				'created_at'     => $read( __( 'Created, UTC.', 'fair-redirect' ) ),
+				'updated_at'     => $read( __( 'Last changed, UTC.', 'fair-redirect' ) ),
 			),
 		);
 		return $this->add_additional_fields_schema( $this->schema );

@@ -35,6 +35,9 @@ export type Redirect = {
 	max_hits: number;
 	/** Where visitors go after the end; '' for nowhere. */
 	fallback: string;
+	/** Answer of the external target at the last check (#60): HTTP status, 1 no answer, 2 not checked, 0 never. */
+	target_status: number;
+	target_checked: string | null;
 	hits: number;
 	last_hit: string | null;
 	origin: string;
@@ -54,6 +57,8 @@ export type RedirectInput = Partial<
 		| 'updated_at'
 		| 'target_url'
 		| 'target_title'
+		| 'target_status'
+		| 'target_checked'
 	>
 >;
 
@@ -289,6 +294,13 @@ export const api = {
 	health: ( fresh = false ) =>
 		apiFetch< { problems: Problem[]; checked_at: string } >( {
 			path: `${ NS }/health${ fresh ? '?fresh=1' : '' }`,
+		} ),
+	/** One batch of the target check (#60); without `since` it starts a check and returns its start. */
+	checkTargets: ( since?: string ) =>
+		apiFetch< { checked: number; remaining: number; since: string } >( {
+			path: `${ NS }/health/targets`,
+			method: 'POST',
+			data: since ? { since } : {},
 		} ),
 	shorten: ( id: number ) =>
 		apiFetch( { path: `${ NS }/health/${ id }/shorten`, method: 'POST' } ),
