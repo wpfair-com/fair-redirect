@@ -46,6 +46,10 @@ class Stats {
 	public static function record( array $redirect, array $context ): void {
 		global $wpdb;
 		if ( ! fair_redirect_get_settings()['stats'] ) {
+			// Without statistics only a hit limit needs the counter (#61).
+			if ( ! empty( $redirect['max_hits'] ) ) {
+				Redirect_Store::count_hit( (int) $redirect['id'] );
+			}
 			return;
 		}
 		$id     = (int) $redirect['id'];

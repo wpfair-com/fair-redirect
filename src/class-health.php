@@ -200,6 +200,11 @@ class Health {
 				);
 				continue;
 			}
+			// An ended redirect with a fallback sends visitors there, not to its target: the checks below look at
+			// the target and would offer to shorten a chain the visitor no longer takes.
+			if ( Redirect_Store::ended( $row, $now ) ) {
+				continue;
+			}
 			if ( in_array( $row['target_type'], array( 'post', 'term' ), true ) && '' === Matcher::target( $row ) ) {
 				$add( 'target_missing', $row, __( 'The target was deleted or is not published. Choose a new target.', 'fair-redirect' ) );
 				continue;

@@ -681,6 +681,70 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertSame( 1, Redirect_Store::get( $id )['hits'] );
 	}
 
+	public function test_a_hit_limit_counts_even_with_statistics_off(): void {
+		update_option( 'fair_redirect_settings', array( 'stats' => false ) );
+		$limited = $this->add(
+			array(
+				'source'   => '/counted',
+				'max_hits' => 5,
+			)
+		);
+		$open    = $this->add( array( 'source' => '/not-counted' ) );
+		foreach ( array( '/counted', '/not-counted' ) as $path ) {
+			$this->go_to( $path );
+			$_SERVER['REQUEST_URI']    = $path;
+			$_SERVER['REQUEST_METHOD'] = 'GET';
+			Redirector::handle();
+		}
+		$this->assertSame( 1, Redirect_Store::get( $limited )['hits'] );
+		$this->assertSame( 0, Redirect_Store::get( $open )['hits'], 'Without a limit nothing is written when statistics are off.' );
+	}
+
+	public function test_a_fallback_passes_the_query_on_and_may_share_the_path(): void {
+		global $wpdb;
+		$this->add(
+			array(
+				'source'   => '/sale',
+				'max_hits' => 1,
+				'fallback' => '/sale?ended=1',
+			)
+		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test setup.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET hits = 1 WHERE source = %s', Redirect_Store::table(), '/sale' ) );
+		$this->assertSame( home_url( '/sale?ended=1&ref=news' ), $this->target( '/sale?ref=news' ), 'Pass on keeps ref, the fallback adds its own argument.' );
+		$this->assertNull( $this->target( '/sale?ended=1' ), 'The fallback itself is not redirected again.' );
+	}
+
+	public function test_an_import_keeps_what_was_left_of_a_hit_limit(): void {
+		$items = Fair\Redirect\Import\Importer::file_items(
+			array(
+				array(
+					'source'   => '/half',
+					'target'   => '/x',
+					'max_hits' => '10',
+					'hits'     => '4',
+				),
+				array(
+					'source'   => '/used',
+					'target'   => '/x',
+					'max_hits' => '3',
+					'hits'     => '3',
+					'fallback' => '/after',
+				),
+				array(
+					'source'   => '/fresh',
+					'target'   => '/x',
+					'max_hits' => '7',
+				),
+			)
+		);
+		$this->assertSame( 6, $items[0]['max_hits'] );
+		$this->assertSame( 0, $items[1]['max_hits'] );
+		$this->assertNotEmpty( $items[1]['ends_at'], 'A used-up limit ends at once and keeps its fallback.' );
+		$this->assertSame( '/after', $items[1]['fallback'] );
+		$this->assertSame( 7, $items[2]['max_hits'] );
+	}
+
 	public function test_front_end_ignores_post_requests(): void {
 		$this->add( array( 'source' => '/form' ) );
 		$this->go_to( '/form' );

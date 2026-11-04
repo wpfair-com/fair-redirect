@@ -268,27 +268,23 @@ class Matcher {
 		$code = (int) $row['status_code'];
 		if ( Redirect_Store::ended( $row, $now ) ) {
 			// After the end: on to the fallback URL, if there is one; a 410 or 451 becomes a temporary 302.
-			$fallback = '' === (string) ( $row['fallback'] ?? '' ) ? '' : Path::absolute( $row['fallback'] );
-			$target   = Path::split( $fallback );
-			if ( '' === $fallback || ( Path::is_local( $fallback ) && $target['path'] === $request['path'] ) ) {
+			if ( '' === (string) ( $row['fallback'] ?? '' ) ) {
 				return null;
 			}
-			return array(
-				'redirect' => $row,
-				'code'     => in_array( $code, Redirect_Store::NO_TARGET, true ) ? 302 : $code,
-				'url'      => $fallback,
-			);
-		}
-		if ( in_array( $code, Redirect_Store::NO_TARGET, true ) ) {
-			return array(
-				'redirect' => $row,
-				'code'     => $code,
-				'url'      => '',
-			);
-		}
-		$url = self::target( $row, $captures );
-		if ( '' === $url ) {
-			return null;
+			$url  = Path::absolute( $row['fallback'] );
+			$code = in_array( $code, Redirect_Store::NO_TARGET, true ) ? 302 : $code;
+		} else {
+			if ( in_array( $code, Redirect_Store::NO_TARGET, true ) ) {
+				return array(
+					'redirect' => $row,
+					'code'     => $code,
+					'url'      => '',
+				);
+			}
+			$url = self::target( $row, $captures );
+			if ( '' === $url ) {
+				return null;
+			}
 		}
 		if ( 'pass' === $row['query_mode'] ) {
 			$url = self::pass_query( $url, $request['query'], $source_query );

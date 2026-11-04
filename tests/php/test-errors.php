@@ -260,6 +260,23 @@ class Test_Errors extends WP_UnitTestCase {
 		$this->assertSame( 'expired', $types['/used-up'] );
 		$this->assertStringContainsString( 'hit limit', array_column( $problems, 'message', 'source' )['/used-up'] ?? wp_json_encode( $problems ) );
 		$this->assertArrayNotHasKey( '/ended-with-fallback', $types, 'A fallback URL keeps it running.' );
+		// A chain through the fallback of an ended redirect is not offered for shortening: shortening changes
+		// the target, which no visitor reaches any more.
+		Redirect_Store::insert(
+			array(
+				'source'   => '/hop-old',
+				'target'   => '/old-target',
+				'ends_at'  => gmdate( 'c', time() - DAY_IN_SECONDS ),
+				'fallback' => '/hop-middle',
+			)
+		);
+		Redirect_Store::insert(
+			array(
+				'source' => '/hop-middle',
+				'target' => '/hop-end',
+			)
+		);
+		$this->assertArrayNotHasKey( '/hop-old', array_column( Health::problems(), 'type', 'source' ) );
 		$this->assertSame( 'target_missing', $types['/to-post'] );
 		$this->assertSame( 'expired', $types['/expired'] );
 		$this->assertSame( 'hides_page', $types['/live-page'] );

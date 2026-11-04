@@ -424,6 +424,18 @@ class Importer {
 					$item['conditions'] = array( 'unreadable' );
 				}
 			}
+			// The hits of an export start at 0 here; a hit limit keeps only what was left of it, and a used-up one
+			// ends at once, so a restore does not reopen an ended offer.
+			if ( ! empty( $item['max_hits'] ) && isset( $row['hits'] ) && '' !== $row['hits'] ) {
+				$left = $item['max_hits'] - max( 0, (int) $row['hits'] );
+				if ( $left > 0 ) {
+					$item['max_hits'] = $left;
+				} else {
+					$item['max_hits'] = 0;
+					$ended            = isset( $item['ends_at'] ) ? strtotime( $item['ends_at'] ) : false;
+					$item['ends_at']  = false !== $ended && $ended < time() ? $item['ends_at'] : current_time( 'mysql', true );
+				}
+			}
 			// A post target from another site has no meaning here; keep its URL instead.
 			if ( isset( $item['target_type'] ) && in_array( $item['target_type'], array( 'post', 'term' ), true ) && ! empty( $row['target_url'] ) ) {
 				$item['target_type'] = 'url';
