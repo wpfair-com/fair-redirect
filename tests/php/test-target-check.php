@@ -49,7 +49,9 @@ class Test_Target_Check extends WP_UnitTestCase {
 	 */
 	public function fake( $pre, array $args, string $url ) {
 		$this->requests[] = array( $args['method'], $url );
-		$answer           = $this->answers[ $args['method'] . ':' . $url ] ?? $this->answers[ $url ] ?? 200;
+		$this->assertSame( 0, $args['redirection'], 'No redirects are followed.' );
+		$this->assertSame( 1024, $args['limit_response_size'], 'The body is never loaded in full.' );
+		$answer = $this->answers[ $args['method'] . ':' . $url ] ?? $this->answers[ $url ] ?? 200;
 		if ( is_wp_error( $answer ) ) {
 			return $answer;
 		}
@@ -75,6 +77,11 @@ class Test_Target_Check extends WP_UnitTestCase {
 		$this->assertSame( 200, Target_Check::status( 'https://ok.example/' ) );
 		$this->assertSame( 404, Target_Check::status( 'https://gone.example/' ) );
 		$this->assertSame( 200, Target_Check::status( 'https://no-head.example/' ), 'GET when HEAD is refused.' );
+		$this->answers['https://relative.example/x'] = 410;
+		$this->assertSame( 410, Target_Check::status( '//relative.example/x' ), 'Protocol-relative targets are asked over HTTPS.' );
+		$this->answers['https://moved.example/'] = 301;
+		$this->assertSame( 301, Target_Check::status( 'https://moved.example/' ) );
+		$this->assertFalse( Target_Check::broken( 301 ), 'A redirect shows the target is alive.' );
 		$this->assertSame( Target_Check::NO_ANSWER, Target_Check::status( 'https://down.example/' ) );
 		$this->requests = array();
 		foreach ( array( 'https://shop.example/$1', 'https://shop.example/*', home_url( '/local' ), 'http://127.0.0.1/admin', 'http://10.0.0.5/', 'http://intranet.localhost/' ) as $target ) {
@@ -118,24 +125,31 @@ class Test_Target_Check extends WP_UnitTestCase {
 				'target' => '/somewhere',
 			)
 		);
+		Redirect_Store::insert(
+			array(
+				'source' => '/relative',
+				'target' => '//t13.example/',
+			)
+		);
 		$this->answers = array( 'https://t3.example/' => 404 );
 		$since         = gmdate( 'Y-m-d H:i:s' );
 		$first         = Target_Check::run( $since );
 		$this->assertSame(
 			array(
 				'checked'   => 10,
-				'remaining' => 2,
+				'remaining' => 3,
 			),
 			$first
 		);
 		$second = Target_Check::run( $since );
 		$this->assertSame(
 			array(
-				'checked'   => 2,
+				'checked'   => 3,
 				'remaining' => 0,
 			),
 			$second
 		);
+		$this->assertContains( 'https://t13.example/', array_column( $this->requests, 1 ), 'Protocol-relative targets are checked.' );
 		$this->assertNotContains( 'https://off.example/', array_column( $this->requests, 1 ) );
 		$rows = array_column( Redirect_Store::query(), null, 'source' );
 		$this->assertSame( 404, $rows['/t3']['target_status'] );

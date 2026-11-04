@@ -23,7 +23,7 @@ class Target_Check {
 	/** Targets per batch: a REST request or one step of the cron run. */
 	const BATCH = 10;
 
-	/** Seconds a target may take to answer. */
+	/** Seconds a request may take; a target takes at most two (HEAD, then GET). */
 	const TIMEOUT = 5;
 
 	/** Stored answer when the target did not answer at all (no connection, timeout). */
@@ -86,7 +86,7 @@ class Target_Check {
 		$table    = Redirect_Store::table();
 		$deadline = $deadline ?? microtime( true ) + 15;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one batch.
-		$rows    = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, target, match_type FROM %i WHERE enabled = 1 AND target_type = 'url' AND target LIKE %s AND (target_checked IS NULL OR target_checked < %s) ORDER BY target_checked IS NOT NULL, target_checked, id LIMIT %d", $table, 'http%', $since, self::BATCH ), ARRAY_A );
+		$rows    = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, target, match_type FROM %i WHERE enabled = 1 AND target_type = 'url' AND (target LIKE %s OR target LIKE %s) AND (target_checked IS NULL OR target_checked < %s) ORDER BY target_checked IS NOT NULL, target_checked, id LIMIT %d", $table, 'http%', '//%', $since, self::BATCH ), ARRAY_A );
 		$checked = 0;
 		foreach ( $rows as $row ) {
 			if ( $checked && microtime( true ) >= $deadline ) {
@@ -112,7 +112,7 @@ class Target_Check {
 	public static function due( string $since ): int {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, a count.
-		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE enabled = 1 AND target_type = 'url' AND target LIKE %s AND (target_checked IS NULL OR target_checked < %s)", Redirect_Store::table(), 'http%', $since ) );
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE enabled = 1 AND target_type = 'url' AND (target LIKE %s OR target LIKE %s) AND (target_checked IS NULL OR target_checked < %s)", Redirect_Store::table(), 'http%', '//%', $since ) );
 	}
 
 	/**
@@ -125,19 +125,24 @@ class Target_Check {
 		if ( preg_match( '/\$\d|\*/', $target ) || Path::is_local( $target ) || self::private_host( $target ) ) {
 			return self::SKIPPED;
 		}
+		// A protocol-relative target (//shop.example/x) is asked over HTTPS.
+		$url = str_starts_with( $target, '//' ) ? 'https:' . $target : $target;
+		// No redirects are followed: a 3xx shows the target is alive, and every hop would get its own timeout.
+		// The body limit also keeps the GET fallback from loading a large download.
 		$args     = array(
-			'timeout'     => self::TIMEOUT,
-			'redirection' => 3,
-			'user-agent'  => 'Mozilla/5.0 (compatible; Fair Redirect target check; +' . home_url( '/' ) . ')',
+			'timeout'             => self::TIMEOUT,
+			'redirection'         => 0,
+			'limit_response_size' => 1024,
+			'user-agent'          => 'Mozilla/5.0 (compatible; Fair Redirect target check; +' . home_url( '/' ) . ')',
 		);
-		$response = wp_safe_remote_head( $target, $args );
+		$response = wp_safe_remote_head( $url, $args );
 		$code     = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
 		// Some servers refuse HEAD or answer it wrongly; GET with a small body limit is the fallback.
 		if ( in_array( $code, array( 0, 403, 404, 405, 501 ), true ) ) {
-			$response = wp_safe_remote_get( $target, $args + array( 'limit_response_size' => 1024 ) );
+			$response = wp_safe_remote_get( $url, $args );
 			$code     = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
 		}
-		if ( ! $code && self::private_host( $target, true ) ) {
+		if ( ! $code && self::private_host( $url, true ) ) {
 			// wp_safe_remote_*() refused a host that resolves to a private address: not ours to judge.
 			return self::SKIPPED;
 		}
