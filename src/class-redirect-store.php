@@ -108,6 +108,7 @@ class Redirect_Store {
 		$row['position']     = (int) $row['position'];
 		$row['max_hits']     = min( self::MAX_HITS, absint( $row['max_hits'] ) );
 		$row['fallback']     = self::clean_target( (string) $row['fallback'] );
+		$row['unreadable']   = is_string( $row['rotation'] ) && '' !== $row['rotation'];
 		$row['rotation']     = Rotation::sanitize( $row['rotation'] );
 		$row['ignore_case']  = (bool) $row['ignore_case'];
 		$row['ignore_slash'] = (bool) $row['ignore_slash'];
@@ -262,6 +263,9 @@ class Redirect_Store {
 		}
 		if ( $row['starts_at'] && $row['ends_at'] && $row['starts_at'] >= $row['ends_at'] ) {
 			return self::error( 'fair_redirect_dates', __( 'The end date is before the start date. Change one of them.', 'fair-redirect' ) );
+		}
+		if ( ! empty( $row['unreadable'] ) ) {
+			return self::error( 'fair_redirect_rotation', __( 'The further targets of this short link cannot be read. Check the rotation column of the file.', 'fair-redirect' ) );
 		}
 		if ( $row['rotation'] && ( 'short' !== $row['kind'] || 'url' !== $row['target_type'] || '' === $row['target'] ) ) {
 			return self::error( 'fair_redirect_rotation', __( 'Only short links with a target URL can rotate between targets.', 'fair-redirect' ) );

@@ -106,6 +106,8 @@ class Health {
 				'code'     => $match['code'],
 				'target'   => $match['url'],
 				'external' => '' !== $match['url'] && ! Path::is_local( $match['url'] ),
+				// A rotating short link sends each visitor to one of several targets; the trace follows the first.
+				'rotates'  => ! empty( $match['redirect']['rotation'] ),
 			);
 			if ( '' === $match['url'] ) {
 				$result = 'gone';
@@ -238,7 +240,8 @@ class Health {
 			$trace = self::trace( Path::encode( $sample ) );
 			if ( 'loop' === $trace['result'] || 'too_long' === $trace['result'] ) {
 				$add( 'loop', $row, __( 'The redirects lead back to where they started, so browsers stop with an error. Change one of the targets.', 'fair-redirect' ) );
-			} elseif ( ! $ended && count( $trace['steps'] ) > 1 && 'exact' === $row['match_type'] ) {
+			} elseif ( ! $ended && count( $trace['steps'] ) > 1 && 'exact' === $row['match_type'] && ! in_array( true, array_column( $trace['steps'], 'rotates' ), true ) ) {
+				// A chain through a rotating short link is not one: shortening it would drop the rotation.
 				$add(
 					'chain',
 					$row,
@@ -267,7 +270,7 @@ class Health {
 		}
 		$trace = self::trace( Path::encode( $row['source'] ) );
 		// After its end the redirect sends visitors to its fallback; changing the target would not shorten that.
-		if ( Redirect_Store::ended( $row, current_time( 'mysql', true ) ) || count( $trace['steps'] ) < 2 || ! in_array( $trace['result'], array( 'ok', 'external', 'gone' ), true ) ) {
+		if ( Redirect_Store::ended( $row, current_time( 'mysql', true ) ) || in_array( true, array_column( $trace['steps'], 'rotates' ), true ) || count( $trace['steps'] ) < 2 || ! in_array( $trace['result'], array( 'ok', 'external', 'gone' ), true ) ) {
 			return new \WP_Error( 'fair_redirect_no_chain', __( 'This redirect is not part of a chain any more. Run the check again.', 'fair-redirect' ), array( 'status' => 409 ) );
 		}
 		$last = end( $trace['steps'] );

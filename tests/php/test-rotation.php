@@ -258,4 +258,38 @@ class Test_Rotation extends WP_UnitTestCase {
 			$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test cleanup.
 		}
 	}
+
+	public function test_a_chain_through_a_rotating_link_is_not_shortened(): void {
+		$this->link( array( 'targets' => array( array( 'url' => 'https://b.example/' ) ) ) );
+		$old = Redirect_Store::insert(
+			array(
+				'source' => '/old-deal',
+				'target' => '/go/deal',
+			)
+		);
+		$this->assertArrayNotHasKey( '/old-deal', array_column( Fair\Redirect\Health::problems(), 'type', 'source' ) );
+		$this->assertSame( 'fair_redirect_no_chain', Fair\Redirect\Health::shorten( $old )->get_error_code() );
+		$this->assertSame( '/go/deal', Redirect_Store::get( $old )['target'] );
+	}
+
+	public function test_a_file_with_broken_rotation_json_is_refused(): void {
+		$items = Importer::file_items(
+			array(
+				array(
+					'kind'     => 'short',
+					'source'   => 'broken',
+					'target'   => 'https://a.example/',
+					'rotation' => '{"targets":[{"url":',
+				),
+				array(
+					'kind'     => 'short',
+					'source'   => 'none',
+					'target'   => 'https://a.example/',
+					'rotation' => '',
+				),
+			)
+		);
+		$this->assertSame( 'fair_redirect_rotation', Redirect_Store::insert( $items[0] )->get_error_code() );
+		$this->assertIsInt( Redirect_Store::insert( $items[1] ), 'An empty cell means no rotation.' );
+	}
 }

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-04T16:42:28+00:00\n"
+"POT-Creation-Date: 2026-11-04T16:56:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: fair-redirect\n"
@@ -431,50 +431,50 @@ msgid "When a visitor is redirected, the plugin counts the redirect per day and 
 msgstr ""
 
 #: dist/fair-redirect/src/class-health.php:198
-#: src/class-health.php:198
+#: src/class-health.php:200
 msgid "The hit limit is reached, so this redirect no longer runs. Delete it, raise the limit or add a URL for after the end."
 msgstr ""
 
 #: dist/fair-redirect/src/class-health.php:199
-#: src/class-health.php:199
+#: src/class-health.php:201
 msgid "The schedule has ended, so this redirect no longer runs. Delete it or change the end date."
 msgstr ""
 
 #: dist/fair-redirect/src/class-health.php:211
-#: src/class-health.php:211
+#: src/class-health.php:213
 msgid "The target did not answer when Fair Redirect checked it. Check the URL, or change the target."
 msgstr ""
 
 #. translators: %d: HTTP status code, such as 404
 #: dist/fair-redirect/src/class-health.php:214
-#: src/class-health.php:214
+#: src/class-health.php:216
 #, php-format
 msgid "The target answered with %d when Fair Redirect checked it, so visitors end on an error page. Change the target."
 msgstr ""
 
 #: dist/fair-redirect/src/class-health.php:221
-#: src/class-health.php:221
+#: src/class-health.php:223
 msgid "The target was deleted or is not published. Choose a new target."
 msgstr ""
 
 #: dist/fair-redirect/src/class-health.php:227
-#: src/class-health.php:227
+#: src/class-health.php:229
 msgid "The target matches the pattern again, which loops. Change the pattern or the target."
 msgstr ""
 
 #: dist/fair-redirect/src/class-health.php:233
-#: src/class-health.php:233
+#: src/class-health.php:235
 msgid "A published page has this URL, and the redirect hides it. Delete the redirect or add the condition \"Only when the page does not exist\"."
 msgstr ""
 
 #: dist/fair-redirect/src/class-health.php:240
-#: src/class-health.php:240
+#: src/class-health.php:242
 msgid "The redirects lead back to where they started, so browsers stop with an error. Change one of the targets."
 msgstr ""
 
 #. translators: %d: number of redirects in a row
 #: dist/fair-redirect/src/class-health.php:247
-#: src/class-health.php:247
+#: src/class-health.php:250
 #, php-format
 msgid "Visitors pass %d redirects in a row. Point this redirect straight to the final URL."
 msgstr ""
@@ -482,14 +482,14 @@ msgstr ""
 #: dist/fair-redirect/src/class-health.php:266
 #: dist/fair-redirect/src/class-redirect-store.php:437
 #: dist/fair-redirect/src/rest/class-redirects-controller.php:483
-#: src/class-health.php:266
-#: src/class-redirect-store.php:445
+#: src/class-health.php:269
+#: src/class-redirect-store.php:454
 #: src/rest/class-redirects-controller.php:520
 msgid "This redirect does not exist. It may have been deleted already."
 msgstr ""
 
 #: dist/fair-redirect/src/class-health.php:271
-#: src/class-health.php:271
+#: src/class-health.php:274
 msgid "This redirect is not part of a chain any more. Run the check again."
 msgstr ""
 
@@ -563,88 +563,88 @@ msgid "Open the import to see each one"
 msgstr ""
 
 #: dist/fair-redirect/src/class-redirect-store.php:219
-#: src/class-redirect-store.php:221
+#: src/class-redirect-store.php:222
 msgid "The source is missing. Enter the path that should redirect, for example /old-page."
 msgstr ""
 
 #: dist/fair-redirect/src/class-redirect-store.php:222
-#: src/class-redirect-store.php:224
+#: src/class-redirect-store.php:225
 msgid "The source or the target contains a line break or another control character. Remove it; a URL never contains one."
 msgstr ""
 
 #: dist/fair-redirect/src/class-redirect-store.php:225
-#: src/class-redirect-store.php:227
+#: src/class-redirect-store.php:228
 msgid "The regular expression is not valid. Check brackets and special characters, or use the match type Exact."
 msgstr ""
 
 #: dist/fair-redirect/src/class-redirect-store.php:228
-#: src/class-redirect-store.php:230
+#: src/class-redirect-store.php:231
 msgid "This status code is not supported. Choose 301, 302, 303, 307, 308, 410 or 451."
 msgstr ""
 
 #: dist/fair-redirect/src/class-redirect-store.php:231
-#: src/class-redirect-store.php:233
+#: src/class-redirect-store.php:234
 msgid "The target is missing. Enter a URL or a path like /new-page."
 msgstr ""
 
 #: dist/fair-redirect/src/class-redirect-store.php:234
-#: src/class-redirect-store.php:236
+#: src/class-redirect-store.php:237
 msgid "The target post does not exist. Choose another post or enter a URL."
 msgstr ""
 
 #: dist/fair-redirect/src/class-redirect-store.php:237
-#: src/class-redirect-store.php:239
+#: src/class-redirect-store.php:240
 msgid "The target term does not exist. Choose another one or enter a URL."
 msgstr ""
 
 #: dist/fair-redirect/src/class-redirect-store.php:240
-#: src/class-redirect-store.php:242
+#: src/class-redirect-store.php:243
 msgid "The source and the target are the same URL, which would loop. Enter a different target."
 msgstr ""
 
 #: dist/fair-redirect/src/class-redirect-store.php:243
-#: src/class-redirect-store.php:245
+#: src/class-redirect-store.php:246
 msgid "A short link name cannot contain spaces, ? or #. Use letters, digits and hyphens."
 msgstr ""
 
 #: dist/fair-redirect/src/class-redirect-store.php:246
-#: src/class-redirect-store.php:248
+#: src/class-redirect-store.php:249
 msgid "A page of the site already uses this URL. Choose another name for the short link."
 msgstr ""
 
 #: dist/fair-redirect/src/class-redirect-store.php:249
-#: src/class-redirect-store.php:251
+#: src/class-redirect-store.php:252
 msgid "A condition is unknown or its value is not valid, and leaving it out would make the redirect apply more widely. Fix or remove the condition."
 msgstr ""
 
 #. translators: %d: maximum number of conditions
 #: dist/fair-redirect/src/class-redirect-store.php:256
-#: src/class-redirect-store.php:258
+#: src/class-redirect-store.php:259
 #, php-format
 msgid "A redirect can have at most %d conditions. Remove some, or split the redirect."
 msgstr ""
 
 #: dist/fair-redirect/src/class-redirect-store.php:262
-#: src/class-redirect-store.php:264
+#: src/class-redirect-store.php:265
 msgid "The end date is before the start date. Change one of them."
 msgstr ""
 
 #: dist/fair-redirect/src/class-redirect-store.php:265
-#: src/class-redirect-store.php:273
+#: src/class-redirect-store.php:282
 msgid "A URL for after the end needs an end: an end date or a number of hits. Add one, or remove the URL."
 msgstr ""
 
 #. translators: %d: ID of the existing redirect
 #: dist/fair-redirect/src/class-redirect-store.php:273
-#: src/class-redirect-store.php:281
+#: src/class-redirect-store.php:290
 #, php-format
 msgid "A redirect for this source already exists (ID %d). Edit that one or change the source."
 msgstr ""
 
 #: dist/fair-redirect/src/class-redirect-store.php:410
 #: dist/fair-redirect/src/class-redirect-store.php:453
-#: src/class-redirect-store.php:418
-#: src/class-redirect-store.php:461
+#: src/class-redirect-store.php:427
+#: src/class-redirect-store.php:474
 msgid "The redirect was not saved. Try again; if it fails again, check the database connection."
 msgstr ""
 
@@ -1434,12 +1434,20 @@ msgstr ""
 msgid "How long the trace runs."
 msgstr ""
 
-#: src/class-redirect-store.php:267
+#: src/class-redirect-store.php:268
+msgid "The further targets of this short link cannot be read. Check the rotation column of the file."
+msgstr ""
+
+#: src/class-redirect-store.php:271
 msgid "Only short links with a target URL can rotate between targets."
 msgstr ""
 
-#: src/class-redirect-store.php:270
+#: src/class-redirect-store.php:274
 msgid "A further target has no URL. Enter a URL that starts with https://, or remove the target."
+msgstr ""
+
+#: src/class-redirect-store.php:278
+msgid "A further target is the short link itself, which would loop. Enter a different URL."
 msgstr ""
 
 #: src/import/class-exporter.php:262
