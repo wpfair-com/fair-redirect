@@ -1,18 +1,18 @@
-# WordPress.org assets
+# WordPress.org listing
 
-Inputs for the banners and icons of the plugin's WordPress.org page. The skill `wordpress-org-assets` (`.wpfair/.claude/skills/wordpress-org-assets/SKILL.md`) renders them into `.wordpress-org/`:
+Inputs for the plugin's WordPress.org page. The skill `wordpress-org-listing` (`.wpfair/.claude/skills/wordpress-org-listing/SKILL.md`) holds the rules, the flow from "plugin done" to "submitted" and the tools; this folder holds only what makes the listing this plugin's.
+
+| File | What |
+|---|---|
+| `listing.json` | the main search term (keyword research, Notion), banner texts and colours, screenshot plan, the plugins this one replaces, product names the readme mentions, FAQ sources |
+| `icon.svg` | the icon: one symbol, no text |
+
+`readme.txt` is the source of every text WordPress.org shows. The tools write into `.wordpress-org/`: banners and icons (`render.mjs`), screenshots at 1440 x 900 at 2x from the seeded local site (`shots.mjs`, demo data from `bin/demo-seed.php`). The Live Preview blueprint `.wordpress-org/blueprints/blueprint.json` is written by hand.
+
+Before a release that changes the UI or the readme, run:
 
 ```sh
-node .wpfair/.claude/skills/wordpress-org-assets/render.mjs
+node .wpfair/.claude/skills/wordpress-org-listing/validate.mjs --online
 ```
 
-| File in `.wordpress-org/` | Size | Source |
-|---|---|---|
-| `banner-1544x500.png`, `banner-772x250.png` | 1544 x 500, 772 x 250 | `banner.json`, English |
-| `banner-1544x500-de_DE.png`, `banner-772x250-de_DE.png` | same | `banner.json`, `de_DE` |
-| `icon.svg`, `icon-128x128.png`, `icon-256x256.png` | vector, 128, 256 | `icon.svg` |
-| `screenshot-1.png` … `screenshot-N.png` | 1440 x 900 | the real UI with demo data (`bin/demo-seed.php`), captions in `readme.txt` |
-
-Take the screenshots first: the banner shows the region `crop` (x, y, width, height) of `screenshot-1.png`.
-
-`.wordpress-org/` holds only the rendered files, because the release deploy copies it to WordPress.org as it is; both folders stay out of the ZIP.
+It reports every rule that is not met, with its ID from `SKILL.md`. Both folders stay out of the ZIP; the release deploy copies `.wordpress-org/` to WordPress.org as it is.

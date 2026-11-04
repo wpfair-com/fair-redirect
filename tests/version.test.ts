@@ -57,6 +57,18 @@ const readme = [
 	'Upgrade instructions.',
 ].join( '\n' );
 
+test( 'changelogEntry reads dated headings and skips the closing history link', () => {
+	const dated =
+		'== Changelog ==\n\n= 0.2.0 – 2026-11-20 =\n* Added: Import.\n- Fixed: Log.\n\n= 0.1.0 – 2026-11-10 =\n* Added: First version.\n\nFull history: https://github.com/wpfair-com/fair-x/releases\n';
+	expect( changelogEntry( dated, '0.2.0' ) ).toBe(
+		'* Added: Import.\n- Fixed: Log.'
+	);
+	expect( changelogEntry( dated, '0.1.0' ) ).toBe(
+		'* Added: First version.'
+	);
+	expect( changelogEntry( dated, '0.1.0 – 2026-11-10' ) ).toBeNull();
+} );
+
 test( 'changelogEntry returns the entry of a version from the Changelog section only', () => {
 	expect( changelogEntry( readme, '1.2.0' ) ).toBe( '* Current change.' );
 	expect( changelogEntry( readme, '1.0.0' ) ).toBe( '* Older change.' );
