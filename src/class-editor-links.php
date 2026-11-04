@@ -1,0 +1,88 @@
+<?php
+/**
+ * Short links where people write (#59): the "Short link" button of the block editor (assets/short-links.js)
+ * and "New › Short link" in the admin bar. Both only for users who may manage redirects.
+ *
+ * @package Fair\Redirect
+ */
+
+namespace Fair\Redirect;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Editor button and admin bar entry.
+ */
+class Editor_Links {
+
+	/**
+	 * Registers the hooks.
+	 */
+	public static function init(): void {
+		add_action( 'enqueue_block_editor_assets', array( self::class, 'script' ) );
+		add_action( 'admin_bar_menu', array( self::class, 'admin_bar' ), 80 );
+	}
+
+	/**
+	 * The format button, with its texts translated here: a plain script has no JSON translations.
+	 */
+	public static function script(): void {
+		if ( ! current_user_can( 'fair_redirect_manage' ) ) {
+			return;
+		}
+		$settings = fair_redirect_get_settings();
+		$base     = dirname( FAIR_REDIRECT_FILE );
+		wp_enqueue_style( 'fair-redirect-short-links', plugins_url( 'assets/short-links.css', FAIR_REDIRECT_FILE ), array( 'wp-components' ), (string) filemtime( $base . '/assets/short-links.css' ) );
+		wp_enqueue_script(
+			'fair-redirect-short-links',
+			plugins_url( 'assets/short-links.js', FAIR_REDIRECT_FILE ),
+			array( 'wp-rich-text', 'wp-block-editor', 'wp-components', 'wp-element', 'wp-api-fetch', 'wp-url' ),
+			(string) filemtime( $base . '/assets/short-links.js' ),
+			true
+		);
+		wp_localize_script(
+			'fair-redirect-short-links',
+			'fairRedirectShortLinks',
+			array(
+				'path'      => '/fair-redirect/v1/redirects',
+				'base'      => home_url( '/' . trim( (string) $settings['short_prefix'], '/' ) . '/' ),
+				'sponsored' => (bool) $settings['short_sponsored'],
+				'texts'     => array(
+					'button'          => __( 'Short link', 'fair-redirect' ),
+					'title'           => __( 'Insert a short link', 'fair-redirect' ),
+					'search'          => __( 'Search short links', 'fair-redirect' ),
+					'none'            => __( 'No short link found. Create one below.', 'fair-redirect' ),
+					'create'          => __( 'New short link', 'fair-redirect' ),
+					'name'            => __( 'Name', 'fair-redirect' ),
+					'namePlaceholder' => __( 'name', 'fair-redirect' ),
+					'target'          => __( 'Target URL', 'fair-redirect' ),
+					'sponsored'       => __( 'Sponsored link', 'fair-redirect' ),
+					'sponsoredHelp'   => __( 'Adds rel="sponsored", as search engines ask for paid and affiliate links.', 'fair-redirect' ),
+					'newTab'          => __( 'Open in a new tab', 'fair-redirect' ),
+					'cancel'          => __( 'Cancel', 'fair-redirect' ),
+					'createAndInsert' => __( 'Create and insert', 'fair-redirect' ),
+					'failed'          => __( 'The server did not answer.', 'fair-redirect' ),
+				),
+			)
+		);
+	}
+
+	/**
+	 * "New › Short link" in the admin bar; it opens the drawer of the Short links tab.
+	 *
+	 * @param \WP_Admin_Bar $bar Admin bar.
+	 */
+	public static function admin_bar( $bar ): void {
+		if ( ! current_user_can( 'fair_redirect_manage' ) || ! $bar->get_node( 'new-content' ) ) {
+			return;
+		}
+		$bar->add_node(
+			array(
+				'parent' => 'new-content',
+				'id'     => 'fair-redirect-short-link',
+				'title'  => __( 'Short link', 'fair-redirect' ),
+				'href'   => admin_url( 'admin.php?page=fair-redirect-wp-admin&tab=links&create=1' ),
+			)
+		);
+	}
+}

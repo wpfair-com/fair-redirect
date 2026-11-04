@@ -1,0 +1,32 @@
+/* Block editor dialog of assets/short-links.js (#59). */
+.fair-short-links {
+	max-width: 32rem;
+}
+.fair-short-links__results {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.fair-short-links__results .components-button {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	width: 100%;
+	height: auto;
+	text-align: start;
+	white-space: normal;
+}
+.fair-short-links__results span {
+	color: var(--wp-components-color-gray-700, #757575);
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+.fair-short-links__heading {
+	margin: 8px 0 0;
+	font-size: 13px;
+}
+.fair-short-links__actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+}

@@ -38,7 +38,7 @@ When the URL of a published post, page, child page, category or tag changes, Fai
 
 = Short links =
 
-Links like `example.com/go/partner` with a prefix of your choice, nofollow for sponsored links, and a chart of clicks per day with the referring domains. Each short link has a QR code to download as SVG or PNG, made in your browser.
+Links like `example.com/go/partner` with a prefix of your choice, nofollow for sponsored links, and a chart of clicks per day with the referring domains. Each short link has a QR code to download as SVG or PNG, made in your browser. In the block editor, the Short link button finds or creates a short link without leaving the post and inserts it with rel="sponsored"; New › Short link in the admin bar opens the form from anywhere.
 
 = 404 log =
 

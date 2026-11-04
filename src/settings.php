@@ -17,36 +17,38 @@ defined( 'ABSPATH' ) || exit;
 function fair_redirect_settings_defaults(): array {
 	return array(
 		// New redirects.
-		'status_code'    => 301,
-		'ignore_case'    => true,
-		'ignore_slash'   => true,
-		'query_mode'     => 'pass',
+		'status_code'     => 301,
+		'ignore_case'     => true,
+		'ignore_slash'    => true,
+		'query_mode'      => 'pass',
 		// Automatic redirects (#9).
-		'auto_posts'     => true,
-		'auto_terms'     => true,
-		'trash_notice'   => true,
+		'auto_posts'      => true,
+		'auto_terms'      => true,
+		'trash_notice'    => true,
 		// 404 log (#12).
-		'log_404'        => true,
-		'log_referrer'   => true,
-		'log_agent'      => false,
-		'log_bots'       => false,
-		'log_days'       => 30,
-		'log_max'        => 10000,
-		'log_ignore'     => '',
+		'log_404'         => true,
+		'log_referrer'    => true,
+		'log_agent'       => false,
+		'log_bots'        => false,
+		'log_days'        => 30,
+		'log_max'         => 10000,
+		'log_ignore'      => '',
 		// Statistics (#11).
-		'stats'          => true,
-		'stats_days'     => 365,
+		'stats'           => true,
+		'stats_days'      => 365,
 		// Short links (#10).
-		'short_prefix'   => 'go',
-		'short_code'     => 307,
-		'short_nofollow' => true,
+		'short_prefix'    => 'go',
+		'short_code'      => 307,
+		'short_nofollow'  => true,
+		// Links inserted in the editor get rel="sponsored" (#59).
+		'short_sponsored' => true,
 		// Access and uninstall.
 		// Target check (#60): ask external targets once a week; off by default, it sends requests.
-		'check_targets'  => false,
+		'check_targets'   => false,
 		// Conditions (#63): where the country condition reads the visitor's country; none by default.
-		'country_source' => 'none',
-		'roles'          => array( 'administrator' ),
-		'keep_data'      => false,
+		'country_source'  => 'none',
+		'roles'           => array( 'administrator' ),
+		'keep_data'       => false,
 	);
 }
 
@@ -65,59 +67,60 @@ function fair_redirect_settings_schema(): array {
 		'type'                 => 'object',
 		'additionalProperties' => false,
 		'properties'           => array(
-			'status_code'    => array(
+			'status_code'     => array(
 				'type' => 'integer',
 				'enum' => array( 301, 302, 303, 307, 308, 410, 451 ),
 			),
-			'ignore_case'    => $bool,
-			'ignore_slash'   => $bool,
-			'query_mode'     => array(
+			'ignore_case'     => $bool,
+			'ignore_slash'    => $bool,
+			'query_mode'      => array(
 				'type' => 'string',
 				'enum' => array( 'pass', 'ignore', 'exact' ),
 			),
-			'auto_posts'     => $bool,
-			'auto_terms'     => $bool,
-			'trash_notice'   => $bool,
-			'log_404'        => $bool,
-			'log_referrer'   => $bool,
-			'log_agent'      => $bool,
-			'log_bots'       => $bool,
-			'log_days'       => array(
+			'auto_posts'      => $bool,
+			'auto_terms'      => $bool,
+			'trash_notice'    => $bool,
+			'log_404'         => $bool,
+			'log_referrer'    => $bool,
+			'log_agent'       => $bool,
+			'log_bots'        => $bool,
+			'log_days'        => array(
 				'type'    => 'integer',
 				'minimum' => 1,
 				'maximum' => 3650,
 			),
-			'log_max'        => array(
+			'log_max'         => array(
 				'type'    => 'integer',
 				'minimum' => 100,
 				'maximum' => 1000000,
 			),
-			'log_ignore'     => array(
+			'log_ignore'      => array(
 				'type'      => 'string',
 				'maxLength' => 10000,
 			),
-			'stats'          => $bool,
-			'stats_days'     => array(
+			'stats'           => $bool,
+			'stats_days'      => array(
 				'type'    => 'integer',
 				'minimum' => 1,
 				'maximum' => 3650,
 			),
-			'short_prefix'   => array(
+			'short_prefix'    => array(
 				'type'    => 'string',
 				'pattern' => '^[a-z0-9][a-z0-9_-]{0,39}$',
 			),
-			'short_code'     => $code,
-			'short_nofollow' => $bool,
-			'check_targets'  => $bool,
-			'country_source' => array(
+			'short_code'      => $code,
+			'short_nofollow'  => $bool,
+			'short_sponsored' => $bool,
+			'check_targets'   => $bool,
+			'country_source'  => array(
 				'type' => 'string',
 				'enum' => array( 'none', 'cloudflare', 'cloudfront', 'vercel', 'appengine', 'geoip' ),
 			),
-			'roles'          => array(
+			'roles'           => array(
 				'type'  => 'array',
 				'items' => array( 'type' => 'string' ),
 			),
-			'keep_data'      => $bool,
+			'keep_data'       => $bool,
 		),
 	);
 }
