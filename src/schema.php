@@ -24,6 +24,7 @@ defined( 'ABSPATH' ) || exit;
  * @return int The stored schema version after the run.
  */
 function fair_redirect_migrate( string $option, array $migrations ): int {
+	global $wpdb;
 	$stored = (int) get_option( $option, 0 );
 	if ( ! $migrations || $stored >= max( array_keys( $migrations ) ) ) {
 		return $stored;
@@ -35,12 +36,24 @@ function fair_redirect_migrate( string $option, array $migrations ): int {
 		return $stored;
 	}
 
+	// Another request may have finished the run between the read above and the lock: read the version
+	// again from the database, past the autoloaded copy this request loaded at its start. When that read
+	// fails, neither copy can be trusted; stop and let a later request try again.
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the cached copy is the stale one.
+	$fresh = $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, $option ) );
+	if ( '' !== $wpdb->last_error ) {
+		fair_redirect_migration_unlock( $lock, $token );
+		return $stored;
+	}
+	$stored  = (int) $fresh;
+	$running = 0;
 	try {
 		ksort( $migrations );
 		foreach ( $migrations as $version => $step ) {
 			if ( $version <= $stored ) {
 				continue;
 			}
+			$running = $version;
 			$step();
 			$stored = $version;
 			// Stored per step: if the next one fails, this one does not run again.
@@ -54,7 +67,7 @@ function fair_redirect_migrate( string $option, array $migrations ): int {
 		 * @param int       $version Version whose step failed.
 		 * @param Throwable $error   What the step threw.
 		 */
-		do_action( 'fair_redirect_migration_failed', $option, $stored + 1, $error );
+		do_action( 'fair_redirect_migration_failed', $option, $running, $error );
 	} finally {
 		fair_redirect_migration_unlock( $lock, $token );
 	}

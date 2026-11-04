@@ -125,6 +125,53 @@ class Test_Schema extends WP_UnitTestCase {
 		$this->assertStringEndsWith( '|other', get_option( $lock ) );
 	}
 
+	public function test_a_run_another_request_finished_while_this_one_waited_for_the_lock_does_not_repeat(): void {
+		global $wpdb;
+		// This request read version 0 at its start; the other one stores version 2 before this one locks.
+		$this->race_before(
+			'/^INSERT IGNORE/',
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- the competing request, past this request's cache.
+			static fn() => $wpdb->insert(
+				$wpdb->options,
+				array(
+					'option_name'  => self::OPTION,
+					'option_value' => '2',
+					'autoload'     => 'on',
+				)
+			)
+		);
+		$this->assertSame( 2, fair_redirect_migrate( self::OPTION, $this->steps( array( 1, 2 ) ) ) );
+		$this->assertSame( array(), $this->ran );
+	}
+
+	public function test_a_failed_version_read_after_the_lock_runs_nothing_and_releases_the_lock(): void {
+		global $wpdb;
+		update_option( self::OPTION, 1 );
+		add_filter( 'query', static fn( $query ) => str_starts_with( $query, 'SELECT option_value FROM' ) ? 'SELECT broken FROM nowhere' : $query );
+		$suppress = $wpdb->suppress_errors( true );
+		$this->assertSame( 1, fair_redirect_migrate( self::OPTION, $this->steps( array( 1, 2 ) ) ) );
+		$wpdb->suppress_errors( $suppress );
+		$this->assertSame( array(), $this->ran );
+		$this->assertFalse( get_option( self::OPTION . '_lock' ) );
+	}
+
+	public function test_a_failing_step_after_a_gap_reports_its_own_version(): void {
+		$steps    = $this->steps( array( 1 ) );
+		$steps[3] = static function (): void {
+			throw new RuntimeException( 'step 3 failed' );
+		};
+		$reported = 0;
+		add_action(
+			'fair_redirect_migration_failed',
+			static function ( $option, $version ) use ( &$reported ): void {
+				$reported = $version;
+			},
+			10,
+			2
+		);
+		fair_redirect_migrate( self::OPTION, $steps );
+		$this->assertSame( 3, $reported );
+	}
 	public function test_a_request_releases_only_its_own_lock(): void {
 		$lock  = self::OPTION . '_lock';
 		$token = fair_redirect_migration_lock( $lock );
