@@ -8,12 +8,18 @@ const BORDER = 4;
 
 /**
  * Dark modules of the code for a URL, with the margin. Error correction H: the code still reads with
- * up to 30 % damaged, for print that gets scratched or folded.
+ * up to 30 % damaged, for print that gets scratched or folded. A long URL that does not fit takes the
+ * next lower level; one that fits no level throws a RangeError.
  *
  * @param url Short link URL.
  */
 export function qrModules( url: string ): boolean[][] {
-	return encode( url, { ecc: 'H', border: BORDER } ).data;
+	for ( const ecc of [ 'H', 'Q', 'M' ] as const ) {
+		try {
+			return encode( url, { ecc, border: BORDER } ).data;
+		} catch {}
+	}
+	return encode( url, { ecc: 'L', border: BORDER } ).data;
 }
 
 /**

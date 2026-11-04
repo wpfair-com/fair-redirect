@@ -4,7 +4,7 @@
 import { useDispatch } from '@wordpress/data';
 import { __, sprintf } from '@wordpress/i18n';
 import { store as noticesStore } from '@wordpress/notices';
-import { Button, Dialog, Stack, Text } from '@wordpress/ui';
+import { Button, Dialog, Notice, Stack, Text } from '@wordpress/ui';
 import { download } from './api';
 import type { Redirect } from './api';
 import { qrFilename, qrPng, qrSvg } from './qr';
@@ -18,7 +18,11 @@ export function QrDialog( {
 } ) {
 	const { createErrorNotice } = useDispatch( noticesStore );
 	const url = link?.source_url ?? '';
-	const svg = url ? qrSvg( url ) : '';
+	// A URL too long for any QR code (thousands of characters) gets a message instead of a code.
+	let svg = '';
+	try {
+		svg = url ? qrSvg( url ) : '';
+	} catch {}
 	const png = async () => {
 		try {
 			download(
@@ -50,17 +54,29 @@ export function QrDialog( {
 				</Dialog.Header>
 				<Dialog.Content>
 					<Stack direction="column" gap="md" align="center">
-						<img
-							className="fair-qr"
-							src={ `data:image/svg+xml;charset=utf-8,${ encodeURIComponent(
-								svg
-							) }` }
-							alt={ sprintf(
-								/* translators: %s: short link URL */
-								__( 'QR code for %s', 'fair-redirect' ),
-								url
-							) }
-						/>
+						{ ! svg && (
+							<Notice.Root intent="warning">
+								<Notice.Description>
+									{ __(
+										'This short link is too long for a QR code. Choose a shorter name for it.',
+										'fair-redirect'
+									) }
+								</Notice.Description>
+							</Notice.Root>
+						) }
+						{ svg && (
+							<img
+								className="fair-qr"
+								src={ `data:image/svg+xml;charset=utf-8,${ encodeURIComponent(
+									svg
+								) }` }
+								alt={ sprintf(
+									/* translators: %s: short link URL */
+									__( 'QR code for %s', 'fair-redirect' ),
+									url
+								) }
+							/>
+						) }
 						<Text variant="body-md" className="fair-code">
 							{ url }
 						</Text>
@@ -80,10 +96,15 @@ export function QrDialog( {
 					>
 						{ __( 'Close', 'fair-redirect' ) }
 					</Button>
-					<Button variant="outline" onClick={ png }>
+					<Button
+						variant="outline"
+						disabled={ ! svg }
+						onClick={ png }
+					>
 						{ __( 'Download PNG', 'fair-redirect' ) }
 					</Button>
 					<Button
+						disabled={ ! svg }
 						onClick={ () =>
 							download(
 								qrFilename( link?.source ?? '', 'svg' ),
