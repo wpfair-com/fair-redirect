@@ -2,7 +2,7 @@
 
 Fair Redirect is a WordPress plugin that redirects old URLs to new ones, shortens links and shows which URLs of your site end in a 404 error. It is free, has no Pro version and no limits, and stores nothing that identifies a visitor.
 
-![Overview with hits per day](.wordpress-org/screenshot-1.png)
+![The Redirects tab with every redirect, its target, status code and hits](.wordpress-org/screenshot-1.png)
 
 ## Get started
 
@@ -26,9 +26,9 @@ Requires WordPress 7.0 and PHP 8.2 or later.
 - **For developers:** WP-CLI commands, a REST API and hooks (see below).
 - **Languages:** English, and German in both the informal (du) and the formal (Sie) form.
 
-| Redirects | Short link statistics | Redirect trace |
+| Overview | Short links | 404 errors |
 |---|---|---|
-| ![Redirect editor](.wordpress-org/screenshot-2.png) | ![Short link statistics](.wordpress-org/screenshot-3.png) | ![Redirect trace](.wordpress-org/screenshot-5.png) |
+| ![Overview with hits per day](.wordpress-org/screenshot-2.png) | ![Short links with their clicks](.wordpress-org/screenshot-3.png) | ![404 log with counters](.wordpress-org/screenshot-4.png) |
 
 ## Privacy
 

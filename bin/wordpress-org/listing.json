@@ -1,0 +1,66 @@
+{
+	"term": "redirect",
+	"replaces": [
+		"redirection",
+		"safe-redirect-manager",
+		"simple-301-redirects",
+		"eps-301-redirects",
+		"pretty-link"
+	],
+	"names": [
+		"Yoast SEO Premium",
+		"All in One SEO Pro",
+		"404 Solution",
+		"Pretty Links"
+	],
+	"banner": {
+		"screenshot": 2,
+		"crop": [
+			368,
+			242,
+			1700,
+			1000
+		],
+		"colors": {},
+		"text": {
+			"en": {
+				"headline": "Old URLs keep working.",
+				"highlight": "Every 404 in view."
+			},
+			"de": {
+				"headline": "Alte URLs funktionieren weiter.",
+				"highlight": "Jeder 404 im Blick."
+			}
+		}
+	},
+	"screenshots": [
+		{
+			"path": "admin.php?page=fair-redirect-wp-admin&tab=redirects",
+			"kind": "main",
+			"wait": ".dataviews-view-table"
+		},
+		{
+			"path": "admin.php?page=fair-redirect-wp-admin",
+			"kind": "result",
+			"wait": ".fair-stat"
+		},
+		{
+			"path": "admin.php?page=fair-redirect-wp-admin&tab=links",
+			"kind": "task",
+			"wait": ".dataviews-view-table"
+		},
+		{
+			"path": "admin.php?page=fair-redirect-wp-admin&tab=errors",
+			"kind": "task",
+			"wait": ".dataviews-view-table"
+		},
+		{
+			"path": "admin.php?page=fair-redirect-wp-admin&tab=tools",
+			"kind": "task"
+		},
+		{
+			"path": "admin.php?page=fair-redirect-wp-admin&tab=settings",
+			"kind": "settings"
+		}
+	]
+}
