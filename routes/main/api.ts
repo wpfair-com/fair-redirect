@@ -176,6 +176,16 @@ export type PreviewItem = {
 	item: Record< string, unknown > | null;
 };
 
+export type ExportFile = {
+	filename: string;
+	type: string;
+	content: string;
+	count: number;
+	skipped: number;
+	/** Redirects a server format leaves out, with the reason. */
+	left_out: { id: number; source: string; reason: string }[];
+};
+
 export type BatchResult = {
 	processed: number;
 	created: number;
@@ -339,14 +349,12 @@ export const api = {
 			method: 'POST',
 			data: { rows, offset, dry_run: dryRun },
 		} ),
-	export: ( format: string ) =>
-		apiFetch< {
-			filename: string;
-			type: string;
-			content: string;
-			count: number;
-			skipped: number;
-		} >( { path: `${ NS }/export?format=${ format }` } ),
+	export: ( format: string, ids: number[] = [] ) =>
+		apiFetch< ExportFile >( {
+			path: `${ NS }/export?format=${ format }${ ids
+				.map( ( id ) => `&ids[]=${ id }` )
+				.join( '' ) }`,
+		} ),
 	searchPosts: ( search: string ) =>
 		apiFetch<
 			{ id: number; title: string; url: string; subtype: string }[]

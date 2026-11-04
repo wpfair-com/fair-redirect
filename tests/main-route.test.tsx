@@ -15,6 +15,7 @@ import { afterEach, beforeEach, expect, test } from 'vitest';
 import { stage as Main } from '../routes/main/stage';
 import { clearCache } from '../routes/main/cache';
 import { shortUrl } from '../routes/main/trace';
+import { ServerExport } from '../routes/main/server-export';
 import type { Redirect } from '../routes/main/api';
 import { DEFAULTS, toStored } from '../routes/main/settings';
 import type { StoredSettings } from '../routes/main/settings';
@@ -146,6 +147,28 @@ const handler = async ( options: APIFetchOptions ) => {
 						},
 					]
 				: [],
+		};
+	}
+	if ( path.startsWith( '/fair-redirect/v1/export' ) ) {
+		const params = new URLSearchParams( path.split( '?' )[ 1 ] );
+		const format = params.get( 'format' );
+		return {
+			filename: `fair-redirect.${ format }`,
+			type: 'text/plain',
+			// apiFetch writes ids[] as ids[0], ids[1]; WordPress reads both.
+			content: `# rules for ${ format } and ${ [ ...params.entries() ]
+				.filter( ( [ key ] ) => key.startsWith( 'ids[' ) )
+				.map( ( [ , value ] ) => value )
+				.join( ',' ) }`,
+			count: 1,
+			skipped: 1,
+			left_out: [
+				{
+					id: 2,
+					source: '/mobile',
+					reason: 'It has conditions, and a web server cannot check them.',
+				},
+			],
 		};
 	}
 	if ( path.startsWith( '/fair-redirect/v1/import/sources' ) ) {
@@ -419,5 +442,21 @@ test( 'the trace shortens URLs of this site only, an HTTPS redirect keeps both U
 	expect( shortUrl( other ) ).toBe( other );
 	expect( shortUrl( 'https://example.com/a' ) ).toBe(
 		'https://example.com/a'
+	);
+} );
+
+test( 'the server export shows the rules of the chosen redirects and why some are left out', async () => {
+	render( <ServerExport ids={ [ 1, 2 ] } onClose={ () => {} } /> );
+	const rules = ( await screen.findByLabelText(
+		'Rules'
+	) ) as HTMLTextAreaElement;
+	expect( rules.value ).toBe( '# rules for htaccess and 1,2' );
+	expect( screen.getByText( '1 redirect is left out' ) ).toBeTruthy();
+	expect( screen.getByText( /a web server cannot check them/ ) ).toBeTruthy();
+	fireEvent.click( screen.getByRole( 'radio', { name: 'Nginx' } ) );
+	await waitFor( () =>
+		expect(
+			( screen.getByLabelText( 'Rules' ) as HTMLTextAreaElement ).value
+		).toBe( '# rules for nginx and 1,2' )
 	);
 } );

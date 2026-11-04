@@ -49,6 +49,10 @@ WordPress 7.1 on PHP 8.2 with MariaDB in Docker, with this folder mounted read-o
 
 CI runs all of them and Plugin Check on every pull request, on PHP 8.2 with the latest WordPress. The full matrix (PHP 8.2 to 8.4, WordPress 7.0, latest and beta) runs weekly, by hand under Actions › CI › "Run workflow", and on every release tag.
 
+## Server export check
+
+`tests/server/check.sh` creates the redirects of `tests/server/cases.php` on the local site, exports them for Apache and Nginx, serves the rules from `httpd:2.4` and `nginx:1.27-alpine` in Docker and compares every URL of `tests/server/urls.json` with what Fair Redirect answers. `tests/server/check.sh /sub` does the same as for a site in the folder `/sub` (expected answers from the matcher). It removes the redirects and containers afterwards; ports 8491 and 8492 must be free. Run it after every change to `src/import/class-exporter.php` or the matcher.
+
 ## Translations
 
 English is the source. German ships in both forms, `de_DE` (du) and `de_DE_formal` (Sie), in `languages/`.

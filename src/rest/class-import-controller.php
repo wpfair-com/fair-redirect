@@ -130,13 +130,19 @@ class Import_Controller extends Controller {
 			'/export',
 			array(
 				'methods'             => WP_REST_Server::READABLE,
-				'callback'            => static fn( WP_REST_Request $request ) => rest_ensure_response( Exporter::export( (string) $request['format'] ) ),
+				'callback'            => static fn( WP_REST_Request $request ) => rest_ensure_response( Exporter::export( (string) $request['format'], (array) $request['ids'] ) ),
 				'permission_callback' => $permission,
 				'args'                => array(
 					'format' => array(
 						'type'     => 'string',
 						'enum'     => Exporter::FORMATS,
 						'required' => true,
+					),
+					'ids'    => array(
+						'description' => __( 'Redirects to export; all when empty.', 'fair-redirect' ),
+						'type'        => 'array',
+						'items'       => array( 'type' => 'integer' ),
+						'default'     => array(),
 					),
 				),
 			)

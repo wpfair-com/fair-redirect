@@ -326,50 +326,6 @@ class Test_Import extends WP_UnitTestCase {
 		$this->assertSame( 'url', $rows['/to-post']['target_type'], 'A post of another site becomes its URL.' );
 	}
 
-	public function test_server_formats_leave_out_what_a_web_server_cannot_check(): void {
-		Redirect_Store::insert(
-			array(
-				'source' => '/old',
-				'target' => '/new',
-			)
-		);
-		Redirect_Store::insert(
-			array(
-				'source'      => '/gone',
-				'status_code' => 410,
-			)
-		);
-		Redirect_Store::insert(
-			array(
-				'source'     => '/blog/*',
-				'target'     => '/news/*',
-				'match_type' => 'wildcard',
-			)
-		);
-		Redirect_Store::insert(
-			array(
-				'source'     => '/mobile',
-				'target'     => '/m',
-				'conditions' => array(
-					array(
-						'type'  => 'device',
-						'value' => 'mobile',
-					),
-				),
-			)
-		);
-		$apache = Exporter::export( 'htaccess' );
-		$this->assertSame( 1, $apache['skipped'] );
-		$this->assertStringContainsString( 'RewriteRule ^old/?$ ' . home_url( '/new' ) . ' [L,NC,R=301]', $apache['content'] );
-		$this->assertStringContainsString( 'RewriteRule ^gone/?$ - [G,L,NC]', $apache['content'] );
-		$this->assertStringContainsString( 'RewriteRule ^blog/(.*)$ ' . home_url( '/news/$1' ), $apache['content'] );
-
-		$nginx = Exporter::export( 'nginx' );
-		$this->assertStringContainsString( 'location ~* "^/old/?$" { return 301 "' . home_url( '/new' ) . '$is_args$args"; }', $nginx['content'] );
-		$this->assertStringContainsString( 'location ~* "^/gone/?$" { return 410; }', $nginx['content'] );
-		$this->assertStringNotContainsString( '/mobile', $nginx['content'] );
-	}
-
 	public function test_importing_a_404_log_twice_does_not_count_hits_twice(): void {
 		$entry = array(
 			'url'  => '/twice',

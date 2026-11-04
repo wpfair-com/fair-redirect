@@ -49,7 +49,7 @@ One entry per URL with a counter, so a scan cannot fill your database. Bots and 
 * Redirect trace: for 15 to 60 minutes, records every redirect of your site with the plugin, theme or WordPress function that sent it. For redirects nobody can explain. Stored only in your database, secrets in URLs masked.
 * URL tester: which redirect of Fair Redirect applies and where a visitor ends up, without any external service.
 * Check: loops, chains (fixed with one click), missing targets, ended schedules, redirects that hide a page.
-* Import and export as CSV and JSON; export as Apache (.htaccess) or Nginx rules.
+* Import and export as CSV and JSON. Export all or chosen redirects as Apache (.htaccess) or Nginx rules that answer like the plugin; redirects a web server cannot answer the same way are left out with the reason.
 * WP-CLI: `wp fair-redirect` and a REST API under `fair-redirect/v1`.
 
 = Import from other plugins =

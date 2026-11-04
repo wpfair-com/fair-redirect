@@ -26,18 +26,23 @@ class Exporter {
 	const COLUMNS = array( 'source', 'target', 'status_code', 'match_type', 'ignore_case', 'ignore_slash', 'query_mode', 'group_name', 'note', 'enabled', 'kind', 'nofollow', 'starts_at', 'ends_at', 'conditions', 'hits' );
 
 	/**
-	 * Exports every redirect.
+	 * Exports every redirect, or the ones with the given IDs.
 	 *
 	 * @param string $format One of FORMATS.
-	 * @return array{filename: string, type: string, content: string, count: int, skipped: int}
+	 * @param int[]  $ids    Redirect IDs; empty for all.
+	 * @return array{filename: string, type: string, content: string, count: int, skipped: int, left_out: array<int,array{id: int, source: string, reason: string}>}
 	 */
-	public static function export( string $format ): array {
+	public static function export( string $format, array $ids = array() ): array {
 		$rows = Redirect_Store::query(
 			array(
 				'orderby' => 'id',
 				'order'   => 'asc',
 			)
 		);
+		if ( $ids ) {
+			$ids  = array_map( 'intval', $ids );
+			$rows = array_values( array_filter( $rows, static fn( $row ) => in_array( $row['id'], $ids, true ) ) );
+		}
 		$date = gmdate( 'Y-m-d' );
 		switch ( $format ) {
 			case 'json':
@@ -55,6 +60,7 @@ class Exporter {
 					),
 					'count'    => count( $rows ),
 					'skipped'  => 0,
+					'left_out' => array(),
 				);
 			case 'htaccess':
 			case 'nginx':
@@ -66,6 +72,7 @@ class Exporter {
 					'content'  => self::csv( $rows ),
 					'count'    => count( $rows ),
 					'skipped'  => 0,
+					'left_out' => array(),
 				);
 		}
 	}
@@ -132,130 +139,277 @@ class Exporter {
 	}
 
 	/**
-	 * Rules for Apache or Nginx.
+	 * Rules for Apache or Nginx. Each rule answers like Fair Redirect: same match, same status code, same
+	 * target with the same query string. A redirect a web server cannot answer exactly that way is left out,
+	 * with the reason and, where there is one, the setting that makes it exportable.
 	 *
 	 * @param array<int,array<string,mixed>> $rows   Redirects.
 	 * @param string                         $format htaccess or nginx.
 	 * @param string                         $date   Date for the file name.
-	 * @return array{filename: string, type: string, content: string, count: int, skipped: int}
+	 * @return array{filename: string, type: string, content: string, count: int, skipped: int, left_out: array<int,array{id: int, source: string, reason: string}>}
 	 */
 	private static function server( array $rows, string $format, string $date ): array {
-		$lines   = array();
-		$skipped = 0;
+		$base = untrailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) );
+		// The matcher tries exact redirects first, then the patterns; both in their order.
+		usort( $rows, static fn( $a, $b ) => array( 'exact' !== $a['match_type'], $a['position'], $a['id'] ) <=> array( 'exact' !== $b['match_type'], $b['position'], $b['id'] ) );
+		$rules    = array();
+		$left_out = array();
+		$combined = false;
 		foreach ( $rows as $row ) {
-			if ( ! $row['enabled'] || $row['conditions'] || $row['starts_at'] || $row['ends_at'] || ( '' !== Path::stored( $row['source'] )['query'] && 'regex' !== $row['match_type'] ) ) {
-				++$skipped;
+			$rule = self::rule( $row, $format, $base );
+			if ( is_string( $rule ) ) {
+				$rules[]  = $rule;
+				$combined = $combined || str_contains( $rule, '$fair_redirect_uri' );
 				continue;
 			}
-			$line = 'nginx' === $format ? self::nginx( $row ) : self::apache( $row );
-			if ( '' === $line ) {
-				++$skipped;
-				continue;
-			}
-			$lines[] = $line;
+			$left_out[] = array(
+				'id'     => (int) $row['id'],
+				'source' => (string) $row['source'],
+				'reason' => $rule['reason'],
+			);
 		}
-		$header = sprintf(
-			/* translators: 1: date, 2: number of redirects left out */
-			__( 'Fair Redirect export of %1$s. Left out: %2$d redirects with conditions, a schedule, a query string or disabled.', 'fair-redirect' ),
-			$date,
-			$skipped
+		$head = array(
+			sprintf(
+				/* translators: 1: number of redirects, 2: date, 3: URL of the site */
+				__( 'Fair Redirect: %1$d redirects, exported on %2$s from %3$s.', 'fair-redirect' ),
+				count( $rules ),
+				$date,
+				home_url()
+			),
+			'nginx' === $format
+				? __( 'Paste these lines into the server block of the site, above its location blocks, and reload Nginx.', 'fair-redirect' )
+				: __( 'Paste these lines into the .htaccess file in the folder of the site, above "# BEGIN WordPress".', 'fair-redirect' ),
+			__( 'Turn the redirects off in Fair Redirect afterwards, so they are not kept in two places.', 'fair-redirect' ),
 		);
+		foreach ( $left_out as $skip ) {
+			$head[] = sprintf(
+				/* translators: 1: redirect ID, 2: source, 3: reason */
+				__( 'Left out %1$d %2$s: %3$s', 'fair-redirect' ),
+				$skip['id'],
+				$skip['source'],
+				$skip['reason']
+			);
+		}
+		$comments = implode( "\n", array_map( static fn( $line ) => '# ' . $line, $head ) );
 		if ( 'nginx' === $format ) {
-			$content = '# ' . $header . "\n" . implode( "\n", $lines ) . "\n";
+			$content = $comments . "\n" . ( $combined ? "set \$fair_redirect_uri \"\$uri?\$args\";\n" : '' ) . implode( "\n", $rules ) . "\n";
 		} else {
-			$content = '# ' . $header . "\n<IfModule mod_rewrite.c>\nRewriteEngine On\n" . implode( "\n", $lines ) . "\n</IfModule>\n";
+			$content = $comments . "\n<IfModule mod_rewrite.c>\nRewriteEngine On\n" . implode( "\n", $rules ) . "\n</IfModule>\n";
 		}
 		return array(
 			'filename' => 'nginx' === $format ? "fair-redirect-$date.conf" : "fair-redirect-$date.htaccess",
 			'type'     => 'text/plain',
 			'content'  => $content,
-			'count'    => count( $lines ),
-			'skipped'  => $skipped,
+			'count'    => count( $rules ),
+			'skipped'  => count( $left_out ),
+			'left_out' => $left_out,
 		);
 	}
 
 	/**
-	 * Regex of a redirect for a web server, without delimiters; Apache wants it without the leading slash.
+	 * The rule for one redirect, or why there is none.
 	 *
 	 * @param array<string,mixed> $row    Redirect.
-	 * @param bool                $apache For Apache.
+	 * @param string              $format htaccess or nginx.
+	 * @param string              $base   Path of the home URL without trailing slash, '' at the root.
+	 * @return string|array{reason: string}
 	 */
-	private static function pattern( array $row, bool $apache ): string {
-		$path = Path::stored( $row['source'] )['path'];
-		if ( 'regex' === $row['match_type'] ) {
-			$pattern = $row['source'];
-		} elseif ( 'wildcard' === $row['match_type'] ) {
-			$pattern = '^' . implode( '(.*)', array_map( static fn( $part ) => preg_quote( $part, '#' ), explode( '*', $path ) ) ) . '$';
-		} else {
-			$quoted  = preg_quote( $row['ignore_slash'] && '/' !== $path ? rtrim( $path, '/' ) : $path, '#' );
-			$pattern = '^' . $quoted . ( $row['ignore_slash'] && '/' !== $path ? '/?' : '' ) . '$';
+	public static function rule( array $row, string $format, string $base ) {
+		$reason = self::unsupported( $row, $format, $base );
+		if ( '' !== $reason ) {
+			return array( 'reason' => $reason );
 		}
-		if ( $apache ) {
-			$pattern = (string) preg_replace( '#^\^/#', '^', $pattern );
+		$code   = (int) $row['status_code'];
+		$gone   = in_array( $code, Redirect_Store::NO_TARGET, true );
+		$target = $gone ? '' : self::target( $row );
+		if ( ! $gone && '' === $target ) {
+			return array( 'reason' => __( 'Its target is not published, so it does not redirect.', 'fair-redirect' ) );
 		}
-		return str_replace( ' ', '\ ', $pattern );
+		if ( ! $gone && preg_match( '#^[a-z][a-z0-9+.-]*://[^/]*\$#i', $target ) ) {
+			return array( 'reason' => __( 'A capture in its target could change the host the visitor is sent to.', 'fair-redirect' ) );
+		}
+		// A regex is no path: its ? are quantifiers, not the start of a query string.
+		$source = 'regex' === $row['match_type'] ? array(
+			'path'  => (string) $row['source'],
+			'query' => '',
+		) : Path::stored( (string) $row['source'] );
+		$path   = self::path_regex( $row, $source['path'], $base );
+		$query  = self::query_regex( $row, $source['query'] );
+		$pass   = 'pass' === $row['query_mode'];
+		$label  = sprintf( '# %d: %s -> %s', $row['id'], $row['source'], $gone ? (string) $code : $target . ' (' . $code . ')' );
+		return $label . "\n" . ( 'nginx' === $format
+			? self::nginx( $row, $path, $query, $target, $code, $pass )
+			: self::apache( $row, $path, $query, $target, $code, $pass ) );
 	}
 
 	/**
-	 * Target URL for a web server: `*` of wildcard targets becomes `$1`.
+	 * Why a web server cannot answer a redirect exactly like Fair Redirect, or ''.
+	 *
+	 * @param array<string,mixed> $row    Redirect.
+	 * @param string              $format htaccess or nginx.
+	 * @param string              $base   Path of the home URL.
+	 */
+	private static function unsupported( array $row, string $format, string $base ): string {
+		$source_query = 'regex' === $row['match_type'] ? '' : Path::stored( (string) $row['source'] )['query'];
+		$target_query = 'url' === $row['target_type'] && str_contains( (string) $row['target'], '?' );
+		$code         = (int) $row['status_code'];
+		$checks       = array(
+			array( ! $row['enabled'], __( 'It is turned off.', 'fair-redirect' ) ),
+			array( (bool) $row['conditions'], __( 'It has conditions, and a web server cannot check them.', 'fair-redirect' ) ),
+			array( $row['starts_at'] || $row['ends_at'], __( 'It has a start or end date, and a web server cannot check it.', 'fair-redirect' ) ),
+			array( 'pass' === $row['query_mode'] && '' !== $source_query, __( 'Its source has a query string that Fair Redirect leaves out when it passes the rest on; a web server cannot. Set the query string to Ignore or Exact to export it.', 'fair-redirect' ) ),
+			array( 'pass' === $row['query_mode'] && $target_query && ! in_array( $code, Redirect_Store::NO_TARGET, true ), __( 'Its target has a query string, and Fair Redirect keeps the target\'s arguments when it passes the visitor\'s on; a web server cannot. Set the query string to Ignore to export it.', 'fair-redirect' ) ),
+			array( 'regex' === $row['match_type'] && str_contains( (string) $row['source'], '\\?' ), __( 'Its regular expression tests the query string too, which the exported rules cannot do the same way.', 'fair-redirect' ) ),
+			array( 'nginx' === $format && 'regex' === $row['match_type'] && 'exact' === $row['query_mode'], __( 'Nginx cannot combine a regular expression with the query string setting Exact. Choose Pass on or Ignore.', 'fair-redirect' ) ),
+			array( '' !== $base && 'regex' === $row['match_type'] && ( ! str_starts_with( (string) $row['source'], '^/' ) || substr_count( (string) $row['source'], '^' ) > 1 ), __( 'On a site in a subfolder, only a regular expression that starts with ^/ can get the folder added.', 'fair-redirect' ) ),
+		);
+		foreach ( $checks as $check ) {
+			if ( $check[0] ) {
+				return $check[1];
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Regex for the whole request path, folder of the site included, without delimiters. Exact and
+	 * wildcard sources are quoted; a regex gets the folder after its ^/.
+	 *
+	 * @param array<string,mixed> $row  Redirect.
+	 * @param string              $path Path of the source.
+	 * @param string              $base Path of the home URL.
+	 */
+	private static function path_regex( array $row, string $path, string $base ): string {
+		if ( 'regex' === $row['match_type'] ) {
+			$regex = (string) $row['source'];
+			return '' === $base ? $regex : '^' . preg_quote( $base, '#' ) . substr( $regex, 1 );
+		}
+		$slash = $row['ignore_slash'] && '/' !== $path;
+		if ( $slash ) {
+			$path = rtrim( $path, '/' );
+		}
+		$quoted = implode( '(.*)', array_map( static fn( $part ) => preg_quote( $part, '#' ), explode( '*', $base . $path ) ) );
+		if ( 'exact' === $row['match_type'] ) {
+			$quoted = preg_quote( $base . $path, '#' );
+		}
+		return '^' . $quoted . ( $slash ? '/?' : '' ) . '$';
+	}
+
+	/**
+	 * Regex for the query string, anchored at its start, or '' when any query string will do. The
+	 * arguments of the source must be there, in any order; Exact allows no others.
+	 *
+	 * @param array<string,mixed> $row          Redirect.
+	 * @param string              $source_query Query of the source.
+	 */
+	private static function query_regex( array $row, string $source_query ): string {
+		$tokens = array();
+		foreach ( Path::args( $source_query ) as $key => $value ) {
+			foreach ( explode( '&', http_build_query( array( $key => $value ), '', '&', PHP_QUERY_RFC3986 ) ) as $token ) {
+				$tokens[] = $token;
+			}
+		}
+		$regex = implode( '', array_map( static fn( $token ) => '(?=(?:.*&)?' . preg_quote( $token, '#' ) . '(?:&|$))', $tokens ) );
+		if ( 'exact' === $row['query_mode'] ) {
+			$regex .= $tokens ? '[^&]*(?:&[^&]*){' . ( count( $tokens ) - 1 ) . '}$' : '$';
+		}
+		return '' === $regex ? '' : '^' . $regex;
+	}
+
+	/**
+	 * The target as Fair Redirect sends it, with $1 … $9 for the captures (a * of a wildcard target takes
+	 * them in order): absolute, and cleaned like wp_redirect() does.
 	 *
 	 * @param array<string,mixed> $row Redirect.
 	 */
 	private static function target( array $row ): string {
-		$target = 'url' === $row['target_type'] ? Path::absolute( (string) $row['target'] ) : Matcher::target( $row );
+		if ( 'url' !== $row['target_type'] ) {
+			return Matcher::target( $row );
+		}
+		$target = (string) $row['target'];
 		if ( 'wildcard' === $row['match_type'] ) {
 			$index  = 0;
-			$target = (string) preg_replace_callback(
-				'/\*/',
-				static function () use ( &$index ) {
-					return '$' . ( ++$index );
-				},
-				$target
-			);
+			$target = (string) preg_replace_callback( '/\*/', static fn() => '$' . ( ++$index ), $target );
 		}
-		return $target;
+		if ( 'exact' !== $row['match_type'] && ! preg_match( '#^[a-z][a-z0-9+.-]*:#i', $target ) ) {
+			$target = '/' . ltrim( $target, '/\\' );
+		}
+		// wp_redirect() cleans the URL and would drop the $ of the captures.
+		$target = (string) preg_replace( '/\$(\d)/', 'FAIRREDIRECTCAPTURE$1', Path::absolute( $target ) );
+		return (string) preg_replace( '/FAIRREDIRECTCAPTURE(\d)/', '\$$1', wp_sanitize_redirect( $target ) );
 	}
 
 	/**
-	 * One mod_rewrite rule.
+	 * One mod_rewrite rule. The path is tested on REQUEST_URI (decoded, with the folder of the site),
+	 * so the captures are %1 … %9; the query string on QUERY_STRING, before it, so they stay the path's.
 	 *
-	 * @param array<string,mixed> $row Redirect.
+	 * @param array<string,mixed> $row    Redirect.
+	 * @param string              $path   Path regex.
+	 * @param string              $query  Query regex or ''.
+	 * @param string              $target Target or '' for 410 and 451.
+	 * @param int                 $code   Status code.
+	 * @param bool                $pass   Whether the query string is passed on.
 	 */
-	private static function apache( array $row ): string {
-		$flags = array( 'L' );
-		if ( $row['ignore_case'] ) {
-			$flags[] = 'NC';
+	private static function apache( array $row, string $path, string $query, string $target, int $code, bool $pass ): string {
+		$quote = static fn( string $value ) => '"' . str_replace( '"', '\"', $value ) . '"';
+		$conds = array();
+		if ( '' !== $query ) {
+			$conds[] = 'RewriteCond %{QUERY_STRING} ' . $quote( $query );
+		} elseif ( 'exact' === $row['query_mode'] ) {
+			$conds[] = 'RewriteCond %{QUERY_STRING} ^$';
 		}
-		if ( in_array( $row['status_code'], Redirect_Store::NO_TARGET, true ) ) {
-			return 'RewriteRule ' . self::pattern( $row, true ) . ' - [' . implode( ',', array_merge( array( 410 === $row['status_code'] ? 'G' : 'R=451' ), $flags ) ) . ']';
-		}
-		$target = self::target( $row );
+		$conds[] = 'RewriteCond %{REQUEST_URI} ' . $quote( $path ) . ( $row['ignore_case'] ? ' [NC]' : '' );
 		if ( '' === $target ) {
-			return '';
+			return implode( "\n", $conds ) . "\nRewriteRule ^ - [" . ( 410 === $code ? 'G' : 'R=451' ) . ',L]';
 		}
-		$flags[] = 'R=' . $row['status_code'];
-		if ( 'ignore' === $row['query_mode'] ) {
-			$flags[] = 'QSD';
+		// A literal % or $ would read as a back-reference.
+		$substitution = (string) preg_replace( '/\$(\d)/', '%$1', str_replace( '%', '\%', $target ) );
+		$flags        = 'R=' . $code . ',L,NE';
+		if ( ! $pass ) {
+			return implode( "\n", $conds ) . "\nRewriteRule ^ " . $quote( $substitution ) . ' [' . $flags . ',QSD]';
 		}
-		return 'RewriteRule ' . self::pattern( $row, true ) . ' ' . str_replace( ' ', '%20', $target ) . ' [' . implode( ',', $flags ) . ']';
+		if ( ! str_contains( $substitution, '#' ) ) {
+			// Apache appends the query string of the request to a target without one.
+			return implode( "\n", $conds ) . "\nRewriteRule ^ " . $quote( $substitution ) . ' [' . $flags . ']';
+		}
+		// The query string goes before the fragment: one rule with a query string, one without.
+		list( $url, $fragment ) = explode( '#', $substitution, 2 );
+		return implode( "\n", array_merge( array( 'RewriteCond %{QUERY_STRING} .' ), $conds ) ) . "\nRewriteRule ^ " . $quote( $url . '?%{QUERY_STRING}#' . $fragment ) . ' [' . $flags . "]\n"
+			. implode( "\n", $conds ) . "\nRewriteRule ^ " . $quote( $substitution ) . ' [' . $flags . ',QSD]';
 	}
 
 	/**
-	 * One Nginx location.
+	 * One Nginx rule on the server level, where a return ends the request before any location. The path
+	 * is tested on $uri (decoded, with the folder of the site); with a query condition, path and query
+	 * together on "$uri?$args" (set once at the top of the export).
 	 *
-	 * @param array<string,mixed> $row Redirect.
+	 * @param array<string,mixed> $row    Redirect.
+	 * @param string              $path   Path regex.
+	 * @param string              $query  Query regex or ''.
+	 * @param string              $target Target or '' for 410 and 451.
+	 * @param int                 $code   Status code.
+	 * @param bool                $pass   Whether the query string is passed on.
 	 */
-	private static function nginx( array $row ): string {
-		$operator = $row['ignore_case'] ? '~*' : '~';
-		$location = 'location ' . $operator . ' "' . str_replace( '"', '\"', self::pattern( $row, false ) ) . '"';
-		if ( in_array( $row['status_code'], Redirect_Store::NO_TARGET, true ) ) {
-			return $location . ' { return ' . $row['status_code'] . '; }';
+	private static function nginx( array $row, string $path, string $query, string $target, int $code, bool $pass ): string {
+		// Nginx reads \\ and \" in a quoted string as \ and ".
+		$quote = static fn( string $value ) => '"' . str_replace( array( '\\\\', '"' ), array( '\\\\\\\\', '\\"' ), $value ) . '"';
+		$case  = $row['ignore_case'] ? '(?i)' : '';
+		if ( '' !== $query || 'exact' === $row['query_mode'] ) {
+			// The query part starts after the separating ?; its own ^ would never match there.
+			$query = '' === $query ? '$' : substr( $query, 1 );
+			$test  = '$fair_redirect_uri ~ ' . $quote( $case . substr( $path, 0, -1 ) . ( $case ? '(?-i)' : '' ) . '\?' . $query );
+		} else {
+			$test = '$uri ~ ' . $quote( $case . $path );
 		}
-		$target = self::target( $row );
 		if ( '' === $target ) {
-			return '';
+			$return = (string) $code;
+		} else {
+			$url = $target;
+			if ( $pass ) {
+				$url = str_contains( $target, '#' ) ? str_replace( '#', '$is_args$args#', $target ) : $target . '$is_args$args';
+			}
+			$return = $code . ' ' . $quote( $url );
 		}
-		$args = 'pass' === $row['query_mode'] ? '$is_args$args' : '';
-		return $location . ' { return ' . $row['status_code'] . ' "' . str_replace( '"', '%22', $target ) . $args . '"; }';
+		return 'if (' . $test . ') { return ' . $return . '; }';
 	}
 }
