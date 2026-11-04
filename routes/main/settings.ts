@@ -22,6 +22,7 @@ export type StoredSettings = {
 	short_prefix: string;
 	short_code: number;
 	short_nofollow: boolean;
+	country_source: string;
 	roles: string[];
 	keep_data: boolean;
 };
@@ -53,6 +54,7 @@ export const DEFAULTS: Settings = {
 	short_prefix: 'go',
 	short_code: 307,
 	short_nofollow: true,
+	country_source: 'none',
 	roles: [ 'administrator' ],
 	keep_data: false,
 };

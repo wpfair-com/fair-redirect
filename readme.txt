@@ -28,7 +28,7 @@ Free, no Pro version, no limits, no tracking.
 * 301, 302, 303, 307, 308, and 410 or 451 for pages that are gone.
 * Target a URL, or a post or page that keeps working when its URL changes.
 * Ignore upper and lower case, a trailing slash, or the query string; or pass the query string on.
-* Conditions: logged in or out, user role, device, browser language, referrer, cookie, user agent, and "only when the page does not exist".
+* Conditions: logged in or out, user role, device, browser language, country, time of day, weekday, referrer, cookie, user agent, and "only when the page does not exist". The country comes from your host or CDN, such as Cloudflare, chosen in the settings; Fair Redirect looks up no IP address.
 * Start and end date per redirect, groups and notes.
 * Paste a full URL as source: the domain is removed for you.
 

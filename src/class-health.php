@@ -21,7 +21,8 @@ class Health {
 	const MAX_CHECKED = 5000;
 
 	/**
-	 * A visitor without login, cookies or referrer on a desktop browser; the tester can override parts.
+	 * A visitor without login, cookies, referrer or known country on a desktop browser, now; the tester can
+	 * override parts.
 	 *
 	 * @param array<string,mixed> $overrides Context values.
 	 * @return array<string,mixed>
@@ -37,6 +38,9 @@ class Health {
 				'agent'     => 'Mozilla/5.0',
 				'cookies'   => array(),
 				'not_found' => false,
+				'country'   => '',
+				'weekday'   => (int) wp_date( 'N' ),
+				'minute'    => (int) wp_date( 'G' ) * 60 + (int) wp_date( 'i' ),
 			),
 			$overrides
 		);

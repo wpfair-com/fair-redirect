@@ -117,6 +117,25 @@ export function useSettingsForm( onChanged: () => void ) {
 	};
 }
 
+/** Where the country condition may read the country (Conditions::COUNTRY_SOURCES). */
+const COUNTRY_SOURCES = [
+	{
+		value: 'none',
+		label: __(
+			'None, the country condition never applies',
+			'fair-redirect'
+		),
+	},
+	{ value: 'cloudflare', label: 'Cloudflare' },
+	{ value: 'cloudfront', label: 'Amazon CloudFront' },
+	{ value: 'vercel', label: 'Vercel' },
+	{ value: 'appengine', label: 'Google App Engine' },
+	{
+		value: 'geoip',
+		label: __( 'GeoIP module of the web server', 'fair-redirect' ),
+	},
+];
+
 export type SettingsForm = ReturnType< typeof useSettingsForm >;
 
 export function SettingsTab( {
@@ -128,14 +147,25 @@ export function SettingsTab( {
 } ) {
 	const { state, draft, set, load, saveError, errors } = form;
 	const [ roles, setRoles ] = useState< Record< string, string > >( {} );
+	// Country sources that carry a country on this request (Conditions::detected_sources()).
+	const [ detected, setDetected ] = useState< string[] >( [] );
 	useEffect( () => {
-		apiFetch< { role?: { values?: Record< string, string > } } >( {
+		apiFetch< {
+			role?: { values?: Record< string, string > };
+			country?: { detected?: string[] };
+		} >( {
 			path: `${ NS }/conditions`,
 		} ).then(
-			( types ) => setRoles( types.role?.values ?? {} ),
+			( types ) => {
+				setRoles( types.role?.values ?? {} );
+				setDetected( types.country?.detected ?? [] );
+			},
 			() => {}
 		);
 	}, [] );
+	const sourceLabel = ( value: string ) =>
+		COUNTRY_SOURCES.find( ( source ) => source.value === value )?.label ??
+		value;
 
 	const toggle = (
 		key: keyof Settings,
@@ -251,6 +281,55 @@ export function SettingsTab( {
 										query_mode:
 											value as Settings[ 'query_mode' ],
 									} )
+								}
+							/>
+						}
+					/>
+				</SettingsGroup>
+
+				<SettingsGroup
+					title={ __( 'Conditions', 'fair-redirect' ) }
+					description={ __(
+						'What the conditions of redirects may read.',
+						'fair-redirect'
+					) }
+				>
+					<SettingRow
+						label={ __( 'Country source', 'fair-redirect' ) }
+						description={
+							<>
+								{ __(
+									'Where the country condition reads the visitor’s country. Choose only what your host or CDN sets on every request: a visitor can send any other header.',
+									'fair-redirect'
+								) }{ ' ' }
+								{ detected.length > 0
+									? sprintf(
+											/* translators: %s: names of hosts or CDNs, separated by commas */
+											__(
+												'Found on this request: %s.',
+												'fair-redirect'
+											),
+											detected
+												.map( sourceLabel )
+												.join( ', ' )
+										)
+									: __(
+											'This request carries no country from a host or CDN.',
+											'fair-redirect'
+										) }
+							</>
+						}
+						control={
+							<Select
+								label={ __(
+									'Country source',
+									'fair-redirect'
+								) }
+								hideLabelFromVision
+								items={ COUNTRY_SOURCES }
+								value={ draft.country_source }
+								onChange={ ( value ) =>
+									set( { country_source: String( value ) } )
 								}
 							/>
 						}

@@ -35,7 +35,15 @@ import { DEFAULTS, loadSettings } from './settings';
 
 type ConditionTypes = Record<
 	string,
-	{ label: string; operators: string[]; values?: Record< string, string > }
+	{
+		label: string;
+		operators: string[];
+		values?: Record< string, string >;
+		/** Format of a free-text value. */
+		help?: string;
+		/** Why the condition cannot apply on this site. */
+		warning?: string;
+	}
 >;
 
 const OPERATORS: Record< string, string > = {
@@ -681,160 +689,196 @@ export function Editor( {
 										return (
 											<Stack
 												key={ index }
-												direction="row"
-												gap="sm"
-												align="end"
+												direction="column"
+												gap="xs"
 											>
-												<Select
-													label={ __(
-														'Condition',
-														'fair-redirect'
-													) }
-													items={ Object.entries(
-														types
-													).map(
-														( [ value, t ] ) => ( {
-															value,
-															label: t.label,
-														} )
-													) }
-													value={ condition.type }
-													onChange={ ( value ) =>
-														setCondition( index, {
-															type: String(
-																value
-															),
-															operator:
-																types[
-																	String(
-																		value
-																	)
-																]
-																	?.operators[ 0 ] ??
-																'is',
-															value:
-																Object.keys(
-																	types[
-																		String(
-																			value
-																		)
-																	]?.values ??
-																		{}
-																)[ 0 ] ?? '',
-														} )
-													}
-												/>
-												{ type &&
-													type.operators.length >
-														1 && (
-														<Select
-															label={ __(
-																'Operator',
-																'fair-redirect'
-															) }
-															items={ type.operators.map(
-																( op ) => ( {
-																	value: op,
-																	label:
-																		OPERATORS[
-																			op
-																		] ?? op,
-																} )
-															) }
-															value={
-																condition.operator
-															}
-															onChange={ (
-																value
-															) =>
-																setCondition(
-																	index,
-																	{
-																		operator:
-																			String(
-																				value
-																			),
-																	}
-																)
-															}
-														/>
-													) }
-												{ type?.values ? (
-													Object.keys( type.values )
-														.length > 1 && (
-														<Select
-															label={ __(
-																'Value',
-																'fair-redirect'
-															) }
-															items={ Object.entries(
-																type.values
-															).map(
-																( [
-																	value,
-																	label,
-																] ) => ( {
-																	value,
-																	label,
-																} )
-															) }
-															value={
-																condition.value
-															}
-															onChange={ (
-																value
-															) =>
-																setCondition(
-																	index,
-																	{
-																		value: String(
-																			value
-																		),
-																	}
-																)
-															}
-														/>
-													)
-												) : (
-													<InputControl
+												<Stack
+													direction="row"
+													gap="sm"
+													align="end"
+												>
+													<Select
 														label={ __(
-															'Value',
+															'Condition',
 															'fair-redirect'
 														) }
-														value={
-															condition.value
-														}
-														onValueChange={ (
-															value
-														) =>
+														items={ Object.entries(
+															types
+														).map(
+															( [
+																value,
+																t,
+															] ) => ( {
+																value,
+																label: t.label,
+															} )
+														) }
+														value={ condition.type }
+														onChange={ ( value ) =>
 															setCondition(
 																index,
 																{
-																	value,
+																	type: String(
+																		value
+																	),
+																	operator:
+																		types[
+																			String(
+																				value
+																			)
+																		]
+																			?.operators[ 0 ] ??
+																		'is',
+																	value:
+																		Object.keys(
+																			types[
+																				String(
+																					value
+																				)
+																			]
+																				?.values ??
+																				{}
+																		)[ 0 ] ??
+																		'',
 																}
 															)
 														}
 													/>
-												) }
-												<IconButton
-													icon={ closeSmall }
-													label={ __(
-														'Remove condition',
-														'fair-redirect'
+													{ type &&
+														type.operators.length >
+															1 && (
+															<Select
+																label={ __(
+																	'Operator',
+																	'fair-redirect'
+																) }
+																items={ type.operators.map(
+																	(
+																		op
+																	) => ( {
+																		value: op,
+																		label:
+																			OPERATORS[
+																				op
+																			] ??
+																			op,
+																	} )
+																) }
+																value={
+																	condition.operator
+																}
+																onChange={ (
+																	value
+																) =>
+																	setCondition(
+																		index,
+																		{
+																			operator:
+																				String(
+																					value
+																				),
+																		}
+																	)
+																}
+															/>
+														) }
+													{ type?.values ? (
+														Object.keys(
+															type.values
+														).length > 1 && (
+															<Select
+																label={ __(
+																	'Value',
+																	'fair-redirect'
+																) }
+																items={ Object.entries(
+																	type.values
+																).map(
+																	( [
+																		value,
+																		label,
+																	] ) => ( {
+																		value,
+																		label,
+																	} )
+																) }
+																value={
+																	condition.value
+																}
+																onChange={ (
+																	value
+																) =>
+																	setCondition(
+																		index,
+																		{
+																			value: String(
+																				value
+																			),
+																		}
+																	)
+																}
+															/>
+														)
+													) : (
+														<InputControl
+															label={ __(
+																'Value',
+																'fair-redirect'
+															) }
+															value={
+																condition.value
+															}
+															onValueChange={ (
+																value
+															) =>
+																setCondition(
+																	index,
+																	{
+																		value,
+																	}
+																)
+															}
+														/>
 													) }
-													variant="minimal"
-													tone="neutral"
-													onClick={ () =>
-														set( {
-															conditions:
-																conditions.filter(
-																	( _, i ) =>
-																		i !==
-																		index
-																),
-														} )
-													}
-												/>
+													<IconButton
+														icon={ closeSmall }
+														label={ __(
+															'Remove condition',
+															'fair-redirect'
+														) }
+														variant="minimal"
+														tone="neutral"
+														onClick={ () =>
+															set( {
+																conditions:
+																	conditions.filter(
+																		(
+																			_,
+																			i
+																		) =>
+																			i !==
+																			index
+																	),
+															} )
+														}
+													/>
+												</Stack>
+												{ type?.help &&
+													! type.values && (
+														<Text
+															variant="body-sm"
+															className="fair-muted"
+														>
+															{ type.help }
+														</Text>
+													) }
+												{ type?.warning && (
+													<Notice.Root intent="warning">
+														<Notice.Description>
+															{ type.warning }
+														</Notice.Description>
+													</Notice.Root>
+												) }
 											</Stack>
 										);
 									} ) }

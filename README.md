@@ -17,7 +17,7 @@ Requires WordPress 7.0 and PHP 8.2 or later.
 
 - **Redirects:** exact, wildcard (`/blog/*` to `/news/*`) and regular expressions with `$1`. Status codes 301, 302, 303, 307 and 308, or 410 and 451 for pages that are gone. The target can be a URL or a post, page or term, which keeps working when its URL changes.
 - **Matching:** ignore upper and lower case, a trailing slash or the query string, or pass the query string on.
-- **Conditions and schedules:** logged in or out, user role, device, browser language, referrer, cookie, user agent, and "only when the page does not exist". Start and end date per redirect, groups and notes.
+- **Conditions and schedules:** logged in or out, user role, device, browser language, country (from your host or CDN, chosen in the settings; no IP lookup), time of day, weekday, referrer, cookie, user agent, and "only when the page does not exist". Start and end date per redirect, groups and notes.
 - **Automatic redirects:** when the URL of a published post, page or term changes, the old URL redirects to the content. Changing it back removes the redirect. Trashing published content offers to redirect its URL or mark it as gone.
 - **Short links:** links like `example.com/go/partner` with a prefix of your choice, nofollow for sponsored links, clicks per day and the referring domains.
 - **404 log:** one entry per URL with a counter, so a scan cannot fill the database. Bots and typical attack scans are left out. Suggested targets from your posts, and many URLs redirected at once.
@@ -75,6 +75,7 @@ wp fair-redirect import redirection --dry-run
 | `fair_redirect_404` | action | a request ended in a 404 and no redirect applied |
 | `fair_redirect_redirects_changed` | action | redirects were added, changed or deleted, for example to clear a page cache |
 | `fair_redirect_protected_paths` | filter | paths that are never redirected |
+| `fair_redirect_country_header` | filter | the server variable that holds the visitor's country, for hosts with their own header |
 | `fair_redirect_import_sources` | filter | add an import source |
 | `fair_redirect_migration_failed` | action | a database migration failed |
 

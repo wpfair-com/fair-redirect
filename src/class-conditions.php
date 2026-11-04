@@ -19,9 +19,10 @@ class Conditions {
 	const MAX = 5;
 
 	/**
-	 * Types and the operators they allow. `value` is free text unless the type lists values.
+	 * Types and the operators they allow. `value` is free text unless the type lists values; `help` explains a
+	 * free-text format, `warning` says why a condition cannot apply on this site.
 	 *
-	 * @return array<string,array{label: string, operators: string[], values?: array<string,string>}>
+	 * @return array<string,array{label: string, operators: string[], values?: array<string,string>, help?: string, warning?: string}>
 	 */
 	public static function types(): array {
 		$roles = array();
@@ -66,6 +67,35 @@ class Conditions {
 				'label'     => __( 'User agent', 'fair-redirect' ),
 				'operators' => array( 'contains', 'not_contains' ),
 			),
+			'country'   => array_filter(
+				array(
+					'label'     => __( 'Country', 'fair-redirect' ),
+					'operators' => array( 'is', 'not' ),
+					'help'      => __( 'Two-letter country codes, separated by commas, for example DE, AT, CH. The country comes from your host or CDN, as chosen in the settings; Fair Redirect looks up no IP address.', 'fair-redirect' ),
+					'warning'   => '' === self::country_header() ? __( 'Choose where the country comes from under Settings, Conditions. Until then this condition never applies.', 'fair-redirect' ) : '',
+					'detected'  => self::detected_sources(),
+				)
+			),
+			'time'      => array(
+				'label'     => __( 'Time of day', 'fair-redirect' ),
+				'operators' => array( 'is', 'not' ),
+				'help'      => __( 'From and to in the time zone of the site, for example 09:00-17:00 or 22:00-06:00.', 'fair-redirect' ),
+			),
+			'weekday'   => array(
+				'label'     => __( 'Weekday', 'fair-redirect' ),
+				'operators' => array( 'is', 'not' ),
+				'values'    => array(
+					'1-5' => __( 'Monday to Friday', 'fair-redirect' ),
+					'6-7' => __( 'Saturday and Sunday', 'fair-redirect' ),
+					'1'   => __( 'Monday', 'fair-redirect' ),
+					'2'   => __( 'Tuesday', 'fair-redirect' ),
+					'3'   => __( 'Wednesday', 'fair-redirect' ),
+					'4'   => __( 'Thursday', 'fair-redirect' ),
+					'5'   => __( 'Friday', 'fair-redirect' ),
+					'6'   => __( 'Saturday', 'fair-redirect' ),
+					'7'   => __( 'Sunday', 'fair-redirect' ),
+				),
+			),
 			'not_found' => array(
 				'label'     => __( 'Only when the page does not exist', 'fair-redirect' ),
 				'operators' => array( 'is' ),
@@ -90,7 +120,7 @@ class Conditions {
 			}
 			$type     = $types[ $condition['type'] ];
 			$operator = in_array( $condition['operator'] ?? '', $type['operators'], true ) ? $condition['operator'] : $type['operators'][0];
-			$value    = sanitize_text_field( (string) ( $condition['value'] ?? '' ) );
+			$value    = self::value( $condition['type'], sanitize_text_field( (string) ( $condition['value'] ?? '' ) ) );
 			if ( isset( $type['values'] ) && ! isset( $type['values'][ $value ] ) ) {
 				$value = (string) array_key_first( $type['values'] );
 			}
@@ -105,6 +135,91 @@ class Conditions {
 		}
 		// Not cut to MAX here: dropping a condition would widen the redirect. Redirect_Store::validate() refuses it.
 		return $clean;
+	}
+
+	/**
+	 * A free-text value in its stored form, or an empty string when it is not valid (the condition is then
+	 * left out and the redirect refused). Country: upper-case codes joined by commas. Time: HH:MM-HH:MM.
+	 *
+	 * @param string $type  Condition type.
+	 * @param string $value Sanitized text.
+	 */
+	private static function value( string $type, string $value ): string {
+		switch ( $type ) {
+			case 'country':
+				$codes = array_filter( array_map( 'trim', explode( ',', strtoupper( $value ) ) ) );
+				foreach ( $codes as $code ) {
+					if ( ! preg_match( '/^[A-Z]{2}$/', $code ) ) {
+						return '';
+					}
+				}
+				return implode( ',', array_unique( $codes ) );
+			case 'time':
+				$value = preg_replace( '/\s+/', '', $value );
+				if ( ! preg_match( '/^([01]\d|2[0-3]):([0-5]\d)-([01]\d|2[0-3]):([0-5]\d)$/', $value, $m ) || $m[1] . $m[2] === $m[3] . $m[4] ) {
+					return '';
+				}
+				return $value;
+			default:
+				return $value;
+		}
+	}
+
+	/**
+	 * Where a host or CDN puts the visitor's country, by the setting `country_source`. Every one is a value a
+	 * visitor could also send; it is trusted only when the site owner chose it, because their host or CDN
+	 * overwrites it on every request.
+	 */
+	const COUNTRY_SOURCES = array(
+		'cloudflare' => 'HTTP_CF_IPCOUNTRY',
+		'cloudfront' => 'HTTP_CLOUDFRONT_VIEWER_COUNTRY',
+		'vercel'     => 'HTTP_X_VERCEL_IP_COUNTRY',
+		'appengine'  => 'HTTP_X_APPENGINE_COUNTRY',
+		'geoip'      => 'GEOIP_COUNTRY_CODE',
+	);
+
+	/**
+	 * The visitor's country as a two-letter code from the source chosen in the settings, or an empty
+	 * string. Unknown (`XX`) and Tor (`T1`) count as none. No IP lookup and no external service.
+	 */
+	public static function country(): string {
+		$key = self::country_header();
+		return '' === $key ? '' : self::country_code( $key );
+	}
+
+	/**
+	 * The key of $_SERVER the country is read from, or an empty string when no source is chosen.
+	 */
+	private static function country_header(): string {
+		$source = (string) ( fair_redirect_get_settings()['country_source'] ?? 'none' );
+		/**
+		 * The server variable that holds the visitor's country, for a host with its own header. Return a key
+		 * of $_SERVER only when the host sets it on every request, or an empty string for none.
+		 *
+		 * @param string $key    Key of $_SERVER from the setting, or an empty string.
+		 * @param string $source The setting `country_source`.
+		 */
+		return (string) apply_filters( 'fair_redirect_country_header', self::COUNTRY_SOURCES[ $source ] ?? '', $source );
+	}
+
+	/**
+	 * The sources that carry a country on the current request, so the settings can say what the host sends.
+	 *
+	 * @return string[] Keys of COUNTRY_SOURCES.
+	 */
+	public static function detected_sources(): array {
+		return array_keys( array_filter( self::COUNTRY_SOURCES, static fn( string $key ): bool => '' !== self::country_code( $key ) ) );
+	}
+
+	/**
+	 * A valid country code from one server variable, or an empty string.
+	 *
+	 * @param string $key Key of $_SERVER.
+	 */
+	private static function country_code( string $key ): string {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated against two letters right below.
+		$code = isset( $_SERVER[ $key ] ) ? strtoupper( trim( wp_unslash( (string) $_SERVER[ $key ] ) ) ) : '';
+		return preg_match( '/^[A-Z]{2}$/', $code ) && 'XX' !== $code ? $code : '';
 	}
 
 	/**
@@ -124,6 +239,10 @@ class Conditions {
 			'agent'     => isset( $_SERVER['HTTP_USER_AGENT'] ) ? wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) : '',
 			'cookies'   => array_keys( $_COOKIE ),
 			'not_found' => is_404(),
+			'country'   => self::country(),
+			// Site time: ISO weekday (1 = Monday) and minutes since midnight.
+			'weekday'   => (int) wp_date( 'N' ),
+			'minute'    => (int) wp_date( 'G' ) * 60 + (int) wp_date( 'i' ),
 		);
 		// phpcs:enable
 	}
@@ -170,6 +289,26 @@ class Conditions {
 				break;
 			case 'cookie':
 				$result = in_array( $value, (array) $context['cookies'], true );
+				break;
+			case 'country':
+				// Without a known country the condition does not apply, whichever the operator.
+				if ( '' === (string) ( $context['country'] ?? '' ) ) {
+					return false;
+				}
+				$result = in_array( $context['country'], explode( ',', $value ), true );
+				break;
+			case 'time':
+				list( $from, $to ) = array_map(
+					static fn( string $time ): int => (int) substr( $time, 0, 2 ) * 60 + (int) substr( $time, 3, 2 ),
+					explode( '-', $value )
+				);
+				$now               = (int) ( $context['minute'] ?? 0 );
+				$result            = $from < $to ? ( $now >= $from && $now < $to ) : ( $now >= $from || $now < $to );
+				break;
+			case 'weekday':
+				$day    = (int) ( $context['weekday'] ?? 0 );
+				$range  = array_map( 'intval', explode( '-', $value ) );
+				$result = $day >= $range[0] && $day <= ( $range[1] ?? $range[0] );
 				break;
 			case 'not_found':
 				return (bool) $context['not_found'];

@@ -47,6 +47,11 @@ class Tools_Controller extends Controller {
 					'mobile'    => array( 'type' => 'boolean' ),
 					'language'  => array( 'type' => 'string' ),
 					'referrer'  => array( 'type' => 'string' ),
+					'country'   => array(
+						'description' => __( 'Two-letter country code the visitor comes from.', 'fair-redirect' ),
+						'type'        => 'string',
+						'pattern'     => '^[A-Za-z]{2}$',
+					),
 				),
 			)
 		);
@@ -115,6 +120,10 @@ class Tools_Controller extends Controller {
 			if ( $request[ $key ] ) {
 				$context[ $key ] = strtolower( (string) $request[ $key ] );
 			}
+		}
+		// `XX` means unknown, as in Conditions::country().
+		if ( $request['country'] && 'XX' !== strtoupper( (string) $request['country'] ) ) {
+			$context['country'] = strtoupper( (string) $request['country'] );
 		}
 		return rest_ensure_response( Health::trace( (string) $request['url'], $context ) );
 	}
