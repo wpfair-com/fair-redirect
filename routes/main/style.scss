@@ -298,3 +298,10 @@
 	}
 }
 
+
+// QR code preview (#62): square, as large as the dialog allows, never blurred.
+.fair-qr {
+	width: min(16rem, 100%);
+	height: auto;
+	image-rendering: pixelated;
+}

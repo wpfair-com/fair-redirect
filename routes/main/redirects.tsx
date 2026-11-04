@@ -35,6 +35,7 @@ import {
 	originLabel,
 } from './labels';
 import { Select } from './select';
+import { QrDialog } from './qr-dialog';
 import { ServerExport } from './server-export';
 
 /** One empty list for every render, so memos do not run again. */
@@ -80,6 +81,8 @@ export function RedirectList( {
 	const setItems = ( update: ( rows: Redirect[] ) => Redirect[] ) =>
 		cached.setData( ( rows ) => update( rows ?? [] ) );
 	const [ editing, setEditing ] = useState< Redirect | null >( null );
+	// Short link whose QR code is shown (#62).
+	const [ qr, setQr ] = useState< Redirect | null >( null );
 	const [ creating, setCreating ] = useState(
 		() => ! isShort && !! sourceFromUrl()
 	);
@@ -422,6 +425,11 @@ export function RedirectList( {
 		...( isShort
 			? [
 					{
+						id: 'qr',
+						label: __( 'QR code', 'fair-redirect' ),
+						callback: ( [ item ]: Redirect[] ) => setQr( item ),
+					},
+					{
 						id: 'copy',
 						label: __( 'Copy link', 'fair-redirect' ),
 						icon: copy,
@@ -732,6 +740,7 @@ export function RedirectList( {
 				ids={ exporting }
 				onClose={ () => setExporting( [] ) }
 			/>
+			<QrDialog link={ qr } onClose={ () => setQr( null ) } />
 			<Editor
 				groups={ groups.map( ( g ) => g.value ) }
 				open={ !! editing || creating }

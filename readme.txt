@@ -38,7 +38,7 @@ When the URL of a published post, page, child page, category or tag changes, Fai
 
 = Short links =
 
-Links like `example.com/go/partner` with a prefix of your choice, nofollow for sponsored links, and a chart of clicks per day with the referring domains.
+Links like `example.com/go/partner` with a prefix of your choice, nofollow for sponsored links, and a chart of clicks per day with the referring domains. Each short link has a QR code to download as SVG or PNG, made in your browser.
 
 = 404 log =
 
