@@ -58,11 +58,11 @@ Redirection, Rank Math, Yoast SEO Premium, All in One SEO Pro, SEOPress, SiteSEO
 
 The import only reads. The other plugin's data stays as it is, you see every redirect before it comes in, and one import can be undone as a whole.
 
-Yoast SEO Premium and All in One SEO Pro do not document their formats. Their importers follow what other plugins read from them and are not yet checked against real data. Check the preview before you import.
+All in One SEO Pro does not document its format. Its importer follows what other plugins read from it and is not yet checked against real data. Check the preview before you import.
 
 = Speed =
 
-One indexed database query per page view at most, none when there are no redirects. Wildcard and regex redirects come from a cache.
+A page view without a redirect costs no database query on sites with up to 10,000 redirects, and one indexed query above. Wildcard and regex redirects come from a compiled cache.
 
 = Source code =
 

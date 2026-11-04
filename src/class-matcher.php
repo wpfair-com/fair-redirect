@@ -30,7 +30,10 @@ class Matcher {
 		$now     = gmdate( 'Y-m-d H:i:s' );
 
 		if ( $cache['exact'] > 0 ) {
-			foreach ( Redirect_Store::find_exact( Path::candidates( $request['path'] ) ) as $row ) {
+			$hashes = Path::candidates( $request['path'] );
+			// Most page views have no redirect; the filter answers that without a query.
+			$rows = null === $cache['filter'] || self::in_filter( $cache['filter'], $hashes ) ? Redirect_Store::find_exact( $hashes ) : array();
+			foreach ( $rows as $row ) {
 				if ( in_array( $row['id'], $skip, true ) ) {
 					continue;
 				}
@@ -45,12 +48,30 @@ class Matcher {
 			}
 		}
 
-		foreach ( $cache['patterns'] as $row ) {
-			if ( in_array( $row['id'], $skip, true ) ) {
+		if ( ! $cache['patterns'] ) {
+			return null;
+		}
+		// Only patterns whose source can match this path: those under its first segment and those that
+		// require none, in their order; then the literal start of the source before the regex runs.
+		$lower = strtolower( $request['path'] );
+		foreach ( self::merge( $cache['index'][ self::segment( $request['path'], true ) ] ?? array(), $cache['any'] ) as $i ) {
+			list( $id, $regex, $prefix, $with_query, $ignore_case ) = $cache['patterns'][ $i ];
+			if ( in_array( $id, $skip, true ) || ( '' !== $prefix && ! str_starts_with( $ignore_case ? $lower : $request['path'], $prefix ) ) ) {
 				continue;
 			}
-			$captures = self::captures( $row, $request );
+			$captures = self::run(
+				array(
+					'regex'      => $regex,
+					'with_query' => $with_query,
+				),
+				$request
+			);
 			if ( null === $captures ) {
+				continue;
+			}
+			// The cache holds only what the match needs; the redirect itself comes by its primary key.
+			$row = Redirect_Store::get( $id );
+			if ( ! $row ) {
 				continue;
 			}
 			$result = self::evaluate( $row, 'regex' === $row['match_type'] ? '' : Path::stored( $row['source'] )['query'], $captures, $request, $context, $now );
@@ -62,28 +83,158 @@ class Matcher {
 	}
 
 	/**
-	 * Captures of a wildcard or regex redirect for the request, or null when it does not match.
+	 * What find() needs of a wildcard or regex redirect, computed once when the cache is built: the full
+	 * regex, whether it is matched against path and query, and the literal start every matching path has
+	 * (lower case when the redirect ignores case, '' when the source has none).
 	 *
-	 * @param array<string,mixed>                $row     Redirect.
-	 * @param array{path: string, query: string} $request Request.
-	 * @return string[]|null
+	 * @param array<string,mixed> $row Redirect.
+	 * @return array{regex: string, with_query: bool, prefix: string}
 	 */
-	public static function captures( array $row, array $request ): ?array {
+	public static function compile( array $row ): array {
 		if ( 'wildcard' === $row['match_type'] ) {
 			$source  = Path::stored( $row['source'] )['path'];
 			$pattern = implode( '(.*)', array_map( static fn( $part ) => preg_quote( $part, '~' ), explode( '*', $source ) ) );
 			if ( $row['ignore_slash'] && '/' !== $source ) {
 				$pattern = rtrim( $pattern, '/' ) . '/?';
 			}
-			$regex   = '~^' . $pattern . '$~u' . ( $row['ignore_case'] ? 'i' : '' );
-			$subject = $request['path'];
+			$regex = '~^' . $pattern . '$~u' . ( $row['ignore_case'] ? 'i' : '' );
+			$query = false;
+			$star  = strpos( $source, '*' );
+			// Without a star the whole path is literal, except the slash at the end the flag makes optional.
+			$prefix = false === $star ? rtrim( $source, '/' ) : substr( $source, 0, $star );
 		} else {
-			$regex = Redirect_Store::regex( $row['source'], $row['ignore_case'] );
-			// A pattern that mentions the query is matched against path and query.
-			$subject = str_contains( $row['source'], '\?' ) && '' !== $request['query'] ? $request['path'] . '?' . $request['query'] : $request['path'];
+			$regex  = Redirect_Store::regex( $row['source'], $row['ignore_case'] );
+			$query  = str_contains( $row['source'], '\?' );
+			$prefix = self::literal( $row['source'] );
 		}
+		if ( $row['ignore_case'] ) {
+			// Case folding beyond ASCII is left to the regex.
+			$prefix = strtolower( (string) preg_replace( '/[^\x00-\x7F].*$/s', '', $prefix ) );
+		}
+		return array(
+			'regex'      => $regex,
+			'with_query' => $query,
+			'prefix'     => $prefix,
+		);
+	}
+
+	/**
+	 * The literal start of a regex that every match has: after `^/`, up to the first character with a
+	 * meaning; a character followed by a quantifier is optional, so it is left out. '' for a regex with
+	 * an alternative (`|`) or without `^/`.
+	 *
+	 * @param string $pattern Regex without delimiters.
+	 */
+	private static function literal( string $pattern ): string {
+		if ( ! str_starts_with( $pattern, '^/' ) || str_contains( $pattern, '|' ) ) {
+			return '';
+		}
+		$literal = '';
+		$length  = strlen( $pattern );
+		for ( $i = 1; $i < $length; $i++ ) {
+			$char = $pattern[ $i ];
+			if ( str_contains( '\\.[](){}*+?^$', $char ) ) {
+				if ( str_contains( '*+?{', $char ) ) {
+					$literal = substr( $literal, 0, -1 );
+				}
+				break;
+			}
+			$literal .= $char;
+		}
+		return $literal;
+	}
+
+	/**
+	 * First path segment in lower case: of a request path (`/a/b` and `/a` give `a`), or of a pattern's
+	 * prefix, where it counts only when the prefix closes it with a slash (`/a/` gives `a`, `/a` gives '').
+	 *
+	 * @param string $path    Path or prefix.
+	 * @param bool   $request Whether it is a request path.
+	 */
+	public static function segment( string $path, bool $request ): string {
+		if ( ! str_starts_with( $path, '/' ) ) {
+			return '';
+		}
+		$end = strpos( $path, '/', 1 );
+		if ( false === $end ) {
+			return $request ? strtolower( substr( $path, 1 ) ) : '';
+		}
+		return strtolower( substr( $path, 1, $end - 1 ) );
+	}
+
+	/**
+	 * Two ascending lists of cache positions merged into one, so the order of the redirects holds.
+	 *
+	 * @param int[] $a List.
+	 * @param int[] $b List.
+	 * @return int[]
+	 */
+	private static function merge( array $a, array $b ): array {
+		if ( ! $a || ! $b ) {
+			return $a ? $a : $b;
+		}
+		$merged = array();
+		$i      = 0;
+		$j      = 0;
+		$count  = array( count( $a ), count( $b ) );
+		while ( $i < $count[0] || $j < $count[1] ) {
+			$merged[] = $j >= $count[1] || ( $i < $count[0] && $a[ $i ] < $b[ $j ] ) ? $a[ $i++ ] : $b[ $j++ ];
+		}
+		return $merged;
+	}
+
+	/**
+	 * Whether one of the hashes may belong to an exact redirect: binary search for its first 8
+	 * characters in the sorted filter of the cache. A false yes costs one query, a no is always right.
+	 *
+	 * @param string   $filter Sorted starts of the hashes, 8 characters each.
+	 * @param string[] $hashes Hashes of the request.
+	 */
+	private static function in_filter( string $filter, array $hashes ): bool {
+		$count = intdiv( strlen( $filter ), 8 );
+		foreach ( $hashes as $hash ) {
+			$start = substr( $hash, 0, 8 );
+			$low   = 0;
+			$high  = $count - 1;
+			while ( $low <= $high ) {
+				$middle  = ( $low + $high ) >> 1;
+				$compare = strcmp( substr( $filter, $middle * 8, 8 ), $start );
+				if ( 0 === $compare ) {
+					return true;
+				}
+				if ( $compare < 0 ) {
+					$low = $middle + 1;
+				} else {
+					$high = $middle - 1;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Captures of a wildcard or regex redirect for the request, or null when it does not match.
+	 *
+	 * @param array<string,mixed>                $row     Redirect, compiled (cache) or as stored.
+	 * @param array{path: string, query: string} $request Request.
+	 * @return string[]|null
+	 */
+	public static function captures( array $row, array $request ): ?array {
+		return self::run( isset( $row['regex'] ) ? $row : $row + self::compile( $row ), $request );
+	}
+
+	/**
+	 * Runs the compiled regex of a redirect.
+	 *
+	 * @param array<string,mixed>                $row     Compiled redirect.
+	 * @param array{path: string, query: string} $request Request.
+	 * @return string[]|null
+	 */
+	private static function run( array $row, array $request ): ?array {
+		// A pattern that mentions the query is matched against path and query.
+		$subject = $row['with_query'] && '' !== $request['query'] ? $request['path'] . '?' . $request['query'] : $request['path'];
 		set_error_handler( static fn() => true ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- an invalid stored pattern must never break a page view.
-		$matched = preg_match( $regex, $subject, $matches );
+		$matched = preg_match( $row['regex'], $subject, $matches );
 		restore_error_handler();
 		return 1 === $matched ? array_slice( $matches, 1 ) : null;
 	}

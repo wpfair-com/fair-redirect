@@ -62,7 +62,7 @@ Most `@wordpress/*` packages are not bundled: the page uses the copy inside Word
 | `{prefix}fair_redirect_trace` | table | the last 200 traced redirects as JSON, one row each (no lost entries under parallel requests), removed after 7 days | always |
 | `fair_redirect_settings` | option | settings of #15, defaults in `src/settings.php` | yes |
 | `fair_redirect_db_version` | option, autoloaded | schema version (`src/schema.php`) | yes |
-| `fair_redirect_patterns` | option, autoloaded | compiled wildcard and regex redirects, rebuilt on every change | yes |
+| `fair_redirect_patterns` | option, autoloaded up to 100 KB | the lookup cache, rebuilt on every change: number of exact redirects with a filter of their hashes (up to 10,000), and per wildcard or regex redirect its ID, compiled regex, literal prefix and flags, indexed by first path segment | yes |
 | `fair_redirect_onboarding` | option | detected import sources and whether the notice was dismissed (#38) | yes |
 | `fair_redirect_manage` | capability | given to administrators on activation, to further roles in the settings | yes |
 | `fair_redirect_trace` | option, autoloaded | while a trace runs: until, started, user; so the check costs no query | yes |
@@ -95,13 +95,33 @@ Nothing personal is stored: no IP addresses, no cookies. The 404 log keeps the l
 ## Request flow
 
 1. `Redirector::handle()` runs on `template_redirect` at priority 1 (before `redirect_canonical()`) for front-end GET and HEAD requests only. Admin, login, REST, cron, AJAX, XML-RPC and the paths of `fair_redirect_protected_paths` never redirect.
-2. The path is normalised (relative to the home URL, decoded, one leading slash). With no exact redirects stored, no query runs.
-3. Exact redirects: one indexed query on `source_hash`, with the four combinations of case and trailing slash. Candidates are checked against date window, query mode and conditions.
-4. Wildcard and regex redirects come from the autoloaded option `fair_redirect_patterns`, in `position` order. No query.
+2. The path is normalised (relative to the home URL, decoded, one leading slash). The cache `fair_redirect_patterns` is read (autoloaded while it is at most 100 KB).
+3. Exact redirects: the four hashes of the path (case and trailing slash) are looked up in the filter of the cache, the sorted first 8 characters of every stored hash. No hit: no query. A hit, or more than 10,000 exact redirects (no filter): one indexed query on `source_hash`. Candidates are checked against date window, query mode and conditions.
+4. Wildcard and regex redirects: only those under the first path segment of the request plus those whose source requires no segment, in `position` order; a literal prefix of the source is compared before the regex runs. A match loads its row by primary key.
 5. A match passes the filter `fair_redirect_matched`, fires `fair_redirect_hit` (statistics: the redirect's counter, one `INSERT … ON DUPLICATE KEY UPDATE` on the daily row, one on the referring host) and sends the status code with `X-Redirect-By: Fair Redirect`. 410 and 451 have no target: the theme's 404 template is shown with that status.
 6. WordPress has resolved the request before `template_redirect`, so the condition "only when the page does not exist" is decided in the same pass. A 404 without a match is checked again at the end of `template_redirect`: WordPress redirects some 404s itself after priority 1 (old slugs, guessed permalinks, `/admin`, `/login`), and so may other plugins. Only a request still ending in a 404 fires `fair_redirect_404`, and the 404 log records the URL (#12).
 
-At most one query per page view for redirects, plus the statistics writes when a redirect fires or one write when a 404 is logged.
+A page view without a redirect costs no query (up to 10,000 exact redirects), a redirect one or two, plus the statistics writes when it fires or one write when a 404 is logged.
+
+### Speed
+
+Measured with `bin/bench.php` (local Docker, PHP 8.2, MariaDB 10.11; averages of 300 lookups, in microseconds; `docs/DEVELOPMENT.md`). "No redirect" is a page view without a redirect, the case of almost every page view.
+
+| Exact | Patterns | No redirect, before | No redirect, after | Exact hit | Last pattern hit | Cache |
+|---|---|---|---|---|---|---|
+| 0 | 0 | 1.6 | 1.9 | – | – | 0.1 KB |
+| 100 | 0 | 107 | 3.7 | 117 | – | 0.9 KB |
+| 10,000 | 0 | 97 | 5.7 | 112 | – | 78 KB |
+| 100,000 | 0 | 101 | 90 | 110 | – | 0.1 KB |
+| 0 | 100 | 81 | 16 | – | 107 | 13 KB |
+| 10,000 | 100 | 164 | 20 | 138 | 126 | 91 KB |
+| 0 | 1,000 | 829 | 154 | – | 299 | 138 KB, not autoloaded |
+| 0 | 10,000 | 48,820 | 1,482 | – | 2,069 | 1.4 MB, not autoloaded |
+| 100,000 | 10,000 | 53,978 | 1,640 | 1,715 | 1,758 | 1.4 MB, not autoloaded |
+
+"Before" is the cache with full rows, every pattern tried in turn (4.4 MB autoloaded with 10,000 patterns). What changed: the hash filter takes the query off page views without a redirect; the segment index and the literal prefix keep the regex engine to the few patterns that can match (above about 4,000 regexes PHP's compiled-pattern cache overflows, which made 10,000 patterns cost 49 ms); and the cache holds only what the match needs, because WordPress unserializes it on every page view. What remains with many patterns is that unserialize, about 0.15 µs per pattern. Sites with thousands of patterns are better served by rules in the web server (#45).
+
+The statistics of a redirect that fires add up to four writes (counter, daily row, referring host), see Stats::record().
 
 ## Import
 
@@ -125,6 +145,7 @@ The Redirects list (bulk action "Export for the web server"), the Tools tab (all
 - 2026-11-03: Slug `fair-redirect`, display name Fair Redirect, as decided in Notion on 02.11. and confirmed by Chris; the repository keeps the name `fair-redirects`. #41.
 - 2026-11-03: The feature set of the earlier prototype (`_archiv/fair-plugins-test/fair-redirects`) is rebuilt on the boilerplate, not copied. Minimum PHP 8.2 and WordPress 7.0 instead of 7.4 and 6.2.
 - 2026-11-03: Own tables instead of posts or options: one indexed lookup per page view, regardless of the number of redirects. Pattern redirects in an autoloaded option, so they cost no query.
+- 2026-11-04: The lookup cache holds a filter of the exact hashes and compiled, indexed patterns (#46). A page view without a redirect costs no query; the cache is autoloaded only up to 100 KB, so thousands of patterns do not weigh on admin, REST and cron requests.
 - 2026-11-03: The 404 log has one row per URL with a counter, not one row per hit, so a scan cannot fill the database.
 - 2026-11-03: No IP addresses, no cookies, statistics aggregated per day. No consent banner needed.
 - 2026-11-03: Importing never changes or deletes the other plugin's data. Some plugins delete their data when they are deleted (`docs/IMPORT-SOURCES.md`), so the notice tells users to import first.
@@ -143,4 +164,4 @@ The Redirects list (bulk action "Export for the web server"), the Tools tab (all
 - Plugin Check reports 9 more warnings (`UnescapedDBParameter`) where a WHERE clause is built from filters: the clause holds placeholders only and every value goes through `$wpdb->prepare()`. They are warnings, not errors; the directory does not reject them.
 - The server export leaves out what a web server cannot answer like Fair Redirect, each with its reason (Server export).
 - Redirects handled by the web server or a page cache run before WordPress; Fair Redirect cannot see or count them. The URL tester says so when a cached response differs.
-- AIOSEO Pro and Yoast SEO Premium store redirects in formats that are not public; their importers rely on other plugins' importers until we have real data (#20, #21).
+- AIOSEO Pro stores redirects in a format that is not public; its importer relies on other plugins' importers until we have real data (#21). Yoast SEO Premium is checked against 28.8 (`docs/IMPORT-SOURCES.md`).

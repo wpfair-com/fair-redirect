@@ -140,20 +140,25 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertSame( 'fair_redirect_regex_invalid', $result->get_error_code() );
 
 		// A broken pattern that reached the cache anyway is skipped.
+		$broken = Matcher::compile(
+			Redirect_Store::prepare(
+				array(
+					'source'     => '/(broken',
+					'match_type' => 'regex',
+					'target'     => '/x',
+				),
+				Redirect_Store::defaults()
+			)
+		);
 		update_option(
 			Redirect_Store::CACHE,
 			array(
+				'v'        => Redirect_Store::CACHE_VERSION,
 				'exact'    => 0,
-				'patterns' => array(
-					Redirect_Store::prepare(
-						array(
-							'source'     => '/(broken',
-							'match_type' => 'regex',
-							'target'     => '/x',
-						),
-						Redirect_Store::defaults()
-					) + array( 'id' => 99 ),
-				),
+				'filter'   => '',
+				'patterns' => array( array( 99, $broken['regex'], $broken['prefix'], false, true ) ),
+				'index'    => array(),
+				'any'      => array( 0 ),
 			)
 		);
 		$this->assertNull( $this->target( '/anything' ) );
@@ -420,7 +425,7 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertSame( '/b?x=1', Redirect_Store::get( $id )['target'] );
 	}
 
-	public function test_no_query_without_redirects_and_one_for_an_exact_lookup(): void {
+	public function test_a_page_view_without_a_redirect_costs_no_query(): void {
 		global $wpdb;
 		Redirect_Store::rebuild();
 		$before = $wpdb->num_queries;
@@ -434,9 +439,87 @@ class Test_Redirects extends WP_UnitTestCase {
 				'match_type' => 'wildcard',
 			)
 		);
+		// A page view without a redirect: the filter and the index of the cache answer, no query.
+		$before = $wpdb->num_queries;
+		$this->assertNull( Matcher::find( '/some/page', $this->context() ) );
+		$this->assertSame( 0, $wpdb->num_queries - $before );
+		// A pattern that matches: its row by primary key, one query; the exact table is not asked.
+		$before = $wpdb->num_queries;
+		$this->assertNotNull( Matcher::find( '/pattern/x', $this->context() ) );
+		$this->assertSame( 1, $wpdb->num_queries - $before );
+		// An exact redirect costs one.
+		$before = $wpdb->num_queries;
+		$this->assertNotNull( Matcher::find( '/exists', $this->context() ) );
+		$this->assertSame( 1, $wpdb->num_queries - $before );
+		// Above Redirect_Store::FILTER_MAX the cache has no filter, and every lookup asks the table first.
+		$cache           = Redirect_Store::cache();
+		$cache['filter'] = null;
+		update_option( Redirect_Store::CACHE, $cache );
+		$before = $wpdb->num_queries;
+		Matcher::find( '/some/page', $this->context() );
+		$this->assertSame( 1, $wpdb->num_queries - $before );
 		$before = $wpdb->num_queries;
 		Matcher::find( '/pattern/x', $this->context() );
-		$this->assertSame( 1, $wpdb->num_queries - $before );
+		$this->assertSame( 2, $wpdb->num_queries - $before );
+	}
+
+	public function test_the_filter_never_hides_an_exact_redirect(): void {
+		for ( $i = 0; $i < 50; $i++ ) {
+			$this->add(
+				array(
+					'source'       => "/Page-$i/",
+					'ignore_case'  => 0 === $i % 2,
+					'ignore_slash' => 0 === $i % 3,
+				)
+			);
+		}
+		$this->assertSame( 50 * 8, strlen( (string) Redirect_Store::cache()['filter'] ) );
+		foreach ( array( '/Page-0/', '/page-0', '/Page-3', '/Page-1/', '/Page-49/' ) as $path ) {
+			$this->assertNotNull( $this->target( $path ), $path );
+		}
+		$this->assertNull( $this->target( '/page-1/' ), 'Case counts for an odd number.' );
+		$this->assertNull( $this->target( '/Page-1' ), 'The slash counts for 1.' );
+	}
+
+	public function test_patterns_are_found_through_the_index_in_their_order(): void {
+		$this->add(
+			array(
+				'source'     => '/shop/*',
+				'match_type' => 'wildcard',
+				'target'     => '/first/*',
+			)
+		);
+		$this->add(
+			array(
+				'source'     => '^/(shop|store)/(.*)$',
+				'match_type' => 'regex',
+				'target'     => '/second/$2',
+			)
+		);
+		$this->add(
+			array(
+				'source'      => '^/Docs/a?b/(.*)',
+				'match_type'  => 'regex',
+				'ignore_case' => false,
+				'target'      => '/docs/$1',
+			)
+		);
+		$this->add(
+			array(
+				'source'     => 'ends-with-this$',
+				'match_type' => 'regex',
+				'target'     => '/end',
+			)
+		);
+		$cache = Redirect_Store::cache();
+		$this->assertSame( array( 'shop', 'docs' ), array_keys( $cache['index'] ) );
+		$this->assertSame( array( '/shop/', '', '/Docs/', '' ), array_column( $cache['patterns'], 2 ) );
+		$this->assertSame( home_url( '/first/x' ), $this->target( '/SHOP/x' ), 'First in order, case ignored.' );
+		$this->assertSame( home_url( '/second/x' ), $this->target( '/store/x' ), 'An alternative has no prefix.' );
+		$this->assertSame( home_url( '/docs/z' ), $this->target( '/Docs/ab/z' ) );
+		$this->assertSame( home_url( '/docs/z' ), $this->target( '/Docs/b/z' ), 'a? is optional; the literal stops before it.' );
+		$this->assertNull( $this->target( '/docs/ab/z' ), 'Case counts.' );
+		$this->assertSame( home_url( '/end' ), $this->target( '/any/where/ends-with-this' ) );
 	}
 
 	public function test_protected_paths_never_redirect(): void {
