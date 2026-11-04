@@ -216,6 +216,18 @@
 	overflow-wrap: anywhere;
 }
 
+// Rules of the server export: monospace, no wrapping inside a rule.
+.fair-rules textarea {
+	font-family: var(--wpds-typography-font-family-mono, monospace);
+	white-space: pre;
+	overflow-x: auto;
+}
+
+.fair-left-out {
+	margin: 0;
+	padding-inline-start: var(--wpds-dimension-padding-lg, 16px);
+}
+
 // Long targets are cut with an ellipsis (the full URL is in the title) instead of widening the table.
 .fair-truncate {
 	display: block;

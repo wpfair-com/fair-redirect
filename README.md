@@ -22,7 +22,7 @@ Requires WordPress 7.0 and PHP 8.2 or later.
 - **Short links:** links like `example.com/go/partner` with a prefix of your choice, nofollow for sponsored links, clicks per day and the referring domains.
 - **404 log:** one entry per URL with a counter, so a scan cannot fill the database. Bots and typical attack scans are left out. Suggested targets from your posts, and many URLs redirected at once.
 - **Troubleshooting:** a redirect trace that records, for 15 to 60 minutes, every redirect of the site with the plugin, theme or WordPress function that sent it. A URL tester, and a check for loops, chains, missing targets, ended schedules and redirects that hide a page.
-- **Import and export:** from 27 redirect, SEO and link plugins (list below), and as CSV or JSON. Export as CSV, JSON, Apache (`.htaccess`) or Nginx rules.
+- **Import and export:** from 27 redirect, SEO and link plugins (list below), and as CSV or JSON. Export as CSV or JSON, or all or chosen redirects as Apache (`.htaccess`) or Nginx rules that answer exactly like the plugin; what a web server cannot do the same way is left out with the reason.
 - **For developers:** WP-CLI commands, a REST API and hooks (see below).
 - **Languages:** English, and German in both the informal (du) and the formal (Sie) form.
 

@@ -35,6 +35,7 @@ import {
 	originLabel,
 } from './labels';
 import { Select } from './select';
+import { ServerExport } from './server-export';
 
 /** One empty list for every render, so memos do not run again. */
 const NONE: Redirect[] = [];
@@ -88,6 +89,7 @@ export function RedirectList( {
 	};
 	const [ quick, setQuick ] = useState( EMPTY_QUICK );
 	const [ moving, setMoving ] = useState< Redirect[] >( [] );
+	const [ exporting, setExporting ] = useState< number[] >( [] );
 	const [ group, setGroup ] = useState( '' );
 	const [ adding, setAdding ] = useState( false );
 
@@ -422,6 +424,13 @@ export function RedirectList( {
 					},
 				] ),
 		{
+			id: 'export-server',
+			label: __( 'Export for the web server', 'fair-redirect' ),
+			supportsBulk: true,
+			callback: ( selected ) =>
+				setExporting( selected.map( ( r ) => r.id ) ),
+		},
+		{
 			id: 'group',
 			label: __( 'Move to group', 'fair-redirect' ),
 			supportsBulk: true,
@@ -684,6 +693,10 @@ export function RedirectList( {
 					groups={ groups.map( ( g ) => g.value ) }
 				/>
 			</ConfirmDialog>
+			<ServerExport
+				ids={ exporting }
+				onClose={ () => setExporting( [] ) }
+			/>
 			<Editor
 				groups={ groups.map( ( g ) => g.value ) }
 				open={ !! editing || creating }

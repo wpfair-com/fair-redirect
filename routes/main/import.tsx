@@ -997,7 +997,7 @@ function Export() {
 					? sprintf(
 							/* translators: 1: exported, 2: left out */
 							__(
-								'%1$s redirects exported. %2$s were left out because a web server cannot check their conditions, schedule or query string.',
+								'%1$s redirects exported. %2$s were left out; the top of the file says which and why.',
 								'fair-redirect'
 							),
 							formatNumber( file.count ),

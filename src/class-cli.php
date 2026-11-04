@@ -362,9 +362,13 @@ class CLI {
 	}
 
 	/**
-	 * Exports every redirect.
+	 * Exports every redirect, or the ones given with --ids. The server formats leave out what a web server
+	 * cannot answer like Fair Redirect and say why, in the file and as warnings.
 	 *
 	 * ## OPTIONS
+	 *
+	 * [--ids=<ids>]
+	 * : Comma-separated redirect IDs.
 	 *
 	 * [--format=<format>]
 	 * : csv, json, htaccess or nginx.
@@ -380,15 +384,17 @@ class CLI {
 	 * ## EXAMPLES
 	 *
 	 *     wp fair-redirect export --format=nginx > redirects.conf
+	 *     wp fair-redirect export --format=htaccess --ids=12,14,15
 	 *
 	 * @param string[]             $args       Positional arguments.
 	 * @param array<string,string> $assoc_args Options.
 	 */
 	public function export( array $args, array $assoc_args ): void {
-		$file = Exporter::export( $assoc_args['format'] ?? 'csv' );
+		$ids  = isset( $assoc_args['ids'] ) ? array_filter( array_map( 'absint', explode( ',', (string) $assoc_args['ids'] ) ) ) : array();
+		$file = Exporter::export( $assoc_args['format'] ?? 'csv', $ids );
 		WP_CLI::line( rtrim( $file['content'] ) );
-		if ( $file['skipped'] ) {
-			WP_CLI::warning( sprintf( '%d redirects left out: conditions, schedule, query string or turned off.', $file['skipped'] ) );
+		foreach ( $file['left_out'] as $skip ) {
+			WP_CLI::warning( sprintf( 'Left out %d %s: %s', $skip['id'], $skip['source'], $skip['reason'] ) );
 		}
 	}
 

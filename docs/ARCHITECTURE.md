@@ -125,7 +125,20 @@ The statistics of a redirect that fires add up to four writes (counter, daily ro
 
 ## Import
 
-`src/import/class-source.php` is the base class; `src/import/sources/` holds one class per source plugin, each with `detect()` (cheap count) and `read()` (normalised redirects, skip items with a reason, or several redirects for one row), and `detect_404()`/`read_404()` where the plugin logs 404s. `class-importer.php` registers every class in that folder, runs dry runs and batches, and undoes an import by origin; `class-exporter.php` writes CSV, JSON, .htaccess and Nginx. The import is read-only towards the other plugin, runs in batches through REST, skips what already exists (same normalised source and match type) and marks rows with `origin = import:<source>`, so one import can be undone as a whole. `docs/IMPORT-SOURCES.md` lists the formats; the onboarding notice (#38) runs the detection once after activation and caches the result in `fair_redirect_onboarding`.
+`src/import/class-source.php` is the base class; `src/import/sources/` holds one class per source plugin, each with `detect()` (cheap count) and `read()` (normalised redirects, skip items with a reason, or several redirects for one row), and `detect_404()`/`read_404()` where the plugin logs 404s. `class-importer.php` registers every class in that folder, runs dry runs and batches, and undoes an import by origin; `class-exporter.php` writes CSV, JSON, .htaccess and Nginx, for all redirects or the chosen ones (see Server export below). The import is read-only towards the other plugin, runs in batches through REST, skips what already exists (same normalised source and match type) and marks rows with `origin = import:<source>`, so one import can be undone as a whole. `docs/IMPORT-SOURCES.md` lists the formats; the onboarding notice (#38) runs the detection once after activation and caches the result in `fair_redirect_onboarding`.
+
+## Server export
+
+The Redirects list (bulk action "Export for the web server"), the Tools tab (all redirects), `wp fair-redirect export --format=htaccess|nginx --ids=…` and `GET export?format=…&ids[]=…` write rules that answer like Fair Redirect: same match, status code and target with the same query string (#45).
+
+- **Order:** exact redirects first, then wildcard and regex, each by position, as the matcher; the first matching rule wins in both servers.
+- **Path:** tested decoded, with the folder of the site: Apache on `%{REQUEST_URI}` in a `RewriteCond` (captures `%1` … `%9`), Nginx with `if ($uri ~ …)` on the server level, where `return` ends the request before any location. Exact and wildcard sources are quoted (`/?` when the trailing slash is ignored); a regex keeps its own pattern, with the folder added after `^/`. Ignore case: `[NC]` and `(?i)`.
+- **Query string:** arguments of the source must be there in any order (lookaheads on `QUERY_STRING`, or for Nginx on `"$uri?$args"`, set once at the top); Exact allows no others. Ignore and Exact drop the visitor's query (`QSD`), Pass on appends it; with a fragment in the target the query goes before it.
+- **Target:** absolute and cleaned like `wp_redirect()`. In Apache a literal `%` is written `\%`, so it cannot read as a back-reference. 410 is `[G]` and `return 410`, 451 `[R=451]` and `return 451`; the server shows its own error page, not the theme's.
+- **Left out, with the reason in the file and the dialog:** turned off; conditions; start or end date; a target that is not published; Pass on with a query string in the source or the target (Fair Redirect leaves those arguments out, a server cannot); a regex that tests the query string; a capture that could change the host; for Nginx a regex with Exact; on a site in a folder a regex that does not start with `^/`.
+- **Differences that remain:** a captured "ü" or space is sent as UTF-8 by the servers and encoded by Fair Redirect, the same URL for browsers; ignore case folds only ASCII letters in the servers; query values are compared in their RFC 3986 form, so `a+b` in a request does not match `a b` in a source.
+
+`tests/server/check.sh` (and `check.sh /sub` for a site in a folder) runs the rules of 27 cases in `httpd:2.4` and `nginx:1.27` and compares 62 URLs with Fair Redirect's own answers (`docs/DEVELOPMENT.md`).
 
 ## Decisions
 
@@ -143,11 +156,12 @@ The statistics of a redirect that fires add up to four writes (counter, daily ro
 - 2026-11-03: Anonymous visitors write to the 404 log and the referrer table, so both have limits that hold between the daily cleanups (row limit at write time, 100 hosts per redirect).
 - 2026-11-03: Paths are decoded once, when they come in (request, input, import). Stored sources and 404 URLs are read with `Path::stored()` and never decoded again; code that matches a stored path like a request encodes it with `Path::encode()` first.
 - 2026-11-03: Automatic redirects target the post or term, not its URL, and carry the condition "only when the page does not exist": later renames need no new redirect, no chain appears, and new content at the old URL is never hidden.
+- 2026-11-04: The server export writes only rules that answer exactly like Fair Redirect; everything else is left out with its reason and, where there is one, the setting that makes it exportable (#45).
 
 ## Known limits
 
 - Plugin Check reports 9 warnings in the PHP that `@wordpress/build` generates and one for `load_plugin_textdomain()`; see the boilerplate README.
 - Plugin Check reports 9 more warnings (`UnescapedDBParameter`) where a WHERE clause is built from filters: the clause holds placeholders only and every value goes through `$wpdb->prepare()`. They are warnings, not errors; the directory does not reject them.
-- Server-side export (.htaccess, Nginx) leaves out redirects with conditions or a date window, because the web server cannot evaluate them.
+- The server export leaves out what a web server cannot answer like Fair Redirect, each with its reason (Server export).
 - Redirects handled by the web server or a page cache run before WordPress; Fair Redirect cannot see or count them. The URL tester says so when a cached response differs.
 - AIOSEO Pro stores redirects in a format that is not public; its importer relies on other plugins' importers until we have real data (#21). Yoast SEO Premium is checked against 28.8 (`docs/IMPORT-SOURCES.md`).
