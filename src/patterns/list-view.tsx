@@ -5,7 +5,7 @@
  */
 import { DataViews, filterSortAndPaginate } from '@wordpress/dataviews';
 import type { Action, Field, View } from '@wordpress/dataviews';
-import { useState } from '@wordpress/element';
+import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { inbox, search as searchIcon } from '@wordpress/icons';
 import { Button, EmptyState } from '@wordpress/ui';
@@ -46,11 +46,27 @@ export function ListView< Item >( {
 	/** The one action of the empty state (design.md: exactly one), e.g. "Create item". */
 	emptyActionLabel: string;
 	onEmptyAction: () => void;
-	/** Controlled selection (item IDs), e.g. to choose rows before an import. Needs a bulk action. */
+	/**
+	 * Controlled selection (item IDs) that stays across pages, for an action outside the list that reads it,
+	 * such as "Import 12 chosen". Needs a bulk action, or DataViews shows no checkboxes; DataViews' own bulk
+	 * actions still get the checked rows of the visible page only.
+	 */
 	selection?: string[];
 	onChangeSelection?: ( selection: string[] ) => void;
 } ) {
 	const [ view, setView ] = useState< View >( defaultView );
+	// Rows that are gone (deleted, list emptied) leave the selection; not while loading, when items is empty.
+	useEffect( () => {
+		if ( ! selection || ! onChangeSelection || isLoading ) {
+			return;
+		}
+		const ids = new Set( items.map( getItemId ) );
+		const kept = selection.filter( ( id ) => ids.has( id ) );
+		if ( kept.length !== selection.length ) {
+			onChangeSelection( kept );
+		}
+	}, [ items, selection, onChangeSelection, getItemId, isLoading ] );
+
 	const { data, paginationInfo } = filterSortAndPaginate(
 		items,
 		view,
@@ -113,6 +129,7 @@ export function ListView< Item >( {
 				onClickItem={ onClickItem }
 				isItemClickable={ () => !! onClickItem }
 				config={ { perPageSizes: [ 10, 20, 50, 100 ] } }
+				empty={ empty }
 				{ ...( selection && onChangeSelection
 					? {
 							selection,
@@ -139,7 +156,6 @@ export function ListView< Item >( {
 							},
 						}
 					: {} ) }
-				empty={ empty }
 			/>
 		</div>
 	);

@@ -8,7 +8,7 @@ set -e
 WP_BIN="$(command -v wp)"
 wp() { php -d memory_limit=1024M "$WP_BIN" "$@"; }
 if [ "$1" != compile ]; then
-	wp i18n make-pot . languages/fair-redirect.pot --slug=fair-redirect --domain=fair-redirect --exclude=bin,tests,languages,build/routes/dev
+	wp i18n make-pot . languages/fair-redirect.pot --slug=fair-redirect --domain=fair-redirect --exclude=bin,tests,languages,dist,build/routes/dev
 	wp i18n update-po languages/fair-redirect.pot languages/
 fi
 wp i18n make-mo languages/

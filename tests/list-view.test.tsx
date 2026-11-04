@@ -1,5 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+	cleanup,
+	fireEvent,
+	render,
+	screen,
+	within,
+} from '@testing-library/react';
+import { useState } from '@wordpress/element';
 import { afterEach, beforeAll, expect, test } from 'vitest';
 import { ListView } from '../src/patterns';
 import { ListDemo } from '../routes/dev/list-demo';
@@ -91,4 +98,71 @@ test( 'the demo recovers from an empty list with its one action', () => {
 	);
 	expect( screen.queryByText( 'No items yet' ) ).toBeNull();
 	expect( screen.getAllByText( /^Item \d+$/ ).length ).toBeGreaterThan( 0 );
+} );
+
+test( 'a controlled selection keeps the choices of other pages', () => {
+	const changes: string[][] = [];
+	const bulk = [
+		{
+			id: 'pick',
+			label: 'Pick',
+			supportsBulk: true,
+			callback: () => {},
+		},
+	];
+	function Chosen() {
+		const [ selection, setSelection ] = useState< string[] >( [] );
+		return (
+			<ListView< Row >
+				items={ ROWS }
+				{ ...props }
+				actions={ bulk }
+				selection={ selection }
+				onChangeSelection={ ( next ) => {
+					changes.push( next );
+					setSelection( next );
+				} }
+			/>
+		);
+	}
+	render( <Chosen /> );
+	const check = ( title: string ) =>
+		fireEvent.click(
+			within( screen.getByText( title ).closest( 'tr' )! ).getByRole(
+				'checkbox'
+			)
+		);
+	check( 'Row 1' );
+	check( 'Row 2' );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Next page' } ) );
+	check( 'Row 11' );
+	expect( changes.at( -1 ) ).toEqual( [ '1', '2', '11' ] );
+	// Unchecking on page 2 leaves the choices of page 1 alone.
+	check( 'Row 11' );
+	expect( changes.at( -1 ) ).toEqual( [ '1', '2' ] );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Previous page' } ) );
+	check( 'Row 1' );
+	expect( changes.at( -1 ) ).toEqual( [ '2' ] );
+} );
+
+test( 'rows that are gone leave the controlled selection', () => {
+	const changes: string[][] = [];
+	const bulk = [
+		{ id: 'pick', label: 'Pick', supportsBulk: true, callback: () => {} },
+	];
+	const list = ( items: Row[] ) => (
+		<ListView< Row >
+			items={ items }
+			{ ...props }
+			actions={ bulk }
+			selection={ [ '1', '12' ] }
+			onChangeSelection={ ( next ) => changes.push( next ) }
+		/>
+	);
+	const { rerender } = render( list( ROWS ) );
+	expect( changes ).toEqual( [] );
+	rerender( list( ROWS.filter( ( r ) => r.id !== 12 ) ) );
+	expect( changes.at( -1 ) ).toEqual( [ '1' ] );
+	rerender( list( [] ) );
+	expect( changes.at( -1 ) ).toEqual( [] );
 } );
