@@ -38,7 +38,7 @@ When the URL of a published post, page, child page, category or tag changes, Fai
 
 = Short links =
 
-Links like `example.com/go/partner` with a prefix of your choice, nofollow for sponsored links, and a chart of clicks per day with the referring domains. Each short link has a QR code to download as SVG or PNG, made in your browser. A short link can rotate between up to 10 targets, at random by weight or in turn, and shows the clicks of each target; no cookie is set. In the block editor, the Short link button finds or creates a short link without leaving the post and inserts it with rel="sponsored"; New › Short link in the admin bar opens the form from anywhere.
+Links like `example.com/go/partner` with a prefix of your choice, nofollow for sponsored links, and a chart of clicks per day with the referring domains. Statistics show hits per day, devices, browsers, countries and referring sites, all as counts. Each short link has a QR code to download as SVG or PNG, made in your browser. A short link can rotate between up to 10 targets, at random by weight or in turn, and shows the clicks of each target; no cookie is set. In the block editor, the Short link button finds or creates a short link without leaving the post and inserts it with rel="sponsored"; New › Short link in the admin bar opens the form from anywhere.
 
 = 404 log =
 
@@ -102,7 +102,7 @@ Bugs in the support forum of the plugin or on GitHub. Security issues only by em
 
 Fair Redirect does not send any data anywhere, loads nothing from other servers and sets no cookies. The one exception is the target check, and only when you start it or turn on the weekly check: then your server sends one request to each external target URL of your redirects, without any data about visitors. It stores:
 
-* per redirect: hits per day, with the share of mobile and bot visits, and the domains of referring pages;
+* per redirect: hits per day, with the share of mobile and bot visits, counts per day by device type, browser family and (when you choose a country source) country, and the domains of referring pages;
 * per URL that ended in a 404 error: a counter, first and last visit, the last referring page without its query string, and the browser name only if you turn that on;
 * while a redirect trace runs: the redirects of the site with the code that sent them, secrets in URLs masked, removed after 7 days.
 

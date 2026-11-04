@@ -207,6 +207,62 @@ export function DayChart( {
 	);
 }
 
+/** Names of device types and browser families of Stats::device() and Stats::browser(). */
+const DEVICES: Record< string, string > = {
+	desktop: __( 'Desktop', 'fair-redirect' ),
+	mobile: __( 'Mobile', 'fair-redirect' ),
+	tablet: __( 'Tablet', 'fair-redirect' ),
+	bot: __( 'Bots', 'fair-redirect' ),
+};
+const BROWSERS: Record< string, string > = {
+	chrome: 'Chrome',
+	safari: 'Safari',
+	firefox: 'Firefox',
+	edge: 'Edge',
+	opera: 'Opera',
+	samsung: 'Samsung Internet',
+	bot: __( 'Bots', 'fair-redirect' ),
+	other: __( 'Other', 'fair-redirect' ),
+};
+
+/** A country code in the language of the admin page, "Unknown" without one. */
+const countryName = ( code: string ) => {
+	if ( code === 'unknown' ) {
+		return __( 'Unknown', 'fair-redirect' );
+	}
+	try {
+		return (
+			new Intl.DisplayNames( [ document.documentElement.lang || 'en' ], {
+				type: 'region',
+			} ).of( code ) ?? code
+		);
+	} catch {
+		return code;
+	}
+};
+
+/** Horizontal bars of counts, widest first, like the referring sites. */
+function Bars( { rows }: { rows: { label: string; hits: number }[] } ) {
+	const widest = Math.max( 1, ...rows.map( ( row ) => row.hits ) );
+	return (
+		<ul className="fair-referrers">
+			{ rows.map( ( row ) => (
+				<li key={ row.label }>
+					<span className="fair-truncate">{ row.label }</span>
+					<span
+						className="fair-referrers__bar"
+						style={ { width: `${ share( row.hits, widest ) }%` } }
+						aria-hidden="true"
+					/>
+					<span className="fair-referrers__count">
+						{ formatNumber( row.hits ) }
+					</span>
+				</li>
+			) ) }
+		</ul>
+	);
+}
+
 export function StatsPanel( { redirect }: { redirect: Redirect } ) {
 	const [ stats, setStats ] = useState< RedirectStats | null >( null );
 	const [ error, setError ] = useState( '' );
@@ -308,6 +364,48 @@ export function StatsPanel( { redirect }: { redirect: Redirect } ) {
 							</li>
 						) ) }
 					</ul>
+				</>
+			) }
+			{ !! stats.breakdown?.device.length && (
+				<>
+					<Text variant="heading-sm">
+						{ __( 'Devices', 'fair-redirect' ) }
+					</Text>
+					<Bars
+						rows={ stats.breakdown.device.map( ( row ) => ( {
+							label: DEVICES[ row.value ] ?? row.value,
+							hits: row.hits,
+						} ) ) }
+					/>
+					<Text variant="heading-sm">
+						{ __( 'Browsers', 'fair-redirect' ) }
+					</Text>
+					<Bars
+						rows={ stats.breakdown.browser.map( ( row ) => ( {
+							label: BROWSERS[ row.value ] ?? row.value,
+							hits: row.hits,
+						} ) ) }
+					/>
+					<Text variant="heading-sm">
+						{ __( 'Countries', 'fair-redirect' ) }
+					</Text>
+					{ stats.breakdown.country.some(
+						( row ) => row.value !== 'unknown'
+					) ? (
+						<Bars
+							rows={ stats.breakdown.country.map( ( row ) => ( {
+								label: countryName( row.value ),
+								hits: row.hits,
+							} ) ) }
+						/>
+					) : (
+						<Text variant="body-sm" className="fair-muted">
+							{ __(
+								'Countries show once a country source is chosen under Settings, Conditions.',
+								'fair-redirect'
+							) }
+						</Text>
+					) }
 				</>
 			) }
 			<Text variant="heading-sm">

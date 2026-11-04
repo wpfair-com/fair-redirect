@@ -115,6 +115,11 @@ export type RedirectStats = {
 	referred: number;
 	/** Hits per target of a rotating short link (#64); empty without rotation. */
 	targets: { url: string; weight: number; hits: number }[];
+	/** Hits in the window by device type, browser family and country (#65). */
+	breakdown?: Record<
+		'device' | 'browser' | 'country',
+		{ value: string; hits: number }[]
+	>;
 };
 
 /** Further targets of a short link (#64). */

@@ -286,6 +286,17 @@ const handler = async ( options: APIFetchOptions ) => {
 				{ url: 'https://a.example/', weight: 100, hits: 7 },
 				{ url: 'https://b.example/', weight: 100, hits: 5 },
 			],
+			breakdown: {
+				device: [
+					{ value: 'mobile', hits: 3 },
+					{ value: 'desktop', hits: 2 },
+				],
+				browser: [ { value: 'safari', hits: 5 } ],
+				country: [
+					{ value: 'AT', hits: 4 },
+					{ value: 'unknown', hits: 1 },
+				],
+			},
 		};
 	}
 	if ( path.startsWith( '/fair-redirect/v1/redirects' ) ) {
@@ -427,6 +438,11 @@ test( 'a short link opens with its click statistics', async () => {
 	// A rotating short link shows the clicks of each target.
 	expect( screen.getByText( 'Clicks per target' ) ).toBeTruthy();
 	expect( screen.getByText( 'https://b.example/' ) ).toBeTruthy();
+	// Device type, browser and country as counts.
+	expect( screen.getByText( 'Devices' ) ).toBeTruthy();
+	expect( screen.getByText( 'Safari' ) ).toBeTruthy();
+	expect( screen.getByText( 'Austria' ) ).toBeTruthy();
+	expect( screen.getByText( 'Unknown' ) ).toBeTruthy();
 } );
 
 test( 'a short link gets further targets in the drawer', async () => {

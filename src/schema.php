@@ -118,6 +118,7 @@ function fair_redirect_tables(): array {
 		'referrers' => $wpdb->prefix . 'fair_redirect_referrers',
 		'trace'     => $wpdb->prefix . 'fair_redirect_trace',
 		'rotation'  => $wpdb->prefix . 'fair_redirect_rotation',
+		'breakdown' => $wpdb->prefix . 'fair_redirect_breakdown',
 	);
 }
 
@@ -216,6 +217,15 @@ function fair_redirect_table_definitions(): array {
   hits bigint(20) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY  (redirect_id,slot)
 ) $charset;",
+		$t['breakdown'] => "CREATE TABLE {$t['breakdown']} (
+  redirect_id bigint(20) unsigned NOT NULL,
+  day date NOT NULL,
+  dimension varchar(10) NOT NULL,
+  value varchar(20) NOT NULL,
+  hits int(10) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY  (redirect_id,day,dimension,value),
+  KEY day (day)
+) $charset;",
 	);
 }
 
@@ -275,6 +285,8 @@ function fair_redirect_migrations(): array {
 		3 => 'fair_redirect_create_tables',
 		// Rotation of short links: targets on the redirect, hits per target in their own table (#64).
 		4 => 'fair_redirect_create_tables',
+		// Hits per day by device type, browser and country, as counts only (#65).
+		5 => 'fair_redirect_create_tables',
 	);
 }
 
