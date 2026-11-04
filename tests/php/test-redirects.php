@@ -346,6 +346,56 @@ class Test_Redirects extends WP_UnitTestCase {
 				array( 'not_found' => true ),
 				array( 'not_found' => false ),
 			),
+			'country'       => array(
+				array(
+					'type'  => 'country',
+					'value' => 'de, at',
+				),
+				array( 'country' => 'AT' ),
+				array( 'country' => 'CH' ),
+			),
+			'not country'   => array(
+				array(
+					'type'     => 'country',
+					'operator' => 'not',
+					'value'    => 'DE',
+				),
+				array( 'country' => 'FR' ),
+				array( 'country' => '' ),
+			),
+			'office hours'  => array(
+				array(
+					'type'  => 'time',
+					'value' => '09:00-17:00',
+				),
+				array( 'minute' => 9 * 60 ),
+				array( 'minute' => 17 * 60 ),
+			),
+			'overnight'     => array(
+				array(
+					'type'  => 'time',
+					'value' => '22:00 - 06:00',
+				),
+				array( 'minute' => 5 * 60 + 59 ),
+				array( 'minute' => 6 * 60 ),
+			),
+			'workdays'      => array(
+				array(
+					'type'  => 'weekday',
+					'value' => '1-5',
+				),
+				array( 'weekday' => 5 ),
+				array( 'weekday' => 6 ),
+			),
+			'not sunday'    => array(
+				array(
+					'type'     => 'weekday',
+					'operator' => 'not',
+					'value'    => '7',
+				),
+				array( 'weekday' => 1 ),
+				array( 'weekday' => 7 ),
+			),
 		);
 	}
 
@@ -855,6 +905,56 @@ class Test_Redirects extends WP_UnitTestCase {
 			)
 		);
 		$this->assertSame( 'fair_redirect_conditions', Redirect_Store::insert( $items[0] )->get_error_code() );
+	}
+
+	public function test_country_and_time_values_are_stored_clean_and_invalid_ones_refused(): void {
+		$clean = Conditions::sanitize(
+			array(
+				array(
+					'type'  => 'country',
+					'value' => ' de ,at,DE',
+				),
+				array(
+					'type'  => 'time',
+					'value' => '08:30 - 12:00',
+				),
+			)
+		);
+		$this->assertSame( array( 'DE,AT', '08:30-12:00' ), array_column( $clean, 'value' ) );
+		foreach ( array( array( 'country', 'Germany' ), array( 'time', '9-17' ), array( 'time', '10:00-10:00' ), array( 'time', '24:00-01:00' ) ) as $case ) {
+			$result = Redirect_Store::insert(
+				array(
+					'source'     => '/invalid-' . $case[0],
+					'target'     => '/x',
+					'conditions' => array(
+						array(
+							'type'  => $case[0],
+							'value' => $case[1],
+						),
+					),
+				)
+			);
+			$this->assertSame( 'fair_redirect_conditions', $result->get_error_code(), implode( ' ', $case ) );
+		}
+	}
+
+	public function test_the_country_comes_from_the_first_valid_header_only(): void {
+		$this->assertSame( '', Conditions::country() );
+		$_SERVER['HTTP_CF_IPCOUNTRY'] = 'XX';
+		$this->assertSame( '', Conditions::country() );
+		$_SERVER['HTTP_CLOUDFRONT_VIEWER_COUNTRY'] = 'at';
+		$this->assertSame( 'AT', Conditions::country() );
+		$_SERVER['HTTP_CF_IPCOUNTRY'] = 'DE';
+		$this->assertSame( 'DE', Conditions::country() );
+		$this->assertArrayNotHasKey( 'warning', Conditions::types()['country'] );
+		unset( $_SERVER['HTTP_CF_IPCOUNTRY'], $_SERVER['HTTP_CLOUDFRONT_VIEWER_COUNTRY'] );
+		$this->assertNotEmpty( Conditions::types()['country']['warning'] );
+		$_SERVER['HTTP_X_SITE_COUNTRY'] = 'CH';
+		$headers                        = static fn() => array( 'HTTP_X_SITE_COUNTRY' );
+		add_filter( 'fair_redirect_country_headers', $headers );
+		$this->assertSame( 'CH', Conditions::country() );
+		remove_filter( 'fair_redirect_country_headers', $headers );
+		unset( $_SERVER['HTTP_X_SITE_COUNTRY'] );
 	}
 
 	public function test_a_410_on_an_admin_shortcut_keeps_its_page(): void {

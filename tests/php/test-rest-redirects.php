@@ -185,4 +185,46 @@ class Test_Rest_Redirects extends WP_UnitTestCase {
 		);
 		$this->assertSame( '', $this->request( 'administrator', 'GET', "/redirects/$pattern" )->get_data()['source_url'], 'A pattern has no single URL.' );
 	}
+
+	public function test_the_url_tester_can_pretend_a_country(): void {
+		Redirect_Store::insert(
+			array(
+				'source'     => '/by-country',
+				'target'     => '/austria',
+				'conditions' => array(
+					array(
+						'type'  => 'country',
+						'value' => 'AT',
+					),
+				),
+			)
+		);
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$test = static function ( array $params ): WP_REST_Response {
+			$request = new WP_REST_Request( 'GET', '/fair-redirect/v1/test' );
+			$request->set_query_params( $params );
+			return rest_do_request( $request );
+		};
+		$this->assertStringContainsString(
+			'/austria',
+			wp_json_encode(
+				$test(
+					array(
+						'url'     => '/by-country',
+						'country' => 'at',
+					)
+				)->get_data()
+			)
+		);
+		$this->assertStringNotContainsString( '/austria', wp_json_encode( $test( array( 'url' => '/by-country' ) )->get_data() ) );
+		$this->assertSame(
+			400,
+			$test(
+				array(
+					'url'     => '/by-country',
+					'country' => 'Austria',
+				)
+			)->get_status()
+		);
+	}
 }

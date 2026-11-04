@@ -239,7 +239,7 @@ class Redirect_Store {
 			return self::error( 'fair_redirect_short_taken', __( 'A page of the site already uses this URL. Choose another name for the short link.', 'fair-redirect' ), 409 );
 		}
 		if ( ! empty( $row['dropped'] ) ) {
-			return self::error( 'fair_redirect_conditions', __( 'A condition is unknown or has no value, and leaving it out would make the redirect apply more widely. Fix or remove the condition.', 'fair-redirect' ) );
+			return self::error( 'fair_redirect_conditions', __( 'A condition is unknown or its value is not valid, and leaving it out would make the redirect apply more widely. Fix or remove the condition.', 'fair-redirect' ) );
 		}
 		if ( count( $row['conditions'] ) > Conditions::MAX ) {
 			return self::error(
