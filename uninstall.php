@@ -33,7 +33,7 @@ $fair_redirect_uninstall_site = static function (): void {
 	if ( is_array( $settings ) && ! empty( $settings['keep_data'] ) ) {
 		return;
 	}
-	foreach ( array( 'fair_redirect', 'fair_redirect_404', 'fair_redirect_stats', 'fair_redirect_referrers' ) as $table ) {
+	foreach ( array( 'fair_redirect', 'fair_redirect_404', 'fair_redirect_stats', 'fair_redirect_referrers', 'fair_redirect_rotation' ) as $table ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- removes the plugin's own tables on uninstall.
 		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . $table ) );
 	}

@@ -12,6 +12,7 @@ use Fair\Redirect\Conditions;
 use Fair\Redirect\Matcher;
 use Fair\Redirect\Path;
 use Fair\Redirect\Redirect_Store;
+use Fair\Redirect\Rotation;
 use Fair\Redirect\Stats;
 use WP_Error;
 use WP_REST_Request;
@@ -260,10 +261,12 @@ class Redirects_Controller extends Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function get_stats( $request ) {
-		if ( ! Redirect_Store::get( (int) $request['id'] ) ) {
+		$row = Redirect_Store::get( (int) $request['id'] );
+		if ( ! $row ) {
 			return $this->not_found();
 		}
-		return rest_ensure_response( Stats::for_redirect( (int) $request['id'], (int) $request['days'] ) );
+		// Hits per target of a rotating short link (#64), since the rotation was set up.
+		return rest_ensure_response( Stats::for_redirect( (int) $request['id'], (int) $request['days'] ) + array( 'targets' => $row['rotation'] ? Rotation::hits( $row ) : array() ) );
 	}
 
 	/**
@@ -425,6 +428,40 @@ class Redirects_Controller extends Controller {
 					'type'        => 'integer',
 					'minimum'     => 0,
 					'maximum'     => Redirect_Store::MAX_HITS,
+					'context'     => $ctx,
+				),
+				'rotation'       => array(
+					'description' => __( 'Further targets of a short link, chosen at random by weight or in turn; null for one target.', 'fair-redirect' ),
+					'type'        => array( 'object', 'null' ),
+					'properties'  => array(
+						'mode'    => array(
+							'type' => 'string',
+							'enum' => array( 'random', 'turn' ),
+						),
+						'weight'  => array(
+							'type'    => 'integer',
+							'minimum' => 1,
+							'maximum' => Rotation::MAX_WEIGHT,
+						),
+						'targets' => array(
+							'type'     => 'array',
+							'maxItems' => Rotation::MAX_TARGETS,
+							'items'    => array(
+								'type'       => 'object',
+								'properties' => array(
+									'url'    => array(
+										'type'      => 'string',
+										'maxLength' => 2000,
+									),
+									'weight' => array(
+										'type'    => 'integer',
+										'minimum' => 1,
+										'maximum' => Rotation::MAX_WEIGHT,
+									),
+								),
+							),
+						),
+					),
 					'context'     => $ctx,
 				),
 				'fallback'       => $text( __( 'Where visitors go after the end (end date or hit limit); empty for nowhere.', 'fair-redirect' ), 2000 ),

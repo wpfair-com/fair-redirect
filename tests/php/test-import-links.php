@@ -19,6 +19,7 @@ class Test_Import_Links extends WP_UnitTestCase {
 	const TABLES = array(
 		'prli_links'                      => "CREATE TABLE {table} (id int NOT NULL AUTO_INCREMENT, name varchar(255), description text, url text, slug varchar(255), nofollow tinyint(1) DEFAULT 0, sponsored tinyint(1) DEFAULT 0, track_me tinyint(1) DEFAULT 1, param_forwarding varchar(255), redirect_type varchar(255) DEFAULT '307', created_at datetime NOT NULL, prettypay_link tinyint(1) DEFAULT 0, deleted_at datetime DEFAULT NULL, uniques int DEFAULT 0, PRIMARY KEY (id))",
 		'prli_link_metas'                 => 'CREATE TABLE {table} (id int NOT NULL AUTO_INCREMENT, meta_key varchar(255), meta_value longtext, link_id int NOT NULL, PRIMARY KEY (id))',
+		'prli_link_rotations'             => 'CREATE TABLE {table} (id int NOT NULL AUTO_INCREMENT, url varchar(255), weight int NOT NULL DEFAULT 0, link_id int NOT NULL, position int unsigned NOT NULL DEFAULT 0, PRIMARY KEY (id))',
 		'betterlinks'                     => "CREATE TABLE {table} (ID bigint unsigned NOT NULL AUTO_INCREMENT, link_title text NOT NULL, link_note text NOT NULL, link_status varchar(20) NOT NULL DEFAULT 'publish', nofollow varchar(10), param_forwarding varchar(10), redirect_type varchar(255) DEFAULT '307', target_url text, short_url varchar(255), wildcards tinyint(1) NOT NULL DEFAULT 0, expire text, PRIMARY KEY (ID))",
 		'betterlinks_terms'               => 'CREATE TABLE {table} (ID bigint unsigned NOT NULL AUTO_INCREMENT, term_name text NOT NULL, term_slug varchar(200) NOT NULL, term_type varchar(15) NOT NULL, PRIMARY KEY (ID))',
 		'betterlinks_terms_relationships' => 'CREATE TABLE {table} (ID bigint unsigned NOT NULL AUTO_INCREMENT, term_id bigint DEFAULT 0, link_id bigint DEFAULT 0, PRIMARY KEY (ID))',
@@ -215,6 +216,88 @@ class Test_Import_Links extends WP_UnitTestCase {
 		$this->assertSame( 0, $rows['/used-up']['max_hits'] );
 		$this->assertNull( $rows['/switched-off']['ends_at'], 'Expiry that is turned off is not taken over.' );
 		update_option( 'timezone_string', '' );
+	}
+
+	public function test_pretty_links_pro_rotations_become_further_targets(): void {
+		$base = array(
+			'created_at'    => '2026-10-01 10:00:00',
+			'redirect_type' => '302',
+		);
+		$ids  = $this->insert(
+			'prli_links',
+			array(
+				array(
+					'slug' => 'split',
+					'url'  => 'https://a.example/',
+				) + $base,
+				array(
+					'slug' => 'geo',
+					'url'  => 'https://geo.example/',
+				) + $base,
+			)
+		);
+		$this->insert(
+			'prli_link_rotations',
+			array(
+				array(
+					'link_id'  => $ids[0],
+					'url'      => 'https://c.example/',
+					'weight'   => 0,
+					'position' => 2,
+				),
+				array(
+					'link_id'  => $ids[0],
+					'url'      => 'https://b.example/',
+					'weight'   => 50,
+					'position' => 1,
+				),
+				array(
+					'link_id' => $ids[1],
+					'url'     => 'https://elsewhere.example/',
+					'weight'  => 50,
+				),
+			)
+		);
+		$this->insert(
+			'prli_link_metas',
+			array(
+				array(
+					'link_id'    => $ids[0],
+					'meta_key'   => 'rotation_mode', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- fixture row.
+					'meta_value' => 'sequential', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- fixture row.
+				),
+				array(
+					'link_id'    => $ids[0],
+					'meta_key'   => 'prli-target-url-weight', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- fixture row.
+					'meta_value' => '25', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- fixture row.
+				),
+				array(
+					'link_id'    => $ids[1],
+					'meta_key'   => 'prli_dynamic_redirection', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- fixture row.
+					'meta_value' => 'geo', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- fixture row.
+				),
+			)
+		);
+		Importer::run_all( Importer::source( 'pretty-link' ) );
+		$rows = $this->imported();
+		$this->assertSame(
+			array(
+				'mode'    => 'turn',
+				'weight'  => 25,
+				'targets' => array(
+					array(
+						'url'    => 'https://b.example/',
+						'weight' => 50,
+					),
+					array(
+						'url'    => 'https://c.example/',
+						'weight' => 1,
+					),
+				),
+			),
+			$rows['/split']['rotation']
+		);
+		$this->assertNull( $rows['/geo']['rotation'], 'Geo targeting is not a rotation.' );
 	}
 
 	public function test_betterlinks_maps_categories_wildcards_and_types(): void {

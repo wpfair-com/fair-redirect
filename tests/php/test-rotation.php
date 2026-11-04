@@ -1,0 +1,188 @@
+<?php
+/**
+ * Rotation of short links (#64): several targets, chosen by weight or in turn, hits per target.
+ *
+ * @package Fair\Redirect
+ */
+
+use Fair\Redirect\Import\Exporter;
+use Fair\Redirect\Import\Importer;
+use Fair\Redirect\Redirect_Store;
+use Fair\Redirect\Redirector;
+use Fair\Redirect\Rotation;
+
+/**
+ * Tests for src/class-rotation.php and its use in the Redirector.
+ */
+class Test_Rotation extends WP_UnitTestCase {
+
+	/**
+	 * Locations sent by Redirector::handle().
+	 *
+	 * @var string[]
+	 */
+	private array $sent = array();
+
+	public function set_up(): void {
+		parent::set_up();
+		$this->sent = array();
+		add_filter( 'fair_redirect_exit', '__return_false' );
+		add_filter(
+			'wp_redirect',
+			function ( $location ) {
+				$this->sent[] = $location;
+				return false;
+			}
+		);
+		Redirect_Store::rebuild();
+	}
+
+	/**
+	 * A rotating short link.
+	 *
+	 * @param array<string,mixed> $rotation Rotation.
+	 * @param array<string,mixed> $extra    More fields.
+	 */
+	private function link( array $rotation, array $extra = array() ): int {
+		$id = Redirect_Store::insert(
+			$extra + array(
+				'kind'     => 'short',
+				'source'   => 'deal',
+				'target'   => 'https://a.example/',
+				'rotation' => $rotation,
+			)
+		);
+		$this->assertIsInt( $id, is_wp_error( $id ) ? $id->get_error_message() : '' );
+		return $id;
+	}
+
+	/**
+	 * Requests a path like a visitor.
+	 *
+	 * @param string $uri Request URI.
+	 */
+	private function visit( string $uri ): void {
+		$this->go_to( $uri );
+		$_SERVER['REQUEST_URI']    = $uri;
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		Redirector::handle();
+	}
+
+	public function test_the_stored_form_is_clean_and_wrong_input_is_refused(): void {
+		$this->assertNull( Rotation::sanitize( array( 'targets' => array() ) ) );
+		$this->assertSame(
+			array(
+				'mode'    => 'random',
+				'weight'  => 1000,
+				'targets' => array(
+					array(
+						'url'    => 'https://b.example/',
+						'weight' => 1,
+					),
+				),
+			),
+			Rotation::sanitize(
+				array(
+					'mode'    => 'other',
+					'weight'  => 5000,
+					'targets' => array(
+						array(
+							'url'    => ' https://b.example/ ',
+							'weight' => -3,
+						),
+					),
+				)
+			)
+		);
+		$this->assertCount( Rotation::MAX_TARGETS, Rotation::sanitize( array( 'targets' => array_fill( 0, 20, array( 'url' => 'https://c.example/' ) ) ) )['targets'] );
+		$redirect = Redirect_Store::insert(
+			array(
+				'source'   => '/plain',
+				'target'   => '/x',
+				'rotation' => array( 'targets' => array( array( 'url' => 'https://b.example/' ) ) ),
+			)
+		);
+		$this->assertSame( 'fair_redirect_rotation', $redirect->get_error_code(), 'Only short links rotate.' );
+		$empty = Redirect_Store::insert(
+			array(
+				'kind'     => 'short',
+				'source'   => 'empty',
+				'target'   => 'https://a.example/',
+				'rotation' => array( 'targets' => array( array( 'url' => '' ) ) ),
+			)
+		);
+		$this->assertSame( 'fair_redirect_rotation', $empty->get_error_code(), 'A target without URL is named, not dropped.' );
+	}
+
+	public function test_in_turn_goes_through_every_target_and_counts_each(): void {
+		$id = $this->link(
+			array(
+				'mode'    => 'turn',
+				'targets' => array( array( 'url' => 'https://b.example/' ), array( 'url' => '/local-c' ) ),
+			)
+		);
+		for ( $i = 0; $i < 4; $i++ ) {
+			$this->visit( '/go/deal' );
+		}
+		$this->assertSame( array( 'https://a.example/', 'https://b.example/', home_url( '/local-c' ), 'https://a.example/' ), $this->sent );
+		$this->assertSame( array( 2, 1, 1 ), array_column( Rotation::hits( Redirect_Store::get( $id ) ), 'hits' ) );
+	}
+
+	public function test_at_random_follows_the_weights_and_passes_the_query_on(): void {
+		$this->link(
+			array(
+				'mode'    => 'random',
+				'weight'  => 1,
+				'targets' => array(
+					array(
+						'url'    => 'https://heavy.example/',
+						'weight' => 1000,
+					),
+				),
+			),
+			array( 'query_mode' => 'pass' )
+		);
+		for ( $i = 0; $i < 40; $i++ ) {
+			$this->visit( '/go/deal?ref=mail' );
+		}
+		$heavy = count( array_filter( $this->sent, static fn( $url ) => str_starts_with( $url, 'https://heavy.example/' ) ) );
+		$this->assertGreaterThanOrEqual( 36, $heavy, '1000 to 1: almost every hit goes to the heavy target.' );
+		$this->assertContains( 'https://heavy.example/?ref=mail', $this->sent );
+	}
+
+	public function test_an_ended_rotating_link_sends_everyone_to_its_fallback(): void {
+		$this->link(
+			array( 'targets' => array( array( 'url' => 'https://b.example/' ) ) ),
+			array(
+				'ends_at'  => gmdate( 'c', time() - HOUR_IN_SECONDS ),
+				'fallback' => '/over',
+			)
+		);
+		$this->visit( '/go/deal' );
+		$this->assertSame( array( home_url( '/over' ) ), $this->sent );
+	}
+
+	public function test_statistics_export_and_delete_know_the_targets(): void {
+		$id = $this->link(
+			array(
+				'mode'    => 'turn',
+				'targets' => array( array( 'url' => 'https://b.example/' ) ),
+			)
+		);
+		$this->visit( '/go/deal' );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$stats = rest_do_request( new WP_REST_Request( 'GET', "/fair-redirect/v1/redirects/$id/stats" ) )->get_data();
+		$this->assertSame( array( 'https://a.example/', 'https://b.example/' ), array_column( $stats['targets'], 'url' ) );
+		$this->assertSame( array( 1, 0 ), array_column( $stats['targets'], 'hits' ) );
+
+		$this->assertStringContainsString( 'rotates between several targets', Exporter::export( 'htaccess', array( $id ) )['left_out'][0]['reason'] ?? wp_json_encode( Exporter::export( 'htaccess', array( $id ) ) ) );
+		$json  = json_decode( Exporter::export( 'json', array( $id ) )['content'], true );
+		$items = Importer::file_items( $json['redirects'] );
+		$this->assertSame( 'https://b.example/', $items[0]['rotation']['targets'][0]['url'] );
+
+		Redirect_Store::delete( array( $id ) );
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- checks the cleanup.
+		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE redirect_id = %d', fair_redirect_tables()['rotation'], $id ) ) );
+	}
+}

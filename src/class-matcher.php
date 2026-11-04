@@ -400,7 +400,7 @@ class Matcher {
 	 * @param string $request_query Query of the request.
 	 * @param string $source_query  Query of the source; its arguments matched and are not passed on.
 	 */
-	private static function pass_query( string $url, string $request_query, string $source_query ): string {
+	public static function pass_query( string $url, string $request_query, string $source_query ): string {
 		$args = array_diff_key( Path::args( $request_query ), Path::args( $source_query ) );
 		if ( ! $args ) {
 			return $url;

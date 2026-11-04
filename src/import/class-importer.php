@@ -412,6 +412,9 @@ class Importer {
 					$item[ $key ] = rest_sanitize_boolean( $row[ $key ] );
 				}
 			}
+			if ( isset( $row['rotation'] ) && '' !== $row['rotation'] ) {
+				$item['rotation'] = is_string( $row['rotation'] ) ? json_decode( $row['rotation'], true ) : $row['rotation'];
+			}
 			if ( isset( $row['conditions'] ) ) {
 				$raw        = $row['conditions'];
 				$conditions = is_string( $raw ) && '' !== trim( $raw ) ? json_decode( $raw, true ) : $raw;

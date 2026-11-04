@@ -20,7 +20,7 @@ import {
 import apiFetch from '@wordpress/api-fetch';
 import { CopyField } from '../../src/patterns';
 import { api, message, NS } from './api';
-import type { Condition, Redirect, RedirectInput } from './api';
+import type { Condition, Redirect, RedirectInput, Rotation } from './api';
 import { Select } from './select';
 import {
 	cleanSource,
@@ -88,7 +88,136 @@ export const blank = (
 	ends_at: null,
 	max_hits: 0,
 	fallback: '',
+	rotation: null,
 } );
+
+/** Further targets of a short link (#64): mode, own weight and up to 9 more URLs with weights. */
+function RotationFields( {
+	draft,
+	set,
+}: {
+	draft: RedirectInput;
+	set: ( patch: RedirectInput ) => void;
+} ) {
+	const rotation: Rotation = draft.rotation ?? {
+		mode: 'random',
+		weight: 100,
+		targets: [],
+	};
+	const update = ( patch: Partial< Rotation > ) =>
+		set( { rotation: { ...rotation, ...patch } } );
+	const setTarget = (
+		index: number,
+		patch: Partial< Rotation[ 'targets' ][ number ] >
+	) =>
+		update( {
+			targets: rotation.targets.map( ( t, i ) =>
+				i === index ? { ...t, ...patch } : t
+			),
+		} );
+	const weight = ( value: string ) =>
+		Math.min( 1000, Math.max( 1, Math.floor( Number( value ) || 1 ) ) );
+	const random = rotation.mode === 'random';
+	return (
+		<Stack direction="column" gap="md">
+			<Select
+				label={ __( 'Choose the target', 'fair-redirect' ) }
+				items={ [
+					{
+						value: 'random',
+						label: __( 'At random, by weight', 'fair-redirect' ),
+					},
+					{ value: 'turn', label: __( 'In turn', 'fair-redirect' ) },
+				] }
+				value={ rotation.mode }
+				onChange={ ( mode ) =>
+					update( { mode: mode as Rotation[ 'mode' ] } )
+				}
+			/>
+			<Text variant="body-sm" className="fair-muted">
+				{ random
+					? __(
+							'Each click goes to one of the targets; a target with weight 200 gets twice the clicks of one with 100. No cookie: a visitor who clicks again may land elsewhere.',
+							'fair-redirect'
+						)
+					: __(
+							'Each click goes to the next target in the list, then it starts again.',
+							'fair-redirect'
+						) }
+			</Text>
+			{ random && (
+				<InputControl
+					type="number"
+					min={ 1 }
+					max={ 1000 }
+					label={ __(
+						'Weight of the target URL above',
+						'fair-redirect'
+					) }
+					value={ String( rotation.weight ) }
+					onValueChange={ ( value ) =>
+						update( { weight: weight( value ) } )
+					}
+				/>
+			) }
+			{ rotation.targets.map( ( target, index ) => (
+				<Stack key={ index } direction="row" gap="sm" align="end">
+					<InputControl
+						label={ sprintf(
+							/* translators: %d: number of the further target, from 2 */
+							__( 'Target %d', 'fair-redirect' ),
+							index + 2
+						) }
+						placeholder="https://"
+						value={ target.url }
+						onValueChange={ ( url ) => setTarget( index, { url } ) }
+					/>
+					{ random && (
+						<InputControl
+							type="number"
+							min={ 1 }
+							max={ 1000 }
+							label={ __( 'Weight', 'fair-redirect' ) }
+							value={ String( target.weight ) }
+							onValueChange={ ( value ) =>
+								setTarget( index, { weight: weight( value ) } )
+							}
+						/>
+					) }
+					<IconButton
+						icon={ closeSmall }
+						label={ __( 'Remove target', 'fair-redirect' ) }
+						variant="minimal"
+						tone="neutral"
+						onClick={ () =>
+							update( {
+								targets: rotation.targets.filter(
+									( _, i ) => i !== index
+								),
+							} )
+						}
+					/>
+				</Stack>
+			) ) }
+			{ rotation.targets.length < 9 && (
+				<Button
+					variant="outline"
+					onClick={ () =>
+						update( {
+							targets: [
+								...rotation.targets,
+								{ url: '', weight: 100 },
+							],
+						} )
+					}
+				>
+					<Button.Icon icon={ plus } />
+					{ __( 'Add target', 'fair-redirect' ) }
+				</Button>
+			) }
+		</Stack>
+	);
+}
 
 /** Hit limit and the URL for after the end; with `until`, the end date as well (short links). */
 function EndFields( {
@@ -234,6 +363,8 @@ export function Editor( {
 	const [ advanced, setAdvanced ] = useState( false );
 	// Short links: the end fields show once an end is set or asked for.
 	const [ ending, setEnding ] = useState( false );
+	// Short links: the further targets show once there are some or they are asked for (#64).
+	const [ rotating, setRotating ] = useState( false );
 	const [ matchTouched, setMatchTouched ] = useState( false );
 
 	const isShort = ( item?.kind ?? initial.kind ) === 'short';
@@ -254,6 +385,7 @@ export function Editor( {
 			!! item &&
 				( !! item.ends_at || item.max_hits > 0 || !! item.fallback )
 		);
+		setRotating( !! item?.rotation );
 		setAdvanced(
 			!! item &&
 				( item.conditions.length > 0 ||
@@ -678,6 +810,35 @@ export function Editor( {
 								until
 								short
 							/>
+						) }
+						{ isShort && (
+							<SwitchControl
+								label={ __(
+									'Rotate between several targets',
+									'fair-redirect'
+								) }
+								checked={ rotating }
+								onCheckedChange={ ( on: boolean ) => {
+									setRotating( on );
+									set( {
+										rotation: on
+											? {
+													mode: 'random',
+													weight: 100,
+													targets: [
+														{
+															url: '',
+															weight: 100,
+														},
+													],
+												}
+											: null,
+									} );
+								} }
+							/>
+						) }
+						{ isShort && rotating && (
+							<RotationFields draft={ draft } set={ set } />
 						) }
 
 						{ ! isShort && (
