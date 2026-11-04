@@ -50,7 +50,7 @@ Redirection, Rank Math, Yoast SEO Premium, All in One SEO Pro, SEOPress, SiteSEO
 
 The import only reads: the other plugin's data stays as it is, you see every redirect before it comes in, and an import can be undone as a whole. Where each plugin stores its data: [docs/IMPORT-SOURCES.md](docs/IMPORT-SOURCES.md).
 
-Yoast SEO Premium and All in One SEO Pro do not document their formats. Their importers follow what other plugins read from them and are not yet checked against real exports ([#20](https://github.com/wpfair-com/fair-redirects/issues/20), [#21](https://github.com/wpfair-com/fair-redirects/issues/21)). If you use one of them, an export from your site helps.
+All in One SEO Pro does not document its format. Its importer follows what other plugins read from it and is not yet checked against real data ([#21](https://github.com/wpfair-com/fair-redirects/issues/21)). If you use it, an export from your site helps.
 
 ## For developers
 

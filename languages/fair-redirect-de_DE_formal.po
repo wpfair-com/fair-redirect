@@ -605,7 +605,7 @@ msgstr "Für eigene Regeln von All in One SEO gibt es keine genaue Entsprechung.
 #: src/import/sources/class-rank-math.php:97
 #: src/import/sources/class-seopress.php:158
 #: src/import/sources/class-slim-seo.php:90
-#: src/import/sources/class-yoast-seo-premium.php:80
+#: src/import/sources/class-yoast-seo-premium.php:81
 #, php-format
 msgid "Status code %d is not supported. Create the redirect by hand with another code."
 msgstr "Der Statuscode %d wird nicht unterstützt. Erstellen Sie die Weiterleitung manuell mit einem anderen Code."
@@ -619,7 +619,7 @@ msgstr "Der Statuscode %d wird nicht unterstützt. Erstellen Sie die Weiterleitu
 #: src/import/sources/class-rank-math.php:153
 #: src/import/sources/class-seopress.php:210
 #: src/import/sources/class-slim-seo.php:125
-#: src/import/sources/class-yoast-seo-premium.php:95
+#: src/import/sources/class-yoast-seo-premium.php:101
 msgid "This regular expression does not work in Fair Redirect. Rewrite it and create the redirect by hand."
 msgstr "Dieser reguläre Ausdruck funktioniert in Fair Redirect nicht. Schreiben Sie ihn um und erstellen Sie die Weiterleitung manuell."
 
@@ -840,7 +840,7 @@ msgstr "Weiterleitungen einzelner Beiträge und Begriffe nutzen deren aktuelle U
 #: dist/fair-redirect/src/import/sources/class-slim-seo.php:81
 #: dist/fair-redirect/src/import/sources/class-yoast-seo-premium.php:71
 #: src/import/sources/class-slim-seo.php:81
-#: src/import/sources/class-yoast-seo-premium.php:71
+#: src/import/sources/class-yoast-seo-premium.php:72
 msgid "This entry could not be read. Create the redirect by hand."
 msgstr "Dieser Eintrag konnte nicht gelesen werden. Erstellen Sie die Weiterleitung manuell."
 
@@ -914,7 +914,6 @@ msgid "This link is protected by a password, which Fair Redirect does not suppor
 msgstr "Dieser Link ist durch ein Passwort geschützt, das unterstützt Fair Redirect nicht. Entfernen Sie das Passwort in URL Shortify und importieren Sie erneut oder erstellen Sie den Link manuell."
 
 #: dist/fair-redirect/src/import/sources/class-yoast-seo-premium.php:42
-#: src/import/sources/class-yoast-seo-premium.php:42
 msgid "Yoast SEO Premium does not document how it stores redirects, so check the dry run before you import. Redirects that Yoast wrote to .htaccess or an Nginx file are not in the database; check those files too."
 msgstr "Yoast SEO Premium dokumentiert nicht, wie es Weiterleitungen speichert. Nutzen Sie daher vor dem Import „Erst prüfen“. Weiterleitungen, die Yoast in die .htaccess oder eine Nginx-Datei geschrieben hat, sind nicht in der Datenbank. Prüfen Sie auch diese Dateien."
 
@@ -3332,3 +3331,7 @@ msgstr "Was bleibt, wenn Sie Fair Redirect unter „Plugins“ löschen."
 #: dist/fair-redirect/build/routes/main/content.js:68717
 msgid "Import"
 msgstr "Importieren"
+
+#: src/import/sources/class-yoast-seo-premium.php:43
+msgid "If Yoast wrote its redirects to .htaccess or an Nginx file, remove them there after the import; the web server answers before WordPress."
+msgstr "Hat Yoast die Weiterleitungen in die .htaccess oder eine Nginx-Datei geschrieben, entfernen Sie sie dort nach dem Import; der Webserver antwortet vor WordPress."

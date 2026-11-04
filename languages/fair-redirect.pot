@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-03T16:12:11+00:00\n"
+"POT-Creation-Date: 2026-11-04T06:52:04+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: fair-redirect\n"
@@ -548,7 +548,7 @@ msgstr ""
 #: src/import/sources/class-rank-math.php:97
 #: src/import/sources/class-seopress.php:158
 #: src/import/sources/class-slim-seo.php:90
-#: src/import/sources/class-yoast-seo-premium.php:80
+#: src/import/sources/class-yoast-seo-premium.php:81
 #, php-format
 msgid "Status code %d is not supported. Create the redirect by hand with another code."
 msgstr ""
@@ -562,7 +562,7 @@ msgstr ""
 #: src/import/sources/class-rank-math.php:153
 #: src/import/sources/class-seopress.php:210
 #: src/import/sources/class-slim-seo.php:125
-#: src/import/sources/class-yoast-seo-premium.php:95
+#: src/import/sources/class-yoast-seo-premium.php:101
 msgid "This regular expression does not work in Fair Redirect. Rewrite it and create the redirect by hand."
 msgstr ""
 
@@ -783,7 +783,7 @@ msgstr ""
 #: dist/fair-redirect/src/import/sources/class-slim-seo.php:81
 #: dist/fair-redirect/src/import/sources/class-yoast-seo-premium.php:71
 #: src/import/sources/class-slim-seo.php:81
-#: src/import/sources/class-yoast-seo-premium.php:71
+#: src/import/sources/class-yoast-seo-premium.php:72
 msgid "This entry could not be read. Create the redirect by hand."
 msgstr ""
 
@@ -857,7 +857,6 @@ msgid "This link is protected by a password, which Fair Redirect does not suppor
 msgstr ""
 
 #: dist/fair-redirect/src/import/sources/class-yoast-seo-premium.php:42
-#: src/import/sources/class-yoast-seo-premium.php:42
 msgid "Yoast SEO Premium does not document how it stores redirects, so check the dry run before you import. Redirects that Yoast wrote to .htaccess or an Nginx file are not in the database; check those files too."
 msgstr ""
 
@@ -1088,6 +1087,10 @@ msgstr ""
 #: dist/fair-redirect/src/rest/class-trace-controller.php:56
 #: src/rest/class-trace-controller.php:56
 msgid "How long the trace runs."
+msgstr ""
+
+#: src/import/sources/class-yoast-seo-premium.php:43
+msgid "If Yoast wrote its redirects to .htaccess or an Nginx file, remove them there after the import; the web server answers before WordPress."
 msgstr ""
 
 #. translators: %d: number of unsaved changes
