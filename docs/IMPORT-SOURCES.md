@@ -12,7 +12,7 @@ Recheck a source before its importer ships and whenever its plugin has a new maj
 |---|---|---|---|---|---|---|
 | Redirection | 2,000,000 | tables `redirection_items`, `_groups` | table `redirection_404` | dropped | table exists and has rows | #18 |
 | Rank Math | 4,000,000 | table `rank_math_redirections` | table `rank_math_404_logs` | kept (unless a filter opts in) | table exists and has rows that are not trashed | #19 |
-| Yoast SEO Premium | 10,000,000 (free; redirects in Premium only) | option `wpseo-premium-redirects-base` | none | unverified | option is a non-empty array | #20 |
+| Yoast SEO Premium | 10,000,000 (free; redirects in Premium only) | option `wpseo-premium-redirects-base` | none | verified with Premium 28.8 | option is a non-empty array | #20 |
 | All in One SEO Pro | 2,000,000 (Lite; redirects in Pro only) | table `aioseo_redirects` | tables `aioseo_redirects_404`, `_404_logs` | kept (unless "delete data" is set) | table exists and has rows | #21 |
 | SEOPress (free and Pro) | 300,000 | post meta `_seopress_redirections_*`; Pro: post type `seopress_404` | Pro: `seopress_404` posts without a type | kept (unless a constant opts in) | meta with `enabled = yes`; posts of type `seopress_404` | #22 |
 | SiteSEO | 400,000 | post and term meta `_siteseo_redirections_*` | none in free | kept | meta exists | #22 |
@@ -437,6 +437,17 @@ WHERE pm.meta_key='_pprredirect_url' AND pm.meta_value<>'' AND p.post_status<>'t
 ## SEO suites
 
 ### Yoast SEO Premium
+
+**Verified on 2026-11-04 with Yoast SEO and Yoast SEO Premium 28.8** on a local site at the root, permalinks `/%postname%/` (#20). 14 redirects created with Yoast's own CLI (`wp yoast redirect create`: plain and regex, 301, 302, 307, 410, 451, query, umlaut, external and relative targets), every test URL requested with Yoast active, then imported and requested again with Premium deactivated. What Premium's code (`classes/redirect/`, `src/initializers/redirect-handler.php`) and the test showed, and what the importer does with it:
+
+- The option is a list (not keyed by origin) of `origin`, `url`, `type` (int) and `format`. Plain origins and targets are stored without leading and trailing slashes (`/about/` becomes `about`); regex origins exactly as typed.
+- Plain: matched against the decoded request URI including its query string, case-sensitive, trailing slash ignored. The import keeps the site's defaults instead (case and query passed on), so `/OLD-PAGE` and `/old?utm=1` now also redirect; they were 404s before. An origin with a query keeps `query_mode = exact`.
+- Regex: matched with backtick delimiters and no flags, so case-sensitive and unanchored, against the request path relative to the home URL: with the leading slash on a site at the root, without it in a subfolder. The import keeps the regex as it is (a site at the root) or adds the slash after `^` (a subfolder), and imports it case-sensitive. A regex that never matched in Yoast, such as `^category/` at the root, does not start to match.
+- Targets: relative targets go below the home URL, with a trailing slash when the permalink structure ends in one and the target has no query, fragment or file extension. The import writes them that way (`about` becomes `/about/`), so no second redirect follows. A target that ends in a capture (`/news/$1`) stays without the slash: Yoast adds it after filling in the capture, unless the result has an extension, which the import cannot know.
+- 410 and 451 have an empty target and answer with the theme's 404 template; same in Fair Redirect.
+- Result: 17 of 23 test URLs answer identically; the rest are the broader plain matching above and the missing slash after `$1`, which WordPress adds with its canonical redirect.
+
+Research before the test (kept for reference):
 
 - **Version:** free `wordpress-seo` 28.8 downloaded (10,000,000+ active installs, API). Premium is a separate plugin (`wordpress-seo-premium`), not downloadable; its version was not checked. The redirect manager is **Premium only**.
 - **Code in free:** none. `grep` for `wpseo-premium-redirects`, `WPSEO_Redirect` in `YO/` finds nothing. [code]

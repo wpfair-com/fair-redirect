@@ -1,8 +1,8 @@
 <?php
 /**
  * Import from Yoast SEO Premium (#20): option `wpseo-premium-redirects-base`, a list of arrays with
- * `origin`, `url`, `type` and `format`. Premium's code is not public; the format comes from the importers
- * of Rank Math and Redirection. See docs/IMPORT-SOURCES.md, section Yoast SEO Premium.
+ * `origin`, `url`, `type` and `format`. Checked against Yoast SEO Premium 28.8 on a real site: the
+ * imported redirects answer like Yoast's own, see docs/IMPORT-SOURCES.md, section Yoast SEO Premium.
  *
  * @package Fair\Redirect
  */
@@ -36,10 +36,11 @@ class Yoast_Seo_Premium extends Source {
 	}
 
 	/**
-	 * Format not confirmed in Yoast's own code; the file method leaves the option empty.
+	 * Yoast's file method (.htaccess or Nginx) keeps the redirects in the option too, but the web server
+	 * answers before WordPress.
 	 */
 	public function notes(): string {
-		return __( 'Yoast SEO Premium does not document how it stores redirects, so check the dry run before you import. Redirects that Yoast wrote to .htaccess or an Nginx file are not in the database; check those files too.', 'fair-redirect' );
+		return __( 'If Yoast wrote its redirects to .htaccess or an Nginx file, remove them there after the import; the web server answers before WordPress.', 'fair-redirect' );
 	}
 
 	/**
@@ -84,24 +85,52 @@ class Yoast_Seo_Premium extends Source {
 		}
 		$item = array(
 			'source'      => $origin,
-			'target'      => $this->text( $entry['url'] ?? '' ),
+			'target'      => self::target( $this->text( $entry['url'] ?? '' ) ),
 			'status_code' => $code,
 		);
 		if ( 'regex' === ( $entry['format'] ?? 'plain' ) ) {
-			// Plain origins have no leading slash; a regex anchored at the start gets one, so it matches our paths.
+			// Yoast matches a regex, case-sensitive, against the request path relative to the home URL: with a
+			// leading slash on a site at the root, without one in a subfolder (it trims the folder and the
+			// slash). Our paths always start with a slash, so only in a subfolder does ^x become ^/x; a regex
+			// that never matched in Yoast does not start to match here.
 			list( $regex ) = $this->split_regex( $origin );
-			$regex         = (string) preg_replace( '#^\^(?!/)#', '^/', $regex );
-			if ( ! $this->regex_ok( $regex ) ) {
+			if ( '' !== trim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' ) ) {
+				$regex = (string) preg_replace( '#^\^(?!/)#', '^/', $regex );
+			}
+			if ( ! $this->regex_ok( $regex, false ) ) {
 				return $this->skip( $origin, __( 'This regular expression does not work in Fair Redirect. Rewrite it and create the redirect by hand.', 'fair-redirect' ) );
 			}
 			return array(
-				'source'     => $regex,
-				'match_type' => 'regex',
+				'source'      => $regex,
+				'match_type'  => 'regex',
+				'ignore_case' => false,
 			) + $item;
 		}
 		if ( str_contains( $origin, '?' ) ) {
 			$item['query_mode'] = 'exact';
 		}
 		return $item;
+	}
+
+	/**
+	 * Target as Yoast sends it. Yoast stores relative targets without slashes ("about") and sends them
+	 * below the home URL, with a trailing slash when the permalinks end in one and the target has no query,
+	 * fragment or file extension. Taking them over as "/about" would cost a second redirect to "/about/".
+	 * A target that ends in a capture ($1) stays without the slash.
+	 *
+	 * @param string $target Target of the option.
+	 */
+	public static function target( string $target ): string {
+		if ( '' === $target || '' !== (string) wp_parse_url( $target, PHP_URL_SCHEME ) || str_starts_with( $target, '//' ) ) {
+			return $target;
+		}
+		$target = '/' . ltrim( $target, '/' );
+		$path   = (string) wp_parse_url( $target, PHP_URL_PATH );
+		if ( '/' !== $target && str_ends_with( (string) get_option( 'permalink_structure' ), '/' ) && ! preg_match( '/[?#]/', $target ) && ! str_contains( basename( $path ), '.' )
+			// A capture at the end may be a file name; Yoast decides after filling it in, we cannot.
+			&& ! preg_match( '/\$\d+$/', $path ) ) {
+			$target = trailingslashit( $target );
+		}
+		return $target;
 	}
 }

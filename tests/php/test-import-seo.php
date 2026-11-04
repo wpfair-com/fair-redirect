@@ -235,54 +235,81 @@ class Test_Import_Seo extends WP_UnitTestCase {
 	}
 
 	public function test_yoast_seo_premium_from_the_option(): void {
+		$this->set_permalink_structure( '/%postname%/' );
 		update_option(
 			'wpseo-premium-redirects-base',
 			array(
-				'old'        => array(
+				'old'            => array(
 					'origin' => 'old',
 					'url'    => 'new',
 					'type'   => 301,
 					'format' => 'plain',
 				),
-				'^blog/(.*)' => array(
-					'origin' => '^blog/(.*)',
+				'^/blog/(.*)'    => array(
+					'origin' => '^/blog/(.*)',
 					'url'    => '/news/$1',
 					'type'   => '302',
 					'format' => 'regex',
 				),
-				'gone'       => array(
+				'^category/(.*)' => array(
+					'origin' => '^category/(.*)',
+					'url'    => 'topics/$1',
+					'type'   => 301,
+					'format' => 'regex',
+				),
+				'gone'           => array(
 					'origin' => 'gone',
 					'url'    => '',
 					'type'   => 410,
 					'format' => 'plain',
 				),
-				'search?q=1' => array(
+				'search?q=1'     => array(
 					'origin' => 'search?q=1',
 					'url'    => 'https://example.com/find',
 					'type'   => 307,
 					'format' => 'plain',
 				),
-				'not-found'  => array(
+				'not-found'      => array(
 					'origin' => 'not-found',
 					'url'    => '',
 					'type'   => 404,
 					'format' => 'plain',
 				),
-				'broken'     => 'broken',
+				'broken'         => 'broken',
 			)
 		);
 		$source = Importer::source( 'yoast-seo-premium' );
-		$this->assertSame( 6, $source->detect() );
+		$this->assertSame( 7, $source->detect() );
 		$this->assertSame( 0, $source->detect_404() );
 		$totals = Importer::run_all( $source );
-		$this->assertSame( 4, $totals['created'] );
+		$this->assertSame( 5, $totals['created'] );
 		$this->assertSame( 2, $totals['skipped'] );
 		$rows = $this->imported();
-		$this->assertSame( '/new', $rows['/old']['target'] );
+		// Yoast sends "new" as /new/ when the permalinks end in a slash; one redirect, no second hop.
+		$this->assertSame( '/new/', $rows['/old']['target'] );
 		$this->assertSame( 'regex', $rows['^/blog/(.*)']['match_type'] );
 		$this->assertSame( 302, $rows['^/blog/(.*)']['status_code'] );
+		$this->assertFalse( $rows['^/blog/(.*)']['ignore_case'], 'Yoast matches a regex case-sensitive.' );
+		$this->assertSame( '/news/$1', $rows['^/blog/(.*)']['target'], 'A capture at the end may be a file.' );
+		// On a site at the root, Yoast tests "^category/" against "/category/…": it never matched, and still does not.
+		$this->assertSame( '^category/(.*)', $rows['^category/(.*)']['source'] );
 		$this->assertSame( 410, $rows['/gone']['status_code'] );
 		$this->assertSame( 'exact', $rows['/search?q=1']['query_mode'] );
+		$this->assertSame( 'https://example.com/find', $rows['/search?q=1']['target'] );
+	}
+
+	public function test_yoast_targets_get_the_slash_yoast_adds(): void {
+		$this->set_permalink_structure( '/%postname%/' );
+		$target = array( Fair\Redirect\Import\Sources\Yoast_Seo_Premium::class, 'target' );
+		$this->assertSame( '/about/', $target( 'about' ) );
+		$this->assertSame( '/', $target( '/' ) );
+		$this->assertSame( '/shop/?p=1', $target( 'shop/?p=1' ) );
+		$this->assertSame( '/files/plan.pdf', $target( 'files/plan.pdf' ) );
+		$this->assertSame( '/page#top', $target( 'page#top' ) );
+		$this->assertSame( 'https://example.com/a', $target( 'https://example.com/a' ) );
+		$this->assertSame( '', $target( '' ) );
+		$this->set_permalink_structure( '/%postname%' );
+		$this->assertSame( '/about', $target( 'about' ) );
 	}
 
 	public function test_aioseo_maps_flags_and_skips_custom_rules(): void {
