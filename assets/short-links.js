@@ -12,7 +12,7 @@
 		return;
 	}
 	const h = wp.element.createElement;
-	const { useState, useEffect, Fragment } = wp.element;
+	const { useState, useEffect, useRef, Fragment } = wp.element;
 	const { registerFormatType, applyFormat, insert, create } = wp.richText;
 	const { RichTextToolbarButton } = wp.blockEditor;
 	const {
@@ -89,6 +89,13 @@
 		const [ saving, setSaving ] = useState( false );
 		const [ sponsored, setSponsored ] = useState( !! config.sponsored );
 		const [ newTab, setNewTab ] = useState( false );
+		// A reply that arrives after the dialog closed must not change the post any more.
+		const open = useRef( true );
+		useEffect( function () {
+			return function () {
+				open.current = false;
+			};
+		}, [] );
 
 		useEffect(
 			function () {
@@ -98,6 +105,8 @@
 					wp.apiFetch( {
 						path: wp.url.addQueryArgs( config.path, {
 							kind: 'short',
+							// Turned off links answer with a 404; they are not offered.
+							enabled: true,
 							search,
 							per_page: 8,
 							orderby: 'hits',
@@ -147,10 +156,16 @@
 				data: { kind: 'short', source: name, target },
 			} ).then(
 				function ( row ) {
+					if ( ! open.current ) {
+						return;
+					}
 					setSaving( false );
 					choose( row );
 				},
 				function ( e ) {
+					if ( ! open.current ) {
+						return;
+					}
 					setSaving( false );
 					// The field message of an invalid input is more useful than the summary.
 					const params = ( e && e.data && e.data.params ) || {};
@@ -167,7 +182,12 @@
 			Modal,
 			{
 				title: t.title,
-				onRequestClose: onClose,
+				// Not while a new link is saved: the reply would come back to a closed dialog.
+				onRequestClose() {
+					if ( ! saving ) {
+						onClose();
+					}
+				},
 				className: 'fair-short-links',
 			},
 			h(
@@ -250,7 +270,11 @@
 					{ className: 'fair-short-links__actions' },
 					h(
 						Button,
-						{ variant: 'tertiary', onClick: onClose },
+						{
+							variant: 'tertiary',
+							disabled: saving,
+							onClick: onClose,
+						},
 						t.cancel
 					),
 					h(
