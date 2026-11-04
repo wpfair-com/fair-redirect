@@ -42,7 +42,7 @@ No IP addresses are stored. The privacy policy guide of WordPress gets a text yo
 
 ## Speed
 
-A page view costs at most one indexed database query, and none when there are no redirects. Wildcard and regex redirects come from a cached option. Statistics add one or two writes when a redirect fires.
+A page view without a redirect costs no database query (up to 10,000 exact redirects; above that one indexed query) and a few microseconds. A redirect costs one or two queries, plus the statistics writes. Wildcard and regex redirects come from a compiled cache, indexed by the first path segment. Numbers for 0 to 100,000 redirects: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#speed).
 
 ## Import from other plugins
 

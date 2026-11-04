@@ -62,7 +62,7 @@ All in One SEO Pro does not document its format. Its importer follows what other
 
 = Speed =
 
-One indexed database query per page view at most, none when there are no redirects. Wildcard and regex redirects come from a cache.
+A page view without a redirect costs no database query on sites with up to 10,000 redirects, and one indexed query above. Wildcard and regex redirects come from a compiled cache.
 
 = Source code =
 

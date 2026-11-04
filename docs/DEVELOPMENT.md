@@ -49,6 +49,10 @@ WordPress 7.1 on PHP 8.2 with MariaDB in Docker, with this folder mounted read-o
 
 CI runs all of them and Plugin Check on every pull request, on PHP 8.2 with the latest WordPress. The full matrix (PHP 8.2 to 8.4, WordPress 7.0, latest and beta) runs weekly, by hand under Actions › CI › "Run workflow", and on every release tag.
 
+## Benchmark
+
+`docker compose run --rm cli wp eval-file wp-content/plugins/fair-redirect/bin/bench.php` measures the lookup with 0 to 100,000 exact and 0 to 10,000 pattern redirects (other counts as arguments: `bench.php 0,1000 0,100`). It writes every row inside one transaction and rolls it back, so the site stays as it was. Results and what they mean: [ARCHITECTURE.md](ARCHITECTURE.md#speed).
+
 ## Translations
 
 English is the source. German ships in both forms, `de_DE` (du) and `de_DE_formal` (Sie), in `languages/`.
