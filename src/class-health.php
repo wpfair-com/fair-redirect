@@ -200,18 +200,16 @@ class Health {
 				);
 				continue;
 			}
-			// An ended redirect with a fallback sends visitors there, not to its target: the checks below look at
-			// the target and would offer to shorten a chain the visitor no longer takes.
-			if ( Redirect_Store::ended( $row, $now ) ) {
-				continue;
-			}
-			if ( in_array( $row['target_type'], array( 'post', 'term' ), true ) && '' === Matcher::target( $row ) ) {
+			// An ended redirect with a fallback sends visitors there, not to its target: the target checks do not
+			// apply, and a chain through the fallback cannot be shortened by changing the target. Loops still count.
+			$ended = Redirect_Store::ended( $row, $now );
+			if ( ! $ended && in_array( $row['target_type'], array( 'post', 'term' ), true ) && '' === Matcher::target( $row ) ) {
 				$add( 'target_missing', $row, __( 'The target was deleted or is not published. Choose a new target.', 'fair-redirect' ) );
 				continue;
 			}
 			if ( 'regex' === $row['match_type'] ) {
 				// A target without placeholders that the pattern matches again loops.
-				if ( 'url' === $row['target_type'] && ! str_contains( $row['target'], '$' ) && Path::is_local( $row['target'] ) && null !== Matcher::captures( $row, Path::split( $row['target'] ) ) ) {
+				if ( ! $ended && 'url' === $row['target_type'] && ! str_contains( $row['target'], '$' ) && Path::is_local( $row['target'] ) && null !== Matcher::captures( $row, Path::split( $row['target'] ) ) ) {
 					$add( 'loop', $row, __( 'The target matches the pattern again, which loops. Change the pattern or the target.', 'fair-redirect' ) );
 				}
 				continue;
@@ -226,7 +224,7 @@ class Health {
 			$trace = self::trace( Path::encode( $sample ) );
 			if ( 'loop' === $trace['result'] || 'too_long' === $trace['result'] ) {
 				$add( 'loop', $row, __( 'The redirects lead back to where they started, so browsers stop with an error. Change one of the targets.', 'fair-redirect' ) );
-			} elseif ( count( $trace['steps'] ) > 1 && 'exact' === $row['match_type'] ) {
+			} elseif ( ! $ended && count( $trace['steps'] ) > 1 && 'exact' === $row['match_type'] ) {
 				$add(
 					'chain',
 					$row,
@@ -254,7 +252,8 @@ class Health {
 			return new \WP_Error( 'fair_redirect_not_found', __( 'This redirect does not exist. It may have been deleted already.', 'fair-redirect' ), array( 'status' => 404 ) );
 		}
 		$trace = self::trace( Path::encode( $row['source'] ) );
-		if ( count( $trace['steps'] ) < 2 || ! in_array( $trace['result'], array( 'ok', 'external', 'gone' ), true ) ) {
+		// After its end the redirect sends visitors to its fallback; changing the target would not shorten that.
+		if ( Redirect_Store::ended( $row, current_time( 'mysql', true ) ) || count( $trace['steps'] ) < 2 || ! in_array( $trace['result'], array( 'ok', 'external', 'gone' ), true ) ) {
 			return new \WP_Error( 'fair_redirect_no_chain', __( 'This redirect is not part of a chain any more. Run the check again.', 'fair-redirect' ), array( 'status' => 409 ) );
 		}
 		$last = end( $trace['steps'] );

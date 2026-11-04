@@ -277,6 +277,19 @@ class Test_Errors extends WP_UnitTestCase {
 			)
 		);
 		$this->assertArrayNotHasKey( '/hop-old', array_column( Health::problems(), 'type', 'source' ) );
+		$this->assertSame( 'fair_redirect_no_chain', Health::shorten( (int) Redirect_Store::query( array( 'search' => '/hop-old' ) )[0]['id'] )->get_error_code() );
+		// Two ended redirects whose fallbacks point at each other still loop, and the check says so.
+		foreach ( array( array( '/ping', '/pong' ), array( '/pong', '/ping' ) ) as $pair ) {
+			Redirect_Store::insert(
+				array(
+					'source'   => $pair[0],
+					'target'   => '/x',
+					'ends_at'  => gmdate( 'c', time() - DAY_IN_SECONDS ),
+					'fallback' => $pair[1],
+				)
+			);
+		}
+		$this->assertSame( 'loop', array_column( Health::problems(), 'type', 'source' )['/ping'] ?? null );
 		$this->assertSame( 'target_missing', $types['/to-post'] );
 		$this->assertSame( 'expired', $types['/expired'] );
 		$this->assertSame( 'hides_page', $types['/live-page'] );

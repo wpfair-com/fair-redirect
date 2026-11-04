@@ -700,6 +700,35 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertSame( 0, Redirect_Store::get( $open )['hits'], 'Without a limit nothing is written when statistics are off.' );
 	}
 
+	public function test_deleting_the_statistics_keeps_hit_limits_where_they_are(): void {
+		global $wpdb;
+		$used    = $this->add(
+			array(
+				'source'   => '/used-up',
+				'max_hits' => 2,
+				'fallback' => '/after',
+			)
+		);
+		$running = $this->add(
+			array(
+				'source'   => '/running',
+				'max_hits' => 10,
+			)
+		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test setup.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET hits = CASE id WHEN %d THEN 2 ELSE 4 END WHERE id IN (%d, %d)', Redirect_Store::table(), $used, $used, $running ) );
+		try {
+			Fair\Redirect\Stats::clear();
+			$this->assertSame( home_url( '/after' ), $this->target( '/used-up' ), 'Still ended: the limit became an end date.' );
+			$this->assertSame( 6, Redirect_Store::get( $running )['max_hits'] );
+			$this->assertSame( 0, Redirect_Store::get( $running )['hits'] );
+		} finally {
+			// TRUNCATE committed the test transaction; remove the rows for the next tests.
+			Redirect_Store::delete( array( $used, $running ) );
+			$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test cleanup.
+		}
+	}
+
 	public function test_a_fallback_passes_the_query_on_and_may_share_the_path(): void {
 		global $wpdb;
 		$this->add(
