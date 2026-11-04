@@ -443,9 +443,15 @@ export async function runBatches(
 	return { ...totals, preview };
 }
 
-/** Saves a text file in the browser. */
-export function download( filename: string, type: string, content: string ) {
-	const url = URL.createObjectURL( new Blob( [ content ], { type } ) );
+/** Saves a text file or a binary (a Blob) in the browser. */
+export function download(
+	filename: string,
+	type: string,
+	content: string | Blob
+) {
+	const url = URL.createObjectURL(
+		content instanceof Blob ? content : new Blob( [ content ], { type } )
+	);
 	const link = document.createElement( 'a' );
 	link.href = url;
 	link.download = filename;
