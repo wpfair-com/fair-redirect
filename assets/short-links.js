@@ -223,6 +223,8 @@
 												Button,
 												{
 													variant: 'tertiary',
+													// Not while a new link is saved: that one is inserted when it is ready.
+													disabled: saving,
 													onClick() {
 														choose( row );
 													},
@@ -326,6 +328,8 @@
 		title: t.button,
 		tagName: 'span',
 		className: 'fair-short-link',
+		// It inserts a link: WordPress leaves it out where links are not allowed (button text, nested links).
+		interactive: true,
 		edit: Edit,
 	} );
 } )( window.wp, window.fairRedirectShortLinks );
