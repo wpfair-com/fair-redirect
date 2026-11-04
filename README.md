@@ -34,7 +34,7 @@ Requires WordPress 7.0 and PHP 8.2 or later.
 
 Fair Redirect sends no data anywhere, loads nothing from other servers and sets no cookies. The one exception is the target check, only when you start it or turn on the weekly check: your server then sends one request to each external target URL, without any data about visitors. It stores:
 
-- per redirect: hits per day (with the share of mobile and bot visits) and the domains of referring pages, never the full page or the visitor;
+- per redirect: hits per day (with the share of mobile and bot visits), counts per day by device type, browser family and, when you choose a country source, country, and the domains of referring pages, never the full page or the visitor;
 - per URL that ended in a 404 error: a counter, first and last visit, the last referring page without its query string, and the browser name only if you turn that on;
 - while a redirect trace runs: the redirects of the site with the code that sent them, with secrets in URLs masked, removed after 7 days.
 

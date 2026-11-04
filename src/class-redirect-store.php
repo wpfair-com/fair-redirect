@@ -518,6 +518,7 @@ class Redirect_Store {
 		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE redirect_id IN ($in)", array_merge( array( $tables['stats'] ), $ids ) ) );
 		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE redirect_id IN ($in)", array_merge( array( $tables['referrers'] ), $ids ) ) );
 		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE redirect_id IN ($in)", array_merge( array( $tables['rotation'] ), $ids ) ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE redirect_id IN ($in)", array_merge( array( $tables['breakdown'] ), $ids ) ) );
 		// phpcs:enable
 		self::changed();
 		return $count;

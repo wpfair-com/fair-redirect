@@ -29,6 +29,46 @@ class Stats {
 	}
 
 	/**
+	 * Device type of a hit: bot, tablet, mobile or desktop.
+	 *
+	 * @param string $agent  User agent.
+	 * @param bool   $mobile wp_is_mobile() of the request.
+	 */
+	public static function device( string $agent, bool $mobile ): string {
+		if ( self::is_bot( $agent ) ) {
+			return 'bot';
+		}
+		if ( preg_match( '/iPad|Tablet|PlayBook|Silk|Kindle|Android(?!.*Mobile)/i', $agent ) ) {
+			return 'tablet';
+		}
+		return $mobile ? 'mobile' : 'desktop';
+	}
+
+	/**
+	 * Browser family of a user agent; the order matters, because most browsers also name the ones they
+	 * are built on (Edge says Chrome and Safari, Chrome says Safari).
+	 *
+	 * @param string $agent User agent.
+	 */
+	public static function browser( string $agent ): string {
+		$families = array(
+			'bot'     => self::BOTS,
+			'edge'    => '#Edg(e|A|iOS)?/#',
+			'opera'   => '#OPR/|Opera#',
+			'samsung' => '#SamsungBrowser/#',
+			'firefox' => '#Firefox/|FxiOS/#',
+			'chrome'  => '#Chrome/|CriOS/#',
+			'safari'  => '#Safari/#',
+		);
+		foreach ( $families as $family => $pattern ) {
+			if ( '' !== $agent && preg_match( $pattern, $agent ) ) {
+				return $family;
+			}
+		}
+		return '' === $agent ? 'bot' : 'other';
+	}
+
+	/**
 	 * Whether a user agent belongs to a bot. An empty agent counts as a bot: browsers always send one.
 	 *
 	 * @param string $agent User agent.
@@ -59,6 +99,28 @@ class Stats {
 		if ( isset( $redirect['rotation_slot'] ) ) {
 			Rotation::count( $id, (int) $redirect['rotation_slot'] );
 		}
+		// Device type, browser and country of the hit, as daily counts in one statement (#65). The user agent
+		// is read and dropped; the country comes only from the source chosen in the settings.
+		$agent = (string) $context['agent'];
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one write per hit.
+		$wpdb->query(
+			$wpdb->prepare(
+				'INSERT INTO %i (redirect_id, day, dimension, value, hits) VALUES (%d, %s, %s, %s, 1), (%d, %s, %s, %s, 1), (%d, %s, %s, %s, 1) ON DUPLICATE KEY UPDATE hits = hits + 1',
+				$tables['breakdown'],
+				$id,
+				gmdate( 'Y-m-d' ),
+				'device',
+				self::device( $agent, (bool) $context['mobile'] ),
+				$id,
+				gmdate( 'Y-m-d' ),
+				'browser',
+				self::browser( $agent ),
+				$id,
+				gmdate( 'Y-m-d' ),
+				'country',
+				'' !== (string) ( $context['country'] ?? '' ) ? (string) $context['country'] : 'unknown'
+			)
+		);
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own tables, one write each.
 		$wpdb->query(
 			$wpdb->prepare(
@@ -130,7 +192,7 @@ class Stats {
 	 *
 	 * @param int $id   Redirect ID.
 	 * @param int $days Days back from today.
-	 * @return array{days: array<int,array<string,mixed>>, referrers: array<int,array<string,mixed>>, referred: int}
+	 * @return array{days: array<int,array<string,mixed>>, referrers: array<int,array<string,mixed>>, referred: int, breakdown: array<string,array<int,array{value: string, hits: int}>>}
 	 */
 	public static function for_redirect( int $id, int $days = 30 ): array {
 		global $wpdb;
@@ -141,7 +203,19 @@ class Stats {
 		$referrers = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT host, hits, last_seen FROM %i WHERE redirect_id = %d ORDER BY hits DESC LIMIT 10', $tables['referrers'], $id ), ARRAY_A );
 		// Every hit that came with a referring site; the rest of the redirect's hits came directly or without one.
 		$referred = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COALESCE(SUM(hits),0) FROM %i WHERE redirect_id = %d', $tables['referrers'], $id ) );
+		$parts    = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT dimension, value, SUM(hits) AS hits FROM %i WHERE redirect_id = %d AND day >= %s GROUP BY dimension, value ORDER BY hits DESC', $tables['breakdown'], $id, $since ), ARRAY_A );
 		// phpcs:enable
+		$breakdown = array(
+			'device'  => array(),
+			'browser' => array(),
+			'country' => array(),
+		);
+		foreach ( $parts as $part ) {
+			$breakdown[ $part['dimension'] ][] = array(
+				'value' => $part['value'],
+				'hits'  => (int) $part['hits'],
+			);
+		}
 		return array(
 			'days'      => array_map(
 				static fn( $row ) => array(
@@ -161,6 +235,7 @@ class Stats {
 				$referrers
 			),
 			'referred'  => $referred,
+			'breakdown' => $breakdown,
 		);
 	}
 
@@ -177,6 +252,7 @@ class Stats {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own tables, daily cron.
 		$removed  = (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE day < %s', $tables['stats'], $since ) );
 		$removed += (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE last_seen < %s', $tables['referrers'], $since . ' 00:00:00' ) );
+		$removed += (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE day < %s', $tables['breakdown'], $since ) );
 		// phpcs:enable
 		return $removed;
 	}
@@ -190,6 +266,7 @@ class Stats {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- own tables, on request.
 		$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $tables['stats'] ) );
 		$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $tables['referrers'] ) );
+		$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $tables['breakdown'] ) );
 		// Hits per target of rotating short links; the counter of "in turn" only orders the next hits.
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE slot < %d', $tables['rotation'], Rotation::TURN ) );
 		// Hit limits (#61) read the counter: a used-up limit becomes an end date now, a running one keeps what

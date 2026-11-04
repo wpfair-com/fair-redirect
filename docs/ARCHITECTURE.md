@@ -62,6 +62,7 @@ Most `@wordpress/*` packages are not bundled: the page uses the copy inside Word
 | `{prefix}fair_redirect_404` | table | one row per URL that ended in a 404: `url`, `url_hash` (unique), `hits`, `first_seen`, `last_seen`, `referrer`, `agent`, `status` (open, ignored, fixed), `redirect_id`, `imported_hits` (hits an import brought in, so a second import does not count them again). URLs at most 500 characters, query values that look like credentials masked, referrer without query; above its row limit plus 10 % a new URL is not added (checked in the insert itself), known URLs still count up until the daily cleanup | yes, unless "Keep redirects" |
 | `{prefix}fair_redirect_stats` | table | per redirect and UTC day: `hits`, `mobile`, `bots`; primary key `(redirect_id, day)` | yes, unless "Keep redirects" |
 | `{prefix}fair_redirect_referrers` | table | per redirect and referring host: `hits`, `last_seen`; at most 100 hosts per redirect, more count as `other` | yes, unless "Keep redirects" |
+| `{prefix}fair_redirect_breakdown` | table | per redirect, UTC day, `dimension` (device, browser, country) and `value`: `hits`; device type and browser family come from the user agent, which is not kept; country only from the source chosen in the settings, else `unknown`; cleaned with the statistics retention (#65) | yes, unless "Keep redirects" |
 | `{prefix}fair_redirect_rotation` | table | per rotating short link and target (`slot` 0 is its own target): `hits`; slot 999 is the counter of "in turn", advanced with `LAST_INSERT_ID()` so parallel requests never get the same number (#64) | yes, unless "Keep redirects" |
 | `{prefix}fair_redirect_rotation` | table | per rotating short link and target (`slot` 0 is its own target): `hits`; slot 999 is the counter of "in turn", advanced with `LAST_INSERT_ID()` so parallel requests never get the same number (#64) | yes, unless "Keep redirects" |
 | `{prefix}fair_redirect_trace` | table | the last 200 traced redirects as JSON, one row each (no lost entries under parallel requests), removed after 7 days | always |
@@ -82,7 +83,7 @@ Nothing personal is stored: no IP addresses, no cookies. The 404 log keeps the l
 
 ### Migrations
 
-`src/schema.php` runs the migrations a site is missing on activation and on `init`; the version option is autoloaded, so the check costs no query. A step that fails keeps the previous version and runs again on a later request. Version 1 creates all tables. Every table change adds a version, since test sites already ran version 1 (version 2: #61, version 3: #60, version 4: #64). A later schema change adds a version with the full new definition for `dbDelta()` and a data step that is safe to run twice. Multisite: network activation installs on every site, a new site gets the tables when it is created (#4).
+`src/schema.php` runs the migrations a site is missing on activation and on `init`; the version option is autoloaded, so the check costs no query. A step that fails keeps the previous version and runs again on a later request. Version 1 creates all tables. Every table change adds a version, since test sites already ran version 1 (version 2: #61, version 3: #60, version 4: #64, version 5: #65). A later schema change adds a version with the full new definition for `dbDelta()` and a data step that is safe to run twice. Multisite: network activation installs on every site, a new site gets the tables when it is created (#4).
 
 ## Entry points
 
@@ -128,7 +129,7 @@ Measured with `bin/bench.php` (local Docker, PHP 8.2, MariaDB 10.11; averages of
 
 "Before" is the cache with full rows, every pattern tried in turn (4.4 MB autoloaded with 10,000 patterns). What changed: the hash filter takes the query off page views without a redirect; the segment index and the literal prefix keep the regex engine to the few patterns that can match (above about 4,000 regexes PHP's compiled-pattern cache overflows, which made 10,000 patterns cost 49 ms); and the cache holds only what the match needs, because WordPress unserializes it on every page view. What remains with many patterns is that unserialize, about 0.15 µs per pattern. Sites with thousands of patterns are better served by rules in the web server (#45).
 
-The statistics of a redirect that fires add up to four writes (counter, daily row, referring host), see Stats::record().
+The statistics of a redirect that fires add up to five writes (counter, daily row, referring host, one row each for device type, browser and country in one statement, and the target of a rotating short link), see Stats::record().
 
 ## Import
 
@@ -170,6 +171,7 @@ The Redirects list (bulk action "Export for the web server"), the Tools tab (all
 - 2026-11-04: External targets are checked only on request or, when the user turns it on, once a week (`core.md`: no external calls without opt-in). HEAD, GET when HEAD is refused, 5 seconds each, no redirects followed (a 3xx shows the target is alive and keeps one target under 10 seconds), at most 1 KB of body, protocol-relative targets over HTTPS, through `wp_safe_remote_*()`; no new target starts after a deadline (15 seconds per REST batch, 25 per cron run), and an answer is stored only if the target did not change meanwhile; local, private and pattern targets are skipped, a domain that does not resolve counts as no answer. 404, 410, 5xx and no answer count as failing; 401, 403 and 429 do not, because shops answer bots that way. The start of a manual check comes from the server, so a browser clock cannot keep targets due. #60.
 - 2026-11-04: The Short link button of the block editor is a plain script like `assets/editor.js`, not a build route: it needs only the editor's own packages, and its texts come translated through `wp_localize_script()`. It inserts a core link (`core/link`) with `rel="nofollow sponsored"` as the settings say, so the post keeps working without the plugin. Only users with `fair_redirect_manage` get it. #59.
 - 2026-11-04: Rotation chooses per hit, without a cookie, so no consent is needed; a visitor who clicks again may land on another target. It is for short links only, applies before the filter `fair_redirect_matched`, not after the end (the fallback wins), and the server export leaves it out. #64.
+- 2026-11-04: Hits by device type, browser family and country are daily counts, like the other statistics: no row per click, no IP address, no user agent kept (Pretty Links keeps all three per click). One multi-row statement per hit. #65.
 
 ## Known limits
 
