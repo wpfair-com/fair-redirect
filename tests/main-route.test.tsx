@@ -54,6 +54,7 @@ const row = ( patch: Partial< Redirect > ): Redirect => ( {
 	fallback: '',
 	target_status: 0,
 	target_checked: null,
+	rotation: null,
 	hits: 12,
 	last_hit: '2026-11-03T10:00:00Z',
 	origin: 'manual',
@@ -67,6 +68,8 @@ const row = ( patch: Partial< Redirect > ): Redirect => ( {
 // A fake fair-redirect/v1 and /wp/v2/settings.
 let stored: StoredSettings;
 let redirects: Redirect[];
+// The last redirect a POST created or changed.
+let lastUpdate: Partial< Redirect > | undefined;
 let posts: { path: string; data: unknown }[];
 let keepPrefix: boolean;
 let tracing: boolean;
@@ -279,11 +282,26 @@ const handler = async ( options: APIFetchOptions ) => {
 				},
 			],
 			referred: 4,
+			targets: [
+				{ url: 'https://a.example/', weight: 100, hits: 7 },
+				{ url: 'https://b.example/', weight: 100, hits: 5 },
+			],
 		};
 	}
 	if ( path.startsWith( '/fair-redirect/v1/redirects' ) ) {
+		if ( method === 'PUT' ) {
+			lastUpdate = options.data as Partial< Redirect >;
+			const id = Number( path.split( '/' ).pop() );
+			const changed = row( {
+				...redirects.find( ( r ) => r.id === id ),
+				...lastUpdate,
+			} );
+			redirects = redirects.map( ( r ) => ( r.id === id ? changed : r ) );
+			return changed;
+		}
 		if ( method === 'POST' ) {
 			const data = options.data as Partial< Redirect >;
+			lastUpdate = data;
 			const created = row( {
 				...data,
 				id: redirects.length + 10,
@@ -314,6 +332,7 @@ const open = ( tab: string ) => {
 beforeEach( () => {
 	clearCache();
 	stored = toStored( DEFAULTS );
+	lastUpdate = undefined;
 	redirects = [
 		row( {} ),
 		row( {
@@ -405,6 +424,35 @@ test( 'a short link opens with its click statistics', async () => {
 	expect( screen.getByText( 'www.google.com' ) ).toBeTruthy();
 	expect( screen.getByText( 'Clicks per day' ) ).toBeTruthy();
 	expect( screen.getByText( '5 clicks in the last 30 days' ) ).toBeTruthy();
+	// A rotating short link shows the clicks of each target.
+	expect( screen.getByText( 'Clicks per target' ) ).toBeTruthy();
+	expect( screen.getByText( 'https://b.example/' ) ).toBeTruthy();
+} );
+
+test( 'a short link gets further targets in the drawer', async () => {
+	open( 'links' );
+	await screen.findByText( /\/go\/partner/ );
+	fireEvent.click(
+		screen.getAllByRole( 'button', { name: 'Edit and statistics' } )[ 0 ]
+	);
+	await screen.findByText( 'Edit short link' );
+	fireEvent.click(
+		screen.getByRole( 'switch', { name: 'Rotate between several targets' } )
+	);
+	fireEvent.change( screen.getByRole( 'textbox', { name: 'Target 2' } ), {
+		target: { value: 'https://second.example/' },
+	} );
+	fireEvent.change( screen.getByRole( 'spinbutton', { name: 'Weight' } ), {
+		target: { value: '300' },
+	} );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
+	await waitFor( () =>
+		expect( lastUpdate?.rotation ).toEqual( {
+			mode: 'random',
+			weight: 100,
+			targets: [ { url: 'https://second.example/', weight: 300 } ],
+		} )
+	);
 } );
 
 test( 'settings: an invalid number blocks saving, a valid one is stored as a number', async () => {

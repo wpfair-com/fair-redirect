@@ -60,9 +60,18 @@ class Pretty_Link extends Source {
 	 * @return array<int,array<string,mixed>>
 	 */
 	public function read( int $offset, int $limit ): array {
-		$rows  = $this->rows( $this->table( 'prli_links' ), $offset, $limit, self::WHERE, array( 0 ) );
-		$metas = $this->expiry( array_map( 'intval', array_column( $rows, 'id' ) ) );
-		return array_map( fn( array $row ) => $this->map( $row, $metas[ (int) ( $row['id'] ?? 0 ) ] ?? array() ), $rows );
+		$rows      = $this->rows( $this->table( 'prli_links' ), $offset, $limit, self::WHERE, array( 0 ) );
+		$ids       = array_map( 'intval', array_column( $rows, 'id' ) );
+		$metas     = $this->expiry( $ids );
+		$rotations = $this->rotations( $ids );
+		return array_map(
+			function ( array $row ) use ( $metas, $rotations ): array {
+				$id   = (int) ( $row['id'] ?? 0 );
+				$item = $this->map( $row, $metas[ $id ] ?? array() );
+				return ! isset( $item['skip'] ) && isset( $rotations[ $id ] ) ? $item + $this->rotation( $metas[ $id ] ?? array(), $rotations[ $id ] ) : $item;
+			},
+			$rows
+		);
 	}
 
 	/**
@@ -77,7 +86,7 @@ class Pretty_Link extends Source {
 		if ( ! $ids || ! $this->table_exists( $table ) ) {
 			return array();
 		}
-		$keys = array( 'enable_expire', 'expire_type', 'expire_date', 'expire_clicks', 'enable_expired_url', 'expired_url' );
+		$keys = array( 'enable_expire', 'expire_type', 'expire_date', 'expire_clicks', 'enable_expired_url', 'expired_url', 'prli_dynamic_redirection', 'prli-target-url-weight', 'rotation_mode' );
 		$in   = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 		$kin  = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- reads another plugin's table for one batch; $in and $kin hold placeholders only.
@@ -87,6 +96,59 @@ class Pretty_Link extends Source {
 			$metas[ (int) $row['link_id'] ][ (string) $row['meta_key'] ] = (string) $row['meta_value'];
 		}
 		return $metas;
+	}
+
+	/**
+	 * Further target URLs of Pretty Links Pro rotations per link, from `prli_link_rotations`.
+	 *
+	 * @param int[] $ids Link IDs.
+	 * @return array<int,array<int,array{url: string, weight: int}>> Link ID => targets in their order.
+	 */
+	private function rotations( array $ids ): array {
+		global $wpdb;
+		$table = $this->table( 'prli_link_rotations' );
+		if ( ! $ids || ! $this->table_exists( $table ) ) {
+			return array();
+		}
+		$in = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- reads another plugin's table for one batch; $in holds placeholders only.
+		$rows    = (array) $wpdb->get_results( $wpdb->prepare( "SELECT link_id, url, weight FROM %i WHERE link_id IN ($in) AND url <> '' ORDER BY link_id, position, id", array_merge( array( $table ), $ids ) ), ARRAY_A );
+		$targets = array();
+		foreach ( $rows as $row ) {
+			$targets[ (int) $row['link_id'] ][] = array(
+				'url'    => $this->text( $row['url'] ),
+				'weight' => (int) $row['weight'],
+			);
+		}
+		return $targets;
+	}
+
+	/**
+	 * A Pretty Links rotation in our form. It applies when the link's mode is "rotate", or unset with
+	 * rotations present (as in Pretty Links 3). Weights below 1 become 1; "sequential" is "in turn".
+	 *
+	 * @param array<string,string>                       $meta    Link meta.
+	 * @param array<int,array{url: string, weight: int}> $targets Further targets.
+	 * @return array<string,mixed>
+	 */
+	private function rotation( array $meta, array $targets ): array {
+		$mode = (string) ( $meta['prli_dynamic_redirection'] ?? '' );
+		if ( ! in_array( $mode, array( '', 'rotate' ), true ) ) {
+			return array();
+		}
+		return array(
+			'rotation' => array(
+				'mode'    => 'sequential' === ( $meta['rotation_mode'] ?? '' ) ? 'turn' : 'random',
+				'weight'  => max( 1, (int) ( $meta['prli-target-url-weight'] ?? 100 ) ),
+				'targets' => array_map(
+					static fn( array $target ): array => array(
+						'url'    => $target['url'],
+						'weight' => max( 1, $target['weight'] ),
+					),
+					$targets
+				),
+			),
+		);
 	}
 
 	/**

@@ -35,6 +35,8 @@ export type Redirect = {
 	max_hits: number;
 	/** Where visitors go after the end; '' for nowhere. */
 	fallback: string;
+	/** Further targets of a short link; null for one target (#64). */
+	rotation: Rotation | null;
 	/** Answer of the external target at the last check (#60): HTTP status, 1 no answer, 2 not checked, 0 never. */
 	target_status: number;
 	target_checked: string | null;
@@ -111,6 +113,16 @@ export type RedirectStats = {
 	referrers: { host: string; hits: number; last_seen: string }[];
 	/** Hits that came with a referring site, all of them, not only the listed ones. */
 	referred: number;
+	/** Hits per target of a rotating short link (#64); empty without rotation. */
+	targets: { url: string; weight: number; hits: number }[];
+};
+
+/** Further targets of a short link (#64). */
+export type Rotation = {
+	mode: 'random' | 'turn';
+	/** Weight of the short link's own target. */
+	weight: number;
+	targets: { url: string; weight: number }[];
 };
 
 export type Problem = {

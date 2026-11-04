@@ -11,6 +11,7 @@ require_once __DIR__ . '/class-path.php';
 require_once __DIR__ . '/class-conditions.php';
 require_once __DIR__ . '/class-redirect-store.php';
 require_once __DIR__ . '/class-matcher.php';
+require_once __DIR__ . '/class-rotation.php';
 require_once __DIR__ . '/class-stats.php';
 require_once __DIR__ . '/class-redirector.php';
 require_once __DIR__ . '/class-error-store.php';

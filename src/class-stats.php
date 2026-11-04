@@ -56,6 +56,9 @@ class Stats {
 		$tables = fair_redirect_tables();
 		$now    = current_time( 'mysql', true );
 		Redirect_Store::count_hit( $id );
+		if ( isset( $redirect['rotation_slot'] ) ) {
+			Rotation::count( $id, (int) $redirect['rotation_slot'] );
+		}
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own tables, one write each.
 		$wpdb->query(
 			$wpdb->prepare(
@@ -187,6 +190,8 @@ class Stats {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- own tables, on request.
 		$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $tables['stats'] ) );
 		$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $tables['referrers'] ) );
+		// Hits per target of rotating short links; the counter of "in turn" only orders the next hits.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE slot < %d', $tables['rotation'], Rotation::TURN ) );
 		// Hit limits (#61) read the counter: a used-up limit becomes an end date now, a running one keeps what
 		// is left of it, so clearing the statistics never reopens an ended offer.
 		$now = current_time( 'mysql', true );

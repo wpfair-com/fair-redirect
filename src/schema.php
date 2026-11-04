@@ -117,6 +117,7 @@ function fair_redirect_tables(): array {
 		'stats'     => $wpdb->prefix . 'fair_redirect_stats',
 		'referrers' => $wpdb->prefix . 'fair_redirect_referrers',
 		'trace'     => $wpdb->prefix . 'fair_redirect_trace',
+		'rotation'  => $wpdb->prefix . 'fair_redirect_rotation',
 	);
 }
 
@@ -153,6 +154,7 @@ function fair_redirect_table_definitions(): array {
   fallback varchar(2000) NOT NULL DEFAULT '',
   target_status smallint(3) unsigned NOT NULL DEFAULT 0,
   target_checked datetime NULL DEFAULT NULL,
+  rotation text NULL,
   hits bigint(20) unsigned NOT NULL DEFAULT 0,
   last_hit datetime NULL DEFAULT NULL,
   origin varchar(60) NOT NULL DEFAULT 'manual',
@@ -207,6 +209,12 @@ function fair_redirect_table_definitions(): array {
   data longtext NOT NULL,
   PRIMARY KEY  (id),
   KEY created (created)
+) $charset;",
+		$t['rotation']  => "CREATE TABLE {$t['rotation']} (
+  redirect_id bigint(20) unsigned NOT NULL,
+  slot smallint(5) unsigned NOT NULL,
+  hits bigint(20) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY  (redirect_id,slot)
 ) $charset;",
 	);
 }
@@ -265,6 +273,8 @@ function fair_redirect_migrations(): array {
 		2 => 'fair_redirect_create_tables',
 		// Answer of the external target and when it was checked (#60).
 		3 => 'fair_redirect_create_tables',
+		// Rotation of short links: targets on the redirect, hits per target in their own table (#64).
+		4 => 'fair_redirect_create_tables',
 	);
 }
 

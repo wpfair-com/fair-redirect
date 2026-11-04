@@ -412,6 +412,11 @@ class Importer {
 					$item[ $key ] = rest_sanitize_boolean( $row[ $key ] );
 				}
 			}
+			if ( isset( $row['rotation'] ) && '' !== $row['rotation'] && 'null' !== $row['rotation'] ) {
+				$rotation = is_string( $row['rotation'] ) ? json_decode( $row['rotation'], true ) : $row['rotation'];
+				// Broken JSON stays broken, so the short link is refused instead of losing its targets.
+				$item['rotation'] = is_array( $rotation ) ? $rotation : 'unreadable';
+			}
 			if ( isset( $row['conditions'] ) ) {
 				$raw        = $row['conditions'];
 				$conditions = is_string( $raw ) && '' !== trim( $raw ) ? json_decode( $raw, true ) : $raw;

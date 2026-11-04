@@ -98,6 +98,20 @@ class Redirector {
 
 		$context = Conditions::context();
 		$match   = Matcher::find( $uri, $context );
+		// A rotating short link chooses its target per hit (#64), before the filter sees the match; after its
+		// end the fallback applies instead.
+		if ( $match && ! empty( $match['redirect']['rotation'] ) && '' !== $match['url'] && ! Redirect_Store::ended( $match['redirect'], current_time( 'mysql', true ) ) ) {
+			$picked = Rotation::pick( $match['redirect'] );
+			$url    = 'pass' === $match['redirect']['query_mode'] ? Matcher::pass_query( $picked['url'], (string) Path::split( $uri )['query'], '' ) : $picked['url'];
+			// Never to the URL the visitor is on; the short link's own target, already checked, stays then.
+			$here = Path::split( $uri )['path'];
+			if ( ! Path::is_local( $url ) || Path::split( $url )['path'] !== $here ) {
+				$match['url']                       = $url;
+				$match['redirect']['rotation_slot'] = $picked['slot'];
+			} else {
+				$match['redirect']['rotation_slot'] = 0;
+			}
+		}
 		/**
 		 * The redirect about to be sent. Return null to cancel it.
 		 *

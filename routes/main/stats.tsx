@@ -276,6 +276,40 @@ export function StatsPanel( { redirect }: { redirect: Redirect } ) {
 				] }
 			/>
 			<DayChart days={ days } noun={ isShort ? 'clicks' : 'hits' } />
+			{ ( stats.targets ?? [] ).length > 0 && (
+				<>
+					<Text variant="heading-sm">
+						{ __( 'Clicks per target', 'fair-redirect' ) }
+					</Text>
+					<ul className="fair-referrers">
+						{ stats.targets.map( ( target, index ) => (
+							<li key={ index }>
+								<span className="fair-truncate">
+									{ target.url }
+								</span>
+								<span
+									className="fair-referrers__bar"
+									style={ {
+										width: `${ share(
+											target.hits,
+											Math.max(
+												1,
+												...stats.targets.map(
+													( t ) => t.hits
+												)
+											)
+										) }%`,
+									} }
+									aria-hidden="true"
+								/>
+								<span className="fair-referrers__count">
+									{ formatNumber( target.hits ) }
+								</span>
+							</li>
+						) ) }
+					</ul>
+				</>
+			) }
 			<Text variant="heading-sm">
 				{ __( 'Where visitors came from', 'fair-redirect' ) }
 			</Text>

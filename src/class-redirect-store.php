@@ -82,6 +82,7 @@ class Redirect_Store {
 			'ends_at'      => null,
 			'max_hits'     => 0,
 			'fallback'     => '',
+			'rotation'     => null,
 			'origin'       => 'manual',
 			'kind'         => 'redirect',
 			'nofollow'     => false,
@@ -107,6 +108,8 @@ class Redirect_Store {
 		$row['position']     = (int) $row['position'];
 		$row['max_hits']     = min( self::MAX_HITS, absint( $row['max_hits'] ) );
 		$row['fallback']     = self::clean_target( (string) $row['fallback'] );
+		$row['unreadable']   = is_string( $row['rotation'] ) && '' !== $row['rotation'];
+		$row['rotation']     = Rotation::sanitize( $row['rotation'] );
 		$row['ignore_case']  = (bool) $row['ignore_case'];
 		$row['ignore_slash'] = (bool) $row['ignore_slash'];
 		$row['enabled']      = (bool) $row['enabled'];
@@ -260,6 +263,20 @@ class Redirect_Store {
 		}
 		if ( $row['starts_at'] && $row['ends_at'] && $row['starts_at'] >= $row['ends_at'] ) {
 			return self::error( 'fair_redirect_dates', __( 'The end date is before the start date. Change one of them.', 'fair-redirect' ) );
+		}
+		if ( ! empty( $row['unreadable'] ) ) {
+			return self::error( 'fair_redirect_rotation', __( 'The further targets of this short link cannot be read. Check the rotation column of the file.', 'fair-redirect' ) );
+		}
+		if ( $row['rotation'] && ( 'short' !== $row['kind'] || 'url' !== $row['target_type'] || '' === $row['target'] ) ) {
+			return self::error( 'fair_redirect_rotation', __( 'Only short links with a target URL can rotate between targets.', 'fair-redirect' ) );
+		}
+		if ( $row['rotation'] && in_array( '', array_column( $row['rotation']['targets'], 'url' ), true ) ) {
+			return self::error( 'fair_redirect_rotation', __( 'A further target has no URL. Enter a URL that starts with https://, or remove the target.', 'fair-redirect' ) );
+		}
+		foreach ( $row['rotation']['targets'] ?? array() as $target ) {
+			if ( self::is_self( array( 'target' => $target['url'] ) + $row ) ) {
+				return self::error( 'fair_redirect_loop', __( 'A further target is the short link itself, which would loop. Enter a different URL.', 'fair-redirect' ) );
+			}
 		}
 		if ( '' !== $row['fallback'] && ! $row['ends_at'] && ! $row['max_hits'] ) {
 			return self::error( 'fair_redirect_fallback', __( 'A URL for after the end needs an end: an end date or a number of hits. Add one, or remove the URL.', 'fair-redirect' ) );
@@ -442,6 +459,10 @@ class Redirect_Store {
 			return $valid;
 		}
 		$columns = self::to_db( $row ) + array( 'updated_at' => current_time( 'mysql', true ) );
+		// Hits per target belong to the URLs they were counted for: a changed list starts them again (#64).
+		if ( wp_json_encode( Rotation::urls( $row ) ) !== wp_json_encode( Rotation::urls( $current ) ) ) {
+			Rotation::forget( $id );
+		}
 		// A new target has not been checked yet (#60).
 		if ( $row['target'] !== $current['target'] || $row['target_type'] !== $current['target_type'] ) {
 			$columns['target_status']  = 0;
@@ -496,6 +517,7 @@ class Redirect_Store {
 		$count = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE id IN ($in)", array_merge( array( $tables['redirects'] ), $ids ) ) );
 		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE redirect_id IN ($in)", array_merge( array( $tables['stats'] ), $ids ) ) );
 		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE redirect_id IN ($in)", array_merge( array( $tables['referrers'] ), $ids ) ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE redirect_id IN ($in)", array_merge( array( $tables['rotation'] ), $ids ) ) );
 		// phpcs:enable
 		self::changed();
 		return $count;
@@ -784,6 +806,7 @@ class Redirect_Store {
 			$row[ $key ] = (bool) (int) ( $row[ $key ] ?? 0 );
 		}
 		$row['conditions'] = self::decode( $row['conditions'] ?? '' );
+		$row['rotation']   = Rotation::sanitize( self::decode( $row['rotation'] ?? '' ) );
 		unset( $row['source_hash'] );
 		return $row;
 	}
@@ -798,6 +821,7 @@ class Redirect_Store {
 		$columns                = array_intersect_key( $row, self::defaults() );
 		$columns['source_hash'] = self::source_hash( $row );
 		$columns['conditions']  = $row['conditions'] ? wp_json_encode( $row['conditions'] ) : null;
+		$columns['rotation']    = $row['rotation'] ? wp_json_encode( $row['rotation'] ) : null;
 		foreach ( array( 'ignore_case', 'ignore_slash', 'enabled', 'nofollow' ) as $key ) {
 			$columns[ $key ] = (int) $row[ $key ];
 		}
