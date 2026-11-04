@@ -269,6 +269,11 @@ class Redirect_Store {
 		if ( $row['rotation'] && in_array( '', array_column( $row['rotation']['targets'], 'url' ), true ) ) {
 			return self::error( 'fair_redirect_rotation', __( 'A further target has no URL. Enter a URL that starts with https://, or remove the target.', 'fair-redirect' ) );
 		}
+		foreach ( $row['rotation']['targets'] ?? array() as $target ) {
+			if ( self::is_self( array( 'target' => $target['url'] ) + $row ) ) {
+				return self::error( 'fair_redirect_loop', __( 'A further target is the short link itself, which would loop. Enter a different URL.', 'fair-redirect' ) );
+			}
+		}
 		if ( '' !== $row['fallback'] && ! $row['ends_at'] && ! $row['max_hits'] ) {
 			return self::error( 'fair_redirect_fallback', __( 'A URL for after the end needs an end: an end date or a number of hits. Add one, or remove the URL.', 'fair-redirect' ) );
 		}
@@ -450,6 +455,10 @@ class Redirect_Store {
 			return $valid;
 		}
 		$columns = self::to_db( $row ) + array( 'updated_at' => current_time( 'mysql', true ) );
+		// Hits per target belong to the URLs they were counted for: a changed list starts them again (#64).
+		if ( wp_json_encode( Rotation::urls( $row ) ) !== wp_json_encode( Rotation::urls( $current ) ) ) {
+			Rotation::forget( $id );
+		}
 		// A new target has not been checked yet (#60).
 		if ( $row['target'] !== $current['target'] || $row['target_type'] !== $current['target_type'] ) {
 			$columns['target_status']  = 0;

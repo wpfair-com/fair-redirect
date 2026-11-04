@@ -71,7 +71,30 @@ class Rotation {
 	}
 
 	/**
-	 * Chooses the target of one hit and counts it.
+	 * The target URLs of a redirect in slot order, or an empty list without rotation.
+	 *
+	 * @param array<string,mixed> $row Redirect.
+	 * @return string[]
+	 */
+	public static function urls( array $row ): array {
+		return empty( $row['rotation'] ) ? array() : array_column( self::targets( $row ), 'url' );
+	}
+
+	/**
+	 * Forgets the hits per target of a redirect, for example when its targets changed. The counter of
+	 * "in turn" stays, it only orders the next hits.
+	 *
+	 * @param int $id Redirect ID.
+	 */
+	public static function forget( int $id ): void {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE redirect_id = %d AND slot < %d', fair_redirect_tables()['rotation'], $id, self::TURN ) );
+	}
+
+	/**
+	 * Chooses the target of one hit. Counting it is up to the statistics (Stats::record()), so a hit that
+	 * a filter cancels, or any hit while statistics are off, is not counted.
 	 *
 	 * @param array<string,mixed> $row Redirect with rotation.
 	 * @return array{slot: int, url: string}
@@ -90,7 +113,6 @@ class Rotation {
 				}
 			}
 		}
-		self::count( (int) $row['id'], $slot );
 		return array(
 			'slot' => $slot,
 			'url'  => Path::absolute( $targets[ $slot ]['url'] ),
@@ -134,7 +156,7 @@ class Rotation {
 	 * @param int $id   Redirect ID.
 	 * @param int $slot Target.
 	 */
-	private static function count( int $id, int $slot ): void {
+	public static function count( int $id, int $slot ): void {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one write per hit.
 		$wpdb->query( $wpdb->prepare( 'INSERT INTO %i (redirect_id, slot, hits) VALUES (%d, %d, 1) ON DUPLICATE KEY UPDATE hits = hits + 1', fair_redirect_tables()['rotation'], $id, $slot ) );

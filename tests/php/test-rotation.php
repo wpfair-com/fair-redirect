@@ -185,4 +185,77 @@ class Test_Rotation extends WP_UnitTestCase {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- checks the cleanup.
 		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE redirect_id = %d', fair_redirect_tables()['rotation'], $id ) ) );
 	}
+
+	public function test_a_further_target_to_the_link_itself_is_refused(): void {
+		$result = Redirect_Store::insert(
+			array(
+				'kind'     => 'short',
+				'source'   => 'loop',
+				'target'   => 'https://a.example/',
+				'rotation' => array( 'targets' => array( array( 'url' => '/go/loop' ) ) ),
+			)
+		);
+		$this->assertSame( 'fair_redirect_loop', $result->get_error_code() );
+	}
+
+	public function test_target_hits_follow_the_statistics_setting_and_the_filter(): void {
+		$id = $this->link(
+			array(
+				'mode'    => 'turn',
+				'targets' => array( array( 'url' => 'https://b.example/' ) ),
+			)
+		);
+		update_option( 'fair_redirect_settings', array( 'stats' => false ) );
+		$this->visit( '/go/deal' );
+		$this->assertSame( array( 0, 0 ), array_column( Rotation::hits( Redirect_Store::get( $id ) ), 'hits' ), 'Statistics off: no hits per target.' );
+		update_option( 'fair_redirect_settings', array( 'stats' => true ) );
+		add_filter( 'fair_redirect_matched', '__return_null' );
+		$this->visit( '/go/deal' );
+		remove_filter( 'fair_redirect_matched', '__return_null' );
+		$this->assertSame( array( 0, 0 ), array_column( Rotation::hits( Redirect_Store::get( $id ) ), 'hits' ), 'A cancelled redirect is not counted.' );
+		$this->visit( '/go/deal' );
+		$this->assertSame( 1, array_sum( array_column( Rotation::hits( Redirect_Store::get( $id ) ), 'hits' ) ) );
+	}
+
+	public function test_changed_targets_start_their_counts_again(): void {
+		$id = $this->link(
+			array(
+				'mode'    => 'turn',
+				'targets' => array( array( 'url' => 'https://b.example/' ) ),
+			)
+		);
+		$this->visit( '/go/deal' );
+		$this->visit( '/go/deal' );
+		Redirect_Store::update( $id, array( 'note' => 'unchanged targets' ) );
+		$this->assertSame( array( 1, 1 ), array_column( Rotation::hits( Redirect_Store::get( $id ) ), 'hits' ) );
+		Redirect_Store::update(
+			$id,
+			array(
+				'rotation' => array(
+					'mode'    => 'turn',
+					'targets' => array( array( 'url' => 'https://c.example/' ) ),
+				),
+			)
+		);
+		$this->assertSame( array( 0, 0 ), array_column( Rotation::hits( Redirect_Store::get( $id ) ), 'hits' ), 'C does not inherit the clicks of B.' );
+	}
+
+	public function test_deleting_the_statistics_clears_the_target_hits(): void {
+		global $wpdb;
+		$id = $this->link(
+			array(
+				'mode'    => 'turn',
+				'targets' => array( array( 'url' => 'https://b.example/' ) ),
+			)
+		);
+		$this->visit( '/go/deal' );
+		try {
+			Fair\Redirect\Stats::clear();
+			$this->assertSame( array( 0, 0 ), array_column( Rotation::hits( Redirect_Store::get( $id ) ), 'hits' ) );
+		} finally {
+			// TRUNCATE committed the test transaction.
+			Redirect_Store::delete( array( $id ) );
+			$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test cleanup.
+		}
+	}
 }
