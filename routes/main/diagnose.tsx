@@ -171,16 +171,18 @@ export function Health( { onChanged }: { onChanged: () => void } ) {
 		let checked = 0;
 		setTargets( { running: true, checked, remaining: 0 } );
 		try {
-			for ( let round = 0; round < 1000; round++ ) {
+			// Until every due target is done; a batch that checks nothing ends the run as well.
+			for (;;) {
 				const batch = await api.checkTargets( since );
 				since = batch.since;
 				checked += batch.checked;
+				const more = batch.remaining > 0 && batch.checked > 0;
 				setTargets( {
-					running: batch.remaining > 0,
+					running: more,
 					checked,
 					remaining: batch.remaining,
 				} );
-				if ( ! batch.remaining || ! batch.checked ) {
+				if ( ! more ) {
 					break;
 				}
 			}

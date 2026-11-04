@@ -45,8 +45,9 @@ class Target_Check {
 				$scheduled = wp_next_scheduled( self::EVENT );
 				if ( $on && ! $scheduled ) {
 					wp_schedule_event( time() + HOUR_IN_SECONDS, 'weekly', self::EVENT );
-				} elseif ( ! $on && $scheduled ) {
+				} elseif ( ! $on && ( $scheduled || wp_next_scheduled( self::EVENT . '_more' ) ) ) {
 					wp_clear_scheduled_hook( self::EVENT );
+					wp_clear_scheduled_hook( self::EVENT . '_more' );
 				}
 			}
 		);
@@ -57,35 +58,48 @@ class Target_Check {
 	 * runs again in five minutes.
 	 */
 	public static function cron(): void {
-		$since = gmdate( 'Y-m-d H:i:s', time() - 6 * DAY_IN_SECONDS );
-		$start = microtime( true );
+		// Turned off after the event was queued: send nothing.
+		if ( empty( fair_redirect_get_settings()['check_targets'] ) ) {
+			return;
+		}
+		$since    = gmdate( 'Y-m-d H:i:s', time() - 6 * DAY_IN_SECONDS );
+		$deadline = microtime( true ) + 25;
 		do {
-			$result = self::run( $since );
-		} while ( $result['remaining'] > 0 && $result['checked'] > 0 && microtime( true ) - $start < 25 );
+			$result = self::run( $since, $deadline );
+		} while ( $result['remaining'] > 0 && $result['checked'] > 0 && microtime( true ) < $deadline );
 		if ( $result['remaining'] > 0 && ! wp_next_scheduled( self::EVENT . '_more' ) ) {
 			wp_schedule_single_event( time() + 5 * MINUTE_IN_SECONDS, self::EVENT . '_more' );
 		}
 	}
 
 	/**
-	 * Checks one batch of targets that were not checked since a time.
+	 * Checks one batch of targets that were not checked since a time. No new target starts after the
+	 * deadline, so a batch of slow targets returns early with what it did instead of hitting the request's
+	 * time limit; one target takes at most two requests of TIMEOUT seconds.
 	 *
-	 * @param string $since UTC time; targets checked before it, or never, are due.
+	 * @param string     $since    UTC time; targets checked before it, or never, are due.
+	 * @param float|null $deadline microtime( true ) after which no target starts; default 15 seconds from now.
 	 * @return array{checked: int, remaining: int}
 	 */
-	public static function run( string $since ): array {
+	public static function run( string $since, ?float $deadline = null ): array {
 		global $wpdb;
-		$table = Redirect_Store::table();
+		$table    = Redirect_Store::table();
+		$deadline = $deadline ?? microtime( true ) + 15;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one batch.
-		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, target, match_type FROM %i WHERE enabled = 1 AND target_type = 'url' AND target LIKE %s AND (target_checked IS NULL OR target_checked < %s) ORDER BY target_checked IS NOT NULL, target_checked, id LIMIT %d", $table, 'http%', $since, self::BATCH ), ARRAY_A );
+		$rows    = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, target, match_type FROM %i WHERE enabled = 1 AND target_type = 'url' AND target LIKE %s AND (target_checked IS NULL OR target_checked < %s) ORDER BY target_checked IS NOT NULL, target_checked, id LIMIT %d", $table, 'http%', $since, self::BATCH ), ARRAY_A );
+		$checked = 0;
 		foreach ( $rows as $row ) {
-			self::store( (int) $row['id'], self::status( (string) $row['target'] ) );
+			if ( $checked && microtime( true ) >= $deadline ) {
+				break;
+			}
+			self::store( (int) $row['id'], (string) $row['target'], self::status( (string) $row['target'] ) );
+			++$checked;
 		}
-		if ( $rows ) {
+		if ( $checked ) {
 			delete_transient( Health::CACHE );
 		}
 		return array(
-			'checked'   => count( $rows ),
+			'checked'   => $checked,
 			'remaining' => self::due( $since ),
 		);
 	}
@@ -162,12 +176,14 @@ class Target_Check {
 	}
 
 	/**
-	 * Stores the answer of a target.
+	 * Stores the answer of a target, but only while the redirect still has that target: an edit during the
+	 * request has reset the answer, and the old one must not come back.
 	 *
-	 * @param int $id     Redirect ID.
-	 * @param int $status Answer.
+	 * @param int    $id     Redirect ID.
+	 * @param string $target The target that was asked.
+	 * @param int    $status Answer.
 	 */
-	private static function store( int $id, int $status ): void {
+	private static function store( int $id, string $target, int $status ): void {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one row.
 		$wpdb->update(
@@ -176,9 +192,13 @@ class Target_Check {
 				'target_status'  => $status,
 				'target_checked' => current_time( 'mysql', true ),
 			),
-			array( 'id' => $id ),
+			array(
+				'id'          => $id,
+				'target'      => $target,
+				'target_type' => 'url',
+			),
 			array( '%d', '%s' ),
-			array( '%d' )
+			array( '%d', '%s', '%s' )
 		);
 	}
 }

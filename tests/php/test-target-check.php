@@ -166,6 +166,59 @@ class Test_Target_Check extends WP_UnitTestCase {
 		$this->assertFalse( wp_next_scheduled( Target_Check::EVENT ) );
 	}
 
+	public function test_turning_the_setting_off_also_stops_a_queued_continuation(): void {
+		update_option( 'fair_redirect_settings', array( 'check_targets' => true ) );
+		wp_schedule_single_event( time() + 300, Target_Check::EVENT . '_more' );
+		update_option( 'fair_redirect_settings', array( 'check_targets' => false ) );
+		do_action( 'init' );
+		$this->assertFalse( wp_next_scheduled( Target_Check::EVENT . '_more' ) );
+		Redirect_Store::insert(
+			array(
+				'source' => '/after-opt-out',
+				'target' => 'https://after.example/',
+			)
+		);
+		Target_Check::cron();
+		$this->assertSame( array(), $this->requests, 'A run that was queued before the opt-out sends nothing.' );
+	}
+
+	public function test_no_target_starts_after_the_deadline(): void {
+		for ( $i = 1; $i <= 3; $i++ ) {
+			Redirect_Store::insert(
+				array(
+					'source' => "/slow$i",
+					'target' => "https://slow$i.example/",
+				)
+			);
+		}
+		$result = Target_Check::run( gmdate( 'Y-m-d H:i:s' ), microtime( true ) - 1 );
+		$this->assertSame( 1, $result['checked'], 'One target always runs, so a run makes progress.' );
+		$this->assertSame( 2, $result['remaining'] );
+	}
+
+	public function test_an_answer_for_a_target_that_changed_meanwhile_is_dropped(): void {
+		$id = Redirect_Store::insert(
+			array(
+				'source' => '/edited',
+				'target' => 'https://old.example/',
+			)
+		);
+		// The user saves a new target while the request to the old one runs.
+		$this->answers = array( 'https://old.example/' => 404 );
+		add_filter(
+			'pre_http_request',
+			static function ( $pre ) use ( $id ) {
+				Redirect_Store::update( $id, array( 'target' => 'https://new.example/' ) );
+				return $pre;
+			},
+			5
+		);
+		Target_Check::run( gmdate( 'Y-m-d H:i:s' ) );
+		$row = Redirect_Store::get( $id );
+		$this->assertSame( 'https://new.example/', $row['target'] );
+		$this->assertSame( 0, $row['target_status'], 'The 404 of the old target does not stick to the new one.' );
+	}
+
 	public function test_the_route_needs_the_capability_and_runs_a_batch(): void {
 		Redirect_Store::insert(
 			array(
