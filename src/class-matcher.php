@@ -53,10 +53,14 @@ class Matcher {
 		}
 		// Only patterns whose source can match this path: those under its first segment and those that
 		// require none, in their order; then the literal start of the source before the regex runs.
+		// The index and the prefixes fold ASCII only. Unicode case folding lets "ſ" match "s" and the Kelvin
+		// sign "k"; a path beyond ASCII therefore tries every pattern and leaves case to the regex.
+		$ascii = ! preg_match( '/[^\x00-\x7F]/', $request['path'] );
 		$lower = strtolower( $request['path'] );
-		foreach ( self::merge( $cache['index'][ self::segment( $request['path'], true ) ] ?? array(), $cache['any'] ) as $i ) {
+		$list  = $ascii ? self::merge( $cache['index'][ self::segment( $request['path'], true ) ] ?? array(), $cache['any'] ) : array_keys( $cache['patterns'] );
+		foreach ( $list as $i ) {
 			list( $id, $regex, $prefix, $with_query, $ignore_case ) = $cache['patterns'][ $i ];
-			if ( in_array( $id, $skip, true ) || ( '' !== $prefix && ! str_starts_with( $ignore_case ? $lower : $request['path'], $prefix ) ) ) {
+			if ( in_array( $id, $skip, true ) || ( '' !== $prefix && ( $ascii || ! $ignore_case ) && ! str_starts_with( $ignore_case ? $lower : $request['path'], $prefix ) ) ) {
 				continue;
 			}
 			$captures = self::run(
@@ -133,7 +137,8 @@ class Matcher {
 		$length  = strlen( $pattern );
 		for ( $i = 1; $i < $length; $i++ ) {
 			$char = $pattern[ $i ];
-			if ( str_contains( '\\.[](){}*+?^$', $char ) ) {
+			// A character beyond ASCII may be several bytes, and a quantifier after it would leave half of it.
+			if ( ord( $char ) > 127 || str_contains( '\\.[](){}*+?^$', $char ) ) {
 				if ( str_contains( '*+?{', $char ) ) {
 					$literal = substr( $literal, 0, -1 );
 				}

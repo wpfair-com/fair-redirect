@@ -66,9 +66,9 @@ class Test_Export extends WP_UnitTestCase {
 			)
 		);
 		$apache = $this->rule( $id, 'htaccess' );
-		$this->assertStringContainsString( 'RewriteCond %{QUERY_STRING} "^(?=(?:.*&)?q\=coffee(?:&|$))(?=(?:.*&)?page\=2(?:&|$))"', $apache );
+		$this->assertStringContainsString( 'RewriteCond %{QUERY_STRING} "^(?=(?:.*&)?q=coffee(?:&(?!(?:.*&)?q=)|$))(?=(?:.*&)?page=2(?:&(?!(?:.*&)?page=)|$))"', $apache );
 		$this->assertStringContainsString( '[R=301,L,NE,QSD]', $apache );
-		$this->assertStringContainsString( 'if ($fair_redirect_uri ~ "(?i)^/search/?(?-i)\?(?=(?:.*&)?q\=coffee(?:&|$))(?=(?:.*&)?page\=2(?:&|$))")', $this->rule( $id, 'nginx' ) );
+		$this->assertStringContainsString( 'if ($fair_redirect_uri ~ "(?i)^/search/?(?-i)\?(?=(?:.*&)?q=coffee(?:&(?!(?:.*&)?q=)|$))(?=(?:.*&)?page=2(?:&(?!(?:.*&)?page=)|$))")', $this->rule( $id, 'nginx' ) );
 		$this->assertStringContainsString( 'set $fair_redirect_uri "$uri?$args";', Exporter::export( 'nginx', array( $id ) )['content'] );
 	}
 
@@ -85,7 +85,7 @@ class Test_Export extends WP_UnitTestCase {
 				'query_mode' => 'exact',
 			)
 		);
-		$this->assertStringContainsString( '(?=(?:.*&)?b\=2(?:&|$))[^&]*(?:&[^&]*){1}$"', $this->rule( $with, 'htaccess' ) );
+		$this->assertStringContainsString( '(?=(?:.*&)?b=2(?:&(?!(?:.*&)?b=)|$))(?:a|b)=[^&]*(?:&(?:a|b)=[^&]*)*$"', $this->rule( $with, 'htaccess' ) );
 		$this->assertStringContainsString( 'RewriteCond %{QUERY_STRING} "^$"', $this->rule( $without, 'htaccess' ) );
 		$this->assertStringContainsString( '(?-i)\?$")', $this->rule( $without, 'nginx' ) );
 	}
@@ -239,5 +239,63 @@ class Test_Export extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'not-chosen', $file['content'] );
 		$this->assertLessThan( strpos( $file['content'], '/p/(.*)' ), strpos( $file['content'], '/p/exact' ), 'Exact first, like the matcher.' );
 		$this->assertStringContainsString( '# Left out ' . $off . ' /p/off: It is turned off.', $file['content'] );
+	}
+
+	public function test_every_star_of_a_wildcard_target_takes_its_own_capture(): void {
+		$id = $this->add(
+			array(
+				'source'     => '/old/*/*',
+				'target'     => '/new/*/*',
+				'match_type' => 'wildcard',
+			)
+		);
+		$this->assertStringContainsString( '/new/%1/%2"', $this->rule( $id, 'htaccess' ) );
+		$this->assertStringContainsString( '/new/$1/$2$is_args$args"', $this->rule( $id, 'nginx' ) );
+	}
+
+	public function test_query_conditions_read_repeated_keys_like_the_matcher(): void {
+		$ignore = $this->add(
+			array(
+				'source'     => '/search?q=coffee',
+				'query_mode' => 'ignore',
+			)
+		);
+		$exact  = $this->add(
+			array(
+				'source'     => '/filter?a=1&b=2',
+				'query_mode' => 'exact',
+			)
+		);
+		$regex  = function ( int $id ): string {
+			preg_match( '/RewriteCond %\{QUERY_STRING\} "(.*)"/', (string) $this->rule( $id, 'htaccess' ), $m );
+			return '#' . $m[1] . '#';
+		};
+		$cases  = array(
+			array( $ignore, 'q=coffee', true ),
+			array( $ignore, 'x=1&q=coffee', true ),
+			array( $ignore, 'q=coffee&q=coffee', true ),
+			array( $ignore, 'q=coffee&q=tea', false ),
+			array( $ignore, 'q=tea&q=coffee', true ),
+			array( $ignore, 'aq=coffee', false ),
+			array( $exact, 'b=2&a=1', true ),
+			array( $exact, 'a=1&b=2&a=1', true ),
+			array( $exact, 'a=1&b=2&c=3', false ),
+			array( $exact, 'a=1', false ),
+		);
+		foreach ( $cases as list( $id, $query, $want ) ) {
+			// The matcher decides what is right; the rule must agree.
+			$this->assertSame( $want, Fair\Redirect\Matcher::query_matches( Redirect_Store::get( $id )['query_mode'], (string) wp_parse_url( Redirect_Store::get( $id )['source'], PHP_URL_QUERY ), $query ), "matcher: $query" );
+			$this->assertSame( $want, (bool) preg_match( $regex( $id ), $query ), "rule: $query" );
+		}
+	}
+
+	public function test_a_list_argument_in_the_source_is_left_out(): void {
+		$id = $this->add(
+			array(
+				'source'     => '/tags?t[]=a',
+				'query_mode' => 'ignore',
+			)
+		);
+		$this->assertStringContainsString( 'list argument', $this->rule( $id, 'nginx' )['reason'] );
 	}
 }

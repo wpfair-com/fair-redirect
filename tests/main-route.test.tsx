@@ -65,6 +65,7 @@ let redirects: Redirect[];
 let posts: { path: string; data: unknown }[];
 let keepPrefix: boolean;
 let tracing: boolean;
+let slowApache = false;
 
 const handler = async ( options: APIFetchOptions ) => {
 	// apiFetch sends DELETE and PUT as POST with an override header.
@@ -152,6 +153,9 @@ const handler = async ( options: APIFetchOptions ) => {
 	if ( path.startsWith( '/fair-redirect/v1/export' ) ) {
 		const params = new URLSearchParams( path.split( '?' )[ 1 ] );
 		const format = params.get( 'format' );
+		if ( slowApache && format === 'htaccess' ) {
+			await new Promise( ( resolve ) => setTimeout( resolve, 80 ) );
+		}
 		return {
 			filename: `fair-redirect.${ format }`,
 			type: 'text/plain',
@@ -459,4 +463,24 @@ test( 'the server export shows the rules of the chosen redirects and why some ar
 			( screen.getByLabelText( 'Rules' ) as HTMLTextAreaElement ).value
 		).toBe( '# rules for nginx and 1,2' )
 	);
+} );
+
+test( 'a late answer for the format chosen before does not replace the current rules', async () => {
+	slowApache = true;
+	try {
+		render( <ServerExport ids={ [ 1 ] } onClose={ () => {} } /> );
+		fireEvent.click( screen.getByRole( 'radio', { name: 'Nginx' } ) );
+		await waitFor( () =>
+			expect(
+				( screen.getByLabelText( 'Rules' ) as HTMLTextAreaElement )
+					.value
+			).toBe( '# rules for nginx and 1' )
+		);
+		await new Promise( ( resolve ) => setTimeout( resolve, 150 ) );
+		expect(
+			( screen.getByLabelText( 'Rules' ) as HTMLTextAreaElement ).value
+		).toBe( '# rules for nginx and 1' );
+	} finally {
+		slowApache = false;
+	}
 } );

@@ -60,5 +60,12 @@
 	["/sc-off", ["apache", "nginx"]],
 	["/sc-pass-source?q=1", ["apache", "nginx"]],
 	["/sc-pass-target", ["apache", "nginx"]],
+	"/sc-two/a/b",
+	"/sc-two/a/b/c",
+	"/sc-search?q=coffee&q=tea",
+	"/sc-search?q=tea&q=coffee",
+	"/sc-search?q=coffee&q=coffee",
+	"/sc-filter?a=1&b=2&a=1",
+	"/sc-filter?a=1&b=2&a=3",
 	"/sc-nothing-here"
 ]

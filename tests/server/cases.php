@@ -68,6 +68,7 @@ $fair_redirect_cases = array(
 	array( '/sc-with space', '/sc-space/' ),
 	array( '/sc-percent%25literal', '/sc-percent/' ),
 	array( '/sc-blog/*', '/sc-news/*', array( 'match_type' => 'wildcard' ) ),
+	array( '/sc-two/*/*', '/sc-pair/*/*', array( 'match_type' => 'wildcard' ) ),
 	array(
 		'/sc-docs/*/old',
 		'/sc-help/*/new',
