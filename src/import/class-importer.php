@@ -397,12 +397,12 @@ class Importer {
 				continue;
 			}
 			$item = array();
-			foreach ( array( 'source', 'target', 'match_type', 'query_mode', 'group_name', 'note', 'kind', 'starts_at', 'ends_at', 'target_type' ) as $key ) {
+			foreach ( array( 'source', 'target', 'match_type', 'query_mode', 'group_name', 'note', 'kind', 'starts_at', 'ends_at', 'fallback', 'target_type' ) as $key ) {
 				if ( isset( $row[ $key ] ) && '' !== $row[ $key ] ) {
 					$item[ $key ] = (string) $row[ $key ];
 				}
 			}
-			foreach ( array( 'status_code', 'target_id', 'position' ) as $key ) {
+			foreach ( array( 'status_code', 'target_id', 'position', 'max_hits' ) as $key ) {
 				if ( isset( $row[ $key ] ) && '' !== $row[ $key ] ) {
 					$item[ $key ] = (int) $row[ $key ];
 				}
@@ -422,6 +422,18 @@ class Importer {
 				} else {
 					// Broken JSON stays broken, so the redirect is refused instead of losing its conditions.
 					$item['conditions'] = array( 'unreadable' );
+				}
+			}
+			// The hits of an export start at 0 here; a hit limit keeps only what was left of it, and a used-up one
+			// ends at once, so a restore does not reopen an ended offer.
+			if ( ! empty( $item['max_hits'] ) && isset( $row['hits'] ) && '' !== $row['hits'] ) {
+				$left = $item['max_hits'] - max( 0, (int) $row['hits'] );
+				if ( $left > 0 ) {
+					$item['max_hits'] = $left;
+				} else {
+					$item['max_hits'] = 0;
+					$ended            = isset( $item['ends_at'] ) ? strtotime( $item['ends_at'] ) : false;
+					$item['ends_at']  = false !== $ended && $ended < time() ? $item['ends_at'] : current_time( 'mysql', true );
 				}
 			}
 			// A post target from another site has no meaning here; keep its URL instead.

@@ -263,6 +263,86 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertNotNull( $this->target( '/now' ) );
 	}
 
+	public function test_a_hit_limit_ends_a_redirect_and_a_fallback_url_takes_over(): void {
+		global $wpdb;
+		$limited  = $this->add(
+			array(
+				'source'   => '/limited',
+				'max_hits' => 3,
+			)
+		);
+		$fallback = $this->add(
+			array(
+				'source'      => '/promo',
+				'max_hits'    => 1,
+				'fallback'    => '/promo-ended',
+				'status_code' => 307,
+			)
+		);
+		$dated    = $this->add(
+			array(
+				'source'   => '/dated',
+				'ends_at'  => gmdate( 'c', time() - HOUR_IN_SECONDS ),
+				'fallback' => 'https://example.com/later',
+			)
+		);
+		$gone     = $this->add(
+			array(
+				'source'      => '/gone',
+				'status_code' => 410,
+				'ends_at'     => gmdate( 'c', time() - HOUR_IN_SECONDS ),
+				'fallback'    => '/back',
+			)
+		);
+		$this->add(
+			array(
+				'source'    => '/not-yet',
+				'starts_at' => gmdate( 'c', time() + HOUR_IN_SECONDS ),
+				'ends_at'   => gmdate( 'c', time() + 2 * HOUR_IN_SECONDS ),
+				'fallback'  => '/never',
+			)
+		);
+		$this->add(
+			array(
+				'source'   => '/self',
+				'max_hits' => 1,
+				'fallback' => '/self',
+			)
+		);
+		$this->assertSame( home_url( '/new' ), $this->target( '/limited' ) );
+		$this->assertSame( home_url( '/new' ), $this->target( '/promo' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test setup: the counter as Stats leaves it.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET hits = 3 WHERE id IN (%d, %d)', Redirect_Store::table(), $limited, $fallback ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test setup.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET hits = 1 WHERE source = %s', Redirect_Store::table(), '/self' ) );
+		$this->assertNull( $this->target( '/limited' ), 'Ended without a fallback: no redirect.' );
+		$match = Matcher::find( '/promo', $this->context() );
+		$this->assertSame( array( 307, home_url( '/promo-ended' ) ), array( $match['code'], $match['url'] ) );
+		$this->assertSame( 'https://example.com/later', $this->target( '/dated' ) );
+		$this->assertSame( array( 302, home_url( '/back' ) ), array( Matcher::find( '/gone', $this->context() )['code'], Matcher::find( '/gone', $this->context() )['url'] ), 'A 410 has no target; the fallback is temporary.' );
+		$this->assertNull( $this->target( '/not-yet' ), 'Before the start there is no fallback.' );
+		$this->assertNull( $this->target( '/self' ), 'A fallback to the same URL would loop.' );
+		$this->assertNotEmpty( $dated . $gone );
+	}
+
+	public function test_a_fallback_url_needs_an_end(): void {
+		$result = Redirect_Store::insert(
+			array(
+				'source'   => '/no-end',
+				'target'   => '/x',
+				'fallback' => '/after',
+			)
+		);
+		$this->assertSame( 'fair_redirect_fallback', $result->get_error_code() );
+		$id = $this->add(
+			array(
+				'source'   => '/capped',
+				'max_hits' => -5,
+			)
+		);
+		$this->assertSame( 5, Redirect_Store::get( $id )['max_hits'], 'absint, as the REST schema refuses negatives anyway.' );
+	}
+
 	public function test_disabled_redirects_do_not_match(): void {
 		$this->add(
 			array(
@@ -599,6 +679,99 @@ class Test_Redirects extends WP_UnitTestCase {
 		Redirector::handle();
 		$this->assertSame( array( array( home_url( '/new' ), 302 ) ), $this->sent );
 		$this->assertSame( 1, Redirect_Store::get( $id )['hits'] );
+	}
+
+	public function test_a_hit_limit_counts_even_with_statistics_off(): void {
+		update_option( 'fair_redirect_settings', array( 'stats' => false ) );
+		$limited = $this->add(
+			array(
+				'source'   => '/counted',
+				'max_hits' => 5,
+			)
+		);
+		$open    = $this->add( array( 'source' => '/not-counted' ) );
+		foreach ( array( '/counted', '/not-counted' ) as $path ) {
+			$this->go_to( $path );
+			$_SERVER['REQUEST_URI']    = $path;
+			$_SERVER['REQUEST_METHOD'] = 'GET';
+			Redirector::handle();
+		}
+		$this->assertSame( 1, Redirect_Store::get( $limited )['hits'] );
+		$this->assertSame( 0, Redirect_Store::get( $open )['hits'], 'Without a limit nothing is written when statistics are off.' );
+	}
+
+	public function test_deleting_the_statistics_keeps_hit_limits_where_they_are(): void {
+		global $wpdb;
+		$used    = $this->add(
+			array(
+				'source'   => '/used-up',
+				'max_hits' => 2,
+				'fallback' => '/after',
+			)
+		);
+		$running = $this->add(
+			array(
+				'source'   => '/running',
+				'max_hits' => 10,
+			)
+		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test setup.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET hits = CASE id WHEN %d THEN 2 ELSE 4 END WHERE id IN (%d, %d)', Redirect_Store::table(), $used, $used, $running ) );
+		try {
+			Fair\Redirect\Stats::clear();
+			$this->assertSame( home_url( '/after' ), $this->target( '/used-up' ), 'Still ended: the limit became an end date.' );
+			$this->assertSame( 6, Redirect_Store::get( $running )['max_hits'] );
+			$this->assertSame( 0, Redirect_Store::get( $running )['hits'] );
+		} finally {
+			// TRUNCATE committed the test transaction; remove the rows for the next tests.
+			Redirect_Store::delete( array( $used, $running ) );
+			$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test cleanup.
+		}
+	}
+
+	public function test_a_fallback_passes_the_query_on_and_may_share_the_path(): void {
+		global $wpdb;
+		$this->add(
+			array(
+				'source'   => '/sale',
+				'max_hits' => 1,
+				'fallback' => '/sale?ended=1',
+			)
+		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test setup.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET hits = 1 WHERE source = %s', Redirect_Store::table(), '/sale' ) );
+		$this->assertSame( home_url( '/sale?ended=1&ref=news' ), $this->target( '/sale?ref=news' ), 'Pass on keeps ref, the fallback adds its own argument.' );
+		$this->assertNull( $this->target( '/sale?ended=1' ), 'The fallback itself is not redirected again.' );
+	}
+
+	public function test_an_import_keeps_what_was_left_of_a_hit_limit(): void {
+		$items = Fair\Redirect\Import\Importer::file_items(
+			array(
+				array(
+					'source'   => '/half',
+					'target'   => '/x',
+					'max_hits' => '10',
+					'hits'     => '4',
+				),
+				array(
+					'source'   => '/used',
+					'target'   => '/x',
+					'max_hits' => '3',
+					'hits'     => '3',
+					'fallback' => '/after',
+				),
+				array(
+					'source'   => '/fresh',
+					'target'   => '/x',
+					'max_hits' => '7',
+				),
+			)
+		);
+		$this->assertSame( 6, $items[0]['max_hits'] );
+		$this->assertSame( 0, $items[1]['max_hits'] );
+		$this->assertNotEmpty( $items[1]['ends_at'], 'A used-up limit ends at once and keeps its fallback.' );
+		$this->assertSame( '/after', $items[1]['fallback'] );
+		$this->assertSame( 7, $items[2]['max_hits'] );
 	}
 
 	public function test_front_end_ignores_post_requests(): void {

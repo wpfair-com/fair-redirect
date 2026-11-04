@@ -23,7 +23,7 @@ class Exporter {
 	const FORMATS = array( 'csv', 'json', 'htaccess', 'nginx' );
 
 	/** Columns of the CSV export and the CSV import. */
-	const COLUMNS = array( 'source', 'target', 'status_code', 'match_type', 'ignore_case', 'ignore_slash', 'query_mode', 'group_name', 'note', 'enabled', 'kind', 'nofollow', 'starts_at', 'ends_at', 'conditions', 'hits' );
+	const COLUMNS = array( 'source', 'target', 'status_code', 'match_type', 'ignore_case', 'ignore_slash', 'query_mode', 'group_name', 'note', 'enabled', 'kind', 'nofollow', 'starts_at', 'ends_at', 'max_hits', 'fallback', 'conditions', 'hits' );
 
 	/**
 	 * Exports every redirect, or the ones with the given IDs.
@@ -257,6 +257,7 @@ class Exporter {
 			array( ! $row['enabled'], __( 'It is turned off.', 'fair-redirect' ) ),
 			array( (bool) $row['conditions'], __( 'It has conditions, and a web server cannot check them.', 'fair-redirect' ) ),
 			array( $row['starts_at'] || $row['ends_at'], __( 'It has a start or end date, and a web server cannot check it.', 'fair-redirect' ) ),
+			array( (bool) $row['max_hits'], __( 'It ends after a number of hits, and a web server cannot count them.', 'fair-redirect' ) ),
 			array( 'pass' === $row['query_mode'] && '' !== $source_query, __( 'Its source has a query string that Fair Redirect leaves out when it passes the rest on; a web server cannot. Set the query string to Ignore or Exact to export it.', 'fair-redirect' ) ),
 			array( 'pass' === $row['query_mode'] && $target_query && ! in_array( $code, Redirect_Store::NO_TARGET, true ), __( 'Its target has a query string, and Fair Redirect keeps the target\'s arguments when it passes the visitor\'s on; a web server cannot. Set the query string to Ignore to export it.', 'fair-redirect' ) ),
 			array( 'regex' === $row['match_type'] && str_contains( (string) $row['source'], '\\?' ), __( 'Its regular expression tests the query string too, which the exported rules cannot do the same way.', 'fair-redirect' ) ),

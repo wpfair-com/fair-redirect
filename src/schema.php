@@ -149,6 +149,8 @@ function fair_redirect_table_definitions(): array {
   position int(11) NOT NULL DEFAULT 0,
   starts_at datetime NULL DEFAULT NULL,
   ends_at datetime NULL DEFAULT NULL,
+  max_hits int(10) unsigned NOT NULL DEFAULT 0,
+  fallback varchar(2000) NOT NULL DEFAULT '',
   hits bigint(20) unsigned NOT NULL DEFAULT 0,
   last_hit datetime NULL DEFAULT NULL,
   origin varchar(60) NOT NULL DEFAULT 'manual',
@@ -253,11 +255,12 @@ function fair_redirect_grant_capability(): void {
  */
 function fair_redirect_migrations(): array {
 	return array(
-		// Before the first release every table change goes into version 1; no site has another one.
 		1 => static function (): void {
 			fair_redirect_create_tables();
 			fair_redirect_grant_capability();
 		},
+		// Hit limit and fallback URL (#61). dbDelta() adds the columns of the full definition.
+		2 => 'fair_redirect_create_tables',
 	);
 }
 

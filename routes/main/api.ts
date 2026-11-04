@@ -31,6 +31,10 @@ export type Redirect = {
 	position: number;
 	starts_at: string | null;
 	ends_at: string | null;
+	/** Hits after which the redirect ends; 0 for no limit. */
+	max_hits: number;
+	/** Where visitors go after the end; '' for nowhere. */
+	fallback: string;
 	hits: number;
 	last_hit: string | null;
 	origin: string;

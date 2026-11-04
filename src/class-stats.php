@@ -46,6 +46,10 @@ class Stats {
 	public static function record( array $redirect, array $context ): void {
 		global $wpdb;
 		if ( ! fair_redirect_get_settings()['stats'] ) {
+			// Without statistics only a hit limit needs the counter (#61).
+			if ( ! empty( $redirect['max_hits'] ) ) {
+				Redirect_Store::count_hit( (int) $redirect['id'] );
+			}
 			return;
 		}
 		$id     = (int) $redirect['id'];
@@ -183,6 +187,11 @@ class Stats {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- own tables, on request.
 		$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $tables['stats'] ) );
 		$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $tables['referrers'] ) );
+		// Hit limits (#61) read the counter: a used-up limit becomes an end date now, a running one keeps what
+		// is left of it, so clearing the statistics never reopens an ended offer.
+		$now = current_time( 'mysql', true );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET ends_at = IF(ends_at IS NULL OR ends_at > %s, %s, ends_at), max_hits = 0 WHERE max_hits > 0 AND hits >= max_hits', $tables['redirects'], $now, $now ) );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET max_hits = max_hits - hits WHERE max_hits > 0 AND hits < max_hits', $tables['redirects'] ) );
 		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET hits = 0, last_hit = NULL', $tables['redirects'] ) );
 		// phpcs:enable
 	}

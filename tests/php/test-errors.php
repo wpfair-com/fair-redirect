@@ -237,8 +237,59 @@ class Test_Errors extends WP_UnitTestCase {
 				'target' => '/x',
 			)
 		);
+		$used_up = Redirect_Store::insert(
+			array(
+				'source'   => '/used-up',
+				'target'   => '/x',
+				'max_hits' => 2,
+			)
+		);
+		Redirect_Store::insert(
+			array(
+				'source'   => '/ended-with-fallback',
+				'target'   => '/x',
+				'ends_at'  => gmdate( 'c', time() - DAY_IN_SECONDS ),
+				'fallback' => '/offer-ended',
+			)
+		);
+		global $wpdb;
+		$wpdb->update( Redirect_Store::table(), array( 'hits' => 2 ), array( 'id' => $used_up ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test setup.
 		wp_delete_post( $post, true );
-		$types = array_column( Health::problems(), 'type', 'source' );
+		$problems = Health::problems();
+		$types    = array_column( $problems, 'type', 'source' );
+		$this->assertSame( 'expired', $types['/used-up'] );
+		$this->assertStringContainsString( 'hit limit', array_column( $problems, 'message', 'source' )['/used-up'] ?? wp_json_encode( $problems ) );
+		$this->assertArrayNotHasKey( '/ended-with-fallback', $types, 'A fallback URL keeps it running.' );
+		// A chain through the fallback of an ended redirect is not offered for shortening: shortening changes
+		// the target, which no visitor reaches any more.
+		Redirect_Store::insert(
+			array(
+				'source'   => '/hop-old',
+				'target'   => '/old-target',
+				'ends_at'  => gmdate( 'c', time() - DAY_IN_SECONDS ),
+				'fallback' => '/hop-middle',
+			)
+		);
+		Redirect_Store::insert(
+			array(
+				'source' => '/hop-middle',
+				'target' => '/hop-end',
+			)
+		);
+		$this->assertArrayNotHasKey( '/hop-old', array_column( Health::problems(), 'type', 'source' ) );
+		$this->assertSame( 'fair_redirect_no_chain', Health::shorten( (int) Redirect_Store::query( array( 'search' => '/hop-old' ) )[0]['id'] )->get_error_code() );
+		// Two ended redirects whose fallbacks point at each other still loop, and the check says so.
+		foreach ( array( array( '/ping', '/pong' ), array( '/pong', '/ping' ) ) as $pair ) {
+			Redirect_Store::insert(
+				array(
+					'source'   => $pair[0],
+					'target'   => '/x',
+					'ends_at'  => gmdate( 'c', time() - DAY_IN_SECONDS ),
+					'fallback' => $pair[1],
+				)
+			);
+		}
+		$this->assertSame( 'loop', array_column( Health::problems(), 'type', 'source' )['/ping'] ?? null );
 		$this->assertSame( 'target_missing', $types['/to-post'] );
 		$this->assertSame( 'expired', $types['/expired'] );
 		$this->assertSame( 'hides_page', $types['/live-page'] );

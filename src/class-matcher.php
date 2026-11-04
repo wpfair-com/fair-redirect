@@ -259,23 +259,32 @@ class Matcher {
 		if ( ! self::query_matches( $row['query_mode'], $source_query, $request['query'] ) ) {
 			return null;
 		}
-		if ( ( $row['starts_at'] && $now < $row['starts_at'] ) || ( $row['ends_at'] && $now >= $row['ends_at'] ) ) {
+		if ( $row['starts_at'] && $now < $row['starts_at'] ) {
 			return null;
 		}
 		if ( $row['conditions'] && ! Conditions::pass( $row['conditions'], $context ) ) {
 			return null;
 		}
 		$code = (int) $row['status_code'];
-		if ( in_array( $code, Redirect_Store::NO_TARGET, true ) ) {
-			return array(
-				'redirect' => $row,
-				'code'     => $code,
-				'url'      => '',
-			);
-		}
-		$url = self::target( $row, $captures );
-		if ( '' === $url ) {
-			return null;
+		if ( Redirect_Store::ended( $row, $now ) ) {
+			// After the end: on to the fallback URL, if there is one; a 410 or 451 becomes a temporary 302.
+			if ( '' === (string) ( $row['fallback'] ?? '' ) ) {
+				return null;
+			}
+			$url  = Path::absolute( $row['fallback'] );
+			$code = in_array( $code, Redirect_Store::NO_TARGET, true ) ? 302 : $code;
+		} else {
+			if ( in_array( $code, Redirect_Store::NO_TARGET, true ) ) {
+				return array(
+					'redirect' => $row,
+					'code'     => $code,
+					'url'      => '',
+				);
+			}
+			$url = self::target( $row, $captures );
+			if ( '' === $url ) {
+				return null;
+			}
 		}
 		if ( 'pass' === $row['query_mode'] ) {
 			$url = self::pass_query( $url, $request['query'], $source_query );
