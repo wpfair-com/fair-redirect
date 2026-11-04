@@ -27,6 +27,18 @@ class Redirect_Store {
 	/** Option with the compiled pattern redirects and the number of exact ones; autoloaded. */
 	const CACHE = 'fair_redirect_patterns';
 
+	/** Shape of the cache; a cache of another version is rebuilt. */
+	const CACHE_VERSION = 3;
+
+	/**
+	 * Exact redirects up to which the cache holds the start of their hashes (8 characters each, at most
+	 * 80 KB), so a page view without a redirect costs no query. Above it, every page view asks the table.
+	 */
+	const FILTER_MAX = 10000;
+
+	/** Cache size up to which it is autoloaded; a larger cache is read only where the matcher runs. */
+	const AUTOLOAD_MAX = 102400;
+
 	/**
 	 * While true, writes do not rebuild the pattern cache (imports call rebuild() once at the end).
 	 *
@@ -637,32 +649,58 @@ class Redirect_Store {
 	 */
 	public static function cache(): array {
 		$cache = get_option( self::CACHE, null );
-		if ( ! is_array( $cache ) || ! isset( $cache['exact'], $cache['patterns'] ) ) {
+		if ( ! is_array( $cache ) || self::CACHE_VERSION !== ( $cache['v'] ?? 0 ) ) {
 			$cache = self::rebuild();
 		}
 		return $cache;
 	}
 
 	/**
-	 * Rebuilds the cache from the table.
+	 * Rebuilds the cache from the table: the number of exact redirects with a filter of their hashes, and
+	 * the wildcard and regex redirects compiled for Matcher::find(), indexed by the first path segment
+	 * their source requires (`any` for sources that require none). Per pattern only what the match needs,
+	 * as a list `[id, regex, prefix, with_query, ignore_case]`: WordPress unserializes the option on every
+	 * page view, and full rows made that the largest cost; the row of a match is read by its ID.
 	 *
-	 * @return array{exact: int, patterns: array<int,array<string,mixed>>}
+	 * @return array{v: int, exact: int, filter: string|null, patterns: array<int,array{0: int, 1: string, 2: string, 3: bool, 4: bool}>, index: array<string,int[]>, any: int[]}
 	 */
 	public static function rebuild(): array {
 		global $wpdb;
 		$table = self::table();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, builds the cache.
-		$exact = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE match_type = 'exact' AND enabled = 1", $table ) );
-		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE match_type IN ('wildcard','regex') AND enabled = 1 ORDER BY position ASC, id ASC", $table ), ARRAY_A );
+		$exact  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE match_type = 'exact' AND enabled = 1", $table ) );
+		$filter = null;
+		if ( $exact <= self::FILTER_MAX ) {
+			$starts = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT LEFT(source_hash, 8) FROM %i WHERE match_type = 'exact' AND enabled = 1", $table ) );
+			sort( $starts, SORT_STRING );
+			$filter = implode( '', $starts );
+		}
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE match_type IN ('wildcard','regex') AND enabled = 1 ORDER BY position ASC, id ASC", $table ), ARRAY_A );
 		// phpcs:enable
+		$patterns = array();
+		$index    = array();
+		$any      = array();
+		foreach ( (array) $rows as $i => $row ) {
+			$row        = self::from_db( $row );
+			$compiled   = Matcher::compile( $row );
+			$patterns[] = array( $row['id'], $compiled['regex'], $compiled['prefix'], $compiled['with_query'], $row['ignore_case'] );
+			$segment    = Matcher::segment( $compiled['prefix'], false );
+			if ( '' === $segment ) {
+				$any[] = $i;
+			} else {
+				$index[ $segment ][] = $i;
+			}
+		}
 		$cache = array(
+			'v'        => self::CACHE_VERSION,
 			'exact'    => $exact,
-			'patterns' => array_map(
-				static fn( $row ) => array_diff_key( self::from_db( $row ), array_flip( array( 'note', 'hits', 'last_hit', 'created_by', 'created_at', 'updated_at', 'origin' ) ) ),
-				(array) $rows
-			),
+			'filter'   => $filter,
+			'patterns' => $patterns,
+			'index'    => $index,
+			'any'      => $any,
 		);
-		update_option( self::CACHE, $cache, true );
+		// A large cache would be loaded on every request, also in the admin, REST and cron.
+		update_option( self::CACHE, $cache, strlen( maybe_serialize( $cache ) ) <= self::AUTOLOAD_MAX );
 		return $cache;
 	}
 
