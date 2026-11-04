@@ -10,6 +10,7 @@ namespace Fair\Redirect\Rest;
 
 use Fair\Redirect\Error_Store;
 use Fair\Redirect\Health;
+use Fair\Redirect\Import\Importer;
 use Fair\Redirect\Redirect_Store;
 use Fair\Redirect\Stats;
 use WP_REST_Request;
@@ -137,12 +138,14 @@ class Tools_Controller extends Controller {
 	public function overview() {
 		return rest_ensure_response(
 			array(
-				'redirects' => Redirect_Store::count( array( 'kind' => 'redirect' ) ),
-				'short'     => Redirect_Store::count( array( 'kind' => 'short' ) ),
-				'disabled'  => Redirect_Store::count( array( 'enabled' => false ) ),
-				'errors'    => Error_Store::counts(),
-				'stats'     => Stats::summary( 30 ),
-				'settings'  => array(
+				'redirects'    => Redirect_Store::count( array( 'kind' => 'redirect' ) ),
+				'short'        => Redirect_Store::count( array( 'kind' => 'short' ) ),
+				'disabled'     => Redirect_Store::count( array( 'enabled' => false ) ),
+				'errors'       => Error_Store::counts(),
+				'stats'        => Stats::summary( 30 ),
+				// Plugins whose redirects were imported and still redirect, perhaps before Fair Redirect.
+				'still_active' => Importer::still_active(),
+				'settings'     => array(
 					'stats'   => (bool) fair_redirect_get_settings()['stats'],
 					'log_404' => (bool) fair_redirect_get_settings()['log_404'],
 				),

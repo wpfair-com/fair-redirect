@@ -81,6 +81,74 @@ abstract class Source {
 	}
 
 	/**
+	 * Plugin folders of a source whose folder is not its ID, Pro versions and add-ons included.
+	 */
+	const FOLDERS = array(
+		'aioseo'                  => array( 'all-in-one-seo-pack', 'all-in-one-seo-pack-pro', 'aioseo-redirects' ),
+		'betterlinks'             => array( 'betterlinks', 'betterlinks-pro' ),
+		'permalink-manager'       => array( 'permalink-manager', 'permalink-manager-pro' ),
+		'quick-pagepost-redirect' => array( 'quick-pagepost-redirect-plugin' ),
+		'rank-math'               => array( 'seo-by-rank-math' ),
+		'seopress'                => array( 'wp-seopress', 'wp-seopress-pro' ),
+		'smartcrawl'              => array( 'smartcrawl-seo', 'wpmu-dev-seo' ),
+		'the-seo-framework'       => array( 'autodescription' ),
+		'yoast-seo-premium'       => array( 'wordpress-seo-premium' ),
+	);
+
+	/**
+	 * Plugins that do much more than redirects; users keep them and turn off only their redirects.
+	 */
+	const SUITES = array( 'aioseo', 'permalink-manager', 'rank-math', 'seopress', 'siteseo', 'slim-seo', 'smartcrawl', 'squirrly-seo', 'the-seo-framework', 'yoast-seo-premium' );
+
+	/**
+	 * Folders the plugin may be installed in.
+	 *
+	 * @return string[]
+	 */
+	public function folders(): array {
+		return self::FOLDERS[ $this->id() ] ?? array( $this->id() );
+	}
+
+	/**
+	 * Whether the plugin is active on this site or the network. While it is, it keeps redirecting what was
+	 * imported, often before Fair Redirect (Rank Math on `wp`, Fair Redirect on `template_redirect`).
+	 */
+	public function active(): bool {
+		$active = array_merge( (array) get_option( 'active_plugins', array() ), array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
+		foreach ( $active as $file ) {
+			if ( in_array( strtok( (string) $file, '/' ), $this->folders(), true ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * How to turn off the redirects of the plugin after an import, one or two sentences.
+	 */
+	public function turn_off(): string {
+		if ( in_array( $this->id(), self::SUITES, true ) ) {
+			return sprintf(
+				/* translators: %s: plugin name */
+				__( 'Turn off the redirects in the settings of %s, or delete them there once you have checked the import.', 'fair-redirect' ),
+				$this->label()
+			);
+		}
+		return sprintf(
+			/* translators: %s: plugin name */
+			__( 'Deactivate %s on the Plugins screen once you have checked the import.', 'fair-redirect' ),
+			$this->label()
+		);
+	}
+
+	/**
+	 * The admin page where its redirects are turned off.
+	 */
+	public function turn_off_url(): string {
+		return admin_url( 'plugins.php' );
+	}
+
+	/**
 	 * Something users should know before importing, or ''. One or two sentences.
 	 */
 	public function notes(): string {

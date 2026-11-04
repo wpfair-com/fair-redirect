@@ -29,6 +29,13 @@ class Yoast_Seo_Premium extends Source {
 	}
 
 	/**
+	 * Yoast's redirect manager.
+	 */
+	public function turn_off_url(): string {
+		return admin_url( 'admin.php?page=wpseo_redirects' );
+	}
+
+	/**
 	 * Name.
 	 */
 	public function label(): string {

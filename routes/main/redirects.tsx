@@ -5,7 +5,7 @@
 import { useDispatch } from '@wordpress/data';
 import { useMemo, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { copy, pencil, seen, trash, unseen } from '@wordpress/icons';
+import { copy, external, pencil, seen, trash, unseen } from '@wordpress/icons';
 import { store as noticesStore } from '@wordpress/notices';
 import { Badge, Button, InputControl, Stack, Text } from '@wordpress/ui';
 import {
@@ -382,6 +382,17 @@ export function RedirectList( {
 			isPrimary: true,
 			callback: ( [ item ] ) => setEditing( item ),
 		},
+		{
+			// One click to try a redirect: the source on this site in a new tab. Patterns have no single URL.
+			id: 'open',
+			label: __( 'Open in a new tab', 'fair-redirect' ),
+			icon: external,
+			isPrimary: true,
+			isEligible: ( item ) => !! item.source_url,
+			callback: ( [ item ] ) => {
+				window.open( item.source_url, '_blank', 'noopener' );
+			},
+		},
 		...( isShort
 			? [
 					{
@@ -390,9 +401,7 @@ export function RedirectList( {
 						icon: copy,
 						callback: ( [ item ]: Redirect[] ) => {
 							navigator.clipboard
-								.writeText(
-									`${ window.location.origin }${ item.source }`
-								)
+								.writeText( item.source_url )
 								.then(
 									() =>
 										createSuccessNotice(

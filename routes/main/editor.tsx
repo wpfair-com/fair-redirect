@@ -322,7 +322,7 @@ export function Editor( {
 											'Short link',
 											'fair-redirect'
 										) }
-										value={ `${ window.location.origin }${ item.source }` }
+										value={ item.source_url }
 									/>
 								) }
 								{ item && <StatsPanel redirect={ item } /> }

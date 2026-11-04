@@ -20,6 +20,8 @@ export type Redirect = {
 	target: string;
 	target_id: number;
 	target_url: string;
+	/** URL of an exact source, to try the redirect; '' for patterns. */
+	source_url: string;
 	target_title: string;
 	status_code: number;
 	conditions: Condition[];
@@ -86,6 +88,7 @@ export type Overview = {
 		top: { id: number; source: string; hits: number }[];
 	};
 	settings: { stats: boolean; log_404: boolean };
+	still_active: StillActive[];
 };
 
 export type DayStat = {
@@ -131,6 +134,21 @@ export type ImportSource = {
 	imported: number;
 	drops_data: boolean;
 	notes: string;
+	/** The plugin is active; it keeps redirecting what was imported, perhaps before Fair Redirect. */
+	active: boolean;
+	/** How to turn its redirects off, and where. */
+	turn_off: string;
+	turn_off_url: string;
+};
+
+/** A plugin whose redirects were imported and that still redirects them. */
+export type StillActive = {
+	id: string;
+	label: string;
+	redirects: number;
+	imported: number;
+	turn_off: string;
+	turn_off_url: string;
 };
 
 export type TraceEntry = {
@@ -313,6 +331,11 @@ export const api = {
 			path: `${ NS }/import/${ source }`,
 			method: 'POST',
 			data: { phase, offset, limit: 500, dry_run: dryRun },
+		} ),
+	dismissStillActive: ( source: string ) =>
+		apiFetch< StillActive[] >( {
+			path: `${ NS }/import/${ source }/dismiss`,
+			method: 'POST',
 		} ),
 	importItems: ( source: string, items: Record< string, unknown >[] ) =>
 		apiFetch< BatchResult >( {

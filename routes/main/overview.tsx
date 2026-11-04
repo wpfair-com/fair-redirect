@@ -18,6 +18,7 @@ import type { TraceState } from './api';
 import { minutesLeft } from './trace';
 import { DayChart, fillDays } from './stats';
 import { formatNumber } from './labels';
+import { StillActiveNotice } from './still-active';
 
 export function Overview( {
 	refresh,
@@ -52,6 +53,17 @@ export function Overview( {
 
 	return (
 		<Stack direction="column" gap="xl">
+			{ ( data.still_active ?? [] ).map( ( source ) => (
+				<StillActiveNotice
+					key={ source.id }
+					source={ source }
+					onDismiss={ () =>
+						api
+							.dismissStillActive( source.id )
+							.then( overview.reload, () => {} )
+					}
+				/>
+			) ) }
 			{ trace?.active && (
 				<Notice.Root intent="warning">
 					<Notice.Title>

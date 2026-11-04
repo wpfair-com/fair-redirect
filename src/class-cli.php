@@ -359,6 +359,9 @@ class CLI {
 		if ( ! $dry && $totals['errors'] ) {
 			WP_CLI::log( sprintf( '404 log entries imported: %d', $totals['errors'] ) );
 		}
+		if ( $source->active() && $source->detect() ) {
+			WP_CLI::warning( sprintf( '%s is still active and still has its redirects. %s', $source->label(), $source->turn_off() ) );
+		}
 	}
 
 	/**

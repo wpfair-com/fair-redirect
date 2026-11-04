@@ -159,4 +159,30 @@ class Test_Rest_Redirects extends WP_UnitTestCase {
 		$this->assertNull( Redirect_Store::get( $a ) );
 		$this->assertNotNull( Redirect_Store::get( $b ) );
 	}
+
+	public function test_an_exact_source_comes_with_a_url_to_try_it(): void {
+		$sources = array(
+			'/kaffee-größe'      => home_url( '/kaffee-gr%C3%B6%C3%9Fe' ),
+			'/with space/'       => home_url( '/with%20space/' ),
+			'/percent%25literal' => home_url( '/percent%25literal' ),
+			'/search?q=coffee'   => home_url( '/search' ) . '?q=coffee',
+		);
+		foreach ( $sources as $source => $url ) {
+			$id = Fair\Redirect\Redirect_Store::insert(
+				array(
+					'source' => $source,
+					'target' => '/new',
+				)
+			);
+			$this->assertSame( $url, $this->request( 'administrator', 'GET', "/redirects/$id" )->get_data()['source_url'], $source );
+		}
+		$pattern = Fair\Redirect\Redirect_Store::insert(
+			array(
+				'source'     => '/blog/*',
+				'target'     => '/news/*',
+				'match_type' => 'wildcard',
+			)
+		);
+		$this->assertSame( '', $this->request( 'administrator', 'GET', "/redirects/$pattern" )->get_data()['source_url'], 'A pattern has no single URL.' );
+	}
 }

@@ -86,6 +86,15 @@ class Import_Controller extends Controller {
 		);
 		register_rest_route(
 			$this->namespace,
+			'/import/(?P<source>[a-z0-9-]+)/dismiss',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'dismiss' ),
+				'permission_callback' => $permission,
+			)
+		);
+		register_rest_route(
+			$this->namespace,
 			'/import/(?P<source>[a-z0-9-]+)/items',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
@@ -161,6 +170,21 @@ class Import_Controller extends Controller {
 			return $this->unknown();
 		}
 		return rest_ensure_response( Importer::run( $source, (string) $request['phase'], (int) $request['offset'], (int) $request['limit'], (bool) $request['dry_run'] ) );
+	}
+
+	/**
+	 * Closes the warning that a source still redirects; the user turned it off where we cannot see it.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function dismiss( WP_REST_Request $request ) {
+		$source = Importer::source( (string) $request['source'] );
+		if ( ! $source ) {
+			return new WP_Error( 'fair_redirect_source', __( 'This import source does not exist.', 'fair-redirect' ), array( 'status' => 404 ) );
+		}
+		Importer::dismiss( $source->id() );
+		return rest_ensure_response( Importer::still_active() );
 	}
 
 	/**

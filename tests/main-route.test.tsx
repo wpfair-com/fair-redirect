@@ -40,6 +40,7 @@ const row = ( patch: Partial< Redirect > ): Redirect => ( {
 	target: '/new',
 	target_id: 0,
 	target_url: 'http://example.org/new',
+	source_url: 'http://example.org/old',
 	target_title: '',
 	status_code: 301,
 	conditions: [],
@@ -66,6 +67,7 @@ let posts: { path: string; data: unknown }[];
 let keepPrefix: boolean;
 let tracing: boolean;
 let slowApache = false;
+let stillActive = false;
 
 const handler = async ( options: APIFetchOptions ) => {
 	// apiFetch sends DELETE and PUT as POST with an override header.
@@ -109,6 +111,19 @@ const handler = async ( options: APIFetchOptions ) => {
 				top: [ { id: 1, source: '/old', hits: 1234 } ],
 			},
 			settings: { stats: true, log_404: true },
+			still_active: stillActive
+				? [
+						{
+							id: 'rank-math',
+							label: 'Rank Math',
+							redirects: 12,
+							imported: 12,
+							turn_off:
+								'In Rank Math › Dashboard, turn off the module Redirections.',
+							turn_off_url: '/wp-admin/admin.php?page=rank-math',
+						},
+					]
+				: [],
 		};
 	}
 	if ( path.startsWith( '/fair-redirect/v1/trace' ) ) {
@@ -482,5 +497,56 @@ test( 'a late answer for the format chosen before does not replace the current r
 		).toBe( '# rules for nginx and 1' );
 	} finally {
 		slowApache = false;
+	}
+} );
+
+test( 'the overview warns while a plugin whose redirects were imported still redirects them', async () => {
+	stillActive = true;
+	try {
+		open( 'overview' );
+		expect(
+			await screen.findByText( 'Rank Math still redirects 12 URLs' )
+		).toBeTruthy();
+		expect(
+			screen
+				.getByRole( 'link', { name: 'Open Rank Math' } )
+				.getAttribute( 'href' )
+		).toBe( '/wp-admin/admin.php?page=rank-math' );
+		fireEvent.click(
+			screen.getByRole( 'button', {
+				name: 'I turned these redirects off',
+			} )
+		);
+		await waitFor( () =>
+			expect(
+				posts.some(
+					( p ) =>
+						p.path === '/fair-redirect/v1/import/rank-math/dismiss'
+				)
+			).toBe( true )
+		);
+	} finally {
+		stillActive = false;
+	}
+} );
+
+test( 'a redirect opens its source in a new tab with one click', async () => {
+	const opened: unknown[] = [];
+	const original = window.open;
+	window.open = ( ( ...args: unknown[] ) => {
+		opened.push( args );
+		return null;
+	} ) as typeof window.open;
+	try {
+		open( 'redirects' );
+		const line = ( await screen.findByText( '/old' ) ).closest( 'tr' )!;
+		fireEvent.click(
+			within( line ).getByRole( 'button', { name: 'Open in a new tab' } )
+		);
+		expect( opened ).toEqual( [
+			[ 'http://example.org/old', '_blank', 'noopener' ],
+		] );
+	} finally {
+		window.open = original;
 	}
 } );
