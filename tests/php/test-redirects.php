@@ -983,4 +983,27 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertSame( '/old', Redirect_Store::get( $id )['source'] );
 		$this->assertNotNull( $this->target( '/old' ) );
 	}
+
+	public function test_the_prefix_never_cuts_a_character_and_unicode_case_still_matches(): void {
+		$this->add(
+			array(
+				'source'      => '^/aä?b$',
+				'match_type'  => 'regex',
+				'ignore_case' => false,
+				'target'      => '/umlaut',
+			)
+		);
+		$this->add(
+			array(
+				'source'     => '/shop/*',
+				'match_type' => 'wildcard',
+				'target'     => '/store/*',
+			)
+		);
+		$this->assertSame( '/a', Redirect_Store::cache()['patterns'][0][2], 'The literal stops before ä.' );
+		$this->assertSame( home_url( '/umlaut' ), $this->target( '/ab' ) );
+		$this->assertSame( home_url( '/umlaut' ), $this->target( '/aäb' ) );
+		// PCRE folds ſ (long s) to s with the u and i flags; the ASCII index must not hide that.
+		$this->assertSame( home_url( '/store/x' ), $this->target( '/ſhop/x' ) );
+	}
 }

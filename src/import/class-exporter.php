@@ -260,6 +260,7 @@ class Exporter {
 			array( 'pass' === $row['query_mode'] && '' !== $source_query, __( 'Its source has a query string that Fair Redirect leaves out when it passes the rest on; a web server cannot. Set the query string to Ignore or Exact to export it.', 'fair-redirect' ) ),
 			array( 'pass' === $row['query_mode'] && $target_query && ! in_array( $code, Redirect_Store::NO_TARGET, true ), __( 'Its target has a query string, and Fair Redirect keeps the target\'s arguments when it passes the visitor\'s on; a web server cannot. Set the query string to Ignore to export it.', 'fair-redirect' ) ),
 			array( 'regex' === $row['match_type'] && str_contains( (string) $row['source'], '\\?' ), __( 'Its regular expression tests the query string too, which the exported rules cannot do the same way.', 'fair-redirect' ) ),
+			array( (bool) array_filter( Path::args( $source_query ), 'is_array' ), __( 'Its source has a list argument like a[]=1, which a web server cannot compare the way PHP reads it.', 'fair-redirect' ) ),
 			array( 'nginx' === $format && 'regex' === $row['match_type'] && 'exact' === $row['query_mode'], __( 'Nginx cannot combine a regular expression with the query string setting Exact. Choose Pass on or Ignore.', 'fair-redirect' ) ),
 			array( '' !== $base && 'regex' === $row['match_type'] && ( ! str_starts_with( (string) $row['source'], '^/' ) || substr_count( (string) $row['source'], '^' ) > 1 ), __( 'On a site in a subfolder, only a regular expression that starts with ^/ can get the folder added.', 'fair-redirect' ) ),
 		);
@@ -303,15 +304,19 @@ class Exporter {
 	 * @param string              $source_query Query of the source.
 	 */
 	private static function query_regex( array $row, string $source_query ): string {
-		$tokens = array();
+		// The matcher reads the query with parse_str(): a repeated key counts with its last value. So each
+		// argument of the source must be there as the last one with its key; Exact allows no other keys.
+		$regex = '';
+		$keys  = array();
 		foreach ( Path::args( $source_query ) as $key => $value ) {
-			foreach ( explode( '&', http_build_query( array( $key => $value ), '', '&', PHP_QUERY_RFC3986 ) ) as $token ) {
-				$tokens[] = $token;
-			}
+			$key    = preg_quote( rawurlencode( (string) $key ), '#' );
+			$value  = preg_quote( rawurlencode( (string) $value ), '#' );
+			$keys[] = $key;
+			$regex .= '(?=(?:.*&)?' . $key . '=' . $value . '(?:&(?!(?:.*&)?' . $key . '=)|$))';
 		}
-		$regex = implode( '', array_map( static fn( $token ) => '(?=(?:.*&)?' . preg_quote( $token, '#' ) . '(?:&|$))', $tokens ) );
 		if ( 'exact' === $row['query_mode'] ) {
-			$regex .= $tokens ? '[^&]*(?:&[^&]*){' . ( count( $tokens ) - 1 ) . '}$' : '$';
+			$any    = '(?:' . implode( '|', $keys ) . ')=[^&]*';
+			$regex .= $keys ? $any . '(?:&' . $any . ')*$' : '$';
 		}
 		return '' === $regex ? '' : '^' . $regex;
 	}
@@ -328,8 +333,15 @@ class Exporter {
 		}
 		$target = (string) $row['target'];
 		if ( 'wildcard' === $row['match_type'] ) {
-			$index  = 0;
-			$target = (string) preg_replace_callback( '/\*/', static fn() => '$' . ( ++$index ), $target );
+			$index = 0;
+			// By reference: an arrow function would count on a copy and write $1 for every star.
+			$target = (string) preg_replace_callback(
+				'/\*/',
+				static function () use ( &$index ) {
+					return '$' . ( ++$index );
+				},
+				$target
+			);
 		}
 		if ( 'exact' !== $row['match_type'] && ! preg_match( '#^[a-z][a-z0-9+.-]*:#i', $target ) ) {
 			$target = '/' . ltrim( $target, '/\\' );

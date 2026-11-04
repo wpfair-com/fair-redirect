@@ -46,9 +46,15 @@ export function ServerExport( {
 		}
 		setFile( null );
 		setError( '' );
-		api.export( format, ids ).then( setFile, ( e ) =>
-			setError( message( e ) )
+		// A slower answer for an earlier choice must not replace the current one.
+		let current = true;
+		api.export( format, ids ).then(
+			( result ) => current && setFile( result ),
+			( e ) => current && setError( message( e ) )
 		);
+		return () => {
+			current = false;
+		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- reload when the choice changes.
 	}, [ open, format, ids.join( ',' ) ] );
 
