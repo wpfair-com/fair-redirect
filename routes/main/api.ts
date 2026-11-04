@@ -250,10 +250,21 @@ export type BatchResult = {
 export const message = ( error: unknown ): string => {
 	const { message: text, data } = ( error ?? {} ) as {
 		message?: string;
-		data?: { params?: Record< string, string > };
+		data?: { params?: unknown };
 	};
-	const field = Object.values( data?.params ?? {} )[ 0 ];
-	return field || text || __( 'The server did not answer.', 'fair-redirect' );
+	// For missing input `params` is a list of names, not messages; then the summary is the better text.
+	const params = data?.params;
+	const field =
+		params && typeof params === 'object' && ! Array.isArray( params )
+			? Object.values( params as Record< string, unknown > ).find(
+					( value ) => typeof value === 'string' && value !== ''
+				)
+			: undefined;
+	return (
+		( field as string | undefined ) ||
+		text ||
+		__( 'The server did not answer.', 'fair-redirect' )
+	);
 };
 
 /**
