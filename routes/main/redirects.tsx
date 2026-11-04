@@ -113,8 +113,12 @@ export function RedirectList( {
 	const [ editing, setEditing ] = useState< Redirect | null >( null );
 	// Short link whose QR code is shown (#62).
 	const [ qr, setQr ] = useState< Redirect | null >( null );
-	const [ creating, setCreating ] = useState(
-		() => ! isShort && !! sourceFromUrl()
+	// Opened from a 404 (?source=) or, for short links, from "New › Short link" in the admin bar (?create=1).
+	const [ creating, setCreating ] = useState( () =>
+		isShort
+			? new URLSearchParams( window.location.search ).get( 'create' ) ===
+				'1'
+			: !! sourceFromUrl()
 	);
 	const [ initial, setInitial ] = useState( () =>
 		blank( kind, isShort ? '' : sourceFromUrl() )

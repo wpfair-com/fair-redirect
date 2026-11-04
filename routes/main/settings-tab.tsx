@@ -448,6 +448,17 @@ export function SettingsTab( {
 							'fair-redirect'
 						)
 					) }
+					{ toggle(
+						'short_sponsored',
+						__(
+							'Mark inserted links as sponsored',
+							'fair-redirect'
+						),
+						__(
+							'Short links you insert with the Short link button of the block editor get rel="sponsored", as search engines ask for paid and affiliate links. You can change it per link there.',
+							'fair-redirect'
+						)
+					) }
 				</SettingsGroup>
 
 				<SettingsGroup
