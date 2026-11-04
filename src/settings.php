@@ -41,6 +41,8 @@ function fair_redirect_settings_defaults(): array {
 		'short_code'     => 307,
 		'short_nofollow' => true,
 		// Access and uninstall.
+		// Target check (#60): ask external targets once a week; off by default, it sends requests.
+		'check_targets'  => false,
 		// Conditions (#63): where the country condition reads the visitor's country; none by default.
 		'country_source' => 'none',
 		'roles'          => array( 'administrator' ),
@@ -106,6 +108,7 @@ function fair_redirect_settings_schema(): array {
 			),
 			'short_code'     => $code,
 			'short_nofollow' => $bool,
+			'check_targets'  => $bool,
 			'country_source' => array(
 				'type' => 'string',
 				'enum' => array( 'none', 'cloudflare', 'cloudfront', 'vercel', 'appengine', 'geoip' ),

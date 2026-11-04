@@ -160,6 +160,79 @@ export function Health( { onChanged }: { onChanged: () => void } ) {
 			createErrorNotice( message( e ), { type: 'snackbar' } );
 		}
 	};
+	// Target check (#60): batches until every external target was asked once since the click.
+	const [ targets, setTargets ] = useState< {
+		running: boolean;
+		checked: number;
+		remaining: number;
+	} | null >( null );
+	const checkTargets = async () => {
+		let since: string | undefined;
+		let checked = 0;
+		setTargets( { running: true, checked, remaining: 0 } );
+		try {
+			// Until every due target is done; a batch that checks nothing ends the run as well.
+			for (;;) {
+				const batch = await api.checkTargets( since );
+				since = batch.since;
+				checked += batch.checked;
+				const more = batch.remaining > 0 && batch.checked > 0;
+				setTargets( {
+					running: more,
+					checked,
+					remaining: batch.remaining,
+				} );
+				if ( ! more ) {
+					break;
+				}
+			}
+			await load();
+		} catch ( e ) {
+			setTargets( null );
+			createErrorNotice( message( e ), { type: 'snackbar' } );
+		}
+	};
+	const targetLine = (
+		<Stack direction="row" gap="md" align="center" wrap="wrap">
+			<Text variant="body-sm" className="fair-muted">
+				{ targets?.running &&
+					sprintf(
+						/* translators: 1: targets checked, 2: targets left */
+						__(
+							'Checking external targets: %1$d done, %2$d left.',
+							'fair-redirect'
+						),
+						targets.checked,
+						targets.remaining
+					) }
+				{ targets &&
+					! targets.running &&
+					sprintf(
+						/* translators: %d: number of external targets */
+						_n(
+							'%d external target checked.',
+							'%d external targets checked.',
+							targets.checked,
+							'fair-redirect'
+						),
+						targets.checked
+					) }
+				{ ! targets &&
+					__(
+						'External targets are checked only when you ask, or every week if you turn it on in the settings.',
+						'fair-redirect'
+					) }
+			</Text>
+			<Button
+				variant="outline"
+				onClick={ checkTargets }
+				loading={ !! targets?.running }
+				disabled={ !! targets?.running }
+			>
+				{ __( 'Check external targets', 'fair-redirect' ) }
+			</Button>
+		</Stack>
+	);
 	let body;
 	if ( error ) {
 		body = <ErrorNotice message={ error } onRetry={ health.reload } />;
@@ -218,7 +291,7 @@ export function Health( { onChanged }: { onChanged: () => void } ) {
 							problems.length
 						)
 					: __(
-							'Loops, chains, missing targets, ended schedules and redirects that hide a page.',
+							'Loops, chains, missing or failing targets, ended schedules and redirects that hide a page.',
 							'fair-redirect'
 						)
 			}
@@ -233,7 +306,10 @@ export function Health( { onChanged }: { onChanged: () => void } ) {
 				</Button>
 			}
 		>
-			{ body }
+			<Stack direction="column" gap="md">
+				{ body }
+				{ targetLine }
+			</Stack>
 		</Panel>
 	);
 }

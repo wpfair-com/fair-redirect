@@ -156,7 +156,7 @@ class Test_Schema extends WP_UnitTestCase {
 		$this->assertFalse( get_option( self::OPTION . '_lock' ) );
 	}
 
-	public function test_version_2_adds_the_hit_limit_and_fallback_columns_to_a_version_1_table(): void {
+	public function test_a_version_1_table_gets_the_columns_of_the_later_versions(): void {
 		global $wpdb;
 		$table = fair_redirect_tables()['redirects'];
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- turns the table back into version 1.
@@ -170,6 +170,6 @@ class Test_Schema extends WP_UnitTestCase {
 		// phpcs:enable
 		$this->assertContains( 'max_hits', $columns );
 		$this->assertContains( 'fallback', $columns );
-		$this->assertSame( 2, (int) get_option( 'fair_redirect_db_version' ) );
+		$this->assertSame( max( array_keys( fair_redirect_migrations() ) ), (int) get_option( 'fair_redirect_db_version' ) );
 	}
 }
