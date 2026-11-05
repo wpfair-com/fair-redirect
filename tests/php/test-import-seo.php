@@ -20,7 +20,7 @@ class Test_Import_Seo extends WP_UnitTestCase {
 	const TABLES = array(
 		'rank_math_redirections'    => "CREATE TABLE {table} (id bigint unsigned NOT NULL AUTO_INCREMENT, sources longtext NOT NULL, url_to text NOT NULL, header_code smallint unsigned NOT NULL, hits bigint unsigned NOT NULL DEFAULT 0, status varchar(25) NOT NULL DEFAULT 'active', created datetime NOT NULL DEFAULT '2000-01-01 00:00:00', updated datetime NOT NULL DEFAULT '2000-01-01 00:00:00', last_accessed datetime NOT NULL DEFAULT '2000-01-01 00:00:00', PRIMARY KEY (id))",
 		'rank_math_404_logs'        => "CREATE TABLE {table} (id bigint unsigned NOT NULL AUTO_INCREMENT, uri varchar(255) NOT NULL, accessed datetime NOT NULL, times_accessed bigint unsigned NOT NULL DEFAULT 1, referer varchar(255) NOT NULL DEFAULT '', user_agent varchar(255) NOT NULL DEFAULT '', PRIMARY KEY (id))",
-		'aioseo_redirects'          => "CREATE TABLE {table} (id bigint unsigned NOT NULL AUTO_INCREMENT, source_url text NOT NULL, source_url_match text NOT NULL, target_url text NOT NULL, type varchar(10) NOT NULL DEFAULT '301', query_param varchar(20) NOT NULL DEFAULT 'ignore', `group` varchar(20) NOT NULL DEFAULT 'manual', regex tinyint NOT NULL DEFAULT 0, ignore_slash tinyint NOT NULL DEFAULT 1, ignore_case tinyint NOT NULL DEFAULT 1, enabled tinyint NOT NULL DEFAULT 1, custom_rules text, PRIMARY KEY (id))",
+		'aioseo_redirects'          => "CREATE TABLE {table} (id bigint unsigned NOT NULL AUTO_INCREMENT, source_url text NOT NULL, target_url text NOT NULL, type smallint NOT NULL DEFAULT 301, query_param varchar(20) NOT NULL DEFAULT 'ignore', `group` varchar(20) NOT NULL DEFAULT 'manual', regex tinyint NOT NULL DEFAULT 0, ignore_slash tinyint NOT NULL DEFAULT 1, ignore_case tinyint NOT NULL DEFAULT 1, enabled tinyint NOT NULL DEFAULT 1, custom_rules text, post_id bigint unsigned DEFAULT NULL, hits bigint unsigned NOT NULL DEFAULT 0, PRIMARY KEY (id))",
 		'aioseo_redirects_404_logs' => 'CREATE TABLE {table} (id bigint unsigned NOT NULL AUTO_INCREMENT, url text NOT NULL, referrer text, created datetime NOT NULL, PRIMARY KEY (id))',
 		'slim_seo_404'              => 'CREATE TABLE {table} (id bigint unsigned NOT NULL AUTO_INCREMENT, url varchar(255) NOT NULL, hit int unsigned NOT NULL DEFAULT 1, created_at datetime NOT NULL, updated_at datetime NOT NULL, PRIMARY KEY (id))',
 	);
@@ -312,52 +312,83 @@ class Test_Import_Seo extends WP_UnitTestCase {
 		$this->assertSame( '/about', $target( 'about' ) );
 	}
 
-	public function test_aioseo_maps_flags_and_skips_custom_rules(): void {
+	public function test_aioseo_maps_flags_and_custom_rules(): void {
 		$this->insert(
 			'aioseo_redirects',
 			array(
 				array(
-					'source_url'       => '/old',
-					'source_url_match' => '/old',
-					'target_url'       => '/new',
-					'type'             => '301',
-					'query_param'      => 'exact',
-					'group'            => 'manual',
-					'ignore_slash'     => 0,
-					'ignore_case'      => 0,
+					'source_url'   => '/old',
+					'target_url'   => '/new',
+					'type'         => 301,
+					'query_param'  => 'exact',
+					'group'        => 'manual',
+					'ignore_slash' => 0,
+					'ignore_case'  => 0,
 				),
 				array(
-					'source_url'       => '^/blog/(.*)',
-					'source_url_match' => '^/blog/(.*)',
-					'target_url'       => '/news/$1',
-					'type'             => '302',
-					'regex'            => 1,
+					'source_url' => '^/blog/(.*)',
+					'target_url' => '/news/$1',
+					'type'       => 302,
+					'regex'      => 1,
 				),
 				array(
-					'source_url'       => 'promo',
-					'source_url_match' => 'contains',
-					'target_url'       => '/sale',
-					'type'             => '307',
+					'source_url' => '^shop/(.*)',
+					'target_url' => '/store/$1',
+					'type'       => 301,
+					'regex'      => 1,
 				),
 				array(
-					'source_url'       => '/gone',
-					'source_url_match' => '/gone',
-					'target_url'       => '',
-					'type'             => '410',
-					'enabled'          => 0,
+					'source_url' => '/gone',
+					'target_url' => '',
+					'type'       => 410,
+					'enabled'    => 0,
 				),
 				array(
-					'source_url'       => '/members',
-					'source_url_match' => '/members',
-					'target_url'       => '/login',
-					'type'             => '301',
-					'custom_rules'     => '[{"type":"login","value":"loggedin"}]',
+					'source_url'   => '/members',
+					'target_url'   => '/login',
+					'type'         => 301,
+					'custom_rules' => '[{"type":"login","value":"loggedin"}]',
 				),
 				array(
-					'source_url'       => '/not-found',
-					'source_url_match' => '/not-found',
-					'target_url'       => '',
-					'type'             => '404',
+					'source_url'   => '/staff',
+					'target_url'   => '/intranet',
+					'type'         => 302,
+					'group'        => 'modified',
+					'custom_rules' => '[{"type":"role","value":["editor"]}]',
+				),
+				array(
+					'source_url'   => '/cleared',
+					'target_url'   => '/new',
+					'type'         => 301,
+					'custom_rules' => '[{"type":null,"value":null}]',
+				),
+				array(
+					'source_url'   => '/team',
+					'target_url'   => '/intranet',
+					'type'         => 302,
+					'custom_rules' => '[{"type":"role","value":["editor","author"]}]',
+				),
+				array(
+					'source_url'   => '/office',
+					'target_url'   => '/intranet',
+					'type'         => 302,
+					'custom_rules' => '[{"type":"ip","value":["10.0.0.1"]}]',
+				),
+				array(
+					'source_url' => '/not-found',
+					'target_url' => '',
+					'type'       => 404,
+				),
+				array(
+					'source_url' => '/proxy',
+					'target_url' => '/elsewhere',
+					'type'       => 0,
+				),
+				array(
+					'source_url'  => '/campaign',
+					'target_url'  => '/landing',
+					'type'        => 301,
+					'query_param' => 'utm',
 				),
 			)
 		);
@@ -380,21 +411,72 @@ class Test_Import_Seo extends WP_UnitTestCase {
 			)
 		);
 		$source = Importer::source( 'aioseo' );
-		$this->assertSame( 6, $source->detect() );
+		$this->assertSame( 12, $source->detect() );
 		$this->assertSame( 2, $source->detect_404() );
 		$totals = Importer::run_all( $source );
-		$this->assertSame( 4, $totals['created'] );
-		$this->assertSame( 2, $totals['skipped'] );
+		$this->assertSame( 7, $totals['created'] );
+		$this->assertSame( 5, $totals['skipped'] );
 		$this->assertSame( 2, $totals['errors'] );
 		$rows = $this->imported();
 		$this->assertFalse( $rows['/old']['ignore_case'] );
 		$this->assertFalse( $rows['/old']['ignore_slash'] );
 		$this->assertSame( 'exact', $rows['/old']['query_mode'] );
-		$this->assertSame( 'manual', $rows['/old']['group_name'] );
+		$this->assertSame( '', $rows['/old']['group_name'] );
+		$this->assertTrue( $rows['/cleared']['ignore_slash'] );
+		$this->assertSame( 'ignore', $rows['/cleared']['query_mode'] );
+		$this->assertSame( array(), $rows['/cleared']['conditions'] );
 		$this->assertSame( 'regex', $rows['^/blog/(.*)']['match_type'] );
-		$this->assertSame( 'regex', $rows['promo']['match_type'] );
+		$this->assertSame( 'regex', $rows['^/shop/(.*)']['match_type'] );
 		$this->assertFalse( $rows['/gone']['enabled'] );
-		$this->assertArrayNotHasKey( '/members', $rows );
+		$this->assertSame( 410, $rows['/gone']['status_code'] );
+		$this->assertSame( array( 'login', 'in' ), array( $rows['/members']['conditions'][0]['type'], $rows['/members']['conditions'][0]['value'] ) );
+		$this->assertSame( array( 'role', 'editor' ), array( $rows['/staff']['conditions'][0]['type'], $rows['/staff']['conditions'][0]['value'] ) );
+		$this->assertSame( 'Modified posts', $rows['/staff']['group_name'] );
+		foreach ( array( '/team', '/office', '/not-found', '/proxy', '/campaign' ) as $skipped ) {
+			$this->assertArrayNotHasKey( $skipped, $rows );
+		}
+		$this->assertStringContainsString(
+			'Pass through',
+			$source->map(
+				array(
+					'source_url' => '/proxy',
+					'type'       => 0,
+				)
+			)['skip'] ?? ''
+		);
+		foreach ( array( '{"type":"login","value":"loggedin"}', '["login"]', '[{"type":"","value":"loggedin"}]', '[{"type":null,"value":null},{"value":"editor"}]' ) as $malformed ) {
+			$this->assertArrayHasKey(
+				'skip',
+				$source->map(
+					array(
+						'source_url'   => '/malformed',
+						'type'         => 301,
+						'custom_rules' => $malformed,
+					)
+				),
+				$malformed
+			);
+		}
+		$this->assertStringContainsString(
+			'customer',
+			$source->map(
+				array(
+					'source_url'   => '/shop-only',
+					'type'         => 301,
+					'custom_rules' => '[{"type":"role","value":["customer"]}]',
+				)
+			)['skip'] ?? ''
+		);
+		$this->assertStringContainsString(
+			'UTM',
+			$source->map(
+				array(
+					'source_url'  => '/campaign',
+					'type'        => 301,
+					'query_param' => 'utm',
+				)
+			)['skip'] ?? ''
+		);
 		$errors = $this->errors();
 		$this->assertSame( 2, $errors['/missing']['hits'] );
 		$this->assertSame( 'https://ref.example/', $errors['/missing']['referrer'] );

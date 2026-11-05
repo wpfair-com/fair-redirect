@@ -1,8 +1,9 @@
 <?php
 /**
  * Import from All in One SEO Pro (#21): table `aioseo_redirects`, 404 log in `aioseo_redirects_404_logs`.
- * The Pro schema is not public; the columns come from Rank Math's importer, and further columns are read
- * only when they exist. See docs/IMPORT-SOURCES.md, section All in One SEO (AIOSEO).
+ * The redirect row is checked against the admin code of All in One SEO Pro 4.4.5.1, which reads and edits it;
+ * the code that stores it and the 404 log is a separate addon. See docs/IMPORT-SOURCES.md, section
+ * All in One SEO (AIOSEO).
  *
  * @package Fair\Redirect
  */
@@ -42,10 +43,10 @@ class Aioseo extends Source {
 	}
 
 	/**
-	 * The table layout is known from other importers only.
+	 * What the import leaves out.
 	 */
 	public function notes(): string {
-		return __( 'All in One SEO Pro does not document how it stores redirects, so check the dry run before you import. Redirects with custom rules are not imported.', 'fair-redirect' );
+		return __( 'Redirects with custom rules are imported only when the rule is the login status or one user role. The 404 log is read only when its layout is the one Fair Redirect knows.', 'fair-redirect' );
 	}
 
 	/**
@@ -67,7 +68,9 @@ class Aioseo extends Source {
 	}
 
 	/**
-	 * One row in our form.
+	 * One row in our form. Columns: `source_url` (path with leading slash, or a regex without delimiters
+	 * matched against it), `target_url`, `type` (status code, 0 = pass through), `query_param`, `group`,
+	 * `regex`, `ignore_slash`, `ignore_case`, `enabled`, `custom_rules` (JSON).
 	 *
 	 * @param array<string,mixed> $row Row.
 	 * @return array<string,mixed>
@@ -75,12 +78,8 @@ class Aioseo extends Source {
 	public function map( array $row ): array {
 		$source = $this->text( $row['source_url'] ?? '' );
 		$code   = (int) ( $row['type'] ?? 301 );
-		// Rank Math reads source_url_match as the match type; a boolean `regex` column may hold it instead.
-		$match = strtolower( (string) ( $row['source_url_match'] ?? '' ) );
-		$regex = 'regex' === $match || ! empty( $row['regex'] );
-		$rules = json_decode( (string) ( $row['custom_rules'] ?? '' ), true );
-		if ( ! empty( $rules ) ) {
-			return $this->skip( $source, __( 'Custom rules of All in One SEO have no exact equivalent. Create the redirect by hand with conditions.', 'fair-redirect' ) );
+		if ( 0 === $code ) {
+			return $this->skip( $source, __( 'Pass through shows the target without a redirect. Fair Redirect only redirects, so this one is not imported.', 'fair-redirect' ) );
 		}
 		if ( ! in_array( $code, Redirect_Store::CODES, true ) ) {
 			return $this->skip(
@@ -92,55 +91,117 @@ class Aioseo extends Source {
 				)
 			);
 		}
-		$item = array(
-			'source'      => $source,
-			'target'      => $this->text( $row['target_url'] ?? '' ),
-			'status_code' => $code,
-			'ignore_case' => ! empty( $row['ignore_case'] ),
-			'enabled'     => ! empty( $row['enabled'] ),
-		);
-		if ( isset( $row['ignore_slash'] ) ) {
-			$item['ignore_slash'] = (bool) $row['ignore_slash'];
-		}
 		$query = array(
 			'exact'  => 'exact',
 			'ignore' => 'ignore',
 			'pass'   => 'pass',
-		)[ (string) ( $row['query_param'] ?? '' ) ] ?? null;
-		if ( $query ) {
-			$item['query_mode'] = $query;
+		)[ (string) ( $row['query_param'] ?? 'ignore' ) ] ?? null;
+		if ( ! $query ) {
+			return $this->skip( $source, __( 'This redirect treats UTM parameters apart from all others. Fair Redirect treats all parameters alike; create the redirect by hand with the setting that fits.', 'fair-redirect' ) );
 		}
-		if ( isset( $row['group'] ) ) {
-			$item['group_name'] = (string) $row['group'];
+		$conditions = $this->conditions( (string) ( $row['custom_rules'] ?? '' ) );
+		if ( is_string( $conditions ) ) {
+			return $this->skip( $source, $conditions );
 		}
+		$item = array(
+			'source'       => $source,
+			'target'       => $this->text( $row['target_url'] ?? '' ),
+			'status_code'  => $code,
+			'ignore_case'  => ! empty( $row['ignore_case'] ),
+			'ignore_slash' => ! empty( $row['ignore_slash'] ),
+			'query_mode'   => $query,
+			'enabled'      => ! empty( $row['enabled'] ),
+		);
+		if ( $conditions ) {
+			$item['conditions'] = $conditions;
+		}
+		$group = array(
+			'modified' => __( 'Modified posts', 'fair-redirect' ),
+			'404'      => __( '404 errors', 'fair-redirect' ),
+		)[ (string) ( $row['group'] ?? '' ) ] ?? '';
+		if ( '' !== $group ) {
+			$item['group_name'] = $group;
+		}
+		if ( empty( $row['regex'] ) ) {
+			return $item;
+		}
+		list( $pattern, $case ) = $this->split_regex( $source );
+		$pattern                = (string) preg_replace( '#^\^(?!/)#', '^/', $pattern );
+		$case                   = $case || $item['ignore_case'];
+		if ( ! $this->regex_ok( $pattern, $case ) ) {
+			return $this->skip( $source, __( 'This regular expression does not work in Fair Redirect. Rewrite it and create the redirect by hand.', 'fair-redirect' ) );
+		}
+		return array(
+			'source'      => $pattern,
+			'match_type'  => 'regex',
+			'ignore_case' => $case,
+		) + $item;
+	}
 
-		if ( $regex ) {
-			list( $pattern, $case ) = $this->split_regex( $source );
-			$pattern                = (string) preg_replace( '#^\^(?!/)#', '^/', $pattern );
-			$case                   = $case || $item['ignore_case'];
-			if ( ! $this->regex_ok( $pattern, $case ) ) {
-				return $this->skip( $source, __( 'This regular expression does not work in Fair Redirect. Rewrite it and create the redirect by hand.', 'fair-redirect' ) );
+	/**
+	 * Custom rules as conditions: empty for none, the reason to skip when one has no exact equivalent. Only
+	 * a single rule is mapped, since how All in One SEO combines several is not in the code we checked.
+	 *
+	 * @param string $json Stored rules.
+	 * @return array<int,array<string,string>>|string
+	 */
+	private function conditions( string $json ): array|string {
+		$none  = __( 'This custom rule has no exact equivalent. Create the redirect by hand with conditions.', 'fair-redirect' );
+		$rules = json_decode( $json, true );
+		if ( ! is_array( $rules ) || ! array_is_list( $rules ) ) {
+			return '' === trim( $json ) ? array() : $none;
+		}
+		// Anything but the documented form skips the redirect: dropping a rule would make it apply more widely.
+		$kept = array();
+		foreach ( $rules as $rule ) {
+			if ( ! is_array( $rule ) ) {
+				return $none;
+			}
+			// The editor keeps an empty row when the last rule is removed.
+			if ( empty( $rule['type'] ) && empty( $rule['value'] ) && empty( $rule['key'] ) ) {
+				continue;
+			}
+			if ( empty( $rule['type'] ) ) {
+				return $none;
+			}
+			$kept[] = $rule;
+		}
+		$rules = $kept;
+		if ( ! $rules ) {
+			return array();
+		}
+		if ( count( $rules ) > 1 ) {
+			return $none;
+		}
+		$rule  = $rules[0];
+		$value = $rule['value'] ?? '';
+		if ( 'login' === $rule['type'] && in_array( $value, array( 'loggedin', 'loggedout' ), true ) ) {
+			return array(
+				array(
+					'type'  => 'login',
+					'value' => 'loggedin' === $value ? 'in' : 'out',
+				),
+			);
+		}
+		// Several roles mean any of them; a condition holds one.
+		$roles = (array) $value;
+		if ( 'role' === $rule['type'] && 1 === count( $roles ) && is_string( $roles[0] ) && '' !== $roles[0] ) {
+			// The condition would fall back to another role when this one is gone.
+			if ( ! wp_roles()->is_role( $roles[0] ) ) {
+				return sprintf(
+					/* translators: %s: user role */
+					__( 'The user role %s of this rule does not exist on this site. Create the redirect by hand with a role that exists.', 'fair-redirect' ),
+					$roles[0]
+				);
 			}
 			return array(
-				'source'      => $pattern,
-				'match_type'  => 'regex',
-				'ignore_case' => $case,
-			) + $item;
+				array(
+					'type'  => 'role',
+					'value' => $roles[0],
+				),
+			);
 		}
-		$modes = array(
-			'contains' => 'contains',
-			'start'    => 'starts',
-			'starts'   => 'starts',
-			'end'      => 'ends',
-			'ends'     => 'ends',
-		);
-		if ( isset( $modes[ $match ] ) ) {
-			return array(
-				'source'     => $this->text_rule( $source, $modes[ $match ] ),
-				'match_type' => 'regex',
-			) + $item;
-		}
-		return $item;
+		return $none;
 	}
 
 	/**
