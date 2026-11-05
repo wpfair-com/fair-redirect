@@ -3240,10 +3240,16 @@ msgstr "„Pass through“ zeigt das Ziel ohne Weiterleitung. Fair Redirect leit
 msgid "This redirect treats UTM parameters apart from all others. Fair Redirect treats all parameters alike; create the redirect by hand with the setting that fits."
 msgstr "Diese Weiterleitung behandelt UTM-Parameter anders als alle übrigen. Fair Redirect behandelt alle Parameter gleich. Erstellen Sie die Weiterleitung manuell mit der passenden Einstellung."
 
-#: src/import/sources/class-aioseo.php:104
+#: src/import/sources/class-aioseo.php:149
 msgid "This custom rule has no exact equivalent. Create the redirect by hand with conditions."
 msgstr "Für diese eigene Regel gibt es keine genaue Entsprechung. Erstellen Sie die Weiterleitung manuell mit Bedingungen."
 
 #: src/import/sources/class-aioseo.php:119
 msgid "Modified posts"
 msgstr "Geänderte Beiträge"
+
+#. translators: %s: user role
+#: src/import/sources/class-aioseo.php:179
+#, php-format
+msgid "The user role %s of this rule does not exist on this site. Create the redirect by hand with a role that exists."
+msgstr "Die Benutzerrolle %s dieser Regel gibt es auf dieser Website nicht. Erstellen Sie die Weiterleitung manuell mit einer vorhandenen Rolle."

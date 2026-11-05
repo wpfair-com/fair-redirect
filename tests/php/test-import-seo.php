@@ -445,6 +445,16 @@ class Test_Import_Seo extends WP_UnitTestCase {
 			)['skip'] ?? ''
 		);
 		$this->assertStringContainsString(
+			'customer',
+			$source->map(
+				array(
+					'source_url'   => '/shop-only',
+					'type'         => 301,
+					'custom_rules' => '[{"type":"role","value":["customer"]}]',
+				)
+			)['skip'] ?? ''
+		);
+		$this->assertStringContainsString(
 			'UTM',
 			$source->map(
 				array(

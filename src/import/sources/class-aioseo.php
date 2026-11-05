@@ -100,8 +100,8 @@ class Aioseo extends Source {
 			return $this->skip( $source, __( 'This redirect treats UTM parameters apart from all others. Fair Redirect treats all parameters alike; create the redirect by hand with the setting that fits.', 'fair-redirect' ) );
 		}
 		$conditions = $this->conditions( (string) ( $row['custom_rules'] ?? '' ) );
-		if ( null === $conditions ) {
-			return $this->skip( $source, __( 'This custom rule has no exact equivalent. Create the redirect by hand with conditions.', 'fair-redirect' ) );
+		if ( is_string( $conditions ) ) {
+			return $this->skip( $source, $conditions );
 		}
 		$item = array(
 			'source'       => $source,
@@ -139,16 +139,17 @@ class Aioseo extends Source {
 	}
 
 	/**
-	 * Custom rules as conditions: empty for none, null when one has no exact equivalent. Only a single rule
-	 * is mapped, since how All in One SEO combines several is not in the code we checked.
+	 * Custom rules as conditions: empty for none, the reason to skip when one has no exact equivalent. Only
+	 * a single rule is mapped, since how All in One SEO combines several is not in the code we checked.
 	 *
 	 * @param string $json Stored rules.
-	 * @return array<int,array<string,string>>|null
+	 * @return array<int,array<string,string>>|string
 	 */
-	private function conditions( string $json ): ?array {
+	private function conditions( string $json ): array|string {
+		$none  = __( 'This custom rule has no exact equivalent. Create the redirect by hand with conditions.', 'fair-redirect' );
 		$rules = json_decode( $json, true );
 		if ( ! is_array( $rules ) ) {
-			return '' === trim( $json ) ? array() : null;
+			return '' === trim( $json ) ? array() : $none;
 		}
 		// The editor keeps an empty row when the last rule is removed.
 		$rules = array_values( array_filter( $rules, static fn( $rule ): bool => is_array( $rule ) && ! empty( $rule['type'] ) ) );
@@ -156,7 +157,7 @@ class Aioseo extends Source {
 			return array();
 		}
 		if ( count( $rules ) > 1 ) {
-			return null;
+			return $none;
 		}
 		$rule  = $rules[0];
 		$value = $rule['value'] ?? '';
@@ -171,6 +172,14 @@ class Aioseo extends Source {
 		// Several roles mean any of them; a condition holds one.
 		$roles = (array) $value;
 		if ( 'role' === $rule['type'] && 1 === count( $roles ) && is_string( $roles[0] ) && '' !== $roles[0] ) {
+			// The condition would fall back to another role when this one is gone.
+			if ( ! wp_roles()->is_role( $roles[0] ) ) {
+				return sprintf(
+					/* translators: %s: user role */
+					__( 'The user role %s of this rule does not exist on this site. Create the redirect by hand with a role that exists.', 'fair-redirect' ),
+					$roles[0]
+				);
+			}
 			return array(
 				array(
 					'type'  => 'role',
@@ -178,7 +187,7 @@ class Aioseo extends Source {
 				),
 			);
 		}
-		return null;
+		return $none;
 	}
 
 	/**
