@@ -1,7 +1,7 @@
 <?php
 /**
- * Install and uninstall: tables and capability on activation, everything removed on uninstall unless
- * "Keep redirects" is on.
+ * Install and uninstall: tables and capability on activation; on uninstall the data stays unless
+ * "Delete redirects" is on.
  *
  * @package Fair\Redirect
  */
@@ -65,7 +65,7 @@ class Test_Uninstall extends WP_UnitTestCase {
 
 	public function test_uninstall_removes_tables_options_and_capability(): void {
 		fair_redirect_activate();
-		add_option( 'fair_redirect_settings', array( 'keep_data' => false ) );
+		add_option( 'fair_redirect_settings', array( 'delete_data' => true ) );
 		$this->uninstall();
 		foreach ( fair_redirect_tables() as $table ) {
 			$this->assertFalse( $this->table_exists( $table ), $table );
@@ -75,12 +75,19 @@ class Test_Uninstall extends WP_UnitTestCase {
 		$this->assertFalse( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
 	}
 
-	public function test_keep_redirects_keeps_tables_and_settings(): void {
+	public function test_a_site_that_never_saved_settings_keeps_its_redirects(): void {
 		fair_redirect_activate();
-		update_option( 'fair_redirect_settings', array( 'keep_data' => true ) );
+		delete_option( 'fair_redirect_settings' );
 		$this->uninstall();
 		$this->assertTrue( $this->table_exists( Redirect_Store::table() ) );
-		$this->assertTrue( fair_redirect_get_settings()['keep_data'] );
+	}
+
+	public function test_without_delete_redirects_tables_and_settings_stay(): void {
+		fair_redirect_activate();
+		update_option( 'fair_redirect_settings', array( 'delete_data' => false ) );
+		$this->uninstall();
+		$this->assertTrue( $this->table_exists( Redirect_Store::table() ) );
+		$this->assertFalse( fair_redirect_get_settings()['delete_data'] );
 		// A reinstall gives the capability and the trace table back although the schema version is still stored.
 		$this->assertFalse( $this->table_exists( fair_redirect_tables()['trace'] ) );
 		fair_redirect_activate();

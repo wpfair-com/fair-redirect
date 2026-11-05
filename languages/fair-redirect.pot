@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-05T07:22:19+00:00\n"
+"POT-Creation-Date: 2026-11-05T08:19:46+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: fair-redirect\n"
@@ -705,7 +705,7 @@ msgid "This custom rule has no exact equivalent. Create the redirect by hand wit
 msgstr ""
 
 #. translators: %s: user role
-#: src/import/sources/class-aioseo.php:179
+#: src/import/sources/class-aioseo.php:193
 #, php-format
 msgid "The user role %s of this rule does not exist on this site. Create the redirect by hand with a role that exists."
 msgstr ""
@@ -3193,11 +3193,11 @@ msgid "What stays when you delete Fair Redirect on the Plugins screen."
 msgstr ""
 
 #: build/routes/main/content.js:73445
-msgid "Keep redirects when the plugin is deleted"
+msgid "Delete redirects when the plugin is deleted"
 msgstr ""
 
 #: build/routes/main/content.js:73449
-msgid "Off removes every redirect, the 404 log and the statistics when you delete Fair Redirect."
+msgid "On removes every redirect, the 404 log and the statistics when you delete Fair Redirect. Off keeps them for a reinstall."
 msgstr ""
 
 #: build/routes/main/content.js:73460

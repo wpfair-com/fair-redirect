@@ -1,8 +1,8 @@
 <?php
 /**
- * Removes everything the plugin stored when it is deleted, unless the setting "Keep redirects when the
- * plugin is deleted" is on: then the tables and the settings stay, so a reinstall finds them.
- * On multisite every site is cleaned.
+ * Keeps the redirects, the 404 log, the statistics and the settings when the plugin is deleted, so a
+ * reinstall finds them, unless the setting "Delete redirects when the plugin is deleted" is on. What only
+ * matters while the plugin runs is removed every time. On multisite every site is handled.
  *
  * @package Fair\Redirect
  */
@@ -30,7 +30,7 @@ $fair_redirect_uninstall_site = static function (): void {
 	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'fair_redirect_trace' ) );
 
 	$settings = get_option( 'fair_redirect_settings', array() );
-	if ( is_array( $settings ) && ! empty( $settings['keep_data'] ) ) {
+	if ( ! is_array( $settings ) || empty( $settings['delete_data'] ) ) {
 		return;
 	}
 	foreach ( array( 'fair_redirect', 'fair_redirect_404', 'fair_redirect_stats', 'fair_redirect_referrers', 'fair_redirect_rotation', 'fair_redirect_breakdown' ) as $table ) {

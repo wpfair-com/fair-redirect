@@ -624,13 +624,13 @@ export function SettingsTab( {
 					) }
 				>
 					{ toggle(
-						'keep_data',
+						'delete_data',
 						__(
-							'Keep redirects when the plugin is deleted',
+							'Delete redirects when the plugin is deleted',
 							'fair-redirect'
 						),
 						__(
-							'Off removes every redirect, the 404 log and the statistics when you delete Fair Redirect.',
+							'On removes every redirect, the 404 log and the statistics when you delete Fair Redirect. Off keeps them for a reinstall.',
 							'fair-redirect'
 						)
 					) }

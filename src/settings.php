@@ -48,7 +48,7 @@ function fair_redirect_settings_defaults(): array {
 		// Conditions (#63): where the country condition reads the visitor's country; none by default.
 		'country_source'  => 'none',
 		'roles'           => array( 'administrator' ),
-		'keep_data'       => false,
+		'delete_data'     => false,
 	);
 }
 
@@ -120,7 +120,7 @@ function fair_redirect_settings_schema(): array {
 				'type'  => 'array',
 				'items' => array( 'type' => 'string' ),
 			),
-			'keep_data'       => $bool,
+			'delete_data'     => $bool,
 		),
 	);
 }
@@ -217,6 +217,18 @@ add_action(
 			)
 		);
 	}
+);
+
+// The REST settings route checks the stored option against the schema, which allows no other keys: an option
+// saved before a key was renamed or removed (keep_data, 2026-11-05) would come back as null. It gets the
+// known keys, completed with defaults; the next save stores them that way.
+add_filter(
+	'rest_pre_get_setting',
+	static function ( $value, string $name ) {
+		return 'fair_redirect_settings' === $name ? array_intersect_key( fair_redirect_get_settings(), fair_redirect_settings_defaults() ) : $value;
+	},
+	10,
+	2
 );
 
 /**

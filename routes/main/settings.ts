@@ -26,7 +26,7 @@ export type StoredSettings = {
 	country_source: string;
 	check_targets: boolean;
 	roles: string[];
-	keep_data: boolean;
+	delete_data: boolean;
 };
 
 /** Number fields stay strings while they are typed. */
@@ -60,7 +60,7 @@ export const DEFAULTS: Settings = {
 	country_source: 'none',
 	check_targets: false,
 	roles: [ 'administrator' ],
-	keep_data: false,
+	delete_data: false,
 };
 
 // Same path as the preload in src/settings.php, so the first load needs no request.

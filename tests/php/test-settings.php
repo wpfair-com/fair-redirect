@@ -41,6 +41,23 @@ class Test_Settings extends WP_UnitTestCase {
 		$this->assertSame( fair_redirect_settings_defaults(), $response->get_data()['fair_redirect_settings'] );
 	}
 
+	public function test_an_option_with_a_removed_key_still_reads(): void {
+		// Stored as an older version left it: the current sanitizer would drop the key on write.
+		remove_all_filters( 'sanitize_option_fair_redirect_settings' );
+		update_option(
+			'fair_redirect_settings',
+			array(
+				'keep_data' => true,
+				'log_days'  => 45,
+			)
+		);
+		$settings = $this->request( 'administrator' )->get_data()['fair_redirect_settings'];
+		$this->assertIsArray( $settings );
+		$this->assertArrayNotHasKey( 'keep_data', $settings );
+		$this->assertSame( 45, $settings['log_days'] );
+		$this->assertFalse( $settings['delete_data'] );
+	}
+
 	public function test_admin_saves_and_the_value_survives(): void {
 		$response = $this->request(
 			'administrator',
