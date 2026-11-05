@@ -148,11 +148,25 @@ class Aioseo extends Source {
 	private function conditions( string $json ): array|string {
 		$none  = __( 'This custom rule has no exact equivalent. Create the redirect by hand with conditions.', 'fair-redirect' );
 		$rules = json_decode( $json, true );
-		if ( ! is_array( $rules ) ) {
+		if ( ! is_array( $rules ) || ! array_is_list( $rules ) ) {
 			return '' === trim( $json ) ? array() : $none;
 		}
-		// The editor keeps an empty row when the last rule is removed.
-		$rules = array_values( array_filter( $rules, static fn( $rule ): bool => is_array( $rule ) && ! empty( $rule['type'] ) ) );
+		// Anything but the documented form skips the redirect: dropping a rule would make it apply more widely.
+		$kept = array();
+		foreach ( $rules as $rule ) {
+			if ( ! is_array( $rule ) ) {
+				return $none;
+			}
+			// The editor keeps an empty row when the last rule is removed.
+			if ( empty( $rule['type'] ) && empty( $rule['value'] ) && empty( $rule['key'] ) ) {
+				continue;
+			}
+			if ( empty( $rule['type'] ) ) {
+				return $none;
+			}
+			$kept[] = $rule;
+		}
+		$rules = $kept;
 		if ( ! $rules ) {
 			return array();
 		}

@@ -444,6 +444,19 @@ class Test_Import_Seo extends WP_UnitTestCase {
 				)
 			)['skip'] ?? ''
 		);
+		foreach ( array( '{"type":"login","value":"loggedin"}', '["login"]', '[{"type":"","value":"loggedin"}]', '[{"type":null,"value":null},{"value":"editor"}]' ) as $malformed ) {
+			$this->assertArrayHasKey(
+				'skip',
+				$source->map(
+					array(
+						'source_url'   => '/malformed',
+						'type'         => 301,
+						'custom_rules' => $malformed,
+					)
+				),
+				$malformed
+			);
+		}
 		$this->assertStringContainsString(
 			'customer',
 			$source->map(
