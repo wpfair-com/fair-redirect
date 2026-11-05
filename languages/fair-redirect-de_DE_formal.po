@@ -2485,14 +2485,6 @@ msgstr "Administratoren können Weiterleitungen immer verwalten. Die Einstellung
 msgid "Roles that may manage redirects"
 msgstr "Rollen, die Weiterleitungen verwalten dürfen"
 
-#: build/routes/main/content.js:73445
-msgid "Keep redirects when the plugin is deleted"
-msgstr "Weiterleitungen behalten, wenn das Plugin gelöscht wird"
-
-#: build/routes/main/content.js:73449
-msgid "Off removes every redirect, the 404 log and the statistics when you delete Fair Redirect."
-msgstr "Ausgeschaltet werden alle Weiterleitungen, das 404-Protokoll und die Statistiken entfernt, wenn Sie Fair Redirect löschen."
-
 #: build/routes/main/content.js:73460
 msgid "Clear the 404 log"
 msgstr "404-Protokoll leeren"
@@ -3249,7 +3241,15 @@ msgid "Modified posts"
 msgstr "Geänderte Beiträge"
 
 #. translators: %s: user role
-#: src/import/sources/class-aioseo.php:179
+#: src/import/sources/class-aioseo.php:193
 #, php-format
 msgid "The user role %s of this rule does not exist on this site. Create the redirect by hand with a role that exists."
 msgstr "Die Benutzerrolle %s dieser Regel gibt es auf dieser Website nicht. Erstellen Sie die Weiterleitung manuell mit einer vorhandenen Rolle."
+
+#: build/routes/main/content.js:73445
+msgid "Delete redirects when the plugin is deleted"
+msgstr "Weiterleitungen beim Löschen des Plugins entfernen"
+
+#: build/routes/main/content.js:73449
+msgid "On removes every redirect, the 404 log and the statistics when you delete Fair Redirect. Off keeps them for a reinstall."
+msgstr "Eingeschaltet werden alle Weiterleitungen, das 404-Protokoll und die Statistik entfernt, wenn Sie Fair Redirect löschen. Ausgeschaltet bleiben sie für eine Neuinstallation erhalten."

@@ -11,7 +11,7 @@ This file describes the target of V1 (milestone V1, issues #1 to #40). A part th
 | Path | Holds |
 |---|---|
 | `fair-redirect.php` | Plugin header, loads `build/build.php` and `src/`, admin menu, translations, activation |
-| `uninstall.php` | Drops the tables, options, capability and cron events unless "Keep redirects" is on |
+| `uninstall.php` | Removes cron events, the capability, caches and the trace every time; the tables and the settings only when "Delete redirects" is on |
 | `src/plugin.php` | Loads the classes and registers their hooks; runs without the build, so redirects work while the admin page is not built |
 | `src/settings.php` | The settings option: defaults, schema, sanitizing, roles, preload (#15) |
 | `src/schema.php` | Migration runner and migrations, ported from wpfair-com/boilerplate#62 (#4) |
@@ -58,15 +58,15 @@ Most `@wordpress/*` packages are not bundled: the page uses the copy inside Word
 
 | Name | Type | Content | Removed on uninstall |
 |---|---|---|---|
-| `{prefix}fair_redirect` | table | one row per redirect or short link, see below | yes, unless "Keep redirects" |
-| `{prefix}fair_redirect_404` | table | one row per URL that ended in a 404: `url`, `url_hash` (unique), `hits`, `first_seen`, `last_seen`, `referrer`, `agent`, `status` (open, ignored, fixed), `redirect_id`, `imported_hits` (hits an import brought in, so a second import does not count them again). URLs at most 500 characters, query values that look like credentials masked, referrer without query; above its row limit plus 10 % a new URL is not added (checked in the insert itself), known URLs still count up until the daily cleanup | yes, unless "Keep redirects" |
-| `{prefix}fair_redirect_stats` | table | per redirect and UTC day: `hits`, `mobile`, `bots`; primary key `(redirect_id, day)` | yes, unless "Keep redirects" |
-| `{prefix}fair_redirect_referrers` | table | per redirect and referring host: `hits`, `last_seen`; at most 100 hosts per redirect, more count as `other` | yes, unless "Keep redirects" |
-| `{prefix}fair_redirect_breakdown` | table | per redirect, UTC day, `dimension` (device, browser, country) and `value`: `hits`; device type and browser family come from the user agent, which is not kept; country only from the source chosen in the settings, else `unknown`; cleaned with the statistics retention (#65) | yes, unless "Keep redirects" |
-| `{prefix}fair_redirect_rotation` | table | per rotating short link and target (`slot` 0 is its own target): `hits`; slot 999 is the counter of "in turn", advanced with `LAST_INSERT_ID()` so parallel requests never get the same number (#64) | yes, unless "Keep redirects" |
-| `{prefix}fair_redirect_rotation` | table | per rotating short link and target (`slot` 0 is its own target): `hits`; slot 999 is the counter of "in turn", advanced with `LAST_INSERT_ID()` so parallel requests never get the same number (#64) | yes, unless "Keep redirects" |
+| `{prefix}fair_redirect` | table | one row per redirect or short link, see below | only with "Delete redirects" |
+| `{prefix}fair_redirect_404` | table | one row per URL that ended in a 404: `url`, `url_hash` (unique), `hits`, `first_seen`, `last_seen`, `referrer`, `agent`, `status` (open, ignored, fixed), `redirect_id`, `imported_hits` (hits an import brought in, so a second import does not count them again). URLs at most 500 characters, query values that look like credentials masked, referrer without query; above its row limit plus 10 % a new URL is not added (checked in the insert itself), known URLs still count up until the daily cleanup | only with "Delete redirects" |
+| `{prefix}fair_redirect_stats` | table | per redirect and UTC day: `hits`, `mobile`, `bots`; primary key `(redirect_id, day)` | only with "Delete redirects" |
+| `{prefix}fair_redirect_referrers` | table | per redirect and referring host: `hits`, `last_seen`; at most 100 hosts per redirect, more count as `other` | only with "Delete redirects" |
+| `{prefix}fair_redirect_breakdown` | table | per redirect, UTC day, `dimension` (device, browser, country) and `value`: `hits`; device type and browser family come from the user agent, which is not kept; country only from the source chosen in the settings, else `unknown`; cleaned with the statistics retention (#65) | only with "Delete redirects" |
+| `{prefix}fair_redirect_rotation` | table | per rotating short link and target (`slot` 0 is its own target): `hits`; slot 999 is the counter of "in turn", advanced with `LAST_INSERT_ID()` so parallel requests never get the same number (#64) | only with "Delete redirects" |
+| `{prefix}fair_redirect_rotation` | table | per rotating short link and target (`slot` 0 is its own target): `hits`; slot 999 is the counter of "in turn", advanced with `LAST_INSERT_ID()` so parallel requests never get the same number (#64) | only with "Delete redirects" |
 | `{prefix}fair_redirect_trace` | table | the last 200 traced redirects as JSON, one row each (no lost entries under parallel requests), removed after 7 days | always |
-| `fair_redirect_settings` | option | settings of #15, defaults in `src/settings.php` | yes |
+| `fair_redirect_settings` | option | settings of #15, defaults in `src/settings.php` | only with "Delete redirects" |
 | `fair_redirect_db_version` | option, autoloaded | schema version (`src/schema.php`) | yes |
 | `fair_redirect_patterns` | option, autoloaded up to 100 KB | the lookup cache, rebuilt on every change: number of exact redirects with a filter of their hashes (up to 10,000), and per wildcard or regex redirect its ID, compiled regex, literal prefix and flags, indexed by first path segment | yes |
 | `fair_redirect_onboarding` | option | detected import sources and whether the notice was dismissed (#38) | yes |
@@ -157,7 +157,8 @@ The Redirects list (bulk action "Export for the web server"), the Tools tab (all
 - 2026-11-03: The 404 log has one row per URL with a counter, not one row per hit, so a scan cannot fill the database.
 - 2026-11-03: No IP addresses, no cookies, statistics aggregated per day. No consent banner needed.
 - 2026-11-03: Importing never changes or deletes the other plugin's data. Some plugins delete their data when they are deleted (`docs/IMPORT-SOURCES.md`), so the notice tells users to import first.
-- 2026-11-03: Uninstall removes everything by default; "Keep redirects when the plugin is deleted" is a setting (`.wpfair/.claude/rules/core.md`). The prototype kept data by default.
+- 2026-11-03: Uninstall removes everything by default; "Keep redirects when the plugin is deleted" is a setting (`.wpfair/.claude/rules/core.md`). The prototype kept data by default. Superseded on 2026-11-05.
+- 2026-11-05: Deleting the plugin keeps redirects, 404 log, statistics and settings; "Delete redirects when the plugin is deleted" (`delete_data`, off) removes them. Chris turned the default around for every wpfair plugin (wpfair-com/conventions#41): deleting data needs the user's explicit choice.
 - 2026-11-03: Top-level admin menu as in the boilerplate, not Tools › Redirects like the prototype.
 - 2026-11-03: Six tabs at most (design.md): troubleshooting (trace, URL tester, check) and import and export share the Tools tab. A running trace shows a header badge and a banner on the Overview, like any mode that changes behaviour.
 - 2026-11-03: The redirect trace stores entries in its own table, never in a file: nothing of it can be fetched from outside, and uninstall removes it. Fragments, passwords in URLs, credential-like arguments (also inside return URLs) and long random values are masked; it is for administrators only.

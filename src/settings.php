@@ -48,7 +48,7 @@ function fair_redirect_settings_defaults(): array {
 		// Conditions (#63): where the country condition reads the visitor's country; none by default.
 		'country_source'  => 'none',
 		'roles'           => array( 'administrator' ),
-		'keep_data'       => false,
+		'delete_data'     => false,
 	);
 }
 
@@ -120,7 +120,7 @@ function fair_redirect_settings_schema(): array {
 				'type'  => 'array',
 				'items' => array( 'type' => 'string' ),
 			),
-			'keep_data'       => $bool,
+			'delete_data'     => $bool,
 		),
 	);
 }
