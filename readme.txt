@@ -51,7 +51,7 @@ Takes over the data of 27 redirect, SEO and link plugins; the FAQ names them. Th
 
 = Limits =
 
-All in One SEO Pro does not document its format; its import is not yet checked against real data, so check the preview. Requests a web server or page cache answers never reach WordPress, so Fair Redirect cannot count them.
+The import from All in One SEO Pro is checked against version 4.4.5.1; its 404 log has no public format and comes in only when it has the columns Fair Redirect expects. Requests a web server or page cache answers never reach WordPress, so Fair Redirect cannot count them.
 
 Free. No paid version. No ads. No tracking. No account needed.
 

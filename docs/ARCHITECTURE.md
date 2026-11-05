@@ -179,4 +179,4 @@ The Redirects list (bulk action "Export for the web server"), the Tools tab (all
 - Plugin Check reports 9 more warnings (`UnescapedDBParameter`) where a WHERE clause is built from filters: the clause holds placeholders only and every value goes through `$wpdb->prepare()`. They are warnings, not errors; the directory does not reject them.
 - The server export leaves out what a web server cannot answer like Fair Redirect, each with its reason (Server export).
 - Redirects handled by the web server or a page cache run before WordPress; Fair Redirect cannot see or count them. The URL tester says so when a cached response differs.
-- AIOSEO Pro stores redirects in a format that is not public; its importer relies on other plugins' importers until we have real data (#21). Yoast SEO Premium is checked against 28.8 (`docs/IMPORT-SOURCES.md`).
+- The AIOSEO Pro redirect row is checked against the admin code of 4.4.5.1; the 404 log columns are not public and are read only when they match (#21). Yoast SEO Premium is checked against 28.8 (`docs/IMPORT-SOURCES.md`).
