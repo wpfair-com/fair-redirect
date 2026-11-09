@@ -12,6 +12,8 @@ use Fair\Redirect\Link_Scan;
 use Fair\Redirect\Redirect_Store;
 use Fair\Redirect\Redirector;
 
+require_once __DIR__ . '/acf-stub.php';
+
 /**
  * Tests for src/class-link-scan.php and src/rest/class-links-controller.php.
  */
@@ -478,6 +480,105 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$this->assertSame( 1, $second['checked'] );
 		$this->assertSame( array(), $second['remaining'] );
 		$this->assertSame( array( home_url( '/slow-a/' ), home_url( '/slow-b/' ) ), array_column( $this->requests, 1 ) );
+	}
+
+	public function test_links_in_acf_fields_blocks_and_options_are_found(): void {
+		$post = self::factory()->post->create(
+			array(
+				'post_content' => '<p>Intro</p><!-- wp:acf/hero {"name":"acf/hero","data":{"title":"Hi","button":{"title":"Go","url":"/hero-target/","target":""},"_button":"field_hero_button"},"mode":"preview"} /-->',
+			)
+		);
+		// Flexible Content as ACF stores it: the layout list, then one value and one field key per sub field.
+		$meta = array(
+			'sections'            => array( 'text', 'cta' ),
+			'_sections'           => 'field_sections',
+			'sections_0_body'     => '<p>See <a href="/flex-body/">this</a>.</p>',
+			'_sections_0_body'    => 'field_body',
+			'sections_1_link'     => array(
+				'title'  => 'Buy',
+				'url'    => 'https://shop.example/flex-link',
+				'target' => '_blank',
+			),
+			'_sections_1_link'    => 'field_link',
+			'sections_1_website'  => 'https://acf-url.example/',
+			'_sections_1_website' => 'field_website',
+			'sections_1_label'    => 'Just text',
+			'_sections_1_label'   => 'field_label',
+			// Not ACF: no field key next to it, so it is never read.
+			'other_plugin_url'    => 'https://not-acf.example/',
+		);
+		foreach ( $meta as $key => $value ) {
+			update_post_meta( $post, $key, $value );
+		}
+		update_option( 'options_footer_link', '/footer-target/' );
+		update_option( '_options_footer_link', 'field_footer' );
+
+		$this->scan();
+		$rows = $this->rows();
+		$this->assertSame( 'acf/hero button field_hero_button', $rows[ home_url( '/hero-target/' ) ]['place'] );
+		$this->assertSame( 'sections_0_body', $rows[ home_url( '/flex-body/' ) ]['place'] );
+		$this->assertSame( 'sections_1_link', $rows['https://shop.example/flex-link']['place'] );
+		$this->assertSame( 'sections_1_website', $rows['https://acf-url.example/']['place'] );
+		$this->assertArrayNotHasKey( 'https://not-acf.example/', $rows );
+		$this->assertSame( 'option', $rows[ home_url( '/footer-target/' ) ]['object_type'] );
+		$this->assertSame( 'options_footer_link', $rows[ home_url( '/footer-target/' ) ]['place'] );
+
+		$this->assertSame( 'Field sections_0_body', Link_Scan::place_label( 'post', $post, 'sections_0_body' ) );
+		$this->assertSame( 'Block acf/hero, field button', Link_Scan::place_label( 'post', $post, 'acf/hero button field_hero_button' ) );
+		// With ACF active the labels show: the block field's own, and the post field's with its stored name.
+		$GLOBALS['fair_redirect_test_acf_fields'] = array(
+			'field_hero_button' => array( 'label' => 'Call to action' ),
+			'field_body'        => array( 'label' => 'Body text' ),
+		);
+		$this->assertSame( 'Block acf/hero, field Call to action', Link_Scan::place_label( 'post', $post, 'acf/hero button field_hero_button' ) );
+		$this->assertSame( 'Field Body text (sections_0_body)', Link_Scan::place_label( 'post', $post, 'sections_0_body' ) );
+		unset( $GLOBALS['fair_redirect_test_acf_fields'] );
+		$this->assertSame( 'Field options_footer_link', Link_Scan::place_label( 'option', 0, 'options_footer_link' ) );
+
+		// A form that saves only fields (acf_form()) fires acf/save_post without save_post.
+		update_post_meta( $post, 'sections_0_body', '<p>See <a href="/flex-body-new/">this</a>.</p>' );
+		do_action( 'acf/save_post', $post ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- ACF's hook.
+		$rows = $this->rows();
+		$this->assertArrayHasKey( home_url( '/flex-body-new/' ), $rows );
+		$this->assertArrayNotHasKey( home_url( '/flex-body/' ), $rows );
+		update_post_meta( $post, 'sections_0_body', '<p>See <a href="/flex-body/">this</a>.</p>' );
+		$this->assertSame( '', Link_Scan::place_label( 'post', $post, '' ) );
+		$this->assertSame( '', Link_Scan::found_in( 'option', 0 )['edit_url'] );
+
+		// Saving the post keeps the fields: ACF has stored them by the time post_saved() runs.
+		wp_update_post(
+			array(
+				'ID'           => $post,
+				'post_content' => '<p>No links here</p>',
+			)
+		);
+		$rows = $this->rows();
+		$this->assertArrayNotHasKey( home_url( '/hero-target/' ), $rows, 'The block left with the content.' );
+		$this->assertArrayHasKey( home_url( '/flex-body/' ), $rows );
+	}
+
+	public function test_options_pages_with_their_own_storage_are_scanned_and_kept_current(): void {
+		$GLOBALS['fair_redirect_test_options_pages'] = array(
+			'theme-footer' => array( 'post_id' => 'options2' ),
+			'settings'     => array( 'post_id' => 'user_settings' ),
+			'user-page'    => array( 'post_id' => 'user_1' ),
+		);
+		update_option( 'options2_cta', '/custom-prefix/' );
+		update_option( '_options2_cta', 'field_cta' );
+		update_option( 'user_settings_help', '/settings-help/' );
+		update_option( '_user_settings_help', 'field_help' );
+		$this->scan();
+		$rows = $this->rows();
+		$this->assertSame( 'options2_cta', $rows[ home_url( '/custom-prefix/' ) ]['place'] );
+		$this->assertSame( 'user_settings_help', $rows[ home_url( '/settings-help/' ) ]['place'], 'A storage ID that only starts like a user is options storage.' );
+
+		// Saving that options page replaces its links.
+		update_option( 'options2_cta', '/custom-prefix-new/' );
+		do_action( 'acf/save_post', 'options2' ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- ACF's hook.
+		$rows = $this->rows();
+		$this->assertArrayHasKey( home_url( '/custom-prefix-new/' ), $rows );
+		$this->assertArrayNotHasKey( home_url( '/custom-prefix/' ), $rows );
+		unset( $GLOBALS['fair_redirect_test_options_pages'] );
 	}
 
 	public function test_the_weekly_scan_runs_only_while_the_setting_is_on(): void {

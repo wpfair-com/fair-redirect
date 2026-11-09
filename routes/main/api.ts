@@ -99,8 +99,10 @@ export type BrokenLink = {
 	/** null while it waits for the next check. */
 	checked: string | null;
 	ignored: boolean;
+	/** The ACF field or block the link sits in; '' for the content (#93). */
+	field: string;
 	found_in: {
-		type: 'post' | 'menu';
+		type: 'post' | 'menu' | 'option';
 		id: number;
 		title: string;
 		edit_url: string;
