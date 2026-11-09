@@ -480,6 +480,64 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$this->assertSame( array( home_url( '/slow-a/' ), home_url( '/slow-b/' ) ), array_column( $this->requests, 1 ) );
 	}
 
+	public function test_links_in_acf_fields_blocks_and_options_are_found(): void {
+		$post = self::factory()->post->create(
+			array(
+				'post_content' => '<p>Intro</p><!-- wp:acf/hero {"name":"acf/hero","data":{"title":"Hi","button":{"title":"Go","url":"/hero-target/","target":""},"_button":"field_hero_button"},"mode":"preview"} /-->',
+			)
+		);
+		// Flexible Content as ACF stores it: the layout list, then one value and one field key per sub field.
+		$meta = array(
+			'sections'            => array( 'text', 'cta' ),
+			'_sections'           => 'field_sections',
+			'sections_0_body'     => '<p>See <a href="/flex-body/">this</a>.</p>',
+			'_sections_0_body'    => 'field_body',
+			'sections_1_link'     => array(
+				'title'  => 'Buy',
+				'url'    => 'https://shop.example/flex-link',
+				'target' => '_blank',
+			),
+			'_sections_1_link'    => 'field_link',
+			'sections_1_website'  => 'https://acf-url.example/',
+			'_sections_1_website' => 'field_website',
+			'sections_1_label'    => 'Just text',
+			'_sections_1_label'   => 'field_label',
+			// Not ACF: no field key next to it, so it is never read.
+			'other_plugin_url'    => 'https://not-acf.example/',
+		);
+		foreach ( $meta as $key => $value ) {
+			update_post_meta( $post, $key, $value );
+		}
+		update_option( 'options_footer_link', '/footer-target/' );
+		update_option( '_options_footer_link', 'field_footer' );
+
+		$this->scan();
+		$rows = $this->rows();
+		$this->assertSame( 'acf/hero button', $rows[ home_url( '/hero-target/' ) ]['place'] );
+		$this->assertSame( 'sections_0_body', $rows[ home_url( '/flex-body/' ) ]['place'] );
+		$this->assertSame( 'sections_1_link', $rows['https://shop.example/flex-link']['place'] );
+		$this->assertSame( 'sections_1_website', $rows['https://acf-url.example/']['place'] );
+		$this->assertArrayNotHasKey( 'https://not-acf.example/', $rows );
+		$this->assertSame( 'option', $rows[ home_url( '/footer-target/' ) ]['object_type'] );
+		$this->assertSame( 'footer_link', $rows[ home_url( '/footer-target/' ) ]['place'] );
+
+		$this->assertSame( 'Field sections_0_body', Link_Scan::place_label( 'post', $post, 'sections_0_body' ) );
+		$this->assertSame( 'Block acf/hero, field button', Link_Scan::place_label( 'post', $post, 'acf/hero button' ) );
+		$this->assertSame( '', Link_Scan::place_label( 'post', $post, '' ) );
+		$this->assertSame( '', Link_Scan::found_in( 'option', 0 )['edit_url'] );
+
+		// Saving the post keeps the fields: ACF has stored them by the time post_saved() runs.
+		wp_update_post(
+			array(
+				'ID'           => $post,
+				'post_content' => '<p>No links here</p>',
+			)
+		);
+		$rows = $this->rows();
+		$this->assertArrayNotHasKey( home_url( '/hero-target/' ), $rows, 'The block left with the content.' );
+		$this->assertArrayHasKey( home_url( '/flex-body/' ), $rows );
+	}
+
 	public function test_the_weekly_scan_runs_only_while_the_setting_is_on(): void {
 		self::factory()->post->create( array( 'post_content' => '<a href="https://ext.example/">x</a>' ) );
 		do_action( 'init' );

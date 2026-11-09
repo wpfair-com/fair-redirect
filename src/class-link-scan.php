@@ -63,6 +63,16 @@ class Link_Scan {
 		add_action( 'save_post', array( self::class, 'post_saved' ), 20, 2 );
 		add_action( 'deleted_post', array( self::class, 'post_deleted' ), 10, 2 );
 		add_action( 'wp_update_nav_menu_item', array( self::class, 'menu_item_saved' ), 10, 2 );
+		// ACF saves its fields during save_post, before post_saved() at 20; options pages only fire this.
+		add_action(
+			'acf/save_post',
+			static function ( $post_id ): void {
+				if ( 'options' === $post_id && 'idle' !== self::state()['phase'] ) {
+					self::scan_options();
+				}
+			},
+			20
+		);
 		// A new or changed redirect can fix a broken internal link or make a working one redirect.
 		add_action( 'fair_redirect_redirects_changed', array( self::class, 'redirects_changed' ) );
 	}
@@ -105,7 +115,7 @@ class Link_Scan {
 	 * State of the current or last scan.
 	 *
 	 * @return array{phase: string, started: string, finished: string, cursor: int, external: bool, local: bool, scanned: int, checked: int}
-	 *         phase: idle (never ran), posts, menus, prune, check, done.
+	 *         phase: idle (never ran), posts, menus, options, prune, check, done.
 	 */
 	public static function state(): array {
 		$stored = get_option( self::STATE );
@@ -186,9 +196,13 @@ class Link_Scan {
 						++$state['scanned'];
 					}
 					if ( count( $ids ) < self::OBJECTS ) {
-						$state['phase']  = 'posts' === $state['phase'] ? 'menus' : 'prune';
+						$state['phase']  = 'posts' === $state['phase'] ? 'menus' : 'options';
 						$state['cursor'] = 0;
 					}
+					break;
+				case 'options':
+					self::scan_options();
+					$state['phase'] = 'prune';
 					break;
 				case 'prune':
 					// Posts that were unpublished or deleted while no hook ran (an import, a direct query).
@@ -259,7 +273,123 @@ class Link_Scan {
 			return;
 		}
 		$base = (string) get_permalink( $post );
-		self::store( 'post', $id, self::extract( (string) $post->post_content, '' !== $base ? $base : home_url( '/' ) ) );
+		$base = '' !== $base ? $base : home_url( '/' );
+		self::store(
+			'post',
+			$id,
+			array_merge(
+				self::extract( (string) $post->post_content, $base ),
+				self::acf_blocks( (string) $post->post_content, $base ),
+				self::acf_fields( (array) get_post_meta( $id ), $base )
+			)
+		);
+	}
+
+	/**
+	 * Reads the ACF options pages (header and footer links, for example) and stores their links (#93).
+	 */
+	public static function scan_options(): void {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- every option of ACF's options pages at once; the options API cannot select by prefix.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT option_name, option_value FROM %i WHERE option_name LIKE %s OR option_name LIKE %s', $wpdb->options, $wpdb->esc_like( 'options_' ) . '%', $wpdb->esc_like( '_options_' ) . '%' ), ARRAY_A );
+		$meta = array();
+		foreach ( $rows as $row ) {
+			// The same shape as post meta: options_K is the value, _options_K the field key.
+			$meta[ (string) preg_replace( '/^(_?)options_/', '$1', (string) $row['option_name'] ) ] = array( $row['option_value'] );
+		}
+		self::store( 'option', 0, self::acf_fields( $meta, home_url( '/' ) ) );
+	}
+
+	/**
+	 * The links in ACF fields: a meta key K counts when _K holds an ACF field key, so Flexible Content,
+	 * Repeater and Group sub fields count at any depth, and other plugins' meta does not. HTML (WYSIWYG,
+	 * text area) goes through extract(), a URL field is taken as it is, a Link field by its `url`.
+	 *
+	 * @param array<string,array<int,mixed>> $meta Meta as get_post_meta( $id ) returns it.
+	 * @param string                         $base URL that relative links are relative to.
+	 * @return array<int,array{url: string, kind: string, place: string}>
+	 */
+	public static function acf_fields( array $meta, string $base ): array {
+		$links = array();
+		foreach ( $meta as $key => $values ) {
+			$key = (string) $key;
+			if ( str_starts_with( $key, '_' ) || ! str_starts_with( (string) ( $meta[ '_' . $key ][0] ?? '' ), 'field_' ) ) {
+				continue;
+			}
+			foreach ( self::values( maybe_unserialize( $values[0] ?? '' ), $base ) as $link ) {
+				$links[] = $link + array( 'place' => $key );
+			}
+		}
+		return $links;
+	}
+
+	/**
+	 * The links in the data of ACF blocks (`acf/…`), which ACF keeps as block attributes, not as HTML.
+	 *
+	 * @param string $content Post content.
+	 * @param string $base    URL that relative links are relative to.
+	 * @return array<int,array{url: string, kind: string, place: string}>
+	 */
+	public static function acf_blocks( string $content, string $base ): array {
+		if ( ! str_contains( $content, '<!-- wp:acf/' ) ) {
+			return array();
+		}
+		$links = array();
+		$walk  = static function ( array $blocks ) use ( &$walk, &$links, $base ): void {
+			foreach ( $blocks as $block ) {
+				$name = (string) ( $block['blockName'] ?? '' );
+				if ( str_starts_with( $name, 'acf/' ) && is_array( $block['attrs']['data'] ?? null ) ) {
+					foreach ( $block['attrs']['data'] as $key => $value ) {
+						if ( str_starts_with( (string) $key, '_' ) ) {
+							continue;
+						}
+						foreach ( self::values( $value, $base ) as $link ) {
+							$links[] = $link + array( 'place' => $name . ' ' . $key );
+						}
+					}
+				}
+				$walk( (array) ( $block['innerBlocks'] ?? array() ) );
+			}
+		};
+		$walk( parse_blocks( $content ) );
+		return $links;
+	}
+
+	/**
+	 * The links in one field value: HTML, a URL or path on its own, or a Link field array with `url`.
+	 *
+	 * @param mixed  $value Field value.
+	 * @param string $base  URL that relative links are relative to.
+	 * @return array<int,array{url: string, kind: string}>
+	 */
+	private static function values( $value, string $base ): array {
+		if ( is_array( $value ) ) {
+			$url = isset( $value['url'] ) && is_string( $value['url'] ) ? self::normalize( $value['url'], $base ) : '';
+			return '' !== $url ? array(
+				array(
+					'url'  => $url,
+					'kind' => 'link',
+				),
+			) : array();
+		}
+		if ( ! is_string( $value ) ) {
+			return array();
+		}
+		$value = trim( $value );
+		if ( str_contains( $value, '<' ) ) {
+			return self::extract( $value, $base );
+		}
+		// A URL field, or a text field that holds nothing but a URL or a path.
+		if ( preg_match( '#^(https?:)?//|^/[^/\s]#i', $value ) ) {
+			$url = self::normalize( $value, $base );
+			return '' !== $url ? array(
+				array(
+					'url'  => $url,
+					'kind' => 'link',
+				),
+			) : array();
+		}
+		return array();
 	}
 
 	/**
@@ -405,14 +535,19 @@ class Link_Scan {
 	 * Stores the links of one post or menu item: new ones are added and take the answer another post's
 	 * link to the same URL already has, gone ones are removed, the others keep their answer.
 	 *
-	 * @param string                                      $type  post or menu.
-	 * @param int                                         $id    Post or menu item ID.
-	 * @param array<int,array{url: string, kind: string}> $links Links.
+	 * @param string                                                      $type  post or menu.
+	 * @param int                                                         $id    Post or menu item ID.
+	 * @param array<int,array{url: string, kind: string, place?: string}> $links Links; place is the ACF field or block.
 	 */
 	private static function store( string $type, int $id, array $links ): void {
 		global $wpdb;
 		$table = self::table();
-		$links = array_slice( $links, 0, self::MAX_LINKS );
+		// Each URL and kind once; the content comes first, then the fields.
+		$unique = array();
+		foreach ( $links as $link ) {
+			$unique[ $link['kind'] . ' ' . $link['url'] ] ??= $link;
+		}
+		$links = array_slice( array_values( $unique ), 0, self::MAX_LINKS );
 		if ( ! $links ) {
 			self::forget( $type, $id );
 			return;
@@ -436,15 +571,15 @@ class Link_Scan {
 		foreach ( $links as $link ) {
 			$hash     = md5( $link['url'] );
 			$answer   = $answers[ $hash ] ?? null;
-			$values[] = '(%s, %d, %s, %s, %d, %s, %d, %s, ' . ( $answer && null !== $answer['checked'] ? '%s' : 'NULL' ) . ', %s, %d)';
-			array_push( $args, $type, $id, $link['url'], $hash, Path::is_local( $link['url'] ) ? 1 : 0, $link['kind'], $answer ? (int) $answer['status'] : 0, $answer ? (string) $answer['location'] : '' );
+			$values[] = '(%s, %d, %s, %s, %d, %s, %s, %d, %s, ' . ( $answer && null !== $answer['checked'] ? '%s' : 'NULL' ) . ', %s, %d)';
+			array_push( $args, $type, $id, $link['url'], $hash, Path::is_local( $link['url'] ) ? 1 : 0, $link['kind'], substr( (string) ( $link['place'] ?? '' ), 0, 255 ), $answer ? (int) $answer['status'] : 0, $answer ? (string) $answer['location'] : '' );
 			if ( $answer && null !== $answer['checked'] ) {
 				$args[] = $answer['checked'];
 			}
 			array_push( $args, $now, $answer ? (int) $answer['ignored'] : 0 );
 			$keys[] = $hash . $link['kind'];
 		}
-		$sql = 'INSERT INTO %i (object_type, object_id, url, url_hash, internal, kind, status, location, checked, seen, ignored) VALUES ' . implode( ', ', $values ) . ' ON DUPLICATE KEY UPDATE seen = VALUES(seen)';
+		$sql = 'INSERT INTO %i (object_type, object_id, url, url_hash, internal, kind, place, status, location, checked, seen, ignored) VALUES ' . implode( ', ', $values ) . ' ON DUPLICATE KEY UPDATE seen = VALUES(seen), place = VALUES(place)';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- own table, one statement per post; $sql holds placeholders only.
 		$wpdb->query( $wpdb->prepare( $sql, $args ) );
 		$in = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
@@ -887,11 +1022,21 @@ class Link_Scan {
 	/**
 	 * Where a link was found: title and the screens to edit and view it.
 	 *
-	 * @param string $type post or menu.
-	 * @param int    $id   Post or menu item ID.
+	 * @param string $type post, menu or option.
+	 * @param int    $id   Post or menu item ID; 0 for the options pages.
 	 * @return array{type: string, id: int, title: string, edit_url: string, view_url: string}
 	 */
 	public static function found_in( string $type, int $id ): array {
+		if ( 'option' === $type ) {
+			// ACF options pages have their own slugs; the field name below says which value it is.
+			return array(
+				'type'     => 'option',
+				'id'       => 0,
+				'title'    => __( 'ACF options', 'fair-redirect' ),
+				'edit_url' => '',
+				'view_url' => '',
+			);
+		}
 		if ( 'menu' === $type ) {
 			$menus = wp_get_object_terms( $id, 'nav_menu', array( 'fields' => 'all' ) );
 			$menu  = is_array( $menus ) && $menus ? $menus[0] : null;
@@ -912,5 +1057,29 @@ class Link_Scan {
 			'edit_url' => (string) get_edit_post_link( $id, 'raw' ),
 			'view_url' => (string) get_permalink( $id ),
 		);
+	}
+
+	/**
+	 * The ACF field or block a link sits in, as the list shows it: the field's label when ACF is active,
+	 * with its stored name (which holds the row numbers of Flexible Content and Repeater); '' for content.
+	 *
+	 * @param string $type  post or option.
+	 * @param int    $id    Post ID.
+	 * @param string $place Stored place: meta key, or block name and field.
+	 */
+	public static function place_label( string $type, int $id, string $place ): string {
+		if ( '' === $place ) {
+			return '';
+		}
+		if ( str_starts_with( $place, 'acf/' ) ) {
+			list( $block, $field ) = array_pad( explode( ' ', $place, 2 ), 2, '' );
+			/* translators: 1: block name, such as acf/hero, 2: field name */
+			return sprintf( __( 'Block %1$s, field %2$s', 'fair-redirect' ), $block, $field );
+		}
+		$key   = 'option' === $type ? (string) get_option( '_options_' . $place ) : (string) get_post_meta( $id, '_' . $place, true );
+		$field = function_exists( 'acf_get_field' ) && '' !== $key ? acf_get_field( $key ) : null;
+		$name  = is_array( $field ) && ! empty( $field['label'] ) && $field['label'] !== $place ? $field['label'] . ' (' . $place . ')' : $place;
+		/* translators: %s: name of an ACF field */
+		return sprintf( __( 'Field %s', 'fair-redirect' ), $name );
 	}
 }

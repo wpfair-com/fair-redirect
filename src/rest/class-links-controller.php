@@ -273,6 +273,8 @@ class Links_Controller extends Controller {
 			'checked'  => null === $row['checked'] ? null : str_replace( ' ', 'T', (string) $row['checked'] ) . 'Z',
 			'ignored'  => (bool) $row['ignored'],
 			'found_in' => $found,
+			// The ACF field or block, '' for the content (#93).
+			'field'    => Link_Scan::place_label( (string) $row['object_type'], (int) $row['object_id'], (string) ( $row['place'] ?? '' ) ),
 		);
 	}
 }

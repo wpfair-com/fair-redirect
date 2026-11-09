@@ -248,6 +248,7 @@ function fair_redirect_table_definitions(): array {
   url_hash char(32) NOT NULL DEFAULT '',
   internal tinyint(1) NOT NULL DEFAULT 1,
   kind varchar(10) NOT NULL DEFAULT 'link',
+  place varchar(255) NOT NULL DEFAULT '',
   status smallint(3) unsigned NOT NULL DEFAULT 0,
   location varchar(2000) NOT NULL DEFAULT '',
   checked datetime NULL DEFAULT NULL,
@@ -322,6 +323,8 @@ function fair_redirect_migrations(): array {
 		5 => 'fair_redirect_create_tables',
 		// Links found in the content and their answer (#89).
 		6 => 'fair_redirect_create_tables',
+		// Where in a post a link sits: an ACF field or block (#93).
+		7 => 'fair_redirect_create_tables',
 	);
 }
 

@@ -233,13 +233,24 @@ export function BrokenLinks( { onChanged }: { onChanged?: () => void } ) {
 			getValue: ( { item } ) => item.found_in.title,
 			render: ( { item } ) => (
 				<Stack direction="column" gap="xs">
-					<a href={ item.found_in.edit_url }>
-						{ item.found_in.title ||
-							__( '(no title)', 'fair-redirect' ) }
-					</a>
-					{ item.kind === 'image' && (
+					{ item.found_in.edit_url ? (
+						<a href={ item.found_in.edit_url }>
+							{ item.found_in.title ||
+								__( '(no title)', 'fair-redirect' ) }
+						</a>
+					) : (
+						<span>{ item.found_in.title }</span>
+					) }
+					{ ( item.field || item.kind === 'image' ) && (
 						<Text variant="body-sm" className="fair-muted">
-							{ __( 'Image', 'fair-redirect' ) }
+							{ [
+								item.field,
+								item.kind === 'image'
+									? __( 'Image', 'fair-redirect' )
+									: '',
+							]
+								.filter( Boolean )
+								.join( ', ' ) }
 						</Text>
 					) }
 				</Stack>
