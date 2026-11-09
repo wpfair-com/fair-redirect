@@ -525,6 +525,14 @@ class Test_Link_Scan extends WP_UnitTestCase {
 
 		$this->assertSame( 'Field sections_0_body', Link_Scan::place_label( 'post', $post, 'sections_0_body' ) );
 		$this->assertSame( 'Block acf/hero, field button', Link_Scan::place_label( 'post', $post, 'acf/hero button field_hero_button' ) );
+		// With ACF active the labels show: the block field's own, and the post field's with its stored name.
+		$GLOBALS['fair_redirect_test_acf_fields'] = array(
+			'field_hero_button' => array( 'label' => 'Call to action' ),
+			'field_body'        => array( 'label' => 'Body text' ),
+		);
+		$this->assertSame( 'Block acf/hero, field Call to action', Link_Scan::place_label( 'post', $post, 'acf/hero button field_hero_button' ) );
+		$this->assertSame( 'Field Body text (sections_0_body)', Link_Scan::place_label( 'post', $post, 'sections_0_body' ) );
+		unset( $GLOBALS['fair_redirect_test_acf_fields'] );
 		$this->assertSame( 'Field options_footer_link', Link_Scan::place_label( 'option', 0, 'options_footer_link' ) );
 
 		// A form that saves only fields (acf_form()) fires acf/save_post without save_post.
@@ -552,12 +560,17 @@ class Test_Link_Scan extends WP_UnitTestCase {
 	public function test_options_pages_with_their_own_storage_are_scanned_and_kept_current(): void {
 		$GLOBALS['fair_redirect_test_options_pages'] = array(
 			'theme-footer' => array( 'post_id' => 'options2' ),
+			'settings'     => array( 'post_id' => 'user_settings' ),
 			'user-page'    => array( 'post_id' => 'user_1' ),
 		);
 		update_option( 'options2_cta', '/custom-prefix/' );
 		update_option( '_options2_cta', 'field_cta' );
+		update_option( 'user_settings_help', '/settings-help/' );
+		update_option( '_user_settings_help', 'field_help' );
 		$this->scan();
-		$this->assertSame( 'options2_cta', $this->rows()[ home_url( '/custom-prefix/' ) ]['place'] );
+		$rows = $this->rows();
+		$this->assertSame( 'options2_cta', $rows[ home_url( '/custom-prefix/' ) ]['place'] );
+		$this->assertSame( 'user_settings_help', $rows[ home_url( '/settings-help/' ) ]['place'], 'A storage ID that only starts like a user is options storage.' );
 
 		// Saving that options page replaces its links.
 		update_option( 'options2_cta', '/custom-prefix-new/' );

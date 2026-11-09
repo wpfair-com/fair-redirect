@@ -313,8 +313,8 @@ class Link_Scan {
 
 	/**
 	 * Where ACF options pages store their values: `options`, and the storage ID of every options page
-	 * registered with its own (`post_id` => `options2`). Numeric IDs and `user_…` or `term_…` belong to
-	 * posts, users and terms.
+	 * registered with its own (`post_id` => `options2`). Numeric IDs and `user_1`, `term_5` and the like
+	 * belong to posts, users and terms.
 	 *
 	 * @return string[]
 	 */
@@ -323,7 +323,9 @@ class Link_Scan {
 		if ( function_exists( 'acf_get_options_pages' ) ) {
 			foreach ( (array) acf_get_options_pages() as $page ) {
 				$id = is_array( $page ) ? (string) ( $page['post_id'] ?? '' ) : '';
-				if ( '' !== $id && ! is_numeric( $id ) && ! preg_match( '/^(user|term|comment|widget|block)_/', $id ) && preg_match( '/^[a-z0-9_-]+$/i', $id ) ) {
+				// ACF reads `user_1`, `term_5` and the like as a user, term or comment; any other ID is
+				// options storage, also `user_settings` (acf_decode_post_id()).
+				if ( '' !== $id && ! is_numeric( $id ) && ! preg_match( '/^(post|user|term|comment|widget|block)_\d+$/', $id ) && preg_match( '/^[a-z0-9_-]+$/i', $id ) ) {
 					$prefixes[] = $id;
 				}
 			}

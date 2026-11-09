@@ -15,3 +15,15 @@ if ( ! function_exists( 'acf_get_options_pages' ) ) {
 		return $GLOBALS['fair_redirect_test_options_pages'] ?? array();
 	}
 }
+
+if ( ! function_exists( 'acf_get_field' ) ) {
+	/**
+	 * Stand-in for ACF's field lookup; the tests set the fields by key in a global.
+	 *
+	 * @param string $key Field key.
+	 * @return array<string,mixed>|null
+	 */
+	function acf_get_field( $key ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- ACF's own function name.
+		return $GLOBALS['fair_redirect_test_acf_fields'][ $key ] ?? null;
+	}
+}
