@@ -160,7 +160,13 @@ class Links_Controller extends Controller {
 			case 'open':
 				return rest_ensure_response( array( 'changed' => Link_Scan::set_ignored( $ids, false ) ) );
 			case 'recheck':
-				return rest_ensure_response( array( 'changed' => Link_Scan::recheck( $ids ) ) );
+				$result = Link_Scan::recheck( $ids );
+				return rest_ensure_response(
+					array(
+						'changed'   => $result['checked'],
+						'remaining' => $result['remaining'],
+					)
+				);
 		}
 		$target_id = (int) $request['target_id'];
 		$created   = array();

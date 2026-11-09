@@ -27,6 +27,7 @@ $fair_redirect_uninstall_site = static function (): void {
 	delete_transient( 'fair_redirect_health' );
 	delete_option( 'fair_redirect_trace' );
 	delete_option( 'fair_redirect_link_scan' );
+	delete_option( 'fair_redirect_link_check' );
 
 	// The trace is diagnostic data and the found links are found again by the next scan: never kept.
 	foreach ( array( 'fair_redirect_trace', 'fair_redirect_links' ) as $fair_redirect_table ) {

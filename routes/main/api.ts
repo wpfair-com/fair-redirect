@@ -424,6 +424,8 @@ export const api = {
 		apiFetch< {
 			changed: number;
 			created?: number[];
+			/** Links a recheck did not reach in time. */
+			remaining?: number[];
 			errors?: { url: string; message: string }[];
 		} >( {
 			path: `${ NS }/links/batch`,

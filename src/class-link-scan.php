@@ -38,6 +38,9 @@ class Link_Scan {
 	/** Header that marks the site's own check request, so it counts no hit and logs no 404. */
 	const HEADER = 'X-Fair-Redirect-Check';
 
+	/** Option with the secret of the check request and until when it is valid. */
+	const TOKEN = 'fair_redirect_link_check';
+
 	/**
 	 * Registers the hooks: the weekly event, and keeping the found links current when content changes.
 	 */
@@ -519,33 +522,48 @@ class Link_Scan {
 
 	/**
 	 * Checks the URLs of some links again right away, for "Check again" and after a redirect was created.
+	 * After 15 seconds no new URL starts; the links not done come back, so the caller can continue.
 	 *
 	 * @param int[] $ids Link IDs.
-	 * @return int URLs checked.
+	 * @return array{checked: int, remaining: int[]} URLs checked, IDs of links still to check.
 	 */
-	public static function recheck( array $ids ): int {
+	public static function recheck( array $ids ): array {
 		global $wpdb;
 		$ids = array_values( array_filter( array_map( 'intval', $ids ) ) );
 		if ( ! $ids ) {
-			return 0;
+			return array(
+				'checked'   => 0,
+				'remaining' => array(),
+			);
 		}
 		$in = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- own table; $in holds placeholders only.
-		$rows     = (array) $wpdb->get_results( $wpdb->prepare( "SELECT url_hash, MAX(url) AS url, MAX(internal) AS internal FROM %i WHERE id IN ($in) GROUP BY url_hash", array_merge( array( self::table() ), $ids ) ), ARRAY_A );
-		$deadline = microtime( true ) + 15;
-		$checked  = 0;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- own table; $in holds placeholders only.
+		$rows   = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, url_hash, url, internal FROM %i WHERE id IN ($in) ORDER BY id", array_merge( array( self::table() ), $ids ) ), ARRAY_A );
+		$by_url = array();
 		foreach ( $rows as $row ) {
+			$by_url[ $row['url_hash'] ]['url']      = (string) $row['url'];
+			$by_url[ $row['url_hash'] ]['internal'] = (int) $row['internal'];
+			$by_url[ $row['url_hash'] ]['ids'][]    = (int) $row['id'];
+		}
+		$deadline  = microtime( true ) + 15;
+		$checked   = 0;
+		$remaining = array();
+		foreach ( $by_url as $hash => $link ) {
 			if ( $checked && microtime( true ) >= $deadline ) {
-				break;
+				$remaining = array_merge( $remaining, $link['ids'] );
+				continue;
 			}
-			$answer = (int) $row['internal'] ? self::internal( (string) $row['url'], self::state()['local'] ) : array(
-				'status'   => Target_Check::status( (string) $row['url'] ),
+			$answer = $link['internal'] ? self::internal( $link['url'], self::state()['local'] ) : array(
+				'status'   => Target_Check::status( $link['url'] ),
 				'location' => '',
 			);
-			self::answer( (string) $row['url_hash'], (int) $answer['status'], (string) $answer['location'] );
+			self::answer( (string) $hash, (int) $answer['status'], (string) $answer['location'] );
 			++$checked;
 		}
-		return $checked;
+		return array(
+			'checked'   => $checked,
+			'remaining' => $remaining,
+		);
 	}
 
 	/**
@@ -594,6 +612,15 @@ class Link_Scan {
 	 * @return array{status: int, location: string, local: bool}
 	 */
 	public static function internal( string $url, bool $no_remote = false ): array {
+		// Another port of the same host, or a URL with a user, is a different service: never asked.
+		$port = wp_parse_url( $url, PHP_URL_PORT );
+		if ( ( null !== $port && self::port( home_url() ) !== (int) $port ) || wp_parse_url( $url, PHP_URL_USER ) ) {
+			return array(
+				'status'   => Target_Check::SKIPPED,
+				'location' => '',
+				'local'    => false,
+			);
+		}
 		$trace = Health::trace( $url );
 		if ( $trace['steps'] ) {
 			$first = $trace['steps'][0];
@@ -611,15 +638,17 @@ class Link_Scan {
 				'local'    => false,
 			);
 		}
-		$path = Path::split( $url )['path'];
-		if ( self::canonical( $url ) && Health::exists( $path ) ) {
+		if ( self::resolves( $url ) ) {
 			return array(
 				'status'   => 200,
 				'location' => '',
 				'local'    => false,
 			);
 		}
-		$remote = $no_remote ? null : self::ask( $url );
+		// An http link on an https site (or the other way round) is asked in the home URL's scheme: browsers
+		// follow that redirect, and the request stays on the site's own origin.
+		$path   = Path::split( $url )['path'];
+		$remote = $no_remote ? null : self::ask( set_url_scheme( $url, (string) wp_parse_url( home_url(), PHP_URL_SCHEME ) ) );
 		if ( null !== $remote ) {
 			return $remote + array( 'local' => false );
 		}
@@ -661,20 +690,41 @@ class Link_Scan {
 	}
 
 	/**
-	 * Whether a URL is written the way WordPress links it: scheme and host of the home URL, the trailing
-	 * slash of the permalink structure, no query. Other spellings get a canonical redirect.
+	 * Whether a URL is for sure a page visitors see: the front page, or a published, public post or a term
+	 * archive at exactly its permalink (scheme, host, trailing slash, no query). Anything else, such as a
+	 * page number the post does not have, a private post or another spelling, is asked from the site.
 	 *
 	 * @param string $url URL of this site.
 	 */
-	private static function canonical( string $url ): bool {
+	private static function resolves( string $url ): bool {
 		if ( untrailingslashit( $url ) === untrailingslashit( home_url() ) ) {
 			return true;
 		}
 		if ( str_contains( $url, '?' ) || ! str_starts_with( $url, home_url( '/' ) ) ) {
 			return false;
 		}
-		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
-		return user_trailingslashit( untrailingslashit( $path ) ) === $path;
+		$post = get_post( url_to_postid( $url ) );
+		if ( $post ) {
+			return 'publish' === $post->post_status && is_post_type_viewable( $post->post_type ) && get_permalink( $post ) === $url;
+		}
+		$slug = basename( (string) wp_parse_url( $url, PHP_URL_PATH ) );
+		foreach ( get_taxonomies( array( 'public' => true ) ) as $taxonomy ) {
+			$term = get_term_by( 'slug', $slug, $taxonomy );
+			if ( $term && get_term_link( $term ) === $url ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Port of a URL, the default of its scheme when none is given.
+	 *
+	 * @param string $url URL.
+	 */
+	private static function port( string $url ): int {
+		$port = wp_parse_url( $url, PHP_URL_PORT );
+		return null !== $port ? (int) $port : ( 'https' === wp_parse_url( $url, PHP_URL_SCHEME ) ? 443 : 80 );
 	}
 
 	/**
@@ -685,7 +735,12 @@ class Link_Scan {
 	 * @return array{status: int, location: string}|null
 	 */
 	private static function ask( string $url ): ?array {
-		$args     = array(
+		$home = home_url();
+		// Only the site's own origin gets the request and the secret, whatever the content links to.
+		if ( strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) !== strtolower( (string) wp_parse_url( $home, PHP_URL_HOST ) ) || wp_parse_url( $url, PHP_URL_SCHEME ) !== wp_parse_url( $home, PHP_URL_SCHEME ) || self::port( $url ) !== self::port( $home ) ) {
+			return null;
+		}
+		$args = array(
 			'timeout'             => 10,
 			'redirection'         => 0,
 			'limit_response_size' => 1024,
@@ -694,10 +749,11 @@ class Link_Scan {
 			'headers'             => array( self::HEADER => self::token() ),
 			'user-agent'          => 'Mozilla/5.0 (compatible; Fair Redirect link check; +' . home_url( '/' ) . ')',
 		);
-		$response = wp_remote_head( $url, $args );
+		// The safe API allows the site's own host, also on a private address, and refuses other ports.
+		$response = wp_safe_remote_head( $url, $args );
 		$code     = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
 		if ( in_array( $code, array( 405, 501 ), true ) ) {
-			$response = wp_remote_get( $url, $args );
+			$response = wp_safe_remote_get( $url, $args );
 			$code     = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
 		}
 		if ( ! $code || 401 === $code ) {
@@ -715,20 +771,36 @@ class Link_Scan {
 	}
 
 	/**
-	 * Secret of the check request: derived from the site's salts, so nobody outside can send it.
+	 * Secret of the check request: random, and valid for 10 minutes after its last use, so a value seen in a
+	 * log stops working soon after the check.
 	 */
 	private static function token(): string {
-		return wp_hash( 'fair-redirect-link-check' );
+		$stored = get_option( self::TOKEN );
+		$token  = is_array( $stored ) && ( $stored['until'] ?? 0 ) > time() ? (string) $stored['token'] : wp_generate_password( 32, false );
+		update_option(
+			self::TOKEN,
+			array(
+				'token' => $token,
+				'until' => time() + 10 * MINUTE_IN_SECONDS,
+			),
+			false
+		);
+		return $token;
 	}
 
 	/**
-	 * Whether the current request is the site's own link check.
+	 * Whether the current request is the site's own link check. The option is read only when the header is
+	 * there, so a page view costs no query.
 	 */
 	public static function is_check(): bool {
 		$key = 'HTTP_' . strtoupper( str_replace( '-', '_', self::HEADER ) );
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared with a hash, never stored or printed.
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared with the stored secret, never stored or printed.
 		$value = isset( $_SERVER[ $key ] ) ? (string) wp_unslash( $_SERVER[ $key ] ) : '';
-		return '' !== $value && hash_equals( self::token(), $value );
+		if ( '' === $value ) {
+			return false;
+		}
+		$stored = get_option( self::TOKEN );
+		return is_array( $stored ) && ( $stored['until'] ?? 0 ) > time() && hash_equals( (string) $stored['token'], $value );
 	}
 
 	/**

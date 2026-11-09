@@ -74,8 +74,9 @@ function Main() {
 					<ErrorList
 						logging={ form.saved.log_404 }
 						onChanged={ changed }
+						refresh={ refresh }
 					/>
-					<BrokenLinks />
+					<BrokenLinks onChanged={ changed } />
 				</Stack>
 			),
 		},

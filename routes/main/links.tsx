@@ -3,7 +3,7 @@
  * in a redirect. Shown on the 404 errors tab, with the same redirect drawer as the 404 log.
  */
 import { useDispatch } from '@wordpress/data';
-import { useState } from '@wordpress/element';
+import { useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { arrowRight, pencil, unseen, update } from '@wordpress/icons';
 import { store as noticesStore } from '@wordpress/notices';
@@ -86,15 +86,31 @@ const progress = ( state: LinkScanState ): string => {
 	);
 };
 
-export function BrokenLinks() {
+export function BrokenLinks( { onChanged }: { onChanged?: () => void } ) {
 	const { createSuccessNotice, createErrorNotice } =
 		useDispatch( noticesStore );
 	const cached = useCached( 'links', () => api.links() );
 	const data = cached.data;
 	const [ scanning, setScanning ] = useState< LinkScanState | null >( null );
 	const [ fixing, setFixing ] = useState< BrokenLink[] >( [] );
+	// One scan at a time: every button and the empty state go through here, before the first answer too.
+	const busy = useRef( false );
 
 	const scan = async ( external: boolean ) => {
+		if ( busy.current ) {
+			return;
+		}
+		busy.current = true;
+		setScanning( {
+			phase: 'posts',
+			running: true,
+			started: null,
+			finished: null,
+			external,
+			local: false,
+			scanned: 0,
+			checked: 0,
+		} );
 		try {
 			let state = await api.scanLinks( true, external );
 			setScanning( state );
@@ -119,6 +135,7 @@ export function BrokenLinks() {
 		} catch ( e ) {
 			createErrorNotice( message( e ), { type: 'snackbar' } );
 		} finally {
+			busy.current = false;
 			setScanning( null );
 		}
 	};
@@ -128,10 +145,12 @@ export function BrokenLinks() {
 		selected: BrokenLink[]
 	) => {
 		try {
-			await api.linkBatch(
-				action,
-				selected.map( ( link ) => link.id )
-			);
+			let ids = selected.map( ( link ) => link.id );
+			// A recheck stops after 15 seconds and returns the links it did not reach; they go again.
+			while ( ids.length ) {
+				const result = await api.linkBatch( action, ids );
+				ids = result.remaining ?? [];
+			}
 			await cached.reload();
 		} catch ( e ) {
 			createErrorNotice( message( e ), { type: 'snackbar' } );
@@ -146,6 +165,8 @@ export function BrokenLinks() {
 		);
 		setFixing( [] );
 		await cached.reload();
+		// The redirect also closed the 404 log entries of these URLs.
+		onChanged?.();
 		createSuccessNotice(
 			sprintf(
 				/* translators: %d: number of redirects */

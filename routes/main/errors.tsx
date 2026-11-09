@@ -3,7 +3,7 @@
  * redirect many to one target, ignore, delete.
  */
 import { useDispatch } from '@wordpress/data';
-import { useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { arrowRight, trash, unseen } from '@wordpress/icons';
 import { store as noticesStore } from '@wordpress/notices';
@@ -42,14 +42,26 @@ const VIEW: View = {
 export function ErrorList( {
 	logging,
 	onChanged,
+	refresh = 0,
 }: {
 	logging: boolean;
 	onChanged?: () => void;
+	/** Bumped when something else changed the log, such as a redirect from the broken links. */
+	refresh?: number;
 } ) {
 	const goTo = useGoToTab();
 	const { createSuccessNotice, createErrorNotice } =
 		useDispatch( noticesStore );
 	const cached = useCached( 'errors', () => api.errors() );
+	const seen = useRef( refresh );
+	useEffect( () => {
+		if ( seen.current !== refresh ) {
+			seen.current = refresh;
+			cached.reload();
+		}
+		// Only a new refresh value reloads; the cache keeps its own identity.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [ refresh ] );
 	const items = cached.data ?? [];
 	const setItems = ( update: ( rows: ErrorEntry[] ) => ErrorEntry[] ) =>
 		cached.setData( ( rows ) => update( rows ?? [] ) );

@@ -386,6 +386,22 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$this->assertFalse( Link_Scan::is_check() );
 		$_SERVER['HTTP_X_FAIR_REDIRECT_CHECK'] = $token;
 		$this->assertTrue( Link_Scan::is_check() );
+		// The secret expires: a value from an old log does not work any more.
+		update_option(
+			Link_Scan::TOKEN,
+			array(
+				'token' => $token,
+				'until' => time() - 1,
+			)
+		);
+		$this->assertFalse( Link_Scan::is_check() );
+		update_option(
+			Link_Scan::TOKEN,
+			array(
+				'token' => $token,
+				'until' => time() + 60,
+			)
+		);
 		$before = (int) Redirect_Store::get( $id )['hits'];
 		Redirector::handle();
 		$this->assertSame( $hits + 1, did_action( 'fair_redirect_hit' ) );
@@ -399,6 +415,55 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$this->assertSame( $logged, did_action( 'fair_redirect_404' ) );
 		remove_filter( 'fair_redirect_exit', '__return_false' );
 		remove_filter( 'wp_redirect', '__return_false' );
+	}
+
+	public function test_only_the_sites_own_origin_is_asked(): void {
+		$home = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+		self::factory()->post->create(
+			array(
+				'post_content' => '<a href="http://' . $home . ':6379/x">redis</a> <a href="http://' . $home . ':8080/x">other port</a>'
+					. ' <a href="http://user@' . $home . '/x">with user</a> <a href="https://' . $home . '/https-link/">https</a>',
+			)
+		);
+		$this->answers[ home_url( '/https-link/' ) ] = 404;
+		$this->scan();
+		$this->assertSame( array( home_url( '/https-link/' ) ), array_column( $this->requests, 1 ), 'Other ports and users are never asked; another scheme is asked on the home origin.' );
+		$rows = $this->rows();
+		$this->assertSame( (string) Fair\Redirect\Target_Check::SKIPPED, $rows[ 'http://' . $home . ':6379/x' ]['status'] );
+		$this->assertSame( '404', $rows[ 'https://' . $home . '/https-link/' ]['status'] );
+	}
+
+	public function test_a_post_url_that_visitors_cannot_see_is_asked_not_assumed(): void {
+		$public  = self::factory()->post->create( array( 'post_name' => 'public-post' ) );
+		$private = self::factory()->post->create(
+			array(
+				'post_name'   => 'private-post',
+				'post_status' => 'private',
+			)
+		);
+		$paged   = trailingslashit( get_permalink( $public ) ) . '999/';
+		self::factory()->post->create(
+			array(
+				'post_content' => '<a href="' . get_permalink( $public ) . '">ok</a> <a href="' . $paged . '">page 999</a> <a href="' . home_url( '/private-post/' ) . '">private</a>',
+			)
+		);
+		$this->answers[ $paged ]                       = 404;
+		$this->answers[ home_url( '/private-post/' ) ] = 404;
+		$this->scan();
+		$requested = array_column( $this->requests, 1 );
+		sort( $requested );
+		$this->assertSame( array( home_url( '/private-post/' ), $paged ), $requested );
+		$this->assertSame( '404', $this->rows()[ $paged ]['status'] );
+		$this->assertSame( '404', $this->rows()[ home_url( '/private-post/' ) ]['status'] );
+		unset( $private );
+	}
+
+	public function test_a_recheck_returns_what_it_could_not_do_in_time(): void {
+		self::factory()->post->create( array( 'post_content' => '<a href="/slow-a/">a</a> <a href="/slow-b/">b</a>' ) );
+		$this->scan();
+		$ids = array_map( 'intval', array_column( $this->rows(), 'id' ) );
+		$this->assertSame( array(), Link_Scan::recheck( $ids )['remaining'] );
+		$this->assertSame( 2, Link_Scan::recheck( $ids )['checked'] );
 	}
 
 	public function test_the_weekly_scan_runs_only_while_the_setting_is_on(): void {

@@ -684,9 +684,12 @@ test( 'a redirect opens its source in a new tab with one click', async () => {
 test( 'the 404 tab scans the content for broken links next to the log', async () => {
 	open( 'errors' );
 	expect( await screen.findByText( 'No scan yet' ) ).toBeTruthy();
-	fireEvent.click(
-		( await screen.findAllByRole( 'button', { name: 'Scan links' } ) )[ 0 ]
-	);
+	const buttons = await screen.findAllByRole( 'button', {
+		name: 'Scan links',
+	} );
+	// A second click before the first answer starts no second scan.
+	fireEvent.click( buttons[ 0 ] );
+	fireEvent.click( buttons[ buttons.length - 1 ] );
 	expect( await screen.findByText( 'Not found (404)' ) ).toBeTruthy();
 	expect( screen.getByText( 'Hello world' ) ).toBeTruthy();
 	expect(
