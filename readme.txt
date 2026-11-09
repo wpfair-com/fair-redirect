@@ -33,9 +33,11 @@ Fair Redirect sends visitors and search engines from old URLs to new ones and sh
 
 Links like `example.com/go/partner` with a prefix of your choice and nofollow for sponsored links. Each one shows clicks per day, devices, browsers, countries and referring sites as counts, has a QR code as SVG or PNG, and can rotate between up to 10 targets. In the block editor, the Short link button finds or creates one and inserts it with rel="sponsored".
 
-= 404 log =
+= 404 log and broken links =
 
 One entry per URL with a counter, so a scan cannot fill your database. Bots and typical attack scans are left out. Suggested targets from your posts, and many URLs handled at once.
+
+Next to it, a scan reads your posts, pages and menus and lists the links and images that end in an error, and the links within your site that pass a redirect. It finds them before a visitor clicks. Fix a link with a redirect or in the editor. Links to other sites are checked when you ask, or once a week if you turn it on.
 
 = Tools =
 
@@ -103,7 +105,7 @@ Bugs in the support forum of the plugin. Security issues only by email to securi
 
 == Privacy ==
 
-Fair Redirect sends no data anywhere, loads nothing from other servers and sets no cookies. The one exception is the target check, only when you start it or turn on the weekly check: your server then sends one request to each external target URL, without any data about visitors. It stores:
+Fair Redirect sends no data anywhere, loads nothing from other servers and sets no cookies. The exceptions are the target check and the check of links to other sites, only when you start them or turn on the weekly check: your server then sends one request to each external URL, without any data about visitors. It stores:
 
 * per redirect: hits per day, with the share of mobile and bot visits, counts per day by device type, browser family and (when you choose a country source) country, and the domains of referring pages;
 * per URL that ended in a 404 error: a counter, first and last visit, the last referring page without its query string, and the browser name only if you turn that on;
@@ -127,6 +129,7 @@ No IP addresses are stored. Nothing identifies a visitor.
 * Added: automatic redirects when a permalink changes.
 * Added: short links with click statistics, QR codes, rotation and a button in the block editor.
 * Added: 404 log with suggested targets.
+* Added: a scan for broken links and images in posts, pages and menus, next to the 404 log.
 * Added: URL tester, a check for loops, chains and failing targets, and a redirect trace.
 * Added: import from 27 plugins, CSV and JSON; export to CSV, JSON, Apache and Nginx.
 * Added: WP-CLI commands and REST API.

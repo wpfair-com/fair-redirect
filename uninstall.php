@@ -15,6 +15,8 @@ $fair_redirect_uninstall_site = static function (): void {
 	wp_clear_scheduled_hook( 'fair_redirect_daily' );
 	wp_clear_scheduled_hook( 'fair_redirect_target_check' );
 	wp_clear_scheduled_hook( 'fair_redirect_target_check_more' );
+	wp_clear_scheduled_hook( 'fair_redirect_link_scan' );
+	wp_clear_scheduled_hook( 'fair_redirect_link_scan_more' );
 	foreach ( wp_roles()->role_objects as $role ) {
 		$role->remove_cap( 'fair_redirect_manage' );
 	}
@@ -24,10 +26,13 @@ $fair_redirect_uninstall_site = static function (): void {
 	delete_option( 'fair_redirect_db_version_lock' );
 	delete_transient( 'fair_redirect_health' );
 	delete_option( 'fair_redirect_trace' );
+	delete_option( 'fair_redirect_link_scan' );
 
-	// The trace is diagnostic data and is never kept.
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- removes the plugin's own table on uninstall.
-	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'fair_redirect_trace' ) );
+	// The trace is diagnostic data and the found links are found again by the next scan: never kept.
+	foreach ( array( 'fair_redirect_trace', 'fair_redirect_links' ) as $fair_redirect_table ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- removes the plugin's own table on uninstall.
+		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . $fair_redirect_table ) );
+	}
 
 	$settings = get_option( 'fair_redirect_settings', array() );
 	if ( ! is_array( $settings ) || empty( $settings['delete_data'] ) ) {

@@ -7,44 +7,26 @@ import { useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { arrowRight, trash, unseen } from '@wordpress/icons';
 import { store as noticesStore } from '@wordpress/notices';
-import {
-	Badge,
-	Button,
-	Drawer,
-	InputControl,
-	Notice,
-	Stack,
-	Text,
-} from '@wordpress/ui';
+import { Badge, Button, Notice, Stack } from '@wordpress/ui';
 import {
 	ErrorNotice,
 	ListView,
 	Panel,
-	SkeletonBlock,
 	useConfirmAction,
 	useGoToTab,
 } from '../../src/patterns';
 import type { Action, Field, View } from '../../src/patterns';
 import { api, message } from './api';
 import { useCached } from './cache';
-import type { ErrorEntry, Suggestion } from './api';
+import type { ErrorEntry } from './api';
 import { formatNumber } from './labels';
+import { RedirectDrawer } from './redirect-drawer';
 
 const STATUS = [
 	{ value: 'open', label: __( 'Open', 'fair-redirect' ) },
 	{ value: 'ignored', label: __( 'Ignored', 'fair-redirect' ) },
 	{ value: 'fixed', label: __( 'Fixed', 'fair-redirect' ) },
 ];
-
-/** Path of a URL of this site, shorter to read than the full URL. */
-const pathOf = ( url: string ): string => {
-	try {
-		const parsed = new URL( url );
-		return parsed.pathname + parsed.search;
-	} catch {
-		return url;
-	}
-};
 
 const VIEW: View = {
 	type: 'table',
@@ -72,26 +54,7 @@ export function ErrorList( {
 	const setItems = ( update: ( rows: ErrorEntry[] ) => ErrorEntry[] ) =>
 		cached.setData( ( rows ) => update( rows ?? [] ) );
 	const [ fixing, setFixing ] = useState< ErrorEntry[] >( [] );
-	const [ target, setTarget ] = useState( '' );
-	const [ suggestions, setSuggestions ] = useState< Suggestion[] | null >(
-		null
-	);
-	const [ saving, setSaving ] = useState( false );
-	const [ fixError, setFixError ] = useState( '' );
-
-	const open = ( entries: ErrorEntry[] ) => {
-		setFixing( entries );
-		setTarget( '' );
-		setFixError( '' );
-		setSuggestions( null );
-		if ( entries.length === 1 ) {
-			api.suggestions( entries[ 0 ].id ).then( setSuggestions, () =>
-				setSuggestions( [] )
-			);
-		} else {
-			setSuggestions( [] );
-		}
-	};
+	const open = ( entries: ErrorEntry[] ) => setFixing( entries );
 
 	const setStatus = ( ids: number[], status: ErrorEntry[ 'status' ] ) =>
 		setItems( ( list ) =>
@@ -99,72 +62,58 @@ export function ErrorList( {
 		);
 
 	const redirect = async ( url: string, postId = 0 ) => {
-		setSaving( true );
-		setFixError( '' );
-		try {
-			const result = await api.errorBatch(
-				'redirect',
-				fixing.map( ( e ) => e.id ),
-				{
-					target: url,
-					target_id: postId,
-				}
-			);
-			// Only the entries the server fixed; the others keep their status and show why.
-			const fixed = result.fixed ?? [];
-			const created = result.created ?? [];
-			setStatus( fixed, 'fixed' );
-			setFixing( [] );
-			onChanged?.();
-			createSuccessNotice(
-				sprintf(
-					/* translators: %d: number of redirects */
-					_n(
-						'%d redirect created.',
-						'%d redirects created.',
-						result.changed,
-						'fair-redirect'
-					),
-					result.changed
-				),
-				{
-					type: 'snackbar',
-					actions: created.length
-						? [
-								{
-									label: __( 'Undo', 'fair-redirect' ),
-									onClick: async () => {
-										try {
-											await api.batch(
-												'delete',
-												created
-											);
-											await api.errorBatch(
-												'open',
-												fixed
-											);
-											setStatus( fixed, 'open' );
-											onChanged?.();
-										} catch ( e ) {
-											createErrorNotice( message( e ), {
-												type: 'snackbar',
-											} );
-										}
-									},
-								},
-							]
-						: [],
-				}
-			);
-			if ( result.errors?.length ) {
-				createErrorNotice( result.errors[ 0 ].message, {
-					type: 'snackbar',
-				} );
+		const result = await api.errorBatch(
+			'redirect',
+			fixing.map( ( e ) => e.id ),
+			{
+				target: url,
+				target_id: postId,
 			}
-		} catch ( error ) {
-			setFixError( message( error ) );
-		} finally {
-			setSaving( false );
+		);
+		// Only the entries the server fixed; the others keep their status and show why.
+		const fixed = result.fixed ?? [];
+		const created = result.created ?? [];
+		setStatus( fixed, 'fixed' );
+		setFixing( [] );
+		onChanged?.();
+		createSuccessNotice(
+			sprintf(
+				/* translators: %d: number of redirects */
+				_n(
+					'%d redirect created.',
+					'%d redirects created.',
+					result.changed,
+					'fair-redirect'
+				),
+				result.changed
+			),
+			{
+				type: 'snackbar',
+				actions: created.length
+					? [
+							{
+								label: __( 'Undo', 'fair-redirect' ),
+								onClick: async () => {
+									try {
+										await api.batch( 'delete', created );
+										await api.errorBatch( 'open', fixed );
+										setStatus( fixed, 'open' );
+										onChanged?.();
+									} catch ( e ) {
+										createErrorNotice( message( e ), {
+											type: 'snackbar',
+										} );
+									}
+								},
+							},
+						]
+					: [],
+			}
+		);
+		if ( result.errors?.length ) {
+			createErrorNotice( result.errors[ 0 ].message, {
+				type: 'snackbar',
+			} );
 		}
 	};
 
@@ -360,176 +309,12 @@ export function ErrorList( {
 			</Stack>
 			{ del.element }
 
-			<Drawer.Root
-				swipeDirection="right"
-				open={ fixing.length > 0 }
-				onOpenChange={ ( next ) => ! next && setFixing( [] ) }
-			>
-				<Drawer.Popup size="medium">
-					<Drawer.Header>
-						<Drawer.Title>
-							{ fixing.length === 1
-								? __( 'Redirect this URL', 'fair-redirect' )
-								: sprintf(
-										/* translators: %d: number of URLs */
-										__(
-											'Redirect %d URLs',
-											'fair-redirect'
-										),
-										fixing.length
-									) }
-						</Drawer.Title>
-						<Drawer.CloseIconButton />
-					</Drawer.Header>
-					<Drawer.Content>
-						<Stack direction="column" gap="lg">
-							{ fixError && (
-								<Notice.Root intent="error">
-									<Notice.Description>
-										{ fixError }
-									</Notice.Description>
-								</Notice.Root>
-							) }
-							<Stack direction="column" gap="xs">
-								{ fixing.slice( 0, 5 ).map( ( e ) => (
-									<span key={ e.id } className="fair-code">
-										{ e.url }
-									</span>
-								) ) }
-								{ fixing.length > 5 && (
-									<Text
-										variant="body-sm"
-										className="fair-muted"
-									>
-										{ sprintf(
-											/* translators: %d: number of further URLs */
-											__(
-												'and %d more',
-												'fair-redirect'
-											),
-											fixing.length - 5
-										) }
-									</Text>
-								) }
-							</Stack>
-							{ fixing.length === 1 && (
-								<Stack direction="column" gap="sm">
-									<Text variant="heading-sm">
-										{ __(
-											'Suggested targets',
-											'fair-redirect'
-										) }
-									</Text>
-									{ suggestions === null && (
-										<SkeletonBlock rows={ 3 } />
-									) }
-									{ suggestions?.length === 0 && (
-										<Text
-											variant="body-sm"
-											className="fair-muted"
-										>
-											{ __(
-												'No published post has a similar URL. Enter a target below.',
-												'fair-redirect'
-											) }
-										</Text>
-									) }
-									{ suggestions?.map( ( s ) => (
-										<Stack
-											key={ s.id }
-											direction="row"
-											justify="space-between"
-											align="center"
-											gap="md"
-										>
-											<Stack direction="column" gap="xs">
-												<Text variant="body-md">
-													{ s.title ||
-														__(
-															'(no title)',
-															'fair-redirect'
-														) }
-												</Text>
-												<Stack
-													direction="row"
-													gap="sm"
-													align="center"
-													wrap="wrap"
-												>
-													<Text
-														variant="body-sm"
-														className="fair-muted fair-code"
-													>
-														{ pathOf( s.url ) }
-													</Text>
-													<Badge
-														className="fair-nowrap"
-														intent={
-															s.score >= 80
-																? 'stable'
-																: 'informational'
-														}
-													>
-														{ sprintf(
-															/* translators: %d: how closely the URLs match, in percent */
-															__(
-																'%d %% similar',
-																'fair-redirect'
-															),
-															s.score
-														) }
-													</Badge>
-												</Stack>
-											</Stack>
-											<Button
-												variant="outline"
-												className="fair-nowrap"
-												disabled={ saving }
-												onClick={ () =>
-													redirect( '', s.id )
-												}
-											>
-												{ __(
-													'Redirect here',
-													'fair-redirect'
-												) }
-											</Button>
-										</Stack>
-									) ) }
-								</Stack>
-							) }
-							<form
-								onSubmit={ ( event ) => {
-									event.preventDefault();
-									redirect( target );
-								} }
-							>
-								<Stack direction="row" gap="sm" align="end">
-									<InputControl
-										label={ __(
-											'Target URL',
-											'fair-redirect'
-										) }
-										placeholder="/new-page"
-										value={ target }
-										onValueChange={ setTarget }
-									/>
-									<Button
-										type="submit"
-										loading={ saving }
-										disabled={ saving || ! target.trim() }
-									>
-										{ __(
-											'Create redirect',
-											'fair-redirect'
-										) }
-									</Button>
-								</Stack>
-							</form>
-						</Stack>
-					</Drawer.Content>
-				</Drawer.Popup>
-			</Drawer.Root>
+			<RedirectDrawer
+				urls={ fixing.map( ( e ) => e.url ) }
+				loadSuggestions={ () => api.suggestions( fixing[ 0 ].id ) }
+				onClose={ () => setFixing( [] ) }
+				onRedirect={ redirect }
+			/>
 		</Panel>
 	);
 }

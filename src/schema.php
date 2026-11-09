@@ -120,7 +120,7 @@ function fair_redirect_migration_unlock( string $lock, string $token ): void {
 /**
  * Names of the plugin's tables for the current site.
  *
- * @return array{redirects: string, errors: string, stats: string, referrers: string, trace: string}
+ * @return array{redirects: string, errors: string, stats: string, referrers: string, trace: string, rotation: string, breakdown: string, links: string}
  */
 function fair_redirect_tables(): array {
 	global $wpdb;
@@ -132,6 +132,7 @@ function fair_redirect_tables(): array {
 		'trace'     => $wpdb->prefix . 'fair_redirect_trace',
 		'rotation'  => $wpdb->prefix . 'fair_redirect_rotation',
 		'breakdown' => $wpdb->prefix . 'fair_redirect_breakdown',
+		'links'     => $wpdb->prefix . 'fair_redirect_links',
 	);
 }
 
@@ -239,6 +240,25 @@ function fair_redirect_table_definitions(): array {
   PRIMARY KEY  (redirect_id,day,dimension,value),
   KEY day (day)
 ) $charset;",
+		$t['links']     => "CREATE TABLE {$t['links']} (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  object_type varchar(10) NOT NULL DEFAULT 'post',
+  object_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  url varchar(2000) NOT NULL DEFAULT '',
+  url_hash char(32) NOT NULL DEFAULT '',
+  internal tinyint(1) NOT NULL DEFAULT 1,
+  kind varchar(10) NOT NULL DEFAULT 'link',
+  status smallint(3) unsigned NOT NULL DEFAULT 0,
+  location varchar(2000) NOT NULL DEFAULT '',
+  checked datetime NULL DEFAULT NULL,
+  seen datetime NOT NULL,
+  ignored tinyint(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY  (id),
+  UNIQUE KEY link (object_type,object_id,url_hash,kind),
+  KEY url_hash (url_hash),
+  KEY checked (checked),
+  KEY seen (seen)
+) $charset;",
 	);
 }
 
@@ -300,6 +320,8 @@ function fair_redirect_migrations(): array {
 		4 => 'fair_redirect_create_tables',
 		// Hits per day by device type, browser and country, as counts only (#65).
 		5 => 'fair_redirect_create_tables',
+		// Links found in the content and their answer (#89).
+		6 => 'fair_redirect_create_tables',
 	);
 }
 

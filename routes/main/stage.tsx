@@ -4,10 +4,11 @@
  */
 import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import { Badge } from '@wordpress/ui';
+import { Badge, Stack } from '@wordpress/ui';
 import { PluginPage, SaveBar } from '../../src/patterns';
 import type { PluginTab } from '../../src/patterns';
 import { ErrorList } from './errors';
+import { BrokenLinks } from './links';
 import { api } from './api';
 import { useCached } from './cache';
 import { minutesLeft, useTracePolling } from './trace';
@@ -68,10 +69,14 @@ function Main() {
 			id: 'errors',
 			label: __( '404 errors', 'fair-redirect' ),
 			content: (
-				<ErrorList
-					logging={ form.saved.log_404 }
-					onChanged={ changed }
-				/>
+				// The 404 log and the broken links point to the same fix (#89).
+				<Stack direction="column" gap="xl">
+					<ErrorList
+						logging={ form.saved.log_404 }
+						onChanged={ changed }
+					/>
+					<BrokenLinks />
+				</Stack>
 			),
 		},
 		{

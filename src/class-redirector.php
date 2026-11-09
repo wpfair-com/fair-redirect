@@ -98,6 +98,15 @@ class Redirector {
 
 		$context = Conditions::context();
 		$match   = Matcher::find( $uri, $context );
+		// The site's own link check (#89) is not a visit: it moves no rotation, counts no hit, logs no 404.
+		if ( Link_Scan::is_check() ) {
+			/** This filter is documented below. */
+			$match = $match ? apply_filters( 'fair_redirect_matched', $match, $uri ) : null;
+			if ( $match ) {
+				self::send( $match );
+			}
+			return;
+		}
 		// A rotating short link chooses its target per hit (#64), before the filter sees the match; after its
 		// end the fallback applies instead.
 		if ( $match && ! empty( $match['redirect']['rotation'] ) && '' !== $match['url'] && ! Redirect_Store::ended( $match['redirect'], current_time( 'mysql', true ) ) ) {

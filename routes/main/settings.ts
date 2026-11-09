@@ -25,6 +25,7 @@ export type StoredSettings = {
 	short_sponsored: boolean;
 	country_source: string;
 	check_targets: boolean;
+	check_links: boolean;
 	roles: string[];
 	delete_data: boolean;
 };
@@ -59,6 +60,7 @@ export const DEFAULTS: Settings = {
 	short_sponsored: true,
 	country_source: 'none',
 	check_targets: false,
+	check_links: false,
 	roles: [ 'administrator' ],
 	delete_data: false,
 };

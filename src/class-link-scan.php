@@ -1,0 +1,843 @@
+<?php
+/**
+ * Broken links (#89): finds the links and images in published content and custom menu links, and checks
+ * where they lead. Internal links are checked on the site itself; external links only on request or, when
+ * the setting is on, once a week, with the same polite request as the target check (#60).
+ *
+ * A scan runs in steps, so neither a REST request nor a cron run hits its time limit: posts, menus, prune,
+ * check. The state lives in one option that is not autoloaded; the admin page and the weekly event both
+ * advance it.
+ *
+ * @package Fair\Redirect
+ */
+
+namespace Fair\Redirect;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Scan, check and store of the links in the content.
+ */
+class Link_Scan {
+
+	/** Weekly event while the setting is on. */
+	const EVENT = 'fair_redirect_link_scan';
+
+	/** Option with the state of the current or last scan. */
+	const STATE = 'fair_redirect_link_scan';
+
+	/** Posts or menu items read per step. */
+	const OBJECTS = 100;
+
+	/** Links stored per post at most; a page with more is a link list, not content to repair. */
+	const MAX_LINKS = 500;
+
+	/** URLs checked per step at most; the deadline usually ends a step with external links first. */
+	const BATCH = 25;
+
+	/** Header that marks the site's own check request, so it counts no hit and logs no 404. */
+	const HEADER = 'X-Fair-Redirect-Check';
+
+	/**
+	 * Registers the hooks: the weekly event, and keeping the found links current when content changes.
+	 */
+	public static function init(): void {
+		add_action( self::EVENT, array( self::class, 'cron' ) );
+		add_action( self::EVENT . '_more', array( self::class, 'cron_more' ) );
+		add_action(
+			'init',
+			static function (): void {
+				$on        = ! empty( fair_redirect_get_settings()['check_links'] );
+				$scheduled = wp_next_scheduled( self::EVENT );
+				if ( $on && ! $scheduled ) {
+					wp_schedule_event( time() + HOUR_IN_SECONDS, 'weekly', self::EVENT );
+				} elseif ( ! $on && ( $scheduled || wp_next_scheduled( self::EVENT . '_more' ) ) ) {
+					wp_clear_scheduled_hook( self::EVENT );
+					wp_clear_scheduled_hook( self::EVENT . '_more' );
+				}
+			}
+		);
+		add_action( 'save_post', array( self::class, 'post_saved' ), 20, 2 );
+		add_action( 'deleted_post', array( self::class, 'post_deleted' ), 10, 2 );
+		add_action( 'wp_update_nav_menu_item', array( self::class, 'menu_item_saved' ), 10, 2 );
+		// A new or changed redirect can fix a broken internal link or make a working one redirect.
+		add_action( 'fair_redirect_redirects_changed', array( self::class, 'redirects_changed' ) );
+	}
+
+	/**
+	 * Name of the table.
+	 */
+	public static function table(): string {
+		return fair_redirect_tables()['links'];
+	}
+
+	/**
+	 * The weekly run: a new scan with external links, as far as 25 seconds go; the rest in five minutes.
+	 */
+	public static function cron(): void {
+		if ( empty( fair_redirect_get_settings()['check_links'] ) ) {
+			return;
+		}
+		if ( ! self::running() ) {
+			self::start( true );
+		}
+		self::cron_more();
+	}
+
+	/**
+	 * Continues the weekly run.
+	 */
+	public static function cron_more(): void {
+		// Turned off after the event was queued: send nothing more.
+		if ( empty( fair_redirect_get_settings()['check_links'] ) || ! self::running() ) {
+			return;
+		}
+		self::step( microtime( true ) + 25 );
+		if ( self::running() && ! wp_next_scheduled( self::EVENT . '_more' ) ) {
+			wp_schedule_single_event( time() + 5 * MINUTE_IN_SECONDS, self::EVENT . '_more' );
+		}
+	}
+
+	/**
+	 * State of the current or last scan.
+	 *
+	 * @return array{phase: string, started: string, finished: string, cursor: int, external: bool, local: bool, scanned: int, checked: int}
+	 *         phase: idle (never ran), posts, menus, prune, check, done.
+	 */
+	public static function state(): array {
+		$stored = get_option( self::STATE );
+		$state  = array_merge(
+			array(
+				'phase'    => 'idle',
+				'started'  => '',
+				'finished' => '',
+				'cursor'   => 0,
+				'external' => false,
+				'local'    => false,
+				'scanned'  => 0,
+				'checked'  => 0,
+			),
+			is_array( $stored ) ? $stored : array()
+		);
+		return array(
+			'phase'    => (string) $state['phase'],
+			'started'  => (string) $state['started'],
+			'finished' => (string) $state['finished'],
+			'cursor'   => (int) $state['cursor'],
+			'external' => (bool) $state['external'],
+			'local'    => (bool) $state['local'],
+			'scanned'  => (int) $state['scanned'],
+			'checked'  => (int) $state['checked'],
+		);
+	}
+
+	/**
+	 * Whether a scan is under way.
+	 */
+	public static function running(): bool {
+		return ! in_array( self::state()['phase'], array( 'idle', 'done' ), true );
+	}
+
+	/**
+	 * Starts a new scan; a running one is replaced.
+	 *
+	 * @param bool $external Check external links too.
+	 * @return array<string,mixed> State.
+	 */
+	public static function start( bool $external ): array {
+		$state = array(
+			'phase'    => 'posts',
+			'started'  => current_time( 'mysql', true ),
+			'finished' => '',
+			'cursor'   => 0,
+			'external' => $external,
+			'local'    => false,
+			'scanned'  => 0,
+			'checked'  => 0,
+		);
+		update_option( self::STATE, $state, false );
+		return $state;
+	}
+
+	/**
+	 * Advances the scan until it is done or the deadline has passed. Each part is small enough to finish
+	 * after the deadline without hitting the request's time limit.
+	 *
+	 * @param float $deadline microtime( true ) after which no new part starts.
+	 * @return array<string,mixed> State.
+	 */
+	public static function step( float $deadline ): array {
+		$state = self::state();
+		while ( ! in_array( $state['phase'], array( 'idle', 'done' ), true ) ) {
+			switch ( $state['phase'] ) {
+				case 'posts':
+				case 'menus':
+					$ids = 'posts' === $state['phase'] ? self::post_ids( $state['cursor'] ) : self::menu_item_ids( $state['cursor'] );
+					foreach ( $ids as $id ) {
+						if ( 'posts' === $state['phase'] ) {
+							self::scan_post( $id );
+						} else {
+							self::scan_menu_item( $id );
+						}
+						$state['cursor'] = $id;
+						++$state['scanned'];
+					}
+					if ( count( $ids ) < self::OBJECTS ) {
+						$state['phase']  = 'posts' === $state['phase'] ? 'menus' : 'prune';
+						$state['cursor'] = 0;
+					}
+					break;
+				case 'prune':
+					// Posts that were unpublished or deleted while no hook ran (an import, a direct query).
+					self::prune( $state['started'] );
+					$state['phase'] = 'check';
+					break;
+				default:
+					$result            = self::check( $state['started'], $state['external'], $deadline );
+					$state['checked'] += $result['checked'];
+					$state['local']    = $state['local'] || $result['local'];
+					if ( ! $result['checked'] || ! $result['remaining'] ) {
+						$state['phase']    = 'done';
+						$state['finished'] = current_time( 'mysql', true );
+					}
+			}
+			update_option( self::STATE, $state, false );
+			if ( microtime( true ) >= $deadline ) {
+				break;
+			}
+		}
+		return $state;
+	}
+
+	/**
+	 * IDs of published posts of public types after an ID, in order.
+	 *
+	 * @param int $after Last ID done.
+	 * @return int[]
+	 */
+	private static function post_ids( int $after ): array {
+		global $wpdb;
+		$types = self::post_types();
+		$in    = implode( ',', array_fill( 0, count( $types ), '%s' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- IDs after a cursor, which WP_Query cannot express; $in holds placeholders only.
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM %i WHERE ID > %d AND post_status = 'publish' AND post_type IN ($in) ORDER BY ID LIMIT %d", array_merge( array( $wpdb->posts, $after ), $types, array( self::OBJECTS ) ) ) ) );
+	}
+
+	/**
+	 * IDs of custom menu links after an ID. Menu items that point to a post or term follow it by themselves.
+	 *
+	 * @param int $after Last ID done.
+	 * @return int[]
+	 */
+	private static function menu_item_ids( int $after ): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- IDs after a cursor, joined with one meta key.
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM %i p INNER JOIN %i m ON m.post_id = p.ID AND m.meta_key = '_menu_item_type' AND m.meta_value = 'custom' WHERE p.ID > %d AND p.post_type = 'nav_menu_item' AND p.post_status = 'publish' ORDER BY p.ID LIMIT %d", $wpdb->posts, $wpdb->postmeta, $after, self::OBJECTS ) ) );
+	}
+
+	/**
+	 * Post types whose content is scanned: the public ones, without attachments.
+	 *
+	 * @return string[]
+	 */
+	private static function post_types(): array {
+		return array_values( array_diff( get_post_types( array( 'public' => true ) ), array( 'attachment' ) ) );
+	}
+
+	/**
+	 * Reads the links of one post and stores them; a post that is not published loses its links.
+	 *
+	 * @param int $id Post ID.
+	 */
+	public static function scan_post( int $id ): void {
+		$post = get_post( $id );
+		if ( ! $post || 'publish' !== $post->post_status || ! in_array( $post->post_type, self::post_types(), true ) ) {
+			self::forget( 'post', $id );
+			return;
+		}
+		$base = (string) get_permalink( $post );
+		self::store( 'post', $id, self::extract( (string) $post->post_content, '' !== $base ? $base : home_url( '/' ) ) );
+	}
+
+	/**
+	 * Reads the URL of one custom menu link and stores it.
+	 *
+	 * @param int $id Menu item ID.
+	 */
+	public static function scan_menu_item( int $id ): void {
+		$post = get_post( $id );
+		if ( ! $post || 'nav_menu_item' !== $post->post_type || 'publish' !== $post->post_status || 'custom' !== get_post_meta( $id, '_menu_item_type', true ) ) {
+			self::forget( 'menu', $id );
+			return;
+		}
+		$url   = self::normalize( (string) get_post_meta( $id, '_menu_item_url', true ), home_url( '/' ) );
+		$links = '' === $url ? array() : array(
+			array(
+				'url'  => $url,
+				'kind' => 'link',
+			),
+		);
+		self::store( 'menu', $id, $links );
+	}
+
+	/**
+	 * Keeps the links of a post current when it is saved, unpublished or trashed.
+	 *
+	 * @param int      $id   Post ID.
+	 * @param \WP_Post $post Post.
+	 */
+	public static function post_saved( int $id, $post ): void {
+		if ( ! $post instanceof \WP_Post || 'nav_menu_item' === $post->post_type || wp_is_post_revision( $id ) || wp_is_post_autosave( $id ) ) {
+			return;
+		}
+		// Only a site that was scanned keeps its list current; the first scan finds every post anyway.
+		if ( 'idle' === self::state()['phase'] ) {
+			return;
+		}
+		self::scan_post( $id );
+	}
+
+	/**
+	 * Removes the links of a deleted post or menu item.
+	 *
+	 * @param int           $id   Post ID.
+	 * @param \WP_Post|null $post Post.
+	 */
+	public static function post_deleted( int $id, $post = null ): void {
+		self::forget( $post instanceof \WP_Post && 'nav_menu_item' === $post->post_type ? 'menu' : 'post', $id );
+	}
+
+	/**
+	 * Keeps a custom menu link current when the menu is saved.
+	 *
+	 * @param int $menu_id Menu ID.
+	 * @param int $item_id Menu item ID.
+	 */
+	public static function menu_item_saved( int $menu_id, int $item_id ): void {
+		unset( $menu_id );
+		if ( 'idle' !== self::state()['phase'] ) {
+			self::scan_menu_item( $item_id );
+		}
+	}
+
+	/**
+	 * After a redirect changed, internal links that did not work are checked again by the next scan.
+	 */
+	public static function redirects_changed(): void {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET checked = NULL WHERE internal = 1 AND status <> 200 AND checked IS NOT NULL', self::table() ) );
+	}
+
+	/**
+	 * The links and images of HTML, as absolute URLs without fragment; each URL and kind once.
+	 *
+	 * @param string $html HTML, such as post content.
+	 * @param string $base URL that relative links are relative to.
+	 * @return array<int,array{url: string, kind: string}>
+	 */
+	public static function extract( string $html, string $base ): array {
+		$links = array();
+		if ( ! str_contains( $html, '<' ) ) {
+			return $links;
+		}
+		$tags = new \WP_HTML_Tag_Processor( $html );
+		while ( $tags->next_tag() ) {
+			$name = $tags->get_tag();
+			if ( 'A' === $name ) {
+				$value = $tags->get_attribute( 'href' );
+				$kind  = 'link';
+			} elseif ( 'IMG' === $name ) {
+				$value = $tags->get_attribute( 'src' );
+				$kind  = 'image';
+			} else {
+				continue;
+			}
+			$url = is_string( $value ) ? self::normalize( $value, $base ) : '';
+			if ( '' !== $url ) {
+				$links[ $kind . ' ' . $url ] = array(
+					'url'  => $url,
+					'kind' => $kind,
+				);
+			}
+		}
+		return array_values( $links );
+	}
+
+	/**
+	 * A link as the check reads it: absolute, without fragment; '' for what is not checked (mail, phone,
+	 * anchors on the same page, scripts, data, placeholders, the admin and the login).
+	 *
+	 * @param string $url  Value of href or src.
+	 * @param string $base URL that relative links are relative to.
+	 */
+	public static function normalize( string $url, string $base ): string {
+		$url = trim( (string) preg_replace( '/#.*$/s', '', trim( $url ) ) );
+		if ( '' === $url || strlen( $url ) > 2000 || preg_match( '/[\s<>"{}\[\]]/', $url ) ) {
+			return '';
+		}
+		if ( str_starts_with( $url, '//' ) ) {
+			$url = ( Path::is_local( 'https:' . $url ) ? (string) wp_parse_url( home_url(), PHP_URL_SCHEME ) : 'https' ) . ':' . $url;
+		} elseif ( preg_match( '#^([a-z][a-z0-9+.-]*):#i', $url, $scheme ) ) {
+			if ( ! in_array( strtolower( $scheme[1] ), array( 'http', 'https' ), true ) ) {
+				return '';
+			}
+		} else {
+			$url = \WP_Http::make_absolute_url( $url, $base );
+		}
+		$host = wp_parse_url( $url, PHP_URL_HOST );
+		if ( ! is_string( $host ) || '' === $host ) {
+			return '';
+		}
+		if ( Path::is_local( $url ) ) {
+			$path = (string) wp_parse_url( $url, PHP_URL_PATH );
+			if ( str_contains( $path, '/wp-admin' ) || str_contains( $path, 'wp-login.php' ) ) {
+				return '';
+			}
+		}
+		return $url;
+	}
+
+	/**
+	 * Stores the links of one post or menu item: new ones are added and take the answer another post's
+	 * link to the same URL already has, gone ones are removed, the others keep their answer.
+	 *
+	 * @param string                                      $type  post or menu.
+	 * @param int                                         $id    Post or menu item ID.
+	 * @param array<int,array{url: string, kind: string}> $links Links.
+	 */
+	private static function store( string $type, int $id, array $links ): void {
+		global $wpdb;
+		$table = self::table();
+		$links = array_slice( $links, 0, self::MAX_LINKS );
+		if ( ! $links ) {
+			self::forget( $type, $id );
+			return;
+		}
+		$hashes = array_values( array_unique( array_map( static fn( $link ) => md5( $link['url'] ), $links ) ) );
+		$in     = implode( ',', array_fill( 0, count( $hashes ), '%s' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- own table; $in holds placeholders only.
+		$known   = (array) $wpdb->get_results( $wpdb->prepare( "SELECT url_hash, status, location, checked, ignored FROM %i WHERE url_hash IN ($in) ORDER BY checked IS NULL, checked DESC", array_merge( array( $table ), $hashes ) ), ARRAY_A );
+		$answers = array();
+		foreach ( $known as $row ) {
+			if ( ! isset( $answers[ $row['url_hash'] ] ) ) {
+				$answers[ $row['url_hash'] ] = $row;
+			}
+			// One ignored link to a URL ignores the URL.
+			$answers[ $row['url_hash'] ]['ignored'] = max( (int) $answers[ $row['url_hash'] ]['ignored'], (int) $row['ignored'] );
+		}
+		$now    = current_time( 'mysql', true );
+		$values = array();
+		$args   = array( $table );
+		$keys   = array();
+		foreach ( $links as $link ) {
+			$hash     = md5( $link['url'] );
+			$answer   = $answers[ $hash ] ?? null;
+			$values[] = '(%s, %d, %s, %s, %d, %s, %d, %s, ' . ( $answer && null !== $answer['checked'] ? '%s' : 'NULL' ) . ', %s, %d)';
+			array_push( $args, $type, $id, $link['url'], $hash, Path::is_local( $link['url'] ) ? 1 : 0, $link['kind'], $answer ? (int) $answer['status'] : 0, $answer ? (string) $answer['location'] : '' );
+			if ( $answer && null !== $answer['checked'] ) {
+				$args[] = $answer['checked'];
+			}
+			array_push( $args, $now, $answer ? (int) $answer['ignored'] : 0 );
+			$keys[] = $hash . $link['kind'];
+		}
+		$sql = 'INSERT INTO %i (object_type, object_id, url, url_hash, internal, kind, status, location, checked, seen, ignored) VALUES ' . implode( ', ', $values ) . ' ON DUPLICATE KEY UPDATE seen = VALUES(seen)';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- own table, one statement per post; $sql holds placeholders only.
+		$wpdb->query( $wpdb->prepare( $sql, $args ) );
+		$in = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- own table; $in holds placeholders only.
+		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE object_type = %s AND object_id = %d AND CONCAT(url_hash, kind) NOT IN ($in)", array_merge( array( $table, $type, $id ), $keys ) ) );
+	}
+
+	/**
+	 * Removes the links of one post or menu item.
+	 *
+	 * @param string $type post or menu.
+	 * @param int    $id   ID.
+	 */
+	private static function forget( string $type, int $id ): void {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+		$wpdb->delete(
+			self::table(),
+			array(
+				'object_type' => $type,
+				'object_id'   => $id,
+			),
+			array( '%s', '%d' )
+		);
+	}
+
+	/**
+	 * Removes the links of posts and menu items the scan did not see.
+	 *
+	 * @param string $started Start of the scan, UTC.
+	 */
+	private static function prune( string $started ): void {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE seen < %s', self::table(), $started ) );
+	}
+
+	/**
+	 * Checks URLs not checked since a time, internal ones first, each URL once however many posts link it.
+	 *
+	 * @param string $since    UTC time; URLs checked before it, or never, are due.
+	 * @param bool   $external Check external URLs too.
+	 * @param float  $deadline microtime( true ) after which no new URL starts.
+	 * @return array{checked: int, remaining: int, local: bool}
+	 */
+	public static function check( string $since, bool $external, float $deadline ): array {
+		global $wpdb;
+		$table = self::table();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one batch.
+		$rows    = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT url_hash, MAX(url) AS url, MAX(internal) AS internal FROM %i WHERE ignored = 0 AND (checked IS NULL OR checked < %s) AND (internal = 1 OR %d = 1) GROUP BY url_hash ORDER BY internal DESC LIMIT %d', $table, $since, $external ? 1 : 0, self::BATCH ), ARRAY_A );
+		$checked = 0;
+		$local   = self::state()['local'];
+		foreach ( $rows as $row ) {
+			if ( $checked && microtime( true ) >= $deadline ) {
+				break;
+			}
+			if ( (int) $row['internal'] ) {
+				$answer = self::internal( (string) $row['url'], $local );
+				$local  = $local || $answer['local'];
+			} else {
+				$answer = array(
+					'status'   => Target_Check::status( (string) $row['url'] ),
+					'location' => '',
+				);
+			}
+			self::answer( (string) $row['url_hash'], (int) $answer['status'], (string) $answer['location'] );
+			++$checked;
+		}
+		return array(
+			'checked'   => $checked,
+			'remaining' => self::due( $since, $external ),
+			'local'     => $local,
+		);
+	}
+
+	/**
+	 * Checks the URLs of some links again right away, for "Check again" and after a redirect was created.
+	 *
+	 * @param int[] $ids Link IDs.
+	 * @return int URLs checked.
+	 */
+	public static function recheck( array $ids ): int {
+		global $wpdb;
+		$ids = array_values( array_filter( array_map( 'intval', $ids ) ) );
+		if ( ! $ids ) {
+			return 0;
+		}
+		$in = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- own table; $in holds placeholders only.
+		$rows     = (array) $wpdb->get_results( $wpdb->prepare( "SELECT url_hash, MAX(url) AS url, MAX(internal) AS internal FROM %i WHERE id IN ($in) GROUP BY url_hash", array_merge( array( self::table() ), $ids ) ), ARRAY_A );
+		$deadline = microtime( true ) + 15;
+		$checked  = 0;
+		foreach ( $rows as $row ) {
+			if ( $checked && microtime( true ) >= $deadline ) {
+				break;
+			}
+			$answer = (int) $row['internal'] ? self::internal( (string) $row['url'], self::state()['local'] ) : array(
+				'status'   => Target_Check::status( (string) $row['url'] ),
+				'location' => '',
+			);
+			self::answer( (string) $row['url_hash'], (int) $answer['status'], (string) $answer['location'] );
+			++$checked;
+		}
+		return $checked;
+	}
+
+	/**
+	 * Number of URLs not checked since a time.
+	 *
+	 * @param string $since    UTC time.
+	 * @param bool   $external Count external URLs too.
+	 */
+	public static function due( string $since, bool $external ): int {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, a count.
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(DISTINCT url_hash) FROM %i WHERE ignored = 0 AND (checked IS NULL OR checked < %s) AND (internal = 1 OR %d = 1)', self::table(), $since, $external ? 1 : 0 ) );
+	}
+
+	/**
+	 * Stores the answer for every link to a URL.
+	 *
+	 * @param string $hash     URL hash.
+	 * @param int    $status   HTTP status, Target_Check::NO_ANSWER or Target_Check::SKIPPED.
+	 * @param string $location Where a redirect leads.
+	 */
+	private static function answer( string $hash, int $status, string $location ): void {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+		$wpdb->update(
+			self::table(),
+			array(
+				'status'   => $status,
+				'location' => substr( $location, 0, 2000 ),
+				'checked'  => current_time( 'mysql', true ),
+			),
+			array( 'url_hash' => $hash ),
+			array( '%d', '%s', '%s' ),
+			array( '%s' )
+		);
+	}
+
+	/**
+	 * Where an internal URL leads. What the site answers for sure is decided on the site: a redirect of
+	 * Fair Redirect, a file, a post or term at its own permalink. Everything else (another plugin's
+	 * redirect, WordPress's canonical redirects, archives) is asked from the site itself, like Site Health
+	 * does. When the site cannot reach itself, the local answer stands and the result says so.
+	 *
+	 * @param string $url       Absolute URL of this site.
+	 * @param bool   $no_remote Skip the request to the site itself: it failed before in this scan.
+	 * @return array{status: int, location: string, local: bool}
+	 */
+	public static function internal( string $url, bool $no_remote = false ): array {
+		$trace = Health::trace( $url );
+		if ( $trace['steps'] ) {
+			$first = $trace['steps'][0];
+			return array(
+				'status'   => (int) $first['code'],
+				'location' => 'gone' === $trace['result'] ? '' : $trace['final'],
+				'local'    => false,
+			);
+		}
+		$file = self::file( $url );
+		if ( null !== $file ) {
+			return array(
+				'status'   => $file ? 200 : 404,
+				'location' => '',
+				'local'    => false,
+			);
+		}
+		$path = Path::split( $url )['path'];
+		if ( self::canonical( $url ) && Health::exists( $path ) ) {
+			return array(
+				'status'   => 200,
+				'location' => '',
+				'local'    => false,
+			);
+		}
+		$remote = $no_remote ? null : self::ask( $url );
+		if ( null !== $remote ) {
+			return $remote + array( 'local' => false );
+		}
+		return array(
+			'status'   => Health::exists( $path ) ? 200 : 404,
+			'location' => '',
+			'local'    => true,
+		);
+	}
+
+	/**
+	 * Whether a URL of this site lies in the WordPress or content folder: true when the file exists,
+	 * false when it does not, null when the URL is not a file there. Only names with an extension count;
+	 * a missing file in the content folder is a 404 for sure, elsewhere WordPress may still answer.
+	 *
+	 * @param string $url URL of this site.
+	 */
+	private static function file( string $url ): ?bool {
+		$path = rawurldecode( (string) wp_parse_url( $url, PHP_URL_PATH ) );
+		if ( ! preg_match( '/\.[a-z0-9]{1,5}$/i', $path ) || str_contains( $path, '..' ) || str_ends_with( $path, '.php' ) ) {
+			return null;
+		}
+		foreach ( array(
+			array( content_url( '/' ), WP_CONTENT_DIR, true ),
+			array( site_url( '/' ), ABSPATH, false ),
+		) as list( $base, $dir, $sure ) ) {
+			$base_path = (string) wp_parse_url( $base, PHP_URL_PATH );
+			if ( str_starts_with( $path, $base_path ) ) {
+				$file = trailingslashit( $dir ) . substr( $path, strlen( $base_path ) );
+				if ( is_file( $file ) ) {
+					return true;
+				}
+				if ( $sure ) {
+					return false;
+				}
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Whether a URL is written the way WordPress links it: scheme and host of the home URL, the trailing
+	 * slash of the permalink structure, no query. Other spellings get a canonical redirect.
+	 *
+	 * @param string $url URL of this site.
+	 */
+	private static function canonical( string $url ): bool {
+		if ( untrailingslashit( $url ) === untrailingslashit( home_url() ) ) {
+			return true;
+		}
+		if ( str_contains( $url, '?' ) || ! str_starts_with( $url, home_url( '/' ) ) ) {
+			return false;
+		}
+		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
+		return user_trailingslashit( untrailingslashit( $path ) ) === $path;
+	}
+
+	/**
+	 * Asks the site for a URL of its own: HEAD without following redirects, marked so it counts no hit and
+	 * logs no 404. Null when the site does not answer itself (no loopback, password protection).
+	 *
+	 * @param string $url URL of this site.
+	 * @return array{status: int, location: string}|null
+	 */
+	private static function ask( string $url ): ?array {
+		$args     = array(
+			'timeout'             => 10,
+			'redirection'         => 0,
+			'limit_response_size' => 1024,
+			/** This filter is documented in wp-includes/class-wp-http-streams.php */
+			'sslverify'           => apply_filters( 'https_local_ssl_verify', false ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own filter for requests to the site itself.
+			'headers'             => array( self::HEADER => self::token() ),
+			'user-agent'          => 'Mozilla/5.0 (compatible; Fair Redirect link check; +' . home_url( '/' ) . ')',
+		);
+		$response = wp_remote_head( $url, $args );
+		$code     = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
+		if ( in_array( $code, array( 405, 501 ), true ) ) {
+			$response = wp_remote_get( $url, $args );
+			$code     = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
+		}
+		if ( ! $code || 401 === $code ) {
+			return null;
+		}
+		$location = '';
+		if ( $code >= 300 && $code < 400 ) {
+			$location = (string) wp_remote_retrieve_header( $response, 'location' );
+			$location = '' !== $location ? \WP_Http::make_absolute_url( $location, $url ) : '';
+		}
+		return array(
+			'status'   => $code,
+			'location' => $location,
+		);
+	}
+
+	/**
+	 * Secret of the check request: derived from the site's salts, so nobody outside can send it.
+	 */
+	private static function token(): string {
+		return wp_hash( 'fair-redirect-link-check' );
+	}
+
+	/**
+	 * Whether the current request is the site's own link check.
+	 */
+	public static function is_check(): bool {
+		$key = 'HTTP_' . strtoupper( str_replace( '-', '_', self::HEADER ) );
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared with a hash, never stored or printed.
+		$value = isset( $_SERVER[ $key ] ) ? (string) wp_unslash( $_SERVER[ $key ] ) : '';
+		return '' !== $value && hash_equals( self::token(), $value );
+	}
+
+	/**
+	 * What a link's answer means: broken (no answer, not found, gone, unavailable, server error), redirect
+	 * (an internal link that redirects), or '' when it works or was not checked. External redirects work.
+	 *
+	 * @param int  $status   Stored answer.
+	 * @param bool $internal Internal link.
+	 */
+	public static function problem( int $status, bool $internal ): string {
+		if ( Target_Check::broken( $status ) || 451 === $status ) {
+			return 'broken';
+		}
+		return $internal && $status >= 300 && $status < 400 ? 'redirect' : '';
+	}
+
+	/**
+	 * Links with a problem, ignored ones included, newest check first. A link that waits for its next check
+	 * (after a redirect changed) keeps its last answer here.
+	 *
+	 * @param int $limit Rows at most.
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function problems( int $limit = 5000 ): array {
+		global $wpdb;
+		// The same rule as problem(), in SQL.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+		return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE (status = %d OR status IN (404, 410, 451) OR status >= 500 OR (internal = 1 AND status BETWEEN 300 AND 399)) ORDER BY checked IS NULL, checked DESC, id LIMIT %d', self::table(), Target_Check::NO_ANSWER, $limit ), ARRAY_A );
+	}
+
+	/**
+	 * Numbers for the list: links found, distinct URLs, and URLs not checked yet.
+	 *
+	 * @return array{links: int, urls: int, unchecked: int, external_unchecked: int}
+	 */
+	public static function summary(): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, counts.
+		$row = (array) $wpdb->get_row( $wpdb->prepare( 'SELECT COUNT(*) AS links, COUNT(DISTINCT url_hash) AS urls, COUNT(DISTINCT CASE WHEN checked IS NULL AND ignored = 0 THEN url_hash END) AS unchecked, COUNT(DISTINCT CASE WHEN checked IS NULL AND ignored = 0 AND internal = 0 THEN url_hash END) AS external_unchecked FROM %i', self::table() ), ARRAY_A );
+		return array(
+			'links'              => (int) ( $row['links'] ?? 0 ),
+			'urls'               => (int) ( $row['urls'] ?? 0 ),
+			'unchecked'          => (int) ( $row['unchecked'] ?? 0 ),
+			'external_unchecked' => (int) ( $row['external_unchecked'] ?? 0 ),
+		);
+	}
+
+	/**
+	 * Links by ID.
+	 *
+	 * @param int[] $ids IDs.
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function get_many( array $ids ): array {
+		global $wpdb;
+		$ids = array_values( array_filter( array_map( 'intval', $ids ) ) );
+		if ( ! $ids ) {
+			return array();
+		}
+		$in = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- own table; $in holds placeholders only.
+		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE id IN ($in)", array_merge( array( self::table() ), $ids ) ), ARRAY_A );
+	}
+
+	/**
+	 * Ignores the URLs of some links, or opens them again; every link to the same URL follows.
+	 *
+	 * @param int[] $ids     Link IDs.
+	 * @param bool  $ignored Ignore.
+	 * @return int Links changed.
+	 */
+	public static function set_ignored( array $ids, bool $ignored ): int {
+		global $wpdb;
+		$hashes = array_values( array_unique( array_column( self::get_many( $ids ), 'url_hash' ) ) );
+		if ( ! $hashes ) {
+			return 0;
+		}
+		$in = implode( ',', array_fill( 0, count( $hashes ), '%s' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- own table; $in holds placeholders only.
+		return (int) $wpdb->query( $wpdb->prepare( "UPDATE %i SET ignored = %d WHERE url_hash IN ($in)", array_merge( array( self::table(), $ignored ? 1 : 0 ), $hashes ) ) );
+	}
+
+	/**
+	 * Where a link was found: title and the screens to edit and view it.
+	 *
+	 * @param string $type post or menu.
+	 * @param int    $id   Post or menu item ID.
+	 * @return array{type: string, id: int, title: string, edit_url: string, view_url: string}
+	 */
+	public static function found_in( string $type, int $id ): array {
+		if ( 'menu' === $type ) {
+			$menus = wp_get_object_terms( $id, 'nav_menu', array( 'fields' => 'all' ) );
+			$menu  = is_array( $menus ) && $menus ? $menus[0] : null;
+			$item  = get_post( $id );
+			return array(
+				'type'     => 'menu',
+				'id'       => $id,
+				/* translators: 1: menu item label, 2: menu name */
+				'title'    => sprintf( __( '%1$s (menu %2$s)', 'fair-redirect' ), $item ? $item->post_title : '', $menu ? $menu->name : '' ),
+				'edit_url' => $menu ? admin_url( 'nav-menus.php?action=edit&menu=' . (int) $menu->term_id ) : admin_url( 'nav-menus.php' ),
+				'view_url' => '',
+			);
+		}
+		return array(
+			'type'     => 'post',
+			'id'       => $id,
+			'title'    => get_the_title( $id ),
+			'edit_url' => (string) get_edit_post_link( $id, 'raw' ),
+			'view_url' => (string) get_permalink( $id ),
+		);
+	}
+}
