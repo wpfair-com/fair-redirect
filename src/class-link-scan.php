@@ -524,10 +524,11 @@ class Link_Scan {
 	 * Checks the URLs of some links again right away, for "Check again" and after a redirect was created.
 	 * After 15 seconds no new URL starts; the links not done come back, so the caller can continue.
 	 *
-	 * @param int[] $ids Link IDs.
+	 * @param int[]      $ids      Link IDs.
+	 * @param float|null $deadline microtime( true ) after which no new URL starts; default 15 seconds from now.
 	 * @return array{checked: int, remaining: int[]} URLs checked, IDs of links still to check.
 	 */
-	public static function recheck( array $ids ): array {
+	public static function recheck( array $ids, ?float $deadline = null ): array {
 		global $wpdb;
 		$ids = array_values( array_filter( array_map( 'intval', $ids ) ) );
 		if ( ! $ids ) {
@@ -545,7 +546,7 @@ class Link_Scan {
 			$by_url[ $row['url_hash'] ]['internal'] = (int) $row['internal'];
 			$by_url[ $row['url_hash'] ]['ids'][]    = (int) $row['id'];
 		}
-		$deadline  = microtime( true ) + 15;
+		$deadline  = $deadline ?? microtime( true ) + 15;
 		$checked   = 0;
 		$remaining = array();
 		foreach ( $by_url as $hash => $link ) {
@@ -645,10 +646,8 @@ class Link_Scan {
 				'local'    => false,
 			);
 		}
-		// An http link on an https site (or the other way round) is asked in the home URL's scheme: browsers
-		// follow that redirect, and the request stays on the site's own origin.
 		$path   = Path::split( $url )['path'];
-		$remote = $no_remote ? null : self::ask( set_url_scheme( $url, (string) wp_parse_url( home_url(), PHP_URL_SCHEME ) ) );
+		$remote = $no_remote ? null : self::ask( $url );
 		if ( null !== $remote ) {
 			return $remote + array( 'local' => false );
 		}
@@ -736,17 +735,19 @@ class Link_Scan {
 	 */
 	private static function ask( string $url ): ?array {
 		$home = home_url();
-		// Only the site's own origin gets the request and the secret, whatever the content links to.
-		if ( strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) !== strtolower( (string) wp_parse_url( $home, PHP_URL_HOST ) ) || wp_parse_url( $url, PHP_URL_SCHEME ) !== wp_parse_url( $home, PHP_URL_SCHEME ) || self::port( $url ) !== self::port( $home ) ) {
+		if ( strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) !== strtolower( (string) wp_parse_url( $home, PHP_URL_HOST ) ) ) {
 			return null;
 		}
+		// Only the site's own origin gets the secret. An http link on an https site (or the other way round)
+		// is asked as it is, without it: the answer may then count as a visit, but it is the true one.
+		$own  = wp_parse_url( $url, PHP_URL_SCHEME ) === wp_parse_url( $home, PHP_URL_SCHEME ) && self::port( $url ) === self::port( $home );
 		$args = array(
 			'timeout'             => 10,
 			'redirection'         => 0,
 			'limit_response_size' => 1024,
 			/** This filter is documented in wp-includes/class-wp-http-streams.php */
 			'sslverify'           => apply_filters( 'https_local_ssl_verify', false ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own filter for requests to the site itself.
-			'headers'             => array( self::HEADER => self::token() ),
+			'headers'             => $own ? array( self::HEADER => self::token() ) : array(),
 			'user-agent'          => 'Mozilla/5.0 (compatible; Fair Redirect link check; +' . home_url( '/' ) . ')',
 		);
 		// The safe API allows the site's own host, also on a private address, and refuses other ports.

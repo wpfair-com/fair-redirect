@@ -422,15 +422,21 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		self::factory()->post->create(
 			array(
 				'post_content' => '<a href="http://' . $home . ':6379/x">redis</a> <a href="http://' . $home . ':8080/x">other port</a>'
-					. ' <a href="http://user@' . $home . '/x">with user</a> <a href="https://' . $home . '/https-link/">https</a>',
+					. ' <a href="http://user@' . $home . '/x">with user</a> <a href="https://' . $home . '/https-link/">https</a>'
+					. ' <a href="' . home_url( '/own-origin/' ) . '">own</a>',
 			)
 		);
-		$this->answers[ home_url( '/https-link/' ) ] = 404;
+		$this->answers[ 'https://' . $home . '/https-link/' ] = array( 301, home_url( '/https-link/' ) );
 		$this->scan();
-		$this->assertSame( array( home_url( '/https-link/' ) ), array_column( $this->requests, 1 ), 'Other ports and users are never asked; another scheme is asked on the home origin.' );
+		$requested = array_column( $this->requests, 1 );
+		sort( $requested );
+		$this->assertSame( array( home_url( '/own-origin/' ), 'https://' . $home . '/https-link/' ), $requested, 'Other ports and users are never asked; another scheme is asked as it is.' );
+		foreach ( $this->requests as $request ) {
+			$this->assertSame( home_url( '/own-origin/' ) === $request[1], isset( $request[2]['headers'][ Link_Scan::HEADER ] ), 'Only the own origin gets the secret: ' . $request[1] );
+		}
 		$rows = $this->rows();
 		$this->assertSame( (string) Fair\Redirect\Target_Check::SKIPPED, $rows[ 'http://' . $home . ':6379/x' ]['status'] );
-		$this->assertSame( '404', $rows[ 'https://' . $home . '/https-link/' ]['status'] );
+		$this->assertSame( '301', $rows[ 'https://' . $home . '/https-link/' ]['status'] );
 	}
 
 	public function test_a_post_url_that_visitors_cannot_see_is_asked_not_assumed(): void {
@@ -463,7 +469,15 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$this->scan();
 		$ids = array_map( 'intval', array_column( $this->rows(), 'id' ) );
 		$this->assertSame( array(), Link_Scan::recheck( $ids )['remaining'] );
-		$this->assertSame( 2, Link_Scan::recheck( $ids )['checked'] );
+		// Past the deadline the first URL is still checked, the rest comes back and is done by the next call.
+		$this->requests = array();
+		$first          = Link_Scan::recheck( $ids, microtime( true ) - 1 );
+		$this->assertSame( 1, $first['checked'] );
+		$this->assertSame( array( $ids[1] ), $first['remaining'] );
+		$second = Link_Scan::recheck( $first['remaining'] );
+		$this->assertSame( 1, $second['checked'] );
+		$this->assertSame( array(), $second['remaining'] );
+		$this->assertSame( array( home_url( '/slow-a/' ), home_url( '/slow-b/' ) ), array_column( $this->requests, 1 ) );
 	}
 
 	public function test_the_weekly_scan_runs_only_while_the_setting_is_on(): void {
