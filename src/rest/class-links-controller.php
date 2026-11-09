@@ -1,0 +1,278 @@
+<?php
+/**
+ * `fair-redirect/v1/links` (#89): broken links found in the content, the scan, and the fixes (redirect,
+ * ignore, check again).
+ *
+ * @package Fair\Redirect
+ */
+
+namespace Fair\Redirect\Rest;
+
+use Fair\Redirect\Error_Log;
+use Fair\Redirect\Link_Scan;
+use Fair\Redirect\Path;
+use Fair\Redirect\Redirect_Store;
+use WP_Error;
+use WP_REST_Request;
+use WP_REST_Response;
+use WP_REST_Server;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Broken links.
+ */
+class Links_Controller extends Controller {
+
+	/**
+	 * Sets the base.
+	 */
+	public function __construct() {
+		parent::__construct();
+		$this->rest_base = 'links';
+	}
+
+	/**
+	 * Registers the routes.
+	 */
+	public function register_routes(): void {
+		$permission = array( $this, 'permissions_check' );
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base,
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_items' ),
+				'permission_callback' => $permission,
+			)
+		);
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/scan',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'scan' ),
+				'permission_callback' => $permission,
+				'args'                => array(
+					'start'    => array(
+						'description' => __( 'Start a new scan instead of continuing the current one.', 'fair-redirect' ),
+						'type'        => 'boolean',
+						'default'     => false,
+					),
+					'external' => array(
+						'description' => __( 'Check links to other sites too. Each of them gets one request.', 'fair-redirect' ),
+						'type'        => 'boolean',
+						'default'     => false,
+					),
+				),
+			)
+		);
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/batch',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'batch' ),
+				'permission_callback' => $permission,
+				'args'                => array(
+					'action'    => array(
+						'type'     => 'string',
+						'enum'     => array( 'ignore', 'open', 'recheck', 'redirect' ),
+						'required' => true,
+					),
+					'ids'       => $this->ids_arg(),
+					'target'    => array(
+						'description' => __( 'Target URL or path for the action redirect.', 'fair-redirect' ),
+						'type'        => 'string',
+						'maxLength'   => 2000,
+					),
+					'target_id' => array(
+						'description' => __( 'Target post ID for the action redirect.', 'fair-redirect' ),
+						'type'        => 'integer',
+						'minimum'     => 0,
+					),
+				),
+			)
+		);
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<id>\d+)/suggestions',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'suggestions' ),
+				'permission_callback' => $permission,
+			)
+		);
+	}
+
+	/**
+	 * Links with a problem, the numbers of the scan and its state.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response
+	 */
+	public function get_items( $request ) {
+		unset( $request );
+		$found = array();
+		$items = array();
+		foreach ( Link_Scan::problems() as $row ) {
+			$key = $row['object_type'] . ':' . $row['object_id'];
+			if ( ! isset( $found[ $key ] ) ) {
+				$found[ $key ] = Link_Scan::found_in( (string) $row['object_type'], (int) $row['object_id'] );
+			}
+			$items[] = $this->format( $row, $found[ $key ] );
+		}
+		return rest_ensure_response(
+			array(
+				'items'   => $items,
+				'summary' => Link_Scan::summary(),
+				'state'   => $this->state(),
+			)
+		);
+	}
+
+	/**
+	 * Starts or continues the scan for at most 15 seconds.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response
+	 */
+	public function scan( $request ) {
+		if ( $request['start'] || ! Link_Scan::running() ) {
+			Link_Scan::start( (bool) $request['external'] );
+		}
+		Link_Scan::step( microtime( true ) + 15 );
+		return rest_ensure_response( $this->state() + array( 'remaining' => $this->remaining() ) );
+	}
+
+	/**
+	 * Changes many links: ignore or open their URLs, check them again, or redirect their internal URLs to
+	 * one target. A redirect also closes the 404 log entries of those URLs (Error_Log::resolve()).
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function batch( $request ) {
+		$ids = array_map( 'intval', (array) $request['ids'] );
+		switch ( $request['action'] ) {
+			case 'ignore':
+				return rest_ensure_response( array( 'changed' => Link_Scan::set_ignored( $ids, true ) ) );
+			case 'open':
+				return rest_ensure_response( array( 'changed' => Link_Scan::set_ignored( $ids, false ) ) );
+			case 'recheck':
+				$result = Link_Scan::recheck( $ids );
+				return rest_ensure_response(
+					array(
+						'changed'   => $result['checked'],
+						'remaining' => $result['remaining'],
+					)
+				);
+		}
+		$target_id = (int) $request['target_id'];
+		$created   = array();
+		$redirect  = array();
+		$errors    = array();
+		$sources   = array();
+		foreach ( Link_Scan::get_many( $ids ) as $link ) {
+			if ( ! (int) $link['internal'] ) {
+				continue;
+			}
+			$parts  = Path::split( (string) $link['url'] );
+			$source = $parts['path'] . ( '' !== $parts['query'] ? '?' . $parts['query'] : '' );
+			if ( isset( $sources[ $source ] ) ) {
+				$redirect[] = (int) $link['id'];
+				continue;
+			}
+			$result = Redirect_Store::insert(
+				array(
+					// Split decodes the path; encoded again, saving decodes it once.
+					'source'      => Path::encode( $source ),
+					'target_type' => $target_id ? 'post' : 'url',
+					'target'      => (string) $request['target'],
+					'target_id'   => $target_id,
+				)
+			);
+			if ( is_wp_error( $result ) ) {
+				$errors[] = array(
+					'url'     => $link['url'],
+					'message' => $result->get_error_message(),
+				);
+				continue;
+			}
+			$sources[ $source ] = true;
+			$created[]          = $result;
+			$redirect[]         = (int) $link['id'];
+		}
+		if ( ! $created && $errors ) {
+			return new WP_Error( 'fair_redirect_batch_failed', $errors[0]['message'], array( 'status' => 400 ) );
+		}
+		// The links now redirect; the list shows that right away.
+		Link_Scan::recheck( $redirect );
+		return rest_ensure_response(
+			array(
+				'changed' => count( $created ),
+				'created' => $created,
+				'errors'  => $errors,
+			)
+		);
+	}
+
+	/**
+	 * Likely targets for the URL of one link, as for a 404 entry.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function suggestions( $request ) {
+		$link = Link_Scan::get_many( array( (int) $request['id'] ) )[0] ?? null;
+		if ( ! $link ) {
+			return new WP_Error( 'rest_not_found', __( 'This link was not found. Scan the links again.', 'fair-redirect' ), array( 'status' => 404 ) );
+		}
+		return rest_ensure_response( (int) $link['internal'] ? Error_Log::suggest( Path::split( (string) $link['url'] )['path'] ) : array() );
+	}
+
+	/**
+	 * State of the scan as the routes return it: dates in ISO 8601.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function state(): array {
+		$state = Link_Scan::state();
+		unset( $state['cursor'] );
+		foreach ( array( 'started', 'finished' ) as $key ) {
+			$state[ $key ] = '' === $state[ $key ] ? null : str_replace( ' ', 'T', $state[ $key ] ) . 'Z';
+		}
+		$state['running'] = Link_Scan::running();
+		return $state;
+	}
+
+	/**
+	 * URLs the running scan still has to check.
+	 */
+	private function remaining(): int {
+		$state = Link_Scan::state();
+		return 'check' === $state['phase'] ? Link_Scan::due( $state['started'], $state['external'] ) : 0;
+	}
+
+	/**
+	 * Link as the route returns it.
+	 *
+	 * @param array<string,mixed> $row   Row.
+	 * @param array<string,mixed> $found Where it was found.
+	 * @return array<string,mixed>
+	 */
+	private function format( array $row, array $found ): array {
+		return array(
+			'id'       => (int) $row['id'],
+			'url'      => (string) $row['url'],
+			'internal' => (bool) $row['internal'],
+			'kind'     => (string) $row['kind'],
+			'status'   => (int) $row['status'],
+			'problem'  => Link_Scan::problem( (int) $row['status'], (bool) $row['internal'] ),
+			'location' => (string) $row['location'],
+			'checked'  => null === $row['checked'] ? null : str_replace( ' ', 'T', (string) $row['checked'] ) . 'Z',
+			'ignored'  => (bool) $row['ignored'],
+			'found_in' => $found,
+		);
+	}
+}

@@ -75,6 +75,8 @@ let keepPrefix: boolean;
 let tracing: boolean;
 let slowApache = false;
 let stillActive = false;
+// Steps of the link scan the fake has answered (#89).
+let linkSteps = 0;
 
 const handler = async ( options: APIFetchOptions ) => {
 	// apiFetch sends DELETE and PUT as POST with an override header.
@@ -327,6 +329,65 @@ const handler = async ( options: APIFetchOptions ) => {
 		);
 		return redirects.filter( ( r ) => r.kind === kind );
 	}
+	if ( path === '/fair-redirect/v1/links/scan' ) {
+		linkSteps++;
+		// The first step reads the content, the second checks and ends.
+		return {
+			phase: linkSteps === 1 ? 'posts' : 'done',
+			running: linkSteps === 1,
+			started: '2026-11-09T10:00:00Z',
+			finished: linkSteps === 1 ? null : '2026-11-09T10:00:05Z',
+			external: false,
+			local: false,
+			scanned: 3,
+			checked: linkSteps === 1 ? 0 : 4,
+			remaining: 0,
+		};
+	}
+	if ( path === '/fair-redirect/v1/links' ) {
+		const done = linkSteps > 1;
+		return {
+			items: done
+				? [
+						{
+							id: 5,
+							url: 'http://example.org/lost-page/',
+							internal: true,
+							kind: 'link',
+							status: 404,
+							problem: 'broken',
+							location: '',
+							checked: '2026-11-09T10:00:05Z',
+							ignored: false,
+							found_in: {
+								type: 'post',
+								id: 1,
+								title: 'Hello world',
+								edit_url:
+									'/wp-admin/post.php?post=1&action=edit',
+								view_url: 'http://example.org/hello-world/',
+							},
+						},
+					]
+				: [],
+			summary: {
+				links: done ? 4 : 0,
+				urls: done ? 4 : 0,
+				unchecked: done ? 1 : 0,
+				external_unchecked: done ? 1 : 0,
+			},
+			state: {
+				phase: done ? 'done' : 'idle',
+				running: false,
+				started: null,
+				finished: null,
+				external: false,
+				local: false,
+				scanned: 0,
+				checked: 0,
+			},
+		};
+	}
 	return [];
 };
 
@@ -359,6 +420,7 @@ beforeEach( () => {
 	posts = [];
 	keepPrefix = false;
 	tracing = false;
+	linkSteps = 0;
 	apiFetch.setFetchHandler( handler );
 } );
 afterEach( cleanup );
@@ -617,4 +679,32 @@ test( 'a redirect opens its source in a new tab with one click', async () => {
 	} finally {
 		window.open = original;
 	}
+} );
+
+test( 'the 404 tab scans the content for broken links next to the log', async () => {
+	open( 'errors' );
+	expect( await screen.findByText( 'No scan yet' ) ).toBeTruthy();
+	const buttons = await screen.findAllByRole( 'button', {
+		name: 'Scan links',
+	} );
+	// A second click before the first answer starts no second scan.
+	fireEvent.click( buttons[ 0 ] );
+	fireEvent.click( buttons[ buttons.length - 1 ] );
+	expect( await screen.findByText( 'Not found (404)' ) ).toBeTruthy();
+	expect( screen.getByText( 'Hello world' ) ).toBeTruthy();
+	expect(
+		screen.getByText( /1 link to another site is not checked/ )
+	).toBeTruthy();
+	// The scan starts once without links to other sites, then continues until it is done.
+	expect(
+		posts
+			.filter( ( post ) => post.path === '/fair-redirect/v1/links/scan' )
+			.map( ( post ) => post.data )
+	).toEqual( [
+		{ start: true, external: false },
+		{ start: false, external: false },
+	] );
+	await waitFor( () =>
+		expect( snackbars() ).toContain( 'Scan done, 4 links checked.' )
+	);
 } );

@@ -18,6 +18,7 @@ require_once __DIR__ . '/class-error-store.php';
 require_once __DIR__ . '/class-error-log.php';
 require_once __DIR__ . '/class-health.php';
 require_once __DIR__ . '/class-target-check.php';
+require_once __DIR__ . '/class-link-scan.php';
 require_once __DIR__ . '/class-editor-links.php';
 require_once __DIR__ . '/class-trace.php';
 require_once __DIR__ . '/class-auto-redirects.php';
@@ -31,12 +32,14 @@ require_once __DIR__ . '/rest/class-errors-controller.php';
 require_once __DIR__ . '/rest/class-tools-controller.php';
 require_once __DIR__ . '/rest/class-import-controller.php';
 require_once __DIR__ . '/rest/class-trace-controller.php';
+require_once __DIR__ . '/rest/class-links-controller.php';
 
 Fair\Redirect\Redirector::init();
 Fair\Redirect\Stats::init();
 Fair\Redirect\Error_Log::init();
 Fair\Redirect\Health::init();
 Fair\Redirect\Target_Check::init();
+Fair\Redirect\Link_Scan::init();
 Fair\Redirect\Editor_Links::init();
 Fair\Redirect\Trace::init();
 Fair\Redirect\Auto_Redirects::init();
@@ -60,6 +63,7 @@ add_action(
 		( new Fair\Redirect\Rest\Tools_Controller() )->register_routes();
 		( new Fair\Redirect\Rest\Import_Controller() )->register_routes();
 		( new Fair\Redirect\Rest\Trace_Controller() )->register_routes();
+		( new Fair\Redirect\Rest\Links_Controller() )->register_routes();
 	}
 );
 

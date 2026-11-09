@@ -21,6 +21,7 @@ Requires WordPress 7.0 and PHP 8.2 or later.
 - **Automatic redirects:** when the URL of a published post, page or term changes, the old URL redirects to the content. Changing it back removes the redirect. Trashing published content offers to redirect its URL or mark it as gone.
 - **Short links:** links like `example.com/go/partner` with a prefix of your choice, nofollow for sponsored links, clicks per day and the referring domains, a QR code to download as SVG or PNG, several targets chosen at random by weight or in turn with the clicks of each, and a Short link button in the block editor that searches or creates a short link and inserts it with `rel="sponsored"`.
 - **404 log:** one entry per URL with a counter, so a scan cannot fill the database. Bots and typical attack scans are left out. Suggested targets from your posts, and many URLs redirected at once.
+- **Broken links:** next to the 404 log, a scan of posts, pages and custom menu links lists the links and images that end in an error and the links within the site that pass a redirect, with the post they sit in. Fix one with a redirect (the same drawer as the 404 log) or in the editor. Links within the site are checked on the site; links to other sites only when you ask, or once a week if you turn it on.
 - **Troubleshooting:** a redirect trace that records, for 15 to 60 minutes, every redirect of the site with the plugin, theme or WordPress function that sent it. A URL tester, and a check for loops, chains, missing targets, ended schedules and redirects that hide a page; on request or once a week it also asks external targets whether they still answer.
 - **Import and export:** from 27 redirect, SEO and link plugins (list below), and as CSV or JSON. Export as CSV or JSON, or all or chosen redirects as Apache (`.htaccess`) or Nginx rules that answer exactly like the plugin; what a web server cannot do the same way is left out with the reason.
 - **For developers:** WP-CLI commands, a REST API and hooks (see below).
@@ -32,7 +33,7 @@ Requires WordPress 7.0 and PHP 8.2 or later.
 
 ## Privacy
 
-Fair Redirect sends no data anywhere, loads nothing from other servers and sets no cookies. The one exception is the target check, only when you start it or turn on the weekly check: your server then sends one request to each external target URL, without any data about visitors. It stores:
+Fair Redirect sends no data anywhere, loads nothing from other servers and sets no cookies. The exceptions are the target check and the check of links to other sites, only when you start them or turn on the weekly check: your server then sends one request to each external URL, without any data about visitors. It stores:
 
 - per redirect: hits per day (with the share of mobile and bot visits), counts per day by device type, browser family and, when you choose a country source, country, and the domains of referring pages, never the full page or the visitor;
 - per URL that ended in a 404 error: a counter, first and last visit, the last referring page without its query string, and the browser name only if you turn that on;

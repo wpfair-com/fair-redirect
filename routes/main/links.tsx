@@ -1,0 +1,438 @@
+/**
+ * Broken links (#89): links and images in posts, pages and menus that end in an error or, inside the site,
+ * in a redirect. Shown on the 404 errors tab, with the same redirect drawer as the 404 log.
+ */
+import { useDispatch } from '@wordpress/data';
+import { useRef, useState } from '@wordpress/element';
+import { __, _n, sprintf } from '@wordpress/i18n';
+import { arrowRight, pencil, unseen, update } from '@wordpress/icons';
+import { store as noticesStore } from '@wordpress/notices';
+import { Badge, Button, Notice, Stack, Text } from '@wordpress/ui';
+import { ErrorNotice, ListView, Panel } from '../../src/patterns';
+import type { Action, Field, View } from '../../src/patterns';
+import { api, message } from './api';
+import { useCached } from './cache';
+import type { BrokenLink, LinkScanState } from './api';
+import { formatNumber } from './labels';
+import { RedirectDrawer } from './redirect-drawer';
+
+const STATE = [
+	{ value: 'open', label: __( 'Open', 'fair-redirect' ) },
+	{ value: 'ignored', label: __( 'Ignored', 'fair-redirect' ) },
+];
+
+const PLACE = [
+	{ value: 'internal', label: __( 'This site', 'fair-redirect' ) },
+	{ value: 'external', label: __( 'Other sites', 'fair-redirect' ) },
+];
+
+/** What the answer of a link means, in words. */
+export const answerLabel = ( link: BrokenLink ): string => {
+	if ( link.problem === 'redirect' ) {
+		return sprintf(
+			/* translators: %d: HTTP status code, such as 301 */
+			__( 'Redirects (%d)', 'fair-redirect' ),
+			link.status
+		);
+	}
+	switch ( link.status ) {
+		case 1:
+			return __( 'No answer', 'fair-redirect' );
+		case 404:
+			return __( 'Not found (404)', 'fair-redirect' );
+		case 410:
+			return __( 'Gone (410)', 'fair-redirect' );
+		case 451:
+			return __( 'Unavailable (451)', 'fair-redirect' );
+		default:
+			return sprintf(
+				/* translators: %d: HTTP status code, such as 500 */
+				__( 'Server error (%d)', 'fair-redirect' ),
+				link.status
+			);
+	}
+};
+
+const VIEW: View = {
+	type: 'table',
+	titleField: 'url',
+	fields: [ 'answer', 'found_in', 'place' ],
+	sort: { field: 'answer', direction: 'asc' },
+	page: 1,
+	perPage: 20,
+	filters: [ { field: 'state', operator: 'isAny', value: [ 'open' ] } ],
+	layout: { density: 'balanced' },
+};
+
+/** Progress of a running scan in one sentence. */
+const progress = ( state: LinkScanState ): string => {
+	if ( state.phase === 'check' ) {
+		return sprintf(
+			/* translators: 1: links checked, 2: links left */
+			__( 'Checking links: %1$d done, %2$d left.', 'fair-redirect' ),
+			state.checked,
+			state.remaining ?? 0
+		);
+	}
+	return sprintf(
+		/* translators: %d: number of posts, pages and menu items */
+		_n(
+			'Reading the content: %d item read.',
+			'Reading the content: %d items read.',
+			state.scanned,
+			'fair-redirect'
+		),
+		state.scanned
+	);
+};
+
+export function BrokenLinks( { onChanged }: { onChanged?: () => void } ) {
+	const { createSuccessNotice, createErrorNotice } =
+		useDispatch( noticesStore );
+	const cached = useCached( 'links', () => api.links() );
+	const data = cached.data;
+	const [ scanning, setScanning ] = useState< LinkScanState | null >( null );
+	const [ fixing, setFixing ] = useState< BrokenLink[] >( [] );
+	// One scan at a time: every button and the empty state go through here, before the first answer too.
+	const busy = useRef( false );
+
+	const scan = async ( external: boolean ) => {
+		if ( busy.current ) {
+			return;
+		}
+		busy.current = true;
+		setScanning( {
+			phase: 'posts',
+			running: true,
+			started: null,
+			finished: null,
+			external,
+			local: false,
+			scanned: 0,
+			checked: 0,
+		} );
+		try {
+			let state = await api.scanLinks( true, external );
+			setScanning( state );
+			while ( state.running ) {
+				state = await api.scanLinks( false, external );
+				setScanning( state );
+			}
+			await cached.reload();
+			createSuccessNotice(
+				sprintf(
+					/* translators: %d: number of links checked */
+					_n(
+						'Scan done, %d link checked.',
+						'Scan done, %d links checked.',
+						state.checked,
+						'fair-redirect'
+					),
+					state.checked
+				),
+				{ type: 'snackbar' }
+			);
+		} catch ( e ) {
+			createErrorNotice( message( e ), { type: 'snackbar' } );
+		} finally {
+			busy.current = false;
+			setScanning( null );
+		}
+	};
+
+	const batch = async (
+		action: 'ignore' | 'open' | 'recheck',
+		selected: BrokenLink[]
+	) => {
+		try {
+			let ids = selected.map( ( link ) => link.id );
+			// A recheck stops after 15 seconds and returns the links it did not reach; they go again.
+			while ( ids.length ) {
+				const result = await api.linkBatch( action, ids );
+				ids = result.remaining ?? [];
+			}
+			await cached.reload();
+		} catch ( e ) {
+			createErrorNotice( message( e ), { type: 'snackbar' } );
+		}
+	};
+
+	const redirect = async ( target: string, postId: number ) => {
+		const result = await api.linkBatch(
+			'redirect',
+			fixing.map( ( link ) => link.id ),
+			{ target, target_id: postId }
+		);
+		setFixing( [] );
+		await cached.reload();
+		// The redirect also closed the 404 log entries of these URLs.
+		onChanged?.();
+		createSuccessNotice(
+			sprintf(
+				/* translators: %d: number of redirects */
+				_n(
+					'%d redirect created.',
+					'%d redirects created.',
+					result.changed,
+					'fair-redirect'
+				),
+				result.changed
+			),
+			{ type: 'snackbar' }
+		);
+		if ( result.errors?.length ) {
+			createErrorNotice( result.errors[ 0 ].message, {
+				type: 'snackbar',
+			} );
+		}
+	};
+
+	const fields: Field< BrokenLink >[] = [
+		{
+			id: 'url',
+			label: __( 'Link', 'fair-redirect' ),
+			type: 'text',
+			enableHiding: false,
+			enableGlobalSearch: true,
+			render: ( { item } ) => (
+				<Stack direction="column" gap="xs">
+					<span className="fair-code">{ item.url }</span>
+					{ item.location && (
+						<Text variant="body-sm" className="fair-muted">
+							{ sprintf(
+								/* translators: %s: URL the link redirects to */
+								__( 'Leads to %s', 'fair-redirect' ),
+								item.location
+							) }
+						</Text>
+					) }
+				</Stack>
+			),
+		},
+		{
+			id: 'answer',
+			label: __( 'Answer', 'fair-redirect' ),
+			type: 'text',
+			getValue: ( { item } ) =>
+				`${ item.problem === 'broken' ? 0 : 1 }-${ item.status }`,
+			enableGlobalSearch: false,
+			render: ( { item } ) => (
+				<Badge
+					className="fair-nowrap"
+					intent={ item.problem === 'broken' ? 'high' : 'medium' }
+				>
+					{ answerLabel( item ) }
+				</Badge>
+			),
+		},
+		{
+			id: 'found_in',
+			label: __( 'Found in', 'fair-redirect' ),
+			type: 'text',
+			enableGlobalSearch: true,
+			getValue: ( { item } ) => item.found_in.title,
+			render: ( { item } ) => (
+				<Stack direction="column" gap="xs">
+					<a href={ item.found_in.edit_url }>
+						{ item.found_in.title ||
+							__( '(no title)', 'fair-redirect' ) }
+					</a>
+					{ item.kind === 'image' && (
+						<Text variant="body-sm" className="fair-muted">
+							{ __( 'Image', 'fair-redirect' ) }
+						</Text>
+					) }
+				</Stack>
+			),
+		},
+		{
+			id: 'place',
+			label: __( 'Leads to', 'fair-redirect' ),
+			type: 'text',
+			elements: PLACE,
+			filterBy: { operators: [ 'isAny' ] },
+			getValue: ( { item } ) =>
+				item.internal ? 'internal' : 'external',
+		},
+		{
+			id: 'state',
+			label: __( 'Status', 'fair-redirect' ),
+			type: 'text',
+			elements: STATE,
+			filterBy: { operators: [ 'isAny' ] },
+			getValue: ( { item } ) => ( item.ignored ? 'ignored' : 'open' ),
+		},
+	];
+
+	const actions: Action< BrokenLink >[] = [
+		{
+			id: 'redirect',
+			label: __( 'Redirect', 'fair-redirect' ),
+			icon: arrowRight,
+			isPrimary: true,
+			supportsBulk: true,
+			// A redirect helps only a link of this site that ends in an error.
+			isEligible: ( item ) => item.internal && item.problem === 'broken',
+			callback: ( selected ) => setFixing( selected ),
+		},
+		{
+			id: 'edit',
+			label: ( items ) =>
+				items[ 0 ]?.found_in.type === 'menu'
+					? __( 'Edit menu', 'fair-redirect' )
+					: __( 'Edit post', 'fair-redirect' ),
+			icon: pencil,
+			isEligible: ( item ) => !! item.found_in.edit_url,
+			callback: ( [ item ] ) => {
+				window.location.href = item.found_in.edit_url;
+			},
+		},
+		{
+			id: 'recheck',
+			label: __( 'Check again', 'fair-redirect' ),
+			icon: update,
+			supportsBulk: true,
+			callback: ( selected ) => batch( 'recheck', selected ),
+		},
+		{
+			id: 'ignore',
+			label: __( 'Ignore', 'fair-redirect' ),
+			icon: unseen,
+			supportsBulk: true,
+			isEligible: ( item ) => ! item.ignored,
+			callback: ( selected ) => batch( 'ignore', selected ),
+		},
+		{
+			id: 'reopen',
+			label: __( 'Mark as open', 'fair-redirect' ),
+			supportsBulk: true,
+			isEligible: ( item ) => item.ignored,
+			callback: ( selected ) => batch( 'open', selected ),
+		},
+	];
+
+	const state = scanning ?? data?.state;
+	const never = state?.phase === 'idle';
+	const externalWaiting = data?.summary.external_unchecked ?? 0;
+
+	return (
+		<Panel
+			title={ __( 'Broken links', 'fair-redirect' ) }
+			description={ __(
+				'Links and images in posts, pages and menus that end in an error, and links within this site that pass a redirect. Found by a scan, before a visitor clicks them.',
+				'fair-redirect'
+			) }
+			actions={
+				<Button
+					variant="outline"
+					onClick={ () => scan( false ) }
+					loading={ !! scanning }
+					disabled={ !! scanning }
+				>
+					{ __( 'Scan links', 'fair-redirect' ) }
+				</Button>
+			}
+		>
+			<Stack direction="column" gap="lg">
+				{ scanning && (
+					<Text variant="body-sm" className="fair-muted">
+						{ progress( scanning ) }
+					</Text>
+				) }
+				{ ! scanning && data?.state.running && (
+					<Text variant="body-sm" className="fair-muted">
+						{ __(
+							'The weekly scan is under way. The list fills in as it goes.',
+							'fair-redirect'
+						) }
+					</Text>
+				) }
+				{ state?.local && (
+					<Notice.Root intent="warning">
+						<Notice.Title>
+							{ __(
+								'Your site did not answer its own requests.',
+								'fair-redirect'
+							) }
+						</Notice.Title>
+						<Notice.Description>
+							{ __(
+								'Fair Redirect checked the links within this site without visiting them. Redirects of other plugins are not seen, and links to author, date or search pages may show as not found. Tools, Site Health shows whether loopback requests work.',
+								'fair-redirect'
+							) }
+						</Notice.Description>
+					</Notice.Root>
+				) }
+				<Stack direction="column" gap="sm" align="start">
+					<Text variant="body-sm" className="fair-muted">
+						{ externalWaiting > 0
+							? sprintf(
+									/* translators: %s: number of links to other sites */
+									_n(
+										'%s link to another site is not checked. Links to other sites are checked only when you ask, or every week if you turn it on in the settings.',
+										'%s links to other sites are not checked. Links to other sites are checked only when you ask, or every week if you turn it on in the settings.',
+										externalWaiting,
+										'fair-redirect'
+									),
+									formatNumber( externalWaiting )
+								)
+							: __(
+									'Links to other sites are checked only when you ask, or every week if you turn it on in the settings.',
+									'fair-redirect'
+								) }
+					</Text>
+					<Button
+						variant="outline"
+						onClick={ () => scan( true ) }
+						loading={ !! scanning?.external }
+						disabled={ !! scanning }
+					>
+						{ __(
+							'Scan with links to other sites',
+							'fair-redirect'
+						) }
+					</Button>
+				</Stack>
+				{ cached.error && ! data ? (
+					<ErrorNotice
+						message={ cached.error }
+						onRetry={ cached.reload }
+					/>
+				) : (
+					<ListView< BrokenLink >
+						items={ data?.items ?? [] }
+						isLoading={ cached.loading }
+						fields={ fields }
+						actions={ actions }
+						defaultView={ VIEW }
+						getItemId={ ( item ) => String( item.id ) }
+						emptyTitle={
+							never
+								? __( 'No scan yet', 'fair-redirect' )
+								: __( 'No broken links', 'fair-redirect' )
+						}
+						emptyDescription={
+							never
+								? __(
+										'Fair Redirect has not read your content yet. A scan finds links that end in an error before a visitor clicks them.',
+										'fair-redirect'
+									)
+								: __(
+										'Every link that was checked works. Links added later are checked by the next scan.',
+										'fair-redirect'
+									)
+						}
+						emptyActionLabel={ __( 'Scan links', 'fair-redirect' ) }
+						onEmptyAction={ () => scan( false ) }
+					/>
+				) }
+			</Stack>
+			<RedirectDrawer
+				urls={ [ ...new Set( fixing.map( ( link ) => link.url ) ) ] }
+				loadSuggestions={ () => api.linkSuggestions( fixing[ 0 ].id ) }
+				onClose={ () => setFixing( [] ) }
+				onRedirect={ redirect }
+			/>
+		</Panel>
+	);
+}

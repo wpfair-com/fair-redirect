@@ -85,6 +85,53 @@ export type Suggestion = {
 	score: number;
 };
 
+/** A link in the content whose answer is a problem (#89). */
+export type BrokenLink = {
+	id: number;
+	url: string;
+	internal: boolean;
+	kind: 'link' | 'image';
+	/** HTTP status, 1 for no answer. */
+	status: number;
+	problem: 'broken' | 'redirect';
+	/** Where a redirecting link leads; '' otherwise. */
+	location: string;
+	/** null while it waits for the next check. */
+	checked: string | null;
+	ignored: boolean;
+	found_in: {
+		type: 'post' | 'menu';
+		id: number;
+		title: string;
+		edit_url: string;
+		view_url: string;
+	};
+};
+
+export type LinkScanState = {
+	phase: 'idle' | 'posts' | 'menus' | 'prune' | 'check' | 'done';
+	running: boolean;
+	started: string | null;
+	finished: string | null;
+	external: boolean;
+	/** The site could not reach itself; internal links were checked on the site only. */
+	local: boolean;
+	scanned: number;
+	checked: number;
+	remaining?: number;
+};
+
+export type LinkData = {
+	items: BrokenLink[];
+	summary: {
+		links: number;
+		urls: number;
+		unchecked: number;
+		external_unchecked: number;
+	};
+	state: LinkScanState;
+};
+
 export type Overview = {
 	redirects: number;
 	short: number;
@@ -360,6 +407,34 @@ export const api = {
 	suggestions: ( id: number ) =>
 		apiFetch< Suggestion[] >( {
 			path: `${ NS }/404s/${ id }/suggestions`,
+		} ),
+	links: () => apiFetch< LinkData >( { path: `${ NS }/links` } ),
+	/** One step of the link scan (#89), at most 15 seconds; `start` begins a new scan. */
+	scanLinks: ( start: boolean, external: boolean ) =>
+		apiFetch< LinkScanState >( {
+			path: `${ NS }/links/scan`,
+			method: 'POST',
+			data: { start, external },
+		} ),
+	linkBatch: (
+		action: 'ignore' | 'open' | 'recheck' | 'redirect',
+		ids: number[],
+		extra: Record< string, unknown > = {}
+	) =>
+		apiFetch< {
+			changed: number;
+			created?: number[];
+			/** Links a recheck did not reach in time. */
+			remaining?: number[];
+			errors?: { url: string; message: string }[];
+		} >( {
+			path: `${ NS }/links/batch`,
+			method: 'POST',
+			data: { action, ids, ...extra },
+		} ),
+	linkSuggestions: ( id: number ) =>
+		apiFetch< Suggestion[] >( {
+			path: `${ NS }/links/${ id }/suggestions`,
 		} ),
 	sources: ( all = false ) =>
 		apiFetch< ImportSource[] >( {

@@ -288,9 +288,9 @@ export function SettingsTab( {
 				</SettingsGroup>
 
 				<SettingsGroup
-					title={ __( 'External targets', 'fair-redirect' ) }
+					title={ __( 'Weekly checks', 'fair-redirect' ) }
 					description={ __(
-						'Whether the sites your redirects and short links lead to still answer.',
+						'Whether the URLs your redirects, short links and content lead to still answer.',
 						'fair-redirect'
 					) }
 				>
@@ -302,6 +302,14 @@ export function SettingsTab( {
 						),
 						__(
 							'Your server sends one request to each external target URL, without any visitor data. Targets that answer with an error show up in Tools, Check. Off sends nothing; you can still check by hand there.',
+							'fair-redirect'
+						)
+					) }
+					{ toggle(
+						'check_links',
+						__( 'Scan links every week', 'fair-redirect' ),
+						__(
+							'Reads posts, pages and menus for links and images and checks where they lead. Your server sends one request to each linked site, without any visitor data. Broken links show up next to the 404 errors. Off sends nothing; you can still scan by hand there.',
 							'fair-redirect'
 						)
 					) }

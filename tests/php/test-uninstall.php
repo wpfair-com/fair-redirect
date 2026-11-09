@@ -88,10 +88,13 @@ class Test_Uninstall extends WP_UnitTestCase {
 		$this->uninstall();
 		$this->assertTrue( $this->table_exists( Redirect_Store::table() ) );
 		$this->assertFalse( fair_redirect_get_settings()['delete_data'] );
-		// A reinstall gives the capability and the trace table back although the schema version is still stored.
+		// A reinstall gives the capability, the trace and the found links back although the schema version is
+		// still stored.
 		$this->assertFalse( $this->table_exists( fair_redirect_tables()['trace'] ) );
+		$this->assertFalse( $this->table_exists( fair_redirect_tables()['links'] ) );
 		fair_redirect_activate();
 		$this->assertTrue( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
 		$this->assertTrue( $this->table_exists( fair_redirect_tables()['trace'] ) );
+		$this->assertTrue( $this->table_exists( fair_redirect_tables()['links'] ) );
 	}
 }

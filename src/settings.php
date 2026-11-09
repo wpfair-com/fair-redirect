@@ -45,6 +45,8 @@ function fair_redirect_settings_defaults(): array {
 		// Access and uninstall.
 		// Target check (#60): ask external targets once a week; off by default, it sends requests.
 		'check_targets'   => false,
+		// Broken links (#89): scan the content and ask the linked sites once a week; off, it sends requests.
+		'check_links'     => false,
 		// Conditions (#63): where the country condition reads the visitor's country; none by default.
 		'country_source'  => 'none',
 		'roles'           => array( 'administrator' ),
@@ -112,6 +114,7 @@ function fair_redirect_settings_schema(): array {
 			'short_nofollow'  => $bool,
 			'short_sponsored' => $bool,
 			'check_targets'   => $bool,
+			'check_links'     => $bool,
 			'country_source'  => array(
 				'type' => 'string',
 				'enum' => array( 'none', 'cloudflare', 'cloudfront', 'vercel', 'appengine', 'geoip' ),
