@@ -12,6 +12,8 @@ use Fair\Redirect\Link_Scan;
 use Fair\Redirect\Redirect_Store;
 use Fair\Redirect\Redirector;
 
+require_once __DIR__ . '/acf-stub.php';
+
 /**
  * Tests for src/class-link-scan.php and src/rest/class-links-controller.php.
  */
@@ -513,16 +515,25 @@ class Test_Link_Scan extends WP_UnitTestCase {
 
 		$this->scan();
 		$rows = $this->rows();
-		$this->assertSame( 'acf/hero button', $rows[ home_url( '/hero-target/' ) ]['place'] );
+		$this->assertSame( 'acf/hero button field_hero_button', $rows[ home_url( '/hero-target/' ) ]['place'] );
 		$this->assertSame( 'sections_0_body', $rows[ home_url( '/flex-body/' ) ]['place'] );
 		$this->assertSame( 'sections_1_link', $rows['https://shop.example/flex-link']['place'] );
 		$this->assertSame( 'sections_1_website', $rows['https://acf-url.example/']['place'] );
 		$this->assertArrayNotHasKey( 'https://not-acf.example/', $rows );
 		$this->assertSame( 'option', $rows[ home_url( '/footer-target/' ) ]['object_type'] );
-		$this->assertSame( 'footer_link', $rows[ home_url( '/footer-target/' ) ]['place'] );
+		$this->assertSame( 'options_footer_link', $rows[ home_url( '/footer-target/' ) ]['place'] );
 
 		$this->assertSame( 'Field sections_0_body', Link_Scan::place_label( 'post', $post, 'sections_0_body' ) );
-		$this->assertSame( 'Block acf/hero, field button', Link_Scan::place_label( 'post', $post, 'acf/hero button' ) );
+		$this->assertSame( 'Block acf/hero, field button', Link_Scan::place_label( 'post', $post, 'acf/hero button field_hero_button' ) );
+		$this->assertSame( 'Field options_footer_link', Link_Scan::place_label( 'option', 0, 'options_footer_link' ) );
+
+		// A form that saves only fields (acf_form()) fires acf/save_post without save_post.
+		update_post_meta( $post, 'sections_0_body', '<p>See <a href="/flex-body-new/">this</a>.</p>' );
+		do_action( 'acf/save_post', $post ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- ACF's hook.
+		$rows = $this->rows();
+		$this->assertArrayHasKey( home_url( '/flex-body-new/' ), $rows );
+		$this->assertArrayNotHasKey( home_url( '/flex-body/' ), $rows );
+		update_post_meta( $post, 'sections_0_body', '<p>See <a href="/flex-body/">this</a>.</p>' );
 		$this->assertSame( '', Link_Scan::place_label( 'post', $post, '' ) );
 		$this->assertSame( '', Link_Scan::found_in( 'option', 0 )['edit_url'] );
 
@@ -536,6 +547,25 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$rows = $this->rows();
 		$this->assertArrayNotHasKey( home_url( '/hero-target/' ), $rows, 'The block left with the content.' );
 		$this->assertArrayHasKey( home_url( '/flex-body/' ), $rows );
+	}
+
+	public function test_options_pages_with_their_own_storage_are_scanned_and_kept_current(): void {
+		$GLOBALS['fair_redirect_test_options_pages'] = array(
+			'theme-footer' => array( 'post_id' => 'options2' ),
+			'user-page'    => array( 'post_id' => 'user_1' ),
+		);
+		update_option( 'options2_cta', '/custom-prefix/' );
+		update_option( '_options2_cta', 'field_cta' );
+		$this->scan();
+		$this->assertSame( 'options2_cta', $this->rows()[ home_url( '/custom-prefix/' ) ]['place'] );
+
+		// Saving that options page replaces its links.
+		update_option( 'options2_cta', '/custom-prefix-new/' );
+		do_action( 'acf/save_post', 'options2' ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- ACF's hook.
+		$rows = $this->rows();
+		$this->assertArrayHasKey( home_url( '/custom-prefix-new/' ), $rows );
+		$this->assertArrayNotHasKey( home_url( '/custom-prefix/' ), $rows );
+		unset( $GLOBALS['fair_redirect_test_options_pages'] );
 	}
 
 	public function test_the_weekly_scan_runs_only_while_the_setting_is_on(): void {

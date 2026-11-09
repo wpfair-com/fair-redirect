@@ -67,7 +67,15 @@ class Link_Scan {
 		add_action(
 			'acf/save_post',
 			static function ( $post_id ): void {
-				if ( 'options' === $post_id && 'idle' !== self::state()['phase'] ) {
+				if ( 'idle' === self::state()['phase'] ) {
+					return;
+				}
+				// A form that saves only fields (acf_form()) fires no save_post afterwards.
+				if ( is_numeric( $post_id ) ) {
+					if ( ! wp_is_post_revision( (int) $post_id ) && ! wp_is_post_autosave( (int) $post_id ) ) {
+						self::scan_post( (int) $post_id );
+					}
+				} elseif ( in_array( $post_id, self::option_prefixes(), true ) ) {
 					self::scan_options();
 				}
 			},
@@ -290,14 +298,37 @@ class Link_Scan {
 	 */
 	public static function scan_options(): void {
 		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- every option of ACF's options pages at once; the options API cannot select by prefix.
-		$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT option_name, option_value FROM %i WHERE option_name LIKE %s OR option_name LIKE %s', $wpdb->options, $wpdb->esc_like( 'options_' ) . '%', $wpdb->esc_like( '_options_' ) . '%' ), ARRAY_A );
 		$meta = array();
-		foreach ( $rows as $row ) {
-			// The same shape as post meta: options_K is the value, _options_K the field key.
-			$meta[ (string) preg_replace( '/^(_?)options_/', '$1', (string) $row['option_name'] ) ] = array( $row['option_value'] );
+		foreach ( self::option_prefixes() as $prefix ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- every option of one options page at once; the options API cannot select by prefix.
+			$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT option_name, option_value FROM %i WHERE option_name LIKE %s OR option_name LIKE %s', $wpdb->options, $wpdb->esc_like( $prefix . '_' ) . '%', $wpdb->esc_like( '_' . $prefix . '_' ) . '%' ), ARRAY_A );
+			foreach ( $rows as $row ) {
+				// The same shape as post meta: options_K is the value, _options_K the field key. The full option
+				// name is the place, so the label finds its field again.
+				$meta[ (string) $row['option_name'] ] = array( $row['option_value'] );
+			}
 		}
 		self::store( 'option', 0, self::acf_fields( $meta, home_url( '/' ) ) );
+	}
+
+	/**
+	 * Where ACF options pages store their values: `options`, and the storage ID of every options page
+	 * registered with its own (`post_id` => `options2`). Numeric IDs and `user_…` or `term_…` belong to
+	 * posts, users and terms.
+	 *
+	 * @return string[]
+	 */
+	private static function option_prefixes(): array {
+		$prefixes = array( 'options' );
+		if ( function_exists( 'acf_get_options_pages' ) ) {
+			foreach ( (array) acf_get_options_pages() as $page ) {
+				$id = is_array( $page ) ? (string) ( $page['post_id'] ?? '' ) : '';
+				if ( '' !== $id && ! is_numeric( $id ) && ! preg_match( '/^(user|term|comment|widget|block)_/', $id ) && preg_match( '/^[a-z0-9_-]+$/i', $id ) ) {
+					$prefixes[] = $id;
+				}
+			}
+		}
+		return array_values( array_unique( $prefixes ) );
 	}
 
 	/**
@@ -339,12 +370,14 @@ class Link_Scan {
 			foreach ( $blocks as $block ) {
 				$name = (string) ( $block['blockName'] ?? '' );
 				if ( str_starts_with( $name, 'acf/' ) && is_array( $block['attrs']['data'] ?? null ) ) {
-					foreach ( $block['attrs']['data'] as $key => $value ) {
+					$data = $block['attrs']['data'];
+					foreach ( $data as $key => $value ) {
 						if ( str_starts_with( (string) $key, '_' ) ) {
 							continue;
 						}
 						foreach ( self::values( $value, $base ) as $link ) {
-							$links[] = $link + array( 'place' => $name . ' ' . $key );
+							// Block name, field name and, when ACF stored it, the field key for the label.
+							$links[] = $link + array( 'place' => trim( $name . ' ' . $key . ' ' . ( is_string( $data[ '_' . $key ] ?? null ) ? $data[ '_' . $key ] : '' ) ) );
 						}
 					}
 				}
@@ -1072,11 +1105,13 @@ class Link_Scan {
 			return '';
 		}
 		if ( str_starts_with( $place, 'acf/' ) ) {
-			list( $block, $field ) = array_pad( explode( ' ', $place, 2 ), 2, '' );
+			list( $block, $field, $key ) = array_pad( explode( ' ', $place, 3 ), 3, '' );
+			$acf                         = function_exists( 'acf_get_field' ) && str_starts_with( $key, 'field_' ) ? acf_get_field( $key ) : null;
+			$field                       = is_array( $acf ) && ! empty( $acf['label'] ) ? $acf['label'] : $field;
 			/* translators: 1: block name, such as acf/hero, 2: field name */
 			return sprintf( __( 'Block %1$s, field %2$s', 'fair-redirect' ), $block, $field );
 		}
-		$key   = 'option' === $type ? (string) get_option( '_options_' . $place ) : (string) get_post_meta( $id, '_' . $place, true );
+		$key   = 'option' === $type ? (string) get_option( '_' . $place ) : (string) get_post_meta( $id, '_' . $place, true );
 		$field = function_exists( 'acf_get_field' ) && '' !== $key ? acf_get_field( $key ) : null;
 		$name  = is_array( $field ) && ! empty( $field['label'] ) && $field['label'] !== $place ? $field['label'] . ' (' . $place . ')' : $place;
 		/* translators: %s: name of an ACF field */

@@ -3259,7 +3259,7 @@ msgid "On removes every redirect, the 404 log and the statistics when you delete
 msgstr "Eingeschaltet werden alle Weiterleitungen, das 404-Protokoll und die Statistik entfernt, wenn Sie Fair Redirect löschen. Ausgeschaltet bleiben sie für eine Neuinstallation erhalten."
 
 #. translators: 1: menu item label, 2: menu name
-#: src/class-link-scan.php:1048
+#: src/class-link-scan.php:1081
 #, php-format
 msgid "%1$s (menu %2$s)"
 msgstr "%1$s (Menü %2$s)"
@@ -3437,18 +3437,18 @@ msgstr "Links jede Woche scannen"
 msgid "Reads posts, pages and menus for links and images and checks where they lead. Your server sends one request to each linked site, without any visitor data. Broken links show up next to the 404 errors. Off sends nothing; you can still scan by hand there."
 msgstr "Liest Beiträge, Seiten und Menüs nach Links und Bildern aus und prüft, wohin sie führen. Ihr Server sendet eine Anfrage an jede verlinkte Website, ohne Besucherdaten. Defekte Links erscheinen bei den 404-Fehlern. Aus sendet nichts; scannen können Sie dort trotzdem von Hand."
 
-#: src/class-link-scan.php:1035
+#: src/class-link-scan.php:1068
 msgid "ACF options"
 msgstr "ACF-Optionen"
 
 #. translators: 1: block name, such as acf/hero, 2: field name
-#: src/class-link-scan.php:1077
+#: src/class-link-scan.php:1112
 #, php-format
 msgid "Block %1$s, field %2$s"
 msgstr "Block %1$s, Feld %2$s"
 
 #. translators: %s: name of an ACF field
-#: src/class-link-scan.php:1083
+#: src/class-link-scan.php:1118
 #, php-format
 msgid "Field %s"
 msgstr "Feld %s"
