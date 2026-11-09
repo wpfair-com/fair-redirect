@@ -121,10 +121,10 @@ class Conditions {
 			$type     = $types[ $condition['type'] ];
 			$operator = in_array( $condition['operator'] ?? '', $type['operators'], true ) ? $condition['operator'] : $type['operators'][0];
 			$value    = self::value( $condition['type'], sanitize_text_field( (string) ( $condition['value'] ?? '' ) ) );
-			if ( isset( $type['values'] ) && ! isset( $type['values'][ $value ] ) ) {
-				$value = (string) array_key_first( $type['values'] );
-			}
-			if ( '' === $value ) {
+			// A value outside the type's list (a role that is gone) is left out, never replaced by the first one:
+			// that would turn a role condition into an administrator-only redirect. Redirect_Store::validate()
+			// then refuses the redirect.
+			if ( '' === $value || ( isset( $type['values'] ) && ! isset( $type['values'][ $value ] ) ) ) {
 				continue;
 			}
 			$clean[] = array(
