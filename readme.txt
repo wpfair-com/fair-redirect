@@ -57,7 +57,7 @@ Free. No paid version. No ads. No tracking. No account needed.
 
 = Source code =
 
-The plugin ships its admin page built. The source code (TypeScript, styles, build tools and tests) is public at https://github.com/wpfair-com/fair-redirects; `pnpm install && pnpm build` builds it. Bugs and translations are welcome there.
+The plugin ships its admin page built. The source code (TypeScript, styles, build tools and tests) is public at https://github.com/wpfair-com/fair-redirect; `pnpm install && pnpm build` builds it. Bugs and translations are welcome there.
 
 == Frequently Asked Questions ==
 
@@ -131,4 +131,4 @@ No IP addresses are stored. Nothing identifies a visitor.
 * Added: import from 27 plugins, CSV and JSON; export to CSV, JSON, Apache and Nginx.
 * Added: WP-CLI commands and REST API.
 
-Full history: https://github.com/wpfair-com/fair-redirects/releases
+Full history: https://github.com/wpfair-com/fair-redirect/releases
