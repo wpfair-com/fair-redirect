@@ -6,7 +6,7 @@ Fair Redirect is a WordPress plugin that redirects old URLs to new ones, shorten
 
 ## Get started
 
-1. Install Fair Redirect: in WordPress under Plugins › Add New, or upload the ZIP of a [release](https://github.com/wpfair-com/fair-redirects/releases).
+1. Install Fair Redirect: in WordPress under Plugins › Add New, or upload the ZIP of a [release](https://github.com/wpfair-com/fair-redirect/releases).
 2. Activate it. If another redirect plugin has data on your site, the Plugins screen offers to import it.
 3. Open Fair Redirect in the admin menu and add a redirect: the old URL, the new URL, done.
 4. After a few days, open the 404 errors tab and redirect what visitors did not find.
@@ -50,7 +50,7 @@ Redirection, Rank Math, Yoast SEO Premium, All in One SEO Pro, SEOPress, SiteSEO
 
 The import only reads: the other plugin's data stays as it is, you see every redirect before it comes in, and an import can be undone as a whole. Where each plugin stores its data: [docs/IMPORT-SOURCES.md](docs/IMPORT-SOURCES.md).
 
-The All in One SEO Pro importer is checked against the admin code of version 4.4.5.1. Its 404 log is stored by a separate addon whose format is not public, so it is read only when it has the columns Fair Redirect expects ([#21](https://github.com/wpfair-com/fair-redirects/issues/21)). If you use it, an export of that table helps.
+The All in One SEO Pro importer is checked against the admin code of version 4.4.5.1. Its 404 log is stored by a separate addon whose format is not public, so it is read only when it has the columns Fair Redirect expects ([#21](https://github.com/wpfair-com/fair-redirect/issues/21)). If you use it, an export of that table helps.
 
 ## For developers
 
@@ -94,7 +94,7 @@ Local WordPress in Docker, tests, translations and releases: [docs/DEVELOPMENT.m
 
 ## Contributing
 
-Bug reports and ideas are welcome as [issues](https://github.com/wpfair-com/fair-redirects/issues). For a pull request, open an issue first, so we can agree on the approach. Commits follow [Conventional Commits](https://www.conventionalcommits.org/); a pull request needs green CI (coding standards, tests, Plugin Check).
+Bug reports and ideas are welcome as [issues](https://github.com/wpfair-com/fair-redirect/issues). For a pull request, open an issue first, so we can agree on the approach. Commits follow [Conventional Commits](https://www.conventionalcommits.org/); a pull request needs green CI (coding standards, tests, Plugin Check).
 
 Ask questions about using the plugin in its support forum on WordPress.org.
 

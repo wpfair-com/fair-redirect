@@ -150,7 +150,7 @@ The Redirects list (bulk action "Export for the web server"), the Tools tab (all
 
 ## Decisions
 
-- 2026-11-03: Slug `fair-redirect`, display name Fair Redirect, as decided in Notion on 02.11. and confirmed by Chris; the repository keeps the name `fair-redirects`. #41.
+- 2026-11-03: Slug `fair-redirect`, display name Fair Redirect, as decided in Notion on 02.11. and confirmed by Chris. #41. On 2026-11-09 the repository was renamed from `fair-redirects` to `fair-redirect` to match the slug; GitHub forwards the old URLs.
 - 2026-11-03: The feature set of the earlier prototype (`_archiv/fair-plugins-test/fair-redirects`) is rebuilt on the boilerplate, not copied. Minimum PHP 8.2 and WordPress 7.0 instead of 7.4 and 6.2.
 - 2026-11-03: Own tables instead of posts or options: one indexed lookup per page view, regardless of the number of redirects. Pattern redirects in an autoloaded option, so they cost no query.
 - 2026-11-04: The lookup cache holds a filter of the exact hashes and compiled, indexed patterns (#46). A page view without a redirect costs no query; the cache is autoloaded only up to 100 KB, so thousands of patterns do not weigh on admin, REST and cron requests.
