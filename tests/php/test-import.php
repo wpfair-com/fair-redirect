@@ -196,6 +196,41 @@ class Test_Import extends WP_UnitTestCase {
 		$this->assertSame( 2, Error_Store::count() );
 	}
 
+	public function test_a_redirection_role_rule_for_a_missing_role_is_skipped_with_a_reason(): void {
+		global $wpdb;
+		$this->redirection_fixture();
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- test fixture in Redirection's format.
+		foreach ( array(
+			'/staff' => 'editor',
+			'/club'  => 'customer',
+		) as $url => $role ) {
+			$wpdb->insert(
+				$wpdb->prefix . 'redirection_items',
+				array(
+					'url'         => $url,
+					'regex'       => 0,
+					'action_type' => 'url',
+					'match_type'  => 'role',
+					'action_code' => 301,
+					'action_data' => serialize(
+						array(
+							'role'        => $role,
+							'url_from'    => '/inside',
+							'url_notfrom' => '',
+						)
+					),
+					'group_id'    => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE module_id = 1', $wpdb->prefix . 'redirection_groups' ) ),
+				)
+			);
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize
+		$totals  = Importer::run_all( Importer::source( 'redirection' ) );
+		$sources = array_column( Redirect_Store::query(), 'conditions', 'source' );
+		$this->assertSame( 'editor', $sources['/staff'][0]['value'] );
+		$this->assertArrayNotHasKey( '/club', $sources, 'Never imported as an administrator-only redirect.' );
+		$this->assertNotEmpty( array_filter( array_keys( $totals['reasons'] ), static fn( $reason ) => str_contains( $reason, 'customer' ) ) );
+	}
+
 	public function test_a_second_import_finds_everything_present_and_undo_removes_exactly_the_import(): void {
 		$this->redirection_fixture();
 		Redirect_Store::insert(

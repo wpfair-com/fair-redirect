@@ -829,16 +829,40 @@ class Test_Redirects extends WP_UnitTestCase {
 				),
 			)
 		);
+		$this->assertSame( array(), $clean, 'Unknown types and values outside the list are left out, never replaced.' );
 		$this->assertSame(
 			array(
 				array(
 					'type'     => 'device',
 					'operator' => 'is',
-					'value'    => 'mobile',
+					'value'    => 'desktop',
 				),
 			),
-			$clean
+			Conditions::sanitize(
+				array(
+					array(
+						'type'     => 'device',
+						'operator' => 'bogus',
+						'value'    => 'desktop',
+					),
+				)
+			)
 		);
+		// A role that does not exist would have become "administrator"; the redirect is refused instead.
+		$result = Redirect_Store::insert(
+			array(
+				'source'     => '/members',
+				'target'     => '/join',
+				'conditions' => array(
+					array(
+						'type'  => 'role',
+						'value' => 'customer',
+					),
+				),
+			)
+		);
+		$this->assertWPError( $result );
+		$this->assertSame( 'fair_redirect_conditions', $result->get_error_code() );
 	}
 
 	public function test_delete_by_origin_removes_exactly_those_rows(): void {

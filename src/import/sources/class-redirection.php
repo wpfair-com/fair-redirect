@@ -201,6 +201,17 @@ class Redirection extends Source {
 					$this->text( $data['logged_out'] ?? '' )
 				);
 			case 'role':
+				// A missing role would make the condition, and with it the redirect, invalid.
+				if ( ! wp_roles()->is_role( (string) ( $data['role'] ?? '' ) ) ) {
+					return $this->skip(
+						$source,
+						sprintf(
+							/* translators: %s: user role */
+							__( 'The user role %s of this rule does not exist on this site. Create the redirect by hand with a role that exists.', 'fair-redirect' ),
+							(string) ( $data['role'] ?? '' )
+						)
+					);
+				}
 				return $pair(
 					array(
 						'type'  => 'role',
