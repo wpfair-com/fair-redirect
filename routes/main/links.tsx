@@ -495,7 +495,13 @@ export function BrokenLinks( {
 							href={ settingsUrl.toString() }
 							onClick={ ( event ) => {
 								// A new tab or window opens the URL itself.
-								if ( event.metaKey || event.ctrlKey ) {
+								if (
+									event.button !== 0 ||
+									event.metaKey ||
+									event.ctrlKey ||
+									event.shiftKey ||
+									event.altKey
+								) {
 									return;
 								}
 								event.preventDefault();

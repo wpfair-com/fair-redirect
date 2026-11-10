@@ -45,7 +45,7 @@ function fair_redirect_settings_defaults(): array {
 		// Access and uninstall.
 		// Target check (#60): ask external targets once a week; off by default, it sends requests.
 		'check_targets'   => false,
-		// Broken links (#89): scan the content and ask the linked sites once a week; off, it sends requests.
+		// Broken links (#89): scan the content once a week; links to other sites only with check_external.
 		'check_links'     => false,
 		// Every scan, by hand or weekly, also asks the linked sites; off, it checks only links within the site.
 		'check_external'  => false,
