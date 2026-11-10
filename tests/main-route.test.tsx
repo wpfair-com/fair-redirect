@@ -390,6 +390,26 @@ const handler = async ( options: APIFetchOptions ) => {
 								view_url: 'http://example.org/hello-world/',
 							},
 						},
+						{
+							// A link that passes a redirect, e.g. after "Redirect": not under the default filter.
+							id: 6,
+							url: 'http://example.org/moved-page/',
+							internal: true,
+							kind: 'link',
+							status: 301,
+							problem: 'redirect',
+							location: 'http://example.org/new-page/',
+							checked: '2026-11-09T10:00:05Z',
+							ignored: false,
+							found_in: {
+								type: 'post',
+								id: 1,
+								title: 'Hello world',
+								edit_url:
+									'/wp-admin/post.php?post=1&action=edit',
+								view_url: 'http://example.org/hello-world/',
+							},
+						},
 					]
 				: [],
 			summary: {
@@ -914,12 +934,23 @@ test( 'the 404 tab shows only the 404 log, broken links have their own tab', asy
 	] );
 } );
 
-test( 'the broken links tab sends to the settings while the weekly scan is off', async () => {
+test( 'the broken links tab sends to the weekly scan setting while it is off, and marks it', async () => {
 	open( 'broken-links' );
 	expect( await screen.findByText( 'The weekly scan is off.' ) ).toBeTruthy();
 	fireEvent.click( screen.getByRole( 'button', { name: 'Open settings' } ) );
 	expect( screen.getByRole( 'tab', { selected: true } ).textContent ).toBe(
 		'Settings'
+	);
+	expect( window.location.hash ).toBe( '#weekly-checks' );
+	await waitFor( () =>
+		expect(
+			document
+				.getElementById( 'weekly-checks' )
+				?.classList.contains( 'is-highlighted' )
+		).toBe( true )
+	);
+	expect( document.getElementById( 'weekly-checks' )?.textContent ).toContain(
+		'Scan links every week'
 	);
 } );
 
@@ -954,7 +985,25 @@ test( 'the broken links tab scans the content', async () => {
 	fireEvent.click( buttons[ 0 ] );
 	fireEvent.click( buttons[ buttons.length - 1 ] );
 	expect( await screen.findByText( 'Not found (404)' ) ).toBeTruthy();
-	expect( screen.getByText( 'Hello world' ) ).toBeTruthy();
+	// The list opens on the broken links; one that passes a redirect waits under its filter (#110).
+	expect( screen.queryByText( 'Redirects (301)' ) ).toBeNull();
+	expect( screen.getByText( 'Internal' ) ).toBeTruthy();
+	// The link and the post it is in both open the editor in a new tab.
+	const edits = screen
+		.getAllByRole( 'link' )
+		.filter(
+			( link ) =>
+				link.getAttribute( 'href' ) ===
+				'/wp-admin/post.php?post=1&action=edit'
+		);
+	expect( edits.map( ( link ) => link.textContent ) ).toEqual( [
+		expect.stringContaining( 'http://example.org/lost-page/' ),
+		expect.stringContaining( 'Hello world' ),
+	] );
+	expect( edits[ 0 ].textContent ).toContain( 'Edit Hello world' );
+	for ( const link of edits ) {
+		expect( link.getAttribute( 'target' ) ).toBe( '_blank' );
+	}
 	expect(
 		screen.getByText( /1 link to another site is not checked/ )
 	).toBeTruthy();
@@ -972,4 +1021,33 @@ test( 'the broken links tab scans the content', async () => {
 	await waitFor( () =>
 		expect( snackbars() ).toContain( 'Scan done, 4 links checked.' )
 	);
+} );
+
+test( 'one scan button: the checkbox adds the links to other sites', async () => {
+	open( 'broken-links' );
+	await screen.findByText( 'No scan yet' );
+	expect(
+		screen.queryByRole( 'button', {
+			name: 'Scan with links to other sites',
+		} )
+	).toBeNull();
+	fireEvent.click(
+		screen.getByRole( 'checkbox', {
+			name: 'Also check links to other sites',
+		} )
+	);
+	fireEvent.click(
+		screen.getAllByRole( 'button', { name: 'Scan links' } )[ 0 ]
+	);
+	await waitFor( () =>
+		expect( snackbars() ).toContain( 'Scan done, 4 links checked.' )
+	);
+	expect(
+		posts
+			.filter( ( post ) => post.path === '/fair-redirect/v1/links/scan' )
+			.map( ( post ) => post.data )
+	).toEqual( [
+		{ start: true, external: true },
+		{ start: false, external: true },
+	] );
 } );

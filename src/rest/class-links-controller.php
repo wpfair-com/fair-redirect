@@ -116,6 +116,10 @@ class Links_Controller extends Controller {
 		$found = array();
 		$items = array();
 		foreach ( Link_Scan::problems() as $row ) {
+			// The SQL of problems() cannot tell the site's own short links, which redirect by design.
+			if ( '' === Link_Scan::problem( (int) $row['status'], (bool) $row['internal'], (string) $row['url'] ) ) {
+				continue;
+			}
 			$key = $row['object_type'] . ':' . $row['object_id'];
 			if ( ! isset( $found[ $key ] ) ) {
 				$found[ $key ] = Link_Scan::found_in( (string) $row['object_type'], (int) $row['object_id'] );
@@ -268,7 +272,7 @@ class Links_Controller extends Controller {
 			'internal' => (bool) $row['internal'],
 			'kind'     => (string) $row['kind'],
 			'status'   => (int) $row['status'],
-			'problem'  => Link_Scan::problem( (int) $row['status'], (bool) $row['internal'] ),
+			'problem'  => Link_Scan::problem( (int) $row['status'], (bool) $row['internal'], (string) $row['url'] ),
 			'location' => (string) $row['location'],
 			'checked'  => null === $row['checked'] ? null : str_replace( ' ', 'T', (string) $row['checked'] ) . 'Z',
 			'ignored'  => (bool) $row['ignored'],
