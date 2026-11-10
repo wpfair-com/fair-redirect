@@ -105,7 +105,13 @@ function Main() {
 		tabs.push( {
 			id: 'settings',
 			label: __( 'Settings', 'fair-redirect' ),
-			content: <SettingsTab form={ form } onChanged={ changed } />,
+			content: (
+				<SettingsTab
+					form={ form }
+					onChanged={ changed }
+					refresh={ refresh }
+				/>
+			),
 			width: 'narrow',
 			footer: (
 				<SaveBar

@@ -33,6 +33,7 @@ require_once __DIR__ . '/rest/class-tools-controller.php';
 require_once __DIR__ . '/rest/class-import-controller.php';
 require_once __DIR__ . '/rest/class-trace-controller.php';
 require_once __DIR__ . '/rest/class-links-controller.php';
+require_once __DIR__ . '/rest/class-system-info-controller.php';
 
 Fair\Redirect\Redirector::init();
 Fair\Redirect\Stats::init();
@@ -73,6 +74,7 @@ add_action(
 		( new Fair\Redirect\Rest\Import_Controller() )->register_routes();
 		( new Fair\Redirect\Rest\Trace_Controller() )->register_routes();
 		( new Fair\Redirect\Rest\Links_Controller() )->register_routes();
+		( new Fair\Redirect\Rest\System_Info_Controller() )->register_routes();
 	}
 );
 

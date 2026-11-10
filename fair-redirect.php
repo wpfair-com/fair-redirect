@@ -24,6 +24,7 @@ define( 'FAIR_REDIRECT_FILE', __FILE__ );
 require_once __DIR__ . '/src/settings.php';
 require_once __DIR__ . '/src/schema.php';
 require_once __DIR__ . '/src/plugin.php';
+require_once __DIR__ . '/src/system-info.php';
 
 register_activation_hook( __FILE__, 'fair_redirect_activate' );
 register_deactivation_hook( __FILE__, 'fair_redirect_deactivate' );

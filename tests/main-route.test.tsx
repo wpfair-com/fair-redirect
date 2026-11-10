@@ -79,6 +79,10 @@ let stillActive = false;
 let linkSteps = 0;
 // /wp/v2/settings answers 403, as for a user without manage_options.
 let settingsDenied = false;
+// fair-redirect/v1/system-info fails once, as on a dropped connection.
+let systemInfoFails = false;
+// Every path the page asked for.
+let requested: string[] = [];
 
 const handler = async ( options: APIFetchOptions ) => {
 	// apiFetch sends DELETE and PUT as POST with an override header.
@@ -89,6 +93,7 @@ const handler = async ( options: APIFetchOptions ) => {
 		options.method ??
 		'GET';
 	const path = ( options.path ?? '' ).replace( /[?&]_locale=user/, '' );
+	requested.push( path );
 	if ( method !== 'GET' ) {
 		posts.push( { path, data: options.data } );
 	}
@@ -143,6 +148,13 @@ const handler = async ( options: APIFetchOptions ) => {
 					]
 				: [],
 		};
+	}
+	if ( path === '/fair-redirect/v1/system-info' ) {
+		if ( systemInfoFails ) {
+			systemInfoFails = false;
+			throw { code: 'fetch_error', message: 'You are probably offline.' };
+		}
+		return { text: 'WordPress: 7.1\nRedirects: 3\n' };
 	}
 	if ( path.startsWith( '/fair-redirect/v1/trace' ) ) {
 		if ( method === 'POST' ) {
@@ -431,6 +443,8 @@ beforeEach( () => {
 	keepPrefix = false;
 	tracing = false;
 	linkSteps = 0;
+	systemInfoFails = false;
+	requested = [];
 	apiFetch.setFetchHandler( handler );
 } );
 afterEach( cleanup );
@@ -567,6 +581,120 @@ test( 'settings: a prefix that hides a page is reported', async () => {
 	expect(
 		await screen.findByText( /The prefix \/shop\/ is the URL of a page/ )
 	).toBeTruthy();
+} );
+
+test( 'settings: the system information loads with the tab and comes before the danger zone, the last block', async () => {
+	open( 'settings' );
+	const field = ( await screen.findByRole( 'textbox', {
+		name: 'System information',
+	} ) ) as HTMLTextAreaElement;
+	expect( field.value ).toBe( 'WordPress: 7.1\nRedirects: 3\n' );
+	expect( field.readOnly ).toBe( true );
+	const groups = [
+		...document.querySelectorAll< HTMLElement >(
+			'[data-fair-settings-group]'
+		),
+	].map( ( group ) => group.dataset.fairSettingsGroup );
+	expect( groups.slice( -2 ) ).toEqual( [
+		'System information',
+		'Danger zone',
+	] );
+} );
+
+test( 'settings: the system information loads once when the tab opens and again after a save', async () => {
+	open( 'settings' );
+	await screen.findByRole( 'textbox', { name: 'System information' } );
+	const count = () =>
+		requested.filter( ( p ) => p === '/fair-redirect/v1/system-info' )
+			.length;
+	expect( count() ).toBe( 1 );
+	fireEvent.click( screen.getByRole( 'switch', { name: 'Log bots too' } ) );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
+	await waitFor( () => expect( stored.log_bots ).toBe( true ) );
+	await waitFor( () => expect( count() ).toBe( 2 ) );
+} );
+
+test( 'settings: a failed system information request shows the error and Try again loads it', async () => {
+	systemInfoFails = true;
+	open( 'settings' );
+	expect(
+		await screen.findByText( 'You are probably offline.' )
+	).toBeTruthy();
+	expect(
+		screen.queryByRole( 'textbox', { name: 'System information' } )
+	).toBeNull();
+	fireEvent.click( screen.getByRole( 'button', { name: /Try again/ } ) );
+	expect(
+		await screen.findByRole( 'textbox', { name: 'System information' } )
+	).toBeTruthy();
+} );
+
+test( 'other tabs do not request the system information', async () => {
+	open( 'overview' );
+	await screen.findByRole( 'tab', { name: 'Overview' } );
+	await new Promise( ( resolve ) => setTimeout( resolve, 50 ) );
+	expect( requested ).not.toContain( '/fair-redirect/v1/system-info' );
+} );
+
+const deleteSwitch = () =>
+	screen.getByRole( 'switch', {
+		name: 'Delete redirects when the plugin is deleted',
+	} );
+
+test( 'settings: turning on Delete redirects asks for the typed word; Cancel and a wrong word keep it off', async () => {
+	open( 'settings' );
+	// While the dialog is open the page behind it is hidden from the accessibility tree: keep the element.
+	const remove = await screen.findByRole( 'switch', {
+		name: 'Delete redirects when the plugin is deleted',
+	} );
+	fireEvent.click( remove );
+	let dialog = await screen.findByRole( 'alertdialog' );
+	expect( dialog.textContent ).toContain( 'removed for good' );
+	fireEvent.click(
+		within( dialog ).getByRole( 'button', { name: 'Cancel' } )
+	);
+	await waitFor( () =>
+		expect( screen.queryByRole( 'alertdialog' ) ).toBeNull()
+	);
+	expect( remove.getAttribute( 'aria-checked' ) ).toBe( 'false' );
+
+	fireEvent.click( remove );
+	dialog = await screen.findByRole( 'alertdialog' );
+	fireEvent.change( within( dialog ).getByRole( 'textbox' ), {
+		target: { value: 'nope' },
+	} );
+	fireEvent.click(
+		within( dialog ).getByRole( 'button', { name: 'Turn on deletion' } )
+	);
+	await within( dialog ).findByText( 'Type delete to confirm.' );
+	expect( remove.getAttribute( 'aria-checked' ) ).toBe( 'false' );
+	fireEvent.change( within( dialog ).getByRole( 'textbox' ), {
+		target: { value: 'delete' },
+	} );
+	fireEvent.click(
+		within( dialog ).getByRole( 'button', { name: 'Turn on deletion' } )
+	);
+	await waitFor( () =>
+		expect( screen.queryByRole( 'alertdialog' ) ).toBeNull()
+	);
+	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
+	await waitFor( () => expect( stored.delete_data ).toBe( true ) );
+} );
+
+test( 'settings: turning Delete redirects off asks nothing', async () => {
+	stored = { ...toStored( DEFAULTS ), delete_data: true };
+	open( 'settings' );
+	await screen.findByRole( 'switch', {
+		name: 'Delete redirects when the plugin is deleted',
+	} );
+	expect( deleteSwitch().getAttribute( 'aria-checked' ) ).toBe( 'true' );
+	fireEvent.click( deleteSwitch() );
+	expect( screen.queryByRole( 'alertdialog' ) ).toBeNull();
+	expect( deleteSwitch().getAttribute( 'aria-checked' ) ).toBe( 'false' );
+	// Back to the saved state: no question either.
+	fireEvent.click( deleteSwitch() );
+	expect( screen.queryByRole( 'alertdialog' ) ).toBeNull();
+	expect( deleteSwitch().getAttribute( 'aria-checked' ) ).toBe( 'true' );
 } );
 
 test( 'the import action in a row menu imports that row only', async () => {

@@ -1,5 +1,6 @@
 /**
- * The Settings tab (#15): one SettingRow per setting, one save bar, the danger zone last.
+ * The Settings tab (#15): one SettingRow per setting, one save bar, the system information for support,
+ * the danger zone last.
  */
 import apiFetch from '@wordpress/api-fetch';
 import { useDispatch } from '@wordpress/data';
@@ -13,6 +14,8 @@ import {
 	TextareaControl,
 } from '@wordpress/ui';
 import {
+	ConfirmDialog,
+	CopyField,
 	DangerAction,
 	DangerZone,
 	errorMessage,
@@ -20,7 +23,9 @@ import {
 	Select,
 	SettingRow,
 	SettingsGroup,
+	SkeletonBlock,
 	ToggleRow,
+	useCached,
 	ViewState,
 } from '../../src/patterns';
 import { api, NS } from './api';
@@ -141,11 +146,19 @@ export type SettingsForm = ReturnType< typeof useSettingsForm >;
 export function SettingsTab( {
 	form,
 	onChanged,
+	refresh,
 }: {
 	form: SettingsForm;
 	onChanged: () => void;
+	/** Bumped after every save and every change of the data; reloads the system information. */
+	refresh: number;
 } ) {
-	const { state, draft, set, load, saveError, errors } = form;
+	const { state, saved, draft, set, load, saveError, errors } = form;
+	const [ confirmDelete, setConfirmDelete ] = useState( false );
+	// Loaded when the tab opens, not with the page: it counts the rows of the plugin's tables. Reloaded
+	// after a save or a cleared log, so the copied text is current. Not on `saved`: that also changes when
+	// the settings first load, which would ask twice when the page opens on this tab.
+	const info = useCached( 'system-info', api.systemInfo, [ refresh ] );
 	const [ roles, setRoles ] = useState< Record< string, string > >( {} );
 	// Country sources that carry a country on this request (Conditions::detected_sources()).
 	const [ detected, setDetected ] = useState< string[] >( [] );
@@ -625,26 +638,54 @@ export function SettingsTab( {
 				</SettingsGroup>
 
 				<SettingsGroup
-					title={ __( 'Deleting the plugin', 'fair-redirect' ) }
+					title={ __( 'System information', 'fair-redirect' ) }
 					description={ __(
-						'What stays when you delete Fair Redirect on the Plugins screen.',
+						'Copy it into a support request. It holds no passwords and no personal data.',
 						'fair-redirect'
 					) }
 				>
-					{ toggle(
-						'delete_data',
-						__(
-							'Delete redirects when the plugin is deleted',
-							'fair-redirect'
-						),
-						__(
-							'On removes every redirect, the 404 log and the statistics when you delete Fair Redirect. Off keeps them for a reinstall.',
-							'fair-redirect'
-						)
-					) }
+					{ /* Same spacing as a setting row, so the text area does not touch the card head. */ }
+					<div className="fair-setting fair-setting--stacked">
+						{ info.error && (
+							<ErrorNotice
+								message={ info.error }
+								onRetry={ info.reload }
+							/>
+						) }
+						{ info.loading && <SkeletonBlock rows={ 4 } /> }
+						{ info.data && (
+							<CopyField
+								label={ __(
+									'System information',
+									'fair-redirect'
+								) }
+								hideLabelFromVision
+								value={ info.data.text }
+								rows={ 10 }
+							/>
+						) }
+					</div>
 				</SettingsGroup>
 
+				{ /* Data loss: the last block, and turning deletion on asks twice (design.md). */ }
 				<DangerZone>
+					<ToggleRow
+						label={ __(
+							'Delete redirects when the plugin is deleted',
+							'fair-redirect'
+						) }
+						description={ __(
+							'On removes every redirect, the 404 log and the statistics when you delete Fair Redirect. Off keeps them for a reinstall.',
+							'fair-redirect'
+						) }
+						checked={ draft.delete_data }
+						onChange={ ( deleteData: boolean ) =>
+							// Asks only when it turns deletion on; back to the saved state needs no question.
+							deleteData && ! saved.delete_data
+								? setConfirmDelete( true )
+								: set( { delete_data: deleteData } )
+						}
+					/>
 					<DangerAction
 						title={ __( 'Clear the 404 log', 'fair-redirect' ) }
 						description={ __(
@@ -656,7 +697,10 @@ export function SettingsTab( {
 							'Every 404 entry is deleted, including ignored and fixed ones.',
 							'fair-redirect'
 						) }
-						confirmWord={ __( 'clear', 'fair-redirect' ) }
+						confirmWord={
+							/* translators: a short word the user types to confirm; in capitals where the script has them */
+							__( 'clear', 'fair-redirect' )
+						}
 						onConfirm={ async () => {
 							await api.clearErrors();
 							onChanged();
@@ -676,7 +720,10 @@ export function SettingsTab( {
 							'Clicks per day, referring domains and every counter are deleted.',
 							'fair-redirect'
 						) }
-						confirmWord={ __( 'delete', 'fair-redirect' ) }
+						confirmWord={
+							/* translators: a short word the user types to confirm; in capitals where the script has them */
+							__( 'delete', 'fair-redirect' )
+						}
 						onConfirm={ async () => {
 							await apiFetch( {
 								path: `${ NS }/stats`,
@@ -686,6 +733,25 @@ export function SettingsTab( {
 						} }
 					/>
 				</DangerZone>
+				<ConfirmDialog
+					open={ confirmDelete }
+					onOpenChange={ setConfirmDelete }
+					irreversible
+					title={ __(
+						'Delete all data with the plugin?',
+						'fair-redirect'
+					) }
+					description={ __(
+						'When you delete Fair Redirect on the Plugins screen, its redirects, short links, 404 log, statistics and settings are removed for good.',
+						'fair-redirect'
+					) }
+					confirmLabel={ __( 'Turn on deletion', 'fair-redirect' ) }
+					confirmWord={
+						/* translators: a short word the user types to confirm; in capitals where the script has them */
+						__( 'delete', 'fair-redirect' )
+					}
+					onConfirm={ () => set( { delete_data: true } ) }
+				/>
 			</Stack>
 		</ViewState>
 	);
