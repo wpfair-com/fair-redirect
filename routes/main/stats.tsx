@@ -8,10 +8,15 @@ import { useEffect, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { Stack, Text } from '@wordpress/ui';
 import type React from 'react';
-import { FactList, SkeletonBlock } from '../../src/patterns';
-import { api, message } from './api';
+import {
+	errorMessage,
+	FactList,
+	formatDate,
+	formatNumber,
+	SkeletonBlock,
+} from '../../src/patterns';
+import { api } from './api';
 import type { DayStat, Redirect, RedirectStats } from './api';
-import { formatDate, formatNumber } from './labels';
 
 const DAYS = 30;
 
@@ -271,7 +276,7 @@ export function StatsPanel( { redirect }: { redirect: Redirect } ) {
 		setStats( null );
 		setError( '' );
 		api.stats( redirect.id, DAYS ).then( setStats, ( e ) =>
-			setError( message( e ) )
+			setError( errorMessage( e ) )
 		);
 	}, [ redirect.id ] );
 

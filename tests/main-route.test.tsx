@@ -13,7 +13,7 @@ import { select } from '@wordpress/data';
 import { store as noticesStore } from '@wordpress/notices';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { stage as Main } from '../routes/main/stage';
-import { clearCache } from '../routes/main/cache';
+import { clearCache } from '../src/patterns';
 import { shortUrl } from '../routes/main/trace';
 import { ServerExport } from '../routes/main/server-export';
 import type { Redirect } from '../routes/main/api';

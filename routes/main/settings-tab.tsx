@@ -15,21 +15,21 @@ import {
 import {
 	DangerAction,
 	DangerZone,
+	errorMessage,
 	ErrorNotice,
+	Select,
 	SettingRow,
 	SettingsGroup,
 	ToggleRow,
 	ViewState,
 } from '../../src/patterns';
 import { api, NS } from './api';
-import { Select } from './select';
 import { CODES, QUERY_MODES, REDIRECT_CODES } from './labels';
 import {
 	DEFAULTS,
 	countChanges,
 	formErrors,
 	loadSettings,
-	requestError,
 	saveSettings,
 } from './settings';
 import type { Settings } from './settings';
@@ -92,7 +92,7 @@ export function useSettingsForm( onChanged: () => void ) {
 				type: 'snackbar',
 			} );
 		} catch ( error ) {
-			setSaveError( requestError( error ) );
+			setSaveError( errorMessage( error ) );
 		} finally {
 			setSaving( false );
 		}

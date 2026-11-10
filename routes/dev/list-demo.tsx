@@ -5,6 +5,7 @@ import { copy, pencil, trash, unseen } from '@wordpress/icons';
 import { store as noticesStore } from '@wordpress/notices';
 import {
 	Badge,
+	Button,
 	Drawer,
 	InputControl,
 	RadioGroupControl,
@@ -35,8 +36,8 @@ const TYPES = [
 	{ value: 'product', label: __( 'Product', 'fair-redirect' ) },
 ];
 
-// 50 deterministic sample rows, so screenshots and tests stay stable.
-const SAMPLE: Item[] = Array.from( { length: 50 }, ( _, i ) => ( {
+// 12 deterministic sample rows, 5 per page: short, and paging still shows.
+const SAMPLE: Item[] = Array.from( { length: 12 }, ( _, i ) => ( {
 	id: i + 1,
 	title: sprintf(
 		/* translators: %d: item number */
@@ -95,7 +96,7 @@ const VIEW: View = {
 	fields: [ 'status', 'type', 'views', 'updated' ],
 	sort: { field: 'updated', direction: 'desc' },
 	page: 1,
-	perPage: 10,
+	perPage: 5,
 	filters: [],
 	layout: { density: 'balanced' },
 };
@@ -106,6 +107,8 @@ export function ListDemo() {
 	const [ data, setData ] = useState( 'sample' );
 	const [ editing, setEditing ] = useState< Item | null >( null );
 	const [ draft, setDraft ] = useState< Item | null >( null );
+	// Controlled, so choices survive paging: choose on page 1, page on, choose more.
+	const [ selection, setSelection ] = useState< string[] >( [] );
 	const done = ( message: string ) =>
 		createSuccessNotice( message, { type: 'snackbar' } );
 
@@ -211,7 +214,7 @@ export function ListDemo() {
 		<Panel
 			title="ListView"
 			description={ __(
-				'DataViews with search, filters, sort, view options (columns, items per page, density), row and bulk actions. Click a row to edit it.',
+				'DataViews with search, filters, sort, view options (columns, items per page, density), row and bulk actions. Click a row to edit it; checked rows stay checked across pages.',
 				'fair-redirect'
 			) }
 		>
@@ -251,6 +254,8 @@ export function ListDemo() {
 					defaultView={ VIEW }
 					getItemId={ ( item ) => String( item.id ) }
 					onClickItem={ edit }
+					selection={ selection }
+					onChangeSelection={ setSelection }
 					emptyActionLabel={ __(
 						'Add sample items',
 						'fair-redirect'
@@ -260,6 +265,42 @@ export function ListDemo() {
 						setData( 'sample' );
 					} }
 				/>
+				{ selection.length > 0 && (
+					<Stack direction="row" gap="md" align="center">
+						<p className="fair-muted">
+							{ sprintf(
+								/* translators: %d: number of checked items */
+								_n(
+									'%d item checked, on all pages.',
+									'%d items checked, on all pages.',
+									selection.length,
+									'fair-redirect'
+								),
+								selection.length
+							) }
+						</p>
+						{ /* The action for the selection of every page sits outside the list; DataViews' bulk actions see the visible page only. */ }
+						<Button
+							variant="outline"
+							onClick={ () => {
+								setItems( ( list ) =>
+									list.map( ( it ) =>
+										selection.includes( String( it.id ) )
+											? { ...it, status: 'inactive' }
+											: it
+									)
+								);
+								setSelection( [] );
+								done( __( 'Deactivated.', 'fair-redirect' ) );
+							} }
+						>
+							{ __(
+								'Deactivate checked items',
+								'fair-redirect'
+							) }
+						</Button>
+					</Stack>
+				) }
 			</Stack>
 			{ del.element }
 			<Drawer.Root

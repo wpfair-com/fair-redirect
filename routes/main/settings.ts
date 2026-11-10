@@ -100,11 +100,6 @@ export async function saveSettings( settings: Settings ): Promise< Settings > {
 	return fromStored( response.fair_redirect_settings );
 }
 
-/** The message of a failed request; apiFetch rejects with the REST error object. */
-export const requestError = ( error: unknown ): string =>
-	( error as { message?: string } )?.message ||
-	__( 'The server did not answer.', 'fair-redirect' );
-
 /** Number of settings that differ between the draft and the saved state. */
 export const countChanges = ( saved: Settings, draft: Settings ): number =>
 	( Object.keys( draft ) as ( keyof Settings )[] ).filter(

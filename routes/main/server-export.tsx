@@ -15,10 +15,14 @@ import {
 	Text,
 	TextareaControl,
 } from '@wordpress/ui';
-import { SkeletonBlock } from '../../src/patterns';
-import { api, download, message } from './api';
+import {
+	download,
+	errorMessage,
+	formatNumber,
+	SkeletonBlock,
+} from '../../src/patterns';
+import { api } from './api';
 import type { ExportFile } from './api';
-import { formatNumber } from './labels';
 
 const FORMATS = [
 	{ value: 'htaccess', label: __( 'Apache (.htaccess)', 'fair-redirect' ) },
@@ -50,7 +54,7 @@ export function ServerExport( {
 		let current = true;
 		api.export( format, ids ).then(
 			( result ) => current && setFile( result ),
-			( e ) => current && setError( message( e ) )
+			( e ) => current && setError( errorMessage( e ) )
 		);
 		return () => {
 			current = false;

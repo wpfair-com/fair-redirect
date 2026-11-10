@@ -6,18 +6,18 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { Button, Notice, Stack } from '@wordpress/ui';
 import {
 	ErrorNotice,
+	formatNumber,
 	Panel,
 	SkeletonBlock,
 	Stat,
 	StatGrid,
+	useCached,
 	useGoToTab,
 } from '../../src/patterns';
 import { api } from './api';
-import { useCached } from './cache';
 import type { TraceState } from './api';
 import { minutesLeft } from './trace';
 import { DayChart, fillDays } from './stats';
-import { formatNumber } from './labels';
 import { StillActiveNotice } from './still-active';
 
 export function Overview( {

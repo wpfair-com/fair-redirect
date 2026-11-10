@@ -8,6 +8,8 @@ import {
 	createContext,
 	useContext,
 	useEffect,
+	useId,
+	useRef,
 	useState,
 } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
@@ -25,8 +27,10 @@ import {
 	SwitchControl,
 	Tabs,
 	Text,
+	TextareaControl,
 } from '@wordpress/ui';
 import type { CSSProperties, ReactNode } from 'react';
+import { formatNumber } from './format';
 import { markSubmenu, readTab, tabTitle } from './tabs';
 import './patterns.scss';
 
@@ -160,6 +164,7 @@ export function PluginPage( {
 							</div>
 						) }
 						<div className="fair-plugin__body">
+							<SettingsNav />
 							{ /* One tab has no tab list, so its content is a plain region, not an orphaned tab panel. */ }
 							{ tabs.length > 1 ? (
 								tabs.map( ( tab ) => (
@@ -293,7 +298,9 @@ export function Stat( {
 						{ label }
 					</Text>
 					<Text variant="heading-xl" className="fair-stat__value">
-						{ value }
+						{ typeof value === 'number'
+							? formatNumber( value )
+							: value }
 					</Text>
 					{ hint && (
 						<Text variant="body-sm" className="fair-muted">
@@ -363,14 +370,156 @@ export function SettingsGroup( {
 	description?: ReactNode;
 	children: ReactNode;
 } ) {
+	const id = useId();
 	return (
-		<Panel
-			title={ title }
-			description={ description }
-			bodyClassName="fair-settings__rows"
+		// The anchor SettingsNav finds and jumps to; tabIndex lets the jump move keyboard focus here.
+		<section
+			id={ id }
+			data-fair-settings-group={ title }
+			className="fair-settings-group"
+			tabIndex={ -1 }
 		>
-			{ children }
-		</Panel>
+			<Panel
+				title={ title }
+				description={ description }
+				bodyClassName="fair-settings__rows"
+			>
+				{ children }
+			</Panel>
+		</section>
+	);
+}
+
+/** From this many SettingsGroups on one tab, PluginPage shows a contents list next to them. */
+export const SETTINGS_NAV_MIN = 5;
+
+type Group = { id: string; title: string };
+
+/**
+ * Contents list for long settings tabs: one link per SettingsGroup of the visible tab, the group in view
+ * marked. PluginPage renders it; it finds the groups in the page itself, so plugins only use SettingsGroup.
+ * Hidden below 1280 px, where the groups fill the width.
+ */
+function SettingsNav() {
+	const ref = useRef< HTMLElement >( null );
+	const [ groups, setGroups ] = useState< Group[] >( [] );
+	const [ active, setActive ] = useState( '' );
+	// Time of the last click: the last groups cannot scroll to the top, so the clicked one stays marked
+	// while the jump scrolls past others.
+	const jumped = useRef( 0 );
+
+	// Groups appear late (settings load over REST), so watch the page body instead of reading it once.
+	useEffect( () => {
+		const body = ref.current?.parentElement;
+		if ( ! body ) {
+			return;
+		}
+		let key = '';
+		const read = () => {
+			const found = [
+				...body.querySelectorAll< HTMLElement >(
+					'[data-fair-settings-group]'
+				),
+			].map( ( el ) => ( {
+				id: el.id,
+				title: el.dataset.fairSettingsGroup ?? '',
+			} ) );
+			const next = JSON.stringify( found );
+			// Rendering the list changes the body too; only a different set of groups updates the state.
+			if ( next !== key ) {
+				key = next;
+				setGroups( found );
+			}
+		};
+		read();
+		const observer = new MutationObserver( read );
+		observer.observe( body, { childList: true, subtree: true } );
+		return () => observer.disconnect();
+	}, [] );
+
+	// The group in view is the last one whose top has reached the upper third of the scrolling page body;
+	// at the start of the page the first group, at the end the last one, which may never reach that line.
+	useEffect( () => {
+		const body = ref.current?.parentElement;
+		if ( ! body || groups.length < SETTINGS_NAV_MIN ) {
+			return;
+		}
+		const update = () => {
+			// A click marks its group itself; the smooth scroll that follows must not move the mark.
+			if ( Date.now() - jumped.current < 1000 ) {
+				return;
+			}
+			const line =
+				body.getBoundingClientRect().top + body.clientHeight / 3;
+			const atEnd =
+				body.scrollTop + body.clientHeight >= body.scrollHeight - 1;
+			let current = groups[ 0 ].id;
+			for ( const group of groups ) {
+				const top = document
+					.getElementById( group.id )
+					?.getBoundingClientRect().top;
+				if ( top !== undefined && top <= line ) {
+					current = group.id;
+				}
+			}
+			if ( body.scrollTop <= 0 ) {
+				current = groups[ 0 ].id;
+			} else if ( atEnd ) {
+				current = groups[ groups.length - 1 ].id;
+			}
+			setActive( current );
+		};
+		update();
+		body.addEventListener( 'scroll', update, { passive: true } );
+		// A resize moves the line without a scroll.
+		window.addEventListener( 'resize', update );
+		return () => {
+			body.removeEventListener( 'scroll', update );
+			window.removeEventListener( 'resize', update );
+		};
+	}, [ groups ] );
+
+	if ( groups.length < SETTINGS_NAV_MIN ) {
+		return <span ref={ ref } hidden />;
+	}
+	const jump = ( id: string ) => {
+		const el = document.getElementById( id );
+		const reduce = window.matchMedia?.(
+			'(prefers-reduced-motion: reduce)'
+		).matches;
+		el?.scrollIntoView?.( {
+			behavior: reduce ? 'auto' : 'smooth',
+			block: 'start',
+		} );
+		el?.focus( { preventScroll: true } );
+		jumped.current = Date.now();
+		setActive( id );
+	};
+	return (
+		<nav
+			ref={ ref }
+			className="fair-settings-nav"
+			aria-label={ __( 'Sections', 'fair-redirect' ) }
+		>
+			<ul>
+				{ groups.map( ( group ) => (
+					<li key={ group.id }>
+						<a
+							href={ `#${ group.id }` }
+							aria-current={
+								active === group.id ? 'location' : undefined
+							}
+							onClick={ ( event ) => {
+								event.preventDefault();
+								jump( group.id );
+							} }
+						>
+							{ group.title }
+						</a>
+					</li>
+				) ) }
+			</ul>
+		</nav>
 	);
 }
 
@@ -474,10 +623,19 @@ export function CopyField( {
 	label,
 	value,
 	description,
+	rows,
+	hideLabelFromVision,
 }: {
 	label: string;
 	value: string;
 	description?: string;
+	/**
+	 * Several lines (system information, a code block): a read-only text area over the full width with
+	 * the Copy button below it on the right.
+	 */
+	rows?: number;
+	/** For a field whose card title already names it. */
+	hideLabelFromVision?: boolean;
 } ) {
 	const [ result, setResult ] = useState( '' );
 	useEffect( () => setResult( '' ), [ value ] );
@@ -494,11 +652,48 @@ export function CopyField( {
 			);
 		}
 	};
+	const status = (
+		<Text
+			render={ <span role="status" /> }
+			variant="body-sm"
+			className="fair-muted"
+		>
+			{ result }
+		</Text>
+	);
+	if ( rows ) {
+		return (
+			<Stack direction="column" gap="sm">
+				<TextareaControl
+					label={ label }
+					hideLabelFromVision={ hideLabelFromVision }
+					description={ description }
+					value={ value }
+					rows={ rows }
+					readOnly
+					className="fair-code"
+				/>
+				<Stack
+					direction="row"
+					gap="md"
+					justify="space-between"
+					align="center"
+				>
+					{ status }
+					<Button variant="outline" onClick={ copy }>
+						<Icon icon={ copySmall } />
+						{ __( 'Copy text', 'fair-redirect' ) }
+					</Button>
+				</Stack>
+			</Stack>
+		);
+	}
 	return (
 		<Stack direction="column" gap="xs">
 			<Stack direction="row" gap="sm" align="end">
 				<InputControl
 					label={ label }
+					hideLabelFromVision={ hideLabelFromVision }
 					description={ description }
 					value={ value }
 					readOnly
@@ -516,13 +711,7 @@ export function CopyField( {
 					onClick={ copy }
 				/>
 			</Stack>
-			<Text
-				render={ <span role="status" /> }
-				variant="body-sm"
-				className="fair-muted"
-			>
-				{ result }
-			</Text>
+			{ status }
 		</Stack>
 	);
 }

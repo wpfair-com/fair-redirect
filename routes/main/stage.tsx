@@ -5,12 +5,11 @@
 import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { Badge, Stack } from '@wordpress/ui';
-import { PluginPage, SaveBar } from '../../src/patterns';
+import { PluginPage, SaveBar, useCached } from '../../src/patterns';
 import type { PluginTab } from '../../src/patterns';
 import { ErrorList } from './errors';
 import { BrokenLinks } from './links';
 import { api } from './api';
-import { useCached } from './cache';
 import { minutesLeft, useTracePolling } from './trace';
 import { Tools } from './tools';
 import { Overview } from './overview';

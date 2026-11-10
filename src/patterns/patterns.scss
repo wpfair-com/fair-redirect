@@ -131,15 +131,70 @@ body:has(.fair-plugin),
 }
 
 .fair-plugin__body {
+	display: flex;
 	flex: 1;
+	align-items: flex-start;
 	min-height: 0;
 	overflow: auto;
 	background: var(--fair-canvas);
 }
 
+// Long settings tabs: the contents list (SettingsNav) sits left of the groups and stays while they scroll.
+// Below 1280 px the groups take the full width (design.md, Responsive).
+.fair-settings-nav {
+	position: sticky;
+	top: 0;
+	flex: 0 0 auto;
+	max-width: var(--wpds-dimension-surface-width-sm);
+	padding-block: var(--wpds-dimension-padding-2xl);
+	padding-inline-start: var(--wpds-dimension-padding-2xl);
+
+	ul {
+		display: flex;
+		flex-direction: column;
+		gap: var(--wpds-dimension-gap-xs);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	a {
+		display: block;
+		padding: var(--wpds-dimension-padding-xs) var(--wpds-dimension-padding-md);
+		border-inline-start: var(--wpds-border-width-sm) solid transparent;
+		color: var(--fair-text-muted);
+		text-decoration: none;
+
+		&:hover {
+			color: var(--wpds-color-foreground-content-neutral);
+		}
+
+		&[aria-current] {
+			border-inline-start-color: var(--wpds-color-background-interactive-brand-strong);
+			color: var(--wpds-color-foreground-content-neutral);
+			font-weight: var(--wpds-typography-font-weight-emphasis);
+		}
+	}
+
+	@media (max-width: 1280px) {
+		display: none;
+	}
+}
+
+.fair-settings-group {
+	scroll-margin-top: var(--wpds-dimension-padding-2xl);
+
+	// Focus lands here after a jump from the contents list; the card itself needs no ring.
+	&:focus {
+		outline: none;
+	}
+}
+
 .fair-plugin__panel {
 	box-sizing: border-box;
 	display: flex;
+	flex: 1;
+	min-width: 0;
 	flex-direction: column;
 	gap: var(--wpds-dimension-gap-2xl);
 	padding: var(--wpds-dimension-padding-2xl);
@@ -158,6 +213,25 @@ body:has(.fair-plugin),
 
 .fair-muted {
 	color: var(--fair-text-muted);
+}
+
+// Utilities for list cells and values: one line with an ellipsis (a long URL in a narrow column), no line
+// break inside (a button label, a date), and code such as a path or a rule.
+.fair-truncate {
+	display: block;
+	max-width: min(16rem, 22vw);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.fair-nowrap {
+	white-space: nowrap;
+}
+
+.fair-code {
+	font-family: var(--wpds-typography-font-family-mono, monospace);
+	overflow-wrap: anywhere;
 }
 
 .fair-savebar {

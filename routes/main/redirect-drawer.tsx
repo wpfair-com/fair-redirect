@@ -13,8 +13,7 @@ import {
 	Stack,
 	Text,
 } from '@wordpress/ui';
-import { SkeletonBlock } from '../../src/patterns';
-import { message } from './api';
+import { errorMessage, SkeletonBlock } from '../../src/patterns';
 import type { Suggestion } from './api';
 
 /** Path of a URL of this site, shorter to read than the full URL. */
@@ -70,7 +69,7 @@ export function RedirectDrawer( {
 		try {
 			await onRedirect( url, postId );
 		} catch ( e ) {
-			setError( message( e ) );
+			setError( errorMessage( e ) );
 		} finally {
 			setSaving( false );
 		}
