@@ -410,23 +410,40 @@ export function BrokenLinks( {
 					</Notice.Root>
 				) }
 				<Stack direction="column" gap="sm" align="start">
-					<Text variant="body-sm" className="fair-muted">
-						{ externalWaiting > 0
-							? sprintf(
-									/* translators: %s: number of links to other sites */
-									_n(
-										'%s link to another site is not checked. Links to other sites are checked only when you ask, or every week if you turn it on in the settings.',
-										'%s links to other sites are not checked. Links to other sites are checked only when you ask, or every week if you turn it on in the settings.',
-										externalWaiting,
-										'fair-redirect'
-									),
-									formatNumber( externalWaiting )
-								)
-							: __(
-									'Links to other sites are checked only when you ask, or every week if you turn it on in the settings.',
+					{ /* While the scan is off, the notice above says how links to other sites are checked. */ }
+					{ ! checking && externalWaiting > 0 && (
+						<Text variant="body-sm" className="fair-muted">
+							{ sprintf(
+								/* translators: %s: number of links to other sites */
+								_n(
+									'%s link to another site is not checked.',
+									'%s links to other sites are not checked.',
+									externalWaiting,
 									'fair-redirect'
-								) }
-					</Text>
+								),
+								formatNumber( externalWaiting )
+							) }
+						</Text>
+					) }
+					{ checking && (
+						<Text variant="body-sm" className="fair-muted">
+							{ externalWaiting > 0
+								? sprintf(
+										/* translators: %s: number of links to other sites */
+										_n(
+											'%s link to another site is not checked. Links to other sites are checked only when you ask, or every week if you turn it on in the settings.',
+											'%s links to other sites are not checked. Links to other sites are checked only when you ask, or every week if you turn it on in the settings.',
+											externalWaiting,
+											'fair-redirect'
+										),
+										formatNumber( externalWaiting )
+									)
+								: __(
+										'Links to other sites are checked only when you ask, or every week if you turn it on in the settings.',
+										'fair-redirect'
+									) }
+						</Text>
+					) }
 					<Button
 						variant="outline"
 						onClick={ () => scan( true ) }
