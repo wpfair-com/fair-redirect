@@ -14,8 +14,10 @@
 		"pnpm": ">=12.16.1 <13"
 	},
 	"scripts": {
-		"build": "wp-build && node bin/patch-build.mts",
-		"dev": "wp-build --watch",
+		"rules": "GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND='ssh -oBatchMode=yes' git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=10 submodule update --init --remote --quiet .wpfair 2>/dev/null || true",
+		"postinstall": "pnpm --silent rules",
+		"build": "pnpm --silent rules && wp-build && node bin/patch-build.mts",
+		"dev": "pnpm --silent rules && wp-build --watch",
 		"test:php": "docker compose run --rm -T phpunit",
 		"typecheck": "tsc --noEmit",
 		"test": "vitest run",

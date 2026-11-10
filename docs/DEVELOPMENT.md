@@ -88,3 +88,5 @@ Dependabot opens one pull request a week for minor and patch updates and a separ
 ## Agent rules
 
 The team works with coding agents. `CLAUDE.md` and `AGENTS.md` point to the shared wpfair rules in the submodule `.wpfair/` (a private repository) and to `docs/ARCHITECTURE.md`. Without access to the submodule the plugin builds and tests the same; `.distignore` keeps all of it out of the release ZIP.
+
+`.wpfair/` follows conventions `main`, it is not pinned to a tag. `pnpm install`, `pnpm build` and `pnpm dev` move it to the newest `main` (script `rules`; quiet without access, as in CI). `pnpm install` alone is not enough: pnpm skips `postinstall` when there is nothing to install. Change rules in the `conventions` clone, not in `.wpfair/`: the next build puts `.wpfair/` back on `main`. The recorded pointer moves with the next commit that touches it, at the latest in the release pull request; no pull requests just to move it.
