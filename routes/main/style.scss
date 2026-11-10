@@ -372,3 +372,67 @@
 		border-radius: var(--wpds-border-radius-xs);
 	}
 }
+
+// Pick list of the redirect drawer (redirect-drawer.tsx, #113): one row per post, the whole row is the
+// button. Title and URL on the left, the similarity on the right; hover and the picked post are tinted.
+.fair-pick-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-dimension-gap-xs);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	> li {
+		margin: 0;
+	}
+}
+
+.fair-pick {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--wpds-dimension-gap-md);
+	width: 100%;
+	padding: var(--wpds-dimension-padding-sm) var(--wpds-dimension-padding-md);
+	border: var(--wpds-border-width-xs) solid transparent;
+	border-radius: var(--fair-radius);
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+
+	&:hover {
+		background: var(--wpds-color-background-interactive-neutral-weak-active);
+	}
+
+	&[aria-pressed="true"] {
+		border-color: var(--wpds-color-stroke-interactive-brand);
+		background: var(--wpds-color-background-interactive-brand-weak-active);
+	}
+
+	&:focus-visible {
+		outline: var(--wpds-border-width-focus) solid var(--wpds-color-stroke-focus);
+		outline-offset: 1px;
+	}
+}
+
+.fair-pick__text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.fair-pick__title {
+	font-size: var(--wpds-typography-font-size-md);
+	line-height: var(--wpds-typography-line-height-md);
+}
+
+.fair-pick__url {
+	overflow: hidden;
+	color: var(--fair-text-muted);
+	font-size: var(--wpds-typography-font-size-sm);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}

@@ -136,6 +136,27 @@ class Test_Errors extends WP_UnitTestCase {
 		$this->assertSame( 100, $suggestions[0]['score'] );
 	}
 
+	public function test_one_shared_word_is_no_suggestion(): void {
+		self::factory()->post->create( array( 'post_name' => 'casual-apfelkuchen' ) );
+		$this->assertSame( array(), Error_Log::suggest( '/casual-zimtschnecken/' ) );
+	}
+
+	public function test_a_word_most_candidates_share_does_not_count(): void {
+		$close = self::factory()->post->create( array( 'post_name' => 'summer-party' ) );
+		$near  = self::factory()->post->create( array( 'post_name' => 'news-summer' ) );
+		self::factory()->post->create( array( 'post_name' => 'news-winter' ) );
+		self::factory()->post->create( array( 'post_name' => 'news-autumn' ) );
+		self::factory()->post->create( array( 'post_name' => 'news-spring' ) );
+		$this->assertSame( array( $close, $near ), array_column( Error_Log::suggest( '/news-summer-party' ), 'id' ) );
+	}
+
+	public function test_a_word_of_few_candidates_still_counts(): void {
+		$right = self::factory()->post->create( array( 'post_name' => 'cold-brew-at-home' ) );
+		self::factory()->post->create( array( 'post_name' => 'how-to-brew-pour-over-coffee' ) );
+		self::factory()->post->create( array( 'post_name' => 'brewing-guides' ) );
+		$this->assertSame( array( $right ), array_column( Error_Log::suggest( '/cold-brew-recipe' ), 'id' ) );
+	}
+
 	public function test_suggestions_need_one_query(): void {
 		self::factory()->post->create_many( 3, array( 'post_name' => 'sample-page' ) );
 		$queries = 0;

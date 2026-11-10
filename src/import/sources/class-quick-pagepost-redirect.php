@@ -42,7 +42,7 @@ class Quick_Pagepost_Redirect extends Source {
 	public function notes(): string {
 		$notes = array();
 		if ( '1' === (string) get_option( 'ppr_override-active' ) ) {
-			$notes[] = __( 'All redirects are turned off in Quick Page/Post Redirect, so they are imported disabled.', 'fair-redirect' );
+			$notes[] = __( 'All redirects are turned off in Quick Page/Post Redirect, so they are imported turned off.', 'fair-redirect' );
 		}
 		if ( '' !== (string) get_option( 'ppr_override-URL', '' ) ) {
 			$notes[] = __( 'Quick Page/Post Redirect sends every redirect to one URL. The import keeps the target of each redirect instead.', 'fair-redirect' );

@@ -18,6 +18,9 @@ class Error_Log {
 	/** Paths that only scanners request; logging them would bury the real 404s. */
 	const PROBES = '#(^|/)(\.env|\.git|\.svn|\.hg|\.ds_store|\.aws|\.vscode|\.htaccess|\.htpasswd|wp-config\.php|phpinfo\.php|phpmyadmin|pma|adminer|xmlrpc\.php|wlwmanifest\.xml|vendor/phpunit|cgi-bin|server-status|autodiscover|actuator|\.well-known/security\.txt)|\.(sql|bak|old|orig|swp|zip|tar|gz|rar|7z|log|ini|sh|asp|aspx|jsp|cgi)$#i';
 
+	/** Suggestions below this score are left out (#113): one shared word of the slug scores about 45. */
+	const MIN_SCORE = 50;
+
 	/**
 	 * Registers the hooks.
 	 */
@@ -156,13 +159,15 @@ class Error_Log {
 
 	/**
 	 * The most likely published posts for a 404 URL, from one query: posts whose slug contains one of the
-	 * words of the URL's last segment, ranked by similarity.
+	 * words of the URL's last segment. The score is the mean of the slug similarity and the share of the
+	 * URL's words the post's slug contains (#113). A word most candidates contain, like a category prefix,
+	 * does not count, and posts below the minimum score are left out: one shared word is no suggestion.
 	 *
 	 * @param string $url   Path with query.
 	 * @param int    $limit Suggestions at most.
 	 * @return array<int,array{id: int, title: string, url: string, type: string, score: int}>
 	 */
-	public static function suggest( string $url, int $limit = 5 ): array {
+	public static function suggest( string $url, int $limit = 3 ): array {
 		global $wpdb;
 		$path     = trim( Path::stored( $url )['path'], '/' );
 		$segments = array_values( array_filter( explode( '/', $path ) ) );
@@ -170,7 +175,8 @@ class Error_Log {
 		if ( '' === $slug ) {
 			return array();
 		}
-		$words = array_filter( explode( '-', $slug ), static fn( $word ) => strlen( $word ) >= 3 && ! is_numeric( $word ) );
+		$parts = array_values( array_unique( array_filter( explode( '-', $slug ), static fn( $word ) => strlen( $word ) >= 3 && ! is_numeric( $word ) ) ) );
+		$words = $parts;
 		usort( $words, static fn( $a, $b ) => strlen( $b ) - strlen( $a ) );
 		$words = array_slice( array_unique( array_merge( array( $slug ), $words ) ), 0, 5 );
 		$types = array_values( get_post_types( array( 'public' => true ) ) );
@@ -183,12 +189,27 @@ class Error_Log {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- one query for all candidates; WP_Query cannot search slugs by part. $in and $likes hold placeholders only.
 		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_name, post_title, post_type FROM %i WHERE post_status = 'publish' AND post_type IN ($in) AND ($likes) LIMIT 100", $args ), ARRAY_A );
 
+		$counted = array();
+		foreach ( $parts as $part ) {
+			$shared = count( array_filter( $rows, static fn( $row ) => str_contains( $row['post_name'], $part ) ) );
+			// A word in more than half of five or more candidates says little about which one is meant. With
+			// fewer, every candidate was found by some word, so sharing one is no sign of a common prefix.
+			if ( count( $rows ) < 5 || $shared * 2 <= count( $rows ) ) {
+				$counted[] = $part;
+			}
+		}
+		$total = array_sum( array_map( 'strlen', $parts ) );
+
 		$ranked = array();
 		foreach ( $rows as $row ) {
 			similar_text( $slug, $row['post_name'], $percent );
-			$score = (int) round( $percent );
+			$found = array_filter( $counted, static fn( $part ) => str_contains( $row['post_name'], $part ) );
+			$score = (int) round( $total ? ( $percent + 100 * array_sum( array_map( 'strlen', $found ) ) / $total ) / 2 : $percent );
 			if ( $row['post_name'] === $slug ) {
 				$score = 100;
+			}
+			if ( $score < self::MIN_SCORE ) {
+				continue;
 			}
 			$ranked[] = array(
 				'id'    => (int) $row['ID'],

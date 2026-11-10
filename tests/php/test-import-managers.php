@@ -343,7 +343,7 @@ class Test_Import_Managers extends WP_UnitTestCase {
 		$this->assertSame( 'http://www.example.com/away', $rows[ $path( $inactive ) ]['target'] );
 
 		update_option( 'ppr_override-active', '1' );
-		$this->assertStringContainsString( 'disabled', $source->notes() );
+		$this->assertStringContainsString( 'imported turned off', $source->notes() );
 	}
 
 	public function test_404_to_301_version_4(): void {

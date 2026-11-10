@@ -36,6 +36,7 @@ import {
 	REDIRECT_CODES,
 	withDefault,
 } from './labels';
+import { usePostSearch } from './post-search';
 import { StatsPanel } from './stats';
 import { DEFAULTS, loadSettings } from './settings';
 
@@ -366,9 +367,7 @@ export function Editor( {
 		DEFAULTS.short_nofollow
 	);
 	const [ search, setSearch ] = useState( '' );
-	const [ results, setResults ] = useState<
-		{ id: number; title: string; url: string }[]
-	>( [] );
+	const { results } = usePostSearch( search );
 	const [ advanced, setAdvanced ] = useState( false );
 	// Short links: the end fields show once an end is set or asked for.
 	const [ ending, setEnding ] = useState( false );
@@ -387,7 +386,6 @@ export function Editor( {
 		setDraft( item ? { ...item } : initial );
 		setError( '' );
 		setSearch( '' );
-		setResults( [] );
 		setMatchTouched( !! item );
 		setStripped( '' );
 		setEnding(
@@ -424,19 +422,6 @@ export function Editor( {
 			);
 		}
 	}, [ open, isShort, item ] );
-
-	useEffect( () => {
-		if ( search.trim().length < 2 ) {
-			setResults( [] );
-			return;
-		}
-		const timer = setTimeout( () => {
-			api.searchPosts( search ).then( setResults, () =>
-				setResults( [] )
-			);
-		}, 250 );
-		return () => clearTimeout( timer );
-	}, [ search ] );
 
 	const save = async () => {
 		setSaving( true );
@@ -771,7 +756,11 @@ export function Editor( {
 						{ isShort && (
 							<SwitchControl
 								label={ __(
-									'Hide from search engines (nofollow)',
+									'Hide from search engines',
+									'fair-redirect'
+								) }
+								description={ __(
+									'Sends noindex, nofollow, as search engines expect for sponsored links.',
 									'fair-redirect'
 								) }
 								checked={ draft.nofollow ?? nofollowDefault }

@@ -12,6 +12,7 @@ import {
 	errorMessage,
 	ErrorNotice,
 	formatNumber,
+	formatShortDate,
 	ListView,
 	Panel,
 	useCached,
@@ -154,7 +155,12 @@ export function ErrorList( {
 				'The entries leave the log. If the URLs fail again, they come back.',
 				'fair-redirect'
 			),
-			confirmLabel: __( 'Delete', 'fair-redirect' ),
+			confirmLabel: _n(
+				'Delete entry',
+				'Delete entries',
+				selected.length,
+				'fair-redirect'
+			),
 			irreversible: true,
 			onConfirm: async () => {
 				const ids = selected.map( ( e ) => e.id );
@@ -197,12 +203,14 @@ export function ErrorList( {
 			label: __( 'Last seen', 'fair-redirect' ),
 			type: 'datetime',
 			getValue: ( { item } ) => new Date( item.last_seen ),
+			render: ( { item } ) => <>{ formatShortDate( item.last_seen ) }</>,
 		},
 		{
 			id: 'first_seen',
 			label: __( 'First seen', 'fair-redirect' ),
 			type: 'datetime',
 			getValue: ( { item } ) => new Date( item.first_seen ),
+			render: ( { item } ) => <>{ formatShortDate( item.first_seen ) }</>,
 		},
 		{
 			id: 'referrer',

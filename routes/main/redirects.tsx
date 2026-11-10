@@ -13,6 +13,7 @@ import {
 	errorMessage,
 	ErrorNotice,
 	formatNumber,
+	formatShortDate,
 	ListView,
 	Panel,
 	Select,
@@ -298,6 +299,7 @@ export function RedirectList( {
 			type: 'datetime',
 			getValue: ( { item } ) =>
 				item.last_hit ? new Date( item.last_hit ) : null,
+			render: ( { item } ) => <>{ formatShortDate( item.last_hit ) }</>,
 		},
 		{
 			id: 'enabled',
@@ -362,7 +364,7 @@ export function RedirectList( {
 			: ( [
 					{
 						id: 'match_type',
-						label: __( 'Match type', 'fair-redirect' ),
+						label: __( 'Match', 'fair-redirect' ),
 						type: 'text',
 						elements: MATCH_TYPES.map( ( m ) => ( {
 							value: m.value,
@@ -384,7 +386,7 @@ export function RedirectList( {
 		type: 'table',
 		titleField: 'source',
 		fields: isShort
-			? [ 'target', 'hits', 'last_hit', 'enabled' ]
+			? [ 'target', 'group_name', 'hits', 'last_hit', 'enabled' ]
 			: [ 'target', 'status_code', 'group_name', 'hits', 'enabled' ],
 		sort: {
 			field: isShort ? 'hits' : 'source',
@@ -429,21 +431,44 @@ export function RedirectList( {
 			supportsBulk: true,
 		},
 		( selected ) => ( {
-			title: sprintf(
-				/* translators: %d: number of redirects */
-				_n(
-					'Delete %d redirect?',
-					'Delete %d redirects?',
-					selected.length,
-					'fair-redirect'
-				),
-				selected.length
-			),
+			title: isShort
+				? sprintf(
+						/* translators: %d: number of short links */
+						_n(
+							'Delete %d short link?',
+							'Delete %d short links?',
+							selected.length,
+							'fair-redirect'
+						),
+						selected.length
+					)
+				: sprintf(
+						/* translators: %d: number of redirects */
+						_n(
+							'Delete %d redirect?',
+							'Delete %d redirects?',
+							selected.length,
+							'fair-redirect'
+						),
+						selected.length
+					),
 			description: __(
 				'The URLs stop redirecting and their statistics are deleted. Export first if you may need them again.',
 				'fair-redirect'
 			),
-			confirmLabel: __( 'Delete', 'fair-redirect' ),
+			confirmLabel: isShort
+				? _n(
+						'Delete short link',
+						'Delete short links',
+						selected.length,
+						'fair-redirect'
+					)
+				: _n(
+						'Delete redirect',
+						'Delete redirects',
+						selected.length,
+						'fair-redirect'
+					),
 			irreversible: true,
 			onConfirm: async () => {
 				const ids = selected.map( ( r ) => r.id );
@@ -509,7 +534,9 @@ export function RedirectList( {
 												'Link copied.',
 												'fair-redirect'
 											),
-											{ type: 'snackbar' }
+											{
+												type: 'snackbar',
+											}
 										),
 									() => {}
 								);
@@ -780,21 +807,34 @@ export function RedirectList( {
 			<ConfirmDialog
 				open={ moving.length > 0 }
 				onOpenChange={ ( next ) => ! next && setMoving( [] ) }
-				title={ sprintf(
-					/* translators: %d: number of redirects */
-					_n(
-						'Move %d redirect to a group',
-						'Move %d redirects to a group',
-						moving.length,
-						'fair-redirect'
-					),
-					moving.length
-				) }
+				title={
+					isShort
+						? sprintf(
+								/* translators: %d: number of short links */
+								_n(
+									'Move %d short link to a group',
+									'Move %d short links to a group',
+									moving.length,
+									'fair-redirect'
+								),
+								moving.length
+							)
+						: sprintf(
+								/* translators: %d: number of redirects */
+								_n(
+									'Move %d redirect to a group',
+									'Move %d redirects to a group',
+									moving.length,
+									'fair-redirect'
+								),
+								moving.length
+							)
+				}
 				description={ __(
 					'Choose a group or type a new name. Leave it empty to take them out of their group.',
 					'fair-redirect'
 				) }
-				confirmLabel={ __( 'Move', 'fair-redirect' ) }
+				confirmLabel={ __( 'Move to group', 'fair-redirect' ) }
 				onConfirm={ async () => {
 					const ids = moving.map( ( r ) => r.id );
 					const name = group.trim();
