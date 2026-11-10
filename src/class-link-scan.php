@@ -1003,6 +1003,16 @@ class Link_Scan {
 	}
 
 	/**
+	 * Links with a problem that are not ignored: the number on the Overview.
+	 */
+	public static function open_count(): int {
+		global $wpdb;
+		// The rule of problems(), without the ignored links.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, count.
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE ignored = 0 AND (status = %d OR status IN (404, 410, 451) OR status >= 500 OR (internal = 1 AND status BETWEEN 300 AND 399))', self::table(), Target_Check::NO_ANSWER ) );
+	}
+
+	/**
 	 * Numbers for the list: links found, distinct URLs, and URLs not checked yet.
 	 *
 	 * @return array{links: int, urls: int, unchecked: int, external_unchecked: int}

@@ -313,7 +313,7 @@ export function TracePanel( {
 		},
 		{
 			id: 'code',
-			label: __( 'Code', 'fair-redirect' ),
+			label: __( 'Status code', 'fair-redirect' ),
 			type: 'integer',
 			render: ( { item } ) => (
 				<Badge intent="informational">{ String( item.code ) }</Badge>
@@ -486,7 +486,6 @@ export function TracePanel( {
 							{
 								id: 'details',
 								label: __( 'Details', 'fair-redirect' ),
-								isPrimary: true,
 								callback: ( [ item ] ) => setOpen( item ),
 							},
 						] }

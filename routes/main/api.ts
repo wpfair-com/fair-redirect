@@ -147,7 +147,9 @@ export type Overview = {
 		days: DayStat[];
 		top: { id: number; source: string; hits: number }[];
 	};
-	settings: { stats: boolean; log_404: boolean };
+	/** Broken links (#117): open ones, and whether a scan ever ran. */
+	links: { open: number; scanned: boolean };
+	settings: { stats: boolean; log_404: boolean; check_links: boolean };
 	still_active: StillActive[];
 };
 

@@ -10,6 +10,7 @@ namespace Fair\Redirect\Rest;
 
 use Fair\Redirect\Error_Store;
 use Fair\Redirect\Health;
+use Fair\Redirect\Link_Scan;
 use Fair\Redirect\Target_Check;
 use Fair\Redirect\Import\Importer;
 use Fair\Redirect\Redirect_Store;
@@ -174,11 +175,17 @@ class Tools_Controller extends Controller {
 				'disabled'     => Redirect_Store::count( array( 'enabled' => false ) ),
 				'errors'       => Error_Store::counts(),
 				'stats'        => Stats::summary( 30 ),
+				// Broken links (#117): open ones, and whether a scan ever ran.
+				'links'        => array(
+					'open'    => Link_Scan::open_count(),
+					'scanned' => 'idle' !== Link_Scan::state()['phase'],
+				),
 				// Plugins whose redirects were imported and still redirect, perhaps before Fair Redirect.
 				'still_active' => Importer::still_active(),
 				'settings'     => array(
-					'stats'   => (bool) fair_redirect_get_settings()['stats'],
-					'log_404' => (bool) fair_redirect_get_settings()['log_404'],
+					'stats'       => (bool) fair_redirect_get_settings()['stats'],
+					'log_404'     => (bool) fair_redirect_get_settings()['log_404'],
+					'check_links' => (bool) fair_redirect_get_settings()['check_links'],
 				),
 			)
 		);

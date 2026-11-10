@@ -305,7 +305,9 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$this->answers['https://blocks-bots.example/'] = 503;
 		$this->scan( true );
 		$ids = array_map( 'intval', array_column( Link_Scan::problems(), 'id' ) );
+		$this->assertSame( 2, Link_Scan::open_count() );
 		$this->assertSame( 2, Link_Scan::set_ignored( array( $ids[0] ), true ) );
+		$this->assertSame( 0, Link_Scan::open_count(), 'The Overview counts open links only.' );
 		$this->requests = array();
 		$this->scan( true );
 		$this->assertSame( array(), $this->requests, 'Ignored URLs are not asked again.' );

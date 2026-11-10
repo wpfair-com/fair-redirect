@@ -62,6 +62,27 @@ export const CODES = [
 	},
 ];
 
+/** Value of the "Default" option; the select shows an empty value as nothing chosen. Never sent. */
+export const DEFAULT_CODE = 'default';
+
+/**
+ * The codes with "Default" first, so the default stays selectable after another code was picked. Without
+ * a code the server takes the one from the settings. `code` names it once it is known.
+ */
+export const withDefault = ( codes: typeof CODES, code: number ) => [
+	{
+		value: DEFAULT_CODE,
+		label: code
+			? sprintf(
+					/* translators: %d: status code from the settings, such as 301 */
+					__( 'Default (%d)', 'fair-redirect' ),
+					code
+				)
+			: __( 'Default', 'fair-redirect' ),
+	},
+	...codes,
+];
+
 export const REDIRECT_CODES = CODES.filter(
 	( code ) => ! [ '410', '451' ].includes( code.value )
 );

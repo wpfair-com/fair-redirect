@@ -21,6 +21,11 @@ import type { Action, Field, View } from '../../src/patterns';
 import { api } from './api';
 import type { BrokenLink, LinkScanState } from './api';
 import { RedirectDrawer } from './redirect-drawer';
+import { RowTitle } from './row-title';
+
+/** A redirect helps only a link of this site that ends in an error. */
+const canRedirect = ( item: BrokenLink ) =>
+	item.internal && item.problem === 'broken';
 
 const STATE = [
 	{ value: 'open', label: __( 'Open', 'fair-redirect' ) },
@@ -210,7 +215,15 @@ export function BrokenLinks( {
 			enableGlobalSearch: true,
 			render: ( { item } ) => (
 				<Stack direction="column" gap="xs">
-					<span className="fair-code">{ item.url }</span>
+					<RowTitle
+						onOpen={
+							canRedirect( item )
+								? () => setFixing( [ item ] )
+								: undefined
+						}
+					>
+						<span className="fair-code">{ item.url }</span>
+					</RowTitle>
 					{ item.location && (
 						<Text variant="body-sm" className="fair-muted">
 							{ sprintf(
@@ -294,10 +307,8 @@ export function BrokenLinks( {
 			id: 'redirect',
 			label: __( 'Redirect', 'fair-redirect' ),
 			icon: arrowRight,
-			isPrimary: true,
 			supportsBulk: true,
-			// A redirect helps only a link of this site that ends in an error.
-			isEligible: ( item ) => item.internal && item.problem === 'broken',
+			isEligible: canRedirect,
 			callback: ( selected ) => setFixing( selected ),
 		},
 		{

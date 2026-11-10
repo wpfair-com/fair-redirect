@@ -1,0 +1,60 @@
+/**
+ * Title of a list row: a click runs the row's main action, and a row with a URL gets a small icon after
+ * the text that opens it in a new tab. Every other action sits in the "…" menu of the row.
+ *
+ * Not the clickable title of DataViews (`onClickItem`): that is a role="button" element, and a link inside
+ * it would be hidden from screen readers. Here the title and the icon are two controls side by side.
+ */
+import { external } from '@wordpress/icons';
+import { Button, Icon } from '@wordpress/ui';
+import type { ReactNode, SyntheticEvent } from 'react';
+
+// A click on a row also selects it in DataViews; the title's own controls keep their click.
+const stop = ( event: SyntheticEvent ) => event.stopPropagation();
+
+export function RowTitle( {
+	children,
+	onOpen,
+	href,
+	hrefLabel,
+}: {
+	children: ReactNode;
+	/** The main action of the row; without it the title is plain text. */
+	onOpen?: () => void;
+	/** URL the icon opens in a new tab; without it there is no icon. */
+	href?: string;
+	/** Name of the icon for screen readers, e.g. "Open /old-page in a new tab". */
+	hrefLabel?: string;
+} ) {
+	return (
+		<span className="fair-row-title">
+			{ onOpen ? (
+				<Button
+					variant="unstyled"
+					className="fair-row-title__button"
+					onClick={ ( event ) => {
+						stop( event );
+						onOpen();
+					} }
+				>
+					{ children }
+				</Button>
+			) : (
+				children
+			) }
+			{ href && (
+				// A plain link: Link of @wordpress/ui adds its own arrow to every link that opens a new tab.
+				<a
+					className="fair-row-title__open"
+					href={ href }
+					target="_blank"
+					rel="noopener noreferrer"
+					aria-label={ hrefLabel }
+					onClick={ stop }
+				>
+					<Icon icon={ external } size={ 16 } />
+				</a>
+			) }
+		</span>
+	);
+}
