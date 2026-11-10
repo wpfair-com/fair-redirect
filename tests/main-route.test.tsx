@@ -969,7 +969,6 @@ test( 'no "scan is off" notice while the settings load, with the weekly scan on,
 	open( 'broken-links' );
 	await screen.findByText( 'No scan yet' );
 	expect( screen.queryByText( 'The weekly scan is off.' ) ).toBeNull();
-	expect( screen.getByText( /checked only when you ask/ ) ).toBeTruthy();
 	cleanup();
 
 	settingsDenied = true;
@@ -1013,49 +1012,54 @@ test( 'the broken links tab scans the content', async () => {
 	expect(
 		screen.getByText( /1 link to another site is not checked/ )
 	).toBeTruthy();
-	// The scan is off: the notice explains it, the line under it only counts.
-	expect( screen.queryByText( /checked only when you ask/ ) ).toBeNull();
-	// The scan starts once without links to other sites, then continues until it is done.
+	// The scan starts once, then continues until it is done; the setting decides about other sites.
 	expect(
 		posts
 			.filter( ( post ) => post.path === '/fair-redirect/v1/links/scan' )
 			.map( ( post ) => post.data )
-	).toEqual( [
-		{ start: true, external: false },
-		{ start: false, external: false },
-	] );
+	).toEqual( [ { start: true }, { start: false } ] );
 	await waitFor( () =>
 		expect( snackbars() ).toContain( 'Scan done, 4 links checked.' )
 	);
 } );
 
-test( 'one scan button: the checkbox adds the links to other sites', async () => {
+test( 'links to other sites: a setting instead of a checkbox, linked from the tab', async () => {
 	open( 'broken-links' );
 	await screen.findByText( 'No scan yet' );
-	expect(
-		screen.queryByRole( 'button', {
-			name: 'Scan with links to other sites',
-		} )
-	).toBeNull();
-	fireEvent.click(
-		screen.getByRole( 'checkbox', {
-			name: 'Also check links to other sites',
-		} )
-	);
+	expect( screen.queryByRole( 'checkbox' ) ).toBeNull();
 	fireEvent.click(
 		screen.getAllByRole( 'button', { name: 'Scan links' } )[ 0 ]
 	);
 	await waitFor( () =>
 		expect( snackbars() ).toContain( 'Scan done, 4 links checked.' )
 	);
-	expect(
-		posts
-			.filter( ( post ) => post.path === '/fair-redirect/v1/links/scan' )
-			.map( ( post ) => post.data )
-	).toEqual( [
-		{ start: true, external: true },
-		{ start: false, external: true },
-	] );
+	fireEvent.click(
+		await screen.findByRole( 'link', { name: 'Change in settings' } )
+	);
+	expect( screen.getByRole( 'tab', { selected: true } ).textContent ).toBe(
+		'Settings'
+	);
+	expect( window.location.hash ).toBe( '#weekly-checks' );
+	await waitFor( () =>
+		expect(
+			document
+				.getElementById( 'weekly-checks' )
+				?.classList.contains( 'is-highlighted' )
+		).toBe( true )
+	);
+	fireEvent.click(
+		screen.getByRole( 'switch', {
+			name: 'Also check links to other sites',
+		} )
+	);
+	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
+	await waitFor( () => expect( stored.check_external ).toBe( true ) );
+	cleanup();
+
+	// With the setting on, the tab no longer says they are not checked (the fake still counts one waiting).
+	open( 'broken-links' );
+	await screen.findByText( 'Not found (404)' );
+	expect( screen.queryByText( /not checked/ ) ).toBeNull();
 } );
 
 test( 'when every broken link is fixed, the list says so instead of "No items match"', async () => {

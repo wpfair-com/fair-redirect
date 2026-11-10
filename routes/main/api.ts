@@ -367,12 +367,12 @@ export const api = {
 			path: `${ NS }/404s/${ id }/suggestions`,
 		} ),
 	links: () => apiFetch< LinkData >( { path: `${ NS }/links` } ),
-	/** One step of the link scan (#89), at most 15 seconds; `start` begins a new scan. */
-	scanLinks: ( start: boolean, external: boolean ) =>
+	/** One step of the link scan (#89), at most 15 seconds; `start` begins a new scan. Links to other sites follow the setting check_external. */
+	scanLinks: ( start: boolean ) =>
 		apiFetch< LinkScanState >( {
 			path: `${ NS }/links/scan`,
 			method: 'POST',
-			data: { start, external },
+			data: { start },
 		} ),
 	linkBatch: (
 		action: 'ignore' | 'open' | 'recheck' | 'redirect',

@@ -560,6 +560,8 @@ function SettingsNav() {
 					<li key={ group.id }>
 						<a
 							href={ `#${ group.id }` }
+							// The CSS reserves the bold width of this title, so marking an item never widens the column.
+							data-label={ group.title }
 							aria-current={
 								active === group.id ? 'location' : undefined
 							}

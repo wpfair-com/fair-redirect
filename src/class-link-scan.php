@@ -1,8 +1,8 @@
 <?php
 /**
  * Broken links (#89): finds the links and images in published content and custom menu links, and checks
- * where they lead. Internal links are checked on the site itself; external links only on request or, when
- * the setting is on, once a week, with the same polite request as the target check (#60).
+ * where they lead. Internal links are checked on the site itself; external links only while the setting
+ * check_external is on, by every scan, with the same polite request as the target check (#60).
  *
  * A scan runs in steps, so neither a REST request nor a cron run hits its time limit: posts, menus, prune,
  * check. The state lives in one option that is not autoloaded; the admin page and the weekly event both
@@ -93,14 +93,14 @@ class Link_Scan {
 	}
 
 	/**
-	 * The weekly run: a new scan with external links, as far as 25 seconds go; the rest in five minutes.
+	 * The weekly run: a new scan, as far as 25 seconds go; the rest in five minutes.
 	 */
 	public static function cron(): void {
 		if ( empty( fair_redirect_get_settings()['check_links'] ) ) {
 			return;
 		}
 		if ( ! self::running() ) {
-			self::start( true );
+			self::start( ! empty( fair_redirect_get_settings()['check_external'] ) );
 		}
 		self::cron_more();
 	}

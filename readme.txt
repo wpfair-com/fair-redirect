@@ -37,7 +37,7 @@ Links like `example.com/go/partner` with a prefix of your choice and nofollow fo
 
 One entry per URL with a counter, so a scan cannot fill your database. Bots and typical attack scans are left out. Suggested targets from your posts, and many URLs handled at once.
 
-On its own tab, a scan reads your posts, pages and menus, including ACF fields, ACF blocks and options pages, and lists the links and images that end in an error, and the links within your site that pass a redirect. It finds them before a visitor clicks. Fix a link with a redirect or in the editor. Links to other sites are checked when you ask, or once a week if you turn it on.
+On its own tab, a scan reads your posts, pages and menus, including ACF fields, ACF blocks and options pages, and lists the links and images that end in an error, and the links within your site that pass a redirect. It finds them before a visitor clicks. Fix a link with a redirect or in the editor. Links to other sites are checked only if you turn that on in the settings.
 
 = Tools =
 
@@ -105,7 +105,7 @@ Bugs in the support forum of the plugin. Security issues only by email to securi
 
 == Privacy ==
 
-Fair Redirect sends no data anywhere, loads nothing from other servers and sets no cookies. The exceptions are the target check and the check of links to other sites, only when you start them or turn on the weekly check: your server then sends one request to each external URL, without any data about visitors. It stores:
+Fair Redirect sends no data anywhere, loads nothing from other servers and sets no cookies. The exceptions are the target check and the check of links to other sites, only when you start the target check or turn either of them on in the settings: your server then sends one request to each external URL, without any data about visitors. It stores:
 
 * per redirect: hits per day, with the share of mobile and bot visits, counts per day by device type, browser family and (when you choose a country source) country, and the domains of referring pages;
 * per URL that ended in a 404 error: a counter, first and last visit, the last referring page without its query string, and the browser name only if you turn that on;

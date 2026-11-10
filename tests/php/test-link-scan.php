@@ -335,6 +335,22 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$this->assertSame( 1, $data['summary']['links'] );
 	}
 
+	public function test_a_scan_by_hand_checks_links_to_other_sites_only_with_the_setting(): void {
+		self::factory()->post->create( array( 'post_content' => '<a href="https://ext.example/">x</a>' ) );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		// The request cannot ask for them: the setting alone decides.
+		$asked = array(
+			'start'    => true,
+			'external' => true,
+		);
+		$this->assertFalse( $this->rest( 'POST', '/links/scan', $asked )->get_data()['external'] );
+		$this->assertSame( array(), $this->requests );
+
+		update_option( 'fair_redirect_settings', array( 'check_external' => true ) );
+		$this->assertTrue( $this->rest( 'POST', '/links/scan', array( 'start' => true ) )->get_data()['external'] );
+		$this->assertSame( array( 'https://ext.example/' ), array_column( $this->requests, 1 ) );
+	}
+
 	public function test_a_redirect_from_the_list_fixes_the_link_and_closes_the_404_entry(): void {
 		$target = self::factory()->post->create( array( 'post_name' => 'new-home' ) );
 		self::factory()->post->create( array( 'post_content' => '<a href="/lost-page/?ref=a">x</a> <a href="/other-lost/">y</a>' ) );
@@ -624,6 +640,17 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$this->assertNotFalse( wp_next_scheduled( Link_Scan::EVENT ) );
 		Link_Scan::cron();
 		$this->assertSame( 'done', Link_Scan::state()['phase'] );
+		$this->assertFalse( Link_Scan::state()['external'], 'Links to other sites follow their own setting.' );
+		$this->assertSame( array(), $this->requests );
+
+		update_option(
+			'fair_redirect_settings',
+			array(
+				'check_links'    => true,
+				'check_external' => true,
+			)
+		);
+		Link_Scan::cron();
 		$this->assertTrue( Link_Scan::state()['external'] );
 		$this->assertSame( array( 'https://ext.example/' ), array_column( $this->requests, 1 ) );
 

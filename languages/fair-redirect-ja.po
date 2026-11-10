@@ -18,8 +18,8 @@ msgstr ""
 #: fair-redirect.php
 #: fair-redirect.php:147
 #: src/class-error-log.php:152
-#: build/routes/main/content.js:68668
-#: build/routes/main/content.js:74641
+#: build/routes/main/content.js:68658
+#: build/routes/main/content.js:74644
 msgid "Fair Redirect"
 msgstr "Fair Redirect"
 
@@ -62,7 +62,7 @@ msgid "Fair Redirect is not built yet. Run %s in the plugin folder."
 msgstr "Fair Redirect はまだビルドされていません。プラグインのフォルダーで %s を実行してください。"
 
 #: fair-redirect.php:135
-#: build/routes/main/content.js:74539
+#: build/routes/main/content.js:74541
 msgid "Overview"
 msgstr "概要"
 
@@ -71,41 +71,41 @@ msgid "Development"
 msgstr "開発"
 
 #: fair-redirect.php:151
-#: build/routes/main/content.js:70951
-#: build/routes/main/content.js:73557
-#: build/routes/main/content.js:74552
+#: build/routes/main/content.js:70941
+#: build/routes/main/content.js:73548
+#: build/routes/main/content.js:74554
 msgid "Redirects"
 msgstr "リダイレクト"
 
 #: fair-redirect.php:152
 #: src/import/sources/class-aioseo.php:120
-#: build/routes/main/content.js:68141
-#: build/routes/main/content.js:74565
+#: build/routes/main/content.js:68142
+#: build/routes/main/content.js:74567
 msgid "404 errors"
 msgstr "404 エラー"
 
 #: fair-redirect.php:153
-#: build/routes/main/content.js:68509
-#: build/routes/main/content.js:70977
-#: build/routes/main/content.js:74577
+#: build/routes/main/content.js:68513
+#: build/routes/main/content.js:70967
+#: build/routes/main/content.js:74579
 msgid "Broken links"
 msgstr "リンク切れ"
 
 #: fair-redirect.php:154
-#: build/routes/main/content.js:70986
-#: build/routes/main/content.js:73557
-#: build/routes/main/content.js:74242
-#: build/routes/main/content.js:74588
+#: build/routes/main/content.js:70976
+#: build/routes/main/content.js:73548
+#: build/routes/main/content.js:74244
+#: build/routes/main/content.js:74591
 msgid "Short links"
 msgstr "短縮リンク"
 
 #: fair-redirect.php:155
-#: build/routes/main/content.js:74601
+#: build/routes/main/content.js:74604
 msgid "Tools"
 msgstr "ツール"
 
 #: fair-redirect.php:156
-#: build/routes/main/content.js:74616
+#: build/routes/main/content.js:74619
 msgid "Settings"
 msgstr "設定"
 
@@ -117,7 +117,7 @@ msgid_plural "The URL changed, so Fair Redirect created %d redirects from the ol
 msgstr[0] "URL が変更されたため、Fair Redirect は古い URL から %d 件のリダイレクトを作成しました。"
 
 #: src/class-auto-redirects.php:294
-#: build/routes/main/content.js:67981
+#: build/routes/main/content.js:67982
 msgid "Undo"
 msgstr "元に戻す"
 
@@ -128,10 +128,10 @@ msgid "\"%1$s\" is no longer published, so %2$s will end in a 404 error."
 msgstr "「%1$s」は公開されなくなったため、%2$s は 404 エラーになります。"
 
 #: src/class-auto-redirects.php:317
-#: build/routes/main/content.js:67863
-#: build/routes/main/content.js:71525
-#: build/routes/main/content.js:73569
-#: build/routes/main/content.js:73712
+#: build/routes/main/content.js:67864
+#: build/routes/main/content.js:71516
+#: build/routes/main/content.js:73560
+#: build/routes/main/content.js:73703
 msgid "Create redirect"
 msgstr "リダイレクトを作成"
 
@@ -167,13 +167,13 @@ msgid "Device"
 msgstr "デバイス"
 
 #: src/class-conditions.php:50
-#: build/routes/main/content.js:70641
-#: build/routes/main/content.js:70732
+#: build/routes/main/content.js:70631
+#: build/routes/main/content.js:70722
 msgid "Mobile"
 msgstr "モバイル"
 
 #: src/class-conditions.php:51
-#: build/routes/main/content.js:70640
+#: build/routes/main/content.js:70630
 msgid "Desktop"
 msgstr "デスクトップ"
 
@@ -263,8 +263,8 @@ msgstr "はい"
 
 #: src/class-editor-links.php:51
 #: src/class-editor-links.php:83
-#: build/routes/main/content.js:71568
-#: build/routes/main/content.js:73236
+#: build/routes/main/content.js:71559
+#: build/routes/main/content.js:73227
 msgid "Short link"
 msgstr "短縮リンク"
 
@@ -285,8 +285,8 @@ msgid "New short link"
 msgstr "新しい短縮リンク"
 
 #: src/class-editor-links.php:56
-#: build/routes/main/content.js:71552
-#: build/routes/main/content.js:73592
+#: build/routes/main/content.js:71543
+#: build/routes/main/content.js:73583
 msgid "Name"
 msgstr "名前"
 
@@ -295,9 +295,9 @@ msgid "name"
 msgstr "name"
 
 #: src/class-editor-links.php:58
-#: build/routes/main/content.js:67845
-#: build/routes/main/content.js:71710
-#: build/routes/main/content.js:73641
+#: build/routes/main/content.js:67846
+#: build/routes/main/content.js:71701
+#: build/routes/main/content.js:73632
 msgid "Target URL"
 msgstr "リダイレクト先 URL"
 
@@ -310,14 +310,14 @@ msgid "Adds rel=\"sponsored\", as search engines ask for paid and affiliate link
 msgstr "検索エンジンが有料リンクやアフィリエイトリンクに求めているとおり、rel=\"sponsored\" を追加します。"
 
 #: src/class-editor-links.php:61
-#: build/routes/main/content.js:73468
+#: build/routes/main/content.js:73459
 msgid "Open in a new tab"
 msgstr "新しいタブで開く"
 
 #: src/class-editor-links.php:62
-#: build/routes/main/content.js:50250
-#: build/routes/main/content.js:70003
-#: build/routes/main/content.js:70318
+#: build/routes/main/content.js:50251
+#: build/routes/main/content.js:69993
+#: build/routes/main/content.js:70308
 msgid "Cancel"
 msgstr "キャンセル"
 
@@ -428,14 +428,14 @@ msgstr "ここでインポートしてください。もう一方のプラグイ
 #. translators: %s: plugin names
 #. translators: %s: plugin name
 #: src/class-onboarding.php:152
-#: build/routes/main/content.js:69943
+#: build/routes/main/content.js:69933
 #, php-format,js-format
 msgid "%s deletes its data when it is deleted. Import before you delete it."
 msgstr "%s は削除時にデータも削除します。削除する前にインポートしてください。"
 
 #: src/class-onboarding.php:160
-#: build/routes/main/content.js:70112
-#: build/routes/main/content.js:70942
+#: build/routes/main/content.js:70102
+#: build/routes/main/content.js:70932
 msgid "Import redirects"
 msgstr "リダイレクトをインポート"
 
@@ -999,12 +999,12 @@ msgid "IDs of the rows to change."
 msgstr "変更する行の ID。"
 
 #: src/rest/class-errors-controller.php:78
-#: src/rest/class-links-controller.php:85
+#: src/rest/class-links-controller.php:80
 msgid "Target URL or path for the action redirect."
 msgstr "アクション redirect のリダイレクト先 URL またはパス。"
 
 #: src/rest/class-errors-controller.php:83
-#: src/rest/class-links-controller.php:90
+#: src/rest/class-links-controller.php:85
 msgid "Target post ID for the action redirect."
 msgstr "アクション redirect のリダイレクト先投稿 ID。"
 
@@ -1036,11 +1036,7 @@ msgstr "このインポート元は不明です。ページを再読み込みし
 msgid "Start a new scan instead of continuing the current one."
 msgstr "現在のスキャンを続ける代わりに、新しいスキャンを開始します。"
 
-#: src/rest/class-links-controller.php:63
-msgid "Check links to other sites too. Each of them gets one request."
-msgstr "他のサイトへのリンクもチェックします。リンクごとに 1 回リクエストを送ります。"
-
-#: src/rest/class-links-controller.php:233
+#: src/rest/class-links-controller.php:229
 msgid "This link was not found. Scan the links again."
 msgstr "このリンクが見つかりませんでした。もう一度リンクをスキャンしてください。"
 
@@ -1236,7 +1232,7 @@ msgid "Saving…"
 msgstr "保存中…"
 
 #: build/routes/main/content.js:49718
-#: build/routes/main/content.js:72140
+#: build/routes/main/content.js:72131
 msgid "Save changes"
 msgstr "変更を保存"
 
@@ -1244,2173 +1240,2154 @@ msgstr "変更を保存"
 msgid "Sections"
 msgstr "セクション"
 
-#: build/routes/main/content.js:49951
+#: build/routes/main/content.js:49952
 msgid "Locked"
 msgstr "ロック中"
 
-#: build/routes/main/content.js:50011
-#: build/routes/main/content.js:68793
+#: build/routes/main/content.js:50012
+#: build/routes/main/content.js:68783
 msgid "Copied."
 msgstr "コピーしました。"
 
-#: build/routes/main/content.js:50014
+#: build/routes/main/content.js:50015
 msgid "Copying is not possible here. Select the text and copy it."
 msgstr "ここではコピーできません。テキストを選択してコピーしてください。"
 
-#: build/routes/main/content.js:50055
+#: build/routes/main/content.js:50056
 msgid "Copy text"
 msgstr "テキストをコピー"
 
 #. translators: %s: field label
-#: build/routes/main/content.js:50081
+#: build/routes/main/content.js:50082
 #, js-format
 msgid "Copy %s"
 msgstr "%s をコピー"
 
-#: build/routes/main/content.js:50128
+#: build/routes/main/content.js:50129
 msgid "The data could not be loaded."
 msgstr "データを読み込めませんでした。"
 
-#: build/routes/main/content.js:50142
+#: build/routes/main/content.js:50143
 msgid "Hide details"
 msgstr "詳細を非表示"
 
-#: build/routes/main/content.js:50142
+#: build/routes/main/content.js:50143
 msgid "Show details"
 msgstr "詳細を表示"
 
-#: build/routes/main/content.js:50151
+#: build/routes/main/content.js:50152
 msgid "Try again"
 msgstr "再試行"
 
-#: build/routes/main/content.js:50158
-#: build/routes/main/content.js:67177
+#: build/routes/main/content.js:50159
+#: build/routes/main/content.js:67178
 msgid "No items yet"
 msgstr "項目はまだありません"
 
-#: build/routes/main/content.js:50159
-#: build/routes/main/content.js:67178
+#: build/routes/main/content.js:50160
+#: build/routes/main/content.js:67179
 msgid "Items you create appear here."
 msgstr "作成した項目がここに表示されます。"
 
-#: build/routes/main/content.js:50160
+#: build/routes/main/content.js:50161
 msgid "Create item"
 msgstr "項目を作成"
 
-#: build/routes/main/content.js:50161
+#: build/routes/main/content.js:50162
 msgid "Check your connection and try again. Your input is kept."
 msgstr "接続を確認して、もう一度お試しください。入力内容は保持されています。"
 
-#: build/routes/main/content.js:50176
+#: build/routes/main/content.js:50177
 msgid "Loading…"
 msgstr "読み込み中…"
 
 #. translators: %s: word to type
-#: build/routes/main/content.js:50226
+#: build/routes/main/content.js:50227
 #, js-format
 msgid "Type %s to confirm."
 msgstr "確認のため %s と入力してください。"
 
-#: build/routes/main/content.js:50236
+#: build/routes/main/content.js:50237
 msgid "The action could not be completed. Try again."
 msgstr "操作を完了できませんでした。もう一度お試しください。"
 
 #. translators: %s: word to type
-#: build/routes/main/content.js:50258
+#: build/routes/main/content.js:50259
 #, js-format
 msgid "Type %s to confirm"
 msgstr "確認のため %s と入力"
 
-#: build/routes/main/content.js:50292
+#: build/routes/main/content.js:50293
 msgid "Danger zone"
 msgstr "危険な操作"
 
 #. translators: %s: action title
-#: build/routes/main/content.js:50331
+#: build/routes/main/content.js:50332
 #, js-format
 msgid "%s?"
 msgstr "%s?"
 
-#: build/routes/main/content.js:50334
+#: build/routes/main/content.js:50335
 msgid "This cannot be undone."
 msgstr "この操作は取り消せません。"
 
-#: build/routes/main/content.js:67206
+#: build/routes/main/content.js:67207
 msgid "No items match"
 msgstr "一致する項目はありません"
 
-#: build/routes/main/content.js:67207
+#: build/routes/main/content.js:67208
 msgid "Change the search or the filters to see more."
 msgstr "さらに表示するには、検索またはフィルターを変更してください。"
 
-#: build/routes/main/content.js:67221
-#: build/routes/main/content.js:69730
+#: build/routes/main/content.js:67222
+#: build/routes/main/content.js:69720
 msgid "Clear search and filters"
 msgstr "検索とフィルターをクリア"
 
-#: build/routes/main/content.js:67342
+#: build/routes/main/content.js:67343
 msgid "Drop a file here"
 msgstr "ここにファイルをドロップ"
 
-#: build/routes/main/content.js:67357
+#: build/routes/main/content.js:67358
 msgid "Choose file"
 msgstr "ファイルを選択"
 
-#: build/routes/main/content.js:67381
+#: build/routes/main/content.js:67382
 msgid "The list is too long to load at once. Filter it and try again."
 msgstr "一覧が長すぎて一度に読み込めません。絞り込んでからもう一度お試しください。"
 
-#: build/routes/main/content.js:67746
+#: build/routes/main/content.js:67747
 msgid "Redirect this URL"
 msgstr "この URL をリダイレクト"
 
 #. translators: %d: number of URLs
-#: build/routes/main/content.js:67748
+#: build/routes/main/content.js:67749
 #, js-format
 msgid "Redirect %d URLs"
 msgstr "%d 件の URL をリダイレクト"
 
 #. translators: %d: number of further URLs
-#: build/routes/main/content.js:67759
+#: build/routes/main/content.js:67760
 #, js-format
 msgid "and %d more"
 msgstr "他 %d 件"
 
-#: build/routes/main/content.js:67809
-#: build/routes/main/content.js:68398
-#: build/routes/main/content.js:68430
-#: build/routes/main/content.js:71700
+#: build/routes/main/content.js:67810
+#: build/routes/main/content.js:68399
+#: build/routes/main/content.js:68431
+#: build/routes/main/content.js:71691
 msgid "(no title)"
 msgstr "(タイトルなし)"
 
 #. translators: %d: how closely the URLs match, in percent
-#: build/routes/main/content.js:67822
+#: build/routes/main/content.js:67823
 #, js-format
 msgid "%d %% similar"
 msgstr "%d %% 類似"
 
-#: build/routes/main/content.js:67916
-#: build/routes/main/content.js:68211
+#: build/routes/main/content.js:67917
+#: build/routes/main/content.js:68212
 msgid "Open"
 msgstr "未対応"
 
-#: build/routes/main/content.js:67917
-#: build/routes/main/content.js:68212
+#: build/routes/main/content.js:67918
+#: build/routes/main/content.js:68213
 msgid "Ignored"
 msgstr "無視"
 
-#: build/routes/main/content.js:67918
+#: build/routes/main/content.js:67919
 msgid "Fixed"
 msgstr "修正済み"
 
 #. translators: %d: number of redirects
-#: build/routes/main/content.js:67969
-#: build/routes/main/content.js:68369
+#: build/routes/main/content.js:67970
+#: build/routes/main/content.js:68370
 #, js-format
 msgid "%d redirect created."
 msgid_plural "%d redirects created."
 msgstr[0] "%d 件のリダイレクトを作成しました。"
 
-#: build/routes/main/content.js:68007
-#: build/routes/main/content.js:73394
+#: build/routes/main/content.js:68008
+#: build/routes/main/content.js:73385
 msgid "Delete"
 msgstr "削除"
 
 #. translators: %d: number of entries
-#: build/routes/main/content.js:68015
+#: build/routes/main/content.js:68016
 #, js-format
 msgid "Delete %d entry?"
 msgid_plural "Delete %d entries?"
 msgstr[0] "%d 件の項目を削除しますか?"
 
-#: build/routes/main/content.js:68023
+#: build/routes/main/content.js:68024
 msgid "The entries leave the log. If the URLs fail again, they come back."
 msgstr "項目はログから削除されます。URL で再びエラーが発生すると、また表示されます。"
 
-#: build/routes/main/content.js:68047
-#: build/routes/main/content.js:71657
+#: build/routes/main/content.js:68048
+#: build/routes/main/content.js:71648
 msgid "URL"
 msgstr "URL"
 
-#: build/routes/main/content.js:68061
+#: build/routes/main/content.js:68062
 msgid "Hits"
 msgstr "アクセス数"
 
-#: build/routes/main/content.js:68067
+#: build/routes/main/content.js:68068
 msgid "Last seen"
 msgstr "最終発生"
 
-#: build/routes/main/content.js:68074
+#: build/routes/main/content.js:68075
 msgid "First seen"
 msgstr "初回発生"
 
-#: build/routes/main/content.js:68081
+#: build/routes/main/content.js:68082
 msgid "Last referrer"
 msgstr "最後の参照元"
 
-#: build/routes/main/content.js:68088
-#: build/routes/main/content.js:68455
-#: build/routes/main/content.js:69652
-#: build/routes/main/content.js:73298
+#: build/routes/main/content.js:68089
+#: build/routes/main/content.js:68456
+#: build/routes/main/content.js:69642
+#: build/routes/main/content.js:73289
 msgid "Status"
 msgstr "ステータス"
 
-#: build/routes/main/content.js:68105
-#: build/routes/main/content.js:68465
-#: build/routes/main/content.js:68727
+#: build/routes/main/content.js:68106
+#: build/routes/main/content.js:68466
+#: build/routes/main/content.js:68717
 msgid "Redirect"
 msgstr "リダイレクト"
 
-#: build/routes/main/content.js:68113
-#: build/routes/main/content.js:68489
-#: build/routes/main/content.js:69427
+#: build/routes/main/content.js:68114
+#: build/routes/main/content.js:68490
+#: build/routes/main/content.js:69417
 msgid "Ignore"
 msgstr "無視"
 
-#: build/routes/main/content.js:68126
-#: build/routes/main/content.js:68497
+#: build/routes/main/content.js:68127
+#: build/routes/main/content.js:68498
 msgid "Mark as open"
 msgstr "未対応にする"
 
-#: build/routes/main/content.js:68142
+#: build/routes/main/content.js:68143
 msgid "URLs of this site that visitors asked for and did not find. One row per URL; bots and scans are left out."
 msgstr "訪問者がリクエストしたものの見つからなかった、このサイトの URL です。URL ごとに 1 行で表示し、ボットやスキャンは除外しています。"
 
-#: build/routes/main/content.js:68149
+#: build/routes/main/content.js:68150
 msgid "The 404 log is off."
 msgstr "404 ログはオフになっています。"
 
-#: build/routes/main/content.js:68150
+#: build/routes/main/content.js:68151
 msgid "New 404 errors are not recorded. Turn the log on in the settings."
 msgstr "新しい 404 エラーは記録されません。設定でログをオンにしてください。"
 
-#: build/routes/main/content.js:68159
-#: build/routes/main/content.js:68537
+#: build/routes/main/content.js:68160
+#: build/routes/main/content.js:68541
 msgid "Open settings"
 msgstr "設定を開く"
 
-#: build/routes/main/content.js:68178
+#: build/routes/main/content.js:68179
 msgid "No 404 errors"
 msgstr "404 エラーはありません"
 
-#: build/routes/main/content.js:68179
+#: build/routes/main/content.js:68180
 msgid "Every URL visitors asked for was found, or the log has just started. Check again in a few days."
 msgstr "訪問者がリクエストした URL はすべて見つかったか、ログが開始されたばかりです。数日後にもう一度確認してください。"
 
-#: build/routes/main/content.js:68183
+#: build/routes/main/content.js:68184
 msgid "Reload"
 msgstr "再読み込み"
 
-#: build/routes/main/content.js:70712
+#: build/routes/main/content.js:70702
 msgid "Other sites"
 msgstr "他のサイト"
 
 #. translators: %d: HTTP status code, such as 301
-#: build/routes/main/content.js:68236
+#: build/routes/main/content.js:68237
 #, js-format
 msgid "Redirects (%d)"
 msgstr "リダイレクト (%d)"
 
-#: build/routes/main/content.js:68242
+#: build/routes/main/content.js:68243
 msgid "No answer"
 msgstr "応答なし"
 
-#: build/routes/main/content.js:68244
+#: build/routes/main/content.js:68245
 msgid "Not found (404)"
 msgstr "見つかりません (404)"
 
-#: build/routes/main/content.js:68246
+#: build/routes/main/content.js:68247
 msgid "Gone (410)"
 msgstr "削除済み (410)"
 
-#: build/routes/main/content.js:68248
+#: build/routes/main/content.js:68249
 msgid "Unavailable (451)"
 msgstr "利用不可 (451)"
 
 #. translators: %d: HTTP status code, such as 500
-#: build/routes/main/content.js:68252
+#: build/routes/main/content.js:68253
 #, js-format
 msgid "Server error (%d)"
 msgstr "サーバーエラー (%d)"
 
 #. translators: 1: links checked, 2: links left
-#: build/routes/main/content.js:68274
+#: build/routes/main/content.js:68275
 #, js-format
 msgid "Checking links: %1$d done, %2$d left."
 msgstr "リンクをチェック中: %1$d 件完了、残り %2$d 件。"
 
 #. translators: %d: number of posts, pages and menu items
-#: build/routes/main/content.js:68281
+#: build/routes/main/content.js:68282
 #, js-format
 msgid "Reading the content: %d item read."
 msgid_plural "Reading the content: %d items read."
 msgstr[0] "コンテンツを読み込み中: %d 件読み込みました。"
 
 #. translators: %d: number of links checked
-#: build/routes/main/content.js:68328
+#: build/routes/main/content.js:68329
 #, js-format
 msgid "Scan done, %d link checked."
 msgid_plural "Scan done, %d links checked."
 msgstr[0] "スキャン完了、%d 件のリンクをチェックしました。"
 
-#: build/routes/main/content.js:68388
+#: build/routes/main/content.js:68389
 msgid "Link"
 msgstr "リンク"
 
 #. translators: %s: URL the link redirects to
-#: build/routes/main/content.js:68403
+#: build/routes/main/content.js:68404
 #, js-format
 msgid "Leads to %s"
 msgstr "%s へ移動"
 
-#: build/routes/main/content.js:68410
+#: build/routes/main/content.js:68411
 msgid "Answer"
 msgstr "応答"
 
-#: build/routes/main/content.js:68425
+#: build/routes/main/content.js:68426
 msgid "Found in"
 msgstr "検出場所"
 
-#: build/routes/main/content.js:68433
+#: build/routes/main/content.js:68434
 msgid "Image"
 msgstr "画像"
 
-#: build/routes/main/content.js:68439
+#: build/routes/main/content.js:68440
 msgid "Leads to"
 msgstr "移動先"
 
-#: build/routes/main/content.js:68473
+#: build/routes/main/content.js:68474
 msgid "Edit menu"
 msgstr "メニューを編集"
 
-#: build/routes/main/content.js:68473
+#: build/routes/main/content.js:68474
 msgid "Edit post"
 msgstr "投稿を編集"
 
-#: build/routes/main/content.js:68482
-#: build/routes/main/content.js:69298
+#: build/routes/main/content.js:68483
+#: build/routes/main/content.js:69288
 msgid "Check again"
 msgstr "再チェック"
 
-#: build/routes/main/content.js:68510
+#: build/routes/main/content.js:68514
 msgid "Links and images in posts, pages and menus that end in an error, and links within this site that pass a redirect. Found by a scan, before a visitor clicks them."
 msgstr "投稿、固定ページ、メニュー内のリンクや画像のうち、エラーになるものと、このサイト内でリダイレクトを経由するリンクです。訪問者がクリックする前にスキャンで見つけます。"
 
-#: build/routes/main/content.js:68521
-#: build/routes/main/content.js:68620
+#: build/routes/main/content.js:68525
+#: build/routes/main/content.js:68610
 msgid "Scan links"
 msgstr "リンクをスキャン"
 
-#: build/routes/main/content.js:68527
+#: build/routes/main/content.js:68531
 msgid "The weekly scan is off."
 msgstr "毎週のスキャンはオフになっています。"
 
-#: build/routes/main/content.js:68528
-msgid "Links to other sites are checked only when you scan by hand. Turn the weekly scan on in the settings."
-msgstr "他のサイトへのリンクは、手動でスキャンしたときだけチェックされます。設定で毎週のスキャンをオンにしてください。"
-
-#: build/routes/main/content.js:68542
+#: build/routes/main/content.js:68546
 msgid "The weekly scan is under way. The list fills in as it goes."
 msgstr "毎週のスキャンを実行中です。進むにつれて一覧に表示されます。"
 
 #. translators: %s: number of links to other sites
-#: build/routes/main/content.js:68559
+#: build/routes/main/content.js:68563
 #, js-format
 msgid "%s link to another site is not checked."
 msgid_plural "%s links to other sites are not checked."
 msgstr[0] "他のサイトへの %s 件のリンクはチェックされていません。"
 
-#. translators: %s: number of links to other sites
-#: build/routes/main/content.js:68569
-#, js-format
-msgid "%s link to another site is not checked. Links to other sites are checked only when you ask, or every week if you turn it on in the settings."
-msgid_plural "%s links to other sites are not checked. Links to other sites are checked only when you ask, or every week if you turn it on in the settings."
-msgstr[0] "他のサイトへの %s 件のリンクはチェックされていません。他のサイトへのリンクは、指示したとき、または設定でオンにした場合は毎週チェックされます。"
-
-#: build/routes/main/content.js:68576
-msgid "Links to other sites are checked only when you ask, or every week if you turn it on in the settings."
-msgstr "他のサイトへのリンクは、指示したとき、または設定でオンにした場合は毎週チェックされます。"
-
-#: build/routes/main/content.js:68612
-#: build/routes/main/content.js:70834
+#: build/routes/main/content.js:68602
+#: build/routes/main/content.js:70824
 msgid "No scan yet"
 msgstr "まだスキャンしていません"
 
-#: build/routes/main/content.js:68612
+#: build/routes/main/content.js:68602
 msgid "No broken links"
 msgstr "リンク切れはありません"
 
-#: build/routes/main/content.js:68613
+#: build/routes/main/content.js:68603
 msgid "Fair Redirect has not read your content yet. A scan finds links that end in an error before a visitor clicks them."
 msgstr "Fair Redirect はまだコンテンツを読み込んでいません。スキャンすると、訪問者がクリックする前にエラーになるリンクを見つけられます。"
 
-#: build/routes/main/content.js:68616
+#: build/routes/main/content.js:68606
 msgid "Every link that was checked works. Links added later are checked by the next scan."
 msgstr "チェックしたリンクはすべて正常です。後から追加したリンクは次回のスキャンでチェックされます。"
 
-#: build/routes/main/content.js:68646
+#: build/routes/main/content.js:68636
 msgid "WordPress canonical redirect: it corrects the URL, for example a missing slash, www or an old ?p= link."
 msgstr "WordPress の正規化リダイレクト: 末尾のスラッシュ漏れ、www、古い ?p= リンクなどの URL を修正します。"
 
-#: build/routes/main/content.js:68650
+#: build/routes/main/content.js:68640
 msgid "WordPress redirect from the old URL of a renamed post."
 msgstr "名前が変更された投稿の古い URL からの WordPress のリダイレクト。"
 
-#: build/routes/main/content.js:68654
+#: build/routes/main/content.js:68644
 msgid "WordPress sends visitors who are not logged in to the login page."
 msgstr "WordPress は、ログインしていない訪問者をログインページへ送ります。"
 
-#: build/routes/main/content.js:68658
+#: build/routes/main/content.js:68648
 msgid "WordPress shortcut, for example /admin or /login."
 msgstr "WordPress のショートカット (例: /admin、/login)。"
 
-#: build/routes/main/content.js:68664
+#: build/routes/main/content.js:68654
 msgid "Plugin"
 msgstr "プラグイン"
 
-#: build/routes/main/content.js:68665
+#: build/routes/main/content.js:68655
 msgid "Must-use plugin"
 msgstr "必須プラグイン"
 
-#: build/routes/main/content.js:68666
+#: build/routes/main/content.js:68656
 msgid "Theme"
 msgstr "テーマ"
 
-#: build/routes/main/content.js:68667
+#: build/routes/main/content.js:68657
 msgid "WordPress"
 msgstr "WordPress"
 
-#: build/routes/main/content.js:68669
-#: build/routes/main/content.js:68670
-#: build/routes/main/content.js:70657
+#: build/routes/main/content.js:68659
+#: build/routes/main/content.js:68660
+#: build/routes/main/content.js:70647
 msgid "Unknown"
 msgstr "不明"
 
-#: build/routes/main/content.js:68673
+#: build/routes/main/content.js:68663
 msgid "Front end"
 msgstr "フロントエンド"
 
-#: build/routes/main/content.js:68674
+#: build/routes/main/content.js:68664
 msgid "Admin"
 msgstr "管理画面"
 
-#: build/routes/main/content.js:68675
+#: build/routes/main/content.js:68665
 msgid "Login"
 msgstr "ログイン"
 
-#: build/routes/main/content.js:68676
+#: build/routes/main/content.js:68666
 msgid "REST API"
 msgstr "REST API"
 
-#: build/routes/main/content.js:68677
+#: build/routes/main/content.js:68667
 msgid "AJAX"
 msgstr "AJAX"
 
-#: build/routes/main/content.js:68678
+#: build/routes/main/content.js:68668
 msgid "Cron"
 msgstr "Cron"
 
-#: build/routes/main/content.js:68691
+#: build/routes/main/content.js:68681
 msgid "Sent without wp_redirect()"
 msgstr "wp_redirect() を使わずに送信"
 
-#: build/routes/main/content.js:68736
+#: build/routes/main/content.js:68726
 msgid "This redirect was sent with header() instead of wp_redirect(), so its code cannot be traced. Deactivate plugins one by one to find it."
 msgstr "このリダイレクトは wp_redirect() ではなく header() で送信されたため、そのコードを追跡できません。プラグインを 1 つずつ無効化して見つけてください。"
 
-#: build/routes/main/content.js:68746
-#: build/routes/main/content.js:68878
+#: build/routes/main/content.js:68736
+#: build/routes/main/content.js:68868
 msgid "Time"
 msgstr "日時"
 
-#: build/routes/main/content.js:68750
-#: build/routes/main/content.js:68852
+#: build/routes/main/content.js:68740
+#: build/routes/main/content.js:68842
 msgid "Sent by"
 msgstr "送信元"
 
-#: build/routes/main/content.js:68756
-#: build/routes/main/content.js:68835
+#: build/routes/main/content.js:68746
+#: build/routes/main/content.js:68825
 msgid "Request"
 msgstr "リクエスト"
 
-#: build/routes/main/content.js:68757
+#: build/routes/main/content.js:68747
 msgid "logged in"
 msgstr "ログイン中"
 
-#: build/routes/main/content.js:68760
+#: build/routes/main/content.js:68750
 msgid "X-Redirect-By"
 msgstr "X-Redirect-By"
 
-#: build/routes/main/content.js:68764
+#: build/routes/main/content.js:68754
 msgid "File"
 msgstr "ファイル"
 
-#: build/routes/main/content.js:68768
+#: build/routes/main/content.js:68758
 msgid "Function"
 msgstr "関数"
 
-#: build/routes/main/content.js:68773
+#: build/routes/main/content.js:68763
 msgid "Fair Redirect rule"
 msgstr "Fair Redirect のルール"
 
-#: build/routes/main/content.js:68784
+#: build/routes/main/content.js:68774
 msgid "Call stack"
 msgstr "コールスタック"
 
-#: build/routes/main/content.js:68804
+#: build/routes/main/content.js:68794
 msgid "Copy details"
 msgstr "詳細をコピー"
 
-#: build/routes/main/content.js:68866
+#: build/routes/main/content.js:68856
 msgid "Where"
 msgstr "場所"
 
-#: build/routes/main/content.js:68890
+#: build/routes/main/content.js:68880
 msgid "Only administrators can trace redirects, because the trace sees the requests of every user."
 msgstr "追跡はすべてのユーザーのリクエストを記録するため、リダイレクトを追跡できるのは管理者だけです。"
 
-#: build/routes/main/content.js:68913
+#: build/routes/main/content.js:68903
 msgid "Records every redirect of this site for a while, from any plugin, theme or WordPress itself, with the code that sent it. Stored only in the database and visible only here; no IP addresses, and secrets in URLs are masked."
 msgstr "プラグイン、テーマ、WordPress 自体を問わず、このサイトのすべてのリダイレクトを、送信したコードとともに一定時間記録します。データベースにのみ保存され、ここでのみ表示されます。IP アドレスは記録せず、URL 内の秘密の値はマスクされます。"
 
 #. translators: %d: minutes
-#: build/routes/main/content.js:68922
+#: build/routes/main/content.js:68912
 #, js-format
 msgid "Tracing redirects, %d minute left."
 msgid_plural "Tracing redirects, %d minutes left."
 msgstr[0] "リダイレクトを追跡中、残り %d 分。"
 
-#: build/routes/main/content.js:68930
+#: build/routes/main/content.js:68920
 msgid "Open the page that redirects in another tab or browser; new entries show up here. The trace ends by itself."
 msgstr "リダイレクトするページを別のタブまたはブラウザーで開いてください。新しい項目がここに表示されます。追跡は自動的に終了します。"
 
-#: build/routes/main/content.js:68938
-#: build/routes/main/content.js:70911
+#: build/routes/main/content.js:68928
+#: build/routes/main/content.js:70901
 msgid "Stop trace"
 msgstr "追跡を停止"
 
-#: build/routes/main/content.js:68945
+#: build/routes/main/content.js:68935
 msgid "Run for"
 msgstr "実行時間"
 
 #. translators: %d: minutes
-#: build/routes/main/content.js:68950
+#: build/routes/main/content.js:68940
 #, js-format
 msgid "%d minutes"
 msgstr "%d 分"
 
-#: build/routes/main/content.js:68964
+#: build/routes/main/content.js:68954
 msgid "Start trace"
 msgstr "追跡を開始"
 
-#: build/routes/main/content.js:68968
+#: build/routes/main/content.js:68958
 msgid "No trace is running. These are the redirects of the last trace; they are removed after 7 days."
 msgstr "追跡は実行されていません。前回の追跡で記録されたリダイレクトです。7 日後に削除されます。"
 
-#: build/routes/main/content.js:68992
+#: build/routes/main/content.js:68982
 msgid "Details"
 msgstr "詳細"
 
-#: build/routes/main/content.js:68996
+#: build/routes/main/content.js:68986
 msgid "No redirect yet"
 msgstr "リダイレクトはまだありません"
 
-#: build/routes/main/content.js:68997
+#: build/routes/main/content.js:68987
 msgid "Open the page that redirects. Each redirect appears here within a few seconds."
 msgstr "リダイレクトするページを開いてください。各リダイレクトは数秒以内にここに表示されます。"
 
-#: build/routes/main/content.js:69001
+#: build/routes/main/content.js:68991
 msgid "Refresh"
 msgstr "更新"
 
-#: build/routes/main/content.js:69011
-#: build/routes/main/content.js:69027
-#: build/routes/main/content.js:74444
+#: build/routes/main/content.js:69001
+#: build/routes/main/content.js:69017
+#: build/routes/main/content.js:74446
 msgid "Clear log"
 msgstr "ログを消去"
 
-#: build/routes/main/content.js:69021
+#: build/routes/main/content.js:69011
 msgid "Clear the trace log?"
 msgstr "追跡ログを消去しますか?"
 
 #. translators: %d: number of entries
-#: build/routes/main/content.js:69024
+#: build/routes/main/content.js:69014
 #, js-format
 msgid "Deletes %d recorded redirects."
 msgstr "記録された %d 件のリダイレクトを削除します。"
 
-#: build/routes/main/content.js:69053
+#: build/routes/main/content.js:69043
 msgid "Fair Redirect has no redirect for this URL. WordPress, the theme or another plugin can still redirect it; the redirect trace shows those."
 msgstr "Fair Redirect にはこの URL のリダイレクトがありません。それでも WordPress、テーマ、または他のプラグインがリダイレクトする場合があります。それらはリダイレクトの追跡で確認できます。"
 
-#: build/routes/main/content.js:69057
+#: build/routes/main/content.js:69047
 msgid "The visitor arrives at the final URL."
 msgstr "訪問者は最終 URL にたどり着きます。"
 
-#: build/routes/main/content.js:69058
+#: build/routes/main/content.js:69048
 msgid "The URL answers that the page is gone."
 msgstr "この URL は、ページが削除済みであると応答します。"
 
-#: build/routes/main/content.js:69059
+#: build/routes/main/content.js:69049
 msgid "The redirects lead back to a URL they already passed. Browsers stop with an error."
 msgstr "リダイレクトが、すでに通過した URL に戻ります。ブラウザーはエラーで停止します。"
 
-#: build/routes/main/content.js:69063
+#: build/routes/main/content.js:69053
 msgid "The visitor leaves this site."
 msgstr "訪問者はこのサイトから離れます。"
 
-#: build/routes/main/content.js:69064
+#: build/routes/main/content.js:69054
 msgid "More than 10 redirects in a row. Browsers give up before the end."
 msgstr "10 回を超える連続リダイレクトです。ブラウザーは最後まで到達する前に中止します。"
 
-#: build/routes/main/content.js:69091
+#: build/routes/main/content.js:69081
 msgid "Shows which redirects of Fair Redirect apply and where they lead. Runs on this site, no external service."
 msgstr "Fair Redirect のどのリダイレクトが適用され、どこへ移動するかを表示します。このサイト上で実行し、外部サービスは使いません。"
 
-#: build/routes/main/content.js:69107
+#: build/routes/main/content.js:69097
 msgid "URL or path"
 msgstr "URL またはパス"
 
-#: build/routes/main/content.js:69090
-#: build/routes/main/content.js:69120
+#: build/routes/main/content.js:69080
+#: build/routes/main/content.js:69110
 msgid "Test URL"
 msgstr "URL をテスト"
 
-#: build/routes/main/content.js:69136
+#: build/routes/main/content.js:69126
 msgid "The final URL does not show a page of this site; check it."
 msgstr "最終 URL はこのサイトのページを表示しません。確認してください。"
 
-#: build/routes/main/content.js:69166
+#: build/routes/main/content.js:69156
 msgid "The redirect now points to the final URL."
 msgstr "リダイレクトは最終 URL を指すようになりました。"
 
 #. translators: 1: targets checked, 2: targets left
-#: build/routes/main/content.js:69208
+#: build/routes/main/content.js:69198
 #, js-format
 msgid "Checking external targets: %1$d done, %2$d left."
 msgstr "外部リダイレクト先をチェック中: %1$d 件完了、残り %2$d 件。"
 
 #. translators: %d: number of external targets
-#: build/routes/main/content.js:69217
+#: build/routes/main/content.js:69207
 #, js-format
 msgid "%d external target checked."
 msgid_plural "%d external targets checked."
 msgstr[0] "%d 件の外部リダイレクト先をチェックしました。"
 
-#: build/routes/main/content.js:69225
+#: build/routes/main/content.js:69215
 msgid "External targets are checked only when you ask, or every week if you turn it on in the settings."
 msgstr "外部リダイレクト先は、指示したとき、または設定でオンにした場合は毎週チェックされます。"
 
-#: build/routes/main/content.js:69237
+#: build/routes/main/content.js:69227
 msgid "Check external targets"
 msgstr "外部リダイレクト先をチェック"
 
-#: build/routes/main/content.js:69247
+#: build/routes/main/content.js:69237
 msgid "No loops, chains or broken targets found."
 msgstr "ループ、チェーン、壊れたリダイレクト先は見つかりませんでした。"
 
-#: build/routes/main/content.js:69273
+#: build/routes/main/content.js:69263
 msgid "Point to final URL"
 msgstr "最終 URL を指す"
 
 #. translators: %d: number of problems
-#: build/routes/main/content.js:69255
+#: build/routes/main/content.js:69245
 #, js-format
 msgid "%d redirect needs attention."
 msgid_plural "%d redirects need attention."
 msgstr[0] "%d 件のリダイレクトに対応が必要です。"
 
-#: build/routes/main/content.js:69320
+#: build/routes/main/content.js:69310
 msgid "301 Moved permanently"
 msgstr "301 恒久的に移動"
 
-#: build/routes/main/content.js:69321
+#: build/routes/main/content.js:69311
 msgid "The page has a new URL for good. Search engines move the ranking."
 msgstr "ページの URL が恒久的に変わりました。検索エンジンは評価を新しい URL へ移します。"
 
-#: build/routes/main/content.js:69328
+#: build/routes/main/content.js:69318
 msgid "302 Found"
 msgstr "302 一時的に移動"
 
-#: build/routes/main/content.js:69329
+#: build/routes/main/content.js:69319
 msgid "Temporary. Search engines keep the old URL."
 msgstr "一時的です。検索エンジンは古い URL を維持します。"
 
-#: build/routes/main/content.js:69336
+#: build/routes/main/content.js:69326
 msgid "303 See other"
 msgstr "303 他を参照"
 
-#: build/routes/main/content.js:69337
+#: build/routes/main/content.js:69327
 msgid "Temporary, the browser always loads the target with GET."
 msgstr "一時的で、ブラウザーは常に GET でリダイレクト先を読み込みます。"
 
-#: build/routes/main/content.js:69344
+#: build/routes/main/content.js:69334
 msgid "307 Temporary redirect"
 msgstr "307 一時的なリダイレクト"
 
-#: build/routes/main/content.js:69345
+#: build/routes/main/content.js:69335
 msgid "Temporary and keeps the request method. Good for short links."
 msgstr "一時的で、リクエストメソッドを維持します。短縮リンクに適しています。"
 
-#: build/routes/main/content.js:69352
+#: build/routes/main/content.js:69342
 msgid "308 Permanent redirect"
 msgstr "308 恒久的なリダイレクト"
 
-#: build/routes/main/content.js:69353
+#: build/routes/main/content.js:69343
 msgid "Permanent and keeps the request method."
 msgstr "恒久的で、リクエストメソッドを維持します。"
 
-#: build/routes/main/content.js:69360
+#: build/routes/main/content.js:69350
 msgid "410 Gone"
 msgstr "410 削除済み"
 
-#: build/routes/main/content.js:69361
+#: build/routes/main/content.js:69351
 msgid "The page was removed on purpose. Search engines drop it faster than a 404."
 msgstr "ページは意図的に削除されました。検索エンジンは 404 より早くインデックスから外します。"
 
-#: build/routes/main/content.js:69368
+#: build/routes/main/content.js:69358
 msgid "451 Unavailable for legal reasons"
 msgstr "451 法的理由により利用不可"
 
-#: build/routes/main/content.js:69369
+#: build/routes/main/content.js:69359
 msgid "The page was removed for legal reasons."
 msgstr "ページは法的な理由で削除されました。"
 
-#: build/routes/main/content.js:69393
+#: build/routes/main/content.js:69383
 msgid "Exact"
 msgstr "完全一致"
 
-#: build/routes/main/content.js:69394
+#: build/routes/main/content.js:69384
 msgid "Only this URL, for example /old-page."
 msgstr "この URL だけ (例: /old-page)。"
 
-#: build/routes/main/content.js:69401
+#: build/routes/main/content.js:69391
 msgid "Wildcard"
 msgstr "ワイルドカード (*)"
 
-#: build/routes/main/content.js:69402
+#: build/routes/main/content.js:69392
 msgid "A * stands for any text: /blog/* to /news/* keeps the rest of the URL."
 msgstr "* は任意の文字列を表します。/blog/* から /news/* へのリダイレクトでは URL の残りの部分が維持されます。"
 
-#: build/routes/main/content.js:69409
+#: build/routes/main/content.js:69399
 msgid "Regular expression"
 msgstr "正規表現"
 
-#: build/routes/main/content.js:69410
+#: build/routes/main/content.js:69400
 msgid "A pattern like ^/product/(\\d+)$ with $1 in the target."
 msgstr "^/product/(\\d+)$ のようなパターンと、リダイレクト先の $1。"
 
-#: build/routes/main/content.js:69419
+#: build/routes/main/content.js:69409
 msgid "Pass on"
 msgstr "引き継ぐ"
 
-#: build/routes/main/content.js:69420
+#: build/routes/main/content.js:69410
 msgid "Ignore the query string for matching and add it to the target."
 msgstr "照合ではクエリ文字列を無視し、リダイレクト先に付け加えます。"
 
-#: build/routes/main/content.js:69428
+#: build/routes/main/content.js:69418
 msgid "Ignore the query string and drop it."
 msgstr "クエリ文字列を無視して破棄します。"
 
-#: build/routes/main/content.js:69435
+#: build/routes/main/content.js:69425
 msgid "Match exactly"
 msgstr "完全一致"
 
-#: build/routes/main/content.js:69436
+#: build/routes/main/content.js:69426
 msgid "Redirect only when the query string is exactly the one in the source."
 msgstr "クエリ文字列がリダイレクト元のものと完全に一致する場合だけリダイレクトします。"
 
-#: build/routes/main/content.js:69443
+#: build/routes/main/content.js:69433
 msgid "Manual"
 msgstr "手動"
 
-#: build/routes/main/content.js:69444
+#: build/routes/main/content.js:69434
 msgid "Automatic"
 msgstr "自動"
 
-#: build/routes/main/content.js:69445
+#: build/routes/main/content.js:69435
 msgid "File import"
 msgstr "ファイルからインポート"
 
 #. translators: %s: plugin the redirect was imported from
-#: build/routes/main/content.js:69449
+#: build/routes/main/content.js:69439
 #, js-format
 msgid "Import: %s"
 msgstr "インポート: %s"
 
 #. translators: 1: plugin name, 2: number of redirects
-#: build/routes/main/content.js:69463
+#: build/routes/main/content.js:69453
 #, js-format
 msgid "%1$s still redirects %2$s URL"
 msgid_plural "%1$s still redirects %2$s URLs"
 msgstr[0] "%1$s は引き続き %2$s 件の URL をリダイレクトしています"
 
 #. translators: %s: plugin name
-#: build/routes/main/content.js:69475
+#: build/routes/main/content.js:69465
 #, js-format
 msgid "While %s is on, it can answer these URLs before Fair Redirect, and the statistics here do not count them."
 msgstr "%s がオンの間は、Fair Redirect より先にこれらの URL に応答する場合があり、ここの統計には含まれません。"
 
 #. translators: %s: plugin name
-#: build/routes/main/content.js:69486
+#: build/routes/main/content.js:69476
 #, js-format
 msgid "Open %s"
 msgstr "%s を開く"
 
-#: build/routes/main/content.js:69487
+#: build/routes/main/content.js:69477
 msgid "Plugins"
 msgstr "プラグイン"
 
-#: build/routes/main/content.js:69492
+#: build/routes/main/content.js:69482
 msgid "I turned these redirects off"
 msgstr "これらのリダイレクトをオフにしました"
 
 #. translators: %d: line number
-#: build/routes/main/content.js:69511
+#: build/routes/main/content.js:69501
 #, js-format
 msgid "A quote on line %d is never closed. Fix the file and try again."
 msgstr "%d 行目の引用符が閉じられていません。ファイルを修正して、もう一度お試しください。"
 
-#: build/routes/main/content.js:69522
+#: build/routes/main/content.js:69512
 msgid "The file is empty."
 msgstr "ファイルが空です。"
 
-#: build/routes/main/content.js:69554
+#: build/routes/main/content.js:69544
 msgid "Will be imported"
 msgstr "インポート予定"
 
-#: build/routes/main/content.js:69554
+#: build/routes/main/content.js:69544
 msgid "Imported"
 msgstr "インポート済み"
 
-#: build/routes/main/content.js:69558
-#: build/routes/main/content.js:69607
-#: build/routes/main/content.js:69919
+#: build/routes/main/content.js:69548
+#: build/routes/main/content.js:69597
+#: build/routes/main/content.js:69909
 msgid "Already present"
 msgstr "既存"
 
-#: build/routes/main/content.js:69562
-#: build/routes/main/content.js:69610
-#: build/routes/main/content.js:69926
+#: build/routes/main/content.js:69552
+#: build/routes/main/content.js:69600
+#: build/routes/main/content.js:69916
 msgid "Skipped"
 msgstr "スキップ"
 
-#: build/routes/main/content.js:69567
+#: build/routes/main/content.js:69557
 msgid "Left out by you"
 msgstr "除外済み"
 
-#: build/routes/main/content.js:69605
-#: build/routes/main/content.js:69911
+#: build/routes/main/content.js:69595
+#: build/routes/main/content.js:69901
 msgid "New"
 msgstr "新規"
 
-#: build/routes/main/content.js:69621
-#: build/routes/main/content.js:71579
-#: build/routes/main/content.js:73236
-#: build/routes/main/content.js:73592
+#: build/routes/main/content.js:69611
+#: build/routes/main/content.js:71570
+#: build/routes/main/content.js:73227
+#: build/routes/main/content.js:73583
 msgid "Source"
 msgstr "リダイレクト元"
 
-#: build/routes/main/content.js:69629
-#: build/routes/main/content.js:71649
-#: build/routes/main/content.js:73259
+#: build/routes/main/content.js:69619
+#: build/routes/main/content.js:71640
+#: build/routes/main/content.js:73250
 msgid "Target"
 msgstr "リダイレクト先"
 
-#: build/routes/main/content.js:69642
-#: build/routes/main/content.js:71635
-#: build/routes/main/content.js:73340
-#: build/routes/main/content.js:73627
+#: build/routes/main/content.js:69632
+#: build/routes/main/content.js:71626
+#: build/routes/main/content.js:73331
+#: build/routes/main/content.js:73618
 msgid "Match"
 msgstr "一致方法"
 
 #. translators: %s: number of new redirects
-#: build/routes/main/content.js:69677
+#: build/routes/main/content.js:69667
 #, js-format
 msgid "Choose all %s new"
 msgstr "新規 %s 件をすべて選択"
 
-#: build/routes/main/content.js:69690
+#: build/routes/main/content.js:69680
 msgid "Choose none"
 msgstr "選択を解除"
 
-#: build/routes/main/content.js:69716
+#: build/routes/main/content.js:69706
 msgid "Import"
 msgstr "インポート"
 
-#: build/routes/main/content.js:69722
+#: build/routes/main/content.js:69712
 msgid "No redirects in this source"
 msgstr "このインポート元にリダイレクトはありません"
 
-#: build/routes/main/content.js:69726
+#: build/routes/main/content.js:69716
 msgid "The other plugin has no redirects to import, only its 404 log."
 msgstr "もう一方のプラグインには、インポートできるリダイレクトはなく、404 ログだけがあります。"
 
 #. translators: %s: plugin name
-#: build/routes/main/content.js:69856
+#: build/routes/main/content.js:69846
 #, js-format
 msgid "Import from %s"
 msgstr "%s からインポート"
 
-#: build/routes/main/content.js:69863
+#: build/routes/main/content.js:69853
 msgid "Checking what can be imported. Nothing is changed yet."
 msgstr "インポートできる内容を確認しています。まだ何も変更されていません。"
 
-#: build/routes/main/content.js:69866
+#: build/routes/main/content.js:69856
 msgid "Importing. Keep this window open until it is done."
 msgstr "インポート中です。完了するまでこのウィンドウを開いたままにしてください。"
 
 #. translators: 1: processed, 2: total
-#: build/routes/main/content.js:69872
+#: build/routes/main/content.js:69862
 #, js-format
 msgid "%1$s of %2$s"
 msgstr "%1$s / %2$s"
 
-#: build/routes/main/content.js:69882
+#: build/routes/main/content.js:69872
 msgid "Starting…"
 msgstr "開始中…"
 
-#: build/routes/main/content.js:69888
+#: build/routes/main/content.js:69878
 msgid "This is what the import will do. The data of the other plugin stays as it is."
 msgstr "インポートで行われる内容です。もう一方のプラグインのデータはそのまま残ります。"
 
-#: build/routes/main/content.js:69891
+#: build/routes/main/content.js:69881
 msgid "Nothing new to import: every redirect is already present or cannot be imported."
 msgstr "新しくインポートするものはありません。すべてのリダイレクトがすでに存在するか、インポートできません。"
 
 #. translators: %s: number of 404 URLs
-#: build/routes/main/content.js:69897
+#: build/routes/main/content.js:69887
 #, js-format
 msgid "%s logged 404 URL comes along. Importing it again does not count its hits twice."
 msgid_plural "%s logged 404 URLs come along. Importing them again does not count their hits twice."
 msgstr[0] "記録済みの 404 URL %s 件も一緒にインポートされます。再度インポートしても、アクセス数は二重に数えられません。"
 
-#: build/routes/main/content.js:69915
+#: build/routes/main/content.js:69905
 msgid "Chosen"
 msgstr "選択済み"
 
 #. translators: %s: number of redirects
-#: build/routes/main/content.js:69954
-#: build/routes/main/content.js:70243
+#: build/routes/main/content.js:69944
+#: build/routes/main/content.js:70233
 #, js-format
 msgid "%s redirect imported."
 msgid_plural "%s redirects imported."
 msgstr[0] "%s 件のリダイレクトをインポートしました。"
 
 #. translators: %s: number of 404 URLs
-#: build/routes/main/content.js:69964
+#: build/routes/main/content.js:69954
 #, js-format
 msgid "%s URL added to the 404 log."
 msgid_plural "%s URLs added to the 404 log."
 msgstr[0] "%s 件の URL を 404 ログに追加しました。"
 
-#: build/routes/main/content.js:69986
+#: build/routes/main/content.js:69976
 msgid "The import stopped."
 msgstr "インポートが中止されました。"
 
-#: build/routes/main/content.js:70011
+#: build/routes/main/content.js:70001
 msgid "Import the 404 log"
 msgstr "404 ログをインポート"
 
 #. translators: %s: number of chosen redirects
-#: build/routes/main/content.js:70016
+#: build/routes/main/content.js:70006
 #, js-format
 msgid "Import %s redirect"
 msgid_plural "Import %s redirects"
 msgstr[0] "%s 件のリダイレクトをインポート"
 
-#: build/routes/main/content.js:70034
-#: build/routes/main/content.js:72931
-#: build/routes/main/content.js:73098
+#: build/routes/main/content.js:70024
+#: build/routes/main/content.js:72922
+#: build/routes/main/content.js:73089
 msgid "Close"
 msgstr "閉じる"
 
-#: build/routes/main/content.js:70044
+#: build/routes/main/content.js:70034
 msgid "Show redirects"
 msgstr "リダイレクトを表示"
 
 #. translators: %s: number of redirects
-#: build/routes/main/content.js:70062
+#: build/routes/main/content.js:70052
 #, js-format
 msgid "%s redirect"
 msgid_plural "%s redirects"
 msgstr[0] "%s 件のリダイレクト"
 
 #. translators: %s: number of logged 404 URLs
-#: build/routes/main/content.js:70072
+#: build/routes/main/content.js:70062
 #, js-format
 msgid "%s logged 404 URL"
 msgid_plural "%s logged 404 URLs"
 msgstr[0] "記録済みの 404 URL %s 件"
 
 #. translators: %s: number of imported redirects
-#: build/routes/main/content.js:70093
+#: build/routes/main/content.js:70083
 #, js-format
 msgid "%s imported"
 msgstr "%s 件インポート済み"
 
-#: build/routes/main/content.js:70101
+#: build/routes/main/content.js:70091
 msgid "Deletes its data when it is deleted. Import first."
 msgstr "削除時にデータも削除します。先にインポートしてください。"
 
-#: build/routes/main/content.js:70112
+#: build/routes/main/content.js:70102
 msgid "Import again"
 msgstr "再度インポート"
 
-#: build/routes/main/content.js:70121
-#: build/routes/main/content.js:70154
+#: build/routes/main/content.js:70111
+#: build/routes/main/content.js:70144
 msgid "Undo import"
 msgstr "インポートを取り消す"
 
 #. translators: %s: plugin name
-#: build/routes/main/content.js:70143
+#: build/routes/main/content.js:70133
 #, js-format
 msgid "Undo the import from %s?"
 msgstr "%s からのインポートを取り消しますか?"
 
 #. translators: %s: number of redirects
-#: build/routes/main/content.js:70148
+#: build/routes/main/content.js:70138
 #, js-format
 msgid "Deletes the %s redirects this import created, with their statistics. The data of the other plugin stays as it is."
 msgstr "このインポートで作成された %s 件のリダイレクトを、統計とともに削除します。もう一方のプラグインのデータはそのまま残ります。"
 
-#: build/routes/main/content.js:70181
+#: build/routes/main/content.js:70171
 msgid "The file is larger than 20 MB. Split it into smaller files."
 msgstr "ファイルが 20 MB を超えています。小さいファイルに分割してください。"
 
-#: build/routes/main/content.js:70196
+#: build/routes/main/content.js:70186
 msgid "The file is not valid JSON. Use a file exported by Fair Redirect."
 msgstr "ファイルが有効な JSON ではありません。Fair Redirect でエクスポートしたファイルを使ってください。"
 
-#: build/routes/main/content.js:70267
+#: build/routes/main/content.js:70257
 msgid "CSV with a header row (source, target, status_code and the other columns of the export) or a JSON export of Fair Redirect."
 msgstr "ヘッダー行のある CSV (source、target、status_code とエクスポートのその他の列)、または Fair Redirect の JSON エクスポート。"
 
-#: build/routes/main/content.js:70275
+#: build/routes/main/content.js:70265
 msgid "Drop a CSV or JSON file here"
 msgstr "ここに CSV または JSON ファイルをドロップ"
 
-#: build/routes/main/content.js:70279
+#: build/routes/main/content.js:70269
 msgid "Nothing is imported before you confirm."
 msgstr "確認するまで何もインポートされません。"
 
 #. translators: %s: number of redirects
-#: build/routes/main/content.js:70301
+#: build/routes/main/content.js:70291
 #, js-format
 msgid "Import %s redirects"
 msgstr "%s 件のリダイレクトをインポート"
 
-#: build/routes/main/content.js:70331
+#: build/routes/main/content.js:70321
 msgid "CSV"
 msgstr "CSV"
 
-#: build/routes/main/content.js:70332
+#: build/routes/main/content.js:70322
 msgid "JSON"
 msgstr "JSON"
 
-#: build/routes/main/content.js:70333
-#: build/routes/main/content.js:72968
+#: build/routes/main/content.js:70323
+#: build/routes/main/content.js:72959
 msgid "Apache (.htaccess)"
 msgstr "Apache (.htaccess)"
 
-#: build/routes/main/content.js:70334
-#: build/routes/main/content.js:72969
+#: build/routes/main/content.js:70324
+#: build/routes/main/content.js:72960
 msgid "Nginx"
 msgstr "Nginx"
 
 #. translators: 1: exported, 2: left out
-#: build/routes/main/content.js:70344
+#: build/routes/main/content.js:70334
 #, js-format
 msgid "%1$s redirects exported. %2$s were left out; the top of the file says which and why."
 msgstr "%1$s 件のリダイレクトをエクスポートしました。%2$s 件は除外されました。どれがなぜ除外されたかは、ファイルの先頭に記載されています。"
 
 #. translators: %s: number of redirects
-#: build/routes/main/content.js:70352
+#: build/routes/main/content.js:70342
 #, js-format
 msgid "%s redirects exported."
 msgstr "%s 件のリダイレクトをエクスポートしました。"
 
-#: build/routes/main/content.js:70367
+#: build/routes/main/content.js:70357
 msgid "Export"
 msgstr "エクスポート"
 
-#: build/routes/main/content.js:70368
+#: build/routes/main/content.js:70358
 msgid "CSV and JSON keep every field and import again on another site. The server formats run the redirects in the web server, before WordPress."
 msgstr "CSV と JSON はすべての項目を保持し、別のサイトで再度インポートできます。サーバー形式では、リダイレクトは WordPress より前に Web サーバーで実行されます。"
 
-#: build/routes/main/content.js:70408
+#: build/routes/main/content.js:70398
 msgid "No redirects of another plugin were found on this site. If you used one before, its data may already be deleted; import its export file below."
 msgstr "このサイトでは他のプラグインのリダイレクトは見つかりませんでした。以前に使っていた場合、そのデータはすでに削除されているかもしれません。下でそのエクスポートファイルをインポートしてください。"
 
-#: build/routes/main/content.js:70428
+#: build/routes/main/content.js:70418
 msgid "Fair Redirect reads the data of the other plugin and never changes it, so you can compare first. The other plugin may stay active until you are done."
 msgstr "Fair Redirect はもう一方のプラグインのデータを読み込むだけで変更しないため、先に比較できます。作業が終わるまで、もう一方のプラグインは有効のままでかまいません。"
 
-#: build/routes/main/content.js:70438
+#: build/routes/main/content.js:70428
 msgid "Hide supported plugins"
 msgstr "対応プラグインを非表示"
 
-#: build/routes/main/content.js:70438
+#: build/routes/main/content.js:70428
 msgid "Show supported plugins"
 msgstr "対応プラグインを表示"
 
 #. translators: %s: number of clicks
-#: build/routes/main/content.js:70494
+#: build/routes/main/content.js:70484
 #, js-format
 msgid "%s click"
 msgid_plural "%s clicks"
 msgstr[0] "%s クリック"
 
 #. translators: %s: number of clicks
-#: build/routes/main/content.js:70498
+#: build/routes/main/content.js:70488
 #, js-format
 msgid "%s click in the last 30 days"
 msgid_plural "%s clicks in the last 30 days"
 msgstr[0] "過去 30 日間で %s クリック"
 
 #. translators: %s: number of hits
-#: build/routes/main/content.js:70509
+#: build/routes/main/content.js:70499
 #, js-format
 msgid "%s hit"
 msgid_plural "%s hits"
 msgstr[0] "%s 回のアクセス"
 
 #. translators: %s: number of hits
-#: build/routes/main/content.js:70513
+#: build/routes/main/content.js:70503
 #, js-format
 msgid "%s hit in the last 30 days"
 msgid_plural "%s hits in the last 30 days"
 msgstr[0] "過去 30 日間で %s 回のアクセス"
 
 #. translators: %s: number of bot clicks
-#: build/routes/main/content.js:70604
+#: build/routes/main/content.js:70594
 #, js-format
 msgid "%s by bots"
 msgstr "うちボット %s"
 
-#: build/routes/main/content.js:70622
+#: build/routes/main/content.js:70612
 msgid "of these by bots"
 msgstr "うちボットによるもの"
 
-#: build/routes/main/content.js:70625
+#: build/routes/main/content.js:70615
 msgid "Clicks per day"
 msgstr "1 日あたりのクリック数"
 
-#: build/routes/main/content.js:70627
+#: build/routes/main/content.js:70617
 msgid "Day"
 msgstr "日"
 
-#: build/routes/main/content.js:70628
+#: build/routes/main/content.js:70618
 msgid "Clicks"
 msgstr "クリック数"
 
-#: build/routes/main/content.js:70629
-#: build/routes/main/content.js:70643
-#: build/routes/main/content.js:70652
-#: build/routes/main/content.js:70736
+#: build/routes/main/content.js:70619
+#: build/routes/main/content.js:70633
+#: build/routes/main/content.js:70642
+#: build/routes/main/content.js:70726
 msgid "Bots"
 msgstr "ボット"
 
-#: build/routes/main/content.js:70642
+#: build/routes/main/content.js:70632
 msgid "Tablet"
 msgstr "タブレット"
 
-#: build/routes/main/content.js:70653
+#: build/routes/main/content.js:70643
 msgid "Other"
 msgstr "その他"
 
-#: build/routes/main/content.js:70714
+#: build/routes/main/content.js:70704
 msgid "Direct or unknown"
 msgstr "直接または不明"
 
-#: build/routes/main/content.js:70717
-#: build/routes/main/content.js:74321
+#: build/routes/main/content.js:70707
+#: build/routes/main/content.js:74323
 msgid "Statistics"
 msgstr "統計"
 
-#: build/routes/main/content.js:70724
-#: build/routes/main/content.js:73285
+#: build/routes/main/content.js:70714
+#: build/routes/main/content.js:73276
 msgid "Clicks in total"
 msgstr "合計クリック数"
 
-#: build/routes/main/content.js:70724
-#: build/routes/main/content.js:73285
+#: build/routes/main/content.js:70714
+#: build/routes/main/content.js:73276
 msgid "Hits in total"
 msgstr "合計アクセス数"
 
-#: build/routes/main/content.js:70728
-#: build/routes/main/content.js:73291
+#: build/routes/main/content.js:70718
+#: build/routes/main/content.js:73282
 msgid "Last click"
 msgstr "最終クリック"
 
-#: build/routes/main/content.js:70728
-#: build/routes/main/content.js:73291
+#: build/routes/main/content.js:70718
+#: build/routes/main/content.js:73282
 msgid "Last hit"
 msgstr "最終アクセス"
 
-#: build/routes/main/content.js:70744
+#: build/routes/main/content.js:70734
 msgid "Clicks per target"
 msgstr "リダイレクト先ごとのクリック数"
 
-#: build/routes/main/content.js:70769
+#: build/routes/main/content.js:70759
 msgid "Devices"
 msgstr "デバイス"
 
-#: build/routes/main/content.js:70779
+#: build/routes/main/content.js:70769
 msgid "Browsers"
 msgstr "ブラウザー"
 
-#: build/routes/main/content.js:70789
+#: build/routes/main/content.js:70779
 msgid "Countries"
 msgstr "国"
 
-#: build/routes/main/content.js:70800
+#: build/routes/main/content.js:70790
 msgid "Countries show once a country source is chosen under Settings, Conditions."
 msgstr "「設定」の「条件」で国の取得元を選ぶと、国が表示されます。"
 
-#: build/routes/main/content.js:70805
+#: build/routes/main/content.js:70795
 msgid "Where visitors came from"
 msgstr "訪問者の参照元"
 
-#: build/routes/main/content.js:70819
+#: build/routes/main/content.js:70809
 msgid "No other site has linked here yet, or visitors came directly."
 msgstr "まだ他のサイトからリンクされていないか、訪問者が直接アクセスしました。"
 
-#: build/routes/main/content.js:70823
+#: build/routes/main/content.js:70813
 msgid "Counted without IP addresses or cookies. Only the domain of the referring page is kept."
 msgstr "IP アドレスや Cookie を使わずに数えています。参照元ページのドメインだけを保存します。"
 
 #. translators: %d: minutes left
-#: build/routes/main/content.js:70899
+#: build/routes/main/content.js:70889
 #, js-format
 msgid "Redirects are being traced, %d minute left."
 msgid_plural "Redirects are being traced, %d minutes left."
 msgstr[0] "リダイレクトを追跡中です。残り %d 分。"
 
-#: build/routes/main/content.js:70907
+#: build/routes/main/content.js:70897
 msgid "Every redirect of the site is recorded with the code that sent it. The trace ends by itself."
 msgstr "サイトのすべてのリダイレクトが、送信したコードとともに記録されます。追跡は自動的に終了します。"
 
 #. translators: %d: number of redirects
-#: build/routes/main/content.js:70916
+#: build/routes/main/content.js:70906
 #, js-format
 msgid "%d redirect needs attention: a loop, a chain, a missing target, an ended schedule or a hidden page."
 msgid_plural "%d redirects need attention: loops, chains, missing targets, ended schedules or hidden pages."
 msgstr[0] "%d 件のリダイレクトに対応が必要です: ループ、チェーン、存在しないリダイレクト先、終了したスケジュール、隠れたページ。"
 
-#: build/routes/main/content.js:70933
+#: build/routes/main/content.js:70923
 msgid "No redirects yet."
 msgstr "リダイレクトはまだありません。"
 
-#: build/routes/main/content.js:70934
+#: build/routes/main/content.js:70924
 msgid "Create the first redirect, or import the redirects of the plugin you used before."
 msgstr "最初のリダイレクトを作成するか、以前に使っていたプラグインのリダイレクトをインポートしてください。"
 
 #. translators: %s: number of redirects that are off
-#: build/routes/main/content.js:70955
+#: build/routes/main/content.js:70945
 #, js-format
 msgid "%s turned off"
 msgstr "%s 件が無効"
 
-#: build/routes/main/content.js:70957
+#: build/routes/main/content.js:70947
 msgid "All active"
 msgstr "すべて有効"
 
 #. translators: %s: number of clicks
-#: build/routes/main/content.js:70990
+#: build/routes/main/content.js:70980
 #, js-format
 msgid "%s click in 30 days"
 msgid_plural "%s clicks in 30 days"
 msgstr[0] "30 日間で %s クリック"
 
-#: build/routes/main/content.js:70964
+#: build/routes/main/content.js:70954
 msgid "Open 404 errors"
 msgstr "未対応の 404 エラー"
 
 #. translators: %s: number of fixed 404 errors
-#: build/routes/main/content.js:70968
+#: build/routes/main/content.js:70958
 #, js-format
 msgid "%s fixed"
 msgstr "%s 件修正済み"
 
-#: build/routes/main/content.js:70970
+#: build/routes/main/content.js:70960
 msgid "The log is off"
 msgstr "ログはオフです"
 
-#: build/routes/main/content.js:71005
+#: build/routes/main/content.js:70995
 msgid "Hits per day"
 msgstr "1 日あたりのアクセス数"
 
-#: build/routes/main/content.js:71024
+#: build/routes/main/content.js:71014
 msgid "Most used in 30 days"
 msgstr "30 日間で最も使われたもの"
 
 #. translators: 1: minimum, 2: maximum
-#: build/routes/main/content.js:71160
+#: build/routes/main/content.js:71151
 #, js-format
 msgid "Enter a whole number from %1$d to %2$d."
 msgstr "%1$d から %2$d までの整数を入力してください。"
 
-#: build/routes/main/content.js:71168
+#: build/routes/main/content.js:71159
 msgid "Use lowercase letters, digits, hyphens and underscores, starting with a letter or digit."
 msgstr "英小文字、数字、ハイフン、アンダースコアを使い、英字または数字で始めてください。"
 
-#: build/routes/main/content.js:71190
+#: build/routes/main/content.js:71181
 msgid "is"
 msgstr "等しい"
 
-#: build/routes/main/content.js:71191
+#: build/routes/main/content.js:71182
 msgid "is not"
 msgstr "等しくない"
 
-#: build/routes/main/content.js:71192
+#: build/routes/main/content.js:71183
 msgid "contains"
 msgstr "含む"
 
-#: build/routes/main/content.js:71193
+#: build/routes/main/content.js:71184
 msgid "does not contain"
 msgstr "含まない"
 
-#: build/routes/main/content.js:71194
+#: build/routes/main/content.js:71185
 msgid "exists"
 msgstr "存在する"
 
-#: build/routes/main/content.js:71195
+#: build/routes/main/content.js:71186
 msgid "does not exist"
 msgstr "存在しない"
 
-#: build/routes/main/content.js:71246
+#: build/routes/main/content.js:71237
 msgid "Choose the target"
 msgstr "リダイレクト先の選び方"
 
-#: build/routes/main/content.js:71250
+#: build/routes/main/content.js:71241
 msgid "At random, by weight"
 msgstr "重みに応じてランダム"
 
-#: build/routes/main/content.js:71252
+#: build/routes/main/content.js:71243
 msgid "In turn"
 msgstr "順番"
 
-#: build/routes/main/content.js:71258
+#: build/routes/main/content.js:71249
 msgid "Each click goes to one of the targets; a target with weight 200 gets twice the clicks of one with 100. No cookie: a visitor who clicks again may land elsewhere."
 msgstr "各クリックはいずれかのリダイレクト先へ移動します。重み 200 のリダイレクト先は、重み 100 のものの 2 倍のクリックを受けます。Cookie は使わないため、もう一度クリックした訪問者は別の場所へ移動する場合があります。"
 
-#: build/routes/main/content.js:71261
+#: build/routes/main/content.js:71252
 msgid "Each click goes to the next target in the list, then it starts again."
 msgstr "各クリックは一覧の次のリダイレクト先へ移動し、最後まで行くと最初に戻ります。"
 
-#: build/routes/main/content.js:71271
+#: build/routes/main/content.js:71262
 msgid "Weight of the target URL above"
 msgstr "上のリダイレクト先 URL の重み"
 
 #. translators: %d: number of the further target, from 2
-#: build/routes/main/content.js:71285
+#: build/routes/main/content.js:71276
 #, js-format
 msgid "Target %d"
 msgstr "リダイレクト先 %d"
 
-#: build/routes/main/content.js:71299
+#: build/routes/main/content.js:71290
 msgid "Weight"
 msgstr "重み"
 
-#: build/routes/main/content.js:71308
+#: build/routes/main/content.js:71299
 msgid "Remove target"
 msgstr "リダイレクト先を削除"
 
-#: build/routes/main/content.js:71331
+#: build/routes/main/content.js:71322
 msgid "Add target"
 msgstr "リダイレクト先を追加"
 
-#: build/routes/main/content.js:71349
-#: build/routes/main/content.js:71914
+#: build/routes/main/content.js:71340
+#: build/routes/main/content.js:71905
 msgid "Active until"
 msgstr "有効期間の終了"
 
-#: build/routes/main/content.js:71359
+#: build/routes/main/content.js:71350
 msgid "End after clicks"
 msgstr "終了するクリック数"
 
-#: build/routes/main/content.js:71359
+#: build/routes/main/content.js:71350
 msgid "End after hits"
 msgstr "終了するアクセス数"
 
-#: build/routes/main/content.js:71360
+#: build/routes/main/content.js:71351
 msgid "Empty for no limit."
 msgstr "空の場合は上限なし。"
 
-#: build/routes/main/content.js:71374
+#: build/routes/main/content.js:71365
 msgid "After the end, send visitors to"
 msgstr "終了後の訪問者の移動先"
 
-#: build/routes/main/content.js:71379
+#: build/routes/main/content.js:71370
 msgid "Optional. Without it, the URL shows the 404 page of the site after the end."
 msgstr "任意。指定しない場合、終了後はサイトの 404 ページが表示されます。"
 
-#: build/routes/main/content.js:71399
-#: build/routes/main/content.js:73332
+#: build/routes/main/content.js:71390
+#: build/routes/main/content.js:73323
 msgid "Group"
 msgstr "グループ"
 
-#: build/routes/main/content.js:71400
+#: build/routes/main/content.js:71391
 msgid "Optional. Groups sort redirects, for example by campaign or old site section."
 msgstr "任意。グループでリダイレクトを整理できます (例: キャンペーン別、旧サイトのセクション別)。"
 
-#: build/routes/main/content.js:71525
+#: build/routes/main/content.js:71516
 msgid "Edit redirect"
 msgstr "リダイレクトを編集"
 
-#: build/routes/main/content.js:71527
+#: build/routes/main/content.js:71518
 msgid "Edit short link"
 msgstr "短縮リンクを編集"
 
-#: build/routes/main/content.js:71527
-#: build/routes/main/content.js:73569
-#: build/routes/main/content.js:73712
+#: build/routes/main/content.js:71518
+#: build/routes/main/content.js:73560
+#: build/routes/main/content.js:73703
 msgid "Create short link"
 msgstr "短縮リンクを作成"
 
 #. translators: %s: example short link URL
-#: build/routes/main/content.js:71555
+#: build/routes/main/content.js:71546
 #, js-format
 msgid "Letters, digits and hyphens. The link becomes %s."
 msgstr "英字、数字、ハイフン。リンクは %s になります。"
 
 #. translators: %s: domain of the old site
-#: build/routes/main/content.js:71626
-#: build/routes/main/content.js:73683
+#: build/routes/main/content.js:71617
+#: build/routes/main/content.js:73674
 #, js-format
 msgid "Only the path is used. The redirect works once %s points to this site."
 msgstr "パスだけが使われます。%s がこのサイトを指すようになると、リダイレクトが動作します。"
 
-#: build/routes/main/content.js:71661
+#: build/routes/main/content.js:71652
 msgid "Post or page"
 msgstr "投稿または固定ページ"
 
 #. translators: %s: post title
-#: build/routes/main/content.js:71672
+#: build/routes/main/content.js:71663
 #, js-format
 msgid "Redirects to: %s"
 msgstr "リダイレクト先: %s"
 
-#: build/routes/main/content.js:67767
-#: build/routes/main/content.js:71683
+#: build/routes/main/content.js:67768
+#: build/routes/main/content.js:71674
 msgid "Search posts and pages"
 msgstr "投稿と固定ページを検索"
 
-#: build/routes/main/content.js:71687
+#: build/routes/main/content.js:71678
 msgid "The redirect follows the post when its URL changes later."
 msgstr "後で投稿の URL が変わっても、リダイレクトは投稿に追従します。"
 
-#: build/routes/main/content.js:71714
+#: build/routes/main/content.js:71705
 msgid "A path of this site like /new-page, or a full URL."
 msgstr "/new-page のようなこのサイトのパス、または完全な URL。"
 
-#: build/routes/main/content.js:68846
-#: build/routes/main/content.js:69636
-#: build/routes/main/content.js:71729
-#: build/routes/main/content.js:73274
-#: build/routes/main/content.js:73654
-#: build/routes/main/content.js:73982
-#: build/routes/main/content.js:73990
-#: build/routes/main/content.js:74276
+#: build/routes/main/content.js:68836
+#: build/routes/main/content.js:69626
+#: build/routes/main/content.js:71720
+#: build/routes/main/content.js:73265
+#: build/routes/main/content.js:73645
+#: build/routes/main/content.js:73973
+#: build/routes/main/content.js:73981
+#: build/routes/main/content.js:74278
 msgid "Status code"
 msgstr "ステータスコード"
 
-#: build/routes/main/content.js:71767
+#: build/routes/main/content.js:71758
 msgid "Note"
 msgstr "メモ"
 
-#: build/routes/main/content.js:71776
-#: build/routes/main/content.js:73302
-#: build/routes/main/content.js:73327
+#: build/routes/main/content.js:71767
+#: build/routes/main/content.js:73293
+#: build/routes/main/content.js:73318
 msgid "Active"
 msgstr "有効"
 
-#: build/routes/main/content.js:71784
+#: build/routes/main/content.js:71775
 msgid "End after a date or a number of clicks"
 msgstr "日付またはクリック数で終了"
 
-#: build/routes/main/content.js:71813
+#: build/routes/main/content.js:71804
 msgid "Rotate between several targets"
 msgstr "複数のリダイレクト先を切り替える"
 
-#: build/routes/main/content.js:71839
+#: build/routes/main/content.js:71830
 msgid "Show advanced options"
 msgstr "詳細オプションを表示"
 
-#: build/routes/main/content.js:71851
-#: build/routes/main/content.js:74018
-#: build/routes/main/content.js:74025
+#: build/routes/main/content.js:71842
+#: build/routes/main/content.js:74009
+#: build/routes/main/content.js:74016
 msgid "Query string"
 msgstr "クエリ文字列"
 
-#: build/routes/main/content.js:71868
-#: build/routes/main/content.js:74001
+#: build/routes/main/content.js:71859
+#: build/routes/main/content.js:73992
 msgid "Ignore upper and lower case"
 msgstr "大文字と小文字を区別しない"
 
-#: build/routes/main/content.js:71879
-#: build/routes/main/content.js:74009
+#: build/routes/main/content.js:71870
+#: build/routes/main/content.js:74000
 msgid "Ignore a trailing slash"
 msgstr "末尾のスラッシュを無視"
 
-#: build/routes/main/content.js:71898
+#: build/routes/main/content.js:71889
 msgid "Active from"
 msgstr "有効期間の開始"
 
-#: build/routes/main/content.js:71939
-#: build/routes/main/content.js:74074
+#: build/routes/main/content.js:71930
+#: build/routes/main/content.js:74076
 msgid "Conditions"
 msgstr "条件"
 
-#: build/routes/main/content.js:71945
+#: build/routes/main/content.js:71936
 msgid "All conditions must apply. Without conditions the redirect always runs."
 msgstr "すべての条件を満たす必要があります。条件がない場合、リダイレクトは常に実行されます。"
 
-#: build/routes/main/content.js:71969
+#: build/routes/main/content.js:71960
 msgid "Condition"
 msgstr "条件"
 
-#: build/routes/main/content.js:72006
+#: build/routes/main/content.js:71997
 msgid "Operator"
 msgstr "演算子"
 
-#: build/routes/main/content.js:72032
-#: build/routes/main/content.js:72060
+#: build/routes/main/content.js:72023
+#: build/routes/main/content.js:72051
 msgid "Value"
 msgstr "値"
 
-#: build/routes/main/content.js:72077
+#: build/routes/main/content.js:72068
 msgid "Remove condition"
 msgstr "条件を削除"
 
-#: build/routes/main/content.js:72123
+#: build/routes/main/content.js:72114
 msgid "Add condition"
 msgstr "条件を追加"
 
-#: build/routes/main/content.js:72881
+#: build/routes/main/content.js:72872
 msgid "The browser could not create the PNG. Download the SVG instead."
 msgstr "ブラウザーで PNG を作成できませんでした。代わりに SVG をダウンロードしてください。"
 
-#: build/routes/main/content.js:72896
-#: build/routes/main/content.js:73478
+#: build/routes/main/content.js:72887
+#: build/routes/main/content.js:73469
 msgid "QR code"
 msgstr "QR コード"
 
-#: build/routes/main/content.js:72900
+#: build/routes/main/content.js:72891
 msgid "This short link is too long for a QR code. Choose a shorter name for it."
 msgstr "この短縮リンクは QR コードには長すぎます。短い名前を選んでください。"
 
 #. translators: %s: short link URL
-#: build/routes/main/content.js:72913
+#: build/routes/main/content.js:72904
 #, js-format
 msgid "QR code for %s"
 msgstr "%s の QR コード"
 
-#: build/routes/main/content.js:72919
+#: build/routes/main/content.js:72910
 msgid "Scanning it opens the short link, so every scan counts as a click. SVG stays sharp at any print size."
 msgstr "スキャンすると短縮リンクが開くため、スキャンはすべて 1 クリックとして数えられます。SVG はどの印刷サイズでも鮮明です。"
 
-#: build/routes/main/content.js:72940
+#: build/routes/main/content.js:72931
 msgid "Download PNG"
 msgstr "PNG をダウンロード"
 
-#: build/routes/main/content.js:72952
+#: build/routes/main/content.js:72943
 msgid "Download SVG"
 msgstr "SVG をダウンロード"
 
-#: build/routes/main/content.js:72998
+#: build/routes/main/content.js:72989
 msgid "Rules copied."
 msgstr "ルールをコピーしました。"
 
-#: build/routes/main/content.js:73003
+#: build/routes/main/content.js:72994
 msgid "The browser did not allow copying. Select the rules and copy them by hand."
 msgstr "ブラウザーがコピーを許可しませんでした。ルールを選択して手動でコピーしてください。"
 
-#: build/routes/main/content.js:73018
-#: build/routes/main/content.js:73519
+#: build/routes/main/content.js:73009
+#: build/routes/main/content.js:73510
 msgid "Export for the web server"
 msgstr "Web サーバー用にエクスポート"
 
-#: build/routes/main/content.js:73022
+#: build/routes/main/content.js:73013
 msgid "The web server answers these redirects before WordPress starts. Each rule answers like Fair Redirect; what a web server cannot answer the same way is left out."
 msgstr "Web サーバーは、WordPress が起動する前にこれらのリダイレクトに応答します。各ルールは Fair Redirect と同じように応答し、Web サーバーで同じように応答できないものは除外されます。"
 
-#: build/routes/main/content.js:73029
+#: build/routes/main/content.js:73020
 msgid "Web server"
 msgstr "Web サーバー"
 
 #. translators: %s: number of rules
-#: build/routes/main/content.js:73041
+#: build/routes/main/content.js:73032
 #, js-format
 msgid "%s rule."
 msgid_plural "%s rules."
 msgstr[0] "%s 件のルール。"
 
-#: build/routes/main/content.js:73050
+#: build/routes/main/content.js:73041
 msgid "Paste them into the server block of the site, above its location blocks, and reload Nginx."
 msgstr "サイトの server ブロック内、location ブロックより上に貼り付けて、Nginx を再読み込みしてください。"
 
-#: build/routes/main/content.js:73053
+#: build/routes/main/content.js:73044
 msgid "Paste them into the .htaccess file in the folder of the site, above \"# BEGIN WordPress\"."
 msgstr "サイトのフォルダーにある .htaccess ファイルの「# BEGIN WordPress」より上に貼り付けてください。"
 
 #. translators: %s: number of redirects
-#: build/routes/main/content.js:73061
+#: build/routes/main/content.js:73052
 #, js-format
 msgid "%s redirect is left out"
 msgid_plural "%s redirects are left out"
 msgstr[0] "%s 件のリダイレクトが除外されます"
 
-#: build/routes/main/content.js:73082
+#: build/routes/main/content.js:73073
 msgid "Rules"
 msgstr "ルール"
 
-#: build/routes/main/content.js:73107
+#: build/routes/main/content.js:73098
 msgid "Download file"
 msgstr "ファイルをダウンロード"
 
-#: build/routes/main/content.js:73110
+#: build/routes/main/content.js:73101
 msgid "Copy rules"
 msgstr "ルールをコピー"
 
-#: build/routes/main/content.js:73128
+#: build/routes/main/content.js:73119
 msgid "Target does not answer"
 msgstr "リダイレクト先が応答しない"
 
 #. translators: %d: HTTP status code, such as 404
-#: build/routes/main/content.js:73130
+#: build/routes/main/content.js:73121
 #, js-format
 msgid "Target fails (%d)"
 msgstr "リダイレクト先のエラー (%d)"
 
-#: build/routes/main/content.js:73188
+#: build/routes/main/content.js:73179
 msgid "Created."
 msgstr "作成しました。"
 
-#: build/routes/main/content.js:73188
+#: build/routes/main/content.js:73179
 msgid "Changes saved."
 msgstr "変更を保存しました。"
 
-#: build/routes/main/content.js:73305
+#: build/routes/main/content.js:73296
 msgid "Target fails"
 msgstr "リダイレクト先のエラー"
 
-#: build/routes/main/content.js:73307
-#: build/routes/main/content.js:73323
+#: build/routes/main/content.js:73298
+#: build/routes/main/content.js:73314
 msgid "Ended"
 msgstr "終了"
 
-#: build/routes/main/content.js:73308
-#: build/routes/main/content.js:73313
+#: build/routes/main/content.js:73299
+#: build/routes/main/content.js:73304
 msgid "Off"
 msgstr "オフ"
 
-#: build/routes/main/content.js:73323
+#: build/routes/main/content.js:73314
 msgid "Ended, to fallback"
 msgstr "終了、代替 URL へ"
 
-#: build/routes/main/content.js:73350
+#: build/routes/main/content.js:73341
 msgid "Origin"
 msgstr "作成元"
 
-#: build/routes/main/content.js:73384
+#: build/routes/main/content.js:73375
 msgid "Turned on."
 msgstr "有効にしました。"
 
-#: build/routes/main/content.js:73384
+#: build/routes/main/content.js:73375
 msgid "Turned off."
 msgstr "無効にしました。"
 
 #. translators: %d: number of redirects
-#: build/routes/main/content.js:73411
+#: build/routes/main/content.js:73402
 #, js-format
 msgid "Delete %d redirect?"
 msgid_plural "Delete %d redirects?"
 msgstr[0] "%d 件のリダイレクトを削除しますか?"
 
-#: build/routes/main/content.js:73419
+#: build/routes/main/content.js:73410
 msgid "The URLs stop redirecting and their statistics are deleted. Export first if you may need them again."
 msgstr "これらの URL はリダイレクトしなくなり、統計も削除されます。再び必要になる可能性がある場合は、先にエクスポートしてください。"
 
 #. translators: %d: number of redirects
-#: build/routes/main/content.js:73445
+#: build/routes/main/content.js:73436
 #, js-format
 msgid "%d deleted."
 msgid_plural "%d deleted."
 msgstr[0] "%d 件削除しました。"
 
-#: build/routes/main/content.js:73461
+#: build/routes/main/content.js:73452
 msgid "Edit and statistics"
 msgstr "編集と統計"
 
-#: build/routes/main/content.js:73461
+#: build/routes/main/content.js:73452
 msgid "Edit"
 msgstr "編集"
 
-#: build/routes/main/content.js:73483
+#: build/routes/main/content.js:73474
 msgid "Copy link"
 msgstr "リンクをコピー"
 
-#: build/routes/main/content.js:73488
+#: build/routes/main/content.js:73479
 msgid "Link copied."
 msgstr "リンクをコピーしました。"
 
-#: build/routes/main/content.js:73504
+#: build/routes/main/content.js:73495
 msgid "Duplicate"
 msgstr "複製"
 
-#: build/routes/main/content.js:73525
-#: build/routes/main/content.js:73746
+#: build/routes/main/content.js:73516
+#: build/routes/main/content.js:73737
 msgid "Move to group"
 msgstr "グループへ移動"
 
-#: build/routes/main/content.js:73534
+#: build/routes/main/content.js:73525
 msgid "Turn on"
 msgstr "有効にする"
 
-#: build/routes/main/content.js:73542
+#: build/routes/main/content.js:73533
 msgid "Turn off"
 msgstr "無効にする"
 
 #. translators: %s: example short link
-#: build/routes/main/content.js:73560
+#: build/routes/main/content.js:73551
 #, js-format
 msgid "Short, memorable links like %s that send visitors on and count every click."
 msgstr "%s のような短く覚えやすいリンクで、訪問者を転送し、すべてのクリックを数えます。"
 
-#: build/routes/main/content.js:73565
+#: build/routes/main/content.js:73556
 msgid "Old URLs that send visitors and search engines to a new address."
 msgstr "訪問者と検索エンジンを新しいアドレスへ送る古い URL。"
 
-#: build/routes/main/content.js:69383
+#: build/routes/main/content.js:69373
 msgid "Default"
 msgstr "デフォルト"
 
-#: build/routes/main/content.js:73704
+#: build/routes/main/content.js:73695
 msgid "No short links yet"
 msgstr "短縮リンクはまだありません"
 
-#: build/routes/main/content.js:73704
+#: build/routes/main/content.js:73695
 msgid "No redirects yet"
 msgstr "リダイレクトはまだありません"
 
-#: build/routes/main/content.js:73705
+#: build/routes/main/content.js:73696
 msgid "Short links make long or affiliate URLs easy to share, and show how often they were clicked."
 msgstr "短縮リンクを使うと、長い URL やアフィリエイト URL を簡単に共有でき、クリックされた回数もわかります。"
 
-#: build/routes/main/content.js:73708
+#: build/routes/main/content.js:73699
 msgid "Redirects send visitors from an old URL to a new one. Create one, or import them from another plugin."
 msgstr "リダイレクトは、訪問者を古い URL から新しい URL へ送ります。作成するか、他のプラグインからインポートしてください。"
 
 #. translators: %d: number of redirects
-#: build/routes/main/content.js:73734
+#: build/routes/main/content.js:73725
 #, js-format
 msgid "Move %d redirect to a group"
 msgid_plural "Move %d redirects to a group"
 msgstr[0] "%d 件のリダイレクトをグループへ移動"
 
-#: build/routes/main/content.js:73742
+#: build/routes/main/content.js:73733
 msgid "Choose a group or type a new name. Leave it empty to take them out of their group."
 msgstr "グループを選ぶか、新しい名前を入力してください。空のままにすると、グループから外れます。"
 
-#: build/routes/main/content.js:73756
+#: build/routes/main/content.js:73747
 msgid "Moved."
 msgstr "移動しました。"
 
 #. translators: %s: prefix
-#: build/routes/main/content.js:73846
+#: build/routes/main/content.js:73837
 #, js-format
 msgid "The prefix /%s/ is the URL of a page of this site, so short links would hide it. The other settings were saved; choose another prefix."
 msgstr "プレフィックス /%s/ はこのサイトのページの URL のため、短縮リンクがそのページを隠してしまいます。その他の設定は保存されました。別のプレフィックスを選んでください。"
 
-#: build/routes/main/content.js:73855
+#: build/routes/main/content.js:73846
 msgid "Settings saved."
 msgstr "設定を保存しました。"
 
-#: build/routes/main/content.js:73885
+#: build/routes/main/content.js:73876
 msgid "None, the country condition never applies"
 msgstr "なし (国の条件は適用されません)"
 
-#: build/routes/main/content.js:73896
+#: build/routes/main/content.js:73887
 msgid "GeoIP module of the web server"
 msgstr "Web サーバーの GeoIP モジュール"
 
-#: build/routes/main/content.js:73955
+#: build/routes/main/content.js:73946
 msgid "The settings could not be loaded. Check your connection and try again."
 msgstr "設定を読み込めませんでした。接続を確認して、もう一度お試しください。"
 
-#: build/routes/main/content.js:73963
+#: build/routes/main/content.js:73954
 msgid "Not everything was saved."
 msgstr "一部が保存されませんでした。"
 
-#: build/routes/main/content.js:73973
+#: build/routes/main/content.js:73964
 msgid "New redirects"
 msgstr "新しいリダイレクト"
 
-#: build/routes/main/content.js:73974
+#: build/routes/main/content.js:73965
 msgid "Defaults for redirects you create. Each redirect can change them."
 msgstr "作成するリダイレクトのデフォルト値です。各リダイレクトで変更できます。"
 
-#: build/routes/main/content.js:73983
+#: build/routes/main/content.js:73974
 msgid "301 tells search engines the move is permanent."
 msgstr "301 は、移動が恒久的であることを検索エンジンに伝えます。"
 
-#: build/routes/main/content.js:74002
+#: build/routes/main/content.js:73993
 msgid "/Old-Page and /old-page find the same redirect."
 msgstr "/Old-Page と /old-page は同じリダイレクトに一致します。"
 
-#: build/routes/main/content.js:74010
+#: build/routes/main/content.js:74001
 msgid "/old-page and /old-page/ find the same redirect."
 msgstr "/old-page と /old-page/ は同じリダイレクトに一致します。"
 
-#: build/routes/main/content.js:74043
+#: build/routes/main/content.js:74034
 msgid "Weekly checks"
 msgstr "毎週のチェック"
 
-#: build/routes/main/content.js:74044
+#: build/routes/main/content.js:74035
 msgid "Whether the URLs your redirects, short links and content lead to still answer."
 msgstr "リダイレクト、短縮リンク、コンテンツのリンク先 URL が応答するかどうか。"
 
-#: build/routes/main/content.js:74051
+#: build/routes/main/content.js:74042
 msgid "Check external targets every week"
 msgstr "外部リダイレクト先を毎週チェック"
 
-#: build/routes/main/content.js:74062
+#: build/routes/main/content.js:74053
 msgid "Scan links every week"
 msgstr "毎週リンクをスキャン"
 
-#: build/routes/main/content.js:74063
-msgid "Reads posts, pages and menus for links and images and checks where they lead. Your server sends one request to each linked site, without any visitor data. Broken links show up on the Broken links tab. Off sends nothing; you can still scan by hand there."
-msgstr "投稿、固定ページ、メニューからリンクと画像を読み取り、リンク先をチェックします。サーバーはリンク先のサイトごとに 1 回リクエストを送ります。訪問者のデータは含みません。リンク切れは「リンク切れ」タブに表示されます。オフの場合は何も送信しませんが、そこで手動でスキャンできます。"
-
-#: build/routes/main/content.js:74075
+#: build/routes/main/content.js:74077
 msgid "What the conditions of redirects may read."
 msgstr "リダイレクトの条件が読み取れる情報。"
 
-#: build/routes/main/content.js:74082
-#: build/routes/main/content.js:74104
+#: build/routes/main/content.js:74084
+#: build/routes/main/content.js:74106
 msgid "Country source"
 msgstr "国の取得元"
 
-#: build/routes/main/content.js:74084
+#: build/routes/main/content.js:74086
 msgid "Where the country condition reads the visitor’s country. Choose only what your host or CDN sets on every request: a visitor can send any other header."
 msgstr "国の条件が訪問者の国を読み取る場所です。ホスティングまたは CDN がすべてのリクエストに設定するものだけを選んでください。それ以外のヘッダーは訪問者が自由に送信できます。"
 
 #. translators: %s: names of hosts or CDNs, separated by commas
-#: build/routes/main/content.js:74091
+#: build/routes/main/content.js:74093
 #, js-format
 msgid "Found on this request: %s."
 msgstr "このリクエストで検出: %s。"
 
-#: build/routes/main/content.js:74096
+#: build/routes/main/content.js:74098
 msgid "This request carries no country from a host or CDN."
 msgstr "このリクエストには、ホスティングまたは CDN からの国の情報がありません。"
 
-#: build/routes/main/content.js:74121
+#: build/routes/main/content.js:74123
 msgid "Automatic redirects"
 msgstr "自動リダイレクト"
 
-#: build/routes/main/content.js:74122
+#: build/routes/main/content.js:74124
 msgid "When the URL of published content changes, the old URL keeps working."
 msgstr "公開済みコンテンツの URL が変わっても、古い URL は引き続き機能します。"
 
-#: build/routes/main/content.js:74129
+#: build/routes/main/content.js:74131
 msgid "Posts and pages"
 msgstr "投稿と固定ページ"
 
-#: build/routes/main/content.js:74130
+#: build/routes/main/content.js:74132
 msgid "Creates a redirect when the URL of a post, page or child page changes."
 msgstr "投稿、固定ページ、子ページの URL が変わると、リダイレクトを作成します。"
 
-#: build/routes/main/content.js:74137
+#: build/routes/main/content.js:74139
 msgid "Categories and tags"
 msgstr "カテゴリーとタグ"
 
-#: build/routes/main/content.js:74138
+#: build/routes/main/content.js:74140
 msgid "Creates a redirect when the URL of a category, tag or other term changes."
 msgstr "カテゴリー、タグ、その他のタームの URL が変わると、リダイレクトを作成します。"
 
-#: build/routes/main/content.js:74145
+#: build/routes/main/content.js:74147
 msgid "Notice when content is removed"
 msgstr "コンテンツ削除時の通知"
 
-#: build/routes/main/content.js:74146
+#: build/routes/main/content.js:74148
 msgid "Offers to redirect the URL of published content that goes to the trash."
 msgstr "公開済みコンテンツがゴミ箱に移動されたとき、その URL のリダイレクトを提案します。"
 
-#: build/routes/main/content.js:74157
+#: build/routes/main/content.js:74159
 msgid "404 log"
 msgstr "404 ログ"
 
-#: build/routes/main/content.js:74158
+#: build/routes/main/content.js:74160
 msgid "One entry per URL with a counter. IP addresses are never stored."
 msgstr "URL ごとに 1 件、カウンター付きで記録します。IP アドレスは保存しません。"
 
-#: build/routes/main/content.js:74165
+#: build/routes/main/content.js:74167
 msgid "Log 404 errors"
 msgstr "404 エラーを記録"
 
-#: build/routes/main/content.js:74166
+#: build/routes/main/content.js:74168
 msgid "Records URLs of this site that visitors did not find."
 msgstr "訪問者が見つけられなかった、このサイトの URL を記録します。"
 
-#: build/routes/main/content.js:74173
+#: build/routes/main/content.js:74175
 msgid "Keep the referring page"
 msgstr "参照元ページを保存"
 
-#: build/routes/main/content.js:74174
+#: build/routes/main/content.js:74176
 msgid "Shows which page links to the missing URL."
 msgstr "存在しない URL にリンクしているページを表示します。"
 
-#: build/routes/main/content.js:74181
+#: build/routes/main/content.js:74183
 msgid "Keep the browser name"
 msgstr "ブラウザー名を保存"
 
-#: build/routes/main/content.js:74182
+#: build/routes/main/content.js:74184
 msgid "Stores the user agent of the last visit. Off keeps less data."
 msgstr "最後の訪問のユーザーエージェントを保存します。オフにすると保存するデータが減ります。"
 
-#: build/routes/main/content.js:74189
+#: build/routes/main/content.js:74191
 msgid "Log bots too"
 msgstr "ボットも記録"
 
-#: build/routes/main/content.js:74190
+#: build/routes/main/content.js:74192
 msgid "Search engines and scripts also cause 404s; most sites leave them out."
 msgstr "検索エンジンやスクリプトも 404 を発生させます。ほとんどのサイトでは除外しています。"
 
-#: build/routes/main/content.js:74197
+#: build/routes/main/content.js:74199
 msgid "Keep entries for (days)"
 msgstr "項目の保存期間 (日)"
 
-#: build/routes/main/content.js:74198
+#: build/routes/main/content.js:74200
 msgid "Entries not seen for this long are removed every day."
 msgstr "この期間発生していない項目は毎日削除されます。"
 
-#: build/routes/main/content.js:74205
+#: build/routes/main/content.js:74207
 msgid "Entries at most"
 msgstr "最大項目数"
 
-#: build/routes/main/content.js:74206
+#: build/routes/main/content.js:74208
 msgid "The oldest entries above this number are removed every day."
 msgstr "この数を超える古い項目は毎日削除されます。"
 
-#: build/routes/main/content.js:74215
-#: build/routes/main/content.js:74223
+#: build/routes/main/content.js:74217
+#: build/routes/main/content.js:74225
 msgid "Paths to leave out"
 msgstr "除外するパス"
 
-#: build/routes/main/content.js:74216
+#: build/routes/main/content.js:74218
 msgid "One path per line. A path also covers everything below it; * stands for any text."
 msgstr "1 行に 1 つのパス。パスはその下のすべても対象にします。* は任意の文字列を表します。"
 
-#: build/routes/main/content.js:74243
+#: build/routes/main/content.js:74245
 msgid "Links like example.com/go/partner that count every click."
 msgstr "example.com/go/partner のような、すべてのクリックを数えるリンク。"
 
-#: build/routes/main/content.js:74251
-#: build/routes/main/content.js:74264
+#: build/routes/main/content.js:74253
+#: build/routes/main/content.js:74266
 msgid "Prefix"
 msgstr "プレフィックス"
 
 #. translators: %s: example URL
-#: build/routes/main/content.js:74254
+#: build/routes/main/content.js:74256
 #, js-format
 msgid "Short links start with %s. Changing it moves every short link."
 msgstr "短縮リンクは %s で始まります。変更すると、すべての短縮リンクが移動します。"
 
-#: build/routes/main/content.js:74277
+#: build/routes/main/content.js:74279
 msgid "307 lets you change the target later without search engines keeping the old one."
 msgstr "307 なら、検索エンジンに古いリダイレクト先を保持させずに、後からリダイレクト先を変更できます。"
 
-#: build/routes/main/content.js:74284
+#: build/routes/main/content.js:74286
 msgid "Status code of short links"
 msgstr "短縮リンクのステータスコード"
 
-#: build/routes/main/content.js:71744
-#: build/routes/main/content.js:74298
+#: build/routes/main/content.js:71735
+#: build/routes/main/content.js:74300
 msgid "Hide from search engines"
 msgstr "検索エンジンから隠す"
 
-#: build/routes/main/content.js:71748
-#: build/routes/main/content.js:74299
+#: build/routes/main/content.js:71739
+#: build/routes/main/content.js:74301
 msgid "Sends noindex, nofollow, as search engines expect for sponsored links."
 msgstr "スポンサーリンクについて検索エンジンが求めているとおり、noindex, nofollow を送信します。"
 
-#: build/routes/main/content.js:74306
+#: build/routes/main/content.js:74308
 msgid "Mark inserted links as sponsored"
 msgstr "挿入したリンクをスポンサーリンクにする"
 
-#: build/routes/main/content.js:74310
+#: build/routes/main/content.js:74312
 msgid "Short links you insert with the Short link button of the block editor get rel=\"sponsored\", as search engines ask for paid and affiliate links. You can change it per link there."
 msgstr "ブロックエディターの「短縮リンク」ボタンで挿入した短縮リンクには、検索エンジンが有料リンクやアフィリエイトリンクに求めているとおり、rel=\"sponsored\" が付きます。リンクごとにそこで変更できます。"
 
-#: build/routes/main/content.js:74322
+#: build/routes/main/content.js:74324
 msgid "Counted per day without IP addresses or cookies, so no consent banner is needed."
 msgstr "IP アドレスや Cookie を使わずに 1 日ごとに数えるため、同意バナーは不要です。"
 
-#: build/routes/main/content.js:74329
+#: build/routes/main/content.js:74331
 msgid "Count hits"
 msgstr "アクセス数を数える"
 
-#: build/routes/main/content.js:74330
+#: build/routes/main/content.js:74332
 msgid "Counts how often each redirect and short link is used."
 msgstr "各リダイレクトと短縮リンクが使われた回数を数えます。"
 
-#: build/routes/main/content.js:74337
+#: build/routes/main/content.js:74339
 msgid "Keep statistics for (days)"
 msgstr "統計の保存期間 (日)"
 
-#: build/routes/main/content.js:74338
+#: build/routes/main/content.js:74340
 msgid "Older days are removed every day. The total per redirect stays."
 msgstr "古い日のデータは毎日削除されます。リダイレクトごとの合計は残ります。"
 
-#: build/routes/main/content.js:74349
+#: build/routes/main/content.js:74351
 msgid "Access"
 msgstr "アクセス権"
 
-#: build/routes/main/content.js:74350
+#: build/routes/main/content.js:74352
 msgid "Administrators can always manage redirects. The settings stay with administrators."
 msgstr "管理者はいつでもリダイレクトを管理できます。設定を変更できるのは管理者だけです。"
 
-#: build/routes/main/content.js:74358
+#: build/routes/main/content.js:74360
 msgid "Roles that may manage redirects"
 msgstr "リダイレクトを管理できる権限グループ"
 
-#: build/routes/main/content.js:74388
-#: build/routes/main/content.js:74405
+#: build/routes/main/content.js:74390
+#: build/routes/main/content.js:74407
 msgid "System information"
 msgstr "システム情報"
 
-#: build/routes/main/content.js:74389
+#: build/routes/main/content.js:74391
 msgid "Copy it into a support request. It holds no passwords and no personal data."
 msgstr "サポートへの問い合わせに貼り付けてください。パスワードや個人データは含まれていません。"
 
-#: build/routes/main/content.js:74421
+#: build/routes/main/content.js:74423
 msgid "Delete redirects when the plugin is deleted"
 msgstr "プラグインの削除時にリダイレクトを削除"
 
-#: build/routes/main/content.js:74425
+#: build/routes/main/content.js:74427
 msgid "On removes every redirect, the 404 log and the statistics when you delete Fair Redirect. Off keeps them for a reinstall."
 msgstr "オンにすると、Fair Redirect を削除したときに、すべてのリダイレクト、404 ログ、統計が削除されます。オフにすると、再インストールに備えて保持されます。"
 
-#: build/routes/main/content.js:74439
+#: build/routes/main/content.js:74441
 msgid "Clear the 404 log"
 msgstr "404 ログを消去"
 
-#: build/routes/main/content.js:74440
+#: build/routes/main/content.js:74442
 msgid "Deletes every entry of the 404 log. Redirects stay."
 msgstr "404 ログのすべての項目を削除します。リダイレクトは残ります。"
 
-#: build/routes/main/content.js:74445
+#: build/routes/main/content.js:74447
 msgid "Every 404 entry is deleted, including ignored and fixed ones."
 msgstr "無視したものや修正済みのものも含め、すべての 404 項目が削除されます。"
 
 #. translators: a short word the user types to confirm; in the same case as the English source (lowercase)
-#: build/routes/main/content.js:74451
+#: build/routes/main/content.js:74453
 msgid "clear"
 msgstr "消去"
 
-#: build/routes/main/content.js:74462
+#: build/routes/main/content.js:74464
 msgid "Delete all statistics"
 msgstr "すべての統計を削除"
 
-#: build/routes/main/content.js:74463
+#: build/routes/main/content.js:74465
 msgid "Resets the counters of every redirect and short link."
 msgstr "すべてのリダイレクトと短縮リンクのカウンターをリセットします。"
 
-#: build/routes/main/content.js:74467
+#: build/routes/main/content.js:74469
 msgid "Delete statistics"
 msgstr "統計を削除"
 
-#: build/routes/main/content.js:74471
+#: build/routes/main/content.js:74473
 msgid "Clicks per day, referring domains and every counter are deleted."
 msgstr "1 日あたりのクリック数、参照元ドメイン、すべてのカウンターが削除されます。"
 
 #. translators: a short word the user types to confirm; in the same case as the English source (lowercase)
-#: build/routes/main/content.js:74477
-#: build/routes/main/content.js:74506
+#: build/routes/main/content.js:74479
+#: build/routes/main/content.js:74508
 msgid "delete"
 msgstr "削除"
 
-#: build/routes/main/content.js:74495
+#: build/routes/main/content.js:74497
 msgid "Delete all data with the plugin?"
 msgstr "プラグインと一緒にすべてのデータを削除しますか?"
 
-#: build/routes/main/content.js:74499
+#: build/routes/main/content.js:74501
 msgid "When you delete Fair Redirect on the Plugins screen, its redirects, short links, 404 log, statistics and settings are removed for good."
 msgstr "「プラグイン」画面で Fair Redirect を削除すると、そのリダイレクト、短縮リンク、404 ログ、統計、設定が完全に削除されます。"
 
-#: build/routes/main/content.js:74503
+#: build/routes/main/content.js:74505
 msgid "Turn on deletion"
 msgstr "削除をオンにする"
 
-#: build/routes/main/content.js:74642
+#: build/routes/main/content.js:74645
 msgid "Redirects old URLs to new ones, shortens links and shows which URLs end in a 404 error."
 msgstr "古い URL を新しい URL へリダイレクトし、リンクを短縮し、404 エラーになる URL を表示します。"
 
-#: build/routes/main/content.js:74648
+#: build/routes/main/content.js:74651
 msgid "Documentation"
 msgstr "ドキュメント"
 
-#: build/routes/main/content.js:74652
+#: build/routes/main/content.js:74655
 msgid "Support"
 msgstr "サポート"
 
 #. translators: %d: minutes left
-#: build/routes/main/content.js:74658
+#: build/routes/main/content.js:74661
 #, js-format
 msgid "Tracing redirects, %d min"
 msgstr "リダイレクトを追跡中、%d 分"
 
 #. translators: %d: status code from the settings, such as 301
-#: build/routes/main/content.js:69381
+#: build/routes/main/content.js:69371
 #, js-format
 msgid "Default (%d)"
 msgstr "デフォルト (%d)"
 
-#: build/routes/main/content.js:70836
+#: build/routes/main/content.js:70826
 msgid "Scanned every week"
 msgstr "毎週スキャンします"
 
-#: build/routes/main/content.js:70836
+#: build/routes/main/content.js:70826
 msgid "The weekly scan is off"
 msgstr "毎週のスキャンはオフです"
 
-#: build/routes/main/content.js:71025
+#: build/routes/main/content.js:71015
 msgid "The redirects and short links with the most hits."
 msgstr "アクセス数が最も多いリダイレクトと短縮リンクです。"
 
 #. translators: %s: source URL or short link
-#: build/routes/main/content.js:73248
+#: build/routes/main/content.js:73239
 #, js-format
 msgid "Open %s in a new tab"
 msgstr "%s を新しいタブで開く"
 
-#: build/routes/main/content.js:73673
+#: build/routes/main/content.js:73664
 msgid "Quick add"
 msgstr "クイック追加"
 
-#: build/routes/main/content.js:70997
+#: build/routes/main/content.js:70987
 msgid "Counting is off"
 msgstr "カウントはオフです"
 
 #. translators: 1: number of hits, 2: percent mobile, 3: percent bots
-#: build/routes/main/content.js:71008
+#: build/routes/main/content.js:70998
 #, js-format
 msgid "%1$s hit in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
 msgid_plural "%1$s hits in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
 msgstr[0] "30 日間で %1$s アクセス、モバイル %2$s %%、ボット %3$s %%。リダイレクトと短縮リンクの合計で、IP アドレスや Cookie を使わずに数えています。"
 
-#: build/routes/main/content.js:67731
+#: build/routes/main/content.js:67732
 msgid "No post or page matches the search."
 msgstr "検索に一致する投稿や固定ページはありません。"
 
-#: build/routes/main/content.js:67733
+#: build/routes/main/content.js:67734
 msgid "No post has a similar URL. Search for one or enter a target URL."
 msgstr "似た URL の投稿はありません。投稿を検索するか、リダイレクト先 URL を入力してください。"
 
-#: build/routes/main/content.js:67771
+#: build/routes/main/content.js:67772
 msgid "Without a search, posts with a similar URL are listed."
 msgstr "検索しない場合は、似た URL の投稿が表示されます。"
 
@@ -3418,110 +3395,122 @@ msgstr "検索しない場合は、似た URL の投稿が表示されます。"
 msgid "All redirects are turned off in Quick Page/Post Redirect, so they are imported turned off."
 msgstr "Quick Page/Post Redirect ですべてのリダイレクトが無効になっているため、無効の状態でインポートされます。"
 
-#: build/routes/main/content.js:68027
+#: build/routes/main/content.js:68028
 msgid "Delete entry"
 msgid_plural "Delete entries"
 msgstr[0] "項目を削除"
 
 #. translators: %d: number of short links
-#: build/routes/main/content.js:73402
+#: build/routes/main/content.js:73393
 #, js-format
 msgid "Delete %d short link?"
 msgid_plural "Delete %d short links?"
 msgstr[0] "%d 件の短縮リンクを削除しますか?"
 
-#: build/routes/main/content.js:73423
+#: build/routes/main/content.js:73414
 msgid "Delete short link"
 msgid_plural "Delete short links"
 msgstr[0] "短縮リンクを削除"
 
-#: build/routes/main/content.js:73428
+#: build/routes/main/content.js:73419
 msgid "Delete redirect"
 msgid_plural "Delete redirects"
 msgstr[0] "リダイレクトを削除"
 
 #. translators: %d: number of short links
-#: build/routes/main/content.js:73725
+#: build/routes/main/content.js:73716
 #, js-format
 msgid "Move %d short link to a group"
 msgid_plural "Move %d short links to a group"
 msgstr[0] "%d 件の短縮リンクをグループへ移動"
 
 #. translators: %d: number of posts and pages found
-#: build/routes/main/content.js:67783
+#: build/routes/main/content.js:67784
 #, js-format
 msgid "%d post or page found."
 msgid_plural "%d posts and pages found."
 msgstr[0] "%d 件の投稿・固定ページが見つかりました。"
 
-#: build/routes/main/content.js:68889
+#: build/routes/main/content.js:68879
+#: build/routes/main/content.js:68892
 #: build/routes/main/content.js:68902
-#: build/routes/main/content.js:68912
 msgid "Trace redirects"
 msgstr "リダイレクトを追跡"
 
-#: build/routes/main/content.js:69286
+#: build/routes/main/content.js:69276
 msgid "Health check"
 msgstr "ヘルスチェック"
 
-#: build/routes/main/content.js:69287
+#: build/routes/main/content.js:69277
 msgid "Checks every redirect for loops, chains, missing or failing targets, ended schedules and pages it hides."
 msgstr "すべてのリダイレクトについて、ループ、チェーン、存在しないリダイレクト先や応答しないリダイレクト先、終了したスケジュール、隠しているページをチェックします。"
 
-#: build/routes/main/content.js:70266
+#: build/routes/main/content.js:70256
 msgid "Import from file"
 msgstr "ファイルからインポート"
 
-#: build/routes/main/content.js:70427
+#: build/routes/main/content.js:70417
 msgid "Import from plugins"
 msgstr "プラグインからインポート"
 
-#: build/routes/main/content.js:74055
+#: build/routes/main/content.js:74046
 msgid "Your server sends one request to each external target URL, without any visitor data. Targets that answer with an error show up in Tools, Health check. Off sends nothing; you can still check by hand there."
 msgstr "サーバーは外部のリダイレクト先 URL ごとに 1 回リクエストを送ります。訪問者のデータは含みません。エラーを返したリダイレクト先は「ツール」の「ヘルスチェック」に表示されます。オフの場合は何も送信しませんが、そこで手動でチェックできます。"
 
-#: build/routes/main/content.js:70928
+#: build/routes/main/content.js:70918
 msgid "Open health check"
 msgstr "ヘルスチェックを開く"
 
-#: build/routes/main/content.js:68215
+#: build/routes/main/content.js:68216
 msgid "Internal"
 msgstr "内部"
 
-#: build/routes/main/content.js:68216
+#: build/routes/main/content.js:68217
 msgid "External"
 msgstr "外部"
 
-#: build/routes/main/content.js:68219
+#: build/routes/main/content.js:68220
 msgid "Broken"
 msgstr "リンク切れ"
 
-#: build/routes/main/content.js:68220
+#: build/routes/main/content.js:68221
 msgid "Passes a redirect"
 msgstr "リダイレクトを経由"
 
 #. translators: %s: title of the post or menu the link is in
-#: build/routes/main/content.js:68397
+#: build/routes/main/content.js:68398
 #, js-format
 msgid "Edit %s"
 msgstr "%s を編集"
 
-#: build/routes/main/content.js:68447
+#: build/routes/main/content.js:68448
 msgid "Problem"
 msgstr "問題"
 
-#: build/routes/main/content.js:68547
+#: build/routes/main/content.js:68551
 msgid "Your site could not open its own pages."
 msgstr "サイトが自分のページを開けませんでした。"
 
-#: build/routes/main/content.js:68551
+#: build/routes/main/content.js:68555
 msgid "This is common on local test sites and usually works on a live site. Fair Redirect checked the links within this site from its own data instead. Redirects of other plugins are not seen, and some links may show as not found."
 msgstr "これはローカルのテストサイトでよくあることで、公開中のサイトでは通常うまくいきます。Fair Redirect は代わりに自身のデータでこのサイト内のリンクを確認しました。他のプラグインのリダイレクトは認識されず、一部のリンクが見つからないと表示されることがあります。"
 
-#: build/routes/main/content.js:68583
+#: build/routes/main/content.js:74061
 msgid "Also check links to other sites"
 msgstr "他のサイトへのリンクも確認する"
 
-#: build/routes/main/content.js:68587
-msgid "Slower: one request to each linked site, when you click Scan links."
-msgstr "時間がかかります: 「リンクをスキャン」をクリックすると、リンク先の各サイトに 1 回ずつリクエストを送ります。"
+#: build/routes/main/content.js:68532
+msgid "Links are checked only when you click Scan links. Turn the weekly scan on in the settings."
+msgstr "リンクは「リンクをスキャン」をクリックしたときだけチェックされます。設定で毎週のスキャンをオンにしてください。"
+
+#: build/routes/main/content.js:68583
+msgid "Change in settings"
+msgstr "設定で変更"
+
+#: build/routes/main/content.js:74054
+msgid "Reads posts, pages and menus for links and images and checks where they lead. Broken links show up on the Broken links tab. Off, you can still scan by hand there."
+msgstr "投稿、固定ページ、メニューからリンクと画像を読み取り、リンク先をチェックします。リンク切れは「リンク切れ」タブに表示されます。オフの場合も、そこで手動でスキャンできます。"
+
+#: build/routes/main/content.js:74065
+msgid "Slower: on every scan, weekly or by hand, your server sends one request to each linked site, without any visitor data."
+msgstr "時間がかかります: 毎週でも手動でも、スキャンのたびにサーバーがリンク先の各サイトに 1 回ずつリクエストを送ります。訪問者のデータは含みません。"

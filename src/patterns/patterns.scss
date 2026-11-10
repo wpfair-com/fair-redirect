@@ -174,6 +174,16 @@ body:has(.fair-plugin),
 			color: var(--wpds-color-foreground-content-neutral);
 			font-weight: var(--wpds-typography-font-weight-emphasis);
 		}
+
+		// An invisible bold copy of the title (data-label) sets the width, so marking an item never moves the content.
+		&::after {
+			content: attr(data-label);
+			display: block;
+			height: 0;
+			overflow: hidden;
+			visibility: hidden;
+			font-weight: var(--wpds-typography-font-weight-emphasis);
+		}
 	}
 
 	@media (max-width: 1280px) {

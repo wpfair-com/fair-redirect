@@ -163,3 +163,11 @@ test( 'highlight marks an element for a moment', () => {
 	expect( el.classList.contains( 'is-highlighted' ) ).toBe( false );
 	vi.useRealTimers();
 } );
+
+test( 'every item of the contents list carries its title for the bold width the CSS reserves', async () => {
+	render( <Page count={ 5 } /> );
+	const nav = await screen.findByRole( 'navigation', { name: 'Sections' } );
+	expect(
+		[ ...nav.querySelectorAll( 'a' ) ].map( ( a ) => a.dataset.label )
+	).toEqual( [ 'Group 1', 'Group 2', 'Group 3', 'Group 4', 'Group 5' ] );
+} );

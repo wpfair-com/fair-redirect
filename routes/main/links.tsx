@@ -11,7 +11,6 @@ import { store as noticesStore } from '@wordpress/notices';
 import {
 	Badge,
 	Button,
-	CheckboxControl,
 	Link,
 	Notice,
 	Stack,
@@ -141,10 +140,13 @@ const progress = ( state: LinkScanState ): string => {
 
 export function BrokenLinks( {
 	checking,
+	external,
 	onChanged,
 }: {
 	/** Whether the weekly scan is on (setting check_links). */
 	checking: boolean;
+	/** Whether scans also check links to other sites (setting check_external). */
+	external: boolean;
 	onChanged?: () => void;
 } ) {
 	const goTo = useGoToTab();
@@ -154,8 +156,6 @@ export function BrokenLinks( {
 	const data = cached.data;
 	const [ scanning, setScanning ] = useState< LinkScanState | null >( null );
 	const [ fixing, setFixing ] = useState< BrokenLink[] >( [] );
-	// Links to other sites cost one request each, so they are checked only when the user asks.
-	const [ external, setExternal ] = useState( false );
 	// One scan at a time: every button and the empty state go through here, before the first answer too.
 	const busy = useRef( false );
 
@@ -175,10 +175,10 @@ export function BrokenLinks( {
 			checked: 0,
 		} );
 		try {
-			let state = await api.scanLinks( true, external );
+			let state = await api.scanLinks( true );
 			setScanning( state );
 			while ( state.running ) {
-				state = await api.scanLinks( false, external );
+				state = await api.scanLinks( false );
 				setScanning( state );
 			}
 			await cached.reload();
@@ -404,6 +404,9 @@ export function BrokenLinks( {
 	const state = scanning ?? data?.state;
 	const never = state?.phase === 'idle';
 	const externalWaiting = data?.summary.external_unchecked ?? 0;
+	const settingsUrl = new URL( window.location.href );
+	settingsUrl.searchParams.set( 'tab', 'settings' );
+	settingsUrl.hash = 'weekly-checks';
 
 	return (
 		<Panel
@@ -431,7 +434,7 @@ export function BrokenLinks( {
 						</Notice.Title>
 						<Notice.Description>
 							{ __(
-								'Links to other sites are checked only when you scan by hand. Turn the weekly scan on in the settings.',
+								'Links are checked only when you click Scan links. Turn the weekly scan on in the settings.',
 								'fair-redirect'
 							) }
 						</Notice.Description>
@@ -476,57 +479,33 @@ export function BrokenLinks( {
 						</Notice.Description>
 					</Notice.Root>
 				) }
-				<Stack direction="column" gap="sm" align="start">
-					{ /* While the scan is off, the notice above says how links to other sites are checked. */ }
-					{ ! checking && externalWaiting > 0 && (
-						<Text variant="body-sm" className="fair-muted">
-							{ sprintf(
-								/* translators: %s: number of links to other sites */
-								_n(
-									'%s link to another site is not checked.',
-									'%s links to other sites are not checked.',
-									externalWaiting,
-									'fair-redirect'
-								),
-								formatNumber( externalWaiting )
-							) }
-						</Text>
-					) }
-					{ checking && (
-						<Text variant="body-sm" className="fair-muted">
-							{ externalWaiting > 0
-								? sprintf(
-										/* translators: %s: number of links to other sites */
-										_n(
-											'%s link to another site is not checked. Links to other sites are checked only when you ask, or every week if you turn it on in the settings.',
-											'%s links to other sites are not checked. Links to other sites are checked only when you ask, or every week if you turn it on in the settings.',
-											externalWaiting,
-											'fair-redirect'
-										),
-										formatNumber( externalWaiting )
-									)
-								: __(
-										'Links to other sites are checked only when you ask, or every week if you turn it on in the settings.',
-										'fair-redirect'
-									) }
-						</Text>
-					) }
-					<CheckboxControl
-						label={ __(
-							'Also check links to other sites',
-							'fair-redirect'
-						) }
-						description={ __(
-							'Slower: one request to each linked site, when you click Scan links.',
-							'fair-redirect'
-						) }
-						checked={ external }
-						disabled={ !! scanning }
-						onCheckedChange={ ( checked: boolean ) =>
-							setExternal( checked )
-						}
-					/>
-				</Stack>
+				{ ! external && externalWaiting > 0 && (
+					<Text variant="body-sm" className="fair-muted">
+						{ sprintf(
+							/* translators: %s: number of links to other sites */
+							_n(
+								'%s link to another site is not checked.',
+								'%s links to other sites are not checked.',
+								externalWaiting,
+								'fair-redirect'
+							),
+							formatNumber( externalWaiting )
+						) }{ ' ' }
+						<Link
+							href={ settingsUrl.toString() }
+							onClick={ ( event ) => {
+								// A new tab or window opens the URL itself.
+								if ( event.metaKey || event.ctrlKey ) {
+									return;
+								}
+								event.preventDefault();
+								goTo( 'settings', 'weekly-checks' );
+							} }
+						>
+							{ __( 'Change in settings', 'fair-redirect' ) }
+						</Link>
+					</Text>
+				) }
 				{ cached.error && ! data ? (
 					<ErrorNotice
 						message={ cached.error }

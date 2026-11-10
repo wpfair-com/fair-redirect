@@ -324,7 +324,18 @@ export function SettingsTab( {
 						'check_links',
 						__( 'Scan links every week', 'fair-redirect' ),
 						__(
-							'Reads posts, pages and menus for links and images and checks where they lead. Your server sends one request to each linked site, without any visitor data. Broken links show up on the Broken links tab. Off sends nothing; you can still scan by hand there.',
+							'Reads posts, pages and menus for links and images and checks where they lead. Broken links show up on the Broken links tab. Off, you can still scan by hand there.',
+							'fair-redirect'
+						)
+					) }
+					{ toggle(
+						'check_external',
+						__(
+							'Also check links to other sites',
+							'fair-redirect'
+						),
+						__(
+							'Slower: on every scan, weekly or by hand, your server sends one request to each linked site, without any visitor data.',
 							'fair-redirect'
 						)
 					) }
