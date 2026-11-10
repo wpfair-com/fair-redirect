@@ -501,7 +501,7 @@ export function Editor( {
 				<Drawer.Content>
 					<Stack direction="column" gap="lg">
 						{ error && (
-							<Notice.Root intent="error">
+							<Notice.Root intent="error" role="alert">
 								<Notice.Description>
 									{ error }
 								</Notice.Description>
