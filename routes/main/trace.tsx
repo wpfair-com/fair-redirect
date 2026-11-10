@@ -14,7 +14,7 @@ import {
 	formatDate,
 	formatShortDate,
 	ListView,
-	Panel,
+	SettingsGroup,
 	Select,
 	SkeletonBlock,
 } from '../../src/patterns';
@@ -368,11 +368,9 @@ export function TracePanel( {
 	if ( ! state && trace.error ) {
 		// The trace sees every user's redirects, so only administrators may use it.
 		return (
-			<Panel
-				title={ __(
-					'Find where a redirect comes from',
-					'fair-redirect'
-				) }
+			<SettingsGroup
+				id="trace-redirects"
+				title={ __( 'Trace redirects', 'fair-redirect' ) }
 			>
 				<Text variant="body-md" className="fair-muted">
 					{ __(
@@ -380,27 +378,26 @@ export function TracePanel( {
 						'fair-redirect'
 					) }
 				</Text>
-			</Panel>
+			</SettingsGroup>
 		);
 	}
 	if ( ! state ) {
 		return (
-			<Panel
-				title={ __(
-					'Find where a redirect comes from',
-					'fair-redirect'
-				) }
+			<SettingsGroup
+				id="trace-redirects"
+				title={ __( 'Trace redirects', 'fair-redirect' ) }
 			>
 				<SkeletonBlock rows={ 3 } />
-			</Panel>
+			</SettingsGroup>
 		);
 	}
 
 	const left = minutesLeft( state );
 
 	return (
-		<Panel
-			title={ __( 'Find where a redirect comes from', 'fair-redirect' ) }
+		<SettingsGroup
+			id="trace-redirects"
+			title={ __( 'Trace redirects', 'fair-redirect' ) }
 			description={ __(
 				'Records every redirect of this site for a while, from any plugin, theme or WordPress itself, with the code that sent it. Stored only in the database and visible only here; no IP addresses, and secrets in URLs are masked.',
 				'fair-redirect'
@@ -528,7 +525,7 @@ export function TracePanel( {
 				irreversible
 				onConfirm={ async () => onChange( await api.clearTrace() ) }
 			/>
-		</Panel>
+		</SettingsGroup>
 	);
 }
 

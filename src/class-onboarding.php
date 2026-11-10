@@ -158,7 +158,7 @@ class Onboarding {
 			. '<input type="hidden" name="action" value="fair_redirect_onboarding" />'
 			. wp_nonce_field( 'fair_redirect_onboarding', '_wpnonce', true, false )
 			. '<button type="submit" class="button button-primary" name="do" value="import">' . esc_html__( 'Import redirects', 'fair-redirect' ) . '</button> '
-			. '<a class="button" href="' . esc_url( admin_url( 'admin.php?page=fair-redirect-wp-admin&tab=tools' ) ) . '">' . esc_html__( 'Check first', 'fair-redirect' ) . '</a> '
+			. '<a class="button" href="' . esc_url( admin_url( 'admin.php?page=fair-redirect-wp-admin&tab=tools#import-from-plugins' ) ) . '">' . esc_html__( 'Check first', 'fair-redirect' ) . '</a> '
 			. '<button type="submit" class="button-link" name="do" value="dismiss">' . esc_html__( 'Not now', 'fair-redirect' ) . '</button>'
 			. '</p></form></div>';
 		return $html;
@@ -190,7 +190,7 @@ class Onboarding {
 			foreach ( (array) $result['reasons'] as $reason => $count ) {
 				$html .= '<li>' . esc_html( number_format_i18n( (int) $count ) . ' × ' . $reason ) . '</li>';
 			}
-			$html .= '</ul><p><a href="' . esc_url( admin_url( 'admin.php?page=fair-redirect-wp-admin&tab=tools' ) ) . '">' . esc_html__( 'Open the import to see each one', 'fair-redirect' ) . '</a></p>';
+			$html .= '</ul><p><a href="' . esc_url( admin_url( 'admin.php?page=fair-redirect-wp-admin&tab=tools#import-from-plugins' ) ) . '">' . esc_html__( 'Open the import to see each one', 'fair-redirect' ) . '</a></p>';
 		}
 		return $html . '</div>';
 	}

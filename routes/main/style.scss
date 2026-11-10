@@ -436,3 +436,13 @@
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
+
+// Tools tab (#116): the groups sit in the tab's column as on Settings; a tool holds content, not setting
+// rows, so its card keeps the padding of a Panel.
+.fair-tools {
+	display: contents;
+
+	.fair-settings__rows {
+		padding-block: var(--wpds-dimension-padding-xl);
+	}
+}

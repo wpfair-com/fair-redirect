@@ -25,8 +25,8 @@ import {
 	FactList,
 	formatNumber,
 	ListView,
-	Panel,
 	parseCsv,
+	SettingsGroup,
 	SkeletonBlock,
 	useGoToTab,
 } from '../../src/patterns';
@@ -921,8 +921,9 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 	};
 
 	return (
-		<Panel
-			title={ __( 'From a file', 'fair-redirect' ) }
+		<SettingsGroup
+			id="import-from-file"
+			title={ __( 'Import from file', 'fair-redirect' ) }
 			description={ __(
 				'CSV with a header row (source, target, status_code and the other columns of the export) or a JSON export of Fair Redirect.',
 				'fair-redirect'
@@ -980,7 +981,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 					</Stack>
 				) }
 			</Stack>
-		</Panel>
+		</SettingsGroup>
 	);
 }
 
@@ -1024,7 +1025,8 @@ function Export() {
 		}
 	};
 	return (
-		<Panel
+		<SettingsGroup
+			id="export"
 			title={ __( 'Export', 'fair-redirect' ) }
 			description={ __(
 				'CSV and JSON keep every field and import again on another site. The server formats run the redirects in the web server, before WordPress.',
@@ -1044,7 +1046,7 @@ function Export() {
 					</Button>
 				) ) }
 			</Stack>
-		</Panel>
+		</SettingsGroup>
 	);
 }
 
@@ -1093,9 +1095,10 @@ export function ImportExport( { onChanged }: { onChanged: () => void } ) {
 	}
 
 	return (
-		<Stack direction="column" gap="xl">
-			<Panel
-				title={ __( 'From other plugins', 'fair-redirect' ) }
+		<>
+			<SettingsGroup
+				id="import-from-plugins"
+				title={ __( 'Import from plugins', 'fair-redirect' ) }
 				description={ __(
 					'Fair Redirect reads the data of the other plugin and never changes it, so you can compare first. The other plugin may stay active until you are done.',
 					'fair-redirect'
@@ -1123,9 +1126,9 @@ export function ImportExport( { onChanged }: { onChanged: () => void } ) {
 						</Text>
 					) }
 				</Stack>
-			</Panel>
+			</SettingsGroup>
 			<FileImport onDone={ changed } />
 			<Export />
-		</Stack>
+		</>
 	);
 }
