@@ -70,7 +70,10 @@ function Main() {
 			label: __( 'Broken links', 'fair-redirect' ),
 			content: (
 				<BrokenLinks
-					checking={ form.saved.check_links }
+					// Until the settings are known, and for users who may not open them, no "scan is off" notice.
+					checking={
+						form.state !== 'ready' || form.saved.check_links
+					}
 					onChanged={ changed }
 				/>
 			),

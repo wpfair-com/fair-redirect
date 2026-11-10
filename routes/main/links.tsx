@@ -366,7 +366,7 @@ export function BrokenLinks( {
 						</Notice.Title>
 						<Notice.Description>
 							{ __(
-								'Links are checked only when you scan by hand. Turn the weekly scan on in the settings.',
+								'Links to other sites are checked only when you scan by hand. Turn the weekly scan on in the settings.',
 								'fair-redirect'
 							) }
 						</Notice.Description>

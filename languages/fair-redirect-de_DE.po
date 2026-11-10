@@ -3468,10 +3468,10 @@ msgstr "Die Liste ist zu lang, um sie auf einmal zu laden. Filtere sie und versu
 msgid "The weekly scan is off."
 msgstr "Der wöchentliche Scan ist ausgeschaltet."
 
-#: build/routes/main/content.js:68331
-msgid "Links are checked only when you scan by hand. Turn the weekly scan on in the settings."
-msgstr "Links werden nur geprüft, wenn du von Hand scannst. Schalte den wöchentlichen Scan in den Einstellungen ein."
-
 #: build/routes/main/content.js:73723
 msgid "Reads posts, pages and menus for links and images and checks where they lead. Your server sends one request to each linked site, without any visitor data. Broken links show up on the Broken links tab. Off sends nothing; you can still scan by hand there."
-msgstr "Liest Beiträge, Seiten und Menüs nach Links und Bildern aus und prüft, wohin sie führen. Dein Server sendet eine Anfrage an jede verlinkte Website, ohne Besucherdaten. Defekte Links erscheinen unter Defekte Links. Aus sendet nichts; scannen kannst du dort trotzdem von Hand."
+msgstr "Liest Beiträge, Seiten und Menüs nach Links und Bildern aus und prüft, wohin sie führen. Dein Server sendet eine Anfrage an jede verlinkte Website, ohne Besucherdaten. Defekte Links erscheinen im Tab „Defekte Links“. Aus sendet nichts; scannen kannst du dort trotzdem von Hand."
+
+#: build/routes/main/content.js:68331
+msgid "Links to other sites are checked only when you scan by hand. Turn the weekly scan on in the settings."
+msgstr "Links zu anderen Websites werden nur geprüft, wenn du von Hand scannst. Schalte den wöchentlichen Scan in den Einstellungen ein."

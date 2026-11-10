@@ -77,6 +77,8 @@ let slowApache = false;
 let stillActive = false;
 // Steps of the link scan the fake has answered (#89).
 let linkSteps = 0;
+// /wp/v2/settings answers 403, as for a user without manage_options.
+let settingsDenied = false;
 
 const handler = async ( options: APIFetchOptions ) => {
 	// apiFetch sends DELETE and PUT as POST with an override header.
@@ -91,6 +93,13 @@ const handler = async ( options: APIFetchOptions ) => {
 		posts.push( { path, data: options.data } );
 	}
 	if ( path.startsWith( '/wp/v2/settings' ) ) {
+		if ( settingsDenied ) {
+			throw {
+				code: 'rest_forbidden',
+				message: 'Sorry, you are not allowed to do that.',
+				data: { status: 403 },
+			};
+		}
 		if ( method === 'POST' ) {
 			const sent = (
 				options.data as { fair_redirect_settings: StoredSettings }
@@ -404,6 +413,7 @@ const open = ( tab: string ) => {
 beforeEach( () => {
 	clearCache();
 	stored = toStored( DEFAULTS );
+	settingsDenied = false;
 	lastUpdate = undefined;
 	redirects = [
 		row( {} ),
@@ -706,6 +716,26 @@ test( 'the broken links tab sends to the settings while the weekly scan is off',
 	expect( screen.getByRole( 'tab', { selected: true } ).textContent ).toBe(
 		'Settings'
 	);
+} );
+
+test( 'no "scan is off" notice while the settings load, with the weekly scan on, or without the settings', async () => {
+	open( 'broken-links' );
+	expect( screen.queryByText( 'The weekly scan is off.' ) ).toBeNull();
+	cleanup();
+
+	stored = toStored( { ...DEFAULTS, check_links: true } );
+	open( 'broken-links' );
+	await screen.findByText( 'No scan yet' );
+	expect( screen.queryByText( 'The weekly scan is off.' ) ).toBeNull();
+	cleanup();
+
+	settingsDenied = true;
+	open( 'broken-links' );
+	await screen.findByText( 'No scan yet' );
+	await waitFor( () =>
+		expect( screen.queryByRole( 'tab', { name: 'Settings' } ) ).toBeNull()
+	);
+	expect( screen.queryByText( 'The weekly scan is off.' ) ).toBeNull();
 } );
 
 test( 'the broken links tab scans the content', async () => {
