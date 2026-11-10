@@ -30,8 +30,16 @@ import {
 	foreignHost,
 	isPaste,
 } from './input';
-import { CODES, MATCH_TYPES, REDIRECT_CODES, originLabel } from './labels';
+import {
+	CODES,
+	DEFAULT_CODE,
+	MATCH_TYPES,
+	REDIRECT_CODES,
+	originLabel,
+	withDefault,
+} from './labels';
 import { QrDialog } from './qr-dialog';
+import { RowTitle } from './row-title';
 import { ServerExport } from './server-export';
 
 /** One empty list for every render, so memos do not run again. */
@@ -89,10 +97,13 @@ export const hasEnded = (
 export function RedirectList( {
 	kind,
 	prefix,
+	defaultCode = 0,
 	onChanged,
 }: {
 	kind: 'redirect' | 'short';
 	prefix: string;
+	/** Status code from the settings for "Default"; 0 while it is not known. */
+	defaultCode?: number;
 	onChanged?: () => void;
 } ) {
 	const isShort = kind === 'short';
@@ -151,10 +162,15 @@ export function RedirectList( {
 		);
 	};
 
+	// 410 and 451 send no visitor on, so they need no target; "Default" can be one of them.
+	const quickGone = [ '410', '451' ].includes(
+		quick.code || String( defaultCode )
+	);
+
 	const quickAdd = async () => {
 		setAdding( true );
 		try {
-			const gone = [ '410', '451' ].includes( quick.code );
+			const gone = quickGone;
 			const row = await api.create( {
 				kind,
 				source: isShort
@@ -210,7 +226,17 @@ export function RedirectList( {
 			enableGlobalSearch: true,
 			render: ( { item } ) => (
 				<Stack direction="column" gap="xs">
-					<span className="fair-code">{ item.source }</span>
+					<RowTitle
+						onOpen={ () => setEditing( item ) }
+						href={ item.source_url || undefined }
+						hrefLabel={ sprintf(
+							/* translators: %s: source URL or short link */
+							__( 'Open %s in a new tab', 'fair-redirect' ),
+							item.source
+						) }
+					>
+						<span className="fair-code">{ item.source }</span>
+					</RowTitle>
 					{ item.note && (
 						<Text variant="body-sm" className="fair-muted">
 							{ item.note }
@@ -243,7 +269,7 @@ export function RedirectList( {
 		},
 		{
 			id: 'status_code',
-			label: __( 'Code', 'fair-redirect' ),
+			label: __( 'Status code', 'fair-redirect' ),
 			type: 'integer',
 			elements: CODES.map( ( c ) => ( {
 				value: Number( c.value ),
@@ -450,7 +476,6 @@ export function RedirectList( {
 				? __( 'Edit and statistics', 'fair-redirect' )
 				: __( 'Edit', 'fair-redirect' ),
 			icon: pencil,
-			isPrimary: true,
 			callback: ( [ item ] ) => setEditing( item ),
 		},
 		{
@@ -458,7 +483,6 @@ export function RedirectList( {
 			id: 'open',
 			label: __( 'Open in a new tab', 'fair-redirect' ),
 			icon: external,
-			isPrimary: true,
 			isEligible: ( item ) => !! item.source_url,
 			callback: ( [ item ] ) => {
 				window.open( item.source_url, '_blank', 'noopener' );
@@ -585,8 +609,15 @@ export function RedirectList( {
 						quickAdd();
 					} }
 				>
-					<Stack direction="row" gap="sm" align="end" wrap="wrap">
+					<Stack
+						direction="row"
+						gap="sm"
+						align="end"
+						wrap="wrap"
+						className="fair-quick-add"
+					>
 						<InputControl
+							className="fair-quick-add__text"
 							label={
 								isShort
 									? __( 'Name', 'fair-redirect' )
@@ -633,20 +664,23 @@ export function RedirectList( {
 							} }
 						/>
 						{ ! isShort && (
-							<Select
-								label={ __( 'Match', 'fair-redirect' ) }
-								items={ MATCH_TYPES }
-								value={ quick.match }
-								onChange={ ( match ) =>
-									setQuick( {
-										...quick,
-										match,
-										matchTouched: true,
-									} )
-								}
-							/>
+							<div className="fair-quick-add__choice">
+								<Select
+									label={ __( 'Match', 'fair-redirect' ) }
+									items={ MATCH_TYPES }
+									value={ quick.match }
+									onChange={ ( match ) =>
+										setQuick( {
+											...quick,
+											match,
+											matchTouched: true,
+										} )
+									}
+								/>
+							</div>
 						) }
 						<InputControl
+							className="fair-quick-add__text"
 							label={ __( 'Target URL', 'fair-redirect' ) }
 							placeholder={
 								isShort
@@ -654,7 +688,7 @@ export function RedirectList( {
 									: '/new-page'
 							}
 							value={ quick.target }
-							disabled={ [ '410', '451' ].includes( quick.code ) }
+							disabled={ quickGone }
 							onValueChange={ ( target ) =>
 								setQuick( {
 									...quick,
@@ -662,15 +696,22 @@ export function RedirectList( {
 								} )
 							}
 						/>
-						<Select
-							label={ __( 'Code', 'fair-redirect' ) }
-							items={ isShort ? REDIRECT_CODES : CODES }
-							placeholder={ __( 'Default', 'fair-redirect' ) }
-							value={ quick.code || null }
-							onChange={ ( code ) =>
-								setQuick( { ...quick, code } )
-							}
-						/>
+						<div className="fair-quick-add__choice">
+							<Select
+								label={ __( 'Status code', 'fair-redirect' ) }
+								items={ withDefault(
+									isShort ? REDIRECT_CODES : CODES,
+									defaultCode
+								) }
+								value={ quick.code || DEFAULT_CODE }
+								onChange={ ( code ) =>
+									setQuick( {
+										...quick,
+										code: code === DEFAULT_CODE ? '' : code,
+									} )
+								}
+							/>
+						</div>
 						<Button
 							type="submit"
 							variant="outline"
@@ -678,11 +719,10 @@ export function RedirectList( {
 							disabled={
 								adding ||
 								! quick.source.trim() ||
-								( ! quick.target.trim() &&
-									! [ '410', '451' ].includes( quick.code ) )
+								( ! quick.target.trim() && ! quickGone )
 							}
 						>
-							{ __( 'Add', 'fair-redirect' ) }
+							{ __( 'Quick add', 'fair-redirect' ) }
 						</Button>
 					</Stack>
 				</form>
@@ -711,7 +751,6 @@ export function RedirectList( {
 						actions={ actions }
 						defaultView={ view }
 						getItemId={ ( item ) => String( item.id ) }
-						onClickItem={ setEditing }
 						emptyTitle={
 							isShort
 								? __( 'No short links yet', 'fair-redirect' )
@@ -789,6 +828,7 @@ export function RedirectList( {
 				item={ editing }
 				initial={ initial }
 				prefix={ prefix }
+				defaultCode={ defaultCode }
 				onClose={ () => {
 					setEditing( null );
 					setCreating( false );

@@ -28,7 +28,14 @@ import {
 	foreignHost,
 	isPaste,
 } from './input';
-import { CODES, MATCH_TYPES, QUERY_MODES, REDIRECT_CODES } from './labels';
+import {
+	CODES,
+	DEFAULT_CODE,
+	MATCH_TYPES,
+	QUERY_MODES,
+	REDIRECT_CODES,
+	withDefault,
+} from './labels';
 import { StatsPanel } from './stats';
 import { DEFAULTS, loadSettings } from './settings';
 
@@ -326,10 +333,13 @@ export function Editor( {
 	item,
 	initial,
 	prefix,
+	defaultCode = 0,
 	groups = [],
 	onClose,
 	onSaved,
 }: {
+	/** Status code from the settings for "Default"; 0 while it is not known. */
+	defaultCode?: number;
 	/** Existing groups, offered as suggestions. */
 	groups?: string[];
 	open: boolean;
@@ -459,8 +469,14 @@ export function Editor( {
 	};
 
 	const code = String( draft.status_code ?? '' );
-	const gone = [ '410', '451' ].includes( code );
-	const codeHelp = CODES.find( ( c ) => c.value === code )?.description;
+	// A new row without a code takes the default of the settings, which can be 410 or 451 too.
+	const effectiveCode = code || String( defaultCode );
+	const gone = [ '410', '451' ].includes( effectiveCode );
+	const codeHelp = CODES.find(
+		( c ) => c.value === effectiveCode
+	)?.description;
+	// "Default" only for a new row: a saved one has its own code, the default may change later.
+	const codeItems = isShort ? REDIRECT_CODES : CODES;
 	const conditions = draft.conditions ?? [];
 	const setCondition = ( index: number, patch: Partial< Condition > ) =>
 		set( {
@@ -611,20 +627,17 @@ export function Editor( {
 						) }
 
 						{ ! isShort && (
-							<RadioGroupControl
+							<Select
 								label={ __( 'Match', 'fair-redirect' ) }
+								items={ MATCH_TYPES }
 								value={ draft.match_type ?? 'exact' }
-								onValueChange={ ( value ) => {
+								onChange={ ( value ) => {
 									setMatchTouched( true );
 									set( {
 										match_type:
 											value as Redirect[ 'match_type' ],
 									} );
 								} }
-								items={ MATCH_TYPES.map( ( m ) => ( {
-									value: m.value,
-									label: m.label,
-								} ) ) }
 							/>
 						) }
 
@@ -733,15 +746,19 @@ export function Editor( {
 						<Select
 							label={ __( 'Status code', 'fair-redirect' ) }
 							description={ codeHelp }
-							items={ isShort ? REDIRECT_CODES : CODES }
-							value={ code || null }
-							placeholder={ __(
-								'Default from the settings',
-								'fair-redirect'
-							) }
+							items={
+								item
+									? codeItems
+									: withDefault( codeItems, defaultCode )
+							}
+							value={ code || DEFAULT_CODE }
 							onChange={ ( value ) =>
 								set( {
-									status_code: Number( value ),
+									// "Default" sends no code: the server takes the one from the settings.
+									status_code:
+										value === DEFAULT_CODE
+											? undefined
+											: Number( value ),
 									// Leaving 410 or 451 needs a target again.
 									...( draft.target_type === 'none' &&
 									! [ '410', '451' ].includes( value )

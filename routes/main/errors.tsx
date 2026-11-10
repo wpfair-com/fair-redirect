@@ -22,6 +22,7 @@ import type { Action, Field, View } from '../../src/patterns';
 import { api } from './api';
 import type { ErrorEntry } from './api';
 import { RedirectDrawer } from './redirect-drawer';
+import { RowTitle } from './row-title';
 
 const STATUS = [
 	{ value: 'open', label: __( 'Open', 'fair-redirect' ) },
@@ -174,7 +175,15 @@ export function ErrorList( {
 			enableHiding: false,
 			enableGlobalSearch: true,
 			render: ( { item } ) => (
-				<span className="fair-code">{ item.url }</span>
+				<RowTitle
+					onOpen={
+						item.status !== 'fixed'
+							? () => open( [ item ] )
+							: undefined
+					}
+				>
+					<span className="fair-code">{ item.url }</span>
+				</RowTitle>
 			),
 		},
 		{
@@ -234,7 +243,6 @@ export function ErrorList( {
 			id: 'redirect',
 			label: __( 'Redirect', 'fair-redirect' ),
 			icon: arrowRight,
-			isPrimary: true,
 			supportsBulk: true,
 			isEligible: ( item ) => item.status !== 'fixed',
 			callback: open,

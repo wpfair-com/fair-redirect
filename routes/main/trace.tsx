@@ -486,7 +486,6 @@ export function TracePanel( {
 							{
 								id: 'details',
 								label: __( 'Details', 'fair-redirect' ),
-								isPrimary: true,
 								callback: ( [ item ] ) => setOpen( item ),
 							},
 						] }

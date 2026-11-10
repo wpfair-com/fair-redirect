@@ -133,7 +133,8 @@ const handler = async ( options: APIFetchOptions ) => {
 				days: [],
 				top: [ { id: 1, source: '/old', hits: 1234 } ],
 			},
-			settings: { stats: true, log_404: true },
+			links: { open: 3, scanned: true },
+			settings: { stats: true, log_404: true, check_links: false },
 			still_active: stillActive
 				? [
 						{
@@ -456,6 +457,23 @@ test( 'the overview shows the numbers of the site', async () => {
 	).toBeGreaterThan( 0 );
 	expect( screen.getByText( '7' ) ).toBeTruthy();
 	expect( screen.queryByText( /Redirects are being traced/ ) ).toBeNull();
+	// One card per main function in the order of the tabs, each a link to its tab; no hits card.
+	const cards = screen
+		.getAllByRole( 'link' )
+		.filter( ( link ) => link.classList.contains( 'fair-stat-link' ) );
+	expect(
+		cards.map( ( card ) =>
+			new URL( card.getAttribute( 'href' )! ).searchParams.get( 'tab' )
+		)
+	).toEqual( [ 'redirects', 'errors', 'broken-links', 'links' ] );
+	expect( cards[ 2 ].textContent ).toContain(
+		'Broken links3The weekly scan is off'
+	);
+	expect( screen.queryByText( 'Hits in 30 days' ) ).toBeNull();
+	fireEvent.click( cards[ 1 ] );
+	expect( new URL( window.location.href ).searchParams.get( 'tab' ) ).toBe(
+		'errors'
+	);
 } );
 
 test( 'the tools tab has the trace, the check and the import', async () => {
@@ -486,8 +504,10 @@ test( 'the redirects tab lists redirects and adds one with the quick form', asyn
 	expect( await screen.findByText( '/old' ) ).toBeTruthy();
 	expect( screen.queryByText( /go\/partner/ ) ).toBeNull();
 	const form = screen
-		.getByRole( 'button', { name: 'Add' } )
+		.getByRole( 'button', { name: 'Quick add' } )
 		.closest( 'form' ) as HTMLFormElement;
+	// "Default" is an option of its own and names the code from the settings.
+	expect( await within( form ).findByText( 'Default (301)' ) ).toBeTruthy();
 	fireEvent.change(
 		within( form ).getByRole( 'textbox', { name: 'Source' } ),
 		{
@@ -496,7 +516,9 @@ test( 'the redirects tab lists redirects and adds one with the quick form', asyn
 	);
 	fireEvent.change(
 		within( form ).getByRole( 'textbox', { name: 'Target URL' } ),
-		{ target: { value: '/newer' } }
+		{
+			target: { value: '/newer' },
+		}
 	);
 	fireEvent.submit( form );
 	expect( await screen.findByText( '/older' ) ).toBeTruthy();
@@ -512,7 +534,7 @@ test( 'a short link opens with its click statistics', async () => {
 	open( 'links' );
 	await screen.findByText( /\/go\/partner/ );
 	fireEvent.click(
-		screen.getAllByRole( 'button', { name: 'Edit and statistics' } )[ 0 ]
+		screen.getAllByRole( 'button', { name: '/go/partner' } )[ 0 ]
 	);
 	await screen.findByText( 'Edit short link' );
 	expect(
@@ -535,7 +557,7 @@ test( 'a short link gets further targets in the drawer', async () => {
 	open( 'links' );
 	await screen.findByText( /\/go\/partner/ );
 	fireEvent.click(
-		screen.getAllByRole( 'button', { name: 'Edit and statistics' } )[ 0 ]
+		screen.getAllByRole( 'button', { name: '/go/partner' } )[ 0 ]
 	);
 	await screen.findByText( 'Edit short link' );
 	fireEvent.click(
@@ -798,25 +820,23 @@ test( 'the overview warns while a plugin whose redirects were imported still red
 	}
 } );
 
-test( 'a redirect opens its source in a new tab with one click', async () => {
-	const opened: unknown[] = [];
-	const original = window.open;
-	window.open = ( ( ...args: unknown[] ) => {
-		opened.push( args );
-		return null;
-	} ) as typeof window.open;
-	try {
-		open( 'redirects' );
-		const line = ( await screen.findByText( '/old' ) ).closest( 'tr' )!;
-		fireEvent.click(
-			within( line ).getByRole( 'button', { name: 'Open in a new tab' } )
-		);
-		expect( opened ).toEqual( [
-			[ 'http://example.org/old', '_blank', 'noopener' ],
-		] );
-	} finally {
-		window.open = original;
-	}
+test( 'a redirect row: the source opens the drawer, the icon opens the URL, the rest is in the menu', async () => {
+	open( 'redirects' );
+	const line = ( await screen.findByText( '/old' ) ).closest( 'tr' )!;
+	const link = within( line ).getByRole( 'link', {
+		name: 'Open /old in a new tab',
+	} );
+	expect( link.getAttribute( 'href' ) ).toBe( 'http://example.org/old' );
+	expect( link.getAttribute( 'target' ) ).toBe( '_blank' );
+	// No inline row actions: Edit and Open in a new tab live in the "…" menu.
+	expect(
+		within( line ).queryByRole( 'button', { name: 'Edit' } )
+	).toBeNull();
+	expect(
+		within( line ).queryByRole( 'button', { name: 'Open in a new tab' } )
+	).toBeNull();
+	fireEvent.click( within( line ).getByRole( 'button', { name: '/old' } ) );
+	expect( await screen.findByText( 'Edit redirect' ) ).toBeTruthy();
 } );
 
 test( 'the 404 tab shows only the 404 log, broken links have their own tab', async () => {

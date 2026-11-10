@@ -29,6 +29,8 @@ function Main() {
 	const stopTrace = async () => trace.setData( await api.stopTrace() );
 	// /wp/v2/settings answers 403 without manage_options; then the tab is left out.
 	const canSettings = form.state !== 'error';
+	// The default status codes are known once the settings are read; until then "Default" shows no number.
+	const settingsRead = form.state === 'ready';
 
 	const tabs: PluginTab[] = [
 		{
@@ -50,6 +52,7 @@ function Main() {
 				<RedirectList
 					kind="redirect"
 					prefix={ form.saved.short_prefix }
+					defaultCode={ settingsRead ? form.saved.status_code : 0 }
 					onChanged={ changed }
 				/>
 			),
@@ -85,6 +88,7 @@ function Main() {
 				<RedirectList
 					kind="short"
 					prefix={ form.saved.short_prefix }
+					defaultCode={ settingsRead ? form.saved.short_code : 0 }
 					onChanged={ changed }
 				/>
 			),
