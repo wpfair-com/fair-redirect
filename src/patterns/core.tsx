@@ -409,9 +409,14 @@ export const SETTINGS_NAV_MIN = 5;
 
 type Group = { id: string; title: string };
 
-/** Scrolls a SettingsGroup to the top and moves keyboard focus there. */
-function scrollToGroup( id: string ) {
-	const el = document.getElementById( id );
+/** Scrolls a SettingsGroup of the page body to the top and moves keyboard focus there. */
+function scrollToGroup( body: Element | null | undefined, id: string ) {
+	// Inside the page body only: another element with the same id elsewhere in wp-admin is not ours.
+	const el = [
+		...( body?.querySelectorAll< HTMLElement >(
+			'[data-fair-settings-group]'
+		) ?? [] ),
+	].find( ( group ) => group.id === id );
 	const reduce = window.matchMedia?.(
 		'(prefers-reduced-motion: reduce)'
 	).matches;
@@ -457,12 +462,11 @@ function SettingsNav() {
 				key = next;
 				setGroups( found );
 				// A link to a group (`#export`) jumps once its tab shows it, also with fewer than 5 groups.
-				const hash = decodeURIComponent(
-					window.location.hash.slice( 1 )
-				);
+				// Raw, not decoded: group ids are ASCII slugs, and a malformed `%` must not break the page.
+				const hash = window.location.hash.slice( 1 );
 				const target = found.find( ( group ) => group.id === hash );
 				if ( target ) {
-					scrollToGroup( target.id );
+					scrollToGroup( body, target.id );
 					jumped.current = Date.now();
 					setActive( target.id );
 				}
@@ -520,7 +524,11 @@ function SettingsNav() {
 		return <span ref={ ref } hidden />;
 	}
 	const jump = ( id: string ) => {
-		scrollToGroup( id );
+		scrollToGroup( ref.current?.parentElement, id );
+		// A fixed id goes into the URL, so a reload or a shared link opens the same group.
+		if ( /^[a-z0-9-]+$/.test( id ) ) {
+			window.history.replaceState( null, '', `#${ id }` );
+		}
 		jumped.current = Date.now();
 		setActive( id );
 	};

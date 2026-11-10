@@ -161,7 +161,7 @@ export function Overview( {
 						<Notice.ActionButton
 							onClick={ () => goTo( 'tools', 'health-check' ) }
 						>
-							{ __( 'Open the check', 'fair-redirect' ) }
+							{ __( 'Open health check', 'fair-redirect' ) }
 						</Notice.ActionButton>
 					</Notice.Actions>
 				</Notice.Root>

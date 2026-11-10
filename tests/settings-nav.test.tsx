@@ -135,3 +135,13 @@ test( 'a link to a group opens its tab and jumps to it, also on load', async () 
 	fireEvent.click( screen.getByRole( 'tab', { name: 'Overview' } ) );
 	expect( window.location.hash ).toBe( '' );
 } );
+
+test( 'a malformed hash does not break the page', async () => {
+	window.history.replaceState( null, '', '/?page=fair-test#100%' );
+	render( <Page count={ 5 } /> );
+	expect(
+		await screen.findByRole( 'navigation', { name: 'Sections' } )
+	).toBeTruthy();
+	expect( screen.getByText( 'Row 5' ) ).toBeTruthy();
+	window.history.replaceState( null, '', '/?page=fair-test' );
+} );

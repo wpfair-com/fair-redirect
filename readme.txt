@@ -41,8 +41,8 @@ On its own tab, a scan reads your posts, pages and menus, including ACF fields, 
 
 = Tools =
 
-* Trace: for 15 to 60 minutes, records every forwarding of the site with the plugin, theme or WordPress function that sent it.
-* URL tester: which rule applies and where a visitor ends up.
+* Trace redirects: for 15 to 60 minutes, records every forwarding of the site with the plugin, theme or WordPress function that sent it.
+* Test URL: which rule applies and where a visitor ends up.
 * Health check: loops, chains (fixed with one click), missing targets, ended schedules, rules that hide a page, and on request external targets that fail.
 * Export as CSV, JSON, Apache (.htaccess) or Nginx rules that answer like the plugin.
 * WP-CLI `wp fair-redirect`, a REST API under `fair-redirect/v1` and hooks, listed on GitHub.
