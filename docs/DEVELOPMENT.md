@@ -74,10 +74,7 @@ English is the source. Ten languages ship in `languages/`, machine-translated by
 
 ## Release
 
-1. Pull request "release x.y.z": `pnpm version:set x.y.z` (plugin header, `readme.txt` Stable tag, `package.json`), `pnpm changelog` (writes `CHANGELOG.md` from the `feat` and `fix` commits), then the `readme.txt` changelog entry in user language, and `Tested up to` when WordPress has a new version.
-2. After the merge, tag `main`: `git tag vx.y.z && git push origin vx.y.z`. `.github/workflows/release.yml` runs the full CI matrix and Plugin Check, creates the GitHub release with the ZIP and deploys to WordPress.org.
-3. Beta: tag `vx.y.z-beta.n`. It makes a pre-release with a WordPress Playground link and never reaches WordPress.org.
-4. The deploy to WordPress.org needs the secrets `SVN_USERNAME` and `SVN_PASSWORD` and the repository variable `WPORG_DEPLOY` set to `true`. Assets (icon, banners, screenshots) come from `.wordpress-org/`; their sources are in `bin/wordpress-org/`, built and checked with the skill `plugin-listing-build` (`bin/wordpress-org/README.md`).
+For a release (release pull request, version, changelog, ZIP check, tag by the plugin's owner, beta, WordPress.org deploy) there is the skill `plugin-version-release` (`.wpfair/.claude/skills/`); use it. The release workflow (`.github/workflows/release.yml`) runs on a tag `vx.y.z`: full CI matrix, Plugin Check, GitHub release with the ZIP; a tag `vx.y.z-beta.n` makes a pre-release with a WordPress Playground link only. The WordPress.org deploy runs only with the secrets `SVN_USERNAME`, `SVN_PASSWORD` and the repository variable `WPORG_DEPLOY` set to `true`; assets come from `.wordpress-org/`.
 
 `pnpm dist` builds the same ZIP locally in `dist/` (needs Docker for WP-CLI). It leaves out everything in `.distignore` and the Development page, and stops if source, tests or agent files would ship.
 
