@@ -3408,18 +3408,6 @@ msgstr "Fair Redirect hat Ihre Inhalte noch nicht gelesen. Ein Scan findet Links
 msgid "Every link that was checked works. Links added later are checked by the next scan."
 msgstr "Jeder geprüfte Link funktioniert. Später hinzugefügte Links prüft der nächste Scan."
 
-#. translators: %s: number of links to other sites
-#: build/routes/main/content.js:68372
-#, js-format
-msgid "%s link to another site is not checked. Links to other sites are checked only when you ask, or every week if you turn it on in the settings."
-msgid_plural "%s links to other sites are not checked. Links to other sites are checked only when you ask, or every week if you turn it on in the settings."
-msgstr[0] "%s Link zu einer anderen Website ist nicht geprüft. Links zu anderen Websites werden nur geprüft, wenn Sie es starten, oder jede Woche, wenn Sie es in den Einstellungen einschalten."
-msgstr[1] "%s Links zu anderen Websites sind nicht geprüft. Links zu anderen Websites werden nur geprüft, wenn Sie es starten, oder jede Woche, wenn Sie es in den Einstellungen einschalten."
-
-#: build/routes/main/content.js:68379
-msgid "Links to other sites are checked only when you ask, or every week if you turn it on in the settings."
-msgstr "Links zu anderen Websites werden nur geprüft, wenn Sie es starten, oder jede Woche, wenn Sie es in den Einstellungen einschalten."
-
 #: build/routes/main/content.js:68390
 msgid "Scan with links to other sites"
 msgstr "Mit Links zu anderen Websites scannen"
@@ -3481,5 +3469,17 @@ msgstr "Links zu anderen Websites werden nur geprüft, wenn Sie von Hand scannen
 #, js-format
 msgid "%s link to another site is not checked."
 msgid_plural "%s links to other sites are not checked."
-msgstr[0] "%s Link zu einer anderen Website ist nicht geprüft."
-msgstr[1] "%s Links zu anderen Websites sind nicht geprüft."
+msgstr[0] "%s Link zu einer anderen Website wird nicht geprüft."
+msgstr[1] "%s Links zu anderen Websites werden nicht geprüft."
+
+#. translators: %s: number of links to other sites
+#: build/routes/main/content.js:68372
+#, js-format
+msgid "%s link to another site is not checked. Links to other sites are checked every week, or when you ask."
+msgid_plural "%s links to other sites are not checked. Links to other sites are checked every week, or when you ask."
+msgstr[0] "%s Link zu einer anderen Website wird nicht geprüft. Links zu anderen Websites werden jede Woche geprüft oder wenn Sie es starten."
+msgstr[1] "%s Links zu anderen Websites werden nicht geprüft. Links zu anderen Websites werden jede Woche geprüft oder wenn Sie es starten."
+
+#: build/routes/main/content.js:68379
+msgid "Links to other sites are checked every week, or when you ask."
+msgstr "Links zu anderen Websites werden jede Woche geprüft oder wenn Sie es starten."
