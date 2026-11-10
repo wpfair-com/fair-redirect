@@ -4,7 +4,7 @@ Inputs for the plugin's WordPress.org page. The skill `wordpress-org-listing` (`
 
 | File | What |
 |---|---|
-| `listing.json` | the main search term (keyword research, Notion), banner texts and colours, screenshot plan, the plugins this one replaces, product names the readme mentions, FAQ sources |
+| `listing.json` | the main search term (keyword research in wpfair-com/research, `5-topics/<slug>/`), banner texts and colours, screenshot plan, the plugins this one replaces, product names the readme mentions, FAQ sources |
 | `icon.svg` | the icon: one symbol, no text |
 
 `readme.txt` is the source of every text WordPress.org shows. The tools write into `.wordpress-org/`: banners and icons (`render.mjs`), screenshots at 1440 x 900 at 2x from the seeded local site (`shots.mjs`, demo data from `bin/demo-seed.php`). The Live Preview blueprint `.wordpress-org/blueprints/blueprint.json` is written by hand.
@@ -12,7 +12,7 @@ Inputs for the plugin's WordPress.org page. The skill `wordpress-org-listing` (`
 Before a release that changes the UI or the readme, run:
 
 ```sh
-node .wpfair/.claude/skills/wordpress-org-listing/validate.mjs --online
+node .wpfair/.claude/skills/wordpress-org-listing/scripts/validate.mjs --online
 ```
 
 It reports every rule that is not met, with its ID from `SKILL.md`. Both folders stay out of the ZIP; the release deploy copies `.wordpress-org/` to WordPress.org as it is.
