@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
-import { setSettings } from '@wordpress/date';
+import { getSettings, setSettings } from '@wordpress/date';
 import { afterEach, expect, test } from 'vitest';
-import { errorMessage, formatDate, formatNumber } from '../src/patterns';
+import {
+	errorMessage,
+	formatDate,
+	formatNumber,
+	formatShortDate,
+} from '../src/patterns';
 
 afterEach( () => {
 	document.documentElement.lang = '';
@@ -111,4 +116,30 @@ test( 'formatDate takes ISO and MySQL times as UTC and gives a dash for garbage'
 	expect( formatDate( '2026-11-04 09:30:00' ) ).toBe( '04.11.2026 10:30' );
 	expect( formatDate( 'garbage' ) ).toBe( '–' );
 	expect( formatDate( null ) ).toBe( '–' );
+} );
+
+test( 'formatShortDate is the short date of the page language in the site time zone', () => {
+	// Runs after the test above: the site is in Europe/Berlin.
+	document.documentElement.lang = 'de-DE';
+	expect( formatShortDate( '2026-11-09T23:30:00Z' ) ).toBe( '10.11.26' );
+	expect( formatShortDate( '2026-11-09 23:30:00' ) ).toBe( '10.11.26' );
+	expect( formatShortDate( '2026-11-09T23:30:00Z', true ) ).toBe(
+		'10.11.26, 00:30'
+	);
+	document.documentElement.lang = 'en-US';
+	expect( formatShortDate( '2026-11-09T23:30:00Z' ) ).toBe( '11/10/26' );
+	expect( formatShortDate( 'garbage' ) ).toBe( '–' );
+	expect( formatShortDate( null ) ).toBe( '–' );
+
+	// A site set to a plain offset has no zone name.
+	setSettings( {
+		...getSettings(),
+		timezone: {
+			offset: -5,
+			offsetFormatted: '-05:00',
+			string: '',
+			abbr: '',
+		},
+	} );
+	expect( formatShortDate( '2026-11-10T03:00:00Z' ) ).toBe( '11/9/26' );
 } );

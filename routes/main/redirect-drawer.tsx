@@ -1,9 +1,10 @@
 /**
- * The drawer that redirects URLs of this site to one target: suggested posts for a single URL, or a target
- * URL. Shared by the 404 log and the broken links (#89), so both lead to the same fix.
+ * The drawer that redirects URLs of this site to one target. Shared by the 404 log and the broken links
+ * (#89), so both lead to the same fix. One search field on top (#113): empty, it lists the suggested posts
+ * for a single URL; typing searches all posts and pages. Picking one fills the target URL below.
  */
 import { useEffect, useState } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import {
 	Badge,
 	Button,
@@ -12,9 +13,11 @@ import {
 	Notice,
 	Stack,
 	Text,
+	VisuallyHidden,
 } from '@wordpress/ui';
 import { errorMessage, SkeletonBlock } from '../../src/patterns';
 import type { Suggestion } from './api';
+import { usePostSearch, type PostResult } from './post-search';
 
 /** Path of a URL of this site, shorter to read than the full URL. */
 const pathOf = ( url: string ): string => {
@@ -41,15 +44,23 @@ export function RedirectDrawer( {
 	onRedirect: ( target: string, postId: number ) => Promise< void >;
 } ) {
 	const [ target, setTarget ] = useState( '' );
+	// The post picked from the list; the redirect then follows it when its URL changes. Typing clears it.
+	const [ postId, setPostId ] = useState( 0 );
+	const [ search, setSearch ] = useState( '' );
+	const { results, pending } = usePostSearch( search );
 	const [ suggestions, setSuggestions ] = useState< Suggestion[] | null >(
 		null
 	);
 	const [ saving, setSaving ] = useState( false );
 	const [ error, setError ] = useState( '' );
 	const key = urls.join( '\n' );
+	const single = urls.length === 1 && !! loadSuggestions;
+	const searching = search.trim().length >= 2;
 
 	useEffect( () => {
 		setTarget( '' );
+		setPostId( 0 );
+		setSearch( '' );
 		setError( '' );
 		setSuggestions( null );
 		if ( urls.length === 1 && loadSuggestions ) {
@@ -63,17 +74,36 @@ export function RedirectDrawer( {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ key ] );
 
-	const redirect = async ( url: string, postId = 0 ) => {
+	const redirect = async () => {
 		setSaving( true );
 		setError( '' );
 		try {
-			await onRedirect( url, postId );
+			await onRedirect( target.trim(), postId );
 		} catch ( e ) {
 			setError( errorMessage( e ) );
 		} finally {
 			setSaving( false );
 		}
 	};
+
+	const pick = ( item: PostResult ) => {
+		setTarget( pathOf( item.url ) );
+		setPostId( item.id );
+	};
+
+	const list: ( PostResult & { score?: number } )[] = searching
+		? results
+		: ( suggestions ?? [] );
+
+	let empty = '';
+	if ( searching && ! pending && ! results.length ) {
+		empty = __( 'No post or page matches the search.', 'fair-redirect' );
+	} else if ( ! searching && single && suggestions?.length === 0 ) {
+		empty = __(
+			'No post has a similar URL. Search for one or enter a target URL.',
+			'fair-redirect'
+		);
+	}
 
 	return (
 		<Drawer.Root
@@ -119,96 +149,106 @@ export function RedirectDrawer( {
 								</Text>
 							) }
 						</Stack>
-						{ urls.length === 1 && (
-							<Stack direction="column" gap="sm">
-								<Text variant="heading-sm">
-									{ __(
-										'Suggested targets',
-										'fair-redirect'
-									) }
-								</Text>
-								{ suggestions === null && (
-									<SkeletonBlock rows={ 3 } />
+						<Stack direction="column" gap="sm">
+							<InputControl
+								label={ __(
+									'Search posts and pages',
+									'fair-redirect'
 								) }
-								{ suggestions?.length === 0 && (
+								description={
+									single
+										? __(
+												'Without a search, posts with a similar URL are listed.',
+												'fair-redirect'
+											)
+										: undefined
+								}
+								value={ search }
+								onValueChange={ setSearch }
+							/>
+							{ ! searching && single && suggestions === null && (
+								<SkeletonBlock rows={ 3 } />
+							) }
+							{ /* One live region: the number found while searching, or why the list is empty. */ }
+							<div role="status">
+								{ searching &&
+									! pending &&
+									results.length > 0 && (
+										<VisuallyHidden>
+											{ sprintf(
+												/* translators: %d: number of posts and pages found */
+												_n(
+													'%d post or page found.',
+													'%d posts and pages found.',
+													results.length,
+													'fair-redirect'
+												),
+												results.length
+											) }
+										</VisuallyHidden>
+									) }
+								{ empty && (
 									<Text
 										variant="body-sm"
 										className="fair-muted"
 									>
-										{ __(
-											'No published post has a similar URL. Enter a target below.',
-											'fair-redirect'
-										) }
+										{ empty }
 									</Text>
 								) }
-								{ suggestions?.map( ( s ) => (
-									<Stack
-										key={ s.id }
-										direction="row"
-										justify="space-between"
-										align="center"
-										gap="md"
-									>
-										<Stack direction="column" gap="xs">
-											<Text variant="body-md">
-												{ s.title ||
-													__(
-														'(no title)',
-														'fair-redirect'
-													) }
-											</Text>
-											<Stack
-												direction="row"
-												gap="sm"
-												align="center"
-												wrap="wrap"
+							</div>
+							{ list.length > 0 && (
+								<ul className="fair-pick-list">
+									{ list.map( ( item ) => (
+										<li key={ item.id }>
+											<Button
+												variant="unstyled"
+												className="fair-pick"
+												aria-pressed={
+													item.id === postId
+												}
+												onClick={ () => pick( item ) }
 											>
-												<Text
-													variant="body-sm"
-													className="fair-muted fair-code"
-												>
-													{ pathOf( s.url ) }
-												</Text>
-												<Badge
-													className="fair-nowrap"
-													intent={
-														s.score >= 80
-															? 'stable'
-															: 'informational'
-													}
-												>
-													{ sprintf(
-														/* translators: %d: how closely the URLs match, in percent */
-														__(
-															'%d %% similar',
-															'fair-redirect'
-														),
-														s.score
-													) }
-												</Badge>
-											</Stack>
-										</Stack>
-										<Button
-											variant="outline"
-											className="fair-nowrap"
-											disabled={ saving }
-											onClick={ () =>
-												redirect( '', s.id )
-											}
-										>
-											{ __(
-												'Redirect here',
-												'fair-redirect'
-											) }
-										</Button>
-									</Stack>
-								) ) }
-							</Stack>
-						) }
+												<span className="fair-pick__text">
+													<span className="fair-pick__title">
+														{ item.title ||
+															__(
+																'(no title)',
+																'fair-redirect'
+															) }
+													</span>
+													<span className="fair-pick__url fair-code">
+														{ pathOf( item.url ) }
+													</span>
+												</span>
+												{ item.score !== undefined && (
+													<Badge
+														className="fair-nowrap"
+														intent={
+															item.score >= 80
+																? 'stable'
+																: 'informational'
+														}
+													>
+														{ sprintf(
+															/* translators: %d: how closely the URLs match, in percent */
+															__(
+																'%d %% similar',
+																'fair-redirect'
+															),
+															item.score
+														) }
+													</Badge>
+												) }
+											</Button>
+										</li>
+									) ) }
+								</ul>
+							) }
+						</Stack>
 						<form
 							onSubmit={ ( event ) => {
 								event.preventDefault();
-								redirect( target );
+								redirect();
 							} }
 						>
 							<Stack direction="row" gap="sm" align="end">
@@ -219,7 +259,10 @@ export function RedirectDrawer( {
 									) }
 									placeholder="/new-page"
 									value={ target }
-									onValueChange={ setTarget }
+									onValueChange={ ( value ) => {
+										setTarget( value );
+										setPostId( 0 );
+									} }
 								/>
 								<Button
 									type="submit"

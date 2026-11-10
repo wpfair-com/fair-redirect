@@ -1,6 +1,6 @@
 /**
  * Formatting every admin page needs: the message of a failed request, numbers and dates as WordPress and
- * DataViews show them.
+ * DataViews show them, and the short date of list columns.
  */
 import { dateI18n, getDate, getSettings } from '@wordpress/date';
 import { __ } from '@wordpress/i18n';
@@ -30,28 +30,44 @@ export const errorMessage = ( error: unknown ): string => {
 };
 
 /**
- * The number format of the admin page's language. WordPress writes some locales as tags that Intl
- * refuses (`pt-PT-ao90` for pt_PT_ao90); then the language and region alone, then the browser default.
+ * An Intl format in the admin page's language. WordPress writes some locales as tags that Intl refuses
+ * (`pt-PT-ao90` for pt_PT_ao90); then the language and region alone, then the browser default.
  *
- * @param lang Language tag of the page.
+ * @param make Builds the format for a language tag, or for the browser default without one.
  */
-const numberFormat = ( lang: string ): Intl.NumberFormat => {
+const localized = < T >( make: ( tag?: string ) => T ): T => {
+	const lang = document.documentElement.lang;
 	for ( const tag of [ lang, lang.split( '-' ).slice( 0, 2 ).join( '-' ) ] ) {
 		if ( ! tag ) {
 			continue;
 		}
 		try {
-			return new Intl.NumberFormat( tag );
+			return make( tag );
 		} catch {}
 	}
-	return new Intl.NumberFormat();
+	return make();
 };
 
 /** A number in the language of the admin page: 1,234 in English, 1.234 in German; a dash for no number. */
 export const formatNumber = ( value: number ): string =>
 	Number.isFinite( value )
-		? numberFormat( document.documentElement.lang ).format( value )
+		? localized( ( tag ) => new Intl.NumberFormat( tag ) ).format( value )
 		: '–';
+
+/**
+ * ISO 8601 of a date from the REST routes: a MySQL time without a zone (`2026-11-04 09:30:00`) is UTC, as
+ * WordPress stores it. '' for no date.
+ *
+ * @param value Date and time.
+ */
+const toIso = ( value: string | null | undefined ): string => {
+	if ( ! value ) {
+		return '';
+	}
+	return /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/.test( value )
+		? value.replace( ' ', 'T' ) + 'Z'
+		: value;
+};
 
 /**
  * Date and time in the site's time zone and format (Settings › General), as the lists show them, or a
@@ -62,14 +78,49 @@ export const formatNumber = ( value: number ): string =>
  * @param value Date and time.
  */
 export const formatDate = ( value: string | null | undefined ): string => {
-	if ( ! value ) {
-		return '–';
-	}
-	const iso = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/.test( value )
-		? value.replace( ' ', 'T' ) + 'Z'
-		: value;
-	if ( Number.isNaN( Date.parse( iso ) ) ) {
+	const iso = toIso( value );
+	if ( ! iso || Number.isNaN( Date.parse( iso ) ) ) {
 		return '–';
 	}
 	return dateI18n( getSettings().formats.datetime, getDate( iso ) );
+};
+
+/**
+ * Short numeric date for list columns, in the language of the admin page and the site's time zone:
+ * 11/10/26 in English, 10.11.26 in German; with `time` also the hour and minute. Same input as
+ * `formatDate`; a dash for no date.
+ *
+ * @param value Date and time.
+ * @param time  Adds the time of day, for lists of single events.
+ */
+export const formatShortDate = (
+	value: string | null | undefined,
+	time = false
+): string => {
+	const iso = toIso( value );
+	const ms = iso ? Date.parse( iso ) : NaN;
+	if ( Number.isNaN( ms ) ) {
+		return '–';
+	}
+	const { timezone } = getSettings();
+	const options: Intl.DateTimeFormatOptions = {
+		dateStyle: 'short',
+		...( time ? { timeStyle: 'short' } : {} ),
+	};
+	// A named zone (Europe/Berlin) knows summer time; a site set to a plain offset (UTC+1) is shifted by it.
+	if ( timezone.string ) {
+		try {
+			return localized(
+				( tag ) =>
+					new Intl.DateTimeFormat( tag, {
+						...options,
+						timeZone: timezone.string,
+					} )
+			).format( ms );
+		} catch {}
+	}
+	return localized(
+		( tag ) =>
+			new Intl.DateTimeFormat( tag, { ...options, timeZone: 'UTC' } )
+	).format( ms + Number( timezone.offset || 0 ) * 3600000 );
 };

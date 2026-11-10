@@ -12,6 +12,7 @@ import {
 	errorMessage,
 	FactList,
 	formatDate,
+	formatShortDate,
 	ListView,
 	Panel,
 	Select,
@@ -249,7 +250,9 @@ function Details( {
 														'Copied.',
 														'fair-redirect'
 													),
-													{ type: 'snackbar' }
+													{
+														type: 'snackbar',
+													}
 												),
 											() => {}
 										)
@@ -358,6 +361,7 @@ export function TracePanel( {
 			label: __( 'Time', 'fair-redirect' ),
 			type: 'datetime',
 			getValue: ( { item } ) => new Date( item.time ),
+			render: ( { item } ) => <>{ formatShortDate( item.time, true ) }</>,
 		},
 	];
 
