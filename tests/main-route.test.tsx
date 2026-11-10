@@ -79,6 +79,10 @@ let stillActive = false;
 let linkSteps = 0;
 // /wp/v2/settings answers 403, as for a user without manage_options.
 let settingsDenied = false;
+// fair-redirect/v1/system-info fails once, as on a dropped connection.
+let systemInfoFails = false;
+// Every path the page asked for.
+let requested: string[] = [];
 
 const handler = async ( options: APIFetchOptions ) => {
 	// apiFetch sends DELETE and PUT as POST with an override header.
@@ -89,6 +93,7 @@ const handler = async ( options: APIFetchOptions ) => {
 		options.method ??
 		'GET';
 	const path = ( options.path ?? '' ).replace( /[?&]_locale=user/, '' );
+	requested.push( path );
 	if ( method !== 'GET' ) {
 		posts.push( { path, data: options.data } );
 	}
@@ -143,6 +148,13 @@ const handler = async ( options: APIFetchOptions ) => {
 					]
 				: [],
 		};
+	}
+	if ( path === '/fair-redirect/v1/system-info' ) {
+		if ( systemInfoFails ) {
+			systemInfoFails = false;
+			throw { code: 'fetch_error', message: 'You are probably offline.' };
+		}
+		return { text: 'WordPress: 7.1\nRedirects: 3\n' };
 	}
 	if ( path.startsWith( '/fair-redirect/v1/trace' ) ) {
 		if ( method === 'POST' ) {
@@ -431,6 +443,8 @@ beforeEach( () => {
 	keepPrefix = false;
 	tracing = false;
 	linkSteps = 0;
+	systemInfoFails = false;
+	requested = [];
 	apiFetch.setFetchHandler( handler );
 } );
 afterEach( cleanup );
@@ -569,42 +583,44 @@ test( 'settings: a prefix that hides a page is reported', async () => {
 	).toBeTruthy();
 } );
 
-test( 'settings: the system information comes before the danger zone, the last block', async () => {
-	document.body.insertAdjacentHTML(
-		'beforeend',
-		'<script type="application/json" id="wp-script-module-data-fair-redirect-wp-admin">{"systemInfo":"WordPress: 7.1\\nRedirects: 3\\n"}</script>'
-	);
-	try {
-		open( 'settings' );
-		const field = ( await screen.findByRole( 'textbox', {
-			name: 'System information',
-		} ) ) as HTMLTextAreaElement;
-		expect( field.value ).toBe( 'WordPress: 7.1\nRedirects: 3\n' );
-		expect( field.readOnly ).toBe( true );
-		const groups = [
-			...document.querySelectorAll< HTMLElement >(
-				'[data-fair-settings-group]'
-			),
-		].map( ( group ) => group.dataset.fairSettingsGroup );
-		expect( groups.slice( -2 ) ).toEqual( [
-			'System information',
-			'Danger zone',
-		] );
-	} finally {
-		document
-			.getElementById( 'wp-script-module-data-fair-redirect-wp-admin' )
-			?.remove();
-	}
+test( 'settings: the system information loads with the tab and comes before the danger zone, the last block', async () => {
+	open( 'settings' );
+	const field = ( await screen.findByRole( 'textbox', {
+		name: 'System information',
+	} ) ) as HTMLTextAreaElement;
+	expect( field.value ).toBe( 'WordPress: 7.1\nRedirects: 3\n' );
+	expect( field.readOnly ).toBe( true );
+	const groups = [
+		...document.querySelectorAll< HTMLElement >(
+			'[data-fair-settings-group]'
+		),
+	].map( ( group ) => group.dataset.fairSettingsGroup );
+	expect( groups.slice( -2 ) ).toEqual( [
+		'System information',
+		'Danger zone',
+	] );
 } );
 
-test( 'settings: without manage_options data there is no system information block', async () => {
+test( 'settings: a failed system information request shows the error and Try again loads it', async () => {
+	systemInfoFails = true;
 	open( 'settings' );
-	await screen.findByRole( 'switch', {
-		name: 'Delete redirects when the plugin is deleted',
-	} );
+	expect(
+		await screen.findByText( 'You are probably offline.' )
+	).toBeTruthy();
 	expect(
 		screen.queryByRole( 'textbox', { name: 'System information' } )
 	).toBeNull();
+	fireEvent.click( screen.getByRole( 'button', { name: /Try again/ } ) );
+	expect(
+		await screen.findByRole( 'textbox', { name: 'System information' } )
+	).toBeTruthy();
+} );
+
+test( 'other tabs do not request the system information', async () => {
+	open( 'overview' );
+	await screen.findByRole( 'tab', { name: 'Overview' } );
+	await new Promise( ( resolve ) => setTimeout( resolve, 50 ) );
+	expect( requested ).not.toContain( '/fair-redirect/v1/system-info' );
 } );
 
 const deleteSwitch = () =>

@@ -8,6 +8,8 @@
  * WordPress has Site Health → Info with its own copy button, but a casual user does not look there, it
  * needs `view_site_health_checks`, and it knows nothing about the plugin's schema or settings. So the
  * block lives in the plugin, and the plugin's own lines also go to Site Health (`debug_information`).
+ * Unlike the boilerplate, the Settings tab fetches the text through REST when it opens instead of getting
+ * it with every load of the admin page: the counts below read whole tables.
  *
  * @package Fair\Redirect
  */
@@ -87,10 +89,11 @@ function fair_redirect_settings_for_support( array $settings ): array {
 /**
  * Fair Redirect's own lines: how much data there is and what runs in the background.
  *
- * Cheap on purpose, since every load of the Settings tab and of Site Health → Info runs it: one query per
- * table without a WHERE (InnoDB counts along the smallest index; redirects and short links come from the
- * same pass, grouped by `kind`), the scan state from its option, and the cron schedule from the autoloaded
- * cron option. No URL, no referrer, no user.
+ * Runs only when someone opens the Settings tab (route `fair-redirect/v1/system-info`) or Site Health →
+ * Info, never on other admin views. Each run reads every row of the plugin's three main tables once: a
+ * `COUNT(*)` of the 404 log (up to `log_max` rows) and of the found links, and one `GROUP BY kind` over the
+ * redirects (`kind` has no index, so one full pass gives both numbers instead of two). The scan state comes
+ * from its option, the schedule from the autoloaded cron option. No URL, no referrer, no user.
  *
  * @param array<string,string> $lines Lines.
  * @return array<string,string>
@@ -133,18 +136,6 @@ function fair_redirect_system_info_text(): string {
 	}
 	return $text;
 }
-
-// Only for users who see the Settings tab: it lists other plugins and the settings.
-// phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- core hook named after the script module ID.
-add_filter(
-	'script_module_data_fair-redirect-wp-admin',
-	static function ( array $data ): array {
-		if ( current_user_can( 'manage_options' ) ) {
-			$data['systemInfo'] = fair_redirect_system_info_text();
-		}
-		return $data;
-	}
-);
 
 // The plugin's own lines in Tools → Site Health → Info, where many support answers start; WordPress,
 // PHP, theme and plugins are in core's sections there already.

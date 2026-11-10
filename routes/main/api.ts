@@ -418,6 +418,9 @@ export const api = {
 			method: 'POST',
 			data: { items },
 		} ),
+	/** The system information for support (src/system-info.php); manage_options only. */
+	systemInfo: () =>
+		apiFetch< { text: string } >( { path: `${ NS }/system-info` } ),
 	trace: () => apiFetch< TraceState >( { path: `${ NS }/trace` } ),
 	startTrace: ( minutes: number ) =>
 		apiFetch< TraceState >( {

@@ -106,11 +106,23 @@ class Test_System_Info extends WP_UnitTestCase {
 		remove_filter( 'fair_redirect_system_info', $add );
 	}
 
-	public function test_only_users_with_manage_options_get_it_on_the_page(): void {
-		$filter = 'script_module_data_fair-redirect-wp-admin';
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
-		$this->assertArrayNotHasKey( 'systemInfo', apply_filters( $filter, array() ) );
+	public function test_only_administrators_read_it_through_rest(): void {
+		$get = static fn() => rest_do_request( new WP_REST_Request( 'GET', '/fair-redirect/v1/system-info' ) );
+		$this->assertSame( 401, $get()->get_status() );
+		// An editor who may manage redirects still cannot read it: it lists other plugins and the settings.
+		$editor = self::factory()->user->create( array( 'role' => 'editor' ) );
+		get_user_by( 'id', $editor )->add_cap( 'fair_redirect_manage' );
+		wp_set_current_user( $editor );
+		$this->assertSame( 403, $get()->get_status() );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$this->assertStringContainsString( 'Redirects: ', apply_filters( $filter, array() )['systemInfo'] );
+		$response = $get();
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertStringContainsString( 'Redirects: ', $response->get_data()['text'] );
+	}
+
+	public function test_admin_pages_do_not_build_it(): void {
+		$filter = 'script_module_data_fair-redirect-wp-admin';
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertArrayNotHasKey( 'systemInfo', apply_filters( $filter, array() ) );
 	}
 }

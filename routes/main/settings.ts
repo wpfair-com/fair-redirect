@@ -100,19 +100,6 @@ export async function saveSettings( settings: Settings ): Promise< Settings > {
 	return fromStored( response.fair_redirect_settings );
 }
 
-/** The system information for support (src/system-info.php); empty for users without manage_options. */
-export function systemInfo(): string {
-	const container = document.querySelector(
-		'script[id="wp-script-module-data-fair-redirect-wp-admin"]'
-	);
-	if ( container instanceof HTMLScriptElement ) {
-		try {
-			return JSON.parse( container.text ).systemInfo ?? '';
-		} catch {}
-	}
-	return '';
-}
-
 /** Number of settings that differ between the draft and the saved state. */
 export const countChanges = ( saved: Settings, draft: Settings ): number =>
 	( Object.keys( draft ) as ( keyof Settings )[] ).filter(
