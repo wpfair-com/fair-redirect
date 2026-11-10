@@ -77,6 +77,10 @@ function Main() {
 					checking={
 						form.state !== 'ready' || form.saved.check_links
 					}
+					// Unknown settings: no "not checked" line with a link the user may not follow.
+					external={
+						form.state !== 'ready' || form.saved.check_external
+					}
 					onChanged={ changed }
 				/>
 			),

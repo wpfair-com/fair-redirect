@@ -54,13 +54,8 @@ class Links_Controller extends Controller {
 				'callback'            => array( $this, 'scan' ),
 				'permission_callback' => $permission,
 				'args'                => array(
-					'start'    => array(
+					'start' => array(
 						'description' => __( 'Start a new scan instead of continuing the current one.', 'fair-redirect' ),
-						'type'        => 'boolean',
-						'default'     => false,
-					),
-					'external' => array(
-						'description' => __( 'Check links to other sites too. Each of them gets one request.', 'fair-redirect' ),
 						'type'        => 'boolean',
 						'default'     => false,
 					),
@@ -136,14 +131,15 @@ class Links_Controller extends Controller {
 	}
 
 	/**
-	 * Starts or continues the scan for at most 15 seconds.
+	 * Starts or continues the scan for at most 15 seconds. Links to other sites follow the setting
+	 * check_external, like the weekly scan.
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response
 	 */
 	public function scan( $request ) {
 		if ( $request['start'] || ! Link_Scan::running() ) {
-			Link_Scan::start( (bool) $request['external'] );
+			Link_Scan::start( ! empty( fair_redirect_get_settings()['check_external'] ) );
 		}
 		Link_Scan::step( microtime( true ) + 15 );
 		return rest_ensure_response( $this->state() + array( 'remaining' => $this->remaining() ) );
