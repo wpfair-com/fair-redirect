@@ -241,7 +241,7 @@ export function Overview( {
 									),
 									formatNumber( stats.short )
 								)
-							: undefined
+							: __( 'Counting is off', 'fair-redirect' )
 					}
 				/>
 			</StatGrid>
@@ -251,8 +251,10 @@ export function Overview( {
 						title={ __( 'Hits per day', 'fair-redirect' ) }
 						description={ sprintf(
 							/* translators: 1: number of hits, 2: percent mobile, 3: percent bots */
-							__(
+							_n(
+								'%1$s hit in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies.',
 								'%1$s hits in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies.',
+								stats.hits,
 								'fair-redirect'
 							),
 							formatNumber( stats.hits ),

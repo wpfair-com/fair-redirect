@@ -450,6 +450,15 @@ beforeEach( () => {
 } );
 afterEach( cleanup );
 
+/** Chooses an option of an open `@wordpress/ui` select, which reacts to the pointer, not to a bare click. */
+function pick( option: HTMLElement ) {
+	fireEvent.pointerDown( option );
+	fireEvent.mouseDown( option );
+	fireEvent.pointerUp( option );
+	fireEvent.mouseUp( option );
+	fireEvent.click( option );
+}
+
 test( 'the overview shows the numbers of the site', async () => {
 	open( 'overview' );
 	expect(
@@ -520,6 +529,18 @@ test( 'the redirects tab lists redirects and adds one with the quick form', asyn
 			target: { value: '/newer' },
 		}
 	);
+	// Another code first, then back to "Default": the request carries no code, so the setting applies.
+	const code = within( form ).getByRole( 'combobox', {
+		name: 'Status code',
+	} );
+	fireEvent.click( code );
+	pick( await screen.findByRole( 'option', { name: /^302/ } ) );
+	await waitFor( () => expect( code.textContent ).toContain( '302' ) );
+	fireEvent.click( code );
+	pick( await screen.findByRole( 'option', { name: 'Default (301)' } ) );
+	await waitFor( () =>
+		expect( code.textContent ).toContain( 'Default (301)' )
+	);
 	fireEvent.submit( form );
 	expect( await screen.findByText( '/older' ) ).toBeTruthy();
 	expect( posts[ 0 ].data ).toMatchObject( {
@@ -527,6 +548,7 @@ test( 'the redirects tab lists redirects and adds one with the quick form', asyn
 		source: '/older',
 		target: '/newer',
 	} );
+	expect( posts[ 0 ].data ).not.toHaveProperty( 'status_code' );
 	expect( snackbars() ).toContain( 'Created.' );
 } );
 

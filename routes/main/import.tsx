@@ -207,7 +207,7 @@ function PreviewList( {
 		},
 		{
 			id: 'code',
-			label: __( 'Code', 'fair-redirect' ),
+			label: __( 'Status code', 'fair-redirect' ),
 			type: 'integer',
 			render: ( { item } ) => <>{ item.code || '–' }</>,
 		},
