@@ -1,6 +1,6 @@
 # WordPress.org listing
 
-Inputs for the plugin's WordPress.org page. The skill `wordpress-org-listing` (`.wpfair/.claude/skills/wordpress-org-listing/SKILL.md`) holds the rules, the flow from "plugin done" to "submitted" and the tools; this folder holds only what makes the listing this plugin's.
+Inputs for the plugin's WordPress.org page. The skill `plugin-listing-build` (`.wpfair/.claude/skills/plugin-listing-build/SKILL.md`) holds the rules, the flow from "plugin done" to "submitted" and the tools; this folder holds only what makes the listing this plugin's.
 
 | File | What |
 |---|---|
@@ -12,7 +12,7 @@ Inputs for the plugin's WordPress.org page. The skill `wordpress-org-listing` (`
 Before a release that changes the UI or the readme, run:
 
 ```sh
-node .wpfair/.claude/skills/wordpress-org-listing/scripts/validate.mjs --online
+node .wpfair/.claude/skills/plugin-listing-build/scripts/validate.mjs --online
 ```
 
 It reports every rule that is not met, with its ID from `SKILL.md`. Both folders stay out of the ZIP; the release deploy copies `.wordpress-org/` to WordPress.org as it is.
