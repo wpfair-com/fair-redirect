@@ -14,9 +14,13 @@ import {
 	SettingsGroup,
 	Stat,
 	StatGrid,
+	EditDrawer,
+	Select,
 	ToggleRow,
+	Tour,
 	ViewState,
 	useGoToTab,
+	useTour,
 } from '../../src/patterns';
 import type { ViewStateKind } from '../../src/patterns';
 import { HierarchyDemo } from './hierarchy-demo';
@@ -39,8 +43,106 @@ export function Patterns() {
 	const [ log, setLog ] = useState( true );
 	const [ state, setState ] = useState< ViewStateKind >( 'ready' );
 	const [ testMode, setTestMode ] = useState( true );
+	const tour = useTour( 'dev' );
+	const [ touring, setTouring ] = useState( false );
+	const [ editing, setEditing ] = useState( false );
+	const [ status, setStatus ] = useState( 'draft' );
 	return (
 		<>
+			<Panel
+				title="EditDrawer, Select"
+				description={ __(
+					'Create or edit one item next to a list. A failed save stays in the drawer with its message.',
+					'fair-redirect'
+				) }
+				actions={
+					<Button
+						variant="outline"
+						onClick={ () => setEditing( true ) }
+					>
+						{ __( 'Edit item', 'fair-redirect' ) }
+					</Button>
+				}
+			>
+				<Text variant="body-md">
+					src/patterns/edit-drawer.tsx, src/patterns/select.tsx
+				</Text>
+			</Panel>
+			<EditDrawer
+				open={ editing }
+				title={ __( 'Edit item', 'fair-redirect' ) }
+				saveLabel={ __( 'Save item', 'fair-redirect' ) }
+				onClose={ () => setEditing( false ) }
+				onSave={ async () => {} }
+			>
+				<Select
+					label={ __( 'Status', 'fair-redirect' ) }
+					value={ status }
+					onChange={ setStatus }
+					items={ [
+						{
+							value: 'active',
+							label: __( 'Active', 'fair-redirect' ),
+						},
+						{
+							value: 'draft',
+							label: __( 'Draft', 'fair-redirect' ),
+						},
+					] }
+				/>
+			</EditDrawer>
+			<Panel
+				title="Tour, useTour"
+				description={ __(
+					'A short guided tour, shown once per user. A help link can start it again.',
+					'fair-redirect'
+				) }
+				actions={
+					<Button
+						id="fair-tour-demo"
+						variant="outline"
+						onClick={ () => {
+							tour.restart();
+							setTouring( true );
+						} }
+					>
+						{ __( 'Start tour', 'fair-redirect' ) }
+					</Button>
+				}
+			>
+				<Text variant="body-md">src/patterns/tour.tsx</Text>
+			</Panel>
+			{ touring && (
+				<Tour
+					id="dev"
+					steps={ [
+						{
+							target: '.fair-plugin__tabs',
+							title: __( 'Tabs', 'fair-redirect' ),
+							description: __(
+								'Each main function has its own tab. Settings are always the last one.',
+								'fair-redirect'
+							),
+						},
+						{
+							target: '.fair-panel',
+							title: __( 'Cards', 'fair-redirect' ),
+							description: __(
+								'Each block of content is a card with a title and one sentence on what it is for.',
+								'fair-redirect'
+							),
+						},
+						{
+							target: '#fair-tour-demo',
+							title: __( 'Show it again', 'fair-redirect' ),
+							description: __(
+								'The tour shows once per user. A help link can start it again.',
+								'fair-redirect'
+							),
+						},
+					] }
+				/>
+			) }
 			<Panel
 				title="PluginPage, useGoToTab"
 				description={ __(

@@ -13,9 +13,14 @@ import {
 	Stack,
 	Text,
 } from '@wordpress/ui';
-import { ErrorNotice, Panel, SkeletonBlock } from '../../src/patterns';
-import { api, message } from './api';
-import { useCached } from './cache';
+import {
+	errorMessage,
+	ErrorNotice,
+	Panel,
+	SkeletonBlock,
+	useCached,
+} from '../../src/patterns';
+import { api } from './api';
 import type { Problem, Trace } from './api';
 
 const RESULTS: Record< Trace[ 'result' ], string > = {
@@ -47,7 +52,7 @@ export function Tester() {
 		try {
 			setTrace( await api.test( url ) );
 		} catch ( e ) {
-			setError( message( e ) );
+			setError( errorMessage( e ) );
 		} finally {
 			setBusy( false );
 		}
@@ -139,7 +144,7 @@ export function Health( { onChanged }: { onChanged: () => void } ) {
 		try {
 			health.setData( await api.health( true ) );
 		} catch ( e ) {
-			createErrorNotice( message( e ), { type: 'snackbar' } );
+			createErrorNotice( errorMessage( e ), { type: 'snackbar' } );
 		} finally {
 			setChecking( false );
 		}
@@ -157,7 +162,7 @@ export function Health( { onChanged }: { onChanged: () => void } ) {
 			onChanged();
 			load();
 		} catch ( e ) {
-			createErrorNotice( message( e ), { type: 'snackbar' } );
+			createErrorNotice( errorMessage( e ), { type: 'snackbar' } );
 		}
 	};
 	// Target check (#60): batches until every external target was asked once since the click.
@@ -189,7 +194,7 @@ export function Health( { onChanged }: { onChanged: () => void } ) {
 			await load();
 		} catch ( e ) {
 			setTargets( null );
-			createErrorNotice( message( e ), { type: 'snackbar' } );
+			createErrorNotice( errorMessage( e ), { type: 'snackbar' } );
 		}
 	};
 	const targetLine = (

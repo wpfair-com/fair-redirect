@@ -8,12 +8,17 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { arrowRight, pencil, unseen, update } from '@wordpress/icons';
 import { store as noticesStore } from '@wordpress/notices';
 import { Badge, Button, Notice, Stack, Text } from '@wordpress/ui';
-import { ErrorNotice, ListView, Panel } from '../../src/patterns';
+import {
+	errorMessage,
+	ErrorNotice,
+	formatNumber,
+	ListView,
+	Panel,
+	useCached,
+} from '../../src/patterns';
 import type { Action, Field, View } from '../../src/patterns';
-import { api, message } from './api';
-import { useCached } from './cache';
+import { api } from './api';
 import type { BrokenLink, LinkScanState } from './api';
-import { formatNumber } from './labels';
 import { RedirectDrawer } from './redirect-drawer';
 
 const STATE = [
@@ -133,7 +138,7 @@ export function BrokenLinks( { onChanged }: { onChanged?: () => void } ) {
 				{ type: 'snackbar' }
 			);
 		} catch ( e ) {
-			createErrorNotice( message( e ), { type: 'snackbar' } );
+			createErrorNotice( errorMessage( e ), { type: 'snackbar' } );
 		} finally {
 			busy.current = false;
 			setScanning( null );
@@ -153,7 +158,7 @@ export function BrokenLinks( { onChanged }: { onChanged?: () => void } ) {
 			}
 			await cached.reload();
 		} catch ( e ) {
-			createErrorNotice( message( e ), { type: 'snackbar' } );
+			createErrorNotice( errorMessage( e ), { type: 'snackbar' } );
 		}
 	};
 

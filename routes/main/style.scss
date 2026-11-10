@@ -211,11 +211,6 @@
 	gap: var(--wpds-dimension-gap-lg);
 }
 
-.fair-code {
-	font-family: var(--wpds-typography-font-family-mono, monospace);
-	overflow-wrap: anywhere;
-}
-
 // Rules of the server export: monospace, no wrapping inside a rule.
 .fair-rules textarea {
 	font-family: var(--wpds-typography-font-family-mono, monospace);
@@ -226,19 +221,6 @@
 .fair-left-out {
 	margin: 0;
 	padding-inline-start: var(--wpds-dimension-padding-lg, 16px);
-}
-
-// Long targets are cut with an ellipsis (the full URL is in the title) instead of widening the table.
-.fair-truncate {
-	display: block;
-	max-width: min(16rem, 22vw);
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.fair-nowrap {
-	white-space: nowrap;
 }
 
 .fair-dates > * {

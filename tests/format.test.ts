@@ -1,27 +1,26 @@
 // @vitest-environment jsdom
 import { setSettings } from '@wordpress/date';
 import { afterEach, expect, test } from 'vitest';
-import { message } from '../routes/main/api';
-import { formatDate, formatNumber } from '../routes/main/labels';
+import { errorMessage, formatDate, formatNumber } from '../src/patterns';
 
 afterEach( () => {
 	document.documentElement.lang = '';
 } );
 
-test( 'message prefers a field message and keeps the summary for a list of missing fields', () => {
+test( 'errorMessage prefers a field message and keeps the summary for a list of missing fields', () => {
 	expect(
-		message( {
+		errorMessage( {
 			message: 'Invalid parameter(s): source',
 			data: { params: { source: 'The source is empty.' } },
 		} )
 	).toBe( 'The source is empty.' );
 	expect(
-		message( {
+		errorMessage( {
 			message: 'Missing parameter(s): source',
 			data: { params: [ 'source' ] },
 		} )
 	).toBe( 'Missing parameter(s): source' );
-	expect( message( undefined ) ).toBe( 'The server did not answer.' );
+	expect( errorMessage( undefined ) ).toBe( 'The server did not answer.' );
 } );
 
 test( 'formatNumber survives tags Intl refuses and values that are no number', () => {

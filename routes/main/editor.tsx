@@ -18,10 +18,9 @@ import {
 	TextareaControl,
 } from '@wordpress/ui';
 import apiFetch from '@wordpress/api-fetch';
-import { CopyField } from '../../src/patterns';
-import { api, message, NS } from './api';
+import { CopyField, errorMessage, Select } from '../../src/patterns';
+import { api, NS } from './api';
 import type { Condition, Redirect, RedirectInput, Rotation } from './api';
-import { Select } from './select';
 import {
 	cleanSource,
 	cleanTarget,
@@ -453,7 +452,7 @@ export function Editor( {
 				: await api.create( data );
 			onSaved( row, ! item );
 		} catch ( e ) {
-			setError( message( e ) );
+			setError( errorMessage( e ) );
 		} finally {
 			setSaving( false );
 		}
@@ -502,7 +501,7 @@ export function Editor( {
 				<Drawer.Content>
 					<Stack direction="column" gap="lg">
 						{ error && (
-							<Notice.Root intent="error">
+							<Notice.Root intent="error" role="alert">
 								<Notice.Description>
 									{ error }
 								</Notice.Description>

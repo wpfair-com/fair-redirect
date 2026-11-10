@@ -1,7 +1,6 @@
 /**
  * Texts for codes and options, shared by the tabs: one sentence per status code, match type and query mode.
  */
-import { dateI18n, getDate, getSettings } from '@wordpress/date';
 import { __, sprintf } from '@wordpress/i18n';
 
 export const CODES = [
@@ -137,47 +136,3 @@ export const originLabel = ( origin: string ): string =>
 				origin.slice( 7 )
 			)
 		: origin );
-
-/**
- * The number format of the admin page's language. WordPress writes some locales as tags that Intl
- * refuses (`pt-PT-ao90` for pt_PT_ao90); then the language and region alone, then the browser default.
- *
- * @param lang Language tag of the page.
- */
-const numberFormat = ( lang: string ): Intl.NumberFormat => {
-	for ( const tag of [ lang, lang.split( '-' ).slice( 0, 2 ).join( '-' ) ] ) {
-		if ( ! tag ) {
-			continue;
-		}
-		try {
-			return new Intl.NumberFormat( tag );
-		} catch {}
-	}
-	return new Intl.NumberFormat();
-};
-
-/** Number in the site's language; a dash for no number (wpfair-com/boilerplate#102). */
-export const formatNumber = ( value: number ): string =>
-	Number.isFinite( value )
-		? numberFormat( document.documentElement.lang ).format( value )
-		: '–';
-
-/**
- * Date and time in the site's time zone and format, as the lists (DataViews) show them, or a dash. Takes
- * ISO 8601 with the zone, as the REST routes send it; a MySQL time without zone is read as UTC, like
- * WordPress stores it; anything else gives a dash.
- *
- * @param value Date and time.
- */
-export const formatDate = ( value: string | null ): string => {
-	if ( ! value ) {
-		return '–';
-	}
-	const iso = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/.test( value )
-		? value.replace( ' ', 'T' ) + 'Z'
-		: value;
-	if ( Number.isNaN( Date.parse( iso ) ) ) {
-		return '–';
-	}
-	return dateI18n( getSettings().formats.datetime, getDate( iso ) );
-};

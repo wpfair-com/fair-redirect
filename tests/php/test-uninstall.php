@@ -57,6 +57,35 @@ class Test_Uninstall extends WP_UnitTestCase {
 		$this->assertTrue( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
 	}
 
+	public function test_deactivation_clears_the_events_and_init_plans_them_again(): void {
+		update_option(
+			'fair_redirect_settings',
+			array(
+				'check_targets' => true,
+				'check_links'   => true,
+			)
+		);
+		$hooks = array( 'fair_redirect_daily', 'fair_redirect_target_check', 'fair_redirect_link_scan' );
+		do_action( 'init' );
+		wp_schedule_single_event( time() + 300, 'fair_redirect_target_check_more' );
+		wp_schedule_single_event( time() + 300, 'fair_redirect_link_scan_more' );
+		foreach ( $hooks as $hook ) {
+			$this->assertNotFalse( wp_next_scheduled( $hook ), $hook );
+		}
+
+		fair_redirect_deactivate();
+		foreach ( array_merge( $hooks, array( 'fair_redirect_target_check_more', 'fair_redirect_link_scan_more' ) ) as $hook ) {
+			$this->assertFalse( wp_next_scheduled( $hook ), $hook );
+		}
+
+		// Reactivation: the next request plans the weekly and daily events again.
+		do_action( 'init' );
+		foreach ( $hooks as $hook ) {
+			$this->assertNotFalse( wp_next_scheduled( $hook ), $hook );
+		}
+		fair_redirect_deactivate();
+	}
+
 	public function test_create_tables_is_safe_to_run_twice(): void {
 		fair_redirect_create_tables();
 		fair_redirect_create_tables();

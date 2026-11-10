@@ -5,31 +5,26 @@ import { store as noticesStore } from '@wordpress/notices';
 import { HierarchyList, Panel, moveHierarchyItem } from '../../src/patterns';
 import type { HierarchyGroup } from '../../src/patterns';
 
-// 30 items in 4 groups; group D starts empty to show dropping into an empty group.
-const GROUPS: HierarchyGroup[] = [ 'A', 'B', 'C', 'D' ].map(
-	( letter, g ) => ( {
-		id: letter,
-		label: sprintf(
-			/* translators: %s: group letter */
-			__( 'Group %s', 'fair-redirect' ),
-			letter
-		),
-		items:
-			g === 3
-				? []
-				: Array.from( { length: 10 }, ( _, i ) => {
-						const n = g * 10 + i + 1;
-						return {
-							id: String( n ),
-							label: sprintf(
-								/* translators: %d: item number */
-								__( 'Item %d', 'fair-redirect' ),
-								n
-							),
-						};
-					} ),
-	} )
-);
+// 2 groups of 3 items: enough to drag within and between groups, short enough for the page.
+const GROUPS: HierarchyGroup[] = [ 'A', 'B' ].map( ( letter, g ) => ( {
+	id: letter,
+	label: sprintf(
+		/* translators: %s: group letter */
+		__( 'Group %s', 'fair-redirect' ),
+		letter
+	),
+	items: Array.from( { length: 3 }, ( _, i ) => {
+		const n = g * 3 + i + 1;
+		return {
+			id: String( n ),
+			label: sprintf(
+				/* translators: %d: item number */
+				__( 'Item %d', 'fair-redirect' ),
+				n
+			),
+		};
+	} ),
+} ) );
 
 export function HierarchyDemo() {
 	const { createSuccessNotice } = useDispatch( noticesStore );

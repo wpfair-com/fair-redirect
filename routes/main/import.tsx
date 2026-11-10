@@ -18,19 +18,22 @@ import {
 } from '@wordpress/ui';
 import {
 	ConfirmDialog,
+	download,
 	DropArea,
+	errorMessage,
 	ErrorNotice,
 	FactList,
+	formatNumber,
 	ListView,
 	Panel,
-	SkeletonBlock,
 	parseCsv,
+	SkeletonBlock,
 	useGoToTab,
 } from '../../src/patterns';
 import type { Field } from '../../src/patterns';
-import { api, download, message, runBatches } from './api';
+import { api, runBatches } from './api';
 import type { BatchResult, ImportSource, PreviewItem } from './api';
-import { formatNumber, MATCH_TYPES } from './labels';
+import { MATCH_TYPES } from './labels';
 import { StillActiveNotice } from './still-active';
 
 /** CSV text to rows keyed by the column names of our export; a file without them maps source, target, code. */
@@ -361,7 +364,7 @@ function ImportDialog( {
 			// The counts on the card may be from before another import or an undo.
 			onRefresh();
 		} catch ( e ) {
-			setError( message( e ) );
+			setError( errorMessage( e ) );
 			setStep( 'error' );
 		}
 	};
@@ -430,7 +433,7 @@ function ImportDialog( {
 			setStep( 'done' );
 			onDone();
 		} catch ( e ) {
-			setError( message( e ) );
+			setError( errorMessage( e ) );
 			setStep( 'error' );
 		}
 	};
@@ -868,7 +871,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 		try {
 			setCheck( await batchesFor( parsed ) );
 		} catch ( e ) {
-			setError( message( e ) );
+			setError( errorMessage( e ) );
 		} finally {
 			setBusy( false );
 		}
@@ -911,7 +914,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 			setCheck( null );
 			onDone();
 		} catch ( e ) {
-			setError( message( e ) );
+			setError( errorMessage( e ) );
 		} finally {
 			setBusy( false );
 		}
@@ -1015,7 +1018,7 @@ function Export() {
 				{ type: 'snackbar' }
 			);
 		} catch ( e ) {
-			createErrorNotice( message( e ), { type: 'snackbar' } );
+			createErrorNotice( errorMessage( e ), { type: 'snackbar' } );
 		} finally {
 			setBusy( '' );
 		}
@@ -1051,7 +1054,9 @@ export function ImportExport( { onChanged }: { onChanged: () => void } ) {
 	const [ error, setError ] = useState( '' );
 	const load = () => {
 		setError( '' );
-		api.sources().then( setSources, ( e ) => setError( message( e ) ) );
+		api.sources().then( setSources, ( e ) =>
+			setError( errorMessage( e ) )
+		);
 	};
 	useEffect( load, [] );
 	const changed = () => {

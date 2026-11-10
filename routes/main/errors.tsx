@@ -9,17 +9,18 @@ import { arrowRight, trash, unseen } from '@wordpress/icons';
 import { store as noticesStore } from '@wordpress/notices';
 import { Badge, Button, Notice, Stack } from '@wordpress/ui';
 import {
+	errorMessage,
 	ErrorNotice,
+	formatNumber,
 	ListView,
 	Panel,
+	useCached,
 	useConfirmAction,
 	useGoToTab,
 } from '../../src/patterns';
 import type { Action, Field, View } from '../../src/patterns';
-import { api, message } from './api';
-import { useCached } from './cache';
+import { api } from './api';
 import type { ErrorEntry } from './api';
-import { formatNumber } from './labels';
 import { RedirectDrawer } from './redirect-drawer';
 
 const STATUS = [
@@ -112,7 +113,7 @@ export function ErrorList( {
 										setStatus( fixed, 'open' );
 										onChanged?.();
 									} catch ( e ) {
-										createErrorNotice( message( e ), {
+										createErrorNotice( errorMessage( e ), {
 											type: 'snackbar',
 										} );
 									}

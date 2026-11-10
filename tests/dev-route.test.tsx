@@ -1,5 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+	cleanup,
+	fireEvent,
+	render,
+	screen,
+	within,
+} from '@testing-library/react';
 import { afterEach, beforeAll, expect, test } from 'vitest';
 import pkg from '../package.json';
 import { stage as Development } from '../routes/dev/stage';
@@ -29,8 +35,16 @@ test( 'the Development page shows Foundation, Components and Patterns', () => {
 		'Focus',
 		'Breakpoints',
 	] ) {
-		expect( screen.getByText( title ) ).toBeTruthy();
+		// The contents list repeats the group titles, so look inside the tab only.
+		expect(
+			within( screen.getByRole( 'tabpanel' ) ).getByText( title )
+		).toBeTruthy();
 	}
+	expect(
+		within(
+			screen.getByRole( 'navigation', { name: 'Sections' } )
+		).getByRole( 'link', { name: 'Error strong' } )
+	).toBeTruthy();
 
 	fireEvent.click( screen.getByRole( 'tab', { name: 'Icons' } ) );
 	expect( screen.getByText( 'moreVertical' ) ).toBeTruthy();

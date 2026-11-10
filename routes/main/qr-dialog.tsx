@@ -1,11 +1,11 @@
 /**
  * QR code of a short link (#62): preview and download as SVG or PNG.
  */
+import { download } from '../../src/patterns';
 import { useDispatch } from '@wordpress/data';
 import { __, sprintf } from '@wordpress/i18n';
 import { store as noticesStore } from '@wordpress/notices';
 import { Button, Dialog, Notice, Stack, Text } from '@wordpress/ui';
-import { download } from './api';
 import type { Redirect } from './api';
 import { qrFilename, qrPng, qrSvg } from './qr';
 

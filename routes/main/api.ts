@@ -3,7 +3,7 @@
  * apiFetch, which sends the REST nonce.
  */
 import apiFetch from '@wordpress/api-fetch';
-import { __ } from '@wordpress/i18n';
+import { loadAll } from '../../src/patterns';
 
 export const NS = '/fair-redirect/v1';
 
@@ -292,55 +292,9 @@ export type BatchResult = {
 	items?: Omit< PreviewItem, 'key' >[];
 };
 
-/**
- * The message of a failed request. For invalid input WordPress says only "Invalid parameter(s)" and puts
- * the real message per field in data.params.
- */
-export const message = ( error: unknown ): string => {
-	const { message: text, data } = ( error ?? {} ) as {
-		message?: string;
-		data?: { params?: unknown };
-	};
-	// For missing input `params` is a list of names, not messages; then the summary is the better text.
-	const params = data?.params;
-	const field =
-		params && typeof params === 'object' && ! Array.isArray( params )
-			? Object.values( params as Record< string, unknown > ).find(
-					( value ) => typeof value === 'string' && value !== ''
-				)
-			: undefined;
-	return (
-		( field as string | undefined ) ||
-		text ||
-		__( 'The server did not answer.', 'fair-redirect' )
-	);
-};
-
-/**
- * Every row of a list route, in pages of 1000.
- * shortcut: loads the whole list into the browser for ListView; fine for tens of thousands of rows,
- * server-side paging through DataViews once a site has more.
- *
- * @param path Route with query, without page arguments.
- */
-export async function loadAll< T >( path: string ): Promise< T[] > {
-	const rows: T[] = [];
-	for ( let page = 1; page < 200; page++ ) {
-		const glue = path.includes( '?' ) ? '&' : '?';
-		const batch = await apiFetch< T[] >( {
-			path: `${ path }${ glue }per_page=1000&page=${ page }`,
-		} );
-		rows.push( ...batch );
-		if ( batch.length < 1000 ) {
-			break;
-		}
-	}
-	return rows;
-}
-
 export const api = {
 	redirects: ( kind: 'redirect' | 'short' ) =>
-		loadAll< Redirect >( `${ NS }/redirects?kind=${ kind }` ),
+		loadAll< Redirect >( `${ NS }/redirects?kind=${ kind }`, 1000 ),
 	create: ( data: RedirectInput ) =>
 		apiFetch< Redirect >( {
 			path: `${ NS }/redirects`,
@@ -385,7 +339,7 @@ export const api = {
 		apiFetch< Trace >( {
 			path: `${ NS }/test?url=${ encodeURIComponent( url ) }`,
 		} ),
-	errors: () => loadAll< ErrorEntry >( `${ NS }/404s` ),
+	errors: () => loadAll< ErrorEntry >( `${ NS }/404s`, 1000 ),
 	errorBatch: (
 		action: 'ignore' | 'open' | 'delete' | 'redirect',
 		ids: number[],
@@ -558,22 +512,4 @@ export async function runBatches(
 	}
 	totals.done = true;
 	return { ...totals, preview };
-}
-
-/** Saves a text file or a binary (a Blob) in the browser. */
-export function download(
-	filename: string,
-	type: string,
-	content: string | Blob
-) {
-	const url = URL.createObjectURL(
-		content instanceof Blob ? content : new Blob( [ content ], { type } )
-	);
-	const link = document.createElement( 'a' );
-	link.href = url;
-	link.download = filename;
-	document.body.appendChild( link );
-	link.click();
-	link.remove();
-	URL.revokeObjectURL( url );
 }

@@ -2,10 +2,10 @@
  * Warning that a plugin whose redirects were imported still redirects them (#55). Rank Math, for one,
  * redirects on `wp`, before Fair Redirect: until its redirects are off, the imported ones do not answer.
  */
+import { formatNumber } from '../../src/patterns';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { Notice } from '@wordpress/ui';
 import type { StillActive } from './api';
-import { formatNumber } from './labels';
 
 export function StillActiveNotice( {
 	source,

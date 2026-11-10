@@ -55,6 +55,15 @@ add_action(
 	}
 );
 
+/**
+ * Deactivation stops the scheduled events; after a reactivation the `init` hooks plan them again.
+ */
+function fair_redirect_deactivate(): void {
+	foreach ( array( 'fair_redirect_daily', 'fair_redirect_target_check', 'fair_redirect_target_check_more', 'fair_redirect_link_scan', 'fair_redirect_link_scan_more' ) as $hook ) {
+		wp_clear_scheduled_hook( $hook );
+	}
+}
+
 add_action(
 	'rest_api_init',
 	static function () {

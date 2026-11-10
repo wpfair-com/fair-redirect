@@ -1,9 +1,10 @@
 /**
- * SelectControl with a string value: the selects of the UI package take and return the item object.
+ * SelectControl with a string value (backport from Fair Redirect, #104): the selects of `@wordpress/ui`
+ * take and return the item object, a settings form keeps strings.
  */
 import { SelectControl } from '@wordpress/ui';
 
-type Item = { value: string; label: string; description?: string };
+export type SelectItem = { value: string; label: string; description?: string };
 
 export function Select( {
 	items,
@@ -12,7 +13,7 @@ export function Select( {
 	...props
 }: {
 	label: string;
-	items: Item[];
+	items: SelectItem[];
 	value: string | null;
 	onChange: ( value: string ) => void;
 	description?: string;

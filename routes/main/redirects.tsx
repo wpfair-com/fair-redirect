@@ -9,16 +9,19 @@ import { copy, external, pencil, seen, trash, unseen } from '@wordpress/icons';
 import { store as noticesStore } from '@wordpress/notices';
 import { Badge, Button, InputControl, Stack, Text } from '@wordpress/ui';
 import {
-	ErrorNotice,
 	ConfirmDialog,
+	errorMessage,
+	ErrorNotice,
+	formatNumber,
 	ListView,
 	Panel,
+	Select,
+	useCached,
 	useConfirmAction,
 } from '../../src/patterns';
 import type { Action, Field, View } from '../../src/patterns';
-import { api, message } from './api';
+import { api } from './api';
 import type { Redirect, RedirectInput } from './api';
-import { useCached } from './cache';
 import { blank, Editor, GroupInput } from './editor';
 import {
 	cleanSource,
@@ -27,14 +30,7 @@ import {
 	foreignHost,
 	isPaste,
 } from './input';
-import {
-	CODES,
-	MATCH_TYPES,
-	REDIRECT_CODES,
-	formatNumber,
-	originLabel,
-} from './labels';
-import { Select } from './select';
+import { CODES, MATCH_TYPES, REDIRECT_CODES, originLabel } from './labels';
 import { QrDialog } from './qr-dialog';
 import { ServerExport } from './server-export';
 
@@ -175,7 +171,7 @@ export function RedirectList( {
 			setQuick( EMPTY_QUICK );
 			saved( row, true );
 		} catch ( error ) {
-			createErrorNotice( message( error ), { type: 'snackbar' } );
+			createErrorNotice( errorMessage( error ), { type: 'snackbar' } );
 		} finally {
 			setAdding( false );
 		}
@@ -394,7 +390,7 @@ export function RedirectList( {
 				{ type: 'snackbar' }
 			);
 		} catch ( error ) {
-			createErrorNotice( message( error ), { type: 'snackbar' } );
+			createErrorNotice( errorMessage( error ), { type: 'snackbar' } );
 		}
 	};
 

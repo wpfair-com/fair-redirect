@@ -7,7 +7,7 @@ import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { AlertDialog, Button, InputControl } from '@wordpress/ui';
 import type { ReactNode } from 'react';
-import { Panel, SettingRow } from './core';
+import { SettingRow, SettingsGroup } from './core';
 
 type ConfirmResult = void | { close?: boolean; error?: string };
 
@@ -132,7 +132,7 @@ export function useConfirmAction< Item >(
 	};
 }
 
-/** The last block of a settings tab (design.md). Holds DangerAction rows. */
+/** The last block of a settings tab (design.md). Holds DangerAction rows and switches that lead to data loss. */
 export function DangerZone( {
 	title = __( 'Danger zone', 'fair-redirect' ),
 	children,
@@ -140,11 +140,7 @@ export function DangerZone( {
 	title?: string;
 	children: ReactNode;
 } ) {
-	return (
-		<Panel title={ title } bodyClassName="fair-settings__rows">
-			{ children }
-		</Panel>
-	);
+	return <SettingsGroup title={ title }>{ children }</SettingsGroup>;
 }
 
 /** One destructive action: what it does, a red button, and a confirmation with its consequence. */

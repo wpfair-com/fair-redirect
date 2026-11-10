@@ -9,16 +9,17 @@ import { store as noticesStore } from '@wordpress/notices';
 import { Badge, Button, Drawer, Notice, Stack, Text } from '@wordpress/ui';
 import {
 	ConfirmDialog,
+	errorMessage,
 	FactList,
+	formatDate,
 	ListView,
 	Panel,
+	Select,
 	SkeletonBlock,
 } from '../../src/patterns';
 import type { Field } from '../../src/patterns';
-import { api, message } from './api';
+import { api } from './api';
 import type { TraceEntry, TraceState } from './api';
-import { formatDate } from './labels';
-import { Select } from './select';
 
 /** What WordPress's own redirects do, by the function that sent them. */
 const CORE: Record< string, string > = {
@@ -288,7 +289,7 @@ export function TracePanel( {
 		try {
 			onChange( await action() );
 		} catch ( e ) {
-			createErrorNotice( message( e ), { type: 'snackbar' } );
+			createErrorNotice( errorMessage( e ), { type: 'snackbar' } );
 		} finally {
 			setBusy( false );
 		}

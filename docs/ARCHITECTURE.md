@@ -10,7 +10,7 @@ This file describes the target of V1 (milestone V1, issues #1 to #40). A part th
 
 | Path | Holds |
 |---|---|
-| `fair-redirect.php` | Plugin header, loads `build/build.php` and `src/`, admin menu, translations, activation |
+| `fair-redirect.php` | Plugin header, loads `build/build.php` and `src/`, admin menu, translations, activation; deactivation clears the cron events (`fair_redirect_deactivate()`), the next request after a reactivation plans them again |
 | `uninstall.php` | Removes cron events, the capability, caches and the trace every time; the tables and the settings only when "Delete redirects" is on |
 | `src/plugin.php` | Loads the classes and registers their hooks; runs without the build, so redirects work while the admin page is not built |
 | `src/settings.php` | The settings option: defaults, schema, sanitizing, roles, preload (#15) |
