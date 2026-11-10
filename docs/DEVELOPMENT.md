@@ -59,16 +59,18 @@ CI runs all of them and Plugin Check on every pull request, on PHP 8.2 with the 
 
 ## Translations
 
-English is the source. German ships in both forms, `de_DE` (du) and `de_DE_formal` (Sie), in `languages/`.
+English is the source. Ten languages ship in `languages/`, machine-translated by Claude (`.wpfair/.claude/rules/core.md`): `de_DE` (du), `de_DE_formal` (Sie), `es_ES`, `fr_FR`, `it_IT`, `nl_NL`, `pt_BR`, `ja`, `pl_PL`, `ru_RU`.
 
-1. `pnpm i18n` builds the plugin, writes `languages/fair-redirect.pot` from the PHP and the built route, adds new strings to both PO files and compiles the MO, PHP and JSON files. It runs WP-CLI in Docker (`bin/i18n.sh`) and needs neither a WordPress install nor a `.env`.
-2. Translate the new strings in both PO files. `pnpm test` fails while a string is missing in one of them.
-3. Check it: `docker compose run --rm cli wp language core install de_DE`, then `docker compose run --rm cli wp site switch-language de_DE` (back with `en_US`).
+1. `pnpm i18n` builds the plugin, writes `languages/fair-redirect.pot` from the PHP and the built route, adds new strings to every PO file and compiles the MO, PHP and JSON files. It runs WP-CLI in Docker (`bin/i18n.sh`, with 1 GB of PHP memory, because make-pot parses the built bundles) and needs neither a WordPress install nor a `.env`.
+2. An agent translates the new or changed strings in all ten PO files, only those: placeholders (`%s`, `%1$d`) and inline tags stay, every plural form of the language is filled (its `Plural-Forms` header says how many: 1 for `ja`, 3 for `pl_PL` and `ru_RU`), product names stay English, WordPress's own terms follow the WordPress translation of that language (French "extension" for plugin). Words the user types to confirm (translator comment) are short, in capitals where the script has them. Then `pnpm i18n` again to compile. `pnpm test` fails while a string is missing in one of the ten.
+3. A human spot-checks one language before the first release.
+4. Check it: `docker compose run --rm cli wp user meta update 1 locale ja` shows the plugin in Japanese for that user, menu (PHP) and pages (JSON) alike, without a WordPress language pack (back with `locale ""`).
 
 - Git holds the POT and PO files; the compiled files are generated, and the release build compiles them again.
 - Strings of the Development page stay out of the POT.
 - `load_plugin_textdomain()` stays, although Plugin Check warns that it is discouraged: it loads the bundled translations before WordPress.org language packs exist.
-- WordPress.org language packs replace the bundled PHP translations. For the admin page the bundled JSON files win, because WordPress looks in the path the plugin passes first.
+- WordPress.org language packs replace the bundled PHP translations. For the admin page the bundled JSON files win, because WordPress looks in the path the plugin passes first. A half-finished community pack can therefore mix languages between menu and pages. Whether community corrections run through translate.wordpress.org is decided at the first WordPress.org upload (`core.md`).
+- A new language: copy one PO file to `fair-redirect-<locale>.po`, set `Language` and `Plural-Forms` in its header, translate, add it to `tests/translations.test.ts`.
 
 ## Release
 

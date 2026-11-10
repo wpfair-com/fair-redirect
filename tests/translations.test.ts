@@ -1,9 +1,18 @@
-// German is mandatory in both forms (.wpfair/.claude/rules/core.md): every string in the POT file needs a
-// translation in de_DE (du) and de_DE_formal (Sie). `pnpm i18n` refreshes the POT and the PO files.
+// The ten languages ship inside the plugin (.wpfair/.claude/rules/core.md): every string in the POT file needs a
+// translation in each of them, German in both forms, du (de_DE) and Sie (de_DE_formal). `pnpm i18n` refreshes
+// the POT and the PO files.
 import { expect, test } from 'vitest';
 import pot from '../languages/fair-redirect.pot?raw';
 import du from '../languages/fair-redirect-de_DE.po?raw';
 import sie from '../languages/fair-redirect-de_DE_formal.po?raw';
+import es from '../languages/fair-redirect-es_ES.po?raw';
+import fr from '../languages/fair-redirect-fr_FR.po?raw';
+import it from '../languages/fair-redirect-it_IT.po?raw';
+import ja from '../languages/fair-redirect-ja.po?raw';
+import nl from '../languages/fair-redirect-nl_NL.po?raw';
+import pl from '../languages/fair-redirect-pl_PL.po?raw';
+import pt from '../languages/fair-redirect-pt_BR.po?raw';
+import ru from '../languages/fair-redirect-ru_RU.po?raw';
 
 type Entry = { key: string; plural: boolean; translations: string[] };
 
@@ -40,8 +49,9 @@ function entries( text: string ): Entry[] {
 		.filter( ( entry ) => entry.key !== '' );
 }
 
-/** Entries of `pot` without a complete translation in `po`; German has 2 plural forms. */
+/** Entries of `pot` without a complete translation in `po`, with as many plural forms as its header names. */
 function untranslated( potText: string, poText: string ): string[] {
+	const plurals = Number( /nplurals=(\d)/.exec( poText )?.[ 1 ] ?? 2 );
 	const translated = new Map(
 		entries( poText ).map( ( e ) => [ e.key, e.translations ] )
 	);
@@ -49,7 +59,8 @@ function untranslated( potText: string, poText: string ): string[] {
 		.filter( ( e ) => {
 			const t = translated.get( e.key ) ?? [];
 			return (
-				t.length !== ( e.plural ? 2 : 1 ) || t.some( ( s ) => s === '' )
+				t.length !== ( e.plural ? plurals : 1 ) ||
+				t.some( ( s ) => s === '' )
 			);
 		} )
 		.map( ( e ) => e.key.split( '\u0004' )[ 1 ] );
@@ -58,6 +69,14 @@ function untranslated( potText: string, poText: string ): string[] {
 test.each( [
 	[ 'de_DE', du ],
 	[ 'de_DE_formal', sie ],
+	[ 'es_ES', es ],
+	[ 'fr_FR', fr ],
+	[ 'it_IT', it ],
+	[ 'nl_NL', nl ],
+	[ 'pt_BR', pt ],
+	[ 'ja', ja ],
+	[ 'pl_PL', pl ],
+	[ 'ru_RU', ru ],
 ] )( '%s translates every string of the POT file', ( _, po ) => {
 	expect( entries( pot ).length ).toBeGreaterThan( 20 );
 	expect( untranslated( pot, po ) ).toEqual( [] );
