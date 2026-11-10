@@ -1,0 +1,116 @@
+<?php
+/**
+ * System information for support (src/system-info.php).
+ *
+ * @package Fair\Redirect
+ */
+
+use Fair\Redirect\Error_Store;
+use Fair\Redirect\Redirect_Store;
+
+/**
+ * Tests for the system information.
+ */
+class Test_System_Info extends WP_UnitTestCase {
+
+	public function test_lists_versions_and_settings(): void {
+		$info = fair_redirect_system_info();
+		$this->assertSame( PHP_VERSION, $info['PHP'] );
+		$this->assertSame( get_bloginfo( 'version' ), $info['WordPress'] );
+		$this->assertMatchesRegularExpression( '/^Fair Redirect \d+\.\d+\.\d+/', $info['Plugin'] );
+		$this->assertStringContainsString( 'PHP: ' . PHP_VERSION . "\n", fair_redirect_system_info_text() );
+	}
+
+	public function test_shows_switches_numbers_and_choices_but_no_free_text(): void {
+		$settings = fair_redirect_get_settings();
+		$support  = fair_redirect_settings_for_support(
+			array_merge(
+				$settings,
+				array(
+					'log_ignore'   => "/private\n*.map",
+					'short_prefix' => 'go',
+				)
+			)
+		);
+		$this->assertSame( $settings['log_404'], $support['log_404'] );
+		$this->assertSame( $settings['log_days'], $support['log_days'] );
+		$this->assertSame( $settings['status_code'], $support['status_code'] );
+		$this->assertSame( $settings['query_mode'], $support['query_mode'] );
+		$this->assertSame( 'set', $support['log_ignore'] );
+		$this->assertSame( 'set', $support['short_prefix'] );
+		// Roles have no enum in the schema (#97 decides the list), so they count as free text.
+		$this->assertSame( 'set', $support['roles'] );
+		$this->assertSame( 'empty', fair_redirect_settings_for_support( array( 'log_ignore' => '' ) )['log_ignore'] );
+	}
+
+	public function test_counts_the_plugins_data_and_background_jobs(): void {
+		$before = fair_redirect_system_info();
+		Redirect_Store::insert(
+			array(
+				'source' => '/old',
+				'target' => '/new',
+			)
+		);
+		Redirect_Store::insert(
+			array(
+				'source' => '/go/partner',
+				'kind'   => 'short',
+				'target' => 'https://example.com/',
+			)
+		);
+		Error_Store::record( '/missing' );
+		$info = fair_redirect_system_info();
+		$this->assertSame( (string) ( $before['Redirects'] + 1 ), $info['Redirects'] );
+		$this->assertSame( (string) ( $before['Short links'] + 1 ), $info['Short links'] );
+		$this->assertSame( (string) ( $before['404 log entries'] + 1 ), $info['404 log entries'] );
+		$this->assertMatchesRegularExpression( '/^\d+$/', $info['Links found'] );
+		$this->assertStringStartsWith( 'idle', $info['Link scan'] );
+		$this->assertSame( 'off', $info['Trace'] );
+
+		wp_clear_scheduled_hook( 'fair_redirect_daily' );
+		$this->assertSame( 'off', fair_redirect_system_info()['Daily cleanup'] );
+		wp_schedule_event( 1893456000, 'daily', 'fair_redirect_daily' );
+		$this->assertSame( 'next 2030-01-01 00:00 UTC', fair_redirect_system_info()['Daily cleanup'] );
+		wp_clear_scheduled_hook( 'fair_redirect_daily' );
+	}
+
+	/**
+	 * Runs only in a multisite run (WP_MULTISITE=1); CI runs single site.
+	 */
+	public function test_lists_network_active_plugins_on_multisite(): void {
+		if ( ! is_multisite() ) {
+			$this->markTestSkipped( 'Single site run.' );
+		}
+		update_site_option( 'active_sitewide_plugins', array( 'hello.php' => time() ) );
+		$this->assertStringContainsString( 'Hello Dolly', fair_redirect_system_info()['Active plugins'] );
+	}
+
+	public function test_lines_reach_site_health(): void {
+		$fields = apply_filters( 'debug_information', array() )['fair-redirect']['fields'];
+		$this->assertArrayHasKey( 'schema_version', $fields );
+		$this->assertArrayHasKey( 'settings', $fields );
+		$this->assertArrayHasKey( 'redirects', $fields );
+		// Core's own sections already list PHP and the plugins.
+		$this->assertArrayNotHasKey( 'php', $fields );
+	}
+
+	public function test_plugins_add_lines_through_the_filter(): void {
+		$add  = static fn( array $lines ) => $lines + array(
+			'Rows'   => 42,
+			'Counts' => array( 1, 2 ),
+		);
+		add_filter( 'fair_redirect_system_info', $add );
+		$info = fair_redirect_system_info();
+		$this->assertSame( '42', $info['Rows'] );
+		$this->assertSame( '[1,2]', $info['Counts'] );
+		remove_filter( 'fair_redirect_system_info', $add );
+	}
+
+	public function test_only_users_with_manage_options_get_it_on_the_page(): void {
+		$filter = 'script_module_data_fair-redirect-wp-admin';
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$this->assertArrayNotHasKey( 'systemInfo', apply_filters( $filter, array() ) );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertStringContainsString( 'Redirects: ', apply_filters( $filter, array() )['systemInfo'] );
+	}
+}

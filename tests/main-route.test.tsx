@@ -569,6 +569,105 @@ test( 'settings: a prefix that hides a page is reported', async () => {
 	).toBeTruthy();
 } );
 
+test( 'settings: the system information comes before the danger zone, the last block', async () => {
+	document.body.insertAdjacentHTML(
+		'beforeend',
+		'<script type="application/json" id="wp-script-module-data-fair-redirect-wp-admin">{"systemInfo":"WordPress: 7.1\\nRedirects: 3\\n"}</script>'
+	);
+	try {
+		open( 'settings' );
+		const field = ( await screen.findByRole( 'textbox', {
+			name: 'System information',
+		} ) ) as HTMLTextAreaElement;
+		expect( field.value ).toBe( 'WordPress: 7.1\nRedirects: 3\n' );
+		expect( field.readOnly ).toBe( true );
+		const groups = [
+			...document.querySelectorAll< HTMLElement >(
+				'[data-fair-settings-group]'
+			),
+		].map( ( group ) => group.dataset.fairSettingsGroup );
+		expect( groups.slice( -2 ) ).toEqual( [
+			'System information',
+			'Danger zone',
+		] );
+	} finally {
+		document
+			.getElementById( 'wp-script-module-data-fair-redirect-wp-admin' )
+			?.remove();
+	}
+} );
+
+test( 'settings: without manage_options data there is no system information block', async () => {
+	open( 'settings' );
+	await screen.findByRole( 'switch', {
+		name: 'Delete redirects when the plugin is deleted',
+	} );
+	expect(
+		screen.queryByRole( 'textbox', { name: 'System information' } )
+	).toBeNull();
+} );
+
+const deleteSwitch = () =>
+	screen.getByRole( 'switch', {
+		name: 'Delete redirects when the plugin is deleted',
+	} );
+
+test( 'settings: turning on Delete redirects asks for the typed word; Cancel and a wrong word keep it off', async () => {
+	open( 'settings' );
+	// While the dialog is open the page behind it is hidden from the accessibility tree: keep the element.
+	const remove = await screen.findByRole( 'switch', {
+		name: 'Delete redirects when the plugin is deleted',
+	} );
+	fireEvent.click( remove );
+	let dialog = await screen.findByRole( 'alertdialog' );
+	expect( dialog.textContent ).toContain( 'removed for good' );
+	fireEvent.click(
+		within( dialog ).getByRole( 'button', { name: 'Cancel' } )
+	);
+	await waitFor( () =>
+		expect( screen.queryByRole( 'alertdialog' ) ).toBeNull()
+	);
+	expect( remove.getAttribute( 'aria-checked' ) ).toBe( 'false' );
+
+	fireEvent.click( remove );
+	dialog = await screen.findByRole( 'alertdialog' );
+	fireEvent.change( within( dialog ).getByRole( 'textbox' ), {
+		target: { value: 'nope' },
+	} );
+	fireEvent.click(
+		within( dialog ).getByRole( 'button', { name: 'Turn on deletion' } )
+	);
+	await within( dialog ).findByText( 'Type delete to confirm.' );
+	expect( remove.getAttribute( 'aria-checked' ) ).toBe( 'false' );
+	fireEvent.change( within( dialog ).getByRole( 'textbox' ), {
+		target: { value: 'delete' },
+	} );
+	fireEvent.click(
+		within( dialog ).getByRole( 'button', { name: 'Turn on deletion' } )
+	);
+	await waitFor( () =>
+		expect( screen.queryByRole( 'alertdialog' ) ).toBeNull()
+	);
+	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
+	await waitFor( () => expect( stored.delete_data ).toBe( true ) );
+} );
+
+test( 'settings: turning Delete redirects off asks nothing', async () => {
+	stored = { ...toStored( DEFAULTS ), delete_data: true };
+	open( 'settings' );
+	await screen.findByRole( 'switch', {
+		name: 'Delete redirects when the plugin is deleted',
+	} );
+	expect( deleteSwitch().getAttribute( 'aria-checked' ) ).toBe( 'true' );
+	fireEvent.click( deleteSwitch() );
+	expect( screen.queryByRole( 'alertdialog' ) ).toBeNull();
+	expect( deleteSwitch().getAttribute( 'aria-checked' ) ).toBe( 'false' );
+	// Back to the saved state: no question either.
+	fireEvent.click( deleteSwitch() );
+	expect( screen.queryByRole( 'alertdialog' ) ).toBeNull();
+	expect( deleteSwitch().getAttribute( 'aria-checked' ) ).toBe( 'true' );
+} );
+
 test( 'the import action in a row menu imports that row only', async () => {
 	open( 'tools' );
 	fireEvent.click(

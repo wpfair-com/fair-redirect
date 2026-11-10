@@ -133,5 +133,6 @@ No IP addresses are stored. Nothing identifies a visitor.
 * Added: URL tester, a check for loops, chains and failing targets, and a redirect trace.
 * Added: import from 27 plugins, CSV and JSON; export to CSV, JSON, Apache and Nginx.
 * Added: WP-CLI commands and REST API.
+* Added: system information for support on the Settings tab and in Site Health.
 
 Full history: https://github.com/wpfair-com/fair-redirect/releases
