@@ -1,6 +1,6 @@
 /**
  * Broken links (#89): links and images in posts, pages and menus that end in an error or, inside the site,
- * in a redirect. Shown on the 404 errors tab, with the same redirect drawer as the 404 log.
+ * in a redirect. Its own tab, with the same redirect drawer as the 404 log.
  */
 import { useDispatch } from '@wordpress/data';
 import { useRef, useState } from '@wordpress/element';
@@ -15,6 +15,7 @@ import {
 	ListView,
 	Panel,
 	useCached,
+	useGoToTab,
 } from '../../src/patterns';
 import type { Action, Field, View } from '../../src/patterns';
 import { api } from './api';
@@ -91,7 +92,15 @@ const progress = ( state: LinkScanState ): string => {
 	);
 };
 
-export function BrokenLinks( { onChanged }: { onChanged?: () => void } ) {
+export function BrokenLinks( {
+	checking,
+	onChanged,
+}: {
+	/** Whether the weekly scan is on (setting check_links). */
+	checking: boolean;
+	onChanged?: () => void;
+} ) {
+	const goTo = useGoToTab();
 	const { createSuccessNotice, createErrorNotice } =
 		useDispatch( noticesStore );
 	const cached = useCached( 'links', () => api.links() );
@@ -350,6 +359,27 @@ export function BrokenLinks( { onChanged }: { onChanged?: () => void } ) {
 			}
 		>
 			<Stack direction="column" gap="lg">
+				{ ! checking && (
+					<Notice.Root intent="info">
+						<Notice.Title>
+							{ __( 'The weekly scan is off.', 'fair-redirect' ) }
+						</Notice.Title>
+						<Notice.Description>
+							{ __(
+								'Links to other sites are checked only when you scan by hand. Turn the weekly scan on in the settings.',
+								'fair-redirect'
+							) }
+						</Notice.Description>
+						<Notice.Actions>
+							<Button
+								variant="outline"
+								onClick={ () => goTo( 'settings' ) }
+							>
+								{ __( 'Open settings', 'fair-redirect' ) }
+							</Button>
+						</Notice.Actions>
+					</Notice.Root>
+				) }
 				{ scanning && (
 					<Text variant="body-sm" className="fair-muted">
 						{ progress( scanning ) }
@@ -380,23 +410,40 @@ export function BrokenLinks( { onChanged }: { onChanged?: () => void } ) {
 					</Notice.Root>
 				) }
 				<Stack direction="column" gap="sm" align="start">
-					<Text variant="body-sm" className="fair-muted">
-						{ externalWaiting > 0
-							? sprintf(
-									/* translators: %s: number of links to other sites */
-									_n(
-										'%s link to another site is not checked. Links to other sites are checked only when you ask, or every week if you turn it on in the settings.',
-										'%s links to other sites are not checked. Links to other sites are checked only when you ask, or every week if you turn it on in the settings.',
-										externalWaiting,
-										'fair-redirect'
-									),
-									formatNumber( externalWaiting )
-								)
-							: __(
-									'Links to other sites are checked only when you ask, or every week if you turn it on in the settings.',
+					{ /* While the scan is off, the notice above says how links to other sites are checked. */ }
+					{ ! checking && externalWaiting > 0 && (
+						<Text variant="body-sm" className="fair-muted">
+							{ sprintf(
+								/* translators: %s: number of links to other sites */
+								_n(
+									'%s link to another site is not checked.',
+									'%s links to other sites are not checked.',
+									externalWaiting,
 									'fair-redirect'
-								) }
-					</Text>
+								),
+								formatNumber( externalWaiting )
+							) }
+						</Text>
+					) }
+					{ checking && (
+						<Text variant="body-sm" className="fair-muted">
+							{ externalWaiting > 0
+								? sprintf(
+										/* translators: %s: number of links to other sites */
+										_n(
+											'%s link to another site is not checked. Links to other sites are checked only when you ask, or every week if you turn it on in the settings.',
+											'%s links to other sites are not checked. Links to other sites are checked only when you ask, or every week if you turn it on in the settings.',
+											externalWaiting,
+											'fair-redirect'
+										),
+										formatNumber( externalWaiting )
+									)
+								: __(
+										'Links to other sites are checked only when you ask, or every week if you turn it on in the settings.',
+										'fair-redirect'
+									) }
+						</Text>
+					) }
 					<Button
 						variant="outline"
 						onClick={ () => scan( true ) }

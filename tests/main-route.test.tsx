@@ -77,6 +77,8 @@ let slowApache = false;
 let stillActive = false;
 // Steps of the link scan the fake has answered (#89).
 let linkSteps = 0;
+// /wp/v2/settings answers 403, as for a user without manage_options.
+let settingsDenied = false;
 
 const handler = async ( options: APIFetchOptions ) => {
 	// apiFetch sends DELETE and PUT as POST with an override header.
@@ -91,6 +93,13 @@ const handler = async ( options: APIFetchOptions ) => {
 		posts.push( { path, data: options.data } );
 	}
 	if ( path.startsWith( '/wp/v2/settings' ) ) {
+		if ( settingsDenied ) {
+			throw {
+				code: 'rest_forbidden',
+				message: 'Sorry, you are not allowed to do that.',
+				data: { status: 403 },
+			};
+		}
 		if ( method === 'POST' ) {
 			const sent = (
 				options.data as { fair_redirect_settings: StoredSettings }
@@ -404,6 +413,7 @@ const open = ( tab: string ) => {
 beforeEach( () => {
 	clearCache();
 	stored = toStored( DEFAULTS );
+	settingsDenied = false;
 	lastUpdate = undefined;
 	redirects = [
 		row( {} ),
@@ -681,8 +691,56 @@ test( 'a redirect opens its source in a new tab with one click', async () => {
 	}
 } );
 
-test( 'the 404 tab scans the content for broken links next to the log', async () => {
+test( 'the 404 tab shows only the 404 log, broken links have their own tab', async () => {
 	open( 'errors' );
+	expect( await screen.findByText( 'No 404 errors' ) ).toBeTruthy();
+	expect( screen.queryByText( 'No scan yet' ) ).toBeNull();
+	expect( screen.queryByRole( 'button', { name: 'Scan links' } ) ).toBeNull();
+	expect(
+		screen.getAllByRole( 'tab' ).map( ( tab ) => tab.textContent )
+	).toEqual( [
+		'Overview',
+		'Redirects',
+		'404 errors',
+		'Broken links',
+		'Short links',
+		'Tools',
+		'Settings',
+	] );
+} );
+
+test( 'the broken links tab sends to the settings while the weekly scan is off', async () => {
+	open( 'broken-links' );
+	expect( await screen.findByText( 'The weekly scan is off.' ) ).toBeTruthy();
+	fireEvent.click( screen.getByRole( 'button', { name: 'Open settings' } ) );
+	expect( screen.getByRole( 'tab', { selected: true } ).textContent ).toBe(
+		'Settings'
+	);
+} );
+
+test( 'no "scan is off" notice while the settings load, with the weekly scan on, or without the settings', async () => {
+	open( 'broken-links' );
+	expect( screen.queryByText( 'The weekly scan is off.' ) ).toBeNull();
+	cleanup();
+
+	stored = toStored( { ...DEFAULTS, check_links: true } );
+	open( 'broken-links' );
+	await screen.findByText( 'No scan yet' );
+	expect( screen.queryByText( 'The weekly scan is off.' ) ).toBeNull();
+	expect( screen.getByText( /checked only when you ask/ ) ).toBeTruthy();
+	cleanup();
+
+	settingsDenied = true;
+	open( 'broken-links' );
+	await screen.findByText( 'No scan yet' );
+	await waitFor( () =>
+		expect( screen.queryByRole( 'tab', { name: 'Settings' } ) ).toBeNull()
+	);
+	expect( screen.queryByText( 'The weekly scan is off.' ) ).toBeNull();
+} );
+
+test( 'the broken links tab scans the content', async () => {
+	open( 'broken-links' );
 	expect( await screen.findByText( 'No scan yet' ) ).toBeTruthy();
 	const buttons = await screen.findAllByRole( 'button', {
 		name: 'Scan links',
@@ -695,6 +753,8 @@ test( 'the 404 tab scans the content for broken links next to the log', async ()
 	expect(
 		screen.getByText( /1 link to another site is not checked/ )
 	).toBeTruthy();
+	// The scan is off: the notice explains it, the line under it only counts.
+	expect( screen.queryByText( /checked only when you ask/ ) ).toBeNull();
 	// The scan starts once without links to other sites, then continues until it is done.
 	expect(
 		posts

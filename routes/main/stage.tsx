@@ -1,10 +1,11 @@
 /**
- * The Fair Redirect admin page (#3): Overview, Redirects, Short links, 404 errors, Tools,
- * Settings. The Settings tab is shown to users who may change the settings (manage_options).
+ * The Fair Redirect admin page (#3): Overview, Redirects, 404 errors, Broken links, Short links, Tools,
+ * Settings. One tab per main function, ordered by how much people search for it (design.md). The Settings
+ * tab is shown to users who may change the settings (manage_options).
  */
 import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import { Badge, Stack } from '@wordpress/ui';
+import { Badge } from '@wordpress/ui';
 import { PluginPage, SaveBar, useCached } from '../../src/patterns';
 import type { PluginTab } from '../../src/patterns';
 import { ErrorList } from './errors';
@@ -54,6 +55,30 @@ function Main() {
 			),
 		},
 		{
+			id: 'errors',
+			label: __( '404 errors', 'fair-redirect' ),
+			content: (
+				<ErrorList
+					logging={ form.saved.log_404 }
+					onChanged={ changed }
+					refresh={ refresh }
+				/>
+			),
+		},
+		{
+			id: 'broken-links',
+			label: __( 'Broken links', 'fair-redirect' ),
+			content: (
+				<BrokenLinks
+					// Until the settings are known, and for users who may not open them, no "scan is off" notice.
+					checking={
+						form.state !== 'ready' || form.saved.check_links
+					}
+					onChanged={ changed }
+				/>
+			),
+		},
+		{
 			id: 'links',
 			label: __( 'Short links', 'fair-redirect' ),
 			content: (
@@ -62,21 +87,6 @@ function Main() {
 					prefix={ form.saved.short_prefix }
 					onChanged={ changed }
 				/>
-			),
-		},
-		{
-			id: 'errors',
-			label: __( '404 errors', 'fair-redirect' ),
-			content: (
-				// The 404 log and the broken links point to the same fix (#89).
-				<Stack direction="column" gap="xl">
-					<ErrorList
-						logging={ form.saved.log_404 }
-						onChanged={ changed }
-						refresh={ refresh }
-					/>
-					<BrokenLinks onChanged={ changed } />
-				</Stack>
 			),
 		},
 		{

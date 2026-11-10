@@ -309,7 +309,7 @@ export function SettingsTab( {
 						'check_links',
 						__( 'Scan links every week', 'fair-redirect' ),
 						__(
-							'Reads posts, pages and menus for links and images and checks where they lead. Your server sends one request to each linked site, without any visitor data. Broken links show up next to the 404 errors. Off sends nothing; you can still scan by hand there.',
+							'Reads posts, pages and menus for links and images and checks where they lead. Your server sends one request to each linked site, without any visitor data. Broken links show up on the Broken links tab. Off sends nothing; you can still scan by hand there.',
 							'fair-redirect'
 						)
 					) }
@@ -398,78 +398,6 @@ export function SettingsTab( {
 				</SettingsGroup>
 
 				<SettingsGroup
-					title={ __( 'Short links', 'fair-redirect' ) }
-					description={ __(
-						'Links like example.com/go/partner that count every click.',
-						'fair-redirect'
-					) }
-				>
-					<SettingRow
-						label={ __( 'Prefix', 'fair-redirect' ) }
-						description={ sprintf(
-							/* translators: %s: example URL */
-							__(
-								'Short links start with %s. Changing it moves every short link.',
-								'fair-redirect'
-							),
-							`${ window.location.host }/${ draft.short_prefix || '…' }/`
-						) }
-						error={ errors.short_prefix }
-						control={
-							<InputControl
-								label={ __( 'Prefix', 'fair-redirect' ) }
-								hideLabelFromVision
-								aria-invalid={ !! errors.short_prefix }
-								value={ draft.short_prefix }
-								onValueChange={ ( value: string ) =>
-									set( { short_prefix: value } )
-								}
-							/>
-						}
-					/>
-					<SettingRow
-						label={ __( 'Status code', 'fair-redirect' ) }
-						description={ __(
-							'307 lets you change the target later without search engines keeping the old one.',
-							'fair-redirect'
-						) }
-						control={
-							<Select
-								label={ __(
-									'Status code of short links',
-									'fair-redirect'
-								) }
-								hideLabelFromVision
-								items={ REDIRECT_CODES }
-								value={ String( draft.short_code ) }
-								onChange={ ( value ) =>
-									set( { short_code: Number( value ) } )
-								}
-							/>
-						}
-					/>
-					{ toggle(
-						'short_nofollow',
-						__( 'Hide from search engines', 'fair-redirect' ),
-						__(
-							'Sends noindex, nofollow, as search engines expect for sponsored links.',
-							'fair-redirect'
-						)
-					) }
-					{ toggle(
-						'short_sponsored',
-						__(
-							'Mark inserted links as sponsored',
-							'fair-redirect'
-						),
-						__(
-							'Short links you insert with the Short link button of the block editor get rel="sponsored", as search engines ask for paid and affiliate links. You can change it per link there.',
-							'fair-redirect'
-						)
-					) }
-				</SettingsGroup>
-
-				<SettingsGroup
 					title={ __( '404 log', 'fair-redirect' ) }
 					description={ __(
 						'One entry per URL with a counter. IP addresses are never stored.',
@@ -547,6 +475,78 @@ export function SettingsTab( {
 							/>
 						}
 					/>
+				</SettingsGroup>
+
+				<SettingsGroup
+					title={ __( 'Short links', 'fair-redirect' ) }
+					description={ __(
+						'Links like example.com/go/partner that count every click.',
+						'fair-redirect'
+					) }
+				>
+					<SettingRow
+						label={ __( 'Prefix', 'fair-redirect' ) }
+						description={ sprintf(
+							/* translators: %s: example URL */
+							__(
+								'Short links start with %s. Changing it moves every short link.',
+								'fair-redirect'
+							),
+							`${ window.location.host }/${ draft.short_prefix || '…' }/`
+						) }
+						error={ errors.short_prefix }
+						control={
+							<InputControl
+								label={ __( 'Prefix', 'fair-redirect' ) }
+								hideLabelFromVision
+								aria-invalid={ !! errors.short_prefix }
+								value={ draft.short_prefix }
+								onValueChange={ ( value: string ) =>
+									set( { short_prefix: value } )
+								}
+							/>
+						}
+					/>
+					<SettingRow
+						label={ __( 'Status code', 'fair-redirect' ) }
+						description={ __(
+							'307 lets you change the target later without search engines keeping the old one.',
+							'fair-redirect'
+						) }
+						control={
+							<Select
+								label={ __(
+									'Status code of short links',
+									'fair-redirect'
+								) }
+								hideLabelFromVision
+								items={ REDIRECT_CODES }
+								value={ String( draft.short_code ) }
+								onChange={ ( value ) =>
+									set( { short_code: Number( value ) } )
+								}
+							/>
+						}
+					/>
+					{ toggle(
+						'short_nofollow',
+						__( 'Hide from search engines', 'fair-redirect' ),
+						__(
+							'Sends noindex, nofollow, as search engines expect for sponsored links.',
+							'fair-redirect'
+						)
+					) }
+					{ toggle(
+						'short_sponsored',
+						__(
+							'Mark inserted links as sponsored',
+							'fair-redirect'
+						),
+						__(
+							'Short links you insert with the Short link button of the block editor get rel="sponsored", as search engines ask for paid and affiliate links. You can change it per link there.',
+							'fair-redirect'
+						)
+					) }
 				</SettingsGroup>
 
 				<SettingsGroup

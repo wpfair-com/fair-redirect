@@ -37,7 +37,7 @@ Links like `example.com/go/partner` with a prefix of your choice and nofollow fo
 
 One entry per URL with a counter, so a scan cannot fill your database. Bots and typical attack scans are left out. Suggested targets from your posts, and many URLs handled at once.
 
-Next to it, a scan reads your posts, pages and menus, including ACF fields, ACF blocks and options pages, and lists the links and images that end in an error, and the links within your site that pass a redirect. It finds them before a visitor clicks. Fix a link with a redirect or in the editor. Links to other sites are checked when you ask, or once a week if you turn it on.
+On its own tab, a scan reads your posts, pages and menus, including ACF fields, ACF blocks and options pages, and lists the links and images that end in an error, and the links within your site that pass a redirect. It finds them before a visitor clicks. Fix a link with a redirect or in the editor. Links to other sites are checked when you ask, or once a week if you turn it on.
 
 = Tools =
 
@@ -129,7 +129,7 @@ No IP addresses are stored. Nothing identifies a visitor.
 * Added: automatic redirects when a permalink changes.
 * Added: short links with click statistics, QR codes, rotation and a button in the block editor.
 * Added: 404 log with suggested targets.
-* Added: a scan for broken links and images in posts, pages, menus and ACF fields, next to the 404 log.
+* Added: a scan for broken links and images in posts, pages, menus and ACF fields, on its own tab.
 * Added: URL tester, a check for loops, chains and failing targets, and a redirect trace.
 * Added: import from 27 plugins, CSV and JSON; export to CSV, JSON, Apache and Nginx.
 * Added: WP-CLI commands and REST API.

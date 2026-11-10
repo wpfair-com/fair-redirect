@@ -30,10 +30,10 @@ class Test_Menu extends WP_UnitTestCase {
 	public function test_overview_comes_first_and_settings_opens_its_tab(): void {
 		$entries = $this->submenu_as( 'administrator' );
 		$this->assertSame(
-			array( 'fair-redirect-wp-admin', 'fair-redirect-wp-admin&tab=redirects', 'fair-redirect-wp-admin&tab=links', 'fair-redirect-wp-admin&tab=errors', 'fair-redirect-wp-admin&tab=tools', 'fair-redirect-wp-admin&tab=settings' ),
+			array( 'fair-redirect-wp-admin', 'fair-redirect-wp-admin&tab=redirects', 'fair-redirect-wp-admin&tab=errors', 'fair-redirect-wp-admin&tab=broken-links', 'fair-redirect-wp-admin&tab=links', 'fair-redirect-wp-admin&tab=tools', 'fair-redirect-wp-admin&tab=settings' ),
 			array_column( $entries, 2 )
 		);
-		$this->assertSame( array( 'fair_redirect_manage', 'fair_redirect_manage', 'fair_redirect_manage', 'fair_redirect_manage', 'fair_redirect_manage', 'manage_options' ), array_column( $entries, 1 ) );
+		$this->assertSame( array( 'fair_redirect_manage', 'fair_redirect_manage', 'fair_redirect_manage', 'fair_redirect_manage', 'fair_redirect_manage', 'fair_redirect_manage', 'manage_options' ), array_column( $entries, 1 ) );
 	}
 
 	public function test_users_without_the_capability_get_no_menu(): void {

@@ -147,11 +147,12 @@ add_action(
 			'dashicons-randomize',
 			fair_redirect_menu_pages( wp_get_environment_type() ),
 			array(
-				'redirects' => __( 'Redirects', 'fair-redirect' ),
-				'links'     => __( 'Short links', 'fair-redirect' ),
-				'errors'    => __( '404 errors', 'fair-redirect' ),
-				'tools'     => __( 'Tools', 'fair-redirect' ),
-				'settings'  => __( 'Settings', 'fair-redirect' ),
+				'redirects'    => __( 'Redirects', 'fair-redirect' ),
+				'errors'       => __( '404 errors', 'fair-redirect' ),
+				'broken-links' => __( 'Broken links', 'fair-redirect' ),
+				'links'        => __( 'Short links', 'fair-redirect' ),
+				'tools'        => __( 'Tools', 'fair-redirect' ),
+				'settings'     => __( 'Settings', 'fair-redirect' ),
 			)
 		);
 	}
