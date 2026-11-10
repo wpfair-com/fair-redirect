@@ -157,6 +157,20 @@ class Test_Errors extends WP_UnitTestCase {
 		$this->assertSame( array( $right ), array_column( Error_Log::suggest( '/cold-brew-recipe' ), 'id' ) );
 	}
 
+	public function test_a_typo_stays_a_suggestion_next_to_a_common_word(): void {
+		$right = self::factory()->post->create( array( 'post_name' => 'espresso-guide' ) );
+		foreach ( array( 'beans', 'machine', 'grinder', 'cups', 'history' ) as $word ) {
+			self::factory()->post->create( array( 'post_name' => 'espresso-' . $word ) );
+		}
+		$this->assertSame( $right, Error_Log::suggest( '/espresso-gide' )[0]['id'] ?? 0 );
+	}
+
+	public function test_short_filler_words_do_not_count(): void {
+		$right = self::factory()->post->create( array( 'post_name' => 'cold-brew-at-home' ) );
+		self::factory()->post->create( array( 'post_name' => 'how-to-make-espresso' ) );
+		$this->assertSame( $right, Error_Log::suggest( '/how-to-make-cold-brew' )[0]['id'] ?? 0 );
+	}
+
 	public function test_suggestions_need_one_query(): void {
 		self::factory()->post->create_many( 3, array( 'post_name' => 'sample-page' ) );
 		$queries = 0;

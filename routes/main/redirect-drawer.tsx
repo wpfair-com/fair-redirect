@@ -4,7 +4,7 @@
  * for a single URL; typing searches all posts and pages. Picking one fills the target URL below.
  */
 import { useEffect, useState } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import {
 	Badge,
 	Button,
@@ -13,6 +13,7 @@ import {
 	Notice,
 	Stack,
 	Text,
+	VisuallyHidden,
 } from '@wordpress/ui';
 import { errorMessage, SkeletonBlock } from '../../src/patterns';
 import type { Suggestion } from './api';
@@ -168,11 +169,33 @@ export function RedirectDrawer( {
 							{ ! searching && single && suggestions === null && (
 								<SkeletonBlock rows={ 3 } />
 							) }
-							{ empty && (
-								<Text variant="body-sm" className="fair-muted">
-									{ empty }
-								</Text>
-							) }
+							{ /* One live region: the number found while searching, or why the list is empty. */ }
+							<div role="status">
+								{ searching &&
+									! pending &&
+									results.length > 0 && (
+										<VisuallyHidden>
+											{ sprintf(
+												/* translators: %d: number of posts and pages found */
+												_n(
+													'%d post or page found.',
+													'%d posts and pages found.',
+													results.length,
+													'fair-redirect'
+												),
+												results.length
+											) }
+										</VisuallyHidden>
+									) }
+								{ empty && (
+									<Text
+										variant="body-sm"
+										className="fair-muted"
+									>
+										{ empty }
+									</Text>
+								) }
+							</div>
 							{ list.length > 0 && (
 								<ul className="fair-pick-list">
 									{ list.map( ( item ) => (

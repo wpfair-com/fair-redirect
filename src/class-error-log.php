@@ -175,7 +175,7 @@ class Error_Log {
 		if ( '' === $slug ) {
 			return array();
 		}
-		$parts = array_values( array_unique( array_filter( explode( '-', $slug ), static fn( $word ) => strlen( $word ) >= 3 && ! is_numeric( $word ) ) ) );
+		$parts = array_values( array_unique( array_filter( explode( '-', $slug ), static fn( $word ) => strlen( $word ) >= 4 && ! is_numeric( $word ) ) ) );
 		$words = $parts;
 		usort( $words, static fn( $a, $b ) => strlen( $b ) - strlen( $a ) );
 		$words = array_slice( array_unique( array_merge( array( $slug ), $words ) ), 0, 5 );
@@ -205,6 +205,10 @@ class Error_Log {
 			similar_text( $slug, $row['post_name'], $percent );
 			$found = array_filter( $counted, static fn( $part ) => str_contains( $row['post_name'], $part ) );
 			$score = (int) round( $total ? ( $percent + 100 * array_sum( array_map( 'strlen', $found ) ) / $total ) / 2 : $percent );
+			// A typo or a cut-off slug stays a suggestion, even when its other words are common (#113).
+			if ( $percent >= 90 ) {
+				$score = max( $score, (int) round( $percent ) );
+			}
 			if ( $row['post_name'] === $slug ) {
 				$score = 100;
 			}

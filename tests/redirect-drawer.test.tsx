@@ -117,3 +117,45 @@ test( 'a target typed after a pick is a plain URL', async () => {
 		expect( onRedirect ).toHaveBeenCalledWith( '/somewhere-else', 0 )
 	);
 } );
+
+type Row = { id: number; title: string; url: string; subtype: string };
+
+test( 'an older search answer does not replace a newer one', async () => {
+	let answerOld: ( rows: Row[] ) => void = () => {};
+	vi.mocked( api.searchPosts ).mockImplementation( ( search: string ) =>
+		search === 'old'
+			? new Promise< Row[] >( ( resolve ) => {
+					answerOld = resolve;
+				} )
+			: Promise.resolve( [
+					{
+						id: 3,
+						title: 'Newer result',
+						url: 'https://example.com/newer/',
+						subtype: 'page',
+					},
+				] )
+	);
+	open();
+	fireEvent.change( field( 'Search posts and pages' ), {
+		target: { value: 'old' },
+	} );
+	await waitFor( () =>
+		expect( api.searchPosts ).toHaveBeenCalledWith( 'old' )
+	);
+	fireEvent.change( field( 'Search posts and pages' ), {
+		target: { value: 'newer' },
+	} );
+	expect( await screen.findByText( 'Newer result' ) ).toBeTruthy();
+	answerOld( [
+		{
+			id: 2,
+			title: 'Older result',
+			url: 'https://example.com/older/',
+			subtype: 'page',
+		},
+	] );
+	await new Promise( ( resolve ) => setTimeout( resolve, 50 ) );
+	expect( screen.queryByText( 'Older result' ) ).toBe( null );
+	expect( screen.getByText( 'Newer result' ) ).toBeTruthy();
+} );
