@@ -485,6 +485,41 @@ test( 'the overview shows the numbers of the site', async () => {
 	);
 } );
 
+test( 'the tools tab has one group per tool in a fixed order and lists them on the left', async () => {
+	open( 'tools' );
+	const titles = [
+		'Trace redirects',
+		'Test URL',
+		'Health check',
+		'Import from plugins',
+		'Import from file',
+		'Export',
+	];
+	const nav = await screen.findByRole( 'navigation', { name: 'Sections' } );
+	expect(
+		[ ...nav.querySelectorAll( 'a' ) ].map( ( a ) => a.textContent )
+	).toEqual( titles );
+	expect(
+		[
+			...document.querySelectorAll< HTMLElement >(
+				'[data-fair-settings-group]'
+			),
+		].map( ( group ) => group.id )
+	).toEqual( [
+		'trace-redirects',
+		'test-url',
+		'health-check',
+		'import-from-plugins',
+		'import-from-file',
+		'export',
+	] );
+	expect( screen.queryByText( 'Troubleshoot' ) ).toBeNull();
+	expect( screen.queryByText( 'Import and export' ) ).toBeNull();
+	expect(
+		document.querySelector( '.fair-plugin__panel--narrow' )
+	).toBeTruthy();
+} );
+
 test( 'the tools tab has the trace, the check and the import', async () => {
 	open( 'tools' );
 	expect(

@@ -158,8 +158,10 @@ export function Overview( {
 						) }
 					</Notice.Description>
 					<Notice.Actions>
-						<Notice.ActionButton onClick={ () => goTo( 'tools' ) }>
-							{ __( 'Open the check', 'fair-redirect' ) }
+						<Notice.ActionButton
+							onClick={ () => goTo( 'tools', 'health-check' ) }
+						>
+							{ __( 'Open health check', 'fair-redirect' ) }
 						</Notice.ActionButton>
 					</Notice.Actions>
 				</Notice.Root>
@@ -176,7 +178,11 @@ export function Overview( {
 						) }
 					</Notice.Description>
 					<Notice.Actions>
-						<Button onClick={ () => goTo( 'tools' ) }>
+						<Button
+							onClick={ () =>
+								goTo( 'tools', 'import-from-plugins' )
+							}
+						>
 							{ __( 'Import redirects', 'fair-redirect' ) }
 						</Button>
 					</Notice.Actions>

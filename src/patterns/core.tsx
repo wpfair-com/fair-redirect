@@ -51,9 +51,14 @@ function NoTheme( {
 	return <>{ children }</>;
 }
 
-const TabContext = createContext< ( id: string ) => void >( () => {} );
+const TabContext = createContext< ( id: string, group?: string ) => void >(
+	() => {}
+);
 
-/** Switch the tab from inside the content, e.g. an empty state that sends the user to Settings: `useGoToTab()( 'settings' )`. */
+/**
+ * Switch the tab from inside the content, e.g. an empty state that sends the user to Settings: `useGoToTab()( 'settings' )`.
+ * A second argument jumps to the SettingsGroup with that `id` on the tab: `useGoToTab()( 'tools', 'export' )`.
+ */
 export const useGoToTab = () => useContext( TabContext );
 
 export type PluginTab = {
@@ -104,11 +109,12 @@ export function PluginPage( {
 			tabs.length > 1 ? tabTitle( wpTitle, current.label ) : wpTitle;
 	}, [ current.label, tabs.length, wpTitle ] );
 
-	// Keep the tab in the URL (?tab=…) so reloads and links open the same tab.
-	const select = ( id: string ) => {
+	// Keep the tab in the URL (?tab=…, #group) so reloads and links open the same tab and group.
+	const select = ( id: string, group?: string ) => {
 		setActive( id );
 		const url = new URL( window.location.href );
 		url.searchParams.set( 'tab', id );
+		url.hash = group ?? '';
 		window.history.replaceState( null, '', url );
 		markSubmenu( id, tabs[ 0 ].id );
 	};
@@ -362,15 +368,22 @@ export function Panel( {
  * Panel that holds setting rows.
  */
 export function SettingsGroup( {
+	id: anchor,
 	title,
 	description,
+	actions,
 	children,
 }: {
+	/** Anchor for links from elsewhere (`?tab=tools#export`); the English title as a slug. */
+	id?: string;
 	title: string;
 	description?: ReactNode;
+	/** At most one action in the head, as on a Panel. */
+	actions?: ReactNode;
 	children: ReactNode;
 } ) {
-	const id = useId();
+	const autoId = useId();
+	const id = anchor ?? autoId;
 	return (
 		// The anchor SettingsNav finds and jumps to; tabIndex lets the jump move keyboard focus here.
 		<section
@@ -382,6 +395,7 @@ export function SettingsGroup( {
 			<Panel
 				title={ title }
 				description={ description }
+				actions={ actions }
 				bodyClassName="fair-settings__rows"
 			>
 				{ children }
@@ -394,6 +408,24 @@ export function SettingsGroup( {
 export const SETTINGS_NAV_MIN = 5;
 
 type Group = { id: string; title: string };
+
+/** Scrolls a SettingsGroup of the page body to the top and moves keyboard focus there. */
+function scrollToGroup( body: Element | null | undefined, id: string ) {
+	// Inside the page body only: another element with the same id elsewhere in wp-admin is not ours.
+	const el = [
+		...( body?.querySelectorAll< HTMLElement >(
+			'[data-fair-settings-group]'
+		) ?? [] ),
+	].find( ( group ) => group.id === id );
+	const reduce = window.matchMedia?.(
+		'(prefers-reduced-motion: reduce)'
+	).matches;
+	el?.scrollIntoView?.( {
+		behavior: reduce ? 'auto' : 'smooth',
+		block: 'start',
+	} );
+	el?.focus( { preventScroll: true } );
+}
 
 /**
  * Contents list for long settings tabs: one link per SettingsGroup of the visible tab, the group in view
@@ -429,6 +461,15 @@ function SettingsNav() {
 			if ( next !== key ) {
 				key = next;
 				setGroups( found );
+				// A link to a group (`#export`) jumps once its tab shows it, also with fewer than 5 groups.
+				// Raw, not decoded: group ids are ASCII slugs, and a malformed `%` must not break the page.
+				const hash = window.location.hash.slice( 1 );
+				const target = found.find( ( group ) => group.id === hash );
+				if ( target ) {
+					scrollToGroup( body, target.id );
+					jumped.current = Date.now();
+					setActive( target.id );
+				}
 			}
 		};
 		read();
@@ -483,15 +524,11 @@ function SettingsNav() {
 		return <span ref={ ref } hidden />;
 	}
 	const jump = ( id: string ) => {
-		const el = document.getElementById( id );
-		const reduce = window.matchMedia?.(
-			'(prefers-reduced-motion: reduce)'
-		).matches;
-		el?.scrollIntoView?.( {
-			behavior: reduce ? 'auto' : 'smooth',
-			block: 'start',
-		} );
-		el?.focus( { preventScroll: true } );
+		scrollToGroup( ref.current?.parentElement, id );
+		// A fixed id goes into the URL, so a reload or a shared link opens the same group.
+		if ( /^[a-z0-9-]+$/.test( id ) ) {
+			window.history.replaceState( null, '', `#${ id }` );
+		}
 		jumped.current = Date.now();
 		setActive( id );
 	};

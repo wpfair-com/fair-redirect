@@ -1,8 +1,7 @@
 /**
- * The Tools tab: find where a redirect comes from, test a URL, check every redirect, import and export.
+ * The Tools tab: one SettingsGroup per tool, so the contents list appears as on Settings (#116). Trace
+ * redirects, Test URL, Health check, Import from plugins, Import from file, Export.
  */
-import { __ } from '@wordpress/i18n';
-import { Stack, Text } from '@wordpress/ui';
 import type { TraceState } from './api';
 import { Health, Tester } from './diagnose';
 import { ImportExport } from './import';
@@ -23,17 +22,11 @@ export function Tools( {
 	onChanged: () => void;
 } ) {
 	return (
-		<Stack direction="column" gap="xl">
-			<Text variant="heading-lg" render={ <h2 /> }>
-				{ __( 'Troubleshoot', 'fair-redirect' ) }
-			</Text>
+		<div className="fair-tools">
 			<TracePanel trace={ trace } onChange={ onTraceChange } />
 			<Tester />
 			<Health onChanged={ onChanged } />
-			<Text variant="heading-lg" render={ <h2 /> }>
-				{ __( 'Import and export', 'fair-redirect' ) }
-			</Text>
 			<ImportExport onChanged={ onChanged } />
-		</Stack>
+		</div>
 	);
 }

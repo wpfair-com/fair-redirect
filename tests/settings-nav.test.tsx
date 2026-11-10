@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, expect, test, vi } from 'vitest';
-import { PluginPage, SettingsGroup } from '../src/patterns';
+import { PluginPage, SettingsGroup, useGoToTab } from '../src/patterns';
 
 beforeAll( () => {
 	globalThis.ResizeObserver ??= class {
@@ -76,4 +76,72 @@ test( 'a resize marks the group that is now in the upper third', async () => {
 	expect( nav.querySelector( '[aria-current]' )?.textContent ).toBe(
 		'Group 3'
 	);
+} );
+
+test( 'a link to a group opens its tab and jumps to it, also on load', async () => {
+	const jumped = vi.fn();
+	Element.prototype.scrollIntoView = jumped;
+	function Back() {
+		const goTo = useGoToTab();
+		return (
+			<button onClick={ () => goTo( 'tools', 'export' ) }>
+				Open the export
+			</button>
+		);
+	}
+	const tools = [ 'Trace', 'Test', 'Check', 'Plugins', 'File' ]
+		.map( ( title ) => (
+			<SettingsGroup key={ title } title={ title }>
+				<p>{ title }</p>
+			</SettingsGroup>
+		) )
+		.concat(
+			<SettingsGroup key="export" id="export" title="Export">
+				<p>Export rows</p>
+			</SettingsGroup>
+		);
+	const page = (
+		<PluginPage
+			title="Fair Test"
+			tabs={ [
+				{ id: 'overview', label: 'Overview', content: <Back /> },
+				{ id: 'tools', label: 'Tools', content: tools },
+			] }
+		/>
+	);
+	window.history.replaceState( null, '', '/?page=fair-test' );
+	render( page );
+	fireEvent.click(
+		screen.getByRole( 'button', { name: 'Open the export' } )
+	);
+	await screen.findByText( 'Export rows' );
+	expect( window.location.search ).toBe( '?page=fair-test&tab=tools' );
+	expect( window.location.hash ).toBe( '#export' );
+	const target = document.getElementById( 'export' )!;
+	expect( jumped.mock.contexts[ 0 ] ).toBe( target );
+	expect( target.ownerDocument.activeElement ).toBe( target );
+	expect(
+		screen
+			.getByRole( 'navigation', { name: 'Sections' } )
+			.querySelector( '[aria-current]' )?.textContent
+	).toBe( 'Export' );
+
+	// A reload with the link opens the group again; switching tabs drops it.
+	cleanup();
+	jumped.mockClear();
+	render( page );
+	await screen.findByText( 'Export rows' );
+	expect( jumped ).toHaveBeenCalledTimes( 1 );
+	fireEvent.click( screen.getByRole( 'tab', { name: 'Overview' } ) );
+	expect( window.location.hash ).toBe( '' );
+} );
+
+test( 'a malformed hash does not break the page', async () => {
+	window.history.replaceState( null, '', '/?page=fair-test#100%' );
+	render( <Page count={ 5 } /> );
+	expect(
+		await screen.findByRole( 'navigation', { name: 'Sections' } )
+	).toBeTruthy();
+	expect( screen.getByText( 'Row 5' ) ).toBeTruthy();
+	window.history.replaceState( null, '', '/?page=fair-test' );
 } );

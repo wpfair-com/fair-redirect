@@ -103,6 +103,7 @@ function Main() {
 					onChanged={ changed }
 				/>
 			),
+			width: 'narrow',
 		},
 	];
 	if ( canSettings ) {

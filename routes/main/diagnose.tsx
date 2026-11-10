@@ -1,5 +1,5 @@
 /**
- * Finding problems (#14): the URL tester and the check of all redirects. Shown on the Tools tab.
+ * Finding problems (#14): Test URL and the Health check of all redirects. Shown on the Tools tab.
  */
 import { useDispatch } from '@wordpress/data';
 import { useState } from '@wordpress/element';
@@ -16,7 +16,7 @@ import {
 import {
 	errorMessage,
 	ErrorNotice,
-	Panel,
+	SettingsGroup,
 	SkeletonBlock,
 	useCached,
 } from '../../src/patterns';
@@ -59,8 +59,9 @@ export function Tester() {
 	};
 	const bad = trace && [ 'loop', 'too_long' ].includes( trace.result );
 	return (
-		<Panel
-			title={ __( 'Test a URL', 'fair-redirect' ) }
+		<SettingsGroup
+			id="test-url"
+			title={ __( 'Test URL', 'fair-redirect' ) }
 			description={ __(
 				'Shows which redirects of Fair Redirect apply and where they lead. Runs on this site, no external service.',
 				'fair-redirect'
@@ -127,7 +128,7 @@ export function Tester() {
 					</Stack>
 				) }
 			</Stack>
-		</Panel>
+		</SettingsGroup>
 	);
 }
 
@@ -256,50 +257,55 @@ export function Health( { onChanged }: { onChanged: () => void } ) {
 		);
 	} else {
 		body = (
-			<ul className="fair-problems">
-				{ problems.map( ( problem ) => (
-					<li key={ `${ problem.type }-${ problem.id }` }>
-						<Stack direction="column" gap="xs">
-							<span className="fair-code">
-								{ problem.source }
-							</span>
-							<Text variant="body-sm" className="fair-muted">
-								{ problem.message }
-							</Text>
-						</Stack>
-						{ problem.fixable && (
-							<Button
-								variant="outline"
-								onClick={ () => shorten( problem ) }
-							>
-								{ __( 'Point to final URL', 'fair-redirect' ) }
-							</Button>
-						) }
-					</li>
-				) ) }
-			</ul>
+			<Stack direction="column" gap="sm">
+				<Text variant="body-md">
+					{ sprintf(
+						/* translators: %d: number of problems */
+						_n(
+							'%d redirect needs attention.',
+							'%d redirects need attention.',
+							problems.length,
+							'fair-redirect'
+						),
+						problems.length
+					) }
+				</Text>
+				<ul className="fair-problems">
+					{ problems.map( ( problem ) => (
+						<li key={ `${ problem.type }-${ problem.id }` }>
+							<Stack direction="column" gap="xs">
+								<span className="fair-code">
+									{ problem.source }
+								</span>
+								<Text variant="body-sm" className="fair-muted">
+									{ problem.message }
+								</Text>
+							</Stack>
+							{ problem.fixable && (
+								<Button
+									variant="outline"
+									onClick={ () => shorten( problem ) }
+								>
+									{ __(
+										'Point to final URL',
+										'fair-redirect'
+									) }
+								</Button>
+							) }
+						</li>
+					) ) }
+				</ul>
+			</Stack>
 		);
 	}
 	return (
-		<Panel
-			title={ __( 'Check', 'fair-redirect' ) }
-			description={
-				problems?.length
-					? sprintf(
-							/* translators: %d: number of problems */
-							_n(
-								'%d redirect needs attention.',
-								'%d redirects need attention.',
-								problems.length,
-								'fair-redirect'
-							),
-							problems.length
-						)
-					: __(
-							'Loops, chains, missing or failing targets, ended schedules and redirects that hide a page.',
-							'fair-redirect'
-						)
-			}
+		<SettingsGroup
+			id="health-check"
+			title={ __( 'Health check', 'fair-redirect' ) }
+			description={ __(
+				'Checks every redirect for loops, chains, missing or failing targets, ended schedules and pages it hides.',
+				'fair-redirect'
+			) }
 			actions={
 				<Button
 					variant="minimal"
@@ -315,6 +321,6 @@ export function Health( { onChanged }: { onChanged: () => void } ) {
 				{ body }
 				{ targetLine }
 			</Stack>
-		</Panel>
+		</SettingsGroup>
 	);
 }

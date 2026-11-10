@@ -314,7 +314,7 @@ export function SettingsTab( {
 							'fair-redirect'
 						),
 						__(
-							'Your server sends one request to each external target URL, without any visitor data. Targets that answer with an error show up in Tools, Check. Off sends nothing; you can still check by hand there.',
+							'Your server sends one request to each external target URL, without any visitor data. Targets that answer with an error show up in Tools, Health check. Off sends nothing; you can still check by hand there.',
 							'fair-redirect'
 						)
 					) }
