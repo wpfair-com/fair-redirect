@@ -146,14 +146,19 @@ export type SettingsForm = ReturnType< typeof useSettingsForm >;
 export function SettingsTab( {
 	form,
 	onChanged,
+	refresh,
 }: {
 	form: SettingsForm;
 	onChanged: () => void;
+	/** Bumped after every save and every change of the data; reloads the system information. */
+	refresh: number;
 } ) {
 	const { state, saved, draft, set, load, saveError, errors } = form;
 	const [ confirmDelete, setConfirmDelete ] = useState( false );
-	// Loaded when the tab opens, not with the page: it counts the rows of the plugin's tables.
-	const info = useCached( 'system-info', api.systemInfo );
+	// Loaded when the tab opens, not with the page: it counts the rows of the plugin's tables. Reloaded
+	// after a save or a cleared log, so the copied text is current. Not on `saved`: that also changes when
+	// the settings first load, which would ask twice when the page opens on this tab.
+	const info = useCached( 'system-info', api.systemInfo, [ refresh ] );
 	const [ roles, setRoles ] = useState< Record< string, string > >( {} );
 	// Country sources that carry a country on this request (Conditions::detected_sources()).
 	const [ detected, setDetected ] = useState< string[] >( [] );

@@ -601,6 +601,19 @@ test( 'settings: the system information loads with the tab and comes before the 
 	] );
 } );
 
+test( 'settings: the system information loads once when the tab opens and again after a save', async () => {
+	open( 'settings' );
+	await screen.findByRole( 'textbox', { name: 'System information' } );
+	const count = () =>
+		requested.filter( ( p ) => p === '/fair-redirect/v1/system-info' )
+			.length;
+	expect( count() ).toBe( 1 );
+	fireEvent.click( screen.getByRole( 'switch', { name: 'Log bots too' } ) );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
+	await waitFor( () => expect( stored.log_bots ).toBe( true ) );
+	await waitFor( () => expect( count() ).toBe( 2 ) );
+} );
+
 test( 'settings: a failed system information request shows the error and Try again loads it', async () => {
 	systemInfoFails = true;
 	open( 'settings' );
