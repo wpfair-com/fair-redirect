@@ -727,9 +727,7 @@ test( 'no "scan is off" notice while the settings load, with the weekly scan on,
 	open( 'broken-links' );
 	await screen.findByText( 'No scan yet' );
 	expect( screen.queryByText( 'The weekly scan is off.' ) ).toBeNull();
-	expect(
-		screen.getByText( /checked every week, or when you ask/ )
-	).toBeTruthy();
+	expect( screen.getByText( /checked only when you ask/ ) ).toBeTruthy();
 	cleanup();
 
 	settingsDenied = true;
@@ -756,9 +754,7 @@ test( 'the broken links tab scans the content', async () => {
 		screen.getByText( /1 link to another site is not checked/ )
 	).toBeTruthy();
 	// The scan is off: the notice explains it, the line under it only counts.
-	expect(
-		screen.queryByText( /checked every week, or when you ask/ )
-	).toBeNull();
+	expect( screen.queryByText( /checked only when you ask/ ) ).toBeNull();
 	// The scan starts once without links to other sites, then continues until it is done.
 	expect(
 		posts

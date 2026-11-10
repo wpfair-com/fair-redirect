@@ -431,15 +431,15 @@ export function BrokenLinks( {
 								? sprintf(
 										/* translators: %s: number of links to other sites */
 										_n(
-											'%s link to another site is not checked. Links to other sites are checked every week, or when you ask.',
-											'%s links to other sites are not checked. Links to other sites are checked every week, or when you ask.',
+											'%s link to another site is not checked. Links to other sites are checked only when you ask, or every week if you turn it on in the settings.',
+											'%s links to other sites are not checked. Links to other sites are checked only when you ask, or every week if you turn it on in the settings.',
 											externalWaiting,
 											'fair-redirect'
 										),
 										formatNumber( externalWaiting )
 									)
 								: __(
-										'Links to other sites are checked every week, or when you ask.',
+										'Links to other sites are checked only when you ask, or every week if you turn it on in the settings.',
 										'fair-redirect'
 									) }
 						</Text>
