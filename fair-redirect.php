@@ -26,6 +26,7 @@ require_once __DIR__ . '/src/schema.php';
 require_once __DIR__ . '/src/plugin.php';
 
 register_activation_hook( __FILE__, 'fair_redirect_activate' );
+register_deactivation_hook( __FILE__, 'fair_redirect_deactivate' );
 
 // Translations bundled in languages/ (`pnpm i18n`): for paid plugins, and for free ones until WordPress.org
 // has language packs. For PHP strings a language pack in wp-content/languages takes precedence.
