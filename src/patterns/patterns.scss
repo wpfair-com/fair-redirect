@@ -194,8 +194,8 @@ body:has(.fair-plugin),
 	&.is-highlighted,
 	&.is-highlighted:focus {
 		border-radius: var(--fair-radius);
-		outline: 2px solid var(--wpds-color-background-interactive-brand-strong);
-		outline-offset: 4px;
+		outline: var(--wpds-border-width-focus) solid var(--wpds-color-background-interactive-brand-strong);
+		outline-offset: var(--wpds-dimension-gap-xs);
 
 		@media (prefers-reduced-motion: no-preference) {
 			animation: fair-highlight 2s ease-out forwards;

@@ -77,6 +77,8 @@ let slowApache = false;
 let stillActive = false;
 // Steps of the link scan the fake has answered (#89).
 let linkSteps = 0;
+// Only links that pass a redirect: every broken link was fixed.
+let onlyRedirectLinks = false;
 // /wp/v2/settings answers 403, as for a user without manage_options.
 let settingsDenied = false;
 // fair-redirect/v1/system-info fails once, as on a dropped connection.
@@ -369,7 +371,7 @@ const handler = async ( options: APIFetchOptions ) => {
 	if ( path === '/fair-redirect/v1/links' ) {
 		const done = linkSteps > 1;
 		return {
-			items: done
+			items: ( done
 				? [
 						{
 							id: 5,
@@ -411,7 +413,10 @@ const handler = async ( options: APIFetchOptions ) => {
 							},
 						},
 					]
-				: [],
+				: []
+			).filter(
+				( item ) => ! onlyRedirectLinks || item.problem === 'redirect'
+			),
 			summary: {
 				links: done ? 4 : 0,
 				urls: done ? 4 : 0,
@@ -464,6 +469,7 @@ beforeEach( () => {
 	keepPrefix = false;
 	tracing = false;
 	linkSteps = 0;
+	onlyRedirectLinks = false;
 	systemInfoFails = false;
 	requested = [];
 	apiFetch.setFetchHandler( handler );
@@ -1050,4 +1056,16 @@ test( 'one scan button: the checkbox adds the links to other sites', async () =>
 		{ start: true, external: true },
 		{ start: false, external: true },
 	] );
+} );
+
+test( 'when every broken link is fixed, the list says so instead of "No items match"', async () => {
+	onlyRedirectLinks = true;
+	open( 'broken-links' );
+	await screen.findByText( 'No scan yet' );
+	fireEvent.click(
+		( await screen.findAllByRole( 'button', { name: 'Scan links' } ) )[ 0 ]
+	);
+	expect( await screen.findByText( 'No broken links' ) ).toBeTruthy();
+	expect( screen.queryByText( 'No items match' ) ).toBeNull();
+	onlyRedirectLinks = false;
 } );

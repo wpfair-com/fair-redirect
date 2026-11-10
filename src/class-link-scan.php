@@ -1003,7 +1003,7 @@ class Link_Scan {
 	 */
 	public static function problems( int $limit = 5000 ): array {
 		global $wpdb;
-		// The same rule as problem(), in SQL.
+		// The same rule as problem(), in SQL; the REST list then drops the plugin's own short links.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
 		return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE (status = %d OR status IN (404, 410, 451) OR status >= 500 OR (internal = 1 AND status BETWEEN 300 AND 399)) ORDER BY checked IS NULL, checked DESC, id LIMIT %d', self::table(), Target_Check::NO_ANSWER, $limit ), ARRAY_A );
 	}

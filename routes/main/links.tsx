@@ -261,15 +261,18 @@ export function BrokenLinks( {
 				<Stack direction="column" gap="xs">
 					<EditLink item={ item }>
 						<span className="fair-code">{ item.url }</span>
-						<VisuallyHidden>
-							{ ' ' +
-								sprintf(
-									/* translators: %s: title of the post or menu the link is in */
-									__( 'Edit %s', 'fair-redirect' ),
-									item.found_in.title ||
-										__( '(no title)', 'fair-redirect' )
-								) }
-						</VisuallyHidden>
+						{ /* Only a real link says which post it edits. */ }
+						{ item.found_in.edit_url && (
+							<VisuallyHidden>
+								{ ' ' +
+									sprintf(
+										/* translators: %s: title of the post or menu the link is in */
+										__( 'Edit %s', 'fair-redirect' ),
+										item.found_in.title ||
+											__( '(no title)', 'fair-redirect' )
+									) }
+							</VisuallyHidden>
+						) }
 					</EditLink>
 					{ item.location && (
 						<Text variant="body-sm" className="fair-muted">

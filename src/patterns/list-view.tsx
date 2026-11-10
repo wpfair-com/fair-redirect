@@ -77,42 +77,55 @@ export function ListView< Item >( {
 		return <SkeletonBlock rows={ Math.min( view.perPage ?? 10, 10 ) } />;
 	}
 
-	// No items at all: say why and offer the first step. Items but no match: offer to clear the search.
-	const empty = items.length ? (
-		<EmptyState.Root>
-			<EmptyState.Icon icon={ searchIcon } />
-			<EmptyState.Title>
-				{ __( 'No items match', 'fair-redirect' ) }
-			</EmptyState.Title>
-			<EmptyState.Description>
-				{ __(
-					'Change the search or the filters to see more.',
-					'fair-redirect'
-				) }
-			</EmptyState.Description>
-			<EmptyState.Actions>
-				<Button
-					variant="outline"
-					onClick={ () =>
-						setView( { ...view, search: '', filters: [], page: 1 } )
-					}
-				>
-					{ __( 'Clear search and filters', 'fair-redirect' ) }
-				</Button>
-			</EmptyState.Actions>
-		</EmptyState.Root>
-	) : (
-		<EmptyState.Root>
-			<EmptyState.Icon icon={ inbox } />
-			<EmptyState.Title>{ emptyTitle }</EmptyState.Title>
-			<EmptyState.Description>
-				{ emptyDescription }
-			</EmptyState.Description>
-			<EmptyState.Actions>
-				<Button onClick={ onEmptyAction }>{ emptyActionLabel }</Button>
-			</EmptyState.Actions>
-		</EmptyState.Root>
-	);
+	// The user's own search or filters hide every row: offer to clear them. Otherwise, also when the default
+	// view hides every row (all broken links fixed), say why the list is empty and offer the first step.
+	const narrowed =
+		( view.search ?? '' ) !== ( defaultView.search ?? '' ) ||
+		JSON.stringify( view.filters ?? [] ) !==
+			JSON.stringify( defaultView.filters ?? [] );
+	const empty =
+		items.length && narrowed ? (
+			<EmptyState.Root>
+				<EmptyState.Icon icon={ searchIcon } />
+				<EmptyState.Title>
+					{ __( 'No items match', 'fair-redirect' ) }
+				</EmptyState.Title>
+				<EmptyState.Description>
+					{ __(
+						'Change the search or the filters to see more.',
+						'fair-redirect'
+					) }
+				</EmptyState.Description>
+				<EmptyState.Actions>
+					<Button
+						variant="outline"
+						onClick={ () =>
+							setView( {
+								...view,
+								search: '',
+								filters: [],
+								page: 1,
+							} )
+						}
+					>
+						{ __( 'Clear search and filters', 'fair-redirect' ) }
+					</Button>
+				</EmptyState.Actions>
+			</EmptyState.Root>
+		) : (
+			<EmptyState.Root>
+				<EmptyState.Icon icon={ inbox } />
+				<EmptyState.Title>{ emptyTitle }</EmptyState.Title>
+				<EmptyState.Description>
+					{ emptyDescription }
+				</EmptyState.Description>
+				<EmptyState.Actions>
+					<Button onClick={ onEmptyAction }>
+						{ emptyActionLabel }
+					</Button>
+				</EmptyState.Actions>
+			</EmptyState.Root>
+		);
 
 	return (
 		<div className="fair-list">

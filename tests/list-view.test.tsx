@@ -65,15 +65,12 @@ test( 'without items it says why and offers the one action', () => {
 	expect( clicked ).toBe( 1 );
 } );
 
-test( 'a search without match offers to clear it', () => {
-	render(
-		<ListView< Row >
-			items={ ROWS }
-			{ ...props }
-			defaultView={ { ...VIEW, search: 'nothing like this' } }
-		/>
-	);
-	expect( screen.getByText( 'No items match' ) ).toBeTruthy();
+test( 'a search without match offers to clear it', async () => {
+	render( <ListView< Row > items={ ROWS } { ...props } /> );
+	fireEvent.change( screen.getByRole( 'searchbox' ), {
+		target: { value: 'nothing like this' },
+	} );
+	expect( await screen.findByText( 'No items match' ) ).toBeTruthy();
 	fireEvent.click(
 		screen.getByRole( 'button', { name: 'Clear search and filters' } )
 	);
@@ -165,4 +162,15 @@ test( 'rows that are gone leave the controlled selection', () => {
 	expect( changes.at( -1 ) ).toEqual( [ '1' ] );
 	rerender( list( [] ) );
 	expect( changes.at( -1 ) ).toEqual( [] );
+} );
+
+test( 'rows hidden only by the default view show the empty state, not "No items match"', () => {
+	render(
+		<ListView< Row >
+			items={ ROWS }
+			{ ...props }
+			defaultView={ { ...VIEW, search: 'nothing like this' } }
+		/>
+	);
+	expect( screen.queryByText( 'No items match' ) ).toBeNull();
 } );
