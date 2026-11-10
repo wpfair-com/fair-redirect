@@ -25,7 +25,7 @@ Requires WordPress 7.0 and PHP 8.2 or later.
 - **Troubleshooting:** a redirect trace that records, for 15 to 60 minutes, every redirect of the site with the plugin, theme or WordPress function that sent it. A URL tester, and a check for loops, chains, missing targets, ended schedules and redirects that hide a page; on request or once a week it also asks external targets whether they still answer.
 - **Import and export:** from 27 redirect, SEO and link plugins (list below), and as CSV or JSON. Export as CSV or JSON, or all or chosen redirects as Apache (`.htaccess`) or Nginx rules that answer exactly like the plugin; what a web server cannot do the same way is left out with the reason.
 - **For developers:** WP-CLI commands, a REST API and hooks (see below).
-- **Languages:** English, and German in both the informal (du) and the formal (Sie) form.
+- **Languages:** English, German (informal and formal), Spanish, French, Italian, Dutch, Brazilian Portuguese, Japanese, Polish and Russian, inside the plugin.
 
 | Overview | Short links | 404 errors |
 |---|---|---|

@@ -698,7 +698,7 @@ export function SettingsTab( {
 							'fair-redirect'
 						) }
 						confirmWord={
-							/* translators: a short word the user types to confirm; in capitals where the script has them */
+							/* translators: a short word the user types to confirm; in the same case as the English source (lowercase) */
 							__( 'clear', 'fair-redirect' )
 						}
 						onConfirm={ async () => {
@@ -721,7 +721,7 @@ export function SettingsTab( {
 							'fair-redirect'
 						) }
 						confirmWord={
-							/* translators: a short word the user types to confirm; in capitals where the script has them */
+							/* translators: a short word the user types to confirm; in the same case as the English source (lowercase) */
 							__( 'delete', 'fair-redirect' )
 						}
 						onConfirm={ async () => {
@@ -747,7 +747,7 @@ export function SettingsTab( {
 					) }
 					confirmLabel={ __( 'Turn on deletion', 'fair-redirect' ) }
 					confirmWord={
-						/* translators: a short word the user types to confirm; in capitals where the script has them */
+						/* translators: a short word the user types to confirm; in the same case as the English source (lowercase) */
 						__( 'delete', 'fair-redirect' )
 					}
 					onConfirm={ () => set( { delete_data: true } ) }
