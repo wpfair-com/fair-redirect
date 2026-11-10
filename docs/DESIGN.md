@@ -15,7 +15,7 @@ Prototypes and their notes: `boilerplate-test-ak`, `docs/themes/theme-2/` and `r
 ## Page anatomy
 
 1. **Header**, dark (`--fair-head-bg`): title = product name, subtitle = one sentence of benefit, at most 2 state badges, at most 1 primary and 1 secondary action. Title and subtitle get light colors; outline and minimal buttons get light text and borders through redefined interactive tokens; the filled primary button and the badges keep their native colors.
-2. **Tab band**, white: 2 to 6 tabs, nouns, settings last. Inactive tabs in secondary grey, the active tab semibold with a 3 px line in the primary color. The active tab is in the URL (`&tab=`).
+2. **Tab band**, white: 2 to 7 tabs, nouns, one per main function, settings last. Inactive tabs in secondary grey, the active tab semibold with a 3 px line in the primary color. The active tab is in the URL (`&tab=`).
 3. **Canvas**, light grey (`--fair-canvas`): the scrolling content. Each block of content is a card.
 4. **Cards**, white, no border, `--fair-radius`, `--fair-shadow`. A `Panel` is a card with a classic head: light grey band (`--wpds-color-background-surface-neutral-weak`) with title, one sentence and at most one action, a line below, then the white body. `SettingsGroup` is a Panel with setting rows.
 5. **Notices** keep their native colors but have no border and the card radius. **Links** are native WordPress links: primary blue, underlined, native hover; also the Documentation and Support links in the tab bar.

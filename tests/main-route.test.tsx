@@ -681,8 +681,35 @@ test( 'a redirect opens its source in a new tab with one click', async () => {
 	}
 } );
 
-test( 'the 404 tab scans the content for broken links next to the log', async () => {
+test( 'the 404 tab shows only the 404 log, broken links have their own tab', async () => {
 	open( 'errors' );
+	expect( await screen.findByText( 'No 404 errors' ) ).toBeTruthy();
+	expect( screen.queryByText( 'No scan yet' ) ).toBeNull();
+	expect( screen.queryByRole( 'button', { name: 'Scan links' } ) ).toBeNull();
+	expect(
+		screen.getAllByRole( 'tab' ).map( ( tab ) => tab.textContent )
+	).toEqual( [
+		'Overview',
+		'Redirects',
+		'404 errors',
+		'Broken links',
+		'Short links',
+		'Tools',
+		'Settings',
+	] );
+} );
+
+test( 'the broken links tab sends to the settings while the weekly scan is off', async () => {
+	open( 'broken-links' );
+	expect( await screen.findByText( 'The weekly scan is off.' ) ).toBeTruthy();
+	fireEvent.click( screen.getByRole( 'button', { name: 'Open settings' } ) );
+	expect( screen.getByRole( 'tab', { selected: true } ).textContent ).toBe(
+		'Settings'
+	);
+} );
+
+test( 'the broken links tab scans the content', async () => {
+	open( 'broken-links' );
 	expect( await screen.findByText( 'No scan yet' ) ).toBeTruthy();
 	const buttons = await screen.findAllByRole( 'button', {
 		name: 'Scan links',
