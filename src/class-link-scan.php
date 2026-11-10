@@ -976,16 +976,22 @@ class Link_Scan {
 
 	/**
 	 * What a link's answer means: broken (no answer, not found, gone, unavailable, server error), redirect
-	 * (an internal link that redirects), or '' when it works or was not checked. External redirects work.
+	 * (an internal link that redirects), or '' when it works or was not checked. External redirects work,
+	 * and so do the site's own short links: they redirect by design, to count clicks (#110).
 	 *
-	 * @param int  $status   Stored answer.
-	 * @param bool $internal Internal link.
+	 * @param int    $status   Stored answer.
+	 * @param bool   $internal Internal link.
+	 * @param string $url      The link's URL; without it a short link counts as a redirect.
 	 */
-	public static function problem( int $status, bool $internal ): string {
+	public static function problem( int $status, bool $internal, string $url = '' ): string {
 		if ( Target_Check::broken( $status ) || 451 === $status ) {
 			return 'broken';
 		}
-		return $internal && $status >= 300 && $status < 400 ? 'redirect' : '';
+		if ( ! $internal || $status < 300 || $status >= 400 ) {
+			return '';
+		}
+		$prefix = '/' . fair_redirect_get_settings()['short_prefix'] . '/';
+		return '' !== $url && str_starts_with( strtolower( Path::split( $url )['path'] ), $prefix ) ? '' : 'redirect';
 	}
 
 	/**
@@ -997,19 +1003,20 @@ class Link_Scan {
 	 */
 	public static function problems( int $limit = 5000 ): array {
 		global $wpdb;
-		// The same rule as problem(), in SQL.
+		// The same rule as problem(), in SQL; the REST list then drops the plugin's own short links.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
 		return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE (status = %d OR status IN (404, 410, 451) OR status >= 500 OR (internal = 1 AND status BETWEEN 300 AND 399)) ORDER BY checked IS NULL, checked DESC, id LIMIT %d', self::table(), Target_Check::NO_ANSWER, $limit ), ARRAY_A );
 	}
 
 	/**
-	 * Links with a problem that are not ignored: the number on the Overview.
+	 * Broken links that are not ignored: the number on the Overview, the same links the Broken links tab
+	 * opens on. Internal links that pass a redirect sit under their own filter there and are not counted (#110).
 	 */
 	public static function open_count(): int {
 		global $wpdb;
-		// The rule of problems(), without the ignored links.
+		// The broken half of the rule of problems(), without the ignored links.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, count.
-		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE ignored = 0 AND (status = %d OR status IN (404, 410, 451) OR status >= 500 OR (internal = 1 AND status BETWEEN 300 AND 399))', self::table(), Target_Check::NO_ANSWER ) );
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE ignored = 0 AND (status = %d OR status IN (404, 410, 451) OR status >= 500)', self::table(), Target_Check::NO_ANSWER ) );
 	}
 
 	/**

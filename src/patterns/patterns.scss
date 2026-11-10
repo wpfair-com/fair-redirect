@@ -188,6 +188,30 @@ body:has(.fair-plugin),
 	&:focus {
 		outline: none;
 	}
+
+	// A link from elsewhere jumped here (highlight() in core.tsx): a ring in the primary colour for a moment,
+	// fading out unless the user asked for reduced motion.
+	&.is-highlighted,
+	&.is-highlighted:focus {
+		border-radius: var(--fair-radius);
+		outline: var(--wpds-border-width-focus) solid var(--wpds-color-background-interactive-brand-strong);
+		outline-offset: var(--wpds-dimension-gap-xs);
+
+		@media (prefers-reduced-motion: no-preference) {
+			animation: fair-highlight 2s ease-out forwards;
+		}
+	}
+}
+
+@keyframes fair-highlight {
+	0%,
+	70% {
+		outline-color: var(--wpds-color-background-interactive-brand-strong);
+	}
+
+	100% {
+		outline-color: transparent;
+	}
 }
 
 .fair-plugin__panel {

@@ -364,6 +364,34 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$this->assertSame( 'redirect', Link_Scan::problem( (int) $row['status'], true ), 'Checked again right away.' );
 		// Other broken links wait for the next check, but stay in the list with their last answer.
 		$this->assertContains( home_url( '/other-lost/' ), array_column( Link_Scan::problems(), 'url' ) );
+		$this->assertSame( 1, Link_Scan::open_count(), 'The redirected link no longer counts as open (#110), the other one does.' );
+	}
+
+	public function test_own_short_links_are_no_problem(): void {
+		Redirect_Store::insert(
+			array(
+				'source' => 'partner',
+				'kind'   => 'short',
+				'target' => 'https://example.com/',
+			)
+		);
+		self::factory()->post->create( array( 'post_content' => '<a href="/go/partner">a</a> <a href="/go/missing">b</a> <a href="/moved/">c</a>' ) );
+		$this->answers[ home_url( '/go/missing' ) ] = 404;
+		$this->answers[ home_url( '/moved/' ) ]     = array( 301, home_url( '/new/' ) );
+		$this->scan();
+
+		$items = $this->rest( 'GET', '/links' )->get_data()['items'];
+		// Same pairs in any order: the list sorts by the time of the check.
+		$this->assertEquals(
+			array(
+				home_url( '/go/missing' ) => 'broken',
+				home_url( '/moved/' )     => 'redirect',
+			),
+			array_column( $items, 'problem', 'url' ),
+			'A short link redirects by design; a missing one below the prefix is still broken.'
+		);
+		$this->assertSame( '', Link_Scan::problem( 307, true, home_url( '/go/partner' ) ) );
+		$this->assertSame( 1, Link_Scan::open_count(), 'Only the broken link counts on the Overview.' );
 	}
 
 	public function test_the_check_request_counts_no_hit_and_logs_no_404(): void {

@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, expect, test, vi } from 'vitest';
-import { PluginPage, SettingsGroup, useGoToTab } from '../src/patterns';
+import {
+	HIGHLIGHT_MS,
+	highlight,
+	PluginPage,
+	SettingsGroup,
+	useGoToTab,
+} from '../src/patterns';
 
 beforeAll( () => {
 	globalThis.ResizeObserver ??= class {
@@ -120,6 +126,8 @@ test( 'a link to a group opens its tab and jumps to it, also on load', async () 
 	const target = document.getElementById( 'export' )!;
 	expect( jumped.mock.contexts[ 0 ] ).toBe( target );
 	expect( target.ownerDocument.activeElement ).toBe( target );
+	// Arrived from elsewhere: the group is marked for a moment.
+	expect( target.classList.contains( 'is-highlighted' ) ).toBe( true );
 	expect(
 		screen
 			.getByRole( 'navigation', { name: 'Sections' } )
@@ -144,4 +152,14 @@ test( 'a malformed hash does not break the page', async () => {
 	).toBeTruthy();
 	expect( screen.getByText( 'Row 5' ) ).toBeTruthy();
 	window.history.replaceState( null, '', '/?page=fair-test' );
+} );
+
+test( 'highlight marks an element for a moment', () => {
+	vi.useFakeTimers();
+	const el = document.createElement( 'section' );
+	highlight( el );
+	expect( el.classList.contains( 'is-highlighted' ) ).toBe( true );
+	vi.advanceTimersByTime( HIGHLIGHT_MS );
+	expect( el.classList.contains( 'is-highlighted' ) ).toBe( false );
+	vi.useRealTimers();
 } );

@@ -409,6 +409,21 @@ export const SETTINGS_NAV_MIN = 5;
 
 type Group = { id: string; title: string };
 
+/** How long a group stays marked after a link from elsewhere jumped to it. */
+export const HIGHLIGHT_MS = 2000;
+
+/**
+ * Marks an element for a moment with a ring in the primary colour (class `is-highlighted`, patterns.scss),
+ * so the user sees where a link from elsewhere led. Without motion the ring comes and goes without a fade.
+ */
+export function highlight( el: Element | null | undefined ) {
+	el?.classList.add( 'is-highlighted' );
+	window.setTimeout(
+		() => el?.classList.remove( 'is-highlighted' ),
+		HIGHLIGHT_MS
+	);
+}
+
 /** Scrolls a SettingsGroup of the page body to the top and moves keyboard focus there. */
 function scrollToGroup( body: Element | null | undefined, id: string ) {
 	// Inside the page body only: another element with the same id elsewhere in wp-admin is not ours.
@@ -425,6 +440,7 @@ function scrollToGroup( body: Element | null | undefined, id: string ) {
 		block: 'start',
 	} );
 	el?.focus( { preventScroll: true } );
+	return el;
 }
 
 /**
@@ -466,7 +482,8 @@ function SettingsNav() {
 				const hash = window.location.hash.slice( 1 );
 				const target = found.find( ( group ) => group.id === hash );
 				if ( target ) {
-					scrollToGroup( body, target.id );
+					// Arrived from elsewhere (a notice, another tab): show which group the link meant.
+					highlight( scrollToGroup( body, target.id ) );
 					jumped.current = Date.now();
 					setActive( target.id );
 				}

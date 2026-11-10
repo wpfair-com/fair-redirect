@@ -301,6 +301,8 @@ export function SettingsTab( {
 				</SettingsGroup>
 
 				<SettingsGroup
+					// The Broken links tab links here when the weekly scan is off.
+					id="weekly-checks"
 					title={ __( 'Weekly checks', 'fair-redirect' ) }
 					description={ __(
 						'Whether the URLs your redirects, short links and content lead to still answer.',

@@ -1,13 +1,24 @@
 /**
  * Broken links (#89): links and images in posts, pages and menus that end in an error or, inside the site,
- * in a redirect. Its own tab, with the same redirect drawer as the 404 log.
+ * in a redirect. Its own tab, with the same redirect drawer as the 404 log. The list opens on the broken
+ * ones; links that pass a redirect, such as one just created here, sit under their own filter (#110).
  */
 import { useDispatch } from '@wordpress/data';
 import { useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { arrowRight, pencil, unseen, update } from '@wordpress/icons';
 import { store as noticesStore } from '@wordpress/notices';
-import { Badge, Button, Notice, Stack, Text } from '@wordpress/ui';
+import {
+	Badge,
+	Button,
+	CheckboxControl,
+	Link,
+	Notice,
+	Stack,
+	Text,
+	VisuallyHidden,
+} from '@wordpress/ui';
+import type { ReactNode, SyntheticEvent } from 'react';
 import {
 	errorMessage,
 	ErrorNotice,
@@ -21,7 +32,6 @@ import type { Action, Field, View } from '../../src/patterns';
 import { api } from './api';
 import type { BrokenLink, LinkScanState } from './api';
 import { RedirectDrawer } from './redirect-drawer';
-import { RowTitle } from './row-title';
 
 /** A redirect helps only a link of this site that ends in an error. */
 const canRedirect = ( item: BrokenLink ) =>
@@ -33,9 +43,38 @@ const STATE = [
 ];
 
 const PLACE = [
-	{ value: 'internal', label: __( 'This site', 'fair-redirect' ) },
-	{ value: 'external', label: __( 'Other sites', 'fair-redirect' ) },
+	{ value: 'internal', label: __( 'Internal', 'fair-redirect' ) },
+	{ value: 'external', label: __( 'External', 'fair-redirect' ) },
 ];
+
+const PROBLEM = [
+	{ value: 'broken', label: __( 'Broken', 'fair-redirect' ) },
+	{ value: 'redirect', label: __( 'Passes a redirect', 'fair-redirect' ) },
+];
+
+// A click on a row also selects it in DataViews; the links keep their click.
+const stop = ( event: SyntheticEvent ) => event.stopPropagation();
+
+/**
+ * Opens the editor of the post or menu the link was found in, in a new tab: broken links are fixed one
+ * post after another. Plain text when there is nothing to edit.
+ */
+export function EditLink( {
+	item,
+	children,
+}: {
+	item: BrokenLink;
+	children: ReactNode;
+} ) {
+	if ( ! item.found_in.edit_url ) {
+		return <span>{ children }</span>;
+	}
+	return (
+		<Link href={ item.found_in.edit_url } openInNewTab onClick={ stop }>
+			{ children }
+		</Link>
+	);
+}
 
 /** What the answer of a link means, in words. */
 export const answerLabel = ( link: BrokenLink ): string => {
@@ -71,7 +110,10 @@ const VIEW: View = {
 	sort: { field: 'answer', direction: 'asc' },
 	page: 1,
 	perPage: 20,
-	filters: [ { field: 'state', operator: 'isAny', value: [ 'open' ] } ],
+	filters: [
+		{ field: 'state', operator: 'isAny', value: [ 'open' ] },
+		{ field: 'problem', operator: 'isAny', value: [ 'broken' ] },
+	],
 	layout: { density: 'balanced' },
 };
 
@@ -112,10 +154,12 @@ export function BrokenLinks( {
 	const data = cached.data;
 	const [ scanning, setScanning ] = useState< LinkScanState | null >( null );
 	const [ fixing, setFixing ] = useState< BrokenLink[] >( [] );
+	// Links to other sites cost one request each, so they are checked only when the user asks.
+	const [ external, setExternal ] = useState( false );
 	// One scan at a time: every button and the empty state go through here, before the first answer too.
 	const busy = useRef( false );
 
-	const scan = async ( external: boolean ) => {
+	const scan = async () => {
 		if ( busy.current ) {
 			return;
 		}
@@ -215,15 +259,21 @@ export function BrokenLinks( {
 			enableGlobalSearch: true,
 			render: ( { item } ) => (
 				<Stack direction="column" gap="xs">
-					<RowTitle
-						onOpen={
-							canRedirect( item )
-								? () => setFixing( [ item ] )
-								: undefined
-						}
-					>
+					<EditLink item={ item }>
 						<span className="fair-code">{ item.url }</span>
-					</RowTitle>
+						{ /* Only a real link says which post it edits. */ }
+						{ item.found_in.edit_url && (
+							<VisuallyHidden>
+								{ ' ' +
+									sprintf(
+										/* translators: %s: title of the post or menu the link is in */
+										__( 'Edit %s', 'fair-redirect' ),
+										item.found_in.title ||
+											__( '(no title)', 'fair-redirect' )
+									) }
+							</VisuallyHidden>
+						) }
+					</EditLink>
 					{ item.location && (
 						<Text variant="body-sm" className="fair-muted">
 							{ sprintf(
@@ -260,14 +310,10 @@ export function BrokenLinks( {
 			getValue: ( { item } ) => item.found_in.title,
 			render: ( { item } ) => (
 				<Stack direction="column" gap="xs">
-					{ item.found_in.edit_url ? (
-						<a href={ item.found_in.edit_url }>
-							{ item.found_in.title ||
-								__( '(no title)', 'fair-redirect' ) }
-						</a>
-					) : (
-						<span>{ item.found_in.title }</span>
-					) }
+					<EditLink item={ item }>
+						{ item.found_in.title ||
+							__( '(no title)', 'fair-redirect' ) }
+					</EditLink>
 					{ ( item.field || item.kind === 'image' ) && (
 						<Text variant="body-sm" className="fair-muted">
 							{ [
@@ -291,6 +337,14 @@ export function BrokenLinks( {
 			filterBy: { operators: [ 'isAny' ] },
 			getValue: ( { item } ) =>
 				item.internal ? 'internal' : 'external',
+		},
+		{
+			id: 'problem',
+			label: __( 'Problem', 'fair-redirect' ),
+			type: 'text',
+			elements: PROBLEM,
+			filterBy: { operators: [ 'isAny' ] },
+			getValue: ( { item } ) => item.problem,
 		},
 		{
 			id: 'state',
@@ -320,7 +374,7 @@ export function BrokenLinks( {
 			icon: pencil,
 			isEligible: ( item ) => !! item.found_in.edit_url,
 			callback: ( [ item ] ) => {
-				window.location.href = item.found_in.edit_url;
+				window.open( item.found_in.edit_url, '_blank', 'noopener' );
 			},
 		},
 		{
@@ -360,8 +414,8 @@ export function BrokenLinks( {
 			) }
 			actions={
 				<Button
-					variant="outline"
-					onClick={ () => scan( false ) }
+					variant="solid"
+					onClick={ scan }
 					loading={ !! scanning }
 					disabled={ !! scanning }
 				>
@@ -384,7 +438,9 @@ export function BrokenLinks( {
 						<Notice.Actions>
 							<Button
 								variant="outline"
-								onClick={ () => goTo( 'settings' ) }
+								onClick={ () =>
+									goTo( 'settings', 'weekly-checks' )
+								}
 							>
 								{ __( 'Open settings', 'fair-redirect' ) }
 							</Button>
@@ -405,16 +461,16 @@ export function BrokenLinks( {
 					</Text>
 				) }
 				{ state?.local && (
-					<Notice.Root intent="warning">
+					<Notice.Root intent="info">
 						<Notice.Title>
 							{ __(
-								'Your site did not answer its own requests.',
+								'Your site could not open its own pages.',
 								'fair-redirect'
 							) }
 						</Notice.Title>
 						<Notice.Description>
 							{ __(
-								'Fair Redirect checked the links within this site without visiting them. Redirects of other plugins are not seen, and links to author, date or search pages may show as not found. Tools, Site Health shows whether loopback requests work.',
+								'This is common on local test sites and usually works on a live site. Fair Redirect checked the links within this site from its own data instead. Redirects of other plugins are not seen, and some links may show as not found.',
 								'fair-redirect'
 							) }
 						</Notice.Description>
@@ -455,17 +511,21 @@ export function BrokenLinks( {
 									) }
 						</Text>
 					) }
-					<Button
-						variant="outline"
-						onClick={ () => scan( true ) }
-						loading={ !! scanning?.external }
-						disabled={ !! scanning }
-					>
-						{ __(
-							'Scan with links to other sites',
+					<CheckboxControl
+						label={ __(
+							'Also check links to other sites',
 							'fair-redirect'
 						) }
-					</Button>
+						description={ __(
+							'Slower: one request to each linked site, when you click Scan links.',
+							'fair-redirect'
+						) }
+						checked={ external }
+						disabled={ !! scanning }
+						onCheckedChange={ ( checked: boolean ) =>
+							setExternal( checked )
+						}
+					/>
 				</Stack>
 				{ cached.error && ! data ? (
 					<ErrorNotice
@@ -497,7 +557,7 @@ export function BrokenLinks( {
 									)
 						}
 						emptyActionLabel={ __( 'Scan links', 'fair-redirect' ) }
-						onEmptyAction={ () => scan( false ) }
+						onEmptyAction={ scan }
 					/>
 				) }
 			</Stack>
