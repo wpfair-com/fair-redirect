@@ -905,9 +905,20 @@ test( 'settings: turning on Delete redirects asks for the typed word; Cancel and
 	const remove = await screen.findByRole( 'switch', {
 		name: 'Delete redirects when the plugin is deleted',
 	} );
+	// Switch and dialog name the same data; the section says what happens while the plugin is off (#108).
+	const list = 'redirects, short links, 404 log, statistics and settings';
+	expect( document.body.textContent ).toContain(
+		`deleting Fair Redirect removes its ${ list }`
+	);
+	expect( document.body.textContent ).toContain(
+		'While Fair Redirect is deactivated, its redirects and short links do not work.'
+	);
 	fireEvent.click( remove );
 	let dialog = await screen.findByRole( 'alertdialog' );
-	expect( dialog.textContent ).toContain( 'removed for good' );
+	expect( dialog.textContent ).toContain( `${ list } are removed for good` );
+	expect( dialog.textContent ).toContain(
+		'This takes effect when you save the settings.'
+	);
 	fireEvent.click(
 		within( dialog ).getByRole( 'button', { name: 'Cancel' } )
 	);
