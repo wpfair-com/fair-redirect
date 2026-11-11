@@ -68,8 +68,8 @@ export function RowTitle( {
 				</a>
 			) }
 			{ icon && (
-				<button
-					type="button"
+				<Button
+					variant="unstyled"
 					className="fair-row-title__open"
 					aria-label={ icon.label }
 					title={ icon.label }
@@ -79,7 +79,7 @@ export function RowTitle( {
 					} }
 				>
 					<Icon icon={ icon.icon } size={ 16 } />
-				</button>
+				</Button>
 			) }
 		</span>
 	);
