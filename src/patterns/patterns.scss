@@ -527,5 +527,8 @@ body:has(.fair-plugin),
 // Tour (#139): one width for every step, so the box does not jump between a short and a long text, and
 // the text wraps into a few readable lines instead of one long one.
 .fair-tour {
-	inline-size: min(24rem, calc(100vw - 2 * var(--wpds-dimension-padding-2xl)));
+	inline-size: min(
+		var(--wpds-dimension-surface-width-md),
+		calc(100vw - 2 * var(--wpds-dimension-padding-2xl))
+	);
 }
