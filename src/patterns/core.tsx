@@ -210,17 +210,17 @@ export function PluginPage( {
 							<SettingsNav />
 							{ /* One tab has no tab list, so its content is a plain region, not an orphaned tab panel. */ }
 							{ tabs.length > 1 ? (
-								tabs
-									.filter( ( tab ) => ! tab.href )
-									.map( ( tab ) => (
-										<Tabs.Panel
-											key={ tab.id }
-											value={ tab.id }
-											className={ `fair-plugin__panel fair-plugin__panel--${ tab.width ?? 'full' }` }
-										>
-											{ tab.content }
-										</Tabs.Panel>
-									) )
+								// Every tab needs its panel (@wordpress/ui); a tab with `href` gets an empty one,
+								// never shown, since choosing it leaves the page.
+								tabs.map( ( tab ) => (
+									<Tabs.Panel
+										key={ tab.id }
+										value={ tab.id }
+										className={ `fair-plugin__panel fair-plugin__panel--${ tab.width ?? 'full' }` }
+									>
+										{ tab.content }
+									</Tabs.Panel>
+								) )
 							) : (
 								<div
 									className={ `fair-plugin__panel fair-plugin__panel--${ current.width ?? 'full' }` }
