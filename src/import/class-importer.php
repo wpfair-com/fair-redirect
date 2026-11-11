@@ -375,9 +375,32 @@ class Importer {
 	}
 
 	/**
+	 * A file import run (#112): the UTC time it started and four random characters, so Undo removes the
+	 * rows of this one file and the Redirects list can name when it came in.
+	 */
+	const RUN_PATTERN = '^[0-9]{14}-[a-z0-9]{4}$';
+
+	/**
+	 * A new file import run.
+	 */
+	public static function new_run(): string {
+		return gmdate( 'YmdHis' ) . '-' . strtolower( wp_generate_password( 4, false ) );
+	}
+
+	/**
+	 * Origin of the rows of a file import: `import-file:<run>`, or `import-file` without a run (WP-CLI and
+	 * imports from before runs existed).
+	 *
+	 * @param string $run Run.
+	 */
+	public static function file_origin( string $run ): string {
+		return preg_match( '/' . self::RUN_PATTERN . '/', $run ) ? 'import-file:' . $run : 'import-file';
+	}
+
+	/**
 	 * Undoes an import: deletes exactly the rows it created.
 	 *
-	 * @param string $origin `import:<source>` or `import-file`.
+	 * @param string $origin `import:<source>`, `import-file:<run>` or `import-file`.
 	 * @return int Rows deleted.
 	 */
 	public static function undo( string $origin ): int {

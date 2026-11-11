@@ -2,6 +2,7 @@
  * Texts for codes and options, shared by the tabs: one sentence per status code, match type and query mode.
  */
 import { __, sprintf } from '@wordpress/i18n';
+import { formatShortDate } from '../../src/patterns';
 
 export const CODES = [
 	{
@@ -147,13 +148,30 @@ export const ORIGINS: Record< string, string > = {
 	'import-file': __( 'File import', 'fair-redirect' ),
 };
 
-/** Label of an origin: manual, auto, import-file or import:<source>. */
-export const originLabel = ( origin: string ): string =>
-	ORIGINS[ origin ] ??
-	( origin.startsWith( 'import:' )
-		? sprintf(
-				/* translators: %s: plugin the redirect was imported from */
-				__( 'Import: %s', 'fair-redirect' ),
-				origin.slice( 7 )
+/** Label of an origin: manual, auto, import-file, import-file:<run> or import:<source>. */
+export const originLabel = ( origin: string ): string => {
+	// One file import (#112): its run starts with the UTC time, 20261111102000-ab12.
+	const run = /^import-file:(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)-/.exec(
+		origin
+	);
+	if ( run ) {
+		return sprintf(
+			/* translators: %s: date and time of the import */
+			__( 'File import, %s', 'fair-redirect' ),
+			formatShortDate(
+				`${ run[ 1 ] }-${ run[ 2 ] }-${ run[ 3 ] } ${ run[ 4 ] }:${ run[ 5 ] }:${ run[ 6 ] }`,
+				true
 			)
-		: origin );
+		);
+	}
+	return (
+		ORIGINS[ origin ] ??
+		( origin.startsWith( 'import:' )
+			? sprintf(
+					/* translators: %s: plugin the redirect was imported from */
+					__( 'Import: %s', 'fair-redirect' ),
+					origin.slice( 7 )
+				)
+			: origin )
+	);
+};

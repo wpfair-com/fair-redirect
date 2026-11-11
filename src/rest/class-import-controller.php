@@ -59,6 +59,12 @@ class Import_Controller extends Controller {
 				),
 			)
 		);
+		// Marks the rows of one file import (#112): the first batch that imports gets it, the next ones send it.
+		$run = array(
+			'description' => __( 'The file import the rows belong to, as the first batch answered it.', 'fair-redirect' ),
+			'type'        => 'string',
+			'pattern'     => Importer::RUN_PATTERN,
+		);
 		register_rest_route(
 			$this->namespace,
 			'/import/file',
@@ -75,12 +81,16 @@ class Import_Controller extends Controller {
 							'maxItems'    => 1000,
 							'required'    => true,
 						),
+						'run'  => $run,
 					),
 				),
 				array(
 					'methods'             => WP_REST_Server::DELETABLE,
-					'callback'            => static fn() => rest_ensure_response( array( 'deleted' => Importer::undo( 'import-file' ) ) ),
+					// One file import, by the run its first batch answered with; without a run the rows of file
+					// imports from before runs existed.
+					'callback'            => static fn( WP_REST_Request $request ) => rest_ensure_response( array( 'deleted' => Importer::undo( Importer::file_origin( (string) $request['run'] ) ) ) ),
 					'permission_callback' => $permission,
+					'args'                => array( 'run' => $run ),
 				),
 			)
 		);
@@ -226,7 +236,12 @@ class Import_Controller extends Controller {
 	public function file( $request ) {
 		$rows  = (array) $request['rows'];
 		$items = Importer::file_items( $rows );
-		return rest_ensure_response( Importer::items( $items, 'import-file', (int) $request['offset'], max( 1, count( $rows ) ), (bool) $request['dry_run'], count( $rows ) ) );
+		$run   = (string) $request['run'];
+		if ( '' === $run && ! $request['dry_run'] ) {
+			$run = Importer::new_run();
+		}
+		$result = Importer::items( $items, Importer::file_origin( $run ), (int) $request['offset'], max( 1, count( $rows ) ), (bool) $request['dry_run'], count( $rows ) );
+		return rest_ensure_response( $result + ( '' !== $run ? array( 'run' => $run ) : array() ) );
 	}
 
 	/**

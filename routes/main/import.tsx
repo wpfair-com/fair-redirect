@@ -34,6 +34,7 @@ import type { Field } from '../../src/patterns';
 import { api, runBatches } from './api';
 import type { BatchResult, ImportSource, PreviewItem } from './api';
 import { MATCH_TYPES } from './labels';
+import { filterNextList } from './redirects';
 import { StillActiveNotice } from './still-active';
 
 /** CSV text to rows keyed by the column names of our export; a file without them maps source, target, code. */
@@ -815,18 +816,37 @@ function SourceCard( {
 	);
 }
 
+type FileImportDone = { result: BatchResult; run: string; name: string };
+
+/**
+ * The last file import of this page view, so its result with Undo import is still there after "Show
+ * redirects" and back on the Tools tab (#112). Gone on reload; the rows stay filterable by their origin.
+ */
+let lastFileImport: FileImportDone | null = null;
+
 function FileImport( { onDone }: { onDone: () => void } ) {
 	const { createSuccessNotice } = useDispatch( noticesStore );
+	const goTo = useGoToTab();
 	const [ rows, setRows ] = useState< Record< string, unknown >[] >( [] );
 	const [ name, setName ] = useState( '' );
 	const [ error, setError ] = useState( '' );
 	const [ check, setCheck ] = useState< BatchResult | null >( null );
 	const [ busy, setBusy ] = useState( false );
+	// The finished import of this file: its result and its run, for Show redirects and Undo import (#112).
+	const [ done, setDoneState ] = useState< FileImportDone | null >(
+		() => lastFileImport
+	);
+	const setDone = ( value: FileImportDone | null ) => {
+		lastFileImport = value;
+		setDoneState( value );
+	};
+	const [ undo, setUndo ] = useState( false );
 
 	const read = async ( files: File[] ) => {
 		const file = files[ 0 ];
 		setError( '' );
 		setCheck( null );
+		setDone( null );
 		setRows( [] );
 		if ( ! file ) {
 			return;
@@ -877,12 +897,23 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 		}
 	};
 
-	// Takes the rows as an argument: right after reading, the state still holds the previous file.
-	const batchesFor = ( parsed: Record< string, unknown >[], dryRun = true ) =>
+	// Takes the rows as an argument: right after reading, the state still holds the previous file. The run
+	// of the first batch that imports goes along with the next ones, so all rows of the file share it.
+	const batchesFor = (
+		parsed: Record< string, unknown >[],
+		dryRun = true,
+		run = { id: '' }
+	) =>
 		runBatches(
 			async ( offset ) => {
 				const chunk = parsed.slice( offset, offset + 500 );
-				const result = await api.importFile( chunk, offset, dryRun );
+				const result = await api.importFile(
+					chunk,
+					offset,
+					dryRun,
+					run.id
+				);
+				run.id = result.run ?? run.id;
 				return {
 					...result,
 					next: offset + chunk.length,
@@ -896,7 +927,8 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 	const run = async () => {
 		setBusy( true );
 		try {
-			const result = await batchesFor( rows, false );
+			const id = { id: '' };
+			const result = await batchesFor( rows, false, id );
 			createSuccessNotice(
 				sprintf(
 					/* translators: %s: number of redirects */
@@ -912,6 +944,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 			);
 			setRows( [] );
 			setCheck( null );
+			setDone( { result, run: id.id, name } );
 			onDone();
 		} catch ( e ) {
 			setError( errorMessage( e ) );
@@ -948,6 +981,79 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 					</Notice.Root>
 				) }
 				{ busy && ! check && <SkeletonBlock rows={ 2 } /> }
+				{ done && (
+					<Stack direction="column" gap="md">
+						<Text variant="heading-sm">{ done.name }</Text>
+						<Result result={ done.result } dryRun={ false } />
+						{ done.run && done.result.created > 0 && (
+							<Stack direction="row" gap="sm">
+								<Button
+									variant="outline"
+									onClick={ () => {
+										// The Redirects tab opens filtered to the rows of this file.
+										filterNextList(
+											`import-file:${ done.run }`
+										);
+										goTo( 'redirects' );
+									} }
+								>
+									{ __( 'Show redirects', 'fair-redirect' ) }
+								</Button>
+								<Button
+									variant="minimal"
+									tone="neutral"
+									onClick={ () => setUndo( true ) }
+								>
+									{ __( 'Undo import', 'fair-redirect' ) }
+								</Button>
+							</Stack>
+						) }
+						<ConfirmDialog
+							open={ undo }
+							onOpenChange={ setUndo }
+							title={ sprintf(
+								/* translators: %s: file name */
+								__( 'Undo the import of %s?', 'fair-redirect' ),
+								done.name
+							) }
+							description={ sprintf(
+								/* translators: %s: number of redirects */
+								_n(
+									'Deletes the %s redirect this import created, with its statistics. Earlier imports stay.',
+									'Deletes the %s redirects this import created, with their statistics. Earlier imports stay.',
+									done.result.created,
+									'fair-redirect'
+								),
+								formatNumber( done.result.created )
+							) }
+							confirmLabel={ __(
+								'Undo import',
+								'fair-redirect'
+							) }
+							irreversible
+							onConfirm={ async () => {
+								const { deleted } = await api.undoFileImport(
+									done.run
+								);
+								setDone( null );
+								onDone();
+								createSuccessNotice(
+									sprintf(
+										/* translators: %s: number of redirects */
+										_n(
+											'%s imported redirect deleted.',
+											'%s imported redirects deleted.',
+											deleted,
+											'fair-redirect'
+										),
+										formatNumber( deleted )
+									),
+									{ type: 'snackbar' }
+								);
+							} }
+						/>
+					</Stack>
+				) }
 				{ check && (
 					<Stack direction="column" gap="md">
 						<Text variant="heading-sm">{ name }</Text>

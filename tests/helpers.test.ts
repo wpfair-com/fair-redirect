@@ -79,6 +79,7 @@ test( 'fillDays returns 30 days with zeros where nothing was counted', () => {
 test( 'originLabel names imports by their source', () => {
 	expect( originLabel( 'import:redirection' ) ).toBe( 'Import: redirection' );
 	expect( originLabel( 'auto' ) ).toBe( 'Automatic' );
+	expect( originLabel( 'import-file' ) ).toBe( 'File import' );
 } );
 
 test( 'tabTitle puts the tab label in front of the WordPress title', () => {

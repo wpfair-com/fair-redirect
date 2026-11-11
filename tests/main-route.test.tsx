@@ -18,6 +18,8 @@ import { clearCache } from '../src/patterns';
 import { shortUrl } from '../routes/main/trace';
 import { ServerExport } from '../routes/main/server-export';
 import type { Redirect } from '../routes/main/api';
+import { originLabel } from '../routes/main/labels';
+import { filterNextList } from '../routes/main/redirects';
 import { DEFAULTS, toStored } from '../routes/main/settings';
 import type { StoredSettings } from '../routes/main/settings';
 
@@ -224,6 +226,43 @@ const handler = async ( options: APIFetchOptions ) => {
 					reason: 'It has conditions, and a web server cannot check them.',
 				},
 			],
+		};
+	}
+	// The file import (#112): the first batch that imports answers with a run, Undo takes it.
+	if ( path.startsWith( '/fair-redirect/v1/import/file' ) ) {
+		if ( method === 'DELETE' ) {
+			redirects = redirects.filter(
+				( r ) => ! r.origin.startsWith( 'import-file:' )
+			);
+			return { deleted: 2 };
+		}
+		const data = options.data as {
+			rows: { source: string; target: string }[];
+			dry_run: boolean;
+			run?: string;
+		};
+		const run = data.run ?? '20261111102000-ab12';
+		if ( ! data.dry_run ) {
+			redirects = [
+				...redirects,
+				...data.rows.map( ( r, i ) =>
+					row( {
+						id: 50 + i,
+						source: r.source,
+						target: r.target,
+						origin: `import-file:${ run }`,
+					} )
+				),
+			];
+		}
+		return {
+			processed: data.rows.length,
+			created: data.rows.length,
+			exists: 0,
+			skipped: 0,
+			reasons: {},
+			examples: [],
+			...( data.dry_run ? {} : { run } ),
 		};
 	}
 	if ( path.startsWith( '/fair-redirect/v1/import/sources' ) ) {
@@ -1477,4 +1516,78 @@ test( 'settings: the prefix confirmed in the dialog is saved, not one typed whil
 	);
 	// The later edit stays as an unsaved change.
 	expect( prefix.value ).toBe( 'out' );
+} );
+
+test( 'a file import offers Show redirects and Undo import for exactly its rows (#112)', async () => {
+	open( 'tools' );
+	const input = ( await waitFor( () => {
+		const found = document.querySelector( 'input[type="file"]' );
+		expect( found ).toBeTruthy();
+		return found;
+	} ) ) as HTMLInputElement;
+	fireEvent.change( input, {
+		target: {
+			files: [
+				new File(
+					[
+						JSON.stringify( {
+							redirects: [
+								{ source: '/from-file-a', target: '/new' },
+								{ source: '/from-file-b', target: '/new' },
+							],
+						} ),
+					],
+					'moved.json',
+					{ type: 'application/json' }
+				),
+			],
+		},
+	} );
+	fireEvent.click(
+		await screen.findByRole( 'button', { name: 'Import 2 redirects' } )
+	);
+	await screen.findByRole( 'button', { name: 'Undo import' } );
+	// Every batch that imports carries no run until the first answered; the DELETE names it.
+	fireEvent.click( screen.getByRole( 'button', { name: 'Undo import' } ) );
+	const dialog = await screen.findByRole( 'alertdialog' );
+	expect( dialog.textContent ).toContain( 'Undo the import of moved.json?' );
+	expect( dialog.textContent ).toContain( 'Earlier imports stay.' );
+	fireEvent.click(
+		within( dialog ).getByRole( 'button', { name: 'Undo import' } )
+	);
+	await waitFor( () =>
+		expect(
+			posts.some(
+				( p ) =>
+					p.path ===
+					'/fair-redirect/v1/import/file?run=20261111102000-ab12'
+			)
+		).toBe( true )
+	);
+	await waitFor( () =>
+		expect( snackbars() ).toContain( '2 imported redirects deleted.' )
+	);
+} );
+
+test( 'Show redirects after a file import opens the list filtered to that file (#112)', async () => {
+	redirects = [
+		row( {} ),
+		row( {
+			id: 60,
+			source: '/from-file',
+			origin: 'import-file:20261111102000-ab12',
+		} ),
+	];
+	filterNextList( 'import-file:20261111102000-ab12' );
+	open( 'redirects' );
+	expect( await screen.findByText( '/from-file' ) ).toBeTruthy();
+	expect( screen.queryByText( '/old' ) ).toBeNull();
+	// The filter names the import by the time it started.
+	expect( originLabel( 'import-file:20261111102000-ab12' ) ).toMatch(
+		/^File import, 11\/11\/26/
+	);
+	cleanup();
+	// Taken once: the next visit shows the whole list.
+	open( 'redirects' );
+	expect( await screen.findByText( '/old' ) ).toBeTruthy();
 } );

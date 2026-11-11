@@ -57,6 +57,28 @@ const codeIntent = ( code: number ) => {
 const sourceFromUrl = () =>
 	new URLSearchParams( window.location.search ).get( 'source' ) ?? '';
 
+/**
+ * An origin the Redirects list opens filtered to, set by "Show redirects" after a file import (#112) right
+ * before it switches the tab. Kept in the page, not the URL: a change of the URL while the tab switches
+ * starts a second view transition, and a reload should show the whole list again.
+ */
+let nextOrigin = '';
+
+/**
+ * Opens the Redirects list filtered to one origin, on the next switch to its tab.
+ *
+ * @param origin Origin, e.g. `import-file:20261111102000-ab12`.
+ */
+export const filterNextList = ( origin: string ): void => {
+	nextOrigin = origin;
+};
+
+const takeOrigin = (): string => {
+	const origin = nextOrigin;
+	nextOrigin = '';
+	return origin;
+};
+
 /** Whether a stored target answer means the target is broken (Target_Check::broken()). */
 export const isFailing = ( status: number ): boolean =>
 	status === 1 || status === 404 || status === 410 || status >= 500;
@@ -128,6 +150,8 @@ export function RedirectList( {
 				'1'
 			: !! sourceFromUrl()
 	);
+	// Opened from "Show redirects" after a file import: only the rows of that file (#112).
+	const [ origin ] = useState( () => ( isShort ? '' : takeOrigin() ) );
 	const [ initial, setInitial ] = useState( () =>
 		blank( kind, isShort ? '' : sourceFromUrl() )
 	);
@@ -425,7 +449,9 @@ export function RedirectList( {
 		},
 		page: 1,
 		perPage: 20,
-		filters: [],
+		filters: origin
+			? [ { field: 'origin', operator: 'isAny', value: [ origin ] } ]
+			: [],
 		layout: { density: 'balanced' },
 	};
 

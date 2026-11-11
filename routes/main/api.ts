@@ -463,12 +463,19 @@ export const api = {
 	importFile: (
 		rows: Record< string, unknown >[],
 		offset: number,
-		dryRun: boolean
+		dryRun: boolean,
+		// The file import the rows belong to; the first batch that imports answers with it (#112).
+		run = ''
 	) =>
-		apiFetch< BatchResult >( {
+		apiFetch< BatchResult & { run?: string } >( {
 			path: `${ NS }/import/file`,
 			method: 'POST',
-			data: { rows, offset, dry_run: dryRun },
+			data: { rows, offset, dry_run: dryRun, ...( run ? { run } : {} ) },
+		} ),
+	undoFileImport: ( run: string ) =>
+		apiFetch< { deleted: number } >( {
+			path: `${ NS }/import/file?run=${ encodeURIComponent( run ) }`,
+			method: 'DELETE',
 		} ),
 	export: ( format: string, ids: number[] = [] ) =>
 		apiFetch< ExportFile >( {
