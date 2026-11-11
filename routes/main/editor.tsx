@@ -457,9 +457,24 @@ export function Editor( {
 	// A new row without a code takes the default of the settings, which can be 410 or 451 too.
 	const effectiveCode = code || String( defaultCode );
 	const gone = [ '410', '451' ].includes( effectiveCode );
-	const codeHelp = CODES.find(
-		( c ) => c.value === effectiveCode
-	)?.description;
+	// A redirect that changes with the visitor or the time is temporary by nature (#103); "only when the
+	// page does not exist" does not count, automatic redirects carry it on a lasting 301.
+	const changes =
+		( draft.conditions ?? [] ).some( ( c ) => c.type !== 'not_found' ) ||
+		!! draft.starts_at ||
+		!! draft.ends_at ||
+		!! draft.max_hits;
+	const codeHelp = [
+		CODES.find( ( c ) => c.value === effectiveCode )?.description,
+		changes && [ '301', '308' ].includes( effectiveCode )
+			? __(
+					'This redirect changes with conditions, dates or a hit limit, so 302 or 307 fit better: they tell search engines it is temporary.',
+					'fair-redirect'
+				)
+			: undefined,
+	]
+		.filter( Boolean )
+		.join( ' ' );
 	// "Default" only for a new row: a saved one has its own code, the default may change later.
 	const codeItems = isShort ? REDIRECT_CODES : CODES;
 	const conditions = draft.conditions ?? [];

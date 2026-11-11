@@ -203,6 +203,36 @@ class Conditions {
 	}
 
 	/**
+	 * The request headers a condition type reads, for the Vary header of an answer that depends on it
+	 * (#103). Time and weekday read none; the country only when its source is a request header.
+	 *
+	 * @param string $type Condition type.
+	 * @return string[]
+	 */
+	public static function headers( string $type ): array {
+		switch ( $type ) {
+			case 'login':
+			case 'role':
+			case 'cookie':
+				return array( 'Cookie' );
+			case 'device':
+				// wp_is_mobile() reads the client hint first, then the user agent.
+				return array( 'User-Agent', 'Sec-CH-UA-Mobile' );
+			case 'agent':
+				return array( 'User-Agent' );
+			case 'language':
+				return array( 'Accept-Language' );
+			case 'referrer':
+				return array( 'Referer' );
+			case 'country':
+				$key = self::country_header();
+				// HTTP_CF_IPCOUNTRY is the header CF-IPCountry (names are case-insensitive); a server variable such as GEOIP_COUNTRY_CODE is none.
+				return str_starts_with( $key, 'HTTP_' ) ? array( str_replace( '_', '-', substr( $key, 5 ) ) ) : array();
+		}
+		return array();
+	}
+
+	/**
 	 * The sources that carry a country on the current request, so the settings can say what the host sends.
 	 *
 	 * @return string[] Keys of COUNTRY_SOURCES.

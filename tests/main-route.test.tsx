@@ -1125,3 +1125,29 @@ test( 'a broken link under /wp-content offers no Redirect, only the editor (#105
 	).toBeTruthy();
 	expect( screen.queryByRole( 'menuitem', { name: 'Redirect' } ) ).toBeNull();
 } );
+
+const CHANGES_HINT = /302 or 307 fit better/;
+
+test( 'a 301 with an end date suggests 302 or 307 in the drawer (#103)', async () => {
+	redirects = [ row( { ends_at: '2026-12-01T00:00:00Z' } ) ];
+	open( 'redirects' );
+	fireEvent.click(
+		( await screen.findAllByRole( 'button', { name: '/old' } ) )[ 0 ]
+	);
+	expect( await screen.findByText( CHANGES_HINT ) ).toBeTruthy();
+} );
+
+test( 'a 301 with only "the page does not exist" shows no such hint (#103)', async () => {
+	// Automatic redirects carry this condition on a lasting 301.
+	redirects = [
+		row( {
+			conditions: [ { type: 'not_found', operator: 'is', value: 'yes' } ],
+		} ),
+	];
+	open( 'redirects' );
+	fireEvent.click(
+		( await screen.findAllByRole( 'button', { name: '/old' } ) )[ 0 ]
+	);
+	await screen.findByText( 'Edit redirect' );
+	expect( screen.queryByText( CHANGES_HINT ) ).toBeNull();
+} );

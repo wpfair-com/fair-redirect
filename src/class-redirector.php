@@ -111,7 +111,13 @@ class Redirector {
 		}
 
 		$context = Conditions::context();
-		$match   = Matcher::find( $uri, $context );
+		$varies  = null;
+		$match   = Matcher::find( $uri, $context, array(), $varies );
+		// A redirect that depends on the visitor or the time must not stick in a browser or a CDN, and neither
+		// may the page it leaves alone this time: the next visitor or the next hour may get the other answer.
+		if ( null !== $varies ) {
+			self::no_cache( $varies );
+		}
 		// The site's own link check (#89) is not a visit: it moves no rotation, counts no hit, logs no 404.
 		if ( Link_Scan::is_check() ) {
 			/** This filter is documented below. */
@@ -160,6 +166,24 @@ class Redirector {
 		 */
 		do_action( 'fair_redirect_hit', $match['redirect'], $context );
 		self::send( $match );
+	}
+
+	/**
+	 * Marks the answer as not cacheable and names the request headers it depends on (#103). PHPUnit has
+	 * sent its output before, so the tests check the decision (Matcher::varies()) and the live check the
+	 * headers.
+	 *
+	 * @param string[] $headers Request headers for Vary.
+	 */
+	private static function no_cache( array $headers ): void {
+		if ( headers_sent() ) {
+			return;
+		}
+		nocache_headers();
+		if ( $headers ) {
+			// Adds to a Vary the server or another plugin set.
+			header( 'Vary: ' . implode( ', ', $headers ), false );
+		}
 	}
 
 	/**
