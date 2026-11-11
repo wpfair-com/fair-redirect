@@ -14,6 +14,7 @@ import { api } from './api';
 import { minutesLeft, useTracePolling } from './trace';
 import { Tools } from './tools';
 import { Overview } from './overview';
+import { statsUrl } from './stats';
 import { RedirectList } from './redirects';
 import { SettingsTab, useSettingsForm } from './settings-tab';
 import './style.scss';
@@ -102,6 +103,13 @@ function Main() {
 					onChanged={ changed }
 				/>
 			),
+		},
+		// The statistics are their own page (#141); the tab bar leads there too (Chris, 2026-11-11).
+		{
+			id: 'statistics',
+			label: __( 'Statistics', 'fair-redirect' ),
+			content: null,
+			href: statsUrl(),
 		},
 		{
 			id: 'tools',

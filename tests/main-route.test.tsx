@@ -13,10 +13,10 @@ import type { APIFetchOptions } from '@wordpress/api-fetch';
 import { dispatch, select } from '@wordpress/data';
 import { store as preferencesStore } from '@wordpress/preferences';
 import { store as noticesStore } from '@wordpress/notices';
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { stage as Main } from '../routes/main/stage';
 import { stage as StatsPage } from '../routes/stats/stage';
-import { clearCache } from '../src/patterns';
+import { clearCache, pageNavigation } from '../src/patterns';
 import { shortUrl } from '../routes/main/trace';
 import { ServerExport } from '../routes/main/server-export';
 import type { BrokenLink, Redirect } from '../routes/main/api';
@@ -1429,6 +1429,7 @@ test( 'the 404 tab shows only the 404 log, broken links have their own tab', asy
 		'404 errors',
 		'Broken links',
 		'Short links',
+		'Statistics',
 		'Tools',
 		'Settings',
 	] );
@@ -2469,4 +2470,25 @@ test( 'skipping ends the tour; a visit from the import notice shows none (#139)'
 	expect(
 		select( preferencesStore ).get( 'fair-redirect', 'tour-main' )
 	).toBe( true );
+} );
+
+test( 'the tab bar leads to the statistics page after Short links', async () => {
+	const go = vi.spyOn( pageNavigation, 'go' ).mockImplementation( () => {} );
+	open( 'overview' );
+	const tabs = ( await screen.findAllByRole( 'tab' ) ).map(
+		( tab ) => tab.textContent
+	);
+	expect( tabs.indexOf( 'Statistics' ) ).toBe(
+		tabs.indexOf( 'Short links' ) + 1
+	);
+	fireEvent.click( screen.getByRole( 'tab', { name: 'Statistics' } ) );
+	expect( go ).toHaveBeenCalledTimes( 1 );
+	expect(
+		new URL( go.mock.calls[ 0 ][ 0 ] ).searchParams.get( 'page' )
+	).toBe( 'fair-redirect-stats-wp-admin' );
+	// The page stays on its tab until the browser leaves it.
+	expect(
+		screen.getByRole( 'tab', { name: 'Overview', selected: true } )
+	).toBeTruthy();
+	go.mockRestore();
 } );
