@@ -116,6 +116,39 @@ test( 'a protocol-relative link matches the https URL the scan stored for it', (
 		'https://external.example/missing'
 	);
 	expect( selected ).toEqual( [ 'text' ] );
+	// On the site's own host it takes the site's scheme, like the scan.
+	selected = [];
+	notices = [];
+	run(
+		[
+			{
+				clientId: 'own',
+				html: '<p><a href="//example.org/gone/">gone</a></p>',
+				innerBlocks: [],
+			},
+		],
+		'http://example.org/gone/'
+	);
+	expect( selected ).toEqual( [ 'own' ] );
+} );
+
+test( 'an explicit scheme counts: the broken http link, not the working https one before it', () => {
+	run(
+		[
+			{
+				clientId: 'working',
+				html: '<p><a href="https://external.example/page">ok</a></p>',
+				innerBlocks: [],
+			},
+			{
+				clientId: 'broken',
+				html: '<p><a href="http://external.example/page">old</a></p>',
+				innerBlocks: [],
+			},
+		],
+		'http://external.example/page'
+	);
+	expect( selected ).toEqual( [ 'broken' ] );
 } );
 
 test( 'an image counts by its src; a link the blocks do not hold gets a notice', () => {
