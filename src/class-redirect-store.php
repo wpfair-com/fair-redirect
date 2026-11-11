@@ -221,6 +221,17 @@ class Redirect_Store {
 		if ( '' === $row['source'] || ( '/' === $row['source'] && 'exact' !== $row['match_type'] ) ) {
 			return self::error( 'fair_redirect_source_missing', __( 'The source is missing. Enter the path that should redirect, for example /old-page.', 'fair-redirect' ) );
 		}
+		$root = self::protected_root( $row );
+		if ( '' !== $root ) {
+			return self::error(
+				'fair_redirect_source_protected',
+				sprintf(
+					/* translators: %s: a path WordPress uses itself, such as /wp-content */
+					__( 'WordPress uses %s itself, so Fair Redirect cannot redirect it. Choose another source.', 'fair-redirect' ),
+					$root
+				)
+			);
+		}
 		if ( preg_match( '/[\x00-\x1F\x7F]/', $row['source'] . $row['target'] ) ) {
 			return self::error( 'fair_redirect_control', __( 'The source or the target contains a line break or another control character. Remove it; a URL never contains one.', 'fair-redirect' ) );
 		}
@@ -294,6 +305,23 @@ class Redirect_Store {
 			);
 		}
 		return true;
+	}
+
+	/**
+	 * The protected path (`/wp-content`, `/wp-admin`, …) every URL a source matches falls under, '' when
+	 * the source can match other paths too. The Redirector never redirects those paths (#105), so such a
+	 * redirect would be saved and never apply. Patterns count by their literal start, so a catch-all
+	 * like `^/(.*)$` stays possible.
+	 *
+	 * @param array<string,mixed> $row Prepared row.
+	 */
+	public static function protected_root( array $row ): string {
+		$path = Path::stored( (string) $row['source'] )['path'];
+		if ( 'exact' === $row['match_type'] ) {
+			return Redirector::protected_root( $path );
+		}
+		$whole = 'wildcard' === $row['match_type'] && ! str_contains( $path, '*' );
+		return Redirector::protected_root( Matcher::compile( $row )['prefix'], ! $whole );
 	}
 
 	/**

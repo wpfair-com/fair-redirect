@@ -28,6 +28,10 @@ const RESULTS: Record< Trace[ 'result' ], string > = {
 		'Fair Redirect has no redirect for this URL. WordPress, the theme or another plugin can still redirect it; the redirect trace shows those.',
 		'fair-redirect'
 	),
+	protected: __(
+		'WordPress uses this URL itself, so Fair Redirect never redirects it.',
+		'fair-redirect'
+	),
 	ok: __( 'The visitor arrives at the final URL.', 'fair-redirect' ),
 	gone: __( 'The URL answers that the page is gone.', 'fair-redirect' ),
 	loop: __(

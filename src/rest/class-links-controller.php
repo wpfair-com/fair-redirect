@@ -12,6 +12,7 @@ use Fair\Redirect\Error_Log;
 use Fair\Redirect\Link_Scan;
 use Fair\Redirect\Path;
 use Fair\Redirect\Redirect_Store;
+use Fair\Redirect\Redirector;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -263,18 +264,20 @@ class Links_Controller extends Controller {
 	 */
 	private function format( array $row, array $found ): array {
 		return array(
-			'id'       => (int) $row['id'],
-			'url'      => (string) $row['url'],
-			'internal' => (bool) $row['internal'],
-			'kind'     => (string) $row['kind'],
-			'status'   => (int) $row['status'],
-			'problem'  => Link_Scan::problem( (int) $row['status'], (bool) $row['internal'], (string) $row['url'] ),
-			'location' => (string) $row['location'],
-			'checked'  => null === $row['checked'] ? null : str_replace( ' ', 'T', (string) $row['checked'] ) . 'Z',
-			'ignored'  => (bool) $row['ignored'],
-			'found_in' => $found,
+			'id'           => (int) $row['id'],
+			'url'          => (string) $row['url'],
+			'internal'     => (bool) $row['internal'],
+			// A link into /wp-content (a missing image) cannot be redirected: the Redirector skips it (#105).
+			'redirectable' => (bool) $row['internal'] && ! Redirector::is_protected( Path::split( (string) $row['url'] )['path'] ),
+			'kind'         => (string) $row['kind'],
+			'status'       => (int) $row['status'],
+			'problem'      => Link_Scan::problem( (int) $row['status'], (bool) $row['internal'], (string) $row['url'] ),
+			'location'     => (string) $row['location'],
+			'checked'      => null === $row['checked'] ? null : str_replace( ' ', 'T', (string) $row['checked'] ) . 'Z',
+			'ignored'      => (bool) $row['ignored'],
+			'found_in'     => $found,
 			// The ACF field or block, '' for the content (#93).
-			'field'    => Link_Scan::place_label( (string) $row['object_type'], (int) $row['object_id'], (string) ( $row['place'] ?? '' ) ),
+			'field'        => Link_Scan::place_label( (string) $row['object_type'], (int) $row['object_id'], (string) ( $row['place'] ?? '' ) ),
 		);
 	}
 }

@@ -32,9 +32,9 @@ import { api } from './api';
 import type { BrokenLink, LinkScanState } from './api';
 import { RedirectDrawer } from './redirect-drawer';
 
-/** A redirect helps only a link of this site that ends in an error. */
+/** A redirect helps only a link of this site that ends in an error, outside /wp-content and the like. */
 const canRedirect = ( item: BrokenLink ) =>
-	item.internal && item.problem === 'broken';
+	item.redirectable && item.problem === 'broken';
 
 const STATE = [
 	{ value: 'open', label: __( 'Open', 'fair-redirect' ) },

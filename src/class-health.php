@@ -75,7 +75,8 @@ class Health {
 	 * @param string              $url     URL or path.
 	 * @param array<string,mixed> $context Context overrides for conditions.
 	 * @return array{steps: array<int,array<string,mixed>>, final: string, result: string, exists: bool}
-	 *         result: none (no redirect), ok, gone, loop, external, too_long.
+	 *         result: none (no redirect), protected (a path the Redirector never redirects, #105), ok,
+	 *         gone, loop, external, too_long.
 	 */
 	public static function trace( string $url, array $context = array() ): array {
 		$steps   = array();
@@ -94,7 +95,12 @@ class Health {
 				break;
 			}
 			$seen[ $key ] = true;
-			$match        = Matcher::find( $current, self::visitor( $context + array( 'not_found' => ! self::exists( $path ) ) ) );
+			// The Redirector leaves these paths to WordPress, whatever is stored; the trace agrees with it.
+			if ( Redirector::is_protected( $path ) ) {
+				$result = $steps ? 'ok' : 'protected';
+				break;
+			}
+			$match = Matcher::find( $current, self::visitor( $context + array( 'not_found' => ! self::exists( $path ) ) ) );
 			if ( ! $match ) {
 				$result = $steps ? 'ok' : 'none';
 				break;
