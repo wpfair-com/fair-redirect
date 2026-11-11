@@ -270,6 +270,9 @@ function fair_redirect_assignable_roles(): array {
  * @param string[] $roles Roles that may manage redirects.
  */
 function fair_redirect_sync_roles( array $roles ): void {
+	// Whatever the caller passes (a stored value from before #97, a role that lost edit_posts since): only
+	// assignable roles get the capability.
+	$roles   = array_values( array_intersect( $roles, array_keys( fair_redirect_assignable_roles() ) ) );
 	$roles[] = 'administrator';
 	foreach ( wp_roles()->role_objects as $name => $role ) {
 		if ( in_array( $name, $roles, true ) ) {

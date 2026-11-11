@@ -578,7 +578,8 @@ class CLI {
 
 	/**
 	 * Like the admin page, every subcommand needs the capability (security.md, #97): run it with
-	 * `--user=<login>`. Without a user WP-CLI runs as nobody, and so could any script on the server.
+	 * `--user=<login>`. A policy, not a boundary: whoever has a shell can choose any user, but a script
+	 * without one no longer changes redirects by accident.
 	 */
 	private static function check_user(): void {
 		if ( ! current_user_can( 'fair_redirect_manage' ) ) {

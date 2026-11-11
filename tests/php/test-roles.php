@@ -41,6 +41,11 @@ class Test_Roles extends WP_UnitTestCase {
 		$this->assertFalse( get_role( 'subscriber' )->has_cap( 'fair_redirect_manage' ) );
 		$this->assertTrue( get_role( 'author' )->has_cap( 'fair_redirect_manage' ) );
 		$this->assertTrue( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
+
+		// Called directly with a role that may not have it (an old stored value): left out.
+		fair_redirect_sync_roles( array( 'subscriber', 'editor' ) );
+		$this->assertFalse( get_role( 'subscriber' )->has_cap( 'fair_redirect_manage' ) );
+		$this->assertTrue( get_role( 'editor' )->has_cap( 'fair_redirect_manage' ) );
 	}
 
 	public function test_rest_refuses_a_role_outside_the_list(): void {
