@@ -4098,10 +4098,6 @@ msgstr "Altre pagine"
 msgid "Referring pages"
 msgstr "Pagine di provenienza"
 
-#: build/routes/stats/content.js:57640
-msgid "The pages visitors came from, without their query string. At most 200 pages per link are kept; more count as other pages."
-msgstr "Le pagine da cui sono arrivati i visitatori, senza parametri. Vengono conservate al massimo 200 pagine per link; le altre contano come altre pagine."
-
 #: build/routes/stats/content.js:57661
 msgid "No page has linked here in this period, or visitors came directly."
 msgstr "Nessuna pagina ha portato qui in questo periodo, oppure i visitatori sono arrivati direttamente."
@@ -4113,3 +4109,7 @@ msgstr "Pagina"
 #: build/routes/stats/content.js:57700
 msgid "Site"
 msgstr "Sito"
+
+#: build/routes/stats/content.js:57640
+msgid "The pages visitors came from, without their query string. For other sites browsers often send only the domain. At most 200 pages per link are kept; more count as other pages."
+msgstr "Le pagine da cui sono arrivati i visitatori, senza parametri. Per gli altri siti i browser inviano spesso solo il dominio. Vengono conservate al massimo 200 pagine per link; le altre contano come altre pagine."

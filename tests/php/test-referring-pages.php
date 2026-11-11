@@ -34,12 +34,21 @@ class Test_Referring_Pages extends WP_UnitTestCase {
 		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/a8F3k2+Q9xLmPzAb/done' ), 'A plain + too.' );
 		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/a8F3k2~Q9xLmPzAb/done' ), 'A ~ does not split a token.' );
 		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/a8F3k2%7EQ9xLmPzAb/done' ), 'Nor an encoded one.' );
+		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/a8F3k2-Q9xLmPzAb/done' ), 'Nor a hyphen.' );
+		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/a8F3k2_Q9xLmPzAb/done' ), 'Nor an underscore.' );
+		$this->assertSame( '/invite/***/', $path( 'https://app.example/invite/3f2b8c1e-9d4a-4b7e-a1c2-5e6f7a8b9c0d/' ), 'A UUID.' );
+		$this->assertSame( '/s/***/', $path( 'https://app.example/s/QmFzZVNlY3JldFRva2Vu/' ), 'Mixed case without digits.' );
 		foreach ( array(
 			'/2026-sommer-aktion-berlin-mitte/',
 			'/iphone15-pro-max-angebot/',
 			'/%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA/',
 			'/%C3%9Cbergr%C3%B6%C3%9Fen-mode-damen/',
 			'/blog/2026/11/11/gute-nachrichten/',
+			'/blackfriday2026/',
+			'/blackfriday2025/',
+			'/Casual-Apfelkuchen-Insta/',
+			'/mp3-player-test2026/',
+			'/product/sku-4711-blau/',
 		) as $page ) {
 			$this->assertSame( $page, $path( 'https://site.example' . $page ), 'A page name stays: ' . $page );
 		}

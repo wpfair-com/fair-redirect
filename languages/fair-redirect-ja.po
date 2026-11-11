@@ -4041,10 +4041,6 @@ msgstr "その他のページ"
 msgid "Referring pages"
 msgstr "参照元ページ"
 
-#: build/routes/stats/content.js:57640
-msgid "The pages visitors came from, without their query string. At most 200 pages per link are kept; more count as other pages."
-msgstr "訪問者が来たページ（パラメーターなし）。リンクごとに最大 200 ページまで保存し、それ以上はその他のページとして数えます。"
-
 #: build/routes/stats/content.js:57661
 msgid "No page has linked here in this period, or visitors came directly."
 msgstr "この期間にここへリンクしたページはないか、訪問者が直接来ました。"
@@ -4056,3 +4052,7 @@ msgstr "ページ"
 #: build/routes/stats/content.js:57700
 msgid "Site"
 msgstr "サイト"
+
+#: build/routes/stats/content.js:57640
+msgid "The pages visitors came from, without their query string. For other sites browsers often send only the domain. At most 200 pages per link are kept; more count as other pages."
+msgstr "訪問者が来たページ（パラメーターなし）。他のサイトの場合、ブラウザーはドメインしか送らないことがよくあります。リンクごとに最大 200 ページまで保存し、それ以上はその他のページとして数えます。"

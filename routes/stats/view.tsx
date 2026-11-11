@@ -680,7 +680,7 @@ export function StatsView( { kind }: { kind: Kind } ) {
 					<Panel
 						title={ __( 'Referring pages', 'fair-redirect' ) }
 						description={ __(
-							'The pages visitors came from, without their query string. At most 200 pages per link are kept; more count as other pages.',
+							'The pages visitors came from, without their query string. For other sites browsers often send only the domain. At most 200 pages per link are kept; more count as other pages.',
 							'fair-redirect'
 						) }
 					>

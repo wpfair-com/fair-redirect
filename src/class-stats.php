@@ -188,11 +188,12 @@ class Stats {
 	}
 
 	/**
-	 * Whether a path segment looks like a secret (a reset or access token) rather than a page name. Decoded, a
-	 * segment of 8 or more characters is one when it holds + / or = (base64 does, page names hardly ever),
-	 * when one of its parts between - _ . mixes letters with 3 or more digits in 8 or more characters or is
-	 * 12 or more digits, or when the whole is 20 or more characters with 5 or more digits and few separators.
-	 * Words and numbers in a slug (2026-sommer-aktion, unterroth-bei-illertissen, 東京都) stay.
+	 * Whether a path segment looks like a secret (a reset or access token, a UUID) rather than a page name.
+	 * Random strings switch between letters and digits, and between lower and upper case, again and again;
+	 * page names hardly do (blackfriday2026, iphone15-pro-max, Casual-Apfelkuchen, 東京都). Decoded, a
+	 * segment of 8 or more characters is one when it holds + / or = (base64), has a run of 12 or more
+	 * digits, or, within its parts between - _ . ~, switches between letter and digit 4 or more times or
+	 * from lower to upper case 4 or more times. A word that starts with a capital is no switch.
 	 *
 	 * @param string $segment Path segment as sent, possibly percent-encoded.
 	 */
@@ -201,20 +202,27 @@ class Stats {
 		if ( strlen( $decoded ) < 8 ) {
 			return false;
 		}
-		if ( preg_match( '#[+/=]#', $decoded ) ) {
+		if ( preg_match( '#[+/=]#', $decoded ) || preg_match( '/\d{12,}/', $decoded ) ) {
 			return true;
 		}
 		if ( ! preg_match( '/^[A-Za-z0-9._~-]+$/', $decoded ) ) {
 			return false;
 		}
-		// Not split at ~: it is base64url and would cut a short token into harmless parts.
-		foreach ( preg_split( '/[-_.]+/', $decoded ) as $part ) {
-			$digits = preg_match_all( '/\d/', $part );
-			if ( ( strlen( $part ) >= 8 && $digits >= 3 && preg_match( '/[A-Za-z]/', $part ) ) || ( strlen( $part ) >= 12 && strlen( $part ) === $digits ) ) {
-				return true;
+		// Counted within each part between separators: a word that starts with a capital is no switch.
+		$kinds = 0;
+		$ups   = 0;
+		foreach ( preg_split( '/[._~-]+/', $decoded ) as $part ) {
+			$chars = str_split( (string) $part );
+			for ( $i = 1, $n = count( $chars ); $i < $n; $i++ ) {
+				if ( ctype_digit( $chars[ $i ] ) !== ctype_digit( $chars[ $i - 1 ] ) ) {
+					++$kinds;
+				}
+				if ( ctype_upper( $chars[ $i ] ) && ctype_lower( $chars[ $i - 1 ] ) ) {
+					++$ups;
+				}
 			}
 		}
-		return strlen( $decoded ) >= 20 && preg_match_all( '/\d/', $decoded ) >= 5 && ! preg_match( '/[-_.].*[-_.].*[-_.]/', $decoded );
+		return $kinds >= 4 || $ups >= 4;
 	}
 
 	/**
