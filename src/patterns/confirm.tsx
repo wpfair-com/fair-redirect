@@ -79,7 +79,9 @@ export function ConfirmDialog( {
 				confirmButtonText={ confirmLabel }
 				cancelButtonText={ __( 'Cancel', 'fair-redirect' ) }
 			>
-				{ children }
+				{ children && (
+					<div className="fair-confirm-extra">{ children }</div>
+				) }
 				{ confirmWord && (
 					<InputControl
 						label={ sprintf(

@@ -434,9 +434,11 @@ body:has(.fair-plugin),
 
 /* ---------------------------------------------------------------- Overlays */
 
-// Type-to-confirm field in a confirmation dialog: space between the consequence and the field.
-.fair-confirm-word {
-	margin-block-start: var(--wpds-dimension-gap-md);
+// Below the consequence of a confirmation dialog: a type-to-confirm field or extra content (a switch "Export
+// first"), set apart a little more than the title from the consequence, so the control reads as its own step.
+.fair-confirm-word,
+.fair-confirm-extra {
+	margin-block-start: var(--wpds-dimension-gap-xl);
 }
 
 // Side drawers open below the WordPress admin bar instead of under it; drawers from the bottom stay at the bottom. They render in a portal outside
