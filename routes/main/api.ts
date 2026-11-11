@@ -189,11 +189,9 @@ export type RangeStats = {
 	to: string;
 	totals: { hits: number; mobile: number; bots: number; links: number };
 	days: DayStat[];
-	/** Links with hits in the range, most first. */
+	/** Every link with hits in the range, most first; names come from the list. */
 	links: {
 		id: number;
-		source: string;
-		group: string;
 		hits: number;
 		mobile: number;
 		bots: number;

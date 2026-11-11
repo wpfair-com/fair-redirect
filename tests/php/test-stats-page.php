@@ -215,4 +215,34 @@ class Test_Stats_Page extends WP_UnitTestCase {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
 		$this->assertSame( 403, $this->get()->get_status() );
 	}
+
+	public function test_every_used_link_counts_also_beyond_500(): void {
+		global $wpdb;
+		$tables = fair_redirect_tables();
+		$today  = gmdate( 'Y-m-d' );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's tables, many rows at once.
+		for ( $i = 0; $i < 505; $i++ ) {
+			$wpdb->insert(
+				$tables['redirects'],
+				array(
+					'source'      => "/many-$i",
+					'source_hash' => md5( "/many-$i" ),
+					'kind'        => 'redirect',
+					'target'      => '/x',
+				)
+			);
+			$wpdb->insert(
+				$tables['stats'],
+				array(
+					'redirect_id' => $wpdb->insert_id,
+					'day'         => $today,
+					'hits'        => 1,
+				)
+			);
+		}
+		// phpcs:enable
+		$data = Stats::range( 'redirect', $today, $today );
+		$this->assertSame( 506, $data['totals']['links'], 'The 505 and the one from set_up().' );
+		$this->assertCount( 506, $data['links'] );
+	}
 }

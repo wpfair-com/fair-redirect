@@ -267,8 +267,10 @@ class Stats {
 		}
 		$in_range = array_merge( $args, array( $from, $to ) );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- own tables, admin only; $where holds placeholders only.
-		$days      = (array) $wpdb->get_results( $wpdb->prepare( "SELECT s.day, SUM(s.hits) AS hits, SUM(s.mobile) AS mobile, SUM(s.bots) AS bots FROM %i s JOIN %i r ON r.id = s.redirect_id WHERE $where AND s.day BETWEEN %s AND %s GROUP BY s.day ORDER BY s.day ASC", array_merge( array( $tables['stats'], $tables['redirects'] ), $in_range ) ), ARRAY_A );
-		$links     = (array) $wpdb->get_results( $wpdb->prepare( "SELECT r.id, r.source, r.group_name, SUM(s.hits) AS hits, SUM(s.mobile) AS mobile, SUM(s.bots) AS bots FROM %i s JOIN %i r ON r.id = s.redirect_id WHERE $where AND s.day BETWEEN %s AND %s GROUP BY r.id, r.source, r.group_name ORDER BY hits DESC, r.id ASC LIMIT 500", array_merge( array( $tables['stats'], $tables['redirects'] ), $in_range ) ), ARRAY_A );
+		$days = (array) $wpdb->get_results( $wpdb->prepare( "SELECT s.day, SUM(s.hits) AS hits, SUM(s.mobile) AS mobile, SUM(s.bots) AS bots FROM %i s JOIN %i r ON r.id = s.redirect_id WHERE $where AND s.day BETWEEN %s AND %s GROUP BY s.day ORDER BY s.day ASC", array_merge( array( $tables['stats'], $tables['redirects'] ), $in_range ) ), ARRAY_A );
+		// Every link with hits, without a limit: the page shows each one and counts them. Numbers only; the
+		// page has the names from the list already.
+		$links     = (array) $wpdb->get_results( $wpdb->prepare( "SELECT s.redirect_id AS id, SUM(s.hits) AS hits, SUM(s.mobile) AS mobile, SUM(s.bots) AS bots FROM %i s JOIN %i r ON r.id = s.redirect_id WHERE $where AND s.day BETWEEN %s AND %s GROUP BY s.redirect_id ORDER BY hits DESC, s.redirect_id ASC", array_merge( array( $tables['stats'], $tables['redirects'] ), $in_range ) ), ARRAY_A );
 		$parts     = (array) $wpdb->get_results( $wpdb->prepare( "SELECT b.dimension, b.value, SUM(b.hits) AS hits FROM %i b JOIN %i r ON r.id = b.redirect_id WHERE $where AND b.day BETWEEN %s AND %s GROUP BY b.dimension, b.value ORDER BY hits DESC", array_merge( array( $tables['breakdown'], $tables['redirects'] ), $in_range ) ), ARRAY_A );
 		$referrers = (array) $wpdb->get_results( $wpdb->prepare( "SELECT f.host, SUM(f.hits) AS hits, MAX(f.last_seen) AS last_seen FROM %i f JOIN %i r ON r.id = f.redirect_id WHERE $where GROUP BY f.host ORDER BY hits DESC LIMIT 10", array_merge( array( $tables['referrers'], $tables['redirects'] ), $args ) ), ARRAY_A );
 		$referred  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE(SUM(f.hits),0) FROM %i f JOIN %i r ON r.id = f.redirect_id WHERE $where", array_merge( array( $tables['referrers'], $tables['redirects'] ), $args ) ) );
@@ -307,8 +309,6 @@ class Stats {
 			'links'     => array_map(
 				static fn( $row ) => array(
 					'id'     => (int) $row['id'],
-					'source' => $row['source'],
-					'group'  => $row['group_name'],
 					'hits'   => (int) $row['hits'],
 					'mobile' => (int) $row['mobile'],
 					'bots'   => (int) $row['bots'],

@@ -122,7 +122,9 @@ export function StatsView( { kind }: { kind: Kind } ) {
 	const [ data, setData ] = useState< RangeStats | null >( null );
 	const [ error, setError ] = useState( '' );
 	const [ items, setItems ] = useState< Redirect[] | null >( null );
+	const [ itemsError, setItemsError ] = useState( '' );
 	const [ attempt, setAttempt ] = useState( 0 );
+	const [ itemsAttempt, setItemsAttempt ] = useState( 0 );
 
 	const range =
 		filters.period === 'custom'
@@ -143,17 +145,51 @@ export function StatsView( { kind }: { kind: Kind } ) {
 
 	useEffect( () => {
 		let current = true;
+		setItemsError( '' );
 		api.redirects( kind ).then(
-			( rows ) => current && setItems( rows ),
-			() => current && setItems( [] )
+			( rows ) => {
+				if ( ! current ) {
+					return;
+				}
+				setItems( rows );
+				// A link or group of the other tab (the URL keeps them when the tab changes) is not one of
+				// this tab's: back to all of them.
+				const link =
+					filters.link &&
+					! rows.some( ( r ) => r.id === filters.link );
+				const group =
+					filters.group &&
+					! rows.some( ( r ) => r.group_name === filters.group );
+				if ( link || group ) {
+					update( {
+						...( link ? { link: 0 } : {} ),
+						...( group ? { group: '' } : {} ),
+					} );
+				}
+			},
+			( e ) =>
+				current &&
+				setItemsError(
+					( e as { message?: string } )?.message ??
+						__(
+							'The statistics could not be loaded.',
+							'fair-redirect'
+						)
+				)
 		);
 		return () => {
 			current = false;
 		};
-	}, [ kind ] );
+		// Checks the filters once per load of the list, not on every change of them.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [ kind, itemsAttempt ] );
+
+	// Statistics wait for the list while a link or group is chosen: it may belong to the other tab.
+	const filtersKnown =
+		( ! filters.link && ! filters.group ) || items !== null;
 
 	useEffect( () => {
-		if ( ! rangeValid ) {
+		if ( ! rangeValid || ! filtersKnown ) {
 			return;
 		}
 		let current = true;
@@ -182,7 +218,15 @@ export function StatsView( { kind }: { kind: Kind } ) {
 		};
 		// The range is derived from the filters.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [ kind, range.from, range.to, filters.link, filters.group, attempt ] );
+	}, [
+		kind,
+		range.from,
+		range.to,
+		filters.link,
+		filters.group,
+		attempt,
+		filtersKnown,
+	] );
 
 	const groups = useMemo(
 		() =>
@@ -326,7 +370,7 @@ export function StatsView( { kind }: { kind: Kind } ) {
 							label={ __( 'Group', 'fair-redirect' ) }
 							items={ [
 								{
-									value: '',
+									value: ALL,
 									label: __( 'All groups', 'fair-redirect' ),
 								},
 								...groups.map( ( g ) => ( {
@@ -388,6 +432,13 @@ export function StatsView( { kind }: { kind: Kind } ) {
 				</Notice.Root>
 			) }
 
+			{ itemsError && (
+				<ErrorNotice
+					message={ itemsError }
+					onRetry={ () => setItemsAttempt( ( n ) => n + 1 ) }
+				/>
+			) }
+
 			{ error && (
 				<ErrorNotice
 					message={ error }
@@ -395,7 +446,9 @@ export function StatsView( { kind }: { kind: Kind } ) {
 				/>
 			) }
 
-			{ rangeValid && ! data && ! error && <SkeletonBlock rows={ 6 } /> }
+			{ rangeValid && ! data && ! error && ! itemsError && (
+				<SkeletonBlock rows={ 6 } />
+			) }
 
 			{ data && totals && (
 				<>

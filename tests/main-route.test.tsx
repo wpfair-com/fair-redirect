@@ -85,6 +85,8 @@ const idsOf = ( query: URLSearchParams ) =>
 		.filter( ( [ key ] ) => key.startsWith( 'ids[' ) )
 		.map( ( [ , value ] ) => value );
 let keepPrefix: boolean;
+/** The list of redirects answers with an error (#141). */
+let listFails = false;
 let tracing: boolean;
 let slowApache = false;
 let stillActive = false;
@@ -382,8 +384,6 @@ const handler = async ( options: APIFetchOptions ) => {
 			links: [
 				{
 					id: 2,
-					source: '/go/partner',
-					group: '',
 					hits: 5,
 					mobile: 2,
 					bots: 1,
@@ -535,6 +535,9 @@ const handler = async ( options: APIFetchOptions ) => {
 			redirects = [ created, ...redirects ];
 			return created;
 		}
+		if ( listFails ) {
+			throw { code: 'error', message: 'The list is not available.' };
+		}
 		const kind = new URLSearchParams( path.split( '?' )[ 1 ] ).get(
 			'kind'
 		);
@@ -660,6 +663,7 @@ beforeEach( () => {
 	posts = [];
 	statsQueries = [];
 	keepPrefix = false;
+	listFails = false;
 	tracing = false;
 	linkSteps = 0;
 	onlyRedirectLinks = false;
@@ -817,7 +821,9 @@ test( 'the drawer only edits; its statistics open on their own page (#141)', asy
 	);
 	await screen.findByText( 'Edit short link' );
 	expect( screen.queryByText( 'Where visitors came from' ) ).toBeNull();
-	const link = screen.getByRole( 'link', { name: 'Open statistics' } );
+	const link = screen.getByRole( 'link', { name: /^Open statistics/ } );
+	// A new browser tab, so the drawer and its unsaved changes stay.
+	expect( link.getAttribute( 'target' ) ).toBe( '_blank' );
 	const url = new URL( link.getAttribute( 'href' )! );
 	expect( url.searchParams.get( 'page' ) ).toBe(
 		'fair-redirect-stats-wp-admin'
@@ -894,6 +900,41 @@ test( 'the statistics page opens on one link and shows its days, devices, source
 		new URLSearchParams( window.location.search ).get( 'link' )
 	).toBeNull();
 	expect( await screen.findByText( 'Short links used' ) ).toBeTruthy();
+} );
+
+test( 'a link of the other tab is dropped before anything is asked; a failed list can be tried again (#141)', async () => {
+	// The URL still names short link 2 after switching to Redirects.
+	window.history.replaceState(
+		null,
+		'',
+		'/wp-admin/admin.php?page=fair-redirect-stats-wp-admin&tab=redirects&link=2'
+	);
+	render( <StatsPage /> );
+	await waitFor( () => expect( statsQueries.length ).toBeGreaterThan( 0 ) );
+	expect( statsQueries.map( ( q ) => q.get( 'kind' ) ) ).toEqual( [
+		'redirect',
+	] );
+	expect( idsOf( statsQueries[ 0 ] ) ).toEqual( [] );
+	expect(
+		new URLSearchParams( window.location.search ).get( 'link' )
+	).toBeNull();
+	cleanup();
+	listFails = true;
+	window.history.replaceState(
+		null,
+		'',
+		'/wp-admin/admin.php?page=fair-redirect-stats-wp-admin&tab=links'
+	);
+	render( <StatsPage /> );
+	expect(
+		await screen.findByText( 'The list is not available.' )
+	).toBeTruthy();
+	expect( screen.queryByText( 'No short links yet' ) ).toBeNull();
+	listFails = false;
+	fireEvent.click( screen.getByRole( 'button', { name: 'Try again' } ) );
+	await waitFor( () =>
+		expect( screen.queryByText( 'The list is not available.' ) ).toBeNull()
+	);
 } );
 
 test( 'the redirects tab asks for redirects, last month and a custom range (#141)', async () => {

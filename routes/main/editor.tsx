@@ -612,7 +612,11 @@ export function Editor( {
 									/>
 								) }
 								{ item && (
-									<Link href={ statsUrl( 'short', item.id ) }>
+									// A new browser tab: the drawer and its unsaved changes stay.
+									<Link
+										href={ statsUrl( 'short', item.id ) }
+										openInNewTab
+									>
 										{ __(
 											'Open statistics',
 											'fair-redirect'
@@ -1278,7 +1282,11 @@ export function Editor( {
 						) }
 
 						{ item && ! isShort && (
-							<Link href={ statsUrl( 'redirect', item.id ) }>
+							// A new browser tab: the drawer and its unsaved changes stay.
+							<Link
+								href={ statsUrl( 'redirect', item.id ) }
+								openInNewTab
+							>
 								{ __( 'Open statistics', 'fair-redirect' ) }
 							</Link>
 						) }
