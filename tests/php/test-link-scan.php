@@ -237,9 +237,10 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$this->assertSame( 2, Link_Scan::summary()['external_unchecked'] );
 
 		$this->scan( true );
-		$heads = array_column( array_filter( $this->requests, static fn( $request ) => 'HEAD' === $request[0] ), 1 );
-		sort( $heads );
-		$this->assertSame( array( 'https://alive.example/', 'https://dead.example/' ), $heads, 'Each URL is asked once, however many posts link it.' );
+		$asked = array_column( $this->requests, 1 );
+		sort( $asked );
+		$this->assertSame( array( 'https://alive.example/', 'https://dead.example/' ), $asked, 'Each URL is asked once, with one GET, however many posts link it.' );
+		$this->assertSame( array( 'GET' ), array_values( array_unique( array_column( $this->requests, 0 ) ) ) );
 		// A 404 of another site is listed after its second failed check on another day (#143).
 		$this->assertSame( array(), Link_Scan::problems() );
 		$this->a_day_passes();
@@ -741,7 +742,7 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		}
 		$this->assertSame( array(), $this->requests );
 		Link_Scan::step( microtime( true ) + 2 );
-		$hosts = array_map( static fn( $request ) => wp_parse_url( $request[1], PHP_URL_HOST ), array_filter( $this->requests, static fn( $request ) => 'HEAD' === $request[0] ) );
+		$hosts = array_map( static fn( $request ) => wp_parse_url( $request[1], PHP_URL_HOST ), $this->requests );
 		$this->assertEqualsCanonicalizing( array( 'one.example', 'two.example' ), array_values( $hosts ), 'The second URL of one.example waits; two.example does not.' );
 		$this->assertTrue( Link_Scan::running(), 'The waiting URL is left for the next step.' );
 	}
@@ -764,5 +765,46 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- reads the plugin's table.
 		return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY id', Link_Scan::table() ), ARRAY_A );
+	}
+
+	public function test_a_step_that_can_only_wait_ends_and_leaves_the_scan_running(): void {
+		self::factory()->post->create( array( 'post_content' => '<a href="https://held.example/">a</a>' ) );
+		Link_Scan::start( true );
+		while ( 'check' !== Link_Scan::state()['phase'] && Link_Scan::running() ) {
+			Link_Scan::step( microtime( true ) - 1 );
+		}
+		// Another request holds the check (REST and cron at once): this step asks nothing and ends at once.
+		$token = fair_redirect_migration_lock( Link_Scan::LOCK );
+		$this->assertNotSame( '', $token );
+		$start = microtime( true );
+		Link_Scan::step( microtime( true ) + 5 );
+		$this->assertLessThan( 1, microtime( true ) - $start, 'No busy loop until the deadline.' );
+		$this->assertSame( array(), $this->requests );
+		$this->assertTrue( Link_Scan::running() );
+		$ids = array_map( 'intval', array_column( $this->rows(), 'id' ) );
+		$this->assertSame( $ids, Link_Scan::recheck( $ids )['remaining'], '"Check again" leaves them for the next call.' );
+		fair_redirect_migration_unlock( Link_Scan::LOCK, $token );
+		Link_Scan::step( microtime( true ) + 5 );
+		$this->assertCount( 1, $this->requests );
+		$this->assertFalse( Link_Scan::running() );
+	}
+
+	public function test_migration_9_lets_earlier_external_failures_wait_for_their_next_check(): void {
+		global $wpdb;
+		self::factory()->post->create( array( 'post_content' => '<a href="https://was-down.example/">a</a> <a href="https://fine.example/">b</a> <a href="/lost/">c</a>' ) );
+		$this->answers['https://was-down.example/'] = 503;
+		$this->answers[ home_url( '/lost/' ) ]      = 404;
+		$this->scan( true );
+		// As version 8 stored them: listed after one failed check, no counter.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's table.
+		$wpdb->query( $wpdb->prepare( "UPDATE %i SET status = 503, failures = 0, failed = NULL WHERE url = 'https://was-down.example/'", Link_Scan::table() ) );
+		$this->assertCount( 2, Link_Scan::problems() );
+		fair_redirect_migrations()[9]();
+		fair_redirect_migrations()[9]();
+		$rows = $this->rows();
+		$this->assertSame( array( '0', '1' ), array( $rows['https://was-down.example/']['status'], $rows['https://was-down.example/']['failures'] ) );
+		$this->assertSame( $rows['https://was-down.example/']['checked'], $rows['https://was-down.example/']['failed'] );
+		$this->assertSame( '200', $rows['https://fine.example/']['status'] );
+		$this->assertSame( array( home_url( '/lost/' ) ), array_column( Link_Scan::problems(), 'url' ), 'Internal links keep their answer.' );
 	}
 }

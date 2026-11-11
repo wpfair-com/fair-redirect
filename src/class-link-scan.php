@@ -59,6 +59,9 @@ class Link_Scan {
 	/** Transient with the time of the last request per external host, so steps and cron runs share it. */
 	const HOSTS = 'fair_redirect_link_hosts';
 
+	/** Lock of the check: one request at a time asks URLs, so two steps (REST and cron) never ask one host together. */
+	const LOCK = 'fair_redirect_link_check_lock';
+
 	/**
 	 * Registers the hooks: the weekly event, and keeping the found links current when content changes.
 	 */
@@ -239,6 +242,11 @@ class Link_Scan {
 					$result            = self::check( $state['started'], $state['external'], $deadline );
 					$state['checked'] += $result['checked'];
 					$state['local']    = $state['local'] || $result['local'];
+					if ( ! $result['checked'] && $result['waiting'] && $result['remaining'] ) {
+						// Only waited (a host, or another request's check): the next step goes on, this one ends.
+						update_option( self::STATE, $state, false );
+						return $state;
+					}
 					// Nothing checked while URLs wait for their host (#143) is not the end of the scan.
 					if ( ( ! $result['checked'] && ! $result['waiting'] ) || ! $result['remaining'] ) {
 						$state['phase']    = 'done';
@@ -685,6 +693,16 @@ class Link_Scan {
 	public static function check( string $since, bool $external, float $deadline ): array {
 		global $wpdb;
 		$table = self::table();
+		$lock  = fair_redirect_migration_lock( self::LOCK );
+		if ( '' === $lock ) {
+			// Another request checks right now; this step waits for the next one.
+			return array(
+				'checked'   => 0,
+				'remaining' => self::due( $since, $external ),
+				'local'     => self::state()['local'],
+				'waiting'   => true,
+			);
+		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one batch.
 		$rows    = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT url_hash, MAX(url) AS url, MAX(internal) AS internal FROM %i WHERE ignored = 0 AND (checked IS NULL OR checked < %s) AND (internal = 1 OR (%d = 1 AND (checked IS NULL OR checked < %s))) GROUP BY url_hash ORDER BY internal DESC LIMIT %d', $table, $since, $external ? 1 : 0, self::day_ago(), self::BATCH ), ARRAY_A );
 		$checked = 0;
@@ -703,6 +721,7 @@ class Link_Scan {
 			}
 			++$checked;
 		}
+		fair_redirect_migration_unlock( self::LOCK, $lock );
 		return array(
 			'checked'   => $checked,
 			'remaining' => self::due( $since, $external ),
@@ -740,7 +759,15 @@ class Link_Scan {
 		$deadline  = $deadline ?? microtime( true ) + 15;
 		$checked   = 0;
 		$remaining = array();
-		$queue     = array();
+		$lock      = fair_redirect_migration_lock( self::LOCK );
+		if ( '' === $lock ) {
+			// Another request checks right now: every link comes back for the next call.
+			return array(
+				'checked'   => 0,
+				'remaining' => $ids,
+			);
+		}
+		$queue = array();
 		foreach ( $by_url as $hash => $link ) {
 			$queue[] = $link + array( 'url_hash' => (string) $hash );
 		}
@@ -757,6 +784,7 @@ class Link_Scan {
 			}
 			++$checked;
 		}
+		fair_redirect_migration_unlock( self::LOCK, $lock );
 		foreach ( $queue as $link ) {
 			$remaining = array_merge( $remaining, $link['ids'] );
 		}
@@ -839,14 +867,16 @@ class Link_Scan {
 	 */
 	private static function external( string $hash, string $url ): void {
 		global $wpdb;
-		$host           = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
-		$status         = Target_Check::status( $url );
+		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		// The host is taken before the request goes out (the check holds LOCK, so no other request reads it
+		// meanwhile). Only hosts still within their gap stay; the rest would only grow the transient.
 		$hosts          = self::hosts();
 		$hosts[ $host ] = microtime( true );
-		// Only hosts still within their gap; the rest would only grow the transient.
-		$hosts = array_filter( $hosts, static fn( $time ) => $time > microtime( true ) - self::HOST_GAP );
+		$hosts          = array_filter( $hosts, static fn( $time ) => $time > microtime( true ) - self::HOST_GAP );
 		set_transient( self::HOSTS, $hosts, MINUTE_IN_SECONDS );
-		$now = current_time( 'mysql', true );
+		// One GET with a small body limit, not HEAD and then GET: one request per check (#143).
+		$status = Target_Check::status( $url, true );
+		$now    = current_time( 'mysql', true );
 		if ( ! self::failing( $status ) ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
 			$wpdb->query( $wpdb->prepare( "UPDATE %i SET status = %d, location = '', checked = %s, failures = 0, failed = NULL WHERE url_hash = %s", self::table(), $status, $now, $hash ) );
