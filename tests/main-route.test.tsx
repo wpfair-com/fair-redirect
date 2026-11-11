@@ -13,10 +13,9 @@ import type { APIFetchOptions } from '@wordpress/api-fetch';
 import { dispatch, select } from '@wordpress/data';
 import { store as preferencesStore } from '@wordpress/preferences';
 import { store as noticesStore } from '@wordpress/notices';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test } from 'vitest';
 import { stage as Main } from '../routes/main/stage';
-import { stage as StatsPage } from '../routes/stats/stage';
-import { clearCache, pageNavigation } from '../src/patterns';
+import { clearCache } from '../src/patterns';
 import { shortUrl } from '../routes/main/trace';
 import { ServerExport } from '../routes/main/server-export';
 import type { BrokenLink, Redirect } from '../routes/main/api';
@@ -823,7 +822,7 @@ test( 'the redirects tab lists redirects and adds one with the quick form', asyn
 	expect( snackbars() ).toContain( '1 redirect created.' );
 } );
 
-test( 'the drawer only edits; its statistics open on their own page (#141)', async () => {
+test( 'the drawer only edits; its statistics open in a new browser tab (#141)', async () => {
 	open( 'links' );
 	await screen.findByText( /\/go\/partner/ );
 	fireEvent.click(
@@ -835,10 +834,9 @@ test( 'the drawer only edits; its statistics open on their own page (#141)', asy
 	// A new browser tab, so the drawer and its unsaved changes stay.
 	expect( link.getAttribute( 'target' ) ).toBe( '_blank' );
 	const url = new URL( link.getAttribute( 'href' )! );
-	expect( url.searchParams.get( 'page' ) ).toBe(
-		'fair-redirect-stats-wp-admin'
-	);
-	expect( url.searchParams.get( 'tab' ) ).toBe( 'links' );
+	expect( url.searchParams.get( 'page' ) ).toBe( 'fair-redirect-wp-admin' );
+	expect( url.searchParams.get( 'tab' ) ).toBe( 'statistics' );
+	expect( url.searchParams.get( 'kind' ) ).toBe( 'links' );
 	expect( url.searchParams.get( 'link' ) ).toBe( '2' );
 } );
 
@@ -857,6 +855,7 @@ test( 'the total in the list is a link to the statistics of the row, with a 30-d
 			source: '/go/quiet',
 			hits: 0,
 			spark: [],
+			group_name: 'Partners',
 		} ),
 	];
 	open( 'links' );
@@ -871,15 +870,31 @@ test( 'the total in the list is a link to the statistics of the row, with a 30-d
 		name: '0 clicks of /go/quiet, open statistics',
 	} );
 	expect( quiet.querySelector( 'svg' ) ).toBeNull();
+	// A click switches to the Statistics tab on this page, without a reload, on that link; a group chosen
+	// there before does not narrow it.
+	const url = new URL( window.location.href );
+	url.searchParams.set( 'group', 'Partners' );
+	window.history.replaceState( null, '', url );
+	fireEvent.click( total );
+	await waitFor( () =>
+		expect(
+			screen.getByRole( 'tab', { name: 'Statistics', selected: true } )
+		).toBeTruthy()
+	);
+	await waitFor( () => expect( statsQueries.length ).toBeGreaterThan( 0 ) );
+	expect( idsOf( statsQueries[ statsQueries.length - 1 ] ) ).toEqual( [
+		'2',
+	] );
+	expect( statsQueries[ statsQueries.length - 1 ].get( 'group' ) ).toBeNull();
 } );
 
 test( 'the statistics page opens on one link and shows its days, devices, sources and targets (#141)', async () => {
 	window.history.replaceState(
 		null,
 		'',
-		'/wp-admin/admin.php?page=fair-redirect-stats-wp-admin&tab=links&link=2'
+		'/wp-admin/admin.php?page=fair-redirect-wp-admin&tab=statistics&kind=links&link=2'
 	);
-	render( <StatsPage /> );
+	render( <Main /> );
 	expect(
 		( await screen.findAllByText( 'Clicks per day' ) ).length
 	).toBeGreaterThan( 0 );
@@ -927,11 +942,11 @@ test( 'a link of the other tab is dropped before anything is asked; a failed lis
 	window.history.replaceState(
 		null,
 		'',
-		'/wp-admin/admin.php?page=fair-redirect-stats-wp-admin&tab=redirects&link=2'
+		'/wp-admin/admin.php?page=fair-redirect-wp-admin&tab=statistics&kind=redirects&link=2'
 	);
 	let release: () => void = () => {};
 	listGate = new Promise( ( resolve ) => ( release = resolve ) );
-	render( <StatsPage /> );
+	render( <Main /> );
 	// A period chosen while the list still loads stays when the stale link goes; nothing is asked before.
 	fireEvent.click( screen.getByRole( 'combobox', { name: 'Period' } ) );
 	pick( await screen.findByRole( 'option', { name: 'Last 7 days' } ) );
@@ -958,9 +973,9 @@ test( 'a link of the other tab is dropped before anything is asked; a failed lis
 	window.history.replaceState(
 		null,
 		'',
-		'/wp-admin/admin.php?page=fair-redirect-stats-wp-admin&tab=links'
+		'/wp-admin/admin.php?page=fair-redirect-wp-admin&tab=statistics&kind=links'
 	);
-	render( <StatsPage /> );
+	render( <Main /> );
 	expect(
 		await screen.findByText( 'The list is not available.' )
 	).toBeTruthy();
@@ -976,9 +991,9 @@ test( 'the redirects tab asks for redirects, last month and a custom range (#141
 	window.history.replaceState(
 		null,
 		'',
-		'/wp-admin/admin.php?page=fair-redirect-stats-wp-admin&tab=redirects&period=month'
+		'/wp-admin/admin.php?page=fair-redirect-wp-admin&tab=statistics&kind=redirects&period=month'
 	);
-	render( <StatsPage /> );
+	render( <Main /> );
 	expect(
 		( await screen.findAllByText( 'Hits per day' ) ).length
 	).toBeGreaterThan( 0 );
@@ -999,10 +1014,10 @@ test( 'the redirects tab asks for redirects, last month and a custom range (#141
 	window.history.replaceState(
 		null,
 		'',
-		'/wp-admin/admin.php?page=fair-redirect-stats-wp-admin&tab=redirects&period=custom&from=2026-03-01&to=2026-02-01'
+		'/wp-admin/admin.php?page=fair-redirect-wp-admin&tab=statistics&kind=redirects&period=custom&from=2026-03-01&to=2026-02-01'
 	);
 	const asked = statsQueries.length;
-	render( <StatsPage /> );
+	render( <Main /> );
 	expect(
 		await screen.findByText(
 			'The date range is not valid. Choose a start day before the end day.'
@@ -2472,8 +2487,7 @@ test( 'skipping ends the tour; a visit from the import notice shows none (#139)'
 	).toBe( true );
 } );
 
-test( 'the tab bar leads to the statistics page after Short links', async () => {
-	const go = vi.spyOn( pageNavigation, 'go' ).mockImplementation( () => {} );
+test( 'Statistics is a tab after Short links and shows short links or redirects (#141)', async () => {
 	open( 'overview' );
 	const tabs = ( await screen.findAllByRole( 'tab' ) ).map(
 		( tab ) => tab.textContent
@@ -2482,13 +2496,25 @@ test( 'the tab bar leads to the statistics page after Short links', async () => 
 		tabs.indexOf( 'Short links' ) + 1
 	);
 	fireEvent.click( screen.getByRole( 'tab', { name: 'Statistics' } ) );
-	expect( go ).toHaveBeenCalledTimes( 1 );
+	await waitFor( () => expect( statsQueries.length ).toBeGreaterThan( 0 ) );
+	expect( statsQueries[ statsQueries.length - 1 ].get( 'kind' ) ).toBe(
+		'short'
+	);
+	// No second row of tabs: short links or redirects is the first filter.
+	expect( screen.getAllByRole( 'tablist' ) ).toHaveLength( 1 );
+	fireEvent.click( screen.getByRole( 'combobox', { name: 'Show' } ) );
+	pick( await screen.findByRole( 'option', { name: 'Redirects' } ) );
+	await waitFor( () =>
+		expect( statsQueries[ statsQueries.length - 1 ].get( 'kind' ) ).toBe(
+			'redirect'
+		)
+	);
+	expect( new URLSearchParams( window.location.search ).get( 'kind' ) ).toBe(
+		'redirects'
+	);
+	// The plugin's own tabs stay.
 	expect(
-		new URL( go.mock.calls[ 0 ][ 0 ] ).searchParams.get( 'page' )
-	).toBe( 'fair-redirect-stats-wp-admin' );
-	// The page stays on its tab until the browser leaves it.
-	expect(
-		screen.getByRole( 'tab', { name: 'Overview', selected: true } )
+		screen.getByRole( 'tab', { name: 'Statistics', selected: true } )
 	).toBeTruthy();
-	go.mockRestore();
+	expect( screen.getByRole( 'tab', { name: 'Overview' } ) ).toBeTruthy();
 } );

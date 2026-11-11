@@ -1,10 +1,13 @@
 /**
- * One tab of the statistics page (#141): the short links or the redirects in a range of days. Filters
- * (period, group, one link) live in the URL, so a reload or a shared link shows the same.
+ * The Statistics tab (#141): short links and redirects are two parts of the plugin, so the tab switches
+ * between them. Each shows its links in a range of days, all of them or one group or one link. Filters
+ * (kind, period, group, one link) live in the URL, so a reload or a shared link shows the same; a click on
+ * the total of a row in the lists opens the tab on that link.
  */
 import { useEffect, useMemo, useState } from '@wordpress/element';
-import { __, _n, sprintf } from '@wordpress/i18n';
 import { Button, InputControl, Notice, Stack, Text } from '@wordpress/ui';
+import type { ReactNode } from 'react';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import type { Field } from '@wordpress/dataviews';
 import {
 	ErrorNotice,
@@ -15,10 +18,11 @@ import {
 	SkeletonBlock,
 	Stat,
 	StatGrid,
+	useGoToTab,
 } from '../../src/patterns';
-import { api } from '../main/api';
-import type { RangeStats, Redirect } from '../main/api';
-import { RowTitle } from '../main/row-title';
+import { api } from './api';
+import type { RangeStats, Redirect } from './api';
+import { RowTitle } from './row-title';
 import {
 	Bars,
 	BROWSERS,
@@ -27,7 +31,7 @@ import {
 	DEVICES,
 	fillRange,
 	share,
-} from '../main/stats';
+} from './stats';
 
 type Kind = Redirect[ 'kind' ];
 
@@ -116,8 +120,16 @@ const dayLabel = ( day: string ) =>
 
 type Row = Redirect & { range: number; mobileShare: number; botShare: number };
 
-export function StatsView( { kind }: { kind: Kind } ) {
+function StatsView( {
+	kind,
+	kindSwitch,
+}: {
+	kind: Kind;
+	/** Short links or redirects, first in the filter row. */
+	kindSwitch: ReactNode;
+} ) {
 	const isShort = kind === 'short';
+	const goTo = useGoToTab();
 	const [ filters, setFilters ] = useState< Filters >( readFilters );
 	const [ data, setData ] = useState< RangeStats | null >( null );
 	const [ error, setError ] = useState( '' );
@@ -339,6 +351,7 @@ export function StatsView( { kind }: { kind: Kind } ) {
 				align="end"
 				className="fair-stats-filters"
 			>
+				<div className="fair-stats-filters__kind">{ kindSwitch }</div>
 				<div className="fair-stats-filters__period">
 					<Select
 						label={ __( 'Period', 'fair-redirect' ) }
@@ -570,19 +583,9 @@ export function StatsView( { kind }: { kind: Kind } ) {
 									? __( 'Create short link', 'fair-redirect' )
 									: __( 'Create redirect', 'fair-redirect' )
 							}
-							onEmptyAction={ () => {
-								const url = new URL( window.location.href );
-								url.search = '';
-								url.searchParams.set(
-									'page',
-									'fair-redirect-wp-admin'
-								);
-								url.searchParams.set(
-									'tab',
-									isShort ? 'links' : 'redirects'
-								);
-								window.location.href = url.toString();
-							} }
+							onEmptyAction={ () =>
+								goTo( isShort ? 'links' : 'redirects' )
+							}
 						/>
 					) }
 
@@ -805,5 +808,52 @@ function Breakdown( { rows }: { rows: { label: string; hits: number }[] } ) {
 		<Text variant="body-sm" className="fair-muted">
 			{ __( 'Nothing counted in this period.', 'fair-redirect' ) }
 		</Text>
+	);
+}
+
+/** The kind in the URL (`kind=links|redirects`); short links unless it says redirects. */
+const readKind = (): Kind =>
+	new URLSearchParams( window.location.search ).get( 'kind' ) === 'redirects'
+		? 'redirect'
+		: 'short';
+
+/**
+ * The Statistics tab: short links or redirects, chosen first in the filter row, so the plugin's tab bar
+ * stays and no second row of tabs sits under it.
+ */
+export function Statistics() {
+	const [ kind, setKind ] = useState< Kind >( readKind );
+	const choose = ( next: Kind ) => {
+		const url = new URL( window.location.href );
+		url.searchParams.set(
+			'kind',
+			next === 'short' ? 'links' : 'redirects'
+		);
+		window.history.replaceState( null, '', url );
+		setKind( next );
+	};
+	return (
+		// A new view per kind: its filters start from the URL, and a link of the other kind is dropped there.
+		<StatsView
+			key={ kind }
+			kind={ kind }
+			kindSwitch={
+				<Select
+					label={ __( 'Show', 'fair-redirect' ) }
+					items={ [
+						{
+							value: 'short',
+							label: __( 'Short links', 'fair-redirect' ),
+						},
+						{
+							value: 'redirect',
+							label: __( 'Redirects', 'fair-redirect' ),
+						},
+					] }
+					value={ kind }
+					onChange={ ( value ) => choose( value as Kind ) }
+				/>
+			}
+		/>
 	);
 }

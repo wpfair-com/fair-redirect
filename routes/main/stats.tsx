@@ -1,6 +1,6 @@
 /**
  * Pieces of the statistics (#11, #141): the chart of hits per day, bars of counts, names of devices,
- * browsers and countries, the small chart of the lists and the link to the statistics page. Counted
+ * browsers and countries, the small chart of the lists and the link to the Statistics tab. Counted
  * without IP addresses or cookies (src/class-stats.php). The line chart answers one question (how often
  * was it used, and when), so it is not decorative (design.md); the numbers are also in a table for screen
  * readers.
@@ -8,7 +8,8 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { Text } from '@wordpress/ui';
 import type React from 'react';
-import { formatNumber } from '../../src/patterns';
+import type { MouseEvent } from 'react';
+import { formatNumber, useGoToTab } from '../../src/patterns';
 import type { DayStat, Redirect } from './api';
 
 const DAYS = 30;
@@ -319,26 +320,68 @@ export function Bars( { rows }: { rows: { label: string; hits: number }[] } ) {
 }
 
 /**
- * The statistics page (#141), opened on one redirect or short link when `item` is given. Built from the
- * current URL, so it keeps the site's admin path.
+ * The Statistics tab (#141), opened on one redirect or short link when `id` is given. Built from the
+ * current URL, so it keeps the site's admin path; for a new browser tab.
  *
- * @param kind redirect or short: the tab of the statistics page.
+ * @param kind redirect or short: the part of the Statistics tab.
  * @param id   Only this link.
  */
 export const statsUrl = ( kind?: Redirect[ 'kind' ], id?: number ): string => {
 	const url = new URL( window.location.href );
 	url.search = '';
 	url.hash = '';
-	url.searchParams.set( 'page', 'fair-redirect-stats-wp-admin' );
-	// Without a kind the page opens on its first tab.
+	url.searchParams.set( 'page', 'fair-redirect-wp-admin' );
+	url.searchParams.set( 'tab', 'statistics' );
 	if ( kind ) {
-		url.searchParams.set( 'tab', kind === 'short' ? 'links' : 'redirects' );
+		url.searchParams.set(
+			'kind',
+			kind === 'short' ? 'links' : 'redirects'
+		);
 	}
 	if ( id ) {
 		url.searchParams.set( 'link', String( id ) );
 	}
 	return url.toString();
 };
+
+/**
+ * Opens the Statistics tab on this page, without a reload: the filters go into the URL the tab reads
+ * when it opens. Returns the click handler of a link to `statsUrl()`; a click with a modifier key keeps
+ * the browser's own behaviour (new tab, new window).
+ *
+ * @param goTo The tab switch of the page (useGoToTab).
+ * @param kind redirect or short.
+ * @param id   Only this link.
+ */
+export const openStats =
+	( goTo: ( id: string ) => void, kind: Redirect[ 'kind' ], id?: number ) =>
+	( event: MouseEvent< HTMLAnchorElement > ) => {
+		event.stopPropagation();
+		if (
+			event.button !== 0 ||
+			event.metaKey ||
+			event.ctrlKey ||
+			event.shiftKey ||
+			event.altKey
+		) {
+			return;
+		}
+		event.preventDefault();
+		const url = new URL( window.location.href );
+		url.searchParams.set(
+			'kind',
+			kind === 'short' ? 'links' : 'redirects'
+		);
+		if ( id ) {
+			url.searchParams.set( 'link', String( id ) );
+		} else {
+			url.searchParams.delete( 'link' );
+		}
+		// A group chosen earlier would hide this link or narrow the view the link leads to.
+		url.searchParams.delete( 'group' );
+		window.history.replaceState( null, '', url );
+		goTo( 'statistics' );
+	};
 
 /**
  * Total and a small chart of the last 30 days in a list row (#141), one link to the statistics of the row.
@@ -363,6 +406,7 @@ export function Sparkline( {
 		)
 		.join( ' ' );
 	const isShort = item.kind === 'short';
+	const goTo = useGoToTab();
 	return (
 		<a
 			className="fair-spark"
@@ -388,7 +432,7 @@ export function Sparkline( {
 							item.source
 						)
 			}
-			onClick={ ( event ) => event.stopPropagation() }
+			onClick={ openStats( goTo, item.kind, item.id ) }
 		>
 			{ values.length > 0 && (
 				<svg

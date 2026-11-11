@@ -21,7 +21,7 @@ import type { TourStep } from '../../src/patterns';
 import { api } from './api';
 import type { Overview as OverviewData, TraceState } from './api';
 import { minutesLeft } from './trace';
-import { DayChart, fillDays, statsUrl } from './stats';
+import { DayChart, fillDays, openStats, statsUrl } from './stats';
 import { StillActiveNotice } from './still-active';
 
 /** What the Broken links card says below its number. */
@@ -305,7 +305,10 @@ export function Overview( {
 					<Panel
 						title={ __( 'Hits per day', 'fair-redirect' ) }
 						actions={
-							<Link href={ statsUrl( 'short' ) }>
+							<Link
+								href={ statsUrl( 'short' ) }
+								onClick={ openStats( goTo, 'short' ) }
+							>
 								{ __( 'Open statistics', 'fair-redirect' ) }
 							</Link>
 						}
