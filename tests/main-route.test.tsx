@@ -770,6 +770,7 @@ test( 'settings: a new prefix asks first and redirects the old links (#106)', as
 			match_type: 'wildcard',
 			target: '/link/*',
 			status_code: 301,
+			query_mode: 'pass',
 		} )
 	);
 	await waitFor( () =>
@@ -1440,4 +1441,29 @@ test( 'without manage_options the short link drawer uses the settings sent with 
 	} finally {
 		remove();
 	}
+} );
+
+test( 'settings: the prefix confirmed in the dialog is saved, not one typed while it loaded (#106)', async () => {
+	open( 'settings' );
+	const prefix = ( await screen.findByRole( 'textbox', {
+		name: 'Prefix',
+	} ) ) as HTMLInputElement;
+	fireEvent.change( prefix, { target: { value: 'link' } } );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
+	// Typed before the number of short links arrived.
+	fireEvent.change( prefix, { target: { value: 'out' } } );
+	const dialog = await screen.findByRole( 'alertdialog' );
+	expect( dialog.textContent ).toContain( '/link/' );
+	fireEvent.click(
+		within( dialog ).getByRole( 'button', { name: 'Move short links' } )
+	);
+	await waitFor( () => expect( stored.short_prefix ).toBe( 'link' ) );
+	await waitFor( () =>
+		expect(
+			posts.find( ( p ) => p.path === '/fair-redirect/v1/redirects' )
+				?.data
+		).toMatchObject( { source: '/go/*', target: '/link/*' } )
+	);
+	// The later edit stays as an unsaved change.
+	expect( prefix.value ).toBe( 'out' );
 } );

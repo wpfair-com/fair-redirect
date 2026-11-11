@@ -1322,7 +1322,14 @@ class Test_Redirects extends WP_UnitTestCase {
 				'target' => 'https://example.com/',
 			)
 		);
-		update_option( 'fair_redirect_settings', array( 'short_prefix' => 'link' ) );
+		// A site whose new redirects ignore no query by default: the Settings tab sends query_mode pass.
+		update_option(
+			'fair_redirect_settings',
+			array(
+				'short_prefix' => 'link',
+				'query_mode'   => 'exact',
+			)
+		);
 		$this->assertSame( 'https://example.com/', $this->target( '/link/partner' ) );
 		$this->assertNull( $this->target( '/go/partner' ), 'Without the redirect the old link is gone.' );
 
@@ -1333,6 +1340,7 @@ class Test_Redirects extends WP_UnitTestCase {
 				'match_type'  => 'wildcard',
 				'target'      => '/link/*',
 				'status_code' => 301,
+				'query_mode'  => 'pass',
 			)
 		);
 		$this->assertSame( home_url( '/link/partner' ), $this->target( '/go/partner' ) );

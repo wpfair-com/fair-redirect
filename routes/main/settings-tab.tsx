@@ -87,6 +87,8 @@ export function useSettingsForm( onChanged: () => void ) {
 		from: string;
 		to: string;
 		count: number;
+		// The settings as they were when the user clicked Save: the dialog confirms these, not later edits.
+		sent: Settings;
 	} | null >( null );
 
 	/**
@@ -95,9 +97,9 @@ export function useSettingsForm( onChanged: () => void ) {
 	 * @param notice Snackbar after the save; false when the caller says what happened.
 	 */
 	const store = async (
-		notice: string | false = __( 'Settings saved.', 'fair-redirect' )
+		notice: string | false = __( 'Settings saved.', 'fair-redirect' ),
+		sent: Settings = draft
 	) => {
-		const sent = draft;
 		setSaving( true );
 		setSaveError( '' );
 		try {
@@ -134,8 +136,9 @@ export function useSettingsForm( onChanged: () => void ) {
 		if ( invalid ) {
 			return;
 		}
+		const sent = draft;
 		const from = saved.short_prefix;
-		const to = draft.short_prefix;
+		const to = sent.short_prefix;
 		if ( from !== to ) {
 			setSaving( true );
 			let count = 0;
@@ -149,11 +152,11 @@ export function useSettingsForm( onChanged: () => void ) {
 			}
 			setSaving( false );
 			if ( count !== 0 ) {
-				setMoving( { from, to, count } );
+				setMoving( { from, to, count, sent } );
 				return;
 			}
 		}
-		await store();
+		await store( undefined, sent );
 	};
 
 	/**
@@ -165,8 +168,8 @@ export function useSettingsForm( onChanged: () => void ) {
 		if ( ! moving ) {
 			return;
 		}
-		const { from, to } = moving;
-		const stored = await store( keep ? false : undefined );
+		const { from, to, sent } = moving;
+		const stored = await store( keep ? false : undefined, sent );
 		if ( ! stored || ! keep ) {
 			setMoving( null );
 			return;
@@ -190,6 +193,8 @@ export function useSettingsForm( onChanged: () => void ) {
 				match_type: 'wildcard',
 				target: `/${ to }/*`,
 				status_code: 301,
+				// Whatever the default for new redirects says: /go/partner?ref=qr arrives with its query.
+				query_mode: 'pass',
 				note: sprintf(
 					/* translators: 1: old prefix, 2: new prefix */
 					__(
