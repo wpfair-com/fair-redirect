@@ -84,3 +84,15 @@ export function detectMatchType(
 	}
 	return value.includes( '*' ) ? 'wildcard' : 'exact';
 }
+
+/**
+ * Whether a regular expression can match anywhere in a path: it does not start with `^/` (#117). `(a+)+$`
+ * matches every path that ends in "a"; the server checks the same start (Matcher::literal()).
+ *
+ * @param source    Source as typed.
+ * @param matchType Match type.
+ */
+export const unanchored = ( source: string, matchType: string ): boolean =>
+	matchType === 'regex' &&
+	source.trim() !== '' &&
+	! source.trim().startsWith( '^/' );

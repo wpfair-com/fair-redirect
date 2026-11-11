@@ -5,6 +5,7 @@ import {
 	detectMatchType,
 	foreignHost,
 	isPaste,
+	unanchored,
 } from '../routes/main/input';
 
 test( 'a pasted URL of another domain becomes its path; this site keeps its URL for the server', () => {
@@ -59,4 +60,13 @@ test( 'a URL typed letter by letter is not cut while the domain is still being t
 		foreignHost( 'https://example.org/a', 'exact', 'example.org' )
 	).toBe( '' );
 	expect( foreignHost( typed, 'regex', 'example.org' ) ).toBe( '' );
+} );
+
+test( 'a regular expression without ^/ is flagged, other match types never (#117)', () => {
+	expect( unanchored( '(a+)+$', 'regex' ) ).toBe( true );
+	expect( unanchored( 'old/(.*)', 'regex' ) ).toBe( true );
+	expect( unanchored( '^/old/(.*)$', 'regex' ) ).toBe( false );
+	expect( unanchored( '', 'regex' ) ).toBe( false );
+	expect( unanchored( 'old', 'exact' ) ).toBe( false );
+	expect( unanchored( '/old/*', 'wildcard' ) ).toBe( false );
 } );

@@ -30,10 +30,12 @@ import {
 	detectMatchType,
 	foreignHost,
 	isPaste,
+	unanchored,
 } from './input';
 import {
 	CODES,
 	DEFAULT_CODE,
+	UNANCHORED_HINT,
 	MATCH_TYPES,
 	REDIRECT_CODES,
 	originLabel,
@@ -826,6 +828,11 @@ export function RedirectList( {
 						</Button>
 					</Stack>
 				</form>
+				{ ! isShort && unanchored( quick.source, quick.match ) && (
+					<Text variant="body-sm" className="fair-muted">
+						{ UNANCHORED_HINT }
+					</Text>
+				) }
 				{ ! isShort && quick.stripped && (
 					<Text variant="body-sm" className="fair-muted">
 						{ sprintf(

@@ -1816,3 +1816,47 @@ test( 'a new short link shows on top with a badge, the preview uses hyphens like
 	expect( rows()[ 1 ].textContent ).toContain( '/go/partner' );
 	expect( rows()[ 1 ].textContent ).not.toContain( 'New' );
 } );
+
+test( 'a regex redirect has no trailing slash switch and a hint without ^/ (#117)', async () => {
+	redirects = [ row( { id: 70, source: '(a+)+$', match_type: 'regex' } ) ];
+	open( 'redirects' );
+	fireEvent.click(
+		( await screen.findAllByRole( 'button', { name: '(a+)+$' } ) )[ 0 ]
+	);
+	const drawer = await screen.findByRole( 'dialog' );
+	expect( drawer.textContent ).toContain( 'does not start with ^/' );
+	fireEvent.click(
+		within( drawer ).getByRole( 'switch', {
+			name: 'Show advanced options',
+		} )
+	);
+	// The case switch is there, the slash switch is not.
+	expect(
+		within( drawer ).getByRole( 'switch', {
+			name: 'Ignore upper and lower case',
+		} )
+	).toBeTruthy();
+	expect(
+		within( drawer ).queryByRole( 'switch', {
+			name: 'Ignore a trailing slash',
+		} )
+	).toBeNull();
+} );
+
+test( 'an exact redirect keeps its trailing slash switch and has no regex hint (#117)', async () => {
+	redirects = [ row( { id: 71, source: '/plain', match_type: 'exact' } ) ];
+	open( 'redirects' );
+	fireEvent.click(
+		( await screen.findAllByRole( 'button', { name: '/plain' } ) )[ 0 ]
+	);
+	const exact = await screen.findByRole( 'dialog' );
+	fireEvent.click(
+		within( exact ).getByRole( 'switch', { name: 'Show advanced options' } )
+	);
+	expect(
+		within( exact ).getByRole( 'switch', {
+			name: 'Ignore a trailing slash',
+		} )
+	).toBeTruthy();
+	expect( exact.textContent ).not.toContain( 'does not start with ^/' );
+} );

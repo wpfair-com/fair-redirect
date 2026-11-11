@@ -27,10 +27,12 @@ import {
 	detectMatchType,
 	foreignHost,
 	isPaste,
+	unanchored,
 } from './input';
 import {
 	CODES,
 	DEFAULT_CODE,
+	UNANCHORED_HINT,
 	MATCH_TYPES,
 	QUERY_MODES,
 	REDIRECT_CODES,
@@ -611,11 +613,17 @@ export function Editor( {
 							<InputControl
 								label={ __( 'Source', 'fair-redirect' ) }
 								description={
-									MATCH_TYPES.find(
-										( t ) =>
-											t.value ===
-											( draft.match_type ?? 'exact' )
-									)?.description
+									unanchored(
+										draft.source ?? '',
+										draft.match_type ?? 'exact'
+									)
+										? UNANCHORED_HINT
+										: MATCH_TYPES.find(
+												( t ) =>
+													t.value ===
+													( draft.match_type ??
+														'exact' )
+											)?.description
 								}
 								placeholder="/old-page"
 								value={ draft.source ?? '' }
@@ -958,16 +966,19 @@ export function Editor( {
 										set( { ignore_case: value } )
 									}
 								/>
-								<SwitchControl
-									label={ __(
-										'Ignore a trailing slash',
-										'fair-redirect'
-									) }
-									checked={ draft.ignore_slash !== false }
-									onCheckedChange={ ( value: boolean ) =>
-										set( { ignore_slash: value } )
-									}
-								/>
+								{ /* A regular expression decides the slash itself (^/product/\d+/?$); the switch would do nothing (#117). */ }
+								{ draft.match_type !== 'regex' && (
+									<SwitchControl
+										label={ __(
+											'Ignore a trailing slash',
+											'fair-redirect'
+										) }
+										checked={ draft.ignore_slash !== false }
+										onCheckedChange={ ( value: boolean ) =>
+											set( { ignore_slash: value } )
+										}
+									/>
+								) }
 								<Stack
 									direction="row"
 									gap="md"
