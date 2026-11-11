@@ -153,19 +153,26 @@ export function StatsView( { kind }: { kind: Kind } ) {
 				}
 				setItems( rows );
 				// A link or group of the other tab (the URL keeps them when the tab changes) is not one of
-				// this tab's: back to all of them.
-				const link =
-					filters.link &&
-					! rows.some( ( r ) => r.id === filters.link );
-				const group =
-					filters.group &&
-					! rows.some( ( r ) => r.group_name === filters.group );
-				if ( link || group ) {
-					update( {
-						...( link ? { link: 0 } : {} ),
-						...( group ? { group: '' } : {} ),
-					} );
-				}
+				// this tab's: back to all of them. Checked against the filters as they are now, so a period
+				// chosen while the list loaded stays.
+				setFilters( ( now ) => {
+					const link =
+						!! now.link &&
+						! rows.some( ( r ) => r.id === now.link );
+					const group =
+						!! now.group &&
+						! rows.some( ( r ) => r.group_name === now.group );
+					if ( ! link && ! group ) {
+						return now;
+					}
+					const next = {
+						...now,
+						link: link ? 0 : now.link,
+						group: group ? '' : now.group,
+					};
+					writeFilters( next );
+					return next;
+				} );
 			},
 			( e ) =>
 				current &&
@@ -180,8 +187,6 @@ export function StatsView( { kind }: { kind: Kind } ) {
 		return () => {
 			current = false;
 		};
-		// Checks the filters once per load of the list, not on every change of them.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ kind, itemsAttempt ] );
 
 	// Statistics wait for the list while a link or group is chosen: it may belong to the other tab.

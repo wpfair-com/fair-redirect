@@ -87,6 +87,8 @@ const idsOf = ( query: URLSearchParams ) =>
 let keepPrefix: boolean;
 /** The list of redirects answers with an error (#141). */
 let listFails = false;
+/** While set, the list of redirects answers only once it resolves (#141). */
+let listGate: Promise< void > | null = null;
 let tracing: boolean;
 let slowApache = false;
 let stillActive = false;
@@ -535,6 +537,9 @@ const handler = async ( options: APIFetchOptions ) => {
 			redirects = [ created, ...redirects ];
 			return created;
 		}
+		if ( listGate ) {
+			await listGate;
+		}
 		if ( listFails ) {
 			throw { code: 'error', message: 'The list is not available.' };
 		}
@@ -664,6 +669,7 @@ beforeEach( () => {
 	statsQueries = [];
 	keepPrefix = false;
 	listFails = false;
+	listGate = null;
 	tracing = false;
 	linkSteps = 0;
 	onlyRedirectLinks = false;
@@ -909,11 +915,26 @@ test( 'a link of the other tab is dropped before anything is asked; a failed lis
 		'',
 		'/wp-admin/admin.php?page=fair-redirect-stats-wp-admin&tab=redirects&link=2'
 	);
+	let release: () => void = () => {};
+	listGate = new Promise( ( resolve ) => ( release = resolve ) );
 	render( <StatsPage /> );
+	// A period chosen while the list still loads stays when the stale link goes; nothing is asked before.
+	fireEvent.click( screen.getByRole( 'combobox', { name: 'Period' } ) );
+	pick( await screen.findByRole( 'option', { name: 'Last 7 days' } ) );
+	expect( statsQueries ).toEqual( [] );
+	act( () => release() );
 	await waitFor( () => expect( statsQueries.length ).toBeGreaterThan( 0 ) );
 	expect( statsQueries.map( ( q ) => q.get( 'kind' ) ) ).toEqual( [
 		'redirect',
 	] );
+	expect(
+		new URLSearchParams( window.location.search ).get( 'period' )
+	).toBe( '7' );
+	const seven = new Date();
+	seven.setUTCDate( seven.getUTCDate() - 6 );
+	expect( statsQueries[ 0 ].get( 'from' ) ).toBe(
+		seven.toISOString().slice( 0, 10 )
+	);
 	expect( idsOf( statsQueries[ 0 ] ) ).toEqual( [] );
 	expect(
 		new URLSearchParams( window.location.search ).get( 'link' )
