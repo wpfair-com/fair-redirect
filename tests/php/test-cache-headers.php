@@ -90,8 +90,8 @@ class Test_Cache_Headers extends WP_UnitTestCase {
 			)
 		);
 		// The mobile visitor is redirected, the desktop visitor gets the page: neither answer may be cached.
-		$this->assertSame( array( array( 'User-Agent' ), true ), $this->varies( '/app', array( 'mobile' => true ) ) );
-		$this->assertSame( array( array( 'User-Agent' ), false ), $this->varies( '/app' ) );
+		$this->assertSame( array( array( 'User-Agent', 'Sec-CH-UA-Mobile' ), true ), $this->varies( '/app', array( 'mobile' => true ) ) );
+		$this->assertSame( array( array( 'User-Agent', 'Sec-CH-UA-Mobile' ), false ), $this->varies( '/app' ) );
 	}
 
 	public function test_each_condition_names_the_header_it_reads(): void {
@@ -103,7 +103,7 @@ class Test_Cache_Headers extends WP_UnitTestCase {
 			'/cookie'   => array( $this->condition( 'cookie', 'seen', 'exists' ), array( 'Cookie' ) ),
 			// Time and weekday read no header: no-cache alone.
 			'/weekday'  => array( $this->condition( 'weekday', '6' ), array() ),
-			'/combined' => array( array( $this->condition( 'device', 'mobile' ), $this->condition( 'agent', 'x', 'contains' ), $this->condition( 'login', 'in' ) ), array( 'User-Agent', 'Cookie' ) ),
+			'/combined' => array( array( $this->condition( 'device', 'mobile' ), $this->condition( 'agent', 'x', 'contains' ), $this->condition( 'login', 'in' ) ), array( 'User-Agent', 'Sec-CH-UA-Mobile', 'Cookie' ) ),
 		);
 		foreach ( $cases as $source => list( $conditions, $headers ) ) {
 			$this->add(

@@ -216,6 +216,8 @@ class Conditions {
 			case 'cookie':
 				return array( 'Cookie' );
 			case 'device':
+				// wp_is_mobile() reads the client hint first, then the user agent.
+				return array( 'User-Agent', 'Sec-CH-UA-Mobile' );
 			case 'agent':
 				return array( 'User-Agent' );
 			case 'language':
