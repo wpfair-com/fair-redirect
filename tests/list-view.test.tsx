@@ -4,6 +4,7 @@ import {
 	fireEvent,
 	render,
 	screen,
+	waitFor,
 	within,
 } from '@testing-library/react';
 import { useState } from '@wordpress/element';
@@ -173,4 +174,60 @@ test( 'rows hidden only by the default view show the empty state, not "No items 
 		/>
 	);
 	expect( screen.queryByText( 'No items match' ) ).toBeNull();
+} );
+
+test( 'pinned rows come first on the first page; another sort lets them go for good', async () => {
+	const sorted: View = {
+		...VIEW,
+		sort: { field: 'title', direction: 'asc' },
+	};
+	function Pinning() {
+		const [ pinned, setPinned ] = useState< string[] >( [ '25', '17' ] );
+		return (
+			<>
+				<button onClick={ () => setPinned( [ '24', ...pinned ] ) }>
+					Pin another
+				</button>
+				<ListView< Row >
+					items={ ROWS }
+					{ ...props }
+					defaultView={ sorted }
+					pinned={ pinned }
+					onUnpin={ () => setPinned( [] ) }
+				/>
+			</>
+		);
+	}
+	render( <Pinning /> );
+	const titles = () =>
+		[ ...document.querySelectorAll( 'tbody tr' ) ].map(
+			( row ) => row.textContent ?? ''
+		);
+	// Row 25 and Row 17 would sit on later pages in title order.
+	expect( titles()[ 0 ] ).toContain( 'Row 25' );
+	expect( titles()[ 1 ] ).toContain( 'Row 17' );
+	expect( titles() ).toHaveLength( 10 );
+	// A new pin made on a later page shows on the first page.
+	fireEvent.click( screen.getByRole( 'button', { name: 'Next page' } ) );
+	expect( titles()[ 0 ] ).not.toContain( 'Row 24' );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Pin another' } ) );
+	expect( titles()[ 0 ] ).toContain( 'Row 24' );
+	// Another sort lets them go, also when the user sorts back.
+	const sortBy = async ( direction: RegExp ) => {
+		fireEvent.click( screen.getByRole( 'button', { name: /Title/ } ) );
+		const item = await screen.findByRole( 'menuitemradio', {
+			name: direction,
+		} );
+		fireEvent.click( item );
+		// The column menu stays open after a choice; close it like a user would.
+		fireEvent.keyDown( item, { key: 'Escape' } );
+		await waitFor( () =>
+			expect( screen.queryAllByRole( 'menuitemradio' ) ).toHaveLength( 0 )
+		);
+	};
+	await sortBy( /Sort descending/ );
+	expect( titles()[ 0 ] ).toContain( 'Row 9' );
+	await sortBy( /Sort ascending/ );
+	expect( titles()[ 0 ] ).toContain( 'Row 1' );
+	expect( titles()[ 0 ] ).not.toContain( 'Row 25' );
 } );

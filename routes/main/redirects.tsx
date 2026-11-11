@@ -169,8 +169,15 @@ export function RedirectList( {
 	const [ exporting, setExporting ] = useState< number[] >( [] );
 	const [ group, setGroup ] = useState( '' );
 	const [ adding, setAdding ] = useState( false );
+	// Short links created in this visit of the list, newest first (#114).
+	const [ fresh, setFresh ] = useState< number[] >( [] );
 
 	const saved = ( row: Redirect, created: boolean ) => {
+		// A new short link stays on top with a badge until the user sorts or reloads (#114): sorted by clicks
+		// it would land at the bottom, often on a later page.
+		if ( created && isShort ) {
+			setFresh( ( ids ) => [ row.id, ...ids ] );
+		}
 		setItems( ( list ) =>
 			created
 				? [ row, ...list ]
@@ -282,17 +289,25 @@ export function RedirectList( {
 			enableGlobalSearch: true,
 			render: ( { item } ) => (
 				<Stack direction="column" gap="xs">
-					<RowTitle
-						onOpen={ () => setEditing( item ) }
-						href={ item.source_url || undefined }
-						hrefLabel={ sprintf(
-							/* translators: %s: source URL or short link */
-							__( 'Open %s in a new tab', 'fair-redirect' ),
-							item.source
+					{ /* The badge of a new short link sits next to its name, at its own width (#114). */ }
+					<Stack direction="row" gap="sm" align="center">
+						<RowTitle
+							onOpen={ () => setEditing( item ) }
+							href={ item.source_url || undefined }
+							hrefLabel={ sprintf(
+								/* translators: %s: source URL or short link */
+								__( 'Open %s in a new tab', 'fair-redirect' ),
+								item.source
+							) }
+						>
+							<span className="fair-code">{ item.source }</span>
+						</RowTitle>
+						{ fresh.includes( item.id ) && (
+							<Badge intent="informational">
+								{ __( 'New', 'fair-redirect' ) }
+							</Badge>
 						) }
-					>
-						<span className="fair-code">{ item.source }</span>
-					</RowTitle>
+					</Stack>
 					{ item.note && (
 						<Text variant="body-sm" className="fair-muted">
 							{ item.note }
@@ -836,6 +851,8 @@ export function RedirectList( {
 						actions={ actions }
 						defaultView={ view }
 						getItemId={ ( item ) => String( item.id ) }
+						pinned={ fresh.map( String ) }
+						onUnpin={ () => setFresh( [] ) }
 						emptyTitle={
 							isShort
 								? __( 'No short links yet', 'fair-redirect' )
