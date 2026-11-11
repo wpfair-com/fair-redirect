@@ -42,6 +42,7 @@ import {
 	withDefault,
 } from './labels';
 import { QrDialog } from './qr-dialog';
+import { qrCode } from './qr-icon';
 import { RowTitle } from './row-title';
 import { ServerExport } from './server-export';
 
@@ -453,6 +454,23 @@ export function RedirectList( {
 								__( 'Open %s in a new tab', 'fair-redirect' ),
 								item.source
 							) }
+							// The QR code is a main reason for short links; one click, not in the "…" menu (#142).
+							icon={
+								isShort
+									? {
+											icon: qrCode,
+											label: sprintf(
+												/* translators: %s: short link URL */
+												__(
+													'QR code for %s',
+													'fair-redirect'
+												),
+												item.source_url
+											),
+											onClick: () => setQr( item ),
+										}
+									: undefined
+							}
 						>
 							<span className="fair-code">{ item.source }</span>
 						</RowTitle>

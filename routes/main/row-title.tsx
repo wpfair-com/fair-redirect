@@ -7,7 +7,12 @@
  */
 import { external } from '@wordpress/icons';
 import { Button, Icon } from '@wordpress/ui';
-import type { ReactNode, SyntheticEvent } from 'react';
+import type {
+	ComponentProps,
+	ReactElement,
+	ReactNode,
+	SyntheticEvent,
+} from 'react';
 
 // A click on a row also selects it in DataViews; the title's own controls keep their click.
 const stop = ( event: SyntheticEvent ) => event.stopPropagation();
@@ -17,6 +22,7 @@ export function RowTitle( {
 	onOpen,
 	href,
 	hrefLabel,
+	icon,
 }: {
 	children: ReactNode;
 	/** The main action of the row; without it the title is plain text. */
@@ -25,6 +31,12 @@ export function RowTitle( {
 	href?: string;
 	/** Name of the icon for screen readers, e.g. "Open /old-page in a new tab". */
 	hrefLabel?: string;
+	/** A further icon that opens something about the row, such as the QR code of a short link (#142). */
+	icon?: {
+		icon: ReactElement< ComponentProps< 'svg' > >;
+		label: string;
+		onClick: () => void;
+	};
 } ) {
 	return (
 		<span className="fair-row-title">
@@ -54,6 +66,20 @@ export function RowTitle( {
 				>
 					<Icon icon={ external } size={ 16 } />
 				</a>
+			) }
+			{ icon && (
+				<button
+					type="button"
+					className="fair-row-title__open"
+					aria-label={ icon.label }
+					title={ icon.label }
+					onClick={ ( event ) => {
+						stop( event );
+						icon.onClick();
+					} }
+				>
+					<Icon icon={ icon.icon } size={ 16 } />
+				</button>
 			) }
 		</span>
 	);
