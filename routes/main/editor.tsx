@@ -426,21 +426,32 @@ export function Editor( {
 	}, [ open, isShort, item ] );
 
 	// Puts the corrected target where the server found the problem: target, fallback or a further target.
+	// Only while that field still holds what was refused; after an edit (a target removed, the list moved
+	// up) the position may point at another entry.
 	const applyFix = () => {
-		if ( ! fix ) {
-			return;
-		}
-		if ( fix.field === 'rotation' && draft.rotation ) {
-			set( {
-				rotation: {
-					...draft.rotation,
-					targets: draft.rotation.targets.map( ( t, i ) =>
-						i === fix.index ? { ...t, url: fix.value } : t
-					),
-				},
-			} );
-		} else if ( fix.field !== 'rotation' ) {
-			set( { [ fix.field ]: fix.value } );
+		if ( fix ) {
+			const refused = fix.value.replace( /^https:\/\//, '' );
+			const current =
+				fix.field === 'rotation'
+					? draft.rotation?.targets[ fix.index ]?.url
+					: draft[ fix.field ];
+			if ( ( current ?? '' ).trim() === refused ) {
+				set(
+					fix.field === 'rotation' && draft.rotation
+						? {
+								rotation: {
+									...draft.rotation,
+									targets: draft.rotation.targets.map(
+										( t, i ) =>
+											i === fix.index
+												? { ...t, url: fix.value }
+												: t
+									),
+								},
+							}
+						: { [ fix.field ]: fix.value }
+				);
+			}
 		}
 		setError( '' );
 		setFix( null );

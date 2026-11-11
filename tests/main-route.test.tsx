@@ -1275,6 +1275,18 @@ test( 'a further target of a rotation gets https:// with one click too (#104)', 
 		await screen.findByRole( 'button', { name: 'Add https://' } )
 	);
 	expect( second.value ).toBe( 'https://second.example/x' );
+
+	// Changed after the error: the fix no longer belongs to this entry and changes nothing.
+	fireEvent.change( second, { target: { value: 'second.example/x' } } );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
+	const add = await screen.findByRole( 'button', { name: 'Add https://' } );
+	fireEvent.change( second, { target: { value: 'https://third.example/' } } );
+	fireEvent.click( add );
+	expect( second.value ).toBe( 'https://third.example/' );
+
+	fireEvent.change( second, {
+		target: { value: 'https://second.example/x' },
+	} );
 	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
 	await waitFor( () =>
 		expect( lastUpdate?.rotation?.targets[ 0 ].url ).toBe(

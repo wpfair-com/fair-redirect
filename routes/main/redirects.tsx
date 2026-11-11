@@ -206,10 +206,16 @@ export function RedirectList( {
 										'fair-redirect'
 									),
 									onClick: () =>
-										setQuick( ( q ) => ( {
-											...q,
-											target: fix.value,
-										} ) ),
+										// Only while the field still holds what was refused.
+										setQuick( ( q ) =>
+											q.target.trim() ===
+											fix.value.replace(
+												/^https:\/\//,
+												''
+											)
+												? { ...q, target: fix.value }
+												: q
+										),
 								},
 							]
 						: [],

@@ -140,8 +140,17 @@ export function RedirectDrawer( {
 									<Notice.Actions>
 										<Notice.ActionButton
 											onClick={ () => {
-												setTarget( fix.value );
-												setPostId( 0 );
+												// Only while the field still holds what was refused.
+												if (
+													target.trim() ===
+													fix.value.replace(
+														/^https:\/\//,
+														''
+													)
+												) {
+													setTarget( fix.value );
+													setPostId( 0 );
+												}
 												setError( '' );
 												setFix( null );
 											} }
