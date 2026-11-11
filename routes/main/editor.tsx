@@ -525,6 +525,11 @@ export function Editor( {
 		new RegExp( `^/?${ prefix }/` ),
 		''
 	);
+	// The name as the server saves it (Redirect_Store::prepare()): spaces become hyphens, no outer slashes.
+	const savedSlug = shortSlug
+		.trim()
+		.replace( /\s+/g, '-' )
+		.replace( /^\/+|\/+$/g, '' );
 
 	let title: string = item
 		? __( 'Edit redirect', 'fair-redirect' )
@@ -583,7 +588,7 @@ export function Editor( {
 											'fair-redirect'
 										),
 										`${ window.location.origin }/${ prefix }/${
-											shortSlug || 'name'
+											savedSlug || 'name'
 										}`
 									) }
 									value={ shortSlug }

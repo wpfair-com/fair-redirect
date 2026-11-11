@@ -32,6 +32,7 @@ export function ListView< Item >( {
 	onEmptyAction,
 	selection,
 	onChangeSelection,
+	pinned,
 }: {
 	items: Item[];
 	fields: Field< Item >[];
@@ -53,8 +54,27 @@ export function ListView< Item >( {
 	 */
 	selection?: string[];
 	onChangeSelection?: ( selection: string[] ) => void;
+	/**
+	 * Item IDs shown first, in this order, whatever the sort: rows the user just created, so they do not
+	 * vanish on a later page. Within search and filters; until the user changes the sort.
+	 */
+	pinned?: string[];
 } ) {
 	const [ view, setView ] = useState< View >( defaultView );
+	// Pins hold for the sort they were made under; a new sort chosen by the user lets them go.
+	const pinKey = ( pinned ?? [] ).join( ',' );
+	const [ pinnedSort, setPinnedSort ] = useState( () =>
+		JSON.stringify( view.sort ?? null )
+	);
+	useEffect( () => {
+		setPinnedSort( JSON.stringify( view.sort ?? null ) );
+		// Only new pins take the current sort; a sort change must not move them along.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [ pinKey ] );
+	const pins =
+		pinned?.length && JSON.stringify( view.sort ?? null ) === pinnedSort
+			? pinned
+			: [];
 	// Rows that are gone (deleted, list emptied) leave the selection; not while loading, when items is empty.
 	useEffect( () => {
 		if ( ! selection || ! onChangeSelection || isLoading ) {
@@ -67,11 +87,27 @@ export function ListView< Item >( {
 		}
 	}, [ items, selection, onChangeSelection, getItemId, isLoading ] );
 
-	const { data, paginationInfo } = filterSortAndPaginate(
-		items,
-		view,
-		fields
-	);
+	const filtered = filterSortAndPaginate( items, view, fields );
+	const { paginationInfo } = filtered;
+	let { data } = filtered;
+	if ( pins.length ) {
+		// Every match in the view's order, the pinned ones first, then the page.
+		const all = filterSortAndPaginate(
+			items,
+			{ ...view, page: 1, perPage: Math.max( items.length, 1 ) },
+			fields
+		).data;
+		const first = pins
+			.map( ( id ) => all.find( ( item ) => getItemId( item ) === id ) )
+			.filter( ( item ): item is Item => item !== undefined );
+		const ordered = [
+			...first,
+			...all.filter( ( item ) => ! pins.includes( getItemId( item ) ) ),
+		];
+		const perPage = view.perPage ?? 10;
+		const page = view.page ?? 1;
+		data = ordered.slice( ( page - 1 ) * perPage, page * perPage );
+	}
 
 	if ( isLoading ) {
 		return <SkeletonBlock rows={ Math.min( view.perPage ?? 10, 10 ) } />;

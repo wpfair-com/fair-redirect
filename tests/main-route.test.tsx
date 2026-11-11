@@ -1775,3 +1775,44 @@ test( 'undoing a half import and importing again counts from zero (#112)', async
 		expect( screen.queryByRole( 'alertdialog' ) ).toBeNull()
 	);
 } );
+
+test( 'a new short link shows on top with a badge, the preview uses hyphens like the server (#114)', async () => {
+	redirects = [
+		row( {
+			id: 2,
+			kind: 'short',
+			source: '/go/partner',
+			target: 'https://example.com/',
+			status_code: 307,
+			hits: 99,
+		} ),
+	];
+	open( 'links' );
+	await screen.findAllByRole( 'button', { name: '/go/partner' } );
+	fireEvent.click(
+		screen.getAllByRole( 'button', { name: 'Create short link' } )[ 0 ]
+	);
+	const drawer = await screen.findByRole( 'dialog' );
+	fireEvent.change(
+		within( drawer ).getByRole( 'textbox', { name: 'Name' } ),
+		{
+			target: { value: 'Casual Apfelkuchen Insta' },
+		}
+	);
+	expect( drawer.textContent ).toContain( '/go/Casual-Apfelkuchen-Insta.' );
+	fireEvent.change(
+		within( drawer ).getByRole( 'textbox', { name: 'Target URL' } ),
+		{ target: { value: 'https://example.org/cake' } }
+	);
+	const save = within( drawer ).getAllByRole( 'button', {
+		name: 'Create short link',
+	} );
+	fireEvent.click( save[ save.length - 1 ] );
+	await waitFor( () => expect( screen.queryByRole( 'dialog' ) ).toBeNull() );
+	// Sorted by clicks the new link (0) would be last; it is first, marked New.
+	const rows = () => [ ...document.querySelectorAll( 'tbody tr' ) ];
+	await waitFor( () => expect( rows() ).toHaveLength( 2 ) );
+	expect( rows()[ 0 ].textContent ).toContain( 'New' );
+	expect( rows()[ 1 ].textContent ).toContain( '/go/partner' );
+	expect( rows()[ 1 ].textContent ).not.toContain( 'New' );
+} );

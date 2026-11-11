@@ -174,3 +174,33 @@ test( 'rows hidden only by the default view show the empty state, not "No items 
 	);
 	expect( screen.queryByText( 'No items match' ) ).toBeNull();
 } );
+
+test( 'pinned rows come first on the first page until the sort changes', () => {
+	const sorted: View = {
+		...VIEW,
+		sort: { field: 'title', direction: 'asc' },
+	};
+	render(
+		<ListView< Row >
+			items={ ROWS }
+			{ ...props }
+			defaultView={ sorted }
+			pinned={ [ '25', '17' ] }
+		/>
+	);
+	const titles = () =>
+		[ ...document.querySelectorAll( 'tbody tr' ) ].map(
+			( row ) => row.textContent ?? ''
+		);
+	// Row 25 and Row 17 would sit on later pages in title order.
+	expect( titles()[ 0 ] ).toContain( 'Row 25' );
+	expect( titles()[ 1 ] ).toContain( 'Row 17' );
+	expect( titles() ).toHaveLength( 10 );
+	expect( titles()[ 2 ] ).toContain( 'Row 1' );
+	// A sort the user chooses lets them go.
+	fireEvent.click( screen.getByRole( 'button', { name: /Title/ } ) );
+	fireEvent.click(
+		screen.getByRole( 'menuitemradio', { name: /Sort descending/ } )
+	);
+	expect( titles()[ 0 ] ).toContain( 'Row 9' );
+} );
