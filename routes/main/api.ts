@@ -197,10 +197,11 @@ export type RangeStats = {
 		bots: number;
 	}[];
 	breakdown: NonNullable< RedirectStats[ 'breakdown' ] >;
-	/** Referring hosts since the start: they are kept without days. */
-	referrers: RedirectStats[ 'referrers' ];
-	referred: number;
-	/** Hits since the start without a referring site. */
+	/** Sites of the referring pages in the range, most hits first; "other" beyond 200 pages per link (#155). */
+	sites: { host: string; hits: number }[];
+	/** The 500 referring pages with most hits in the range, without query string; path '' when only the site is known. */
+	pages: { host: string; path: string; hits: number }[];
+	/** Hits of the range without a referring page. */
 	direct: number;
 	targets: RedirectStats[ 'targets' ];
 	/** Statistics are turned on in the settings. */

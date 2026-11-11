@@ -162,7 +162,7 @@ foreach ( Redirect_Store::query() as $fair_redirect_index => $fair_redirect_redi
 			'www.bing.com'   => 0.06,
 		);
 	foreach ( $fair_redirect_hosts as $fair_redirect_host => $fair_redirect_share ) {
-		$wpdb->query( $wpdb->prepare( 'INSERT INTO %i (redirect_id, host, hits, last_seen) VALUES (%d, %s, %d, %s)', $fair_redirect_tables['referrers'], $fair_redirect_redirect['id'], $fair_redirect_host, max( 1, (int) round( $fair_redirect_total * $fair_redirect_share ) ), gmdate( 'Y-m-d H:i:s' ) ) );
+		$wpdb->query( $wpdb->prepare( 'INSERT INTO %i (redirect_id, day, host, path, page_hash, hits) VALUES (%d, %s, %s, %s, %s, %d)', $fair_redirect_tables['pages'], $fair_redirect_redirect['id'], gmdate( 'Y-m-d' ), $fair_redirect_host, '/', md5( $fair_redirect_host . '/' ), max( 1, (int) round( $fair_redirect_total * $fair_redirect_share ) ) ) );
 	}
 }
 

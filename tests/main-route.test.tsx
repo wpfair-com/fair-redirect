@@ -402,15 +402,16 @@ const handler = async ( options: APIFetchOptions ) => {
 					{ value: 'unknown', hits: 1 },
 				],
 			},
-			referrers: [
+			sites: [ { host: 'www.google.com', hits: 4 } ],
+			pages: [
 				{
 					host: 'www.google.com',
-					hits: 4,
-					last_seen: '2026-11-03 10:00:00',
+					path: '/search/results/',
+					hits: 3,
 				},
+				{ host: 'www.google.com', path: '/', hits: 1 },
 			],
-			referred: 4,
-			direct: 95,
+			direct: 1,
 			targets: idsOf( query ).length
 				? [
 						{ url: 'https://a.example/', weight: 100, hits: 7 },
@@ -893,7 +894,17 @@ test( 'the statistics page opens on one link and shows its days, devices, source
 	expect( screen.getByText( 'https://b.example/' ) ).toBeTruthy();
 	expect( screen.getByText( 'Safari' ) ).toBeTruthy();
 	expect( screen.getByText( 'Austria' ) ).toBeTruthy();
-	expect( screen.getByText( 'www.google.com' ) ).toBeTruthy();
+	// Sites and pages of the period (#155): the page links to itself, in a new tab.
+	expect( screen.getAllByText( 'www.google.com' ).length ).toBeGreaterThan(
+		0
+	);
+	const page = screen.getByRole( 'link', {
+		name: /www\.google\.com\/search\/results\//,
+	} );
+	expect( page.getAttribute( 'href' ) ).toBe(
+		'https://www.google.com/search/results/'
+	);
+	expect( page.getAttribute( 'target' ) ).toBe( '_blank' );
 	expect( screen.getByText( 'Direct or unknown' ) ).toBeTruthy();
 	// Back to every short link: no ID in the query, none in the URL, the list of links shows.
 	fireEvent.click(

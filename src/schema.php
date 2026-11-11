@@ -120,7 +120,7 @@ function fair_redirect_migration_unlock( string $lock, string $token ): void {
 /**
  * Names of the plugin's tables for the current site.
  *
- * @return array{redirects: string, errors: string, stats: string, referrers: string, trace: string, rotation: string, breakdown: string, links: string}
+ * @return array{redirects: string, errors: string, stats: string, pages: string, trace: string, rotation: string, breakdown: string, links: string}
  */
 function fair_redirect_tables(): array {
 	global $wpdb;
@@ -128,7 +128,7 @@ function fair_redirect_tables(): array {
 		'redirects' => $wpdb->prefix . 'fair_redirect',
 		'errors'    => $wpdb->prefix . 'fair_redirect_404',
 		'stats'     => $wpdb->prefix . 'fair_redirect_stats',
-		'referrers' => $wpdb->prefix . 'fair_redirect_referrers',
+		'pages'     => $wpdb->prefix . 'fair_redirect_pages',
 		'trace'     => $wpdb->prefix . 'fair_redirect_trace',
 		'rotation'  => $wpdb->prefix . 'fair_redirect_rotation',
 		'breakdown' => $wpdb->prefix . 'fair_redirect_breakdown',
@@ -210,13 +210,16 @@ function fair_redirect_table_definitions(): array {
   PRIMARY KEY  (redirect_id,day),
   KEY day (day)
 ) $charset;",
-		$t['referrers'] => "CREATE TABLE {$t['referrers']} (
+		$t['pages']     => "CREATE TABLE {$t['pages']} (
   redirect_id bigint(20) unsigned NOT NULL,
+  day date NOT NULL,
   host varchar(191) NOT NULL DEFAULT '',
+  path varchar(500) NOT NULL DEFAULT '',
+  page_hash char(32) NOT NULL DEFAULT '',
   hits int(10) unsigned NOT NULL DEFAULT 0,
-  last_seen datetime NOT NULL,
-  PRIMARY KEY  (redirect_id,host),
-  KEY last_seen (last_seen)
+  PRIMARY KEY  (redirect_id,day,page_hash),
+  KEY page (redirect_id,page_hash),
+  KEY day (day)
 ) $charset;",
 		$t['trace']     => "CREATE TABLE {$t['trace']} (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -311,25 +314,25 @@ function fair_redirect_grant_capability(): void {
  */
 function fair_redirect_migrations(): array {
 	return array(
-		1 => static function (): void {
+		1  => static function (): void {
 			fair_redirect_create_tables();
 			fair_redirect_grant_capability();
 		},
 		// Hit limit and fallback URL (#61). dbDelta() adds the columns of the full definition.
-		2 => 'fair_redirect_create_tables',
+		2  => 'fair_redirect_create_tables',
 		// Answer of the external target and when it was checked (#60).
-		3 => 'fair_redirect_create_tables',
+		3  => 'fair_redirect_create_tables',
 		// Rotation of short links: targets on the redirect, hits per target in their own table (#64).
-		4 => 'fair_redirect_create_tables',
+		4  => 'fair_redirect_create_tables',
 		// Hits per day by device type, browser and country, as counts only (#65).
-		5 => 'fair_redirect_create_tables',
+		5  => 'fair_redirect_create_tables',
 		// Links found in the content and their answer (#89).
-		6 => 'fair_redirect_create_tables',
+		6  => 'fair_redirect_create_tables',
 		// Where in a post a link sits: an ACF field or block (#93).
-		7 => 'fair_redirect_create_tables',
+		7  => 'fair_redirect_create_tables',
 		// Only roles with edit_posts may get the capability (#97): the stored roles are cleaned (no
 		// administrator, no Subscriber) and the capability is taken from every other role right away.
-		8 => static function (): void {
+		8  => static function (): void {
 			$stored = get_option( 'fair_redirect_settings' );
 			if ( is_array( $stored ) ) {
 				update_option( 'fair_redirect_settings', fair_redirect_sanitize_settings( $stored ) );
@@ -338,7 +341,7 @@ function fair_redirect_migrations(): array {
 		},
 		// Failed checks of external links before they are listed (#143). An external link listed after one
 		// failed check before this version counts as failed once and waits for its next check, like a new one.
-		9 => static function (): void {
+		9  => static function (): void {
 			global $wpdb;
 			fair_redirect_create_tables();
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one data step; safe to run twice (failures = 0). Status 1 is Target_Check::NO_ANSWER.
@@ -347,6 +350,23 @@ function fair_redirect_migrations(): array {
 				// The runner keeps version 8, so the step runs again on a later request.
 				throw new RuntimeException( 'Could not update the links table: ' . esc_html( $wpdb->last_error ) );
 			}
+		},
+		// Referring pages per day instead of referring hosts without a day (#155): the hosts move over as
+		// pages without a path on the day they were last seen, then their table goes. Safe to run twice.
+		10 => static function (): void {
+			global $wpdb;
+			fair_redirect_create_tables();
+			$old = $wpdb->prefix . 'fair_redirect_referrers';
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- own tables, one data step.
+			if ( $old !== $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $old ) ) ) ) {
+				return;
+			}
+			$moved = $wpdb->query( $wpdb->prepare( "INSERT INTO %i (redirect_id, day, host, path, page_hash, hits) SELECT redirect_id, DATE(last_seen), host, '', MD5(host), hits FROM %i ON DUPLICATE KEY UPDATE hits = VALUES(hits)", fair_redirect_tables()['pages'], $old ) );
+			if ( false === $moved || false === $wpdb->query( $wpdb->prepare( 'DROP TABLE %i', $old ) ) ) {
+				// The runner keeps version 9, so the step runs again on a later request.
+				throw new RuntimeException( 'Could not move the referring hosts: ' . esc_html( $wpdb->last_error ) );
+			}
+			// phpcs:enable
 		},
 	);
 }

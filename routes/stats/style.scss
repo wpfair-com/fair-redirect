@@ -20,3 +20,10 @@
 		grid-template-columns: minmax(0, 1fr);
 	}
 }
+
+// A referring page (#155): long URLs end in an ellipsis, the full one is in the title.
+.fair-page-link {
+	display: inline-block;
+	max-width: min(40rem, 50vw);
+	vertical-align: bottom;
+}
