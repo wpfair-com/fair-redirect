@@ -23,10 +23,31 @@ class Test_Referring_Pages extends WP_UnitTestCase {
 			Stats::referring_page( 'https://user:secret@WWW.Reife-Frauen.dating/region/deutschland/bayern/unterroth-bei-illertissen/?utm_source=x&token=abc#top' ),
 			'No query, no fragment, no user; the host in lower case; a long slug with words stays.'
 		);
-		$this->assertSame( '/reset/***/done', Stats::referring_page( 'https://shop.example/reset/a8F3k2Q9x7Lm4Pz1Rt6Yw0/done' )['path'], 'A token in the path is masked.' );
-		$this->assertSame( '/', Stats::referring_page( 'https://news.example' )['path'] );
+		$path = static fn( string $url ) => Stats::referring_page( $url )['path'];
+		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/a8F3k2Q9x7Lm4Pz1Rt6Yw0/done' ), 'A token in the path is masked.' );
+		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/a8F3k2Q9x7-Lm4Pz1Rt6Yw0/done' ), 'Also a URL-safe one with a hyphen.' );
+		$this->assertSame( '/order/***/', $path( 'https://shop.example/order/202611110123456/' ), 'A long number.' );
+		foreach ( array(
+			'/2026-sommer-aktion-berlin-mitte/',
+			'/iphone15-pro-max-angebot/',
+			'/%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%96%B0%E5%AE%BF%E5%8C%BA/',
+			'/%C3%9Cbergr%C3%B6%C3%9Fen-mode-damen/',
+			'/blog/2026/11/11/gute-nachrichten/',
+		) as $page ) {
+			$this->assertSame( $page, $path( 'https://site.example' . $page ), 'A page name stays: ' . $page );
+		}
+		$this->assertSame( '/', $path( 'https://news.example' ) );
 		$this->assertNull( Stats::referring_page( '' ) );
-		$this->assertNull( Stats::referring_page( home_url( '/blog/' ) ), 'A page of this site is not a referrer.' );
+		// A short link on the site's own pages: which page brings the clicks is the point (#155).
+		$this->assertSame(
+			array(
+				'host' => (string) wp_parse_url( home_url(), PHP_URL_HOST ),
+				'path' => (string) wp_parse_url( home_url( '/blog/post/' ), PHP_URL_PATH ),
+			),
+			Stats::referring_page( home_url( '/blog/post/' ) )
+		);
+		$this->assertNull( Stats::referring_page( admin_url( 'admin.php?page=fair-redirect-wp-admin' ) ), 'Not the admin.' );
+		$this->assertNull( Stats::referring_page( wp_login_url() ), 'Not the login.' );
 		$this->assertNull( Stats::referring_page( 'android-app://com.example' ) );
 		$this->assertSame( 500, strlen( Stats::referring_page( 'https://long.example/' . str_repeat( 'a/', 400 ) )['path'] ) );
 	}

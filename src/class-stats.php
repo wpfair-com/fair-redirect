@@ -142,15 +142,13 @@ class Stats {
 			// that it counts as "other".
 			$known = (int) $wpdb->query( $wpdb->prepare( 'UPDATE %i SET hits = hits + 1 WHERE redirect_id = %d AND day = %s AND page_hash = %s', $tables['pages'], $id, $day, $hash ) );
 			if ( ! $known ) {
-				$seen = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE redirect_id = %d AND page_hash = %s', $tables['pages'], $id, $hash ) );
-				if ( ! $seen && (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(DISTINCT page_hash) FROM %i WHERE redirect_id = %d', $tables['pages'], $id ) ) >= self::MAX_PAGES ) {
-					$page = array(
-						'host' => 'other',
-						'path' => '',
-					);
-					$hash = md5( 'other' );
+				// The limit is checked in the insert itself, one statement: a page already counted on another
+				// day, or one more page while the redirect has fewer than MAX_PAGES. Parallel first hits of new
+				// pages can add a few more, like the row limit of the 404 log; the table stays bounded.
+				$added = (int) $wpdb->query( $wpdb->prepare( 'INSERT INTO %i (redirect_id, day, host, path, page_hash, hits) SELECT %d, %s, %s, %s, %s, 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM %i WHERE redirect_id = %d AND page_hash = %s) OR (SELECT COUNT(DISTINCT page_hash) FROM %i WHERE redirect_id = %d) < %d ON DUPLICATE KEY UPDATE hits = hits + 1', $tables['pages'], $id, $day, $page['host'], $page['path'], $hash, $tables['pages'], $id, $hash, $tables['pages'], $id, self::MAX_PAGES ) );
+				if ( ! $added ) {
+					$wpdb->query( $wpdb->prepare( "INSERT INTO %i (redirect_id, day, host, path, page_hash, hits) VALUES (%d, %s, 'other', '', %s, 1) ON DUPLICATE KEY UPDATE hits = hits + 1", $tables['pages'], $id, $day, md5( 'other' ) ) );
 				}
-				$wpdb->query( $wpdb->prepare( 'INSERT INTO %i (redirect_id, day, host, path, page_hash, hits) VALUES (%d, %s, %s, %s, %s, 1) ON DUPLICATE KEY UPDATE hits = hits + 1', $tables['pages'], $id, $day, $page['host'], $page['path'], $hash ) );
 			}
 		}
 		// phpcs:enable
@@ -158,9 +156,10 @@ class Stats {
 
 	/**
 	 * The page a visitor came from (#155): host and path, without the query string, the fragment and a user
-	 * in the URL, at most 500 characters. A path segment that looks like a token (20 or more letters and
-	 * digits with at least 5 digits and no word breaks) is replaced, like the secrets of the trace. Null for
-	 * no referrer, a page of this site, or something that is not a web address.
+	 * in the URL, at most 500 characters. Pages of this site count too: a short link placed on many pages of
+	 * the site shows which one brings the clicks; only the admin and the login do not. A path segment that
+	 * looks like a token is replaced (see token()). Null for no referrer or something that is not a web
+	 * address.
 	 *
 	 * @param string $referrer Referer header.
 	 * @return array{host: string, path: string}|null
@@ -168,18 +167,46 @@ class Stats {
 	public static function referring_page( string $referrer ): ?array {
 		$parts = wp_parse_url( $referrer );
 		$host  = strtolower( (string) ( $parts['host'] ?? '' ) );
-		if ( '' === $host || ! in_array( strtolower( (string) ( $parts['scheme'] ?? '' ) ), array( 'http', 'https' ), true ) || Path::is_local( $referrer ) ) {
+		if ( '' === $host || ! in_array( strtolower( (string) ( $parts['scheme'] ?? '' ) ), array( 'http', 'https' ), true ) ) {
 			return null;
 		}
-		$segments = array_map(
-			static fn( string $segment ) => strlen( $segment ) >= 20 && preg_match( '/^[A-Za-z0-9._~+=%]+$/', $segment ) && preg_match_all( '/\d/', $segment ) >= 5 ? '***' : $segment,
-			explode( '/', (string) ( $parts['path'] ?? '/' ) )
-		);
+		$path = (string) ( $parts['path'] ?? '' );
+		// The admin and the login of this site (wherever WordPress lives) are not pages a visitor came from.
+		if ( Path::is_local( $referrer ) ) {
+			$admin = untrailingslashit( (string) wp_parse_url( admin_url(), PHP_URL_PATH ) );
+			$login = (string) wp_parse_url( wp_login_url(), PHP_URL_PATH );
+			if ( str_starts_with( $path . '/', $admin . '/' ) || $path === $login ) {
+				return null;
+			}
+		}
+		$segments = array_map( static fn( string $segment ) => self::token( $segment ) ? '***' : $segment, explode( '/', $path ) );
 		$path     = implode( '/', $segments );
 		return array(
 			'host' => substr( $host, 0, 191 ),
 			'path' => substr( '' === $path ? '/' : $path, 0, 500 ),
 		);
+	}
+
+	/**
+	 * Whether a path segment looks like a secret (a reset or access token) rather than a page name: decoded, it
+	 * has a part (between -, _ and .) of 8 or more characters that mixes letters with 3 or more digits, or of
+	 * 12 or more digits, or the whole segment is 20 or more characters of hex or base64 with 5 or more digits.
+	 * Words and numbers in a slug (2026-sommer-aktion, unterroth-bei-illertissen, 東京都) stay.
+	 *
+	 * @param string $segment Path segment as sent, possibly percent-encoded.
+	 */
+	private static function token( string $segment ): bool {
+		$decoded = rawurldecode( $segment );
+		if ( strlen( $decoded ) < 8 || ! preg_match( '/^[A-Za-z0-9._~+=-]+$/', $decoded ) ) {
+			return false;
+		}
+		foreach ( preg_split( '/[-_.]+/', $decoded ) as $part ) {
+			$digits = preg_match_all( '/\d/', $part );
+			if ( ( strlen( $part ) >= 8 && $digits >= 3 && preg_match( '/[A-Za-z]/', $part ) ) || ( strlen( $part ) >= 12 && strlen( $part ) === $digits ) ) {
+				return true;
+			}
+		}
+		return strlen( $decoded ) >= 20 && preg_match_all( '/\d/', $decoded ) >= 5 && ! preg_match( '/[-_.].*[-_.].*[-_.]/', $decoded );
 	}
 
 	/**
