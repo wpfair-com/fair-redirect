@@ -64,9 +64,18 @@ class Test_Roles extends WP_UnitTestCase {
 		global $wpdb;
 		// As saved before #97: administrator in the list, a subscriber with the capability.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- test setup, bypasses the sanitize callback on purpose.
-		$wpdb->update( $wpdb->options, array( 'option_value' => maybe_serialize( array( 'roles' => array( 'administrator', 'subscriber' ) ) ) ), array( 'option_name' => 'fair_redirect_settings' ) );
+		$wpdb->replace(
+			$wpdb->options,
+			array(
+				'option_name'  => 'fair_redirect_settings',
+				'option_value' => maybe_serialize( array( 'roles' => array( 'administrator', 'subscriber' ) ) ),
+				'autoload'     => 'on',
+			)
+		);
 		wp_cache_delete( 'alloptions', 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
 		wp_cache_delete( 'fair_redirect_settings', 'options' );
+		$this->assertSame( array( 'administrator', 'subscriber' ), get_option( 'fair_redirect_settings' )['roles'], 'The old value is stored.' );
 		get_role( 'subscriber' )->add_cap( 'fair_redirect_manage' );
 
 		fair_redirect_migrations()[8]();
