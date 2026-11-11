@@ -3302,10 +3302,6 @@ msgstr "Informacje o systemie"
 msgid "Copy it into a support request. It holds no passwords and no personal data."
 msgstr "Skopiuj je do zgłoszenia pomocy technicznej. Nie zawierają haseł ani danych osobowych."
 
-#: build/routes/main/content.js:75132
-msgid "Delete redirects when the plugin is deleted"
-msgstr "Usuń przekierowania przy usuwaniu wtyczki"
-
 #: build/routes/main/content.js:75150
 msgid "Clear the 404 log"
 msgstr "Wyczyść dziennik 404"
@@ -3910,3 +3906,7 @@ msgstr "Uszkodzony link jest w zaznaczonym bloku."
 #: src/class-editor-links.php:52
 msgid "The broken link is not in the blocks of this post. It may sit in a field, a reusable block or a block that loads its content itself."
 msgstr "Uszkodzonego linku nie ma w blokach tego wpisu. Może być w polu, w bloku wielokrotnego użytku albo w bloku, który sam wczytuje swoją treść."
+
+#: build/routes/main/content.js:75132
+msgid "Delete data when the plugin is deleted"
+msgstr "Usuń dane przy usuwaniu wtyczki"

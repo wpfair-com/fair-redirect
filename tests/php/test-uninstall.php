@@ -1,7 +1,7 @@
 <?php
 /**
  * Install and uninstall: tables and capability on activation; on uninstall the data stays unless
- * "Delete redirects" is on.
+ * "Delete data" is on.
  *
  * @package Fair\Redirect
  */

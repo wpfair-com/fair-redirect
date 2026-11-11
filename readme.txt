@@ -81,7 +81,7 @@ No. Import first, compare, then deactivate the old plugin. Redirection, both 301
 
 = What happens when I deactivate or delete the plugin? =
 
-Deactivating stops the redirects and keeps everything. Deleting keeps them too, so a reinstall finds them. To remove redirects, the 404 log and the statistics with the plugin, turn on "Delete redirects when the plugin is deleted" in the settings first.
+Deactivating stops the redirects and keeps everything. Deleting keeps them too, so a reinstall finds them. To remove redirects, the 404 log and the statistics with the plugin, turn on "Delete data when the plugin is deleted" in the settings first.
 
 = Which data does it store? =
 

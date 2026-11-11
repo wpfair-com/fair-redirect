@@ -987,14 +987,14 @@ test( 'settings: Clear log and Delete statistics send all=true, without it the r
 
 const deleteSwitch = () =>
 	screen.getByRole( 'switch', {
-		name: 'Delete redirects when the plugin is deleted',
+		name: 'Delete data when the plugin is deleted',
 	} );
 
-test( 'settings: turning on Delete redirects asks for the typed word; Cancel and a wrong word keep it off', async () => {
+test( 'settings: turning on Delete data asks for the typed word; Cancel and a wrong word keep it off', async () => {
 	open( 'settings' );
 	// While the dialog is open the page behind it is hidden from the accessibility tree: keep the element.
 	const remove = await screen.findByRole( 'switch', {
-		name: 'Delete redirects when the plugin is deleted',
+		name: 'Delete data when the plugin is deleted',
 	} );
 	// Switch and dialog name the same data; the section says what happens while the plugin is off (#108).
 	const list = 'redirects, short links, 404 log, statistics and settings';
@@ -1041,11 +1041,11 @@ test( 'settings: turning on Delete redirects asks for the typed word; Cancel and
 	await waitFor( () => expect( stored.delete_data ).toBe( true ) );
 } );
 
-test( 'settings: turning Delete redirects off asks nothing', async () => {
+test( 'settings: turning Delete data off asks nothing', async () => {
 	stored = { ...toStored( DEFAULTS ), delete_data: true };
 	open( 'settings' );
 	await screen.findByRole( 'switch', {
-		name: 'Delete redirects when the plugin is deleted',
+		name: 'Delete data when the plugin is deleted',
 	} );
 	expect( deleteSwitch().getAttribute( 'aria-checked' ) ).toBe( 'true' );
 	fireEvent.click( deleteSwitch() );

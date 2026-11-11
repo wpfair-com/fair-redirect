@@ -3302,10 +3302,6 @@ msgstr "Информация о системе"
 msgid "Copy it into a support request. It holds no passwords and no personal data."
 msgstr "Скопируйте её в запрос в поддержку. В ней нет паролей и персональных данных."
 
-#: build/routes/main/content.js:75132
-msgid "Delete redirects when the plugin is deleted"
-msgstr "Удалять перенаправления при удалении плагина"
-
 #: build/routes/main/content.js:75150
 msgid "Clear the 404 log"
 msgstr "Очистить журнал 404"
@@ -3910,3 +3906,7 @@ msgstr "Битая ссылка находится в выбранном бло�
 #: src/class-editor-links.php:52
 msgid "The broken link is not in the blocks of this post. It may sit in a field, a reusable block or a block that loads its content itself."
 msgstr "Битой ссылки нет в блоках этой записи. Она может быть в поле, в повторно используемом блоке или в блоке, который сам загружает своё содержимое."
+
+#: build/routes/main/content.js:75132
+msgid "Delete data when the plugin is deleted"
+msgstr "Удалять данные при удалении плагина"
