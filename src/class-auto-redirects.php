@@ -332,6 +332,17 @@ class Auto_Redirects {
 				),
 			);
 		}
+		if ( 'still' === $notice['type'] ) {
+			return array(
+				'message' => sprintf(
+					/* translators: 1: old path, 2: path WordPress sends it to */
+					__( 'The redirect is removed, but WordPress itself still sends %1$s to %2$s: for a missing URL it guesses a page with a similar one.', 'fair-redirect' ),
+					$notice['path'],
+					$notice['to']
+				),
+				'actions' => array( self::gone_action( (string) $notice['path'] ) ),
+			);
+		}
 		return array(
 			'message' => sprintf(
 				/* translators: 1: post title, 2: path */
@@ -344,17 +355,27 @@ class Auto_Redirects {
 					'label' => __( 'Create redirect', 'fair-redirect' ),
 					'url'   => admin_url( 'admin.php?page=fair-redirect-wp-admin&tab=redirects&source=' . rawurlencode( $notice['path'] ) ),
 				),
+				self::gone_action( (string) $notice['path'] ),
+			),
+		);
+	}
+
+	/**
+	 * The action "Mark as gone (410)" for a path: a 410 answers before WordPress redirects or guesses.
+	 *
+	 * @param string $path Path.
+	 * @return array{label: string, url: string}
+	 */
+	private static function gone_action( string $path ): array {
+		return array(
+			'label' => __( 'Mark as gone (410)', 'fair-redirect' ),
+			'url'   => add_query_arg(
 				array(
-					'label' => __( 'Mark as gone (410)', 'fair-redirect' ),
-					'url'   => add_query_arg(
-						array(
-							'action'   => 'fair_redirect_gone',
-							'path'     => rawurlencode( $notice['path'] ),
-							'_wpnonce' => wp_create_nonce( 'fair_redirect_gone' ),
-						),
-						admin_url( 'admin-post.php' )
-					),
+					'action'   => 'fair_redirect_gone',
+					'path'     => rawurlencode( $path ),
+					'_wpnonce' => wp_create_nonce( 'fair_redirect_gone' ),
 				),
+				admin_url( 'admin-post.php' )
 			),
 		);
 	}
@@ -388,10 +409,45 @@ class Auto_Redirects {
 		if ( ! current_user_can( 'fair_redirect_manage' ) ) {
 			wp_die( esc_html__( 'You are not allowed to manage redirects.', 'fair-redirect' ), 403 );
 		}
-		$ids = isset( $_GET['ids'] ) ? array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $_GET['ids'] ) ) ) ) : array();
+		$ids   = isset( $_GET['ids'] ) ? array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $_GET['ids'] ) ) ) ) : array();
+		$paths = array();
+		foreach ( $ids as $id ) {
+			$row = Redirect_Store::get( $id );
+			if ( $row && 'auto' === $row['origin'] ) {
+				$paths[] = Path::stored( (string) $row['source'] )['path'];
+			}
+		}
 		self::undo_for( $ids );
+		self::still_redirected( $paths );
 		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
 		exit;
+	}
+
+	/**
+	 * After Remove redirect: an old URL that still leads somewhere gets a notice that says why (#109).
+	 * WordPress guesses a post with a similar URL for a missing one (redirect_guess_404_permalink(), so
+	 * /issue-new/ can lead to /issue-new-2/); that is WordPress, for every missing URL. Asked like the link
+	 * scan does; when the site cannot ask itself, nothing is said.
+	 *
+	 * @param string[] $paths Old paths whose redirect was removed.
+	 * @return int Notices left.
+	 */
+	public static function still_redirected( array $paths ): int {
+		$left = 0;
+		foreach ( array_slice( $paths, 0, 5 ) as $path ) {
+			$answer = Link_Scan::internal( Path::absolute( Path::encode( $path ) ) );
+			if ( $answer['status'] >= 300 && $answer['status'] < 400 && '' !== $answer['location'] ) {
+				self::remember_notice(
+					array(
+						'type' => 'still',
+						'path' => $path,
+						'to'   => self::path( $answer['location'] ),
+					)
+				);
+				++$left;
+			}
+		}
+		return $left;
 	}
 
 	/**
@@ -409,12 +465,33 @@ class Auto_Redirects {
 			if ( $row && 'auto' === $row['origin'] ) {
 				$auto[] = $id;
 				if ( 'post' === $row['target_type'] ) {
-					$slug = basename( untrailingslashit( Path::stored( (string) $row['source'] )['path'] ) );
-					delete_post_meta( (int) $row['target_id'], '_wp_old_slug', $slug );
+					self::forget_old_slug( (int) $row['target_id'], Path::stored( (string) $row['source'] )['path'] );
 				}
 			}
 		}
 		return Redirect_Store::delete( $auto );
+	}
+
+	/**
+	 * Removes the old slug WordPress keeps for a post when it led to the given old path. The slug is not
+	 * read from the path: it is stored encoded (`%e6%9d%b1…` for 東京), and a permalink can end in `.html`.
+	 * Each stored old slug is put into the post's permalink instead and compared with the path.
+	 *
+	 * @param int    $post_id  Post ID.
+	 * @param string $old_path Old path, as the automatic redirect stored it.
+	 */
+	private static function forget_old_slug( int $post_id, string $old_path ): void {
+		$post = get_post( $post_id );
+		if ( ! $post ) {
+			return;
+		}
+		foreach ( array_unique( array_map( 'strval', (array) get_post_meta( $post_id, '_wp_old_slug', false ) ) ) as $slug ) {
+			$old            = clone $post;
+			$old->post_name = $slug;
+			if ( Path::key( self::path( (string) get_permalink( $old ) ), true, true ) === Path::key( $old_path, true, true ) ) {
+				delete_post_meta( $post_id, '_wp_old_slug', $slug );
+			}
+		}
 	}
 
 	/**

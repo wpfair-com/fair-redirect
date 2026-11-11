@@ -185,4 +185,58 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		$this->assertSame( '/to-trash/', $notices[0]['path'] );
 		$this->assertCount( 2, Auto_Redirects::describe( $notices[0] )['actions'] );
 	}
+
+	public function test_remove_redirect_finds_an_encoded_old_slug(): void {
+		$post = self::factory()->post->create( array( 'post_name' => '東京' ) );
+		$this->rename( $post, 'tokyo' );
+		// WordPress stores the slug encoded; the redirect keeps the decoded path.
+		$this->assertSame( array( '%e6%9d%b1%e4%ba%ac' ), get_post_meta( $post, '_wp_old_slug', false ) );
+		Auto_Redirects::undo_for( Auto_Redirects::take_notices()[0]['ids'] );
+		$this->assertSame( array(), get_post_meta( $post, '_wp_old_slug', false ) );
+	}
+
+	public function test_remove_redirect_finds_the_old_slug_behind_a_permalink_suffix(): void {
+		$this->set_permalink_structure( '/%postname%.html' );
+		$post = self::factory()->post->create( array( 'post_name' => 'before' ) );
+		add_post_meta( $post, '_wp_old_slug', 'unrelated' );
+		$this->rename( $post, 'after' );
+		$notice = Auto_Redirects::take_notices()[0];
+		$this->assertSame( '/before.html now redirects to /after.html.', Auto_Redirects::describe( $notice )['message'] );
+		Auto_Redirects::undo_for( $notice['ids'] );
+		// Only the slug of this change; another old slug of the post stays.
+		$this->assertSame( array( 'unrelated' ), get_post_meta( $post, '_wp_old_slug', false ) );
+	}
+
+	public function test_a_url_wordpress_still_redirects_gets_a_notice_with_gone(): void {
+		$answer = static fn() => array(
+			'headers'  => array( 'location' => home_url( '/issue-newer/' ) ),
+			'body'     => '',
+			'response' => array(
+				'code'    => 301,
+				'message' => 'Moved Permanently',
+			),
+			'cookies'  => array(),
+		);
+		add_filter( 'pre_http_request', $answer );
+		$this->assertSame( 1, Auto_Redirects::still_redirected( array( '/issue-new/' ) ) );
+		remove_filter( 'pre_http_request', $answer );
+		$notice = Auto_Redirects::take_notices()[0];
+		$text   = Auto_Redirects::describe( $notice );
+		$this->assertStringContainsString( 'WordPress itself still sends /issue-new/ to /issue-newer/', $text['message'] );
+		$this->assertSame( 'Mark as gone (410)', $text['actions'][0]['label'] );
+
+		// A URL that answers 404 leaves nothing to say.
+		$missing = static fn() => array(
+			'headers'  => array(),
+			'body'     => '',
+			'response' => array(
+				'code'    => 404,
+				'message' => 'Not Found',
+			),
+			'cookies'  => array(),
+		);
+		add_filter( 'pre_http_request', $missing );
+		$this->assertSame( 0, Auto_Redirects::still_redirected( array( '/alpha/' ) ) );
+		remove_filter( 'pre_http_request', $missing );
+	}
 }

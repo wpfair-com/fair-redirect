@@ -198,12 +198,12 @@ msgid "Undo"
 msgstr "Rückgängig"
 
 #. translators: 1: post title, 2: path
-#: src/class-auto-redirects.php:338
+#: src/class-auto-redirects.php:349
 #, php-format
 msgid "\"%1$s\" is no longer published, so %2$s will end in a 404 error."
 msgstr "„%1$s“ ist nicht mehr veröffentlicht, daher endet %2$s in einem 404-Fehler."
 
-#: src/class-auto-redirects.php:344
+#: src/class-auto-redirects.php:355
 #: build/routes/main/content.js:67894
 #: build/routes/main/content.js:71609
 #: build/routes/main/content.js:73690
@@ -211,12 +211,12 @@ msgstr "„%1$s“ ist nicht mehr veröffentlicht, daher endet %2$s in einem 404
 msgid "Create redirect"
 msgstr "Weiterleitung erstellen"
 
-#: src/class-auto-redirects.php:348
+#: src/class-auto-redirects.php:371
 msgid "Mark as gone (410)"
 msgstr "Als entfernt markieren (410)"
 
-#: src/class-auto-redirects.php:389
-#: src/class-auto-redirects.php:426
+#: src/class-auto-redirects.php:410
+#: src/class-auto-redirects.php:503
 #: src/class-onboarding.php:204
 #: src/rest/class-controller.php:38
 msgid "You are not allowed to manage redirects."
@@ -3699,3 +3699,9 @@ msgid "Remove redirect"
 msgid_plural "Remove redirects"
 msgstr[0] "Weiterleitung entfernen"
 msgstr[1] "Weiterleitungen entfernen"
+
+#. translators: 1: old path, 2: path WordPress sends it to
+#: src/class-auto-redirects.php:339
+#, php-format
+msgid "The redirect is removed, but WordPress itself still sends %1$s to %2$s: for a missing URL it guesses a page with a similar one."
+msgstr "Die Weiterleitung ist entfernt, aber WordPress selbst schickt %1$s weiter nach %2$s: Für eine fehlende URL rät es eine Seite mit ähnlicher URL."
