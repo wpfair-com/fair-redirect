@@ -164,6 +164,8 @@ export function PluginPage( {
 											<Tabs.Tab
 												key={ tab.id }
 												value={ tab.id }
+												// A fixed hook per tab, e.g. for a tour step.
+												className={ `fair-plugin__tab fair-plugin__tab--${ tab.id }` }
 											>
 												{ tab.label }
 											</Tabs.Tab>

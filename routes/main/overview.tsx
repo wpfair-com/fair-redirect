@@ -13,9 +13,11 @@ import {
 	SkeletonBlock,
 	Stat,
 	StatGrid,
+	Tour,
 	useCached,
 	useGoToTab,
 } from '../../src/patterns';
+import type { TourStep } from '../../src/patterns';
 import { api } from './api';
 import type { Overview as OverviewData, TraceState } from './api';
 import { minutesLeft } from './trace';
@@ -72,11 +74,58 @@ function TabStat( {
 	);
 }
 
+/** The first-visit tour (#139, design.md: 3 to 5 steps, once per user): the Overview, then the main tabs. */
+export const tourSteps = (): TourStep[] => [
+	{
+		target: '.fair-stats',
+		title: __( 'Overview', 'fair-redirect' ),
+		description: __(
+			'What Fair Redirect watches on this site: redirects, 404 errors, broken links and short links. Each number opens its tab.',
+			'fair-redirect'
+		),
+	},
+	{
+		target: '.fair-plugin__tab--redirects',
+		title: __( 'Redirects', 'fair-redirect' ),
+		description: __(
+			'Send an old URL to a new one. When the URL of a post or page changes, Fair Redirect adds the redirect itself.',
+			'fair-redirect'
+		),
+	},
+	{
+		target: '.fair-plugin__tab--errors',
+		title: __( '404 errors', 'fair-redirect' ),
+		description: __(
+			'URLs visitors did not find. Turn one into a redirect with one click.',
+			'fair-redirect'
+		),
+	},
+	{
+		target: '.fair-plugin__tab--links',
+		title: __( 'Short links', 'fair-redirect' ),
+		description: __(
+			'Short links that count every click. The statistics show which pages the clicks come from.',
+			'fair-redirect'
+		),
+	},
+	{
+		target: '.fair-plugin__tab--tools',
+		title: __( 'Tools', 'fair-redirect' ),
+		description: __(
+			'Import redirects from another plugin, export them for the web server, or find out why a URL redirects.',
+			'fair-redirect'
+		),
+	},
+];
+
 export function Overview( {
 	refresh,
 	trace,
 	onStopTrace,
+	tour = false,
 }: {
+	/** Shows the tour once per user (#139), not on a visit that came for the import. */
+	tour?: boolean;
 	refresh: number;
 	onChanged: () => void;
 	trace?: TraceState;
@@ -310,6 +359,8 @@ export function Overview( {
 					</Panel>
 				) }
 			</div>
+			{ /* After the cards it points at; only once they are there, so the first step does not jump. */ }
+			{ tour && <Tour id="main" steps={ tourSteps() } /> }
 		</Stack>
 	);
 }
