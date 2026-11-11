@@ -1070,6 +1070,8 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 								<Button
 									variant="minimal"
 									tone="neutral"
+									// Not while Import again runs: its next batch would come in after the undo.
+									disabled={ busy }
 									onClick={ () => setUndo( true ) }
 								>
 									{ __( 'Undo import', 'fair-redirect' ) }
@@ -1104,6 +1106,9 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 									done.run
 								);
 								setDone( null );
+								// Undone: Import again starts a new run and counts from zero.
+								pending.current = { id: '', created: 0 };
+								setError( '' );
 								onDone();
 								createSuccessNotice(
 									sprintf(

@@ -1661,6 +1661,12 @@ test( 'a file import that fails halfway keeps its run: Undo for what came in, Im
 	fireEvent.click(
 		screen.getByRole( 'button', { name: 'Import 600 redirects' } )
 	);
+	// While it runs, the result of the first attempt cannot be undone.
+	const undoButton = screen.getByRole( 'button', { name: 'Undo import' } );
+	expect(
+		undoButton.hasAttribute( 'disabled' ) ||
+			undoButton.getAttribute( 'aria-disabled' ) === 'true'
+	).toBe( true );
 	await waitFor( () => expect( runsSent ).toHaveLength( 4 ) );
 	// First batch without a run, then always the run it answered with, also after the failure.
 	expect( runsSent ).toEqual( [
@@ -1718,6 +1724,52 @@ test( 'a file of short links offers Show short links, filtered to that file (#11
 				name: 'Undo import',
 			}
 		)
+	);
+	await waitFor( () =>
+		expect( screen.queryByRole( 'alertdialog' ) ).toBeNull()
+	);
+} );
+
+test( 'undoing a half import and importing again counts from zero (#112)', async () => {
+	failSecondBatch = true;
+	open( 'tools' );
+	await chooseFile(
+		'again.json',
+		Array.from( { length: 600 }, ( _, i ) => ( {
+			source: `/again-${ i }`,
+			target: '/new',
+		} ) )
+	);
+	fireEvent.click(
+		await screen.findByRole( 'button', { name: 'Import 600 redirects' } )
+	);
+	fireEvent.click(
+		await screen.findByRole( 'button', { name: 'Undo import' } )
+	);
+	fireEvent.click(
+		within( await screen.findByRole( 'alertdialog' ) ).getByRole(
+			'button',
+			{
+				name: 'Undo import',
+			}
+		)
+	);
+	await waitFor( () =>
+		expect( screen.queryByRole( 'alertdialog' ) ).toBeNull()
+	);
+	fireEvent.click(
+		screen.getByRole( 'button', { name: 'Import 600 redirects' } )
+	);
+	fireEvent.click(
+		await screen.findByRole( 'button', { name: 'Undo import' } )
+	);
+	expect(
+		( await screen.findByRole( 'alertdialog' ) ).textContent
+	).toContain( 'Deletes the 600 redirects' );
+	fireEvent.click(
+		within( screen.getByRole( 'alertdialog' ) ).getByRole( 'button', {
+			name: 'Undo import',
+		} )
 	);
 	await waitFor( () =>
 		expect( screen.queryByRole( 'alertdialog' ) ).toBeNull()
