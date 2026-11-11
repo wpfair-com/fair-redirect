@@ -198,9 +198,54 @@ class Auto_Redirects {
 		unset( self::$old_terms[ $term_id ] );
 		clean_term_cache( $term_id, $taxonomy );
 		$link = get_term_link( $term_id, $taxonomy );
-		if ( ! is_wp_error( $link ) ) {
-			self::create( $old, self::path( $link ), 'term', $term_id );
+		if ( is_wp_error( $link ) ) {
+			return;
 		}
+		$current = self::path( $link );
+		if ( self::create( $old, $current, 'term', $term_id ) ) {
+			self::create_below( $old, $current );
+		}
+	}
+
+	/**
+	 * Paths below a renamed term (`/category/old/page/2/`, child terms, its feed) follow with one wildcard
+	 * redirect to the same place below the new path (#117). It targets that path, not the term, so a later
+	 * rename moves the target along instead of adding a hop; a rename back removes the one that would loop.
+	 * Like the exact redirect it applies only when the page does not exist.
+	 *
+	 * @param string $old     Old path of the term.
+	 * @param string $current New path of the term.
+	 */
+	private static function create_below( string $old, string $current ): void {
+		$from = trailingslashit( $old ) . '*';
+		$to   = trailingslashit( $current ) . '*';
+		foreach ( Redirect_Store::find_by_target( 'url', 0, $from ) as $row ) {
+			if ( 'auto' !== $row['origin'] || 'wildcard' !== $row['match_type'] ) {
+				continue;
+			}
+			if ( Path::stored( $row['source'] )['path'] === $to ) {
+				Redirect_Store::delete( array( $row['id'] ) );
+			} else {
+				Redirect_Store::update( $row['id'], array( 'target' => $to ) );
+			}
+		}
+		Redirect_Store::insert(
+			array(
+				'source'      => $from,
+				'match_type'  => 'wildcard',
+				'target_type' => 'url',
+				'target'      => $to,
+				'status_code' => 301,
+				'query_mode'  => 'pass',
+				'origin'      => 'auto',
+				'conditions'  => array(
+					array(
+						'type'  => 'not_found',
+						'value' => 'yes',
+					),
+				),
+			)
+		);
 	}
 
 	/**
