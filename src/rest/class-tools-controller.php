@@ -15,6 +15,7 @@ use Fair\Redirect\Target_Check;
 use Fair\Redirect\Import\Importer;
 use Fair\Redirect\Redirect_Store;
 use Fair\Redirect\Stats;
+use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
@@ -108,11 +109,26 @@ class Tools_Controller extends Controller {
 			'/stats',
 			array(
 				'methods'             => WP_REST_Server::DELETABLE,
-				'callback'            => static function () {
+				'callback'            => static function ( WP_REST_Request $request ) {
+					// A bare DELETE, from a script with a wrong path, must not wipe every statistic (#115).
+					if ( true !== $request['all'] ) {
+						return new WP_Error(
+							'fair_redirect_clear_needs_all',
+							__( 'Nothing was deleted. To delete every statistic, send all=true.', 'fair-redirect' ),
+							array( 'status' => 400 )
+						);
+					}
 					Stats::clear();
 					return rest_ensure_response( array( 'deleted' => true ) );
 				},
 				'permission_callback' => $permission,
+				'args'                => array(
+					'all' => array(
+						'description' => __( 'Set to true to delete every statistic. Without it, nothing is deleted.', 'fair-redirect' ),
+						'type'        => 'boolean',
+						'default'     => false,
+					),
+				),
 			)
 		);
 		register_rest_route(

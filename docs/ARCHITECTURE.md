@@ -96,8 +96,8 @@ Nothing personal is stored: no IP addresses, no cookies. The 404 log keeps the l
 - Notices on the Plugins screen only: the import offer after activation (#38). In the editors: the undo notice after an automatic redirect (#9).
 - REST under `fair-redirect/v1`, every route with a `permission_callback` on `fair_redirect_manage`, nonce from `apiFetch`:
   - `redirects`, `redirects/<id>`, `redirects/<id>/stats`, `redirects/batch` (#6, #11)
-  - `404s` (list, clear), `404s/<id>`, `404s/batch` (ignore, reopen, delete, redirect to one target), `404s/<id>/suggestions` (#12, #13)
-  - `test` (URL tester), `health`, `health/<id>/shorten`, `overview` (#11, #14)
+  - `404s` (list; DELETE clears the log only with `all=true`, or the entries of one `status`, and otherwise answers 400, because WordPress drops the trailing slash of `404s/` and a delete with an empty ID lands here, #115), `404s/<id>`, `404s/batch` (ignore, reopen, delete, redirect to one target), `404s/<id>/suggestions` (#12, #13)
+  - `test` (URL tester), `health`, `health/<id>/shorten`, `overview` (#11, #14); `stats` (DELETE, every statistic, only with `all=true`, #115)
   - `conditions` (condition types for the editor, #8)
   - `import/sources`, `import/<source>` (dry run with every item, and run), `import/<source>/items` (the items the user chose), `import/file`, `export` (#16, #17)
   - `links` (links with a problem, numbers, state of the scan), `links/scan` (start or continue, 15 seconds per request), `links/batch` (ignore, open, check again, redirect to one target), `links/<id>/suggestions` (#89)

@@ -741,6 +741,32 @@ test( 'other tabs do not request the system information', async () => {
 	expect( requested ).not.toContain( '/fair-redirect/v1/system-info' );
 } );
 
+test( 'settings: Clear log and Delete statistics send all=true, without it the routes delete nothing', async () => {
+	open( 'settings' );
+	const run = async ( action: string, word: string ) => {
+		fireEvent.click(
+			await screen.findByRole( 'button', { name: action } )
+		);
+		const dialog = await screen.findByRole( 'alertdialog' );
+		fireEvent.change( within( dialog ).getByRole( 'textbox' ), {
+			target: { value: word },
+		} );
+		fireEvent.click(
+			[ ...dialog.querySelectorAll( 'button' ) ].find(
+				( b ) => b.textContent === action
+			) as HTMLButtonElement
+		);
+		await waitFor( () =>
+			expect( screen.queryByRole( 'alertdialog' ) ).toBeNull()
+		);
+	};
+	await run( 'Clear log', 'clear' );
+	await run( 'Delete statistics', 'delete' );
+	const deletes = posts.map( ( p ) => p.path );
+	expect( deletes ).toContain( '/fair-redirect/v1/404s?all=true' );
+	expect( deletes ).toContain( '/fair-redirect/v1/stats?all=true' );
+} );
+
 const deleteSwitch = () =>
 	screen.getByRole( 'switch', {
 		name: 'Delete redirects when the plugin is deleted',

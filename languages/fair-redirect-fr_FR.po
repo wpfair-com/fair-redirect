@@ -1001,17 +1001,17 @@ msgstr "Terme « %1$s » (ID %2$d)"
 msgid "IDs of the rows to change."
 msgstr "ID des lignes à modifier."
 
-#: src/rest/class-errors-controller.php:78
+#: src/rest/class-errors-controller.php:83
 #: src/rest/class-links-controller.php:80
 msgid "Target URL or path for the action redirect."
 msgstr "URL ou chemin cible pour l’action redirect."
 
-#: src/rest/class-errors-controller.php:83
+#: src/rest/class-errors-controller.php:88
 #: src/rest/class-links-controller.php:85
 msgid "Target post ID for the action redirect."
 msgstr "ID de l’article cible pour l’action redirect."
 
-#: src/rest/class-errors-controller.php:274
+#: src/rest/class-errors-controller.php:290
 msgid "This entry does not exist. It may have been deleted already."
 msgstr "Cette entrée n’existe pas. Elle a peut-être déjà été supprimée."
 
@@ -1191,19 +1191,19 @@ msgstr "Dernière modification, UTC."
 msgid "Only administrators can read the system information."
 msgstr "Seuls les administrateurs peuvent lire les informations système."
 
-#: src/rest/class-tools-controller.php:43
+#: src/rest/class-tools-controller.php:44
 msgid "URL or path of this site to test."
 msgstr "URL ou chemin de ce site à tester."
 
-#: src/rest/class-tools-controller.php:53
+#: src/rest/class-tools-controller.php:54
 msgid "Two-letter country code the visitor comes from."
 msgstr "Code pays à deux lettres d’où vient le visiteur."
 
-#: src/rest/class-tools-controller.php:69
+#: src/rest/class-tools-controller.php:70
 msgid "Run the check again instead of returning the stored result."
 msgstr "Relancer la vérification au lieu de renvoyer le résultat enregistré."
 
-#: src/rest/class-tools-controller.php:90
+#: src/rest/class-tools-controller.php:91
 msgid "Start of this check as the first batch returned it, UTC; empty for a new check."
 msgstr "Début de cette vérification tel que renvoyé par le premier lot, UTC ; vide pour une nouvelle vérification."
 
@@ -3552,3 +3552,19 @@ msgstr "Lit les articles, pages et menus à la recherche de liens et d’images 
 #: build/routes/main/content.js:74065
 msgid "Slower: on every scan, weekly or by hand, your server sends one request to each linked site, without any visitor data."
 msgstr "Plus lent : à chaque analyse, hebdomadaire ou manuelle, votre serveur envoie une requête à chaque site lié, sans aucune donnée de visiteur."
+
+#: src/rest/class-errors-controller.php:56
+msgid "Set to true to delete every entry. Without it or a status, nothing is deleted."
+msgstr "Mettez true pour supprimer toutes les entrées. Sans cette valeur ni un statut, rien n’est supprimé."
+
+#: src/rest/class-errors-controller.php:170
+msgid "Nothing was deleted. To clear the whole 404 log, send all=true."
+msgstr "Rien n’a été supprimé. Pour vider tout le journal 404, envoyez all=true."
+
+#: src/rest/class-tools-controller.php:117
+msgid "Nothing was deleted. To delete every statistic, send all=true."
+msgstr "Rien n’a été supprimé. Pour supprimer toutes les statistiques, envoyez all=true."
+
+#: src/rest/class-tools-controller.php:127
+msgid "Set to true to delete every statistic. Without it, nothing is deleted."
+msgstr "Mettez true pour supprimer toutes les statistiques. Sans cette valeur, rien n’est supprimé."

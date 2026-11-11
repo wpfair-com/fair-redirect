@@ -725,17 +725,17 @@ msgstr "Begriff „%1$s“ (ID %2$d)"
 msgid "IDs of the rows to change."
 msgstr "IDs der zu ändernden Zeilen."
 
-#: src/rest/class-errors-controller.php:78
+#: src/rest/class-errors-controller.php:83
 #: src/rest/class-links-controller.php:80
 msgid "Target URL or path for the action redirect."
 msgstr "Ziel-URL oder Pfad für die Aktion „redirect“."
 
-#: src/rest/class-errors-controller.php:83
+#: src/rest/class-errors-controller.php:88
 #: src/rest/class-links-controller.php:85
 msgid "Target post ID for the action redirect."
 msgstr "ID des Zielbeitrags für die Aktion „redirect“."
 
-#: src/rest/class-errors-controller.php:274
+#: src/rest/class-errors-controller.php:290
 msgid "This entry does not exist. It may have been deleted already."
 msgstr "Dieser Eintrag existiert nicht. Vielleicht wurde er bereits gelöscht."
 
@@ -867,7 +867,7 @@ msgstr "Erstellt, UTC."
 msgid "Last changed, UTC."
 msgstr "Zuletzt geändert, UTC."
 
-#: src/rest/class-tools-controller.php:43
+#: src/rest/class-tools-controller.php:44
 msgid "URL or path of this site to test."
 msgstr "Zu testende URL oder Pfad dieser Website."
 
@@ -912,7 +912,7 @@ msgstr "Eine Weiterleitung kann höchstens %d Bedingungen haben. Entferne einige
 msgid "The items of the dry run the user chose."
 msgstr "Die Einträge der Prüfung, die der Benutzer ausgewählt hat."
 
-#: src/rest/class-tools-controller.php:69
+#: src/rest/class-tools-controller.php:70
 msgid "Run the check again instead of returning the stored result."
 msgstr "Die Prüfung erneut ausführen, statt das gespeicherte Ergebnis zurückzugeben."
 
@@ -2793,7 +2793,7 @@ msgstr "Sonntag"
 msgid "A condition is unknown or its value is not valid, and leaving it out would make the redirect apply more widely. Fix or remove the condition."
 msgstr "Eine Bedingung ist unbekannt oder ihr Wert ist ungültig, und ohne sie würde die Weiterleitung öfter greifen. Korrigiere oder entferne die Bedingung."
 
-#: src/rest/class-tools-controller.php:53
+#: src/rest/class-tools-controller.php:54
 msgid "Two-letter country code the visitor comes from."
 msgstr "Zweistelliger Ländercode, aus dem der Besucher kommt."
 
@@ -2942,7 +2942,7 @@ msgstr "Antwort des externen Ziels bei der letzten Prüfung: HTTP-Status, 1 für
 msgid "When the target was last checked, UTC."
 msgstr "Wann das Ziel zuletzt geprüft wurde, UTC."
 
-#: src/rest/class-tools-controller.php:90
+#: src/rest/class-tools-controller.php:91
 msgid "Start of this check as the first batch returned it, UTC; empty for a new check."
 msgstr "Beginn dieser Prüfung, wie ihn das erste Paket zurückgegeben hat, UTC; leer für eine neue Prüfung."
 
@@ -3552,3 +3552,19 @@ msgstr "Liest Beiträge, Seiten und Menüs nach Links und Bildern aus und prüft
 #: build/routes/main/content.js:74065
 msgid "Slower: on every scan, weekly or by hand, your server sends one request to each linked site, without any visitor data."
 msgstr "Langsamer: Bei jedem Scan, wöchentlich oder von Hand, sendet dein Server eine Anfrage an jede verlinkte Website, ohne Besucherdaten."
+
+#: src/rest/class-errors-controller.php:56
+msgid "Set to true to delete every entry. Without it or a status, nothing is deleted."
+msgstr "Auf true setzen, um alle Einträge zu löschen. Ohne diesen Wert oder einen Status wird nichts gelöscht."
+
+#: src/rest/class-errors-controller.php:170
+msgid "Nothing was deleted. To clear the whole 404 log, send all=true."
+msgstr "Es wurde nichts gelöscht. Um das ganze 404-Protokoll zu leeren, sende all=true."
+
+#: src/rest/class-tools-controller.php:117
+msgid "Nothing was deleted. To delete every statistic, send all=true."
+msgstr "Es wurde nichts gelöscht. Um alle Statistiken zu löschen, sende all=true."
+
+#: src/rest/class-tools-controller.php:127
+msgid "Set to true to delete every statistic. Without it, nothing is deleted."
+msgstr "Auf true setzen, um alle Statistiken zu löschen. Ohne diesen Wert wird nichts gelöscht."

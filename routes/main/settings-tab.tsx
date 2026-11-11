@@ -739,7 +739,7 @@ export function SettingsTab( {
 						}
 						onConfirm={ async () => {
 							await apiFetch( {
-								path: `${ NS }/stats`,
+								path: `${ NS }/stats?all=true`,
 								method: 'DELETE',
 							} );
 							onChanged();

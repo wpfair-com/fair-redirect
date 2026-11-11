@@ -998,17 +998,17 @@ msgstr "ターム「%1$s」(ID %2$d)"
 msgid "IDs of the rows to change."
 msgstr "変更する行の ID。"
 
-#: src/rest/class-errors-controller.php:78
+#: src/rest/class-errors-controller.php:83
 #: src/rest/class-links-controller.php:80
 msgid "Target URL or path for the action redirect."
 msgstr "アクション redirect のリダイレクト先 URL またはパス。"
 
-#: src/rest/class-errors-controller.php:83
+#: src/rest/class-errors-controller.php:88
 #: src/rest/class-links-controller.php:85
 msgid "Target post ID for the action redirect."
 msgstr "アクション redirect のリダイレクト先投稿 ID。"
 
-#: src/rest/class-errors-controller.php:274
+#: src/rest/class-errors-controller.php:290
 msgid "This entry does not exist. It may have been deleted already."
 msgstr "この項目は存在しません。すでに削除されている可能性があります。"
 
@@ -1188,19 +1188,19 @@ msgstr "最終更新日時 (UTC)。"
 msgid "Only administrators can read the system information."
 msgstr "システム情報を閲覧できるのは管理者だけです。"
 
-#: src/rest/class-tools-controller.php:43
+#: src/rest/class-tools-controller.php:44
 msgid "URL or path of this site to test."
 msgstr "テストする、このサイトの URL またはパス。"
 
-#: src/rest/class-tools-controller.php:53
+#: src/rest/class-tools-controller.php:54
 msgid "Two-letter country code the visitor comes from."
 msgstr "訪問者のアクセス元の 2 文字の国コード。"
 
-#: src/rest/class-tools-controller.php:69
+#: src/rest/class-tools-controller.php:70
 msgid "Run the check again instead of returning the stored result."
 msgstr "保存済みの結果を返す代わりに、チェックを再実行します。"
 
-#: src/rest/class-tools-controller.php:90
+#: src/rest/class-tools-controller.php:91
 msgid "Start of this check as the first batch returned it, UTC; empty for a new check."
 msgstr "最初のバッチが返した、このチェックの開始日時 (UTC)。新しいチェックの場合は空。"
 
@@ -3514,3 +3514,19 @@ msgstr "投稿、固定ページ、メニューからリンクと画像を読み
 #: build/routes/main/content.js:74065
 msgid "Slower: on every scan, weekly or by hand, your server sends one request to each linked site, without any visitor data."
 msgstr "時間がかかります: 毎週でも手動でも、スキャンのたびにサーバーがリンク先の各サイトに 1 回ずつリクエストを送ります。訪問者のデータは含みません。"
+
+#: src/rest/class-errors-controller.php:56
+msgid "Set to true to delete every entry. Without it or a status, nothing is deleted."
+msgstr "すべての項目を削除するには true にします。これもステータスも指定しない場合、何も削除されません。"
+
+#: src/rest/class-errors-controller.php:170
+msgid "Nothing was deleted. To clear the whole 404 log, send all=true."
+msgstr "何も削除されていません。404 ログ全体を空にするには all=true を送信してください。"
+
+#: src/rest/class-tools-controller.php:117
+msgid "Nothing was deleted. To delete every statistic, send all=true."
+msgstr "何も削除されていません。すべての統計を削除するには all=true を送信してください。"
+
+#: src/rest/class-tools-controller.php:127
+msgid "Set to true to delete every statistic. Without it, nothing is deleted."
+msgstr "すべての統計を削除するには true にします。指定しない場合、何も削除されません。"
