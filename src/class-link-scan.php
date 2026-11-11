@@ -852,6 +852,12 @@ class Link_Scan {
 	 * @return array<string,float>
 	 */
 	private static function hosts(): array {
+		// Read again from the database: without an object cache WordPress keeps the value of this request,
+		// and another request may have asked a host since (it held LOCK then, this one holds it now).
+		if ( ! wp_using_ext_object_cache() ) {
+			wp_cache_delete( '_transient_' . self::HOSTS, 'options' );
+			wp_cache_delete( '_transient_timeout_' . self::HOSTS, 'options' );
+		}
 		$hosts = get_transient( self::HOSTS );
 		return is_array( $hosts ) ? $hosts : array();
 	}

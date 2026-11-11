@@ -807,4 +807,21 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$this->assertSame( '200', $rows['https://fine.example/']['status'] );
 		$this->assertSame( array( home_url( '/lost/' ) ), array_column( Link_Scan::problems(), 'url' ), 'Internal links keep their answer.' );
 	}
+
+	public function test_a_host_asked_by_another_request_waits_although_this_request_read_it_before(): void {
+		global $wpdb;
+		self::factory()->post->create( array( 'post_content' => '<a href="https://shared.example/x">a</a>' ) );
+		Link_Scan::start( true );
+		while ( 'check' !== Link_Scan::state()['phase'] && Link_Scan::running() ) {
+			Link_Scan::step( microtime( true ) - 1 );
+		}
+		// This request read the hosts before (empty); another one then asked shared.example, straight in the database.
+		set_transient( Link_Scan::HOSTS, array(), MINUTE_IN_SECONDS );
+		get_transient( Link_Scan::HOSTS );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- writes past the cache, as another request does.
+		$wpdb->update( $wpdb->options, array( 'option_value' => maybe_serialize( array( 'shared.example' => microtime( true ) ) ) ), array( 'option_name' => '_transient_' . Link_Scan::HOSTS ) );
+		Link_Scan::step( microtime( true ) + 2 );
+		$this->assertSame( array(), $this->requests, 'The host waits its 10 seconds.' );
+		$this->assertTrue( Link_Scan::running() );
+	}
 }

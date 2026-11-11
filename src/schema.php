@@ -342,7 +342,11 @@ function fair_redirect_migrations(): array {
 			global $wpdb;
 			fair_redirect_create_tables();
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one data step; safe to run twice (failures = 0). Status 1 is Target_Check::NO_ANSWER.
-			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET failures = 1, failed = checked, status = 0 WHERE internal = 0 AND failures = 0 AND checked IS NOT NULL AND (status = 1 OR status IN (404, 410, 429, 451) OR status >= 500)', fair_redirect_tables()['links'] ) );
+			$updated = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET failures = 1, failed = checked, status = 0 WHERE internal = 0 AND failures = 0 AND checked IS NOT NULL AND (status = 1 OR status IN (404, 410, 429, 451) OR status >= 500)', fair_redirect_tables()['links'] ) );
+			if ( false === $updated ) {
+				// The runner keeps version 8, so the step runs again on a later request.
+				throw new RuntimeException( 'Could not update the links table: ' . esc_html( $wpdb->last_error ) );
+			}
 		},
 	);
 }
