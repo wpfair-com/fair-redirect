@@ -19,7 +19,7 @@ msgstr ""
 #: fair-redirect.php:147
 #: src/class-error-log.php:152
 #: build/routes/main/content.js:68694
-#: build/routes/main/content.js:74791
+#: build/routes/main/content.js:74964
 msgid "Fair Redirect"
 msgstr "Fair Redirect"
 
@@ -62,7 +62,7 @@ msgid "Fair Redirect is not built yet. Run %s in the plugin folder."
 msgstr "Fair Redirect is nog niet gebouwd. Voer %s uit in de pluginmap."
 
 #: fair-redirect.php:135
-#: build/routes/main/content.js:74688
+#: build/routes/main/content.js:74861
 msgid "Overview"
 msgstr "Overzicht"
 
@@ -73,39 +73,39 @@ msgstr "Ontwikkeling"
 #: fair-redirect.php:151
 #: build/routes/main/content.js:70981
 #: build/routes/main/content.js:73677
-#: build/routes/main/content.js:74701
+#: build/routes/main/content.js:74874
 msgid "Redirects"
 msgstr "Doorverwijzingen"
 
 #: fair-redirect.php:152
 #: src/import/sources/class-aioseo.php:120
 #: build/routes/main/content.js:68175
-#: build/routes/main/content.js:74714
+#: build/routes/main/content.js:74887
 msgid "404 errors"
 msgstr "404-fouten"
 
 #: fair-redirect.php:153
 #: build/routes/main/content.js:68549
 #: build/routes/main/content.js:71007
-#: build/routes/main/content.js:74726
+#: build/routes/main/content.js:74899
 msgid "Broken links"
 msgstr "Gebroken links"
 
 #: fair-redirect.php:154
 #: build/routes/main/content.js:71016
 #: build/routes/main/content.js:73677
-#: build/routes/main/content.js:74377
-#: build/routes/main/content.js:74738
+#: build/routes/main/content.js:74478
+#: build/routes/main/content.js:74911
 msgid "Short links"
 msgstr "Korte links"
 
 #: fair-redirect.php:155
-#: build/routes/main/content.js:74751
+#: build/routes/main/content.js:74924
 msgid "Tools"
 msgstr "Gereedschap"
 
 #: fair-redirect.php:156
-#: build/routes/main/content.js:74766
+#: build/routes/main/content.js:74939
 msgid "Settings"
 msgstr "Instellingen"
 
@@ -1816,7 +1816,7 @@ msgstr "Vernieuwen"
 
 #: build/routes/main/content.js:69037
 #: build/routes/main/content.js:69053
-#: build/routes/main/content.js:74593
+#: build/routes/main/content.js:74694
 msgid "Clear log"
 msgstr "Logboek wissen"
 
@@ -2428,7 +2428,7 @@ msgid "Direct or unknown"
 msgstr "Direct of onbekend"
 
 #: build/routes/main/content.js:70747
-#: build/routes/main/content.js:74456
+#: build/routes/main/content.js:74557
 msgid "Statistics"
 msgstr "Statistieken"
 
@@ -2717,9 +2717,9 @@ msgstr "Een pad van deze site zoals /new-page, of een volledige URL."
 #: build/routes/main/content.js:71824
 #: build/routes/main/content.js:73394
 #: build/routes/main/content.js:73774
-#: build/routes/main/content.js:74106
-#: build/routes/main/content.js:74114
-#: build/routes/main/content.js:74411
+#: build/routes/main/content.js:74207
+#: build/routes/main/content.js:74215
+#: build/routes/main/content.js:74512
 msgid "Status code"
 msgstr "Statuscode"
 
@@ -2746,18 +2746,18 @@ msgid "Show advanced options"
 msgstr "Geavanceerde opties tonen"
 
 #: build/routes/main/content.js:71946
-#: build/routes/main/content.js:74142
-#: build/routes/main/content.js:74149
+#: build/routes/main/content.js:74243
+#: build/routes/main/content.js:74250
 msgid "Query string"
 msgstr "Querystring"
 
 #: build/routes/main/content.js:71963
-#: build/routes/main/content.js:74125
+#: build/routes/main/content.js:74226
 msgid "Ignore upper and lower case"
 msgstr "Hoofdletters en kleine letters negeren"
 
 #: build/routes/main/content.js:71974
-#: build/routes/main/content.js:74133
+#: build/routes/main/content.js:74234
 msgid "Ignore a trailing slash"
 msgstr "Een slash aan het eind negeren"
 
@@ -2766,7 +2766,7 @@ msgid "Active from"
 msgstr "Actief vanaf"
 
 #: build/routes/main/content.js:72034
-#: build/routes/main/content.js:74209
+#: build/routes/main/content.js:74310
 msgid "Conditions"
 msgstr "Voorwaarden"
 
@@ -3031,342 +3031,342 @@ msgid "Moved."
 msgstr "Verplaatst."
 
 #. translators: %s: prefix
-#: build/routes/main/content.js:73973
+#: build/routes/main/content.js:73971
 #, js-format
 msgid "The prefix /%s/ is the URL of a page of this site, so short links would hide it. The other settings were saved; choose another prefix."
 msgstr "Het voorvoegsel /%s/ is de URL van een pagina van deze site, dus korte links zouden die verbergen. De andere instellingen zijn opgeslagen; kies een ander voorvoegsel."
 
-#: build/routes/main/content.js:73982
+#: build/routes/main/content.js:73958
 msgid "Settings saved."
 msgstr "Instellingen opgeslagen."
 
-#: build/routes/main/content.js:74012
+#: build/routes/main/content.js:74110
 msgid "None, the country condition never applies"
 msgstr "Geen, de landvoorwaarde geldt nooit"
 
-#: build/routes/main/content.js:74023
+#: build/routes/main/content.js:74121
 msgid "GeoIP module of the web server"
 msgstr "GeoIP-module van de webserver"
 
-#: build/routes/main/content.js:74079
+#: build/routes/main/content.js:74180
 msgid "The settings could not be loaded. Check your connection and try again."
 msgstr "De instellingen konden niet worden geladen. Controleer je verbinding en probeer het opnieuw."
 
-#: build/routes/main/content.js:74087
+#: build/routes/main/content.js:74188
 msgid "Not everything was saved."
 msgstr "Niet alles is opgeslagen."
 
-#: build/routes/main/content.js:74097
+#: build/routes/main/content.js:74198
 msgid "New redirects"
 msgstr "Nieuwe doorverwijzingen"
 
-#: build/routes/main/content.js:74098
+#: build/routes/main/content.js:74199
 msgid "Defaults for redirects you create. Each redirect can change them."
 msgstr "Standaardwaarden voor doorverwijzingen die je maakt. Elke doorverwijzing kan ze wijzigen."
 
-#: build/routes/main/content.js:74107
+#: build/routes/main/content.js:74208
 msgid "301 tells search engines the move is permanent."
 msgstr "301 vertelt zoekmachines dat de verhuizing permanent is."
 
-#: build/routes/main/content.js:74126
+#: build/routes/main/content.js:74227
 msgid "/Old-Page and /old-page find the same redirect."
 msgstr "/Old-Page en /old-page vinden dezelfde doorverwijzing."
 
-#: build/routes/main/content.js:74134
+#: build/routes/main/content.js:74235
 msgid "/old-page and /old-page/ find the same redirect."
 msgstr "/old-page en /old-page/ vinden dezelfde doorverwijzing."
 
-#: build/routes/main/content.js:74167
+#: build/routes/main/content.js:74268
 msgid "Weekly checks"
 msgstr "Wekelijkse controles"
 
-#: build/routes/main/content.js:74168
+#: build/routes/main/content.js:74269
 msgid "Whether the URLs your redirects, short links and content lead to still answer."
 msgstr "Of de URL's waar je doorverwijzingen, korte links en inhoud naartoe leiden nog antwoorden."
 
-#: build/routes/main/content.js:74175
+#: build/routes/main/content.js:74276
 msgid "Check external targets every week"
 msgstr "Externe doelen elke week controleren"
 
-#: build/routes/main/content.js:74186
+#: build/routes/main/content.js:74287
 msgid "Scan links every week"
 msgstr "Links elke week scannen"
 
-#: build/routes/main/content.js:74210
+#: build/routes/main/content.js:74311
 msgid "What the conditions of redirects may read."
 msgstr "Wat de voorwaarden van doorverwijzingen mogen uitlezen."
 
-#: build/routes/main/content.js:74217
-#: build/routes/main/content.js:74239
+#: build/routes/main/content.js:74318
+#: build/routes/main/content.js:74340
 msgid "Country source"
 msgstr "Bron voor het land"
 
-#: build/routes/main/content.js:74219
+#: build/routes/main/content.js:74320
 msgid "Where the country condition reads the visitor’s country. Choose only what your host or CDN sets on every request: a visitor can send any other header."
 msgstr "Waar de landvoorwaarde het land van de bezoeker leest. Kies alleen wat je host of CDN bij elk verzoek instelt: elke andere header kan een bezoeker zelf sturen."
 
 #. translators: %s: names of hosts or CDNs, separated by commas
-#: build/routes/main/content.js:74226
+#: build/routes/main/content.js:74327
 #, js-format
 msgid "Found on this request: %s."
 msgstr "Gevonden in dit verzoek: %s."
 
-#: build/routes/main/content.js:74231
+#: build/routes/main/content.js:74332
 msgid "This request carries no country from a host or CDN."
 msgstr "Dit verzoek bevat geen land van een host of CDN."
 
-#: build/routes/main/content.js:74256
+#: build/routes/main/content.js:74357
 msgid "Automatic redirects"
 msgstr "Automatische doorverwijzingen"
 
-#: build/routes/main/content.js:74257
+#: build/routes/main/content.js:74358
 msgid "When the URL of published content changes, the old URL keeps working."
 msgstr "Als de URL van gepubliceerde inhoud verandert, blijft de oude URL werken."
 
-#: build/routes/main/content.js:74264
+#: build/routes/main/content.js:74365
 msgid "Posts and pages"
 msgstr "Berichten en pagina's"
 
-#: build/routes/main/content.js:74265
+#: build/routes/main/content.js:74366
 msgid "Creates a redirect when the URL of a post, page or child page changes."
 msgstr "Maakt een doorverwijzing als de URL van een bericht, pagina of subpagina verandert."
 
-#: build/routes/main/content.js:74272
+#: build/routes/main/content.js:74373
 msgid "Categories and tags"
 msgstr "Categorieën en tags"
 
-#: build/routes/main/content.js:74273
+#: build/routes/main/content.js:74374
 msgid "Creates a redirect when the URL of a category, tag or other term changes."
 msgstr "Maakt een doorverwijzing als de URL van een categorie, tag of andere term verandert."
 
-#: build/routes/main/content.js:74280
+#: build/routes/main/content.js:74381
 msgid "Notice when content is removed"
 msgstr "Melding als inhoud wordt verwijderd"
 
-#: build/routes/main/content.js:74281
+#: build/routes/main/content.js:74382
 msgid "Offers to redirect the URL of published content that goes to the trash."
 msgstr "Biedt aan de URL door te verwijzen van gepubliceerde inhoud die naar de prullenbak gaat."
 
-#: build/routes/main/content.js:74292
+#: build/routes/main/content.js:74393
 msgid "404 log"
 msgstr "404-logboek"
 
-#: build/routes/main/content.js:74293
+#: build/routes/main/content.js:74394
 msgid "One entry per URL with a counter. IP addresses are never stored."
 msgstr "Eén item per URL met een teller. IP-adressen worden nooit opgeslagen."
 
-#: build/routes/main/content.js:74300
+#: build/routes/main/content.js:74401
 msgid "Log 404 errors"
 msgstr "404-fouten vastleggen"
 
-#: build/routes/main/content.js:74301
+#: build/routes/main/content.js:74402
 msgid "Records URLs of this site that visitors did not find."
 msgstr "Legt URL's van deze site vast die bezoekers niet vonden."
 
-#: build/routes/main/content.js:74308
+#: build/routes/main/content.js:74409
 msgid "Keep the referring page"
 msgstr "Verwijzende pagina bewaren"
 
-#: build/routes/main/content.js:74309
+#: build/routes/main/content.js:74410
 msgid "Shows which page links to the missing URL."
 msgstr "Toont welke pagina naar de ontbrekende URL linkt."
 
-#: build/routes/main/content.js:74316
+#: build/routes/main/content.js:74417
 msgid "Keep the browser name"
 msgstr "Browsernaam bewaren"
 
-#: build/routes/main/content.js:74317
+#: build/routes/main/content.js:74418
 msgid "Stores the user agent of the last visit. Off keeps less data."
 msgstr "Slaat de user-agent van het laatste bezoek op. Uit bewaart minder gegevens."
 
-#: build/routes/main/content.js:74324
+#: build/routes/main/content.js:74425
 msgid "Log bots too"
 msgstr "Ook bots vastleggen"
 
-#: build/routes/main/content.js:74325
+#: build/routes/main/content.js:74426
 msgid "Search engines and scripts also cause 404s; most sites leave them out."
 msgstr "Ook zoekmachines en scripts veroorzaken 404-fouten; de meeste sites laten ze weg."
 
-#: build/routes/main/content.js:74332
+#: build/routes/main/content.js:74433
 msgid "Keep entries for (days)"
 msgstr "Items bewaren (dagen)"
 
-#: build/routes/main/content.js:74333
+#: build/routes/main/content.js:74434
 msgid "Entries not seen for this long are removed every day."
 msgstr "Items die zo lang niet zijn gezien, worden dagelijks verwijderd."
 
-#: build/routes/main/content.js:74340
+#: build/routes/main/content.js:74441
 msgid "Entries at most"
 msgstr "Maximaal aantal items"
 
-#: build/routes/main/content.js:74341
+#: build/routes/main/content.js:74442
 msgid "The oldest entries above this number are removed every day."
 msgstr "De oudste items boven dit aantal worden dagelijks verwijderd."
 
-#: build/routes/main/content.js:74350
-#: build/routes/main/content.js:74358
+#: build/routes/main/content.js:74451
+#: build/routes/main/content.js:74459
 msgid "Paths to leave out"
 msgstr "Paden om weg te laten"
 
-#: build/routes/main/content.js:74351
+#: build/routes/main/content.js:74452
 msgid "One path per line. A path also covers everything below it; * stands for any text."
 msgstr "Eén pad per regel. Een pad omvat ook alles eronder; * staat voor willekeurige tekst."
 
-#: build/routes/main/content.js:74378
+#: build/routes/main/content.js:74479
 msgid "Links like example.com/go/partner that count every click."
 msgstr "Links zoals example.com/go/partner die elke klik tellen."
 
-#: build/routes/main/content.js:74386
-#: build/routes/main/content.js:74399
+#: build/routes/main/content.js:74487
+#: build/routes/main/content.js:74500
 msgid "Prefix"
 msgstr "Voorvoegsel"
 
 #. translators: %s: example URL
-#: build/routes/main/content.js:74389
+#: build/routes/main/content.js:74490
 #, js-format
 msgid "Short links start with %s. Changing it moves every short link."
 msgstr "Korte links beginnen met %s. Een wijziging verplaatst alle korte links."
 
-#: build/routes/main/content.js:74412
+#: build/routes/main/content.js:74513
 msgid "307 lets you change the target later without search engines keeping the old one."
 msgstr "Met 307 kun je het doel later wijzigen zonder dat zoekmachines het oude bewaren."
 
-#: build/routes/main/content.js:74419
+#: build/routes/main/content.js:74520
 msgid "Status code of short links"
 msgstr "Statuscode van korte links"
 
 #: build/routes/main/content.js:71839
-#: build/routes/main/content.js:74433
+#: build/routes/main/content.js:74534
 msgid "Hide from search engines"
 msgstr "Verbergen voor zoekmachines"
 
 #: build/routes/main/content.js:71843
-#: build/routes/main/content.js:74434
+#: build/routes/main/content.js:74535
 msgid "Sends noindex, nofollow, as search engines expect for sponsored links."
 msgstr "Stuurt noindex, nofollow, zoals zoekmachines verwachten bij gesponsorde links."
 
-#: build/routes/main/content.js:74441
+#: build/routes/main/content.js:74542
 msgid "Mark inserted links as sponsored"
 msgstr "Ingevoegde links als gesponsord markeren"
 
-#: build/routes/main/content.js:74445
+#: build/routes/main/content.js:74546
 msgid "Short links you insert with the Short link button of the block editor get rel=\"sponsored\", as search engines ask for paid and affiliate links. You can change it per link there."
 msgstr "Korte links die je invoegt met de knop Korte link van de blokeditor, krijgen rel=\"sponsored\", zoals zoekmachines vragen voor betaalde links en affiliatelinks. Je kunt het daar per link wijzigen."
 
-#: build/routes/main/content.js:74457
+#: build/routes/main/content.js:74558
 msgid "Counted per day without IP addresses or cookies, so no consent banner is needed."
 msgstr "Per dag geteld zonder IP-adressen of cookies, dus er is geen toestemmingsbanner nodig."
 
-#: build/routes/main/content.js:74464
+#: build/routes/main/content.js:74565
 msgid "Count hits"
 msgstr "Hits tellen"
 
-#: build/routes/main/content.js:74465
+#: build/routes/main/content.js:74566
 msgid "Counts how often each redirect and short link is used."
 msgstr "Telt hoe vaak elke doorverwijzing en korte link wordt gebruikt."
 
-#: build/routes/main/content.js:74472
+#: build/routes/main/content.js:74573
 msgid "Keep statistics for (days)"
 msgstr "Statistieken bewaren (dagen)"
 
-#: build/routes/main/content.js:74473
+#: build/routes/main/content.js:74574
 msgid "Older days are removed every day. The total per redirect stays."
 msgstr "Oudere dagen worden dagelijks verwijderd. Het totaal per doorverwijzing blijft."
 
-#: build/routes/main/content.js:74484
+#: build/routes/main/content.js:74585
 msgid "Access"
 msgstr "Toegang"
 
-#: build/routes/main/content.js:74485
+#: build/routes/main/content.js:74586
 msgid "Administrators can always manage redirects. The settings stay with administrators."
 msgstr "Beheerders kunnen altijd doorverwijzingen beheren. De instellingen blijven voorbehouden aan beheerders."
 
-#: build/routes/main/content.js:74493
+#: build/routes/main/content.js:74594
 msgid "Roles that may manage redirects"
 msgstr "Rollen die doorverwijzingen mogen beheren"
 
-#: build/routes/main/content.js:74537
-#: build/routes/main/content.js:74554
+#: build/routes/main/content.js:74638
+#: build/routes/main/content.js:74655
 msgid "System information"
 msgstr "Systeeminformatie"
 
-#: build/routes/main/content.js:74538
+#: build/routes/main/content.js:74639
 msgid "Copy it into a support request. It holds no passwords and no personal data."
 msgstr "Kopieer deze in een ondersteuningsverzoek. Ze bevat geen wachtwoorden en geen persoonsgegevens."
 
-#: build/routes/main/content.js:74570
+#: build/routes/main/content.js:74671
 msgid "Delete redirects when the plugin is deleted"
 msgstr "Doorverwijzingen verwijderen als de plugin wordt verwijderd"
 
-#: build/routes/main/content.js:74574
+#: build/routes/main/content.js:74675
 msgid "On removes every redirect, the 404 log and the statistics when you delete Fair Redirect. Off keeps them for a reinstall."
 msgstr "Aan verwijdert alle doorverwijzingen, het 404-logboek en de statistieken als je Fair Redirect verwijdert. Uit bewaart ze voor een herinstallatie."
 
-#: build/routes/main/content.js:74588
+#: build/routes/main/content.js:74689
 msgid "Clear the 404 log"
 msgstr "Het 404-logboek wissen"
 
-#: build/routes/main/content.js:74589
+#: build/routes/main/content.js:74690
 msgid "Deletes every entry of the 404 log. Redirects stay."
 msgstr "Verwijdert alle items van het 404-logboek. Doorverwijzingen blijven."
 
-#: build/routes/main/content.js:74594
+#: build/routes/main/content.js:74695
 msgid "Every 404 entry is deleted, including ignored and fixed ones."
 msgstr "Elk 404-item wordt verwijderd, ook genegeerde en opgeloste."
 
 #. translators: a short word the user types to confirm; in the same case as the English source (lowercase)
-#: build/routes/main/content.js:74600
+#: build/routes/main/content.js:74701
 msgid "clear"
 msgstr "wissen"
 
-#: build/routes/main/content.js:74611
+#: build/routes/main/content.js:74712
 msgid "Delete all statistics"
 msgstr "Alle statistieken verwijderen"
 
-#: build/routes/main/content.js:74612
+#: build/routes/main/content.js:74713
 msgid "Resets the counters of every redirect and short link."
 msgstr "Zet de tellers van elke doorverwijzing en korte link terug."
 
-#: build/routes/main/content.js:74616
+#: build/routes/main/content.js:74717
 msgid "Delete statistics"
 msgstr "Statistieken verwijderen"
 
-#: build/routes/main/content.js:74620
+#: build/routes/main/content.js:74721
 msgid "Clicks per day, referring domains and every counter are deleted."
 msgstr "Klikken per dag, verwijzende domeinen en alle tellers worden verwijderd."
 
 #. translators: a short word the user types to confirm; in the same case as the English source (lowercase)
-#: build/routes/main/content.js:74626
-#: build/routes/main/content.js:74655
+#: build/routes/main/content.js:74727
+#: build/routes/main/content.js:74828
 msgid "delete"
 msgstr "verwijderen"
 
-#: build/routes/main/content.js:74644
+#: build/routes/main/content.js:74817
 msgid "Delete all data with the plugin?"
 msgstr "Alle gegevens met de plugin verwijderen?"
 
-#: build/routes/main/content.js:74648
+#: build/routes/main/content.js:74821
 msgid "When you delete Fair Redirect on the Plugins screen, its redirects, short links, 404 log, statistics and settings are removed for good."
 msgstr "Als je Fair Redirect verwijdert op het scherm Plugins, worden de doorverwijzingen, korte links, het 404-logboek, de statistieken en de instellingen definitief verwijderd."
 
-#: build/routes/main/content.js:74652
+#: build/routes/main/content.js:74825
 msgid "Turn on deletion"
 msgstr "Verwijderen inschakelen"
 
-#: build/routes/main/content.js:74792
+#: build/routes/main/content.js:74965
 msgid "Redirects old URLs to new ones, shortens links and shows which URLs end in a 404 error."
 msgstr "Verwijst oude URL's door naar nieuwe, maakt links korter en toont welke URL's op een 404-fout uitkomen."
 
-#: build/routes/main/content.js:74798
+#: build/routes/main/content.js:74971
 msgid "Documentation"
 msgstr "Documentatie"
 
-#: build/routes/main/content.js:74802
+#: build/routes/main/content.js:74975
 msgid "Support"
 msgstr "Ondersteuning"
 
 #. translators: %d: minutes left
-#: build/routes/main/content.js:74808
+#: build/routes/main/content.js:74981
 #, js-format
 msgid "Tracing redirects, %d min"
 msgstr "Doorverwijzingen traceren, %d min"
@@ -3491,7 +3491,7 @@ msgstr "Importeren uit bestand"
 msgid "Import from plugins"
 msgstr "Importeren uit plugins"
 
-#: build/routes/main/content.js:74179
+#: build/routes/main/content.js:74280
 msgid "Your server sends one request to each external target URL, without any visitor data. Targets that answer with an error show up in Tools, Health check. Off sends nothing; you can still check by hand there."
 msgstr "Je server stuurt één verzoek naar elke externe doel-URL, zonder gegevens van bezoekers. Doelen die met een fout antwoorden, verschijnen onder Gereedschap, Statuscontrole. Uit stuurt niets; je kunt daar nog steeds handmatig controleren."
 
@@ -3533,7 +3533,7 @@ msgstr "Je site kon zijn eigen pagina's niet openen."
 msgid "This is common on local test sites and usually works on a live site. Fair Redirect checked the links within this site from its own data instead. Redirects of other plugins are not seen, and some links may show as not found."
 msgstr "Dat komt vaak voor op lokale testsites en werkt meestal wel op een live site. Fair Redirect heeft de links binnen deze site daarom met zijn eigen gegevens gecontroleerd. Doorverwijzingen van andere plugins worden niet gezien en sommige links kunnen als niet gevonden worden getoond."
 
-#: build/routes/main/content.js:74194
+#: build/routes/main/content.js:74295
 msgid "Also check links to other sites"
 msgstr "Ook links naar andere sites controleren"
 
@@ -3545,11 +3545,11 @@ msgstr "Links worden alleen gecontroleerd als je op Links scannen klikt. Zet de 
 msgid "Change in settings"
 msgstr "Wijzigen in de instellingen"
 
-#: build/routes/main/content.js:74187
+#: build/routes/main/content.js:74288
 msgid "Reads posts, pages and menus for links and images and checks where they lead. Broken links show up on the Broken links tab. Off, you can still scan by hand there."
 msgstr "Leest berichten, pagina's en menu's op links en afbeeldingen en controleert waar ze naartoe leiden. Gebroken links verschijnen in het tabblad Gebroken links. Staat het uit, dan kun je daar nog steeds handmatig scannen."
 
-#: build/routes/main/content.js:74198
+#: build/routes/main/content.js:74299
 msgid "Slower: on every scan, weekly or by hand, your server sends one request to each linked site, without any visitor data."
 msgstr "Langzamer: bij elke scan, wekelijks of handmatig, stuurt je server één verzoek naar elke gelinkte site, zonder gegevens van bezoekers."
 
@@ -3615,6 +3615,64 @@ msgstr "Het doel bevat een spatie, en een URL heeft die nooit. Gebruik een koppe
 msgid "Add https://"
 msgstr "https:// toevoegen"
 
-#: build/routes/main/content.js:74501
+#: build/routes/main/content.js:74602
 msgid "Administrator"
 msgstr "Beheerder"
+
+#. translators: 1: old prefix, 2: new prefix
+#: build/routes/main/content.js:74043
+#, js-format
+msgid "Short links moved from /%1$s/ to /%2$s/ in the settings."
+msgstr "Korte links in de instellingen verplaatst van /%1$s/ naar /%2$s/."
+
+#. translators: 1: old prefix, 2: new prefix
+#: build/routes/main/content.js:74055
+#, js-format
+msgid "Settings saved. Links with /%1$s/ now redirect to /%2$s/."
+msgstr "Instellingen opgeslagen. Links met /%1$s/ verwijzen nu door naar /%2$s/."
+
+#. translators: %s: error message
+#: build/routes/main/content.js:74068
+#, js-format
+msgid "The short links moved, but the redirect for the old links was not created: %s"
+msgstr "De korte links zijn verplaatst, maar de doorverwijzing voor de oude links is niet aangemaakt: %s"
+
+#. translators: %s: new prefix
+#: build/routes/main/content.js:74751
+#, js-format
+msgid "Move short links to /%s/?"
+msgstr "Korte links naar /%s/ verplaatsen?"
+
+#. translators: 1: number of short links, 2: old prefix, 3: new prefix
+#: build/routes/main/content.js:74756
+#, js-format
+msgid "%1$d short link moves from /%2$s/ to /%3$s/. Printed QR codes, posts and shared links still use /%2$s/."
+msgid_plural "%1$d short links move from /%2$s/ to /%3$s/. Printed QR codes, posts and shared links still use /%2$s/."
+msgstr[0] "%1$d korte link gaat van /%2$s/ naar /%3$s/. Gedrukte QR-codes, berichten en gedeelde links gebruiken nog /%2$s/."
+msgstr[1] "%1$d korte links gaan van /%2$s/ naar /%3$s/. Gedrukte QR-codes, berichten en gedeelde links gebruiken nog /%2$s/."
+
+#. translators: 1: old prefix, 2: new prefix
+#: build/routes/main/content.js:74767
+#, js-format
+msgid "Every short link moves from /%1$s/ to /%2$s/. Printed QR codes, posts and shared links still use /%1$s/."
+msgstr "Elke korte link gaat van /%1$s/ naar /%2$s/. Gedrukte QR-codes, berichten en gedeelde links gebruiken nog /%1$s/."
+
+#: build/routes/main/content.js:74774
+msgid "Move short links"
+msgstr "Korte links verplaatsen"
+
+#. translators: 1: old prefix, 2: new prefix
+#: build/routes/main/content.js:74787
+#, js-format
+msgid "Redirect links with /%1$s/ to /%2$s/"
+msgstr "Links met /%1$s/ doorverwijzen naar /%2$s/"
+
+#: build/routes/main/content.js:74794
+msgid "One redirect in the Redirects list keeps the old links working."
+msgstr "Eén doorverwijzing in de lijst met doorverwijzingen houdt de oude links werkend."
+
+#. translators: %s: old prefix
+#: build/routes/main/content.js:74799
+#, js-format
+msgid "Links with /%s/ stop working and end on a 404 page."
+msgstr "Links met /%s/ werken niet meer en eindigen op een 404-pagina."

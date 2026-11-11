@@ -1313,4 +1313,37 @@ class Test_Redirects extends WP_UnitTestCase {
 		// PCRE folds ſ (long s) to s with the u and i flags; the ASCII index must not hide that.
 		$this->assertSame( home_url( '/store/x' ), $this->target( '/ſhop/x' ) );
 	}
+
+	public function test_a_new_prefix_moves_short_links_and_the_redirect_of_the_dialog_keeps_old_links(): void {
+		$this->add(
+			array(
+				'kind'   => 'short',
+				'source' => 'partner',
+				'target' => 'https://example.com/',
+			)
+		);
+		// A site whose new redirects ignore no query by default: the Settings tab sends query_mode pass.
+		update_option(
+			'fair_redirect_settings',
+			array(
+				'short_prefix' => 'link',
+				'query_mode'   => 'exact',
+			)
+		);
+		$this->assertSame( 'https://example.com/', $this->target( '/link/partner' ) );
+		$this->assertNull( $this->target( '/go/partner' ), 'Without the redirect the old link is gone.' );
+
+		// What the Settings tab creates when "Redirect links with /go/ to /link/" is on (#106).
+		$this->add(
+			array(
+				'source'      => '/go/*',
+				'match_type'  => 'wildcard',
+				'target'      => '/link/*',
+				'status_code' => 301,
+				'query_mode'  => 'pass',
+			)
+		);
+		$this->assertSame( home_url( '/link/partner' ), $this->target( '/go/partner' ) );
+		$this->assertSame( home_url( '/link/partner?ref=qr' ), $this->target( '/go/partner?ref=qr' ) );
+	}
 }

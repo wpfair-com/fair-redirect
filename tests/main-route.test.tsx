@@ -728,9 +728,91 @@ test( 'settings: a prefix that hides a page is reported', async () => {
 	const prefix = await screen.findByRole( 'textbox', { name: 'Prefix' } );
 	fireEvent.change( prefix, { target: { value: 'shop' } } );
 	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
+	// Asked first (#106); refused afterwards, so no redirect for the old links is made.
+	const dialog = await screen.findByRole( 'alertdialog' );
+	fireEvent.click(
+		within( dialog ).getByRole( 'button', { name: 'Move short links' } )
+	);
 	expect(
 		await screen.findByText( /The prefix \/shop\/ is the URL of a page/ )
 	).toBeTruthy();
+	expect(
+		posts.some( ( p ) => p.path === '/fair-redirect/v1/redirects' )
+	).toBe( false );
+} );
+
+test( 'settings: a new prefix asks first and redirects the old links (#106)', async () => {
+	open( 'settings' );
+	const prefix = ( await screen.findByRole( 'textbox', {
+		name: 'Prefix',
+	} ) ) as HTMLInputElement;
+	fireEvent.change( prefix, { target: { value: 'link' } } );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
+	const dialog = await screen.findByRole( 'alertdialog' );
+	expect( dialog.textContent ).toContain(
+		'1 short link moves from /go/ to /link/.'
+	);
+	const keep = within( dialog ).getByRole( 'checkbox', {
+		name: 'Redirect links with /go/ to /link/',
+	} );
+	expect( keep.getAttribute( 'aria-checked' ) ?? '' ).not.toBe( 'false' );
+	expect( stored.short_prefix ).toBe( 'go' );
+	fireEvent.click(
+		within( dialog ).getByRole( 'button', { name: 'Move short links' } )
+	);
+	await waitFor( () => expect( stored.short_prefix ).toBe( 'link' ) );
+	await waitFor( () =>
+		expect(
+			posts.find( ( p ) => p.path === '/fair-redirect/v1/redirects' )
+				?.data
+		).toMatchObject( {
+			source: '/go/*',
+			match_type: 'wildcard',
+			target: '/link/*',
+			status_code: 301,
+			query_mode: 'pass',
+		} )
+	);
+	await waitFor( () =>
+		expect( snackbars() ).toContain(
+			'Settings saved. Links with /go/ now redirect to /link/.'
+		)
+	);
+	expect( prefix.value ).toBe( 'link' );
+} );
+
+test( 'settings: Cancel keeps the old prefix, unchecked creates no redirect (#106)', async () => {
+	open( 'settings' );
+	const prefix = ( await screen.findByRole( 'textbox', {
+		name: 'Prefix',
+	} ) ) as HTMLInputElement;
+	fireEvent.change( prefix, { target: { value: 'link' } } );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
+	let dialog = await screen.findByRole( 'alertdialog' );
+	fireEvent.click(
+		within( dialog ).getByRole( 'button', { name: 'Cancel' } )
+	);
+	await waitFor( () => expect( prefix.value ).toBe( 'go' ) );
+	expect( stored.short_prefix ).toBe( 'go' );
+
+	fireEvent.change( prefix, { target: { value: 'out' } } );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
+	dialog = await screen.findByRole( 'alertdialog' );
+	fireEvent.click(
+		within( dialog ).getByRole( 'checkbox', {
+			name: 'Redirect links with /go/ to /out/',
+		} )
+	);
+	expect( dialog.textContent ).toContain(
+		'Links with /go/ stop working and end on a 404 page.'
+	);
+	fireEvent.click(
+		within( dialog ).getByRole( 'button', { name: 'Move short links' } )
+	);
+	await waitFor( () => expect( stored.short_prefix ).toBe( 'out' ) );
+	expect(
+		posts.some( ( p ) => p.path === '/fair-redirect/v1/redirects' )
+	).toBe( false );
 } );
 
 test( 'settings: the system information loads with the tab and comes before the danger zone, the last block', async () => {
@@ -1359,4 +1441,29 @@ test( 'without manage_options the short link drawer uses the settings sent with 
 	} finally {
 		remove();
 	}
+} );
+
+test( 'settings: the prefix confirmed in the dialog is saved, not one typed while it loaded (#106)', async () => {
+	open( 'settings' );
+	const prefix = ( await screen.findByRole( 'textbox', {
+		name: 'Prefix',
+	} ) ) as HTMLInputElement;
+	fireEvent.change( prefix, { target: { value: 'link' } } );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
+	// Typed before the number of short links arrived.
+	fireEvent.change( prefix, { target: { value: 'out' } } );
+	const dialog = await screen.findByRole( 'alertdialog' );
+	expect( dialog.textContent ).toContain( '/link/' );
+	fireEvent.click(
+		within( dialog ).getByRole( 'button', { name: 'Move short links' } )
+	);
+	await waitFor( () => expect( stored.short_prefix ).toBe( 'link' ) );
+	await waitFor( () =>
+		expect(
+			posts.find( ( p ) => p.path === '/fair-redirect/v1/redirects' )
+				?.data
+		).toMatchObject( { source: '/go/*', target: '/link/*' } )
+	);
+	// The later edit stays as an unsaved change.
+	expect( prefix.value ).toBe( 'out' );
 } );
