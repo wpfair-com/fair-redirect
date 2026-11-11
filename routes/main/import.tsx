@@ -3,7 +3,7 @@
  * undo; CSV and JSON files; export as CSV, JSON, .htaccess and Nginx.
  */
 import { useDispatch } from '@wordpress/data';
-import { useEffect, useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { store as noticesStore } from '@wordpress/notices';
 import {
@@ -34,6 +34,7 @@ import type { Field } from '../../src/patterns';
 import { api, runBatches } from './api';
 import type { BatchResult, ImportSource, PreviewItem } from './api';
 import { MATCH_TYPES } from './labels';
+import { filterNextList } from './redirects';
 import { StillActiveNotice } from './still-active';
 
 /** CSV text to rows keyed by the column names of our export; a file without them maps source, target, code. */
@@ -815,19 +816,48 @@ function SourceCard( {
 	);
 }
 
+type FileImportDone = {
+	result: BatchResult;
+	run: string;
+	name: string;
+	/** Whether the file held redirects, short links or both, for the list to show. */
+	kinds: ( 'redirect' | 'short' )[];
+};
+
+/**
+ * The last file import of this page view, so its result with Undo import is still there after "Show
+ * redirects" and back on the Tools tab (#112). Gone on reload; the rows stay filterable by their origin.
+ */
+let lastFileImport: FileImportDone | null = null;
+
 function FileImport( { onDone }: { onDone: () => void } ) {
 	const { createSuccessNotice } = useDispatch( noticesStore );
+	const goTo = useGoToTab();
 	const [ rows, setRows ] = useState< Record< string, unknown >[] >( [] );
 	const [ name, setName ] = useState( '' );
 	const [ error, setError ] = useState( '' );
 	const [ check, setCheck ] = useState< BatchResult | null >( null );
 	const [ busy, setBusy ] = useState( false );
+	// The finished import of this file: its result and its run, for Show redirects and Undo import (#112).
+	const [ done, setDoneState ] = useState< FileImportDone | null >(
+		() => lastFileImport
+	);
+	const setDone = ( value: FileImportDone | null ) => {
+		lastFileImport = value;
+		setDoneState( value );
+	};
+	const [ undo, setUndo ] = useState( false );
+	// The run of this file and the redirects it created so far: an import that fails halfway keeps them,
+	// so Undo removes what came in and Import again continues the same run (#112).
+	const pending = useRef( { id: '', created: 0 } );
 
 	const read = async ( files: File[] ) => {
 		const file = files[ 0 ];
 		setError( '' );
 		setCheck( null );
+		setDone( null );
 		setRows( [] );
+		pending.current = { id: '', created: 0 };
 		if ( ! file ) {
 			return;
 		}
@@ -877,12 +907,26 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 		}
 	};
 
-	// Takes the rows as an argument: right after reading, the state still holds the previous file.
-	const batchesFor = ( parsed: Record< string, unknown >[], dryRun = true ) =>
+	// Takes the rows as an argument: right after reading, the state still holds the previous file. The run
+	// of the first batch that imports goes along with the next ones, so all rows of the file share it.
+	const batchesFor = (
+		parsed: Record< string, unknown >[],
+		dryRun = true,
+		run = { id: '', created: 0 }
+	) =>
 		runBatches(
 			async ( offset ) => {
 				const chunk = parsed.slice( offset, offset + 500 );
-				const result = await api.importFile( chunk, offset, dryRun );
+				const result = await api.importFile(
+					chunk,
+					offset,
+					dryRun,
+					run.id
+				);
+				run.id = result.run ?? run.id;
+				if ( ! dryRun ) {
+					run.created += result.created;
+				}
 				return {
 					...result,
 					next: offset + chunk.length,
@@ -893,10 +937,19 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 			() => {}
 		);
 
+	const kinds = (): FileImportDone[ 'kinds' ] => {
+		const found = new Set(
+			rows.map( ( r ) => ( r.kind === 'short' ? 'short' : 'redirect' ) )
+		);
+		return [ ...found ] as FileImportDone[ 'kinds' ];
+	};
+
 	const run = async () => {
 		setBusy( true );
+		setError( '' );
+		const id = pending.current;
 		try {
-			const result = await batchesFor( rows, false );
+			const result = await batchesFor( rows, false, id );
 			createSuccessNotice(
 				sprintf(
 					/* translators: %s: number of redirects */
@@ -912,9 +965,36 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 			);
 			setRows( [] );
 			setCheck( null );
+			// Created over every attempt of this file, so Undo names them all.
+			setDone( {
+				result: { ...result, created: id.created },
+				run: id.id,
+				name,
+				kinds: kinds(),
+			} );
 			onDone();
 		} catch ( e ) {
 			setError( errorMessage( e ) );
+			// Some batches came in: they can be undone, and Import again continues with the same run.
+			if ( id.id && id.created > 0 ) {
+				setDone( {
+					result: {
+						processed: id.created,
+						created: id.created,
+						exists: 0,
+						skipped: 0,
+						reasons: {},
+						examples: [],
+						next: 0,
+						done: false,
+						total: rows.length,
+					},
+					run: id.id,
+					name,
+					kinds: kinds(),
+				} );
+				onDone();
+			}
 		} finally {
 			setBusy( false );
 		}
@@ -948,6 +1028,105 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 					</Notice.Root>
 				) }
 				{ busy && ! check && <SkeletonBlock rows={ 2 } /> }
+				{ done && (
+					<Stack direction="column" gap="md">
+						<Text variant="heading-sm">{ done.name }</Text>
+						<Result result={ done.result } dryRun={ false } />
+						{ done.run && done.result.created > 0 && (
+							<Stack direction="row" gap="sm">
+								{ /* The list opens filtered to the rows of this file; short links have their own tab. */ }
+								{ done.kinds.includes( 'redirect' ) && (
+									<Button
+										variant="outline"
+										onClick={ () => {
+											filterNextList(
+												`import-file:${ done.run }`
+											);
+											goTo( 'redirects' );
+										} }
+									>
+										{ __(
+											'Show redirects',
+											'fair-redirect'
+										) }
+									</Button>
+								) }
+								{ done.kinds.includes( 'short' ) && (
+									<Button
+										variant="outline"
+										onClick={ () => {
+											filterNextList(
+												`import-file:${ done.run }`
+											);
+											goTo( 'links' );
+										} }
+									>
+										{ __(
+											'Show short links',
+											'fair-redirect'
+										) }
+									</Button>
+								) }
+								<Button
+									variant="minimal"
+									tone="neutral"
+									// Not while Import again runs: its next batch would come in after the undo.
+									disabled={ busy }
+									onClick={ () => setUndo( true ) }
+								>
+									{ __( 'Undo import', 'fair-redirect' ) }
+								</Button>
+							</Stack>
+						) }
+						<ConfirmDialog
+							open={ undo }
+							onOpenChange={ setUndo }
+							title={ sprintf(
+								/* translators: %s: file name */
+								__( 'Undo the import of %s?', 'fair-redirect' ),
+								done.name
+							) }
+							description={ sprintf(
+								/* translators: %s: number of redirects */
+								_n(
+									'Deletes the %s redirect this import created, with its statistics. Earlier imports stay.',
+									'Deletes the %s redirects this import created, with their statistics. Earlier imports stay.',
+									done.result.created,
+									'fair-redirect'
+								),
+								formatNumber( done.result.created )
+							) }
+							confirmLabel={ __(
+								'Undo import',
+								'fair-redirect'
+							) }
+							irreversible
+							onConfirm={ async () => {
+								const { deleted } = await api.undoFileImport(
+									done.run
+								);
+								setDone( null );
+								// Undone: Import again starts a new run and counts from zero.
+								pending.current = { id: '', created: 0 };
+								setError( '' );
+								onDone();
+								createSuccessNotice(
+									sprintf(
+										/* translators: %s: number of redirects */
+										_n(
+											'%s imported redirect deleted.',
+											'%s imported redirects deleted.',
+											deleted,
+											'fair-redirect'
+										),
+										formatNumber( deleted )
+									),
+									{ type: 'snackbar' }
+								);
+							} }
+						/>
+					</Stack>
+				) }
 				{ check && (
 					<Stack direction="column" gap="md">
 						<Text variant="heading-sm">{ name }</Text>
