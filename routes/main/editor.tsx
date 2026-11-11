@@ -19,7 +19,7 @@ import {
 } from '@wordpress/ui';
 import apiFetch from '@wordpress/api-fetch';
 import { CopyField, errorMessage, Select } from '../../src/patterns';
-import { api, NS } from './api';
+import { api, NS, targetFix } from './api';
 import type { Condition, Redirect, RedirectInput, Rotation } from './api';
 import {
 	cleanSource,
@@ -355,6 +355,8 @@ export function Editor( {
 } ) {
 	const [ draft, setDraft ] = useState< RedirectInput >( initial );
 	const [ error, setError ] = useState( '' );
+	// The corrected target the server offers with the error, applied with one click (#104).
+	const [ fix, setFix ] = useState< ReturnType< typeof targetFix > >( null );
 	const [ saving, setSaving ] = useState( false );
 	const [ types, setTypes ] = useState< ConditionTypes >( {} );
 	// An existing redirect opens for reading its statistics as often as for editing: focus stays on the
@@ -426,6 +428,7 @@ export function Editor( {
 	const save = async () => {
 		setSaving( true );
 		setError( '' );
+		setFix( null );
 		try {
 			const data = { ...draft };
 			if ( ! isShort && data.source ) {
@@ -448,6 +451,7 @@ export function Editor( {
 			onSaved( row, ! item );
 		} catch ( e ) {
 			setError( errorMessage( e ) );
+			setFix( targetFix( e ) );
 		} finally {
 			setSaving( false );
 		}
@@ -521,6 +525,24 @@ export function Editor( {
 								<Notice.Description>
 									{ error }
 								</Notice.Description>
+								{ fix && (
+									<Notice.Actions>
+										<Notice.ActionButton
+											onClick={ () => {
+												set( {
+													[ fix.field ]: fix.value,
+												} );
+												setError( '' );
+												setFix( null );
+											} }
+										>
+											{ __(
+												'Add https://',
+												'fair-redirect'
+											) }
+										</Notice.ActionButton>
+									</Notice.Actions>
+								) }
 							</Notice.Root>
 						) }
 

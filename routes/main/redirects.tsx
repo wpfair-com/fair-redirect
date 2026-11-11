@@ -21,7 +21,7 @@ import {
 	useConfirmAction,
 } from '../../src/patterns';
 import type { Action, Field, View } from '../../src/patterns';
-import { api } from './api';
+import { api, targetFix } from './api';
 import type { Redirect, RedirectInput } from './api';
 import { blank, Editor, GroupInput } from './editor';
 import {
@@ -108,7 +108,7 @@ export function RedirectList( {
 	onChanged?: () => void;
 } ) {
 	const isShort = kind === 'short';
-	const { createSuccessNotice, createErrorNotice } =
+	const { createSuccessNotice, createErrorNotice, createWarningNotice } =
 		useDispatch( noticesStore );
 	const cached = useCached(
 		`redirects:${ kind }`,
@@ -155,6 +155,11 @@ export function RedirectList( {
 		setEditing( null );
 		setCreating( false );
 		onChanged?.();
+		// Saved, but the target is a path that does not exist (#104): that is the result to read.
+		if ( row.target_warning ) {
+			createWarningNotice( row.target_warning, { type: 'snackbar' } );
+			return;
+		}
 		createSuccessNotice(
 			created
 				? __( 'Created.', 'fair-redirect' )
@@ -188,7 +193,27 @@ export function RedirectList( {
 			setQuick( EMPTY_QUICK );
 			saved( row, true );
 		} catch ( error ) {
-			createErrorNotice( errorMessage( error ), { type: 'snackbar' } );
+			const fix = targetFix( error );
+			createErrorNotice( errorMessage( error ), {
+				type: 'snackbar',
+				// "example.com/x" as target: one click puts https:// in front (#104).
+				actions:
+					fix?.field === 'target'
+						? [
+								{
+									label: __(
+										'Add https://',
+										'fair-redirect'
+									),
+									onClick: () =>
+										setQuick( ( q ) => ( {
+											...q,
+											target: fix.value,
+										} ) ),
+								},
+							]
+						: [],
+			} );
 		} finally {
 			setAdding( false );
 		}

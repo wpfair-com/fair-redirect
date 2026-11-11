@@ -16,6 +16,7 @@ import {
 	VisuallyHidden,
 } from '@wordpress/ui';
 import { errorMessage, SkeletonBlock } from '../../src/patterns';
+import { targetFix } from './api';
 import type { Suggestion } from './api';
 import { usePostSearch, type PostResult } from './post-search';
 
@@ -53,6 +54,8 @@ export function RedirectDrawer( {
 	);
 	const [ saving, setSaving ] = useState( false );
 	const [ error, setError ] = useState( '' );
+	// The corrected target the server offers with the error (#104).
+	const [ fix, setFix ] = useState< ReturnType< typeof targetFix > >( null );
 	const key = urls.join( '\n' );
 	const single = urls.length === 1 && !! loadSuggestions;
 	const searching = search.trim().length >= 2;
@@ -77,10 +80,12 @@ export function RedirectDrawer( {
 	const redirect = async () => {
 		setSaving( true );
 		setError( '' );
+		setFix( null );
 		try {
 			await onRedirect( target.trim(), postId );
 		} catch ( e ) {
 			setError( errorMessage( e ) );
+			setFix( targetFix( e ) );
 		} finally {
 			setSaving( false );
 		}
@@ -131,6 +136,23 @@ export function RedirectDrawer( {
 								<Notice.Description>
 									{ error }
 								</Notice.Description>
+								{ fix && (
+									<Notice.Actions>
+										<Notice.ActionButton
+											onClick={ () => {
+												setTarget( fix.value );
+												setPostId( 0 );
+												setError( '' );
+												setFix( null );
+											} }
+										>
+											{ __(
+												'Add https://',
+												'fair-redirect'
+											) }
+										</Notice.ActionButton>
+									</Notice.Actions>
+								) }
 							</Notice.Root>
 						) }
 						<Stack direction="column" gap="xs">

@@ -155,6 +155,7 @@ class CLI {
 			WP_CLI::error( $id->get_error_message() );
 		}
 		WP_CLI::success( sprintf( 'Created redirect %d: %s', $id, Redirect_Store::get( $id )['source'] ) );
+		$this->warn_target( $id );
 	}
 
 	/**
@@ -208,6 +209,24 @@ class CLI {
 			WP_CLI::error( $result->get_error_message() );
 		}
 		WP_CLI::success( sprintf( 'Updated redirect %d.', (int) $args[0] ) );
+		if ( isset( $assoc_args['target'] ) ) {
+			$this->warn_target( (int) $args[0] );
+		}
+	}
+
+	/**
+	 * Warns when the saved target is a path of this site that does not exist (#104), as the editor does.
+	 *
+	 * @param int $id Redirect ID.
+	 */
+	private function warn_target( int $id ): void {
+		$row = Redirect_Store::get( $id );
+		if ( $row && 'url' === $row['target_type'] ) {
+			$warning = Health::target_warning( (string) $row['target'] );
+			if ( '' !== $warning ) {
+				WP_CLI::warning( $warning );
+			}
+		}
 	}
 
 	/**

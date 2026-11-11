@@ -150,7 +150,7 @@ export function BrokenLinks( {
 	onChanged?: () => void;
 } ) {
 	const goTo = useGoToTab();
-	const { createSuccessNotice, createErrorNotice } =
+	const { createSuccessNotice, createErrorNotice, createWarningNotice } =
 		useDispatch( noticesStore );
 	const cached = useCached( 'links', () => api.links() );
 	const data = cached.data;
@@ -247,6 +247,9 @@ export function BrokenLinks( {
 			createErrorNotice( result.errors[ 0 ].message, {
 				type: 'snackbar',
 			} );
+		}
+		if ( result.target_warning ) {
+			createWarningNotice( result.target_warning, { type: 'snackbar' } );
 		}
 	};
 
