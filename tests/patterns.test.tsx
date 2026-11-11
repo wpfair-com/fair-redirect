@@ -82,12 +82,19 @@ test( 'DangerAction confirms only after the word is typed', async () => {
 	await screen.findByText( 'Type RESET to confirm.' );
 	expect( onConfirm ).not.toHaveBeenCalled();
 
-	fireEvent.change(
-		screen.getByRole( 'textbox', { name: 'Type RESET to confirm' } ),
-		{
-			target: { value: 'RESET' },
-		}
+	const field = screen.getByRole( 'textbox', {
+		name: 'Type “RESET” to confirm',
+	} );
+	// Another word is refused; the same word in any case and with spaces around it counts (#107).
+	fireEvent.change( field, { target: { value: 'RESETS' } } );
+	confirm();
+	await waitFor( () =>
+		expect(
+			screen.getAllByText( 'Type RESET to confirm.' ).length
+		).toBeGreaterThan( 0 )
 	);
+	expect( onConfirm ).not.toHaveBeenCalled();
+	fireEvent.change( field, { target: { value: ' Reset ' } } );
 	confirm();
 	await waitFor( () => expect( onConfirm ).toHaveBeenCalledTimes( 1 ) );
 } );

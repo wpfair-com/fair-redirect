@@ -441,6 +441,11 @@ body:has(.fair-plugin),
 	margin-block-start: var(--wpds-dimension-gap-xl);
 }
 
+// The word to type, as it is typed: field labels are in capitals otherwise (#107, boilerplate#135).
+.fair-confirm-word label {
+	text-transform: none;
+}
+
 // Side drawers open below the WordPress admin bar instead of under it; drawers from the bottom stay at the bottom. They render in a portal outside
 // .fair-plugin and have no hook, so the selector is the dialog with a swipe direction.
 :is([role="dialog"], [role="alertdialog"]):is([data-swipe-direction="left"], [data-swipe-direction="right"]) {
