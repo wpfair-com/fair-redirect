@@ -1,22 +1,15 @@
 /**
- * Statistics of one redirect or short link: clicks per day for 30 days, mobile and bot share, referring
- * domains. Counted without IP addresses or cookies (src/class-stats.php). The line chart answers one
- * question (how often was it used, and when), so it is not decorative (design.md); the numbers are also
- * in a table for screen readers.
+ * Pieces of the statistics (#11, #141): the chart of hits per day, bars of counts, names of devices,
+ * browsers and countries, the small chart of the lists and the link to the statistics page. Counted
+ * without IP addresses or cookies (src/class-stats.php). The line chart answers one question (how often
+ * was it used, and when), so it is not decorative (design.md); the numbers are also in a table for screen
+ * readers.
  */
-import { useEffect, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { Stack, Text } from '@wordpress/ui';
+import { Text } from '@wordpress/ui';
 import type React from 'react';
-import {
-	errorMessage,
-	FactList,
-	formatDate,
-	formatNumber,
-	SkeletonBlock,
-} from '../../src/patterns';
-import { api } from './api';
-import type { DayStat, Redirect, RedirectStats } from './api';
+import { formatNumber } from '../../src/patterns';
+import type { DayStat, Redirect } from './api';
 
 const DAYS = 30;
 
@@ -33,8 +26,26 @@ export function fillDays( days: DayStat[], today = new Date() ): DayStat[] {
 	return filled;
 }
 
+/** Every UTC day from `from` to `to` (Y-m-d), with zeros where nothing was counted. */
+export function fillRange(
+	days: DayStat[],
+	from: string,
+	to: string
+): DayStat[] {
+	const byDay = new Map( days.map( ( d ) => [ d.day, d ] ) );
+	const filled: DayStat[] = [];
+	const date = new Date( `${ from }T00:00:00Z` );
+	const last = new Date( `${ to }T00:00:00Z` );
+	while ( date <= last ) {
+		const day = date.toISOString().slice( 0, 10 );
+		filled.push( byDay.get( day ) ?? { day, hits: 0, mobile: 0, bots: 0 } );
+		date.setUTCDate( date.getUTCDate() + 1 );
+	}
+	return filled;
+}
+
 /** Share in percent, rounded. */
-const share = ( part: number, total: number ) =>
+export const share = ( part: number, total: number ) =>
 	total ? Math.round( ( part / total ) * 100 ) : 0;
 
 /** SVG path through the points; x and y in the 0–100 box of the chart. */
@@ -50,6 +61,15 @@ const linePath = ( points: [ number, number ][] ) =>
 const NOUNS = {
 	clicks: {
 		none: () => __( 'No clicks in the last 30 days.', 'fair-redirect' ),
+		noneInRange: () => __( 'No clicks in this period.', 'fair-redirect' ),
+		inRange: ( n: number ) =>
+			/* translators: %s: number of clicks */
+			_n(
+				'%s click in this period',
+				'%s clicks in this period',
+				n,
+				'fair-redirect'
+			),
 		day: ( n: number ) =>
 			/* translators: %s: number of clicks */
 			_n( '%s click', '%s clicks', n, 'fair-redirect' ),
@@ -64,6 +84,15 @@ const NOUNS = {
 	},
 	hits: {
 		none: () => __( 'No hits in the last 30 days.', 'fair-redirect' ),
+		noneInRange: () => __( 'No hits in this period.', 'fair-redirect' ),
+		inRange: ( n: number ) =>
+			/* translators: %s: number of hits */
+			_n(
+				'%s hit in this period',
+				'%s hits in this period',
+				n,
+				'fair-redirect'
+			),
 		day: ( n: number ) =>
 			/* translators: %s: number of hits */
 			_n( '%s hit', '%s hits', n, 'fair-redirect' ),
@@ -81,17 +110,23 @@ const NOUNS = {
 export function DayChart( {
 	days,
 	noun = 'clicks',
+	range = false,
 }: {
 	days: DayStat[];
 	noun?: keyof typeof NOUNS;
+	/** Any range of days (the statistics page), not the last 30: the texts say "in this period". */
+	range?: boolean;
 } ) {
 	const max = Math.max( 1, ...days.map( ( d ) => d.hits ) );
 	const total = days.reduce( ( sum, d ) => sum + d.hits, 0 );
+	const legend = range
+		? NOUNS[ noun ].inRange( total )
+		: NOUNS[ noun ].total( total );
 	// An empty chart showed a flat line, the axis "1" and a tip "0 clicks" on every day (#117).
 	if ( ! total ) {
 		return (
 			<Text variant="body-sm" className="fair-muted">
-				{ NOUNS[ noun ].none() }
+				{ range ? NOUNS[ noun ].noneInRange() : NOUNS[ noun ].none() }
 			</Text>
 		);
 	}
@@ -188,21 +223,26 @@ export function DayChart( {
 			</div>
 			<figcaption className="fair-chart__legend">
 				<span className="fair-chart__key">
-					{ sprintf(
-						NOUNS[ noun ].total( total ),
-						formatNumber( total )
-					) }
+					{ sprintf( legend, formatNumber( total ) ) }
 				</span>
 				<span className="fair-chart__key fair-chart__key--bots">
 					{ __( 'of these by bots', 'fair-redirect' ) }
 				</span>
 			</figcaption>
 			<table className="screen-reader-text">
-				<caption>{ __( 'Clicks per day', 'fair-redirect' ) }</caption>
+				<caption>
+					{ noun === 'hits'
+						? __( 'Hits per day', 'fair-redirect' )
+						: __( 'Clicks per day', 'fair-redirect' ) }
+				</caption>
 				<thead>
 					<tr>
 						<th>{ __( 'Day', 'fair-redirect' ) }</th>
-						<th>{ __( 'Clicks', 'fair-redirect' ) }</th>
+						<th>
+							{ noun === 'hits'
+								? __( 'Hits', 'fair-redirect' )
+								: __( 'Clicks', 'fair-redirect' ) }
+						</th>
 						<th>{ __( 'Bots', 'fair-redirect' ) }</th>
 					</tr>
 				</thead>
@@ -223,13 +263,13 @@ export function DayChart( {
 }
 
 /** Names of device types and browser families of Stats::device() and Stats::browser(). */
-const DEVICES: Record< string, string > = {
+export const DEVICES: Record< string, string > = {
 	desktop: __( 'Desktop', 'fair-redirect' ),
 	mobile: __( 'Mobile', 'fair-redirect' ),
 	tablet: __( 'Tablet', 'fair-redirect' ),
 	bot: __( 'Bots', 'fair-redirect' ),
 };
-const BROWSERS: Record< string, string > = {
+export const BROWSERS: Record< string, string > = {
 	chrome: 'Chrome',
 	safari: 'Safari',
 	firefox: 'Firefox',
@@ -241,7 +281,7 @@ const BROWSERS: Record< string, string > = {
 };
 
 /** A country code in the language of the admin page, "Unknown" without one. */
-const countryName = ( code: string ) => {
+export const countryName = ( code: string ) => {
 	if ( code === 'unknown' ) {
 		return __( 'Unknown', 'fair-redirect' );
 	}
@@ -257,7 +297,7 @@ const countryName = ( code: string ) => {
 };
 
 /** Horizontal bars of counts, widest first, like the referring sites. */
-function Bars( { rows }: { rows: { label: string; hits: number }[] } ) {
+export function Bars( { rows }: { rows: { label: string; hits: number }[] } ) {
 	const widest = Math.max( 1, ...rows.map( ( row ) => row.hits ) );
 	return (
 		<ul className="fair-referrers">
@@ -278,186 +318,88 @@ function Bars( { rows }: { rows: { label: string; hits: number }[] } ) {
 	);
 }
 
-export function StatsPanel( { redirect }: { redirect: Redirect } ) {
-	const [ stats, setStats ] = useState< RedirectStats | null >( null );
-	const [ error, setError ] = useState( '' );
-
-	useEffect( () => {
-		setStats( null );
-		setError( '' );
-		api.stats( redirect.id, DAYS ).then( setStats, ( e ) =>
-			setError( errorMessage( e ) )
-		);
-	}, [ redirect.id ] );
-
-	if ( error ) {
-		return <Text className="fair-muted">{ error }</Text>;
+/**
+ * The statistics page (#141), opened on one redirect or short link when `item` is given. Built from the
+ * current URL, so it keeps the site's admin path.
+ *
+ * @param kind redirect or short: the tab of the statistics page.
+ * @param id   Only this link.
+ */
+export const statsUrl = ( kind: Redirect[ 'kind' ], id?: number ): string => {
+	const url = new URL( window.location.href );
+	url.search = '';
+	url.hash = '';
+	url.searchParams.set( 'page', 'fair-redirect-stats-wp-admin' );
+	url.searchParams.set( 'tab', kind === 'short' ? 'links' : 'redirects' );
+	if ( id ) {
+		url.searchParams.set( 'link', String( id ) );
 	}
-	if ( ! stats ) {
-		return <SkeletonBlock rows={ 4 } />;
-	}
-	const days = fillDays( stats.days );
-	const isShort = redirect.kind === 'short';
-	const hits = days.reduce( ( sum, d ) => sum + d.hits, 0 );
-	const mobile = days.reduce( ( sum, d ) => sum + d.mobile, 0 );
-	const bots = days.reduce( ( sum, d ) => sum + d.bots, 0 );
-	// Hits without a referring site: typed in, bookmarked, from an app or a mail program, or from a site
-	// that sends no referrer. The host list is cut at the top 10, so the rest comes from the full sum.
-	const direct = Math.max( 0, redirect.hits - stats.referred );
-	const sources = [
-		...stats.referrers,
-		...( direct ? [ { host: '', hits: direct, last_seen: '' } ] : [] ),
-	].sort( ( a, b ) => b.hits - a.hits );
-	const widest = Math.max( 1, ...sources.map( ( s ) => s.hits ) );
-	const hostLabel = ( host: string ) => {
-		if ( host === 'other' ) {
-			return __( 'Other sites', 'fair-redirect' );
-		}
-		return host || __( 'Direct or unknown', 'fair-redirect' );
-	};
+	return url.toString();
+};
 
+/**
+ * Total and a small chart of the last 30 days in a list row (#141), one link to the statistics of the row.
+ * Without daily numbers (statistics off, nothing counted lately) only the total shows.
+ */
+export function Sparkline( {
+	item,
+	total,
+}: {
+	item: Redirect;
+	/** The formatted total shown in front of the chart. */
+	total: string;
+} ) {
+	const values = item.spark ?? [];
+	const max = Math.max( 1, ...values );
+	const points = values
+		.map(
+			( value, i ) =>
+				`${ ( ( i / Math.max( 1, values.length - 1 ) ) * 60 ).toFixed(
+					1
+				) },${ ( 15 - ( value / max ) * 14 ).toFixed( 1 ) }`
+		)
+		.join( ' ' );
+	const isShort = item.kind === 'short';
 	return (
-		<Stack direction="column" gap="md" className="fair-stats-panel">
-			<Text variant="heading-sm">
-				{ __( 'Statistics', 'fair-redirect' ) }
-			</Text>
-			<FactList
-				columns={ 2 }
-				items={ [
-					[
-						isShort
-							? __( 'Clicks in total', 'fair-redirect' )
-							: __( 'Hits in total', 'fair-redirect' ),
-						formatNumber( redirect.hits ),
-					],
-					[
-						isShort
-							? __( 'Last click', 'fair-redirect' )
-							: __( 'Last hit', 'fair-redirect' ),
-						formatDate( redirect.last_hit ),
-					],
-					[
-						__( 'Mobile', 'fair-redirect' ),
-						`${ share( mobile, hits ) } %`,
-					],
-					[
-						__( 'Bots', 'fair-redirect' ),
-						`${ share( bots, hits ) } %`,
-					],
-				] }
-			/>
-			<DayChart days={ days } noun={ isShort ? 'clicks' : 'hits' } />
-			{ ( stats.targets ?? [] ).length > 0 && (
-				<>
-					<Text variant="heading-sm">
-						{ __( 'Clicks per target', 'fair-redirect' ) }
-					</Text>
-					<ul className="fair-referrers">
-						{ stats.targets.map( ( target, index ) => (
-							<li key={ index }>
-								<span className="fair-truncate">
-									{ target.url }
-								</span>
-								<span
-									className="fair-referrers__bar"
-									style={ {
-										width: `${ share(
-											target.hits,
-											Math.max(
-												1,
-												...stats.targets.map(
-													( t ) => t.hits
-												)
-											)
-										) }%`,
-									} }
-									aria-hidden="true"
-								/>
-								<span className="fair-referrers__count">
-									{ formatNumber( target.hits ) }
-								</span>
-							</li>
-						) ) }
-					</ul>
-				</>
-			) }
-			{ !! stats.breakdown?.device.length && (
-				<>
-					<Text variant="heading-sm">
-						{ __( 'Devices', 'fair-redirect' ) }
-					</Text>
-					<Bars
-						rows={ stats.breakdown.device.map( ( row ) => ( {
-							label: DEVICES[ row.value ] ?? row.value,
-							hits: row.hits,
-						} ) ) }
-					/>
-					<Text variant="heading-sm">
-						{ __( 'Browsers', 'fair-redirect' ) }
-					</Text>
-					<Bars
-						rows={ stats.breakdown.browser.map( ( row ) => ( {
-							label: BROWSERS[ row.value ] ?? row.value,
-							hits: row.hits,
-						} ) ) }
-					/>
-					<Text variant="heading-sm">
-						{ __( 'Countries', 'fair-redirect' ) }
-					</Text>
-					{ stats.breakdown.country.some(
-						( row ) => row.value !== 'unknown'
-					) ? (
-						<Bars
-							rows={ stats.breakdown.country.map( ( row ) => ( {
-								label: countryName( row.value ),
-								hits: row.hits,
-							} ) ) }
-						/>
-					) : (
-						<Text variant="body-sm" className="fair-muted">
-							{ __(
-								'Countries show once a country source is chosen under Settings, Conditions.',
+		<a
+			className="fair-spark"
+			href={ statsUrl( item.kind, item.id ) }
+			aria-label={
+				isShort
+					? sprintf(
+							/* translators: 1: number of clicks, 2: short link */
+							__(
+								'%1$s clicks of %2$s, open statistics',
 								'fair-redirect'
-							) }
-						</Text>
-					) }
-				</>
+							),
+							total,
+							item.source
+						)
+					: sprintf(
+							/* translators: 1: number of hits, 2: redirect source */
+							__(
+								'%1$s hits of %2$s, open statistics',
+								'fair-redirect'
+							),
+							total,
+							item.source
+						)
+			}
+			onClick={ ( event ) => event.stopPropagation() }
+		>
+			{ values.length > 0 && (
+				<svg
+					className="fair-spark__chart"
+					viewBox="0 0 60 16"
+					width="60"
+					height="16"
+					aria-hidden="true"
+					focusable="false"
+				>
+					<polyline points={ points } />
+				</svg>
 			) }
-			<Text variant="heading-sm">
-				{ __( 'Where visitors came from', 'fair-redirect' ) }
-			</Text>
-			{ sources.length ? (
-				<ul className="fair-referrers">
-					{ sources.map( ( ref ) => (
-						<li key={ ref.host }>
-							<span>{ hostLabel( ref.host ) }</span>
-							<span
-								className="fair-referrers__bar"
-								style={ {
-									width: `${ share( ref.hits, widest ) }%`,
-								} }
-								aria-hidden="true"
-							/>
-							<span className="fair-referrers__count">
-								{ formatNumber( ref.hits ) }
-							</span>
-						</li>
-					) ) }
-				</ul>
-			) : (
-				<Text variant="body-sm" className="fair-muted">
-					{ __(
-						'No other site has linked here yet, or visitors came directly.',
-						'fair-redirect'
-					) }
-				</Text>
-			) }
-			<Text variant="body-sm" className="fair-muted">
-				{ __(
-					'Counted without IP addresses or cookies. Only the domain of the referring page is kept.',
-					'fair-redirect'
-				) }
-			</Text>
-		</Stack>
+			<span className="fair-spark__total">{ total }</span>
+		</a>
 	);
 }

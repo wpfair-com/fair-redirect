@@ -240,6 +240,125 @@ class Stats {
 	}
 
 	/**
+	 * Statistics of the redirects or the short links in a range of days (#141): per day, per link, device type,
+	 * browser and country. Referring hosts are kept as totals without a day, so they cover all time.
+	 *
+	 * @param string $kind  redirect or short.
+	 * @param string $from  First day, Y-m-d (UTC).
+	 * @param string $to    Last day, Y-m-d (UTC).
+	 * @param int[]  $ids   Only these redirects; empty for all of the kind.
+	 * @param string $group Only this group; '' for all.
+	 * @return array<string,mixed>
+	 */
+	public static function range( string $kind, string $from, string $to, array $ids = array(), string $group = '' ): array {
+		global $wpdb;
+		$tables = fair_redirect_tables();
+		$ids    = array_values( array_filter( array_map( 'intval', $ids ) ) );
+		// The same filter of the redirects for every query; only placeholders, the values come in $args.
+		$where = 'r.kind = %s';
+		$args  = array( $kind );
+		if ( $ids ) {
+			$where .= ' AND r.id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')';
+			$args   = array_merge( $args, $ids );
+		}
+		if ( '' !== $group ) {
+			$where .= ' AND r.group_name = %s';
+			$args[] = $group;
+		}
+		$in_range = array_merge( $args, array( $from, $to ) );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- own tables, admin only; $where holds placeholders only.
+		$days = (array) $wpdb->get_results( $wpdb->prepare( "SELECT s.day, SUM(s.hits) AS hits, SUM(s.mobile) AS mobile, SUM(s.bots) AS bots FROM %i s JOIN %i r ON r.id = s.redirect_id WHERE $where AND s.day BETWEEN %s AND %s GROUP BY s.day ORDER BY s.day ASC", array_merge( array( $tables['stats'], $tables['redirects'] ), $in_range ) ), ARRAY_A );
+		// Every link with hits, without a limit: the page shows each one and counts them. Numbers only; the
+		// page has the names from the list already.
+		$links     = (array) $wpdb->get_results( $wpdb->prepare( "SELECT s.redirect_id AS id, SUM(s.hits) AS hits, SUM(s.mobile) AS mobile, SUM(s.bots) AS bots FROM %i s JOIN %i r ON r.id = s.redirect_id WHERE $where AND s.day BETWEEN %s AND %s GROUP BY s.redirect_id ORDER BY hits DESC, s.redirect_id ASC", array_merge( array( $tables['stats'], $tables['redirects'] ), $in_range ) ), ARRAY_A );
+		$parts     = (array) $wpdb->get_results( $wpdb->prepare( "SELECT b.dimension, b.value, SUM(b.hits) AS hits FROM %i b JOIN %i r ON r.id = b.redirect_id WHERE $where AND b.day BETWEEN %s AND %s GROUP BY b.dimension, b.value ORDER BY hits DESC", array_merge( array( $tables['breakdown'], $tables['redirects'] ), $in_range ) ), ARRAY_A );
+		$referrers = (array) $wpdb->get_results( $wpdb->prepare( "SELECT f.host, SUM(f.hits) AS hits, MAX(f.last_seen) AS last_seen FROM %i f JOIN %i r ON r.id = f.redirect_id WHERE $where GROUP BY f.host ORDER BY hits DESC LIMIT 10", array_merge( array( $tables['referrers'], $tables['redirects'] ), $args ) ), ARRAY_A );
+		$referred  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE(SUM(f.hits),0) FROM %i f JOIN %i r ON r.id = f.redirect_id WHERE $where", array_merge( array( $tables['referrers'], $tables['redirects'] ), $args ) ) );
+		$all_time  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE(SUM(r.hits),0) FROM %i r WHERE $where", array_merge( array( $tables['redirects'] ), $args ) ) );
+		// phpcs:enable
+		$breakdown = array(
+			'device'  => array(),
+			'browser' => array(),
+			'country' => array(),
+		);
+		foreach ( $parts as $part ) {
+			$breakdown[ $part['dimension'] ][] = array(
+				'value' => $part['value'],
+				'hits'  => (int) $part['hits'],
+			);
+		}
+		$sum = static fn( string $key ) => array_sum( array_map( 'intval', array_column( $days, $key ) ) );
+		return array(
+			'from'      => $from,
+			'to'        => $to,
+			'totals'    => array(
+				'hits'   => $sum( 'hits' ),
+				'mobile' => $sum( 'mobile' ),
+				'bots'   => $sum( 'bots' ),
+				'links'  => count( $links ),
+			),
+			'days'      => array_map(
+				static fn( $row ) => array(
+					'day'    => $row['day'],
+					'hits'   => (int) $row['hits'],
+					'mobile' => (int) $row['mobile'],
+					'bots'   => (int) $row['bots'],
+				),
+				$days
+			),
+			'links'     => array_map(
+				static fn( $row ) => array(
+					'id'     => (int) $row['id'],
+					'hits'   => (int) $row['hits'],
+					'mobile' => (int) $row['mobile'],
+					'bots'   => (int) $row['bots'],
+				),
+				$links
+			),
+			'breakdown' => $breakdown,
+			'referrers' => array_map(
+				static fn( $row ) => array(
+					'host'      => $row['host'],
+					'hits'      => (int) $row['hits'],
+					'last_seen' => $row['last_seen'],
+				),
+				$referrers
+			),
+			// Hits since the start that came with a referring site, and those without one (all time).
+			'referred'  => $referred,
+			'direct'    => max( 0, $all_time - $referred ),
+		);
+	}
+
+	/**
+	 * Hits per day of the last days for every redirect with hits in them, for the small chart in the lists
+	 * (#141). One query over the daily rows; redirects without hits are left out.
+	 *
+	 * @param int $days Days back from today, today included.
+	 * @return array<int,int[]> Redirect ID => hits per day, oldest first.
+	 */
+	public static function sparks( int $days = 30 ): array {
+		global $wpdb;
+		$first = time() - ( $days - 1 ) * DAY_IN_SECONDS;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, admin only.
+		$rows   = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT redirect_id, day, hits FROM %i WHERE day >= %s AND hits > 0', fair_redirect_tables()['stats'], gmdate( 'Y-m-d', $first ) ), ARRAY_A );
+		$index  = array();
+		$sparks = array();
+		for ( $i = 0; $i < $days; $i++ ) {
+			$index[ gmdate( 'Y-m-d', $first + $i * DAY_IN_SECONDS ) ] = $i;
+		}
+		foreach ( $rows as $row ) {
+			$id = (int) $row['redirect_id'];
+			if ( ! isset( $index[ $row['day'] ] ) ) {
+				continue;
+			}
+			$sparks[ $id ]                        ??= array_fill( 0, $days, 0 );
+			$sparks[ $id ][ $index[ $row['day'] ] ] = (int) $row['hits'];
+		}
+		return $sparks;
+	}
+
+	/**
 	 * Removes daily rows and referrers older than the retention.
 	 *
 	 * @return int Rows removed.

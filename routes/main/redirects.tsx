@@ -44,6 +44,7 @@ import {
 import { QrDialog } from './qr-dialog';
 import { qrCode } from './qr-icon';
 import { RowTitle } from './row-title';
+import { Sparkline } from './stats';
 import { ServerExport } from './server-export';
 
 /** One empty list for every render, so memos do not run again. */
@@ -531,7 +532,10 @@ export function RedirectList( {
 				? __( 'Clicks in total', 'fair-redirect' )
 				: __( 'Hits in total', 'fair-redirect' ),
 			type: 'integer',
-			render: ( { item } ) => <>{ formatNumber( item.hits ) }</>,
+			// The total and a small chart of 30 days, one link to the statistics of the row (#141).
+			render: ( { item } ) => (
+				<Sparkline item={ item } total={ formatNumber( item.hits ) } />
+			),
 		},
 		{
 			id: 'last_hit',

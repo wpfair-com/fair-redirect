@@ -14,6 +14,7 @@ use Fair\Redirect\Link_Scan;
 use Fair\Redirect\Target_Check;
 use Fair\Redirect\Import\Importer;
 use Fair\Redirect\Redirect_Store;
+use Fair\Redirect\Rotation;
 use Fair\Redirect\Stats;
 use WP_Error;
 use WP_REST_Request;
@@ -108,25 +109,61 @@ class Tools_Controller extends Controller {
 			$this->namespace,
 			'/stats',
 			array(
-				'methods'             => WP_REST_Server::DELETABLE,
-				'callback'            => static function ( WP_REST_Request $request ) {
-					// A bare DELETE, from a script with a wrong path, must not wipe every statistic (#115).
-					if ( true !== $request['all'] ) {
-						return new WP_Error(
-							'fair_redirect_clear_needs_all',
-							__( 'Nothing was deleted. To delete every statistic, send all=true.', 'fair-redirect' ),
-							array( 'status' => 400 )
-						);
-					}
-					Stats::clear();
-					return rest_ensure_response( array( 'deleted' => true ) );
-				},
-				'permission_callback' => $permission,
-				'args'                => array(
-					'all' => array(
-						'description' => __( 'Set to true to delete every statistic. Without it, nothing is deleted.', 'fair-redirect' ),
-						'type'        => 'boolean',
-						'default'     => false,
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'stats' ),
+					'permission_callback' => $permission,
+					'args'                => array(
+						'kind'  => array(
+							'description' => __( 'redirect or short: the two parts of the statistics page.', 'fair-redirect' ),
+							'type'        => 'string',
+							'enum'        => array( 'redirect', 'short' ),
+							'default'     => 'short',
+						),
+						'from'  => array(
+							'description' => __( 'First day, YYYY-MM-DD (UTC); 30 days before to by default.', 'fair-redirect' ),
+							'type'        => 'string',
+							'pattern'     => '^\\d{4}-\\d{2}-\\d{2}$',
+						),
+						'to'    => array(
+							'description' => __( 'Last day, YYYY-MM-DD (UTC); today by default.', 'fair-redirect' ),
+							'type'        => 'string',
+							'pattern'     => '^\\d{4}-\\d{2}-\\d{2}$',
+						),
+						'ids'   => array(
+							'description' => __( 'Only these redirects or short links.', 'fair-redirect' ),
+							'type'        => 'array',
+							'items'       => array( 'type' => 'integer' ),
+							'default'     => array(),
+						),
+						'group' => array(
+							'description' => __( 'Only this group.', 'fair-redirect' ),
+							'type'        => 'string',
+							'default'     => '',
+						),
+					),
+				),
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => static function ( WP_REST_Request $request ) {
+						// A bare DELETE, from a script with a wrong path, must not wipe every statistic (#115).
+						if ( true !== $request['all'] ) {
+							return new WP_Error(
+								'fair_redirect_clear_needs_all',
+								__( 'Nothing was deleted. To delete every statistic, send all=true.', 'fair-redirect' ),
+								array( 'status' => 400 )
+							);
+						}
+						Stats::clear();
+						return rest_ensure_response( array( 'deleted' => true ) );
+					},
+					'permission_callback' => $permission,
+					'args'                => array(
+						'all' => array(
+							'description' => __( 'Set to true to delete every statistic. Without it, nothing is deleted.', 'fair-redirect' ),
+							'type'        => 'boolean',
+							'default'     => false,
+						),
 					),
 				),
 			)
@@ -165,6 +202,44 @@ class Tools_Controller extends Controller {
 			$context['country'] = strtoupper( (string) $request['country'] );
 		}
 		return rest_ensure_response( Health::trace( (string) $request['url'], $context ) );
+	}
+
+	/**
+	 * The statistics page (#141): redirects or short links in a range of days, all or the chosen ones.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function stats( $request ) {
+		$to    = (string) ( $request['to'] ?? '' );
+		$to    = '' !== $to ? $to : gmdate( 'Y-m-d' );
+		$from  = (string) ( $request['from'] ?? '' );
+		$from  = '' !== $from ? $from : gmdate( 'Y-m-d', (int) strtotime( $to . ' UTC' ) - 29 * DAY_IN_SECONDS );
+		$first = strtotime( $from . ' UTC' );
+		$last  = strtotime( $to . ' UTC' );
+		// A day that does not exist (2026-02-30) or a range backwards, or longer than ten years.
+		if ( false === $first || false === $last || gmdate( 'Y-m-d', $first ) !== $from || gmdate( 'Y-m-d', $last ) !== $to || $first > $last || $last - $first > 3660 * DAY_IN_SECONDS ) {
+			return new WP_Error(
+				'fair_redirect_stats_range',
+				__( 'The date range is not valid. Choose a start day before the end day.', 'fair-redirect' ),
+				array( 'status' => 400 )
+			);
+		}
+		$ids      = array_map( 'intval', (array) $request['ids'] );
+		$settings = fair_redirect_get_settings();
+		$data     = Stats::range( (string) $request['kind'], $from, $to, $ids, (string) $request['group'] );
+		// One rotating short link: its clicks per target (#64), counted since it rotates, without days.
+		$data['targets'] = array();
+		if ( 1 === count( $ids ) ) {
+			$row = Redirect_Store::get( $ids[0] );
+			if ( $row && $row['rotation'] ) {
+				$data['targets'] = Rotation::hits( $row );
+			}
+		}
+		$data['enabled'] = (bool) $settings['stats'];
+		// Days the daily rows are kept: before that the chart has nothing to show.
+		$data['retention'] = (int) $settings['stats_days'];
+		return rest_ensure_response( $data );
 	}
 
 	/**

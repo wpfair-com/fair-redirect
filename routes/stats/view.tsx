@@ -1,0 +1,708 @@
+/**
+ * One tab of the statistics page (#141): the short links or the redirects in a range of days. Filters
+ * (period, group, one link) live in the URL, so a reload or a shared link shows the same.
+ */
+import { useEffect, useMemo, useState } from '@wordpress/element';
+import { __, _n, sprintf } from '@wordpress/i18n';
+import { Button, InputControl, Notice, Stack, Text } from '@wordpress/ui';
+import type { Field } from '@wordpress/dataviews';
+import {
+	ErrorNotice,
+	formatNumber,
+	ListView,
+	Panel,
+	Select,
+	SkeletonBlock,
+	Stat,
+	StatGrid,
+} from '../../src/patterns';
+import { api } from '../main/api';
+import type { RangeStats, Redirect } from '../main/api';
+import { RowTitle } from '../main/row-title';
+import {
+	Bars,
+	BROWSERS,
+	countryName,
+	DayChart,
+	DEVICES,
+	fillRange,
+	share,
+} from '../main/stats';
+
+type Kind = Redirect[ 'kind' ];
+
+/** Value of "All groups": the select shows an empty value as nothing chosen. Never sent. */
+const ALL = '\u0000all';
+type Period = '7' | '30' | '90' | 'month' | 'custom';
+
+/** A UTC day, Y-m-d. */
+const isoDay = ( date: Date ) => date.toISOString().slice( 0, 10 );
+
+/**
+ * First and last day of a period, UTC like the stored days. "month" is the last full calendar month.
+ *
+ * @param period Period.
+ * @param today  Today, for tests.
+ */
+export function periodRange(
+	period: Exclude< Period, 'custom' >,
+	today = new Date()
+): { from: string; to: string } {
+	if ( period === 'month' ) {
+		const first = new Date(
+			Date.UTC( today.getUTCFullYear(), today.getUTCMonth() - 1, 1 )
+		);
+		const last = new Date(
+			Date.UTC( today.getUTCFullYear(), today.getUTCMonth(), 0 )
+		);
+		return { from: isoDay( first ), to: isoDay( last ) };
+	}
+	const from = new Date( today );
+	from.setUTCDate( from.getUTCDate() - ( Number( period ) - 1 ) );
+	return { from: isoDay( from ), to: isoDay( today ) };
+}
+
+/** The filters of the URL; unknown values fall back to the last 30 days of every link. */
+function readFilters() {
+	const params = new URLSearchParams( window.location.search );
+	const period = (
+		[ '7', '30', '90', 'month', 'custom' ].includes(
+			params.get( 'period' ) ?? ''
+		)
+			? params.get( 'period' )
+			: '30'
+	) as Period;
+	const day = ( value: string | null ) =>
+		value && /^\d{4}-\d{2}-\d{2}$/.test( value ) ? value : '';
+	return {
+		period,
+		from: day( params.get( 'from' ) ),
+		to: day( params.get( 'to' ) ),
+		group: params.get( 'group' ) ?? '',
+		link: Number( params.get( 'link' ) ) || 0,
+	};
+}
+
+type Filters = ReturnType< typeof readFilters >;
+
+/** Writes the filters to the URL without a new history entry; the tab stays. */
+function writeFilters( filters: Filters ) {
+	const url = new URL( window.location.href );
+	url.searchParams.set( 'period', filters.period );
+	for ( const key of [ 'from', 'to', 'group', 'link' ] as const ) {
+		const value = filters[ key ];
+		if (
+			value &&
+			( key !== 'from' && key !== 'to'
+				? true
+				: filters.period === 'custom' )
+		) {
+			url.searchParams.set( key, String( value ) );
+		} else {
+			url.searchParams.delete( key );
+		}
+	}
+	window.history.replaceState( null, '', url );
+}
+
+/** A day in the user's language, short. */
+const dayLabel = ( day: string ) =>
+	new Intl.DateTimeFormat( document.documentElement.lang || undefined, {
+		day: 'numeric',
+		month: 'short',
+		year: 'numeric',
+		timeZone: 'UTC',
+	} ).format( new Date( `${ day }T00:00:00Z` ) );
+
+type Row = Redirect & { range: number; mobileShare: number; botShare: number };
+
+export function StatsView( { kind }: { kind: Kind } ) {
+	const isShort = kind === 'short';
+	const [ filters, setFilters ] = useState< Filters >( readFilters );
+	const [ data, setData ] = useState< RangeStats | null >( null );
+	const [ error, setError ] = useState( '' );
+	const [ items, setItems ] = useState< Redirect[] | null >( null );
+	const [ itemsError, setItemsError ] = useState( '' );
+	const [ attempt, setAttempt ] = useState( 0 );
+	const [ itemsAttempt, setItemsAttempt ] = useState( 0 );
+
+	const range =
+		filters.period === 'custom'
+			? { from: filters.from, to: filters.to }
+			: periodRange( filters.period );
+	const rangeValid = !! range.from && !! range.to && range.from <= range.to;
+
+	const update = ( next: Partial< Filters > ) => {
+		const merged = { ...filters, ...next };
+		// A custom range starts from the period shown before, so the fields are never empty.
+		if ( next.period === 'custom' && ! merged.from ) {
+			merged.from = range.from;
+			merged.to = range.to;
+		}
+		setFilters( merged );
+		writeFilters( merged );
+	};
+
+	useEffect( () => {
+		let current = true;
+		setItemsError( '' );
+		api.redirects( kind ).then(
+			( rows ) => {
+				if ( ! current ) {
+					return;
+				}
+				setItems( rows );
+				// A link or group of the other tab (the URL keeps them when the tab changes) is not one of
+				// this tab's: back to all of them. Checked against the filters as they are now, so a period
+				// chosen while the list loaded stays.
+				setFilters( ( now ) => {
+					const link =
+						!! now.link &&
+						! rows.some( ( r ) => r.id === now.link );
+					const group =
+						!! now.group &&
+						! rows.some( ( r ) => r.group_name === now.group );
+					if ( ! link && ! group ) {
+						return now;
+					}
+					const next = {
+						...now,
+						link: link ? 0 : now.link,
+						group: group ? '' : now.group,
+					};
+					writeFilters( next );
+					return next;
+				} );
+			},
+			( e ) =>
+				current &&
+				setItemsError(
+					( e as { message?: string } )?.message ??
+						__(
+							'The statistics could not be loaded.',
+							'fair-redirect'
+						)
+				)
+		);
+		return () => {
+			current = false;
+		};
+	}, [ kind, itemsAttempt ] );
+
+	// Statistics wait for the list while a link or group is chosen: it may belong to the other tab.
+	const filtersKnown =
+		( ! filters.link && ! filters.group ) || items !== null;
+
+	useEffect( () => {
+		if ( ! rangeValid || ! filtersKnown ) {
+			return;
+		}
+		let current = true;
+		setError( '' );
+		setData( null );
+		api.rangeStats( {
+			kind,
+			from: range.from,
+			to: range.to,
+			ids: filters.link ? [ filters.link ] : [],
+			group: filters.group,
+		} ).then(
+			( result ) => current && setData( result ),
+			( e ) =>
+				current &&
+				setError(
+					( e as { message?: string } )?.message ??
+						__(
+							'The statistics could not be loaded.',
+							'fair-redirect'
+						)
+				)
+		);
+		return () => {
+			current = false;
+		};
+		// The range is derived from the filters.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [
+		kind,
+		range.from,
+		range.to,
+		filters.link,
+		filters.group,
+		attempt,
+		filtersKnown,
+	] );
+
+	const groups = useMemo(
+		() =>
+			[ ...new Set( ( items ?? [] ).map( ( r ) => r.group_name ) ) ]
+				.filter( Boolean )
+				.sort(),
+		[ items ]
+	);
+	const link = filters.link
+		? ( items ?? [] ).find( ( r ) => r.id === filters.link )
+		: undefined;
+
+	const rows: Row[] = useMemo( () => {
+		const byId = new Map(
+			( data?.links ?? [] ).map( ( l ) => [ l.id, l ] )
+		);
+		return ( items ?? [] )
+			.filter(
+				( r ) => ! filters.group || r.group_name === filters.group
+			)
+			.map( ( r ) => {
+				const counted = byId.get( r.id );
+				return {
+					...r,
+					range: counted?.hits ?? 0,
+					mobileShare: share(
+						counted?.mobile ?? 0,
+						counted?.hits ?? 0
+					),
+					botShare: share( counted?.bots ?? 0, counted?.hits ?? 0 ),
+				};
+			} );
+	}, [ items, data, filters.group ] );
+
+	const noun = isShort ? 'clicks' : 'hits';
+	const periods = [
+		{ value: '7', label: __( 'Last 7 days', 'fair-redirect' ) },
+		{ value: '30', label: __( 'Last 30 days', 'fair-redirect' ) },
+		{ value: '90', label: __( 'Last 90 days', 'fair-redirect' ) },
+		{ value: 'month', label: __( 'Last month', 'fair-redirect' ) },
+		{ value: 'custom', label: __( 'Custom range', 'fair-redirect' ) },
+	];
+
+	const fields: Field< Row >[] = [
+		{
+			id: 'source',
+			label: isShort
+				? __( 'Short link', 'fair-redirect' )
+				: __( 'Source', 'fair-redirect' ),
+			type: 'text',
+			enableHiding: false,
+			enableGlobalSearch: true,
+			render: ( { item } ) => (
+				<RowTitle onOpen={ () => update( { link: item.id } ) }>
+					<span className="fair-code">{ item.source }</span>
+				</RowTitle>
+			),
+		},
+		{
+			id: 'group_name',
+			label: __( 'Group', 'fair-redirect' ),
+			type: 'text',
+			render: ( { item } ) => <>{ item.group_name || '–' }</>,
+		},
+		{
+			id: 'range',
+			label: isShort
+				? __( 'Clicks', 'fair-redirect' )
+				: __( 'Hits', 'fair-redirect' ),
+			type: 'integer',
+			render: ( { item } ) => <>{ formatNumber( item.range ) }</>,
+		},
+		{
+			id: 'mobileShare',
+			label: __( 'Mobile', 'fair-redirect' ),
+			type: 'integer',
+			render: ( { item } ) => (
+				<>{ item.range ? `${ item.mobileShare } %` : '–' }</>
+			),
+		},
+		{
+			id: 'botShare',
+			label: __( 'Bots', 'fair-redirect' ),
+			type: 'integer',
+			render: ( { item } ) => (
+				<>{ item.range ? `${ item.botShare } %` : '–' }</>
+			),
+		},
+	];
+
+	const totals = data?.totals;
+	const days = data ? fillRange( data.days, data.from, data.to ) : [];
+	const sources = data
+		? [
+				...data.referrers,
+				...( data.direct
+					? [ { host: '', hits: data.direct, last_seen: '' } ]
+					: [] ),
+			].sort( ( a, b ) => b.hits - a.hits )
+		: [];
+
+	return (
+		<Stack direction="column" gap="lg" className="fair-stats-page">
+			<Stack
+				direction="row"
+				gap="md"
+				align="end"
+				className="fair-stats-filters"
+			>
+				<div className="fair-stats-filters__period">
+					<Select
+						label={ __( 'Period', 'fair-redirect' ) }
+						items={ periods }
+						value={ filters.period }
+						onChange={ ( period ) =>
+							update( { period: period as Period } )
+						}
+					/>
+				</div>
+				{ filters.period === 'custom' && (
+					<>
+						<InputControl
+							type="date"
+							label={ __( 'From', 'fair-redirect' ) }
+							value={ filters.from }
+							max={ filters.to || undefined }
+							onValueChange={ ( from ) => update( { from } ) }
+						/>
+						<InputControl
+							type="date"
+							label={ __( 'To', 'fair-redirect' ) }
+							value={ filters.to }
+							min={ filters.from || undefined }
+							onValueChange={ ( to ) => update( { to } ) }
+						/>
+					</>
+				) }
+				{ groups.length > 0 && ! filters.link && (
+					<div className="fair-stats-filters__group">
+						<Select
+							label={ __( 'Group', 'fair-redirect' ) }
+							items={ [
+								{
+									value: ALL,
+									label: __( 'All groups', 'fair-redirect' ),
+								},
+								...groups.map( ( g ) => ( {
+									value: g,
+									label: g,
+								} ) ),
+							] }
+							value={ filters.group || ALL }
+							onChange={ ( group ) =>
+								update( { group: group === ALL ? '' : group } )
+							}
+						/>
+					</div>
+				) }
+			</Stack>
+
+			{ filters.link > 0 && (
+				<Notice.Root intent="info">
+					<Notice.Description>
+						{ sprintf(
+							/* translators: %s: short link or redirect source */
+							__( 'Showing only %s.', 'fair-redirect' ),
+							link?.source ?? `#${ filters.link }`
+						) }
+					</Notice.Description>
+					<Notice.Actions>
+						<Button
+							variant="outline"
+							size="compact"
+							onClick={ () => update( { link: 0 } ) }
+						>
+							{ isShort
+								? __( 'Show all short links', 'fair-redirect' )
+								: __( 'Show all redirects', 'fair-redirect' ) }
+						</Button>
+					</Notice.Actions>
+				</Notice.Root>
+			) }
+
+			{ ! rangeValid && (
+				<Notice.Root intent="warning">
+					<Notice.Description>
+						{ __(
+							'The date range is not valid. Choose a start day before the end day.',
+							'fair-redirect'
+						) }
+					</Notice.Description>
+				</Notice.Root>
+			) }
+
+			{ data && ! data.enabled && (
+				<Notice.Root intent="warning">
+					<Notice.Description>
+						{ __(
+							'Statistics are turned off, so nothing new is counted. Turn them on under Settings, Statistics.',
+							'fair-redirect'
+						) }
+					</Notice.Description>
+				</Notice.Root>
+			) }
+
+			{ itemsError && (
+				<ErrorNotice
+					message={ itemsError }
+					onRetry={ () => setItemsAttempt( ( n ) => n + 1 ) }
+				/>
+			) }
+
+			{ error && (
+				<ErrorNotice
+					message={ error }
+					onRetry={ () => setAttempt( ( n ) => n + 1 ) }
+				/>
+			) }
+
+			{ rangeValid && ! data && ! error && ! itemsError && (
+				<SkeletonBlock rows={ 6 } />
+			) }
+
+			{ data && totals && (
+				<>
+					<StatGrid>
+						<Stat
+							label={
+								isShort
+									? __( 'Clicks', 'fair-redirect' )
+									: __( 'Hits', 'fair-redirect' )
+							}
+							value={ totals.hits }
+							hint={ `${ dayLabel( data.from ) } – ${ dayLabel( data.to ) }` }
+						/>
+						{ ! filters.link && (
+							<Stat
+								label={
+									isShort
+										? __(
+												'Short links used',
+												'fair-redirect'
+											)
+										: __(
+												'Redirects used',
+												'fair-redirect'
+											)
+								}
+								value={ totals.links }
+								hint={ sprintf(
+									/* translators: %s: number of links */
+									__( 'of %s', 'fair-redirect' ),
+									formatNumber( rows.length )
+								) }
+							/>
+						) }
+						<Stat
+							label={ __( 'Mobile', 'fair-redirect' ) }
+							value={ `${ share( totals.mobile, totals.hits ) } %` }
+						/>
+						<Stat
+							label={ __( 'Bots', 'fair-redirect' ) }
+							value={ `${ share( totals.bots, totals.hits ) } %` }
+						/>
+					</StatGrid>
+
+					<Panel
+						title={
+							isShort
+								? __( 'Clicks per day', 'fair-redirect' )
+								: __( 'Hits per day', 'fair-redirect' )
+						}
+						description={
+							data.retention &&
+							periodStartsBeforeRetention(
+								data.from,
+								data.retention
+							)
+								? sprintf(
+										/* translators: %d: days the statistics are kept */
+										_n(
+											'Statistics are kept for %d day; earlier days show no numbers.',
+											'Statistics are kept for %d days; earlier days show no numbers.',
+											data.retention,
+											'fair-redirect'
+										),
+										data.retention
+									)
+								: undefined
+						}
+					>
+						<DayChart days={ days } noun={ noun } range />
+					</Panel>
+
+					{ ! filters.link && (
+						<ListView< Row >
+							items={ rows }
+							fields={ fields }
+							isLoading={ items === null }
+							getItemId={ ( item ) => String( item.id ) }
+							defaultView={ {
+								type: 'table',
+								perPage: 20,
+								page: 1,
+								search: '',
+								filters: [],
+								sort: { field: 'range', direction: 'desc' },
+								fields: [
+									'group_name',
+									'range',
+									'mobileShare',
+									'botShare',
+								],
+								titleField: 'source',
+								layout: { density: 'balanced' },
+							} }
+							emptyTitle={
+								isShort
+									? __(
+											'No short links yet',
+											'fair-redirect'
+										)
+									: __( 'No redirects yet', 'fair-redirect' )
+							}
+							emptyDescription={
+								isShort
+									? __(
+											'Their clicks show here once you create one.',
+											'fair-redirect'
+										)
+									: __(
+											'Their hits show here once you create one.',
+											'fair-redirect'
+										)
+							}
+							emptyActionLabel={
+								isShort
+									? __( 'Create short link', 'fair-redirect' )
+									: __( 'Create redirect', 'fair-redirect' )
+							}
+							onEmptyAction={ () => {
+								const url = new URL( window.location.href );
+								url.search = '';
+								url.searchParams.set(
+									'page',
+									'fair-redirect-wp-admin'
+								);
+								url.searchParams.set(
+									'tab',
+									isShort ? 'links' : 'redirects'
+								);
+								window.location.href = url.toString();
+							} }
+						/>
+					) }
+
+					{ data.targets.length > 0 && (
+						<Panel
+							title={ __( 'Clicks per target', 'fair-redirect' ) }
+							description={ __(
+								'Counted since the short link rotates, not per day.',
+								'fair-redirect'
+							) }
+						>
+							<Bars
+								rows={ data.targets.map( ( target ) => ( {
+									label: target.url,
+									hits: target.hits,
+								} ) ) }
+							/>
+						</Panel>
+					) }
+
+					<div className="fair-stats-grid">
+						<Panel title={ __( 'Devices', 'fair-redirect' ) }>
+							<Breakdown
+								rows={ data.breakdown.device.map( ( row ) => ( {
+									label: DEVICES[ row.value ] ?? row.value,
+									hits: row.hits,
+								} ) ) }
+							/>
+						</Panel>
+						<Panel title={ __( 'Browsers', 'fair-redirect' ) }>
+							<Breakdown
+								rows={ data.breakdown.browser.map(
+									( row ) => ( {
+										label:
+											BROWSERS[ row.value ] ?? row.value,
+										hits: row.hits,
+									} )
+								) }
+							/>
+						</Panel>
+						<Panel title={ __( 'Countries', 'fair-redirect' ) }>
+							{ data.breakdown.country.some(
+								( row ) => row.value !== 'unknown'
+							) ? (
+								<Bars
+									rows={ data.breakdown.country.map(
+										( row ) => ( {
+											label: countryName( row.value ),
+											hits: row.hits,
+										} )
+									) }
+								/>
+							) : (
+								<Text variant="body-sm" className="fair-muted">
+									{ __(
+										'Countries show once a country source is chosen under Settings, Conditions.',
+										'fair-redirect'
+									) }
+								</Text>
+							) }
+						</Panel>
+						<Panel
+							title={ __(
+								'Where visitors came from',
+								'fair-redirect'
+							) }
+							description={ __(
+								'Since the start, not per day: only the domain of the referring page is kept.',
+								'fair-redirect'
+							) }
+						>
+							{ sources.length ? (
+								<Bars
+									rows={ sources.map( ( ref ) => ( {
+										label:
+											ref.host === 'other'
+												? __(
+														'Other sites',
+														'fair-redirect'
+													)
+												: ref.host ||
+													__(
+														'Direct or unknown',
+														'fair-redirect'
+													),
+										hits: ref.hits,
+									} ) ) }
+								/>
+							) : (
+								<Text variant="body-sm" className="fair-muted">
+									{ __(
+										'No other site has linked here yet, or visitors came directly.',
+										'fair-redirect'
+									) }
+								</Text>
+							) }
+						</Panel>
+					</div>
+				</>
+			) }
+		</Stack>
+	);
+}
+
+/** Whether the period starts before the oldest day the statistics keep. */
+function periodStartsBeforeRetention( from: string, retention: number ) {
+	const oldest = new Date();
+	oldest.setUTCDate( oldest.getUTCDate() - retention );
+	return from < isoDay( oldest );
+}
+
+/** Bars, or one sentence when the period has nothing. */
+function Breakdown( { rows }: { rows: { label: string; hits: number }[] } ) {
+	return rows.length ? (
+		<Bars rows={ rows } />
+	) : (
+		<Text variant="body-sm" className="fair-muted">
+			{ __( 'Nothing counted in this period.', 'fair-redirect' ) }
+		</Text>
+	);
+}

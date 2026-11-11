@@ -10,6 +10,7 @@ import {
 	Drawer,
 	IconButton,
 	InputControl,
+	Link,
 	Notice,
 	RadioGroupControl,
 	Stack,
@@ -39,7 +40,7 @@ import {
 	withDefault,
 } from './labels';
 import { usePostSearch } from './post-search';
-import { StatsPanel } from './stats';
+import { statsUrl } from './stats';
 import { DEFAULTS, loadDisplaySettings } from './settings';
 
 type ConditionTypes = Record<
@@ -554,7 +555,7 @@ export function Editor( {
 			<Drawer.Popup
 				ref={ popupRef }
 				initialFocus={ item ? popupRef : true }
-				size={ isShort && item ? 'large' : 'medium' }
+				size="medium"
 			>
 				<Drawer.Header>
 					<Drawer.Title>{ title }</Drawer.Title>
@@ -610,7 +611,18 @@ export function Editor( {
 										value={ item.source_url }
 									/>
 								) }
-								{ item && <StatsPanel redirect={ item } /> }
+								{ item && (
+									// A new browser tab: the drawer and its unsaved changes stay.
+									<Link
+										href={ statsUrl( 'short', item.id ) }
+										openInNewTab
+									>
+										{ __(
+											'Open statistics',
+											'fair-redirect'
+										) }
+									</Link>
+								) }
 							</>
 						) : (
 							<InputControl
@@ -1270,7 +1282,13 @@ export function Editor( {
 						) }
 
 						{ item && ! isShort && (
-							<StatsPanel redirect={ item } />
+							// A new browser tab: the drawer and its unsaved changes stay.
+							<Link
+								href={ statsUrl( 'redirect', item.id ) }
+								openInNewTab
+							>
+								{ __( 'Open statistics', 'fair-redirect' ) }
+							</Link>
 						) }
 					</Stack>
 				</Drawer.Content>
