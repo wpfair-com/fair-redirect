@@ -44,14 +44,28 @@ class Redirector {
 	 * @param string $path Clean path.
 	 */
 	public static function is_protected( string $path ): bool {
+		return '' !== self::protected_root( $path );
+	}
+
+	/**
+	 * The protected path a path falls under, '' when none. With `$below`, only a path strictly below it
+	 * counts: the literal start of a pattern (`/wp-content` of `/wp-content*`) may go on with other
+	 * characters (`/wp-content-old`), so only a start that already reached the slash is protected.
+	 *
+	 * @param string $path  Clean path, or the literal start of a pattern.
+	 * @param bool   $below Only a path below a protected one counts.
+	 */
+	public static function protected_root( string $path, bool $below = false ): string {
 		$lower = strtolower( $path );
 		foreach ( self::protected_paths() as $protected ) {
-			$protected = strtolower( rtrim( $protected, '/' ) );
-			if ( $lower === $protected || str_starts_with( $lower, $protected . '/' ) ) {
-				return true;
+			$protected = rtrim( (string) $protected, '/' );
+			$key       = strtolower( $protected );
+			if ( ( ! $below && $lower === $key ) || str_starts_with( $lower, $key . '/' ) ) {
+				// A filter that protects `/` protects every path; '' would read as "not protected".
+				return '' === $protected ? '/' : $protected;
 			}
 		}
-		return false;
+		return '';
 	}
 
 	/**

@@ -79,6 +79,8 @@ let stillActive = false;
 let linkSteps = 0;
 // Only links that pass a redirect: every broken link was fixed.
 let onlyRedirectLinks = false;
+// The broken link is a missing upload under /wp-content, which Fair Redirect never redirects (#105).
+let protectedLink = false;
 // /wp/v2/settings answers 403, as for a user without manage_options.
 let settingsDenied = false;
 // fair-redirect/v1/system-info fails once, as on a dropped connection.
@@ -375,9 +377,12 @@ const handler = async ( options: APIFetchOptions ) => {
 				? [
 						{
 							id: 5,
-							url: 'http://example.org/lost-page/',
+							url: protectedLink
+								? 'http://example.org/wp-content/uploads/old.jpg'
+								: 'http://example.org/lost-page/',
 							internal: true,
-							kind: 'link',
+							redirectable: ! protectedLink,
+							kind: protectedLink ? 'image' : 'link',
 							status: 404,
 							problem: 'broken',
 							location: '',
@@ -397,6 +402,7 @@ const handler = async ( options: APIFetchOptions ) => {
 							id: 6,
 							url: 'http://example.org/moved-page/',
 							internal: true,
+							redirectable: true,
 							kind: 'link',
 							status: 301,
 							problem: 'redirect',
@@ -470,6 +476,7 @@ beforeEach( () => {
 	tracing = false;
 	linkSteps = 0;
 	onlyRedirectLinks = false;
+	protectedLink = false;
 	systemInfoFails = false;
 	requested = [];
 	apiFetch.setFetchHandler( handler );
@@ -1098,4 +1105,23 @@ test( 'when every broken link is fixed, the list says so instead of "No items ma
 	expect( await screen.findByText( 'No broken links' ) ).toBeTruthy();
 	expect( screen.queryByText( 'No items match' ) ).toBeNull();
 	onlyRedirectLinks = false;
+} );
+
+test( 'a broken link under /wp-content offers no Redirect, only the editor (#105)', async () => {
+	protectedLink = true;
+	open( 'broken-links' );
+	await screen.findByText( 'No scan yet' );
+	fireEvent.click(
+		( await screen.findAllByRole( 'button', { name: 'Scan links' } ) )[ 0 ]
+	);
+	const line = (
+		await screen.findByText( /wp-content\/uploads\/old\.jpg/ )
+	).closest( 'tr' )!;
+	fireEvent.click(
+		within( line ).getByRole( 'button', { name: 'Actions' } )
+	);
+	expect(
+		await screen.findByRole( 'menuitem', { name: 'Edit post' } )
+	).toBeTruthy();
+	expect( screen.queryByRole( 'menuitem', { name: 'Redirect' } ) ).toBeNull();
 } );

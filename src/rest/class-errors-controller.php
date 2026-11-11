@@ -12,6 +12,7 @@ use Fair\Redirect\Error_Log;
 use Fair\Redirect\Error_Store;
 use Fair\Redirect\Path;
 use Fair\Redirect\Redirect_Store;
+use Fair\Redirect\Redirector;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -254,6 +255,8 @@ class Errors_Controller extends Controller {
 			$row[ $key ] = str_replace( ' ', 'T', $row[ $key ] ) . 'Z';
 		}
 		$row['full_url'] = home_url( $row['url'] );
+		// Imported 404s can hold paths the Redirector never redirects (#105); the list offers no Redirect then.
+		$row['redirectable'] = ! Redirector::is_protected( Path::stored( $row['url'] )['path'] );
 		return $row;
 	}
 

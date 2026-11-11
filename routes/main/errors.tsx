@@ -25,6 +25,10 @@ import type { ErrorEntry } from './api';
 import { RedirectDrawer } from './redirect-drawer';
 import { RowTitle } from './row-title';
 
+/** Fixed entries have their redirect; paths such as /wp-content are never redirected (#105). */
+const canRedirect = ( item: ErrorEntry ) =>
+	item.status !== 'fixed' && item.redirectable;
+
 const STATUS = [
 	{ value: 'open', label: __( 'Open', 'fair-redirect' ) },
 	{ value: 'ignored', label: __( 'Ignored', 'fair-redirect' ) },
@@ -183,9 +187,7 @@ export function ErrorList( {
 			render: ( { item } ) => (
 				<RowTitle
 					onOpen={
-						item.status !== 'fixed'
-							? () => open( [ item ] )
-							: undefined
+						canRedirect( item ) ? () => open( [ item ] ) : undefined
 					}
 				>
 					<span className="fair-code">{ item.url }</span>
@@ -252,7 +254,7 @@ export function ErrorList( {
 			label: __( 'Redirect', 'fair-redirect' ),
 			icon: arrowRight,
 			supportsBulk: true,
-			isEligible: ( item ) => item.status !== 'fixed',
+			isEligible: canRedirect,
 			callback: open,
 		},
 		{

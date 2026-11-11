@@ -75,6 +75,8 @@ export type ErrorEntry = {
 	agent: string;
 	status: 'open' | 'ignored' | 'fixed';
 	redirect_id: number;
+	/** False for a path Fair Redirect never redirects, such as /wp-content (#105). */
+	redirectable: boolean;
 };
 
 export type Suggestion = {
@@ -90,6 +92,8 @@ export type BrokenLink = {
 	id: number;
 	url: string;
 	internal: boolean;
+	/** An internal link outside the paths Fair Redirect never redirects, such as /wp-content (#105). */
+	redirectable: boolean;
 	kind: 'link' | 'image';
 	/** HTTP status, 1 for no answer. */
 	status: number;
@@ -182,7 +186,14 @@ export type Rotation = {
 };
 
 export type Problem = {
-	type: 'expired' | 'target_missing' | 'loop' | 'chain' | 'hides_page';
+	type:
+		| 'protected'
+		| 'expired'
+		| 'target_missing'
+		| 'target_failing'
+		| 'loop'
+		| 'chain'
+		| 'hides_page';
 	id: number;
 	source: string;
 	message: string;
@@ -199,7 +210,8 @@ export type Trace = {
 		external: boolean;
 	}[];
 	final: string;
-	result: 'none' | 'ok' | 'gone' | 'loop' | 'external' | 'too_long';
+	result:
+		'none' | 'protected' | 'ok' | 'gone' | 'loop' | 'external' | 'too_long';
 	exists: boolean;
 };
 
