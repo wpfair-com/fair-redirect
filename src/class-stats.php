@@ -188,20 +188,26 @@ class Stats {
 	}
 
 	/**
-	 * Whether a path segment looks like a secret (a reset or access token) rather than a page name: decoded, it
-	 * has a part (between -, _ and .) of 8 or more characters that mixes letters with 3 or more digits, or of
-	 * 12 or more digits, or the whole segment is 20 or more characters of hex or base64 with 5 or more digits.
+	 * Whether a path segment looks like a secret (a reset or access token) rather than a page name. Decoded, a
+	 * segment of 8 or more characters is one when it holds + / or = (base64 does, page names hardly ever),
+	 * when one of its parts between - _ . ~ mixes letters with 3 or more digits in 8 or more characters or is
+	 * 12 or more digits, or when the whole is 20 or more characters with 5 or more digits and few separators.
 	 * Words and numbers in a slug (2026-sommer-aktion, unterroth-bei-illertissen, 東京都) stay.
 	 *
 	 * @param string $segment Path segment as sent, possibly percent-encoded.
 	 */
 	private static function token( string $segment ): bool {
 		$decoded = rawurldecode( $segment );
-		// Base64 has + / = in it; an encoded slash (%2F) belongs to the segment, not to the path.
-		if ( strlen( $decoded ) < 8 || ! preg_match( '#^[A-Za-z0-9._~+=/-]+$#', $decoded ) ) {
+		if ( strlen( $decoded ) < 8 ) {
 			return false;
 		}
-		foreach ( preg_split( '#[-_./+=]+#', $decoded ) as $part ) {
+		if ( preg_match( '#[+/=]#', $decoded ) ) {
+			return true;
+		}
+		if ( ! preg_match( '/^[A-Za-z0-9._~-]+$/', $decoded ) ) {
+			return false;
+		}
+		foreach ( preg_split( '/[-_.~]+/', $decoded ) as $part ) {
 			$digits = preg_match_all( '/\d/', $part );
 			if ( ( strlen( $part ) >= 8 && $digits >= 3 && preg_match( '/[A-Za-z]/', $part ) ) || ( strlen( $part ) >= 12 && strlen( $part ) === $digits ) ) {
 				return true;

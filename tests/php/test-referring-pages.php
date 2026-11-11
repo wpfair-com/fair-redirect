@@ -29,6 +29,9 @@ class Test_Referring_Pages extends WP_UnitTestCase {
 		$this->assertSame( '/order/***/', $path( 'https://shop.example/order/202611110123456/' ), 'A long number.' );
 		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/a8F3k2Q9%2Fx7Lm4Pz1Rt6Yw0/done' ), 'Base64 with an encoded slash.' );
 		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/Zm9vYmFy%2BYmF6cXV4MTIzNDU2Nzg5%3D/done' ), 'Base64 with + and =.' );
+		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/a8F3k2%2BQ9xLmPzAb/done' ), 'Short base64 with +.' );
+		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/a8F3k2%2FQ9xLmPzAb/done' ), 'Short base64 with an encoded slash.' );
+		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/a8F3k2+Q9xLmPzAb/done' ), 'A plain + too.' );
 		foreach ( array(
 			'/2026-sommer-aktion-berlin-mitte/',
 			'/iphone15-pro-max-angebot/',
