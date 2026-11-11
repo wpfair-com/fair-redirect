@@ -192,7 +192,7 @@ class Stats {
 	 * Random strings switch between letters and digits, and between lower and upper case, again and again;
 	 * page names hardly do (blackfriday2026, iphone15-pro-max, Casual-Apfelkuchen, 東京都). Decoded, a
 	 * segment of 8 or more characters is one when it holds + / or = (base64), has a run of 12 or more
-	 * digits, or when one of its parts between - _ . ~ switches between letter and digit 4 or more times or
+	 * digits, is a UUID or 16 or more hex characters, or when one of its parts between - _ . ~ switches between letter and digit 4 or more times or
 	 * from lower to upper case 4 or more times. A word that starts with a capital is no switch.
 	 *
 	 * @param string $segment Path segment as sent, possibly percent-encoded.
@@ -203,6 +203,11 @@ class Stats {
 			return false;
 		}
 		if ( preg_match( '#[+/=]#', $decoded ) || preg_match( '/\d{12,}/', $decoded ) ) {
+			return true;
+		}
+		// A UUID, or 16 or more hex characters with letters and digits (a hash, an ID): secrets in many links,
+		// such as cancellation links.
+		if ( preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $decoded ) || ( preg_match( '/^[0-9a-f]{16,}$/i', $decoded ) && preg_match( '/\d/', $decoded ) && preg_match( '/[a-f]/i', $decoded ) ) ) {
 			return true;
 		}
 		if ( ! preg_match( '/^[A-Za-z0-9._~-]+$/', $decoded ) ) {

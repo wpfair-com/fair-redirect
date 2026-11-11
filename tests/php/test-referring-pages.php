@@ -37,6 +37,8 @@ class Test_Referring_Pages extends WP_UnitTestCase {
 		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/a8F3k2-Q9xLmPzAb/done' ), 'Nor a hyphen.' );
 		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/a8F3k2_Q9xLmPzAb/done' ), 'Nor an underscore.' );
 		$this->assertSame( '/invite/***/', $path( 'https://app.example/invite/3f2b8c1e-9d4a-4b7e-a1c2-5e6f7a8b9c0d/' ), 'A UUID.' );
+		$this->assertSame( '/cancellations/***', $path( 'https://calendly.example/cancellations/59174c19-18c9-4960-ad08-255becca6315' ), 'Any UUID.' );
+		$this->assertSame( '/file/***/', $path( 'https://cdn.example/file/9f86d081884c7d659a2feaa0c55ad015/' ), 'A hash.' );
 		$this->assertSame( '/s/***/', $path( 'https://app.example/s/QmFzZVNlY3JldFRva2Vu/' ), 'Mixed case without digits.' );
 		foreach ( array(
 			'/2026-sommer-aktion-berlin-mitte/',
