@@ -331,6 +331,22 @@ const handler = async ( options: APIFetchOptions ) => {
 	if ( path.startsWith( '/fair-redirect/v1/redirects' ) ) {
 		if ( method === 'PUT' ) {
 			lastUpdate = options.data as Partial< Redirect >;
+			// A further target without https:// is refused with its position and the fix (#104).
+			if (
+				lastUpdate.rotation?.targets[ 0 ]?.url === 'second.example/x'
+			) {
+				throw {
+					code: 'fair_redirect_target_invalid',
+					message:
+						'This looks like the address of a site. Did you mean https://second.example/x?',
+					data: {
+						status: 400,
+						field: 'rotation',
+						index: 0,
+						suggestion: 'https://second.example/x',
+					},
+				};
+			}
 			const id = Number( path.split( '/' ).pop() );
 			const changed = row( {
 				...redirects.find( ( r ) => r.id === id ),
@@ -1238,4 +1254,31 @@ test( 'the drawer puts https:// in front of a site address with one click (#104)
 	);
 	expect( target.value ).toBe( 'https://example.com/x' );
 	expect( within( drawer ).queryByRole( 'alert' ) ).toBeNull();
+} );
+
+test( 'a further target of a rotation gets https:// with one click too (#104)', async () => {
+	open( 'links' );
+	await screen.findByText( /\/go\/partner/ );
+	fireEvent.click(
+		screen.getAllByRole( 'button', { name: '/go/partner' } )[ 0 ]
+	);
+	await screen.findByText( 'Edit short link' );
+	fireEvent.click(
+		screen.getByRole( 'switch', { name: 'Rotate between several targets' } )
+	);
+	const second = screen.getByRole( 'textbox', {
+		name: 'Target 2',
+	} ) as HTMLInputElement;
+	fireEvent.change( second, { target: { value: 'second.example/x' } } );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
+	fireEvent.click(
+		await screen.findByRole( 'button', { name: 'Add https://' } )
+	);
+	expect( second.value ).toBe( 'https://second.example/x' );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
+	await waitFor( () =>
+		expect( lastUpdate?.rotation?.targets[ 0 ].url ).toBe(
+			'https://second.example/x'
+		)
+	);
 } );

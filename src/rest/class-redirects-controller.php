@@ -203,11 +203,8 @@ class Redirects_Controller extends Controller {
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
-		$row      = Redirect_Store::get( (int) $request['id'] );
-		$response = $this->prepare_item_for_response( $row, $request );
-		// Only a target that changed is asked again; an untouched one was saved like that on purpose.
-		$changed = ! $before || $before['target'] !== $row['target'] || $before['target_type'] !== $row['target_type'];
-		return $changed ? $this->with_warning( $response, $row ) : $response;
+		$row = Redirect_Store::get( (int) $request['id'] );
+		return $this->with_warning( $this->prepare_item_for_response( $row, $request ), $row, $before );
 	}
 
 	/**
@@ -277,18 +274,36 @@ class Redirects_Controller extends Controller {
 	}
 
 	/**
-	 * Adds `target_warning` to the answer when the target is a path of this site that does not exist
-	 * (Health::target_warning(), #104).
+	 * Adds `target_warning` to the answer when the target, the URL for after the end or a further target
+	 * of a rotation is a path of this site that does not exist (Health::target_warning(), #104). On an
+	 * update only what changed is asked: an untouched target was saved like that on purpose.
 	 *
-	 * @param WP_REST_Response    $response Answer.
-	 * @param array<string,mixed> $row      Saved row.
+	 * @param WP_REST_Response         $response Answer.
+	 * @param array<string,mixed>      $row      Saved row.
+	 * @param array<string,mixed>|null $before   Row before an update, null for a new one.
 	 */
-	private function with_warning( WP_REST_Response $response, array $row ): WP_REST_Response {
-		$warning = 'url' === $row['target_type'] ? Health::target_warning( (string) $row['target'] ) : '';
-		if ( '' !== $warning ) {
-			$data                   = $response->get_data();
-			$data['target_warning'] = $warning;
-			$response->set_data( $data );
+	private function with_warning( WP_REST_Response $response, array $row, ?array $before = null ): WP_REST_Response {
+		$targets = array();
+		if ( 'url' === $row['target_type'] && ( ! $before || $before['target'] !== $row['target'] || 'url' !== $before['target_type'] ) ) {
+			$targets[] = $row['target'];
+		}
+		if ( ! $before || $before['fallback'] !== $row['fallback'] ) {
+			$targets[] = $row['fallback'];
+		}
+		$old = array_column( (array) ( $before['rotation']['targets'] ?? array() ), 'url' );
+		foreach ( array_column( (array) ( $row['rotation']['targets'] ?? array() ), 'url' ) as $url ) {
+			if ( ! in_array( $url, $old, true ) ) {
+				$targets[] = $url;
+			}
+		}
+		foreach ( $targets as $target ) {
+			$warning = Health::target_warning( (string) $target );
+			if ( '' !== $warning ) {
+				$data                   = $response->get_data();
+				$data['target_warning'] = $warning;
+				$response->set_data( $data );
+				break;
+			}
 		}
 		return $response;
 	}

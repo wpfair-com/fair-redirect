@@ -538,17 +538,27 @@ export async function runBatches(
 }
 
 /**
- * The corrected target a save error offers (#104): `example.com/x` becomes `https://example.com/x`.
+ * The corrected target a save error offers (#104): `example.com/x` becomes `https://example.com/x`. The
+ * field it belongs to, and for a further target of a rotation its position.
  *
  * @param error Error thrown by apiFetch.
  */
 export const targetFix = (
 	error: unknown
-): { field: 'target' | 'fallback'; value: string } | null => {
-	const data = ( error as { data?: { field?: string; suggestion?: string } } )
-		?.data;
+): {
+	field: 'target' | 'fallback' | 'rotation';
+	index: number;
+	value: string;
+} | null => {
+	const data = (
+		error as {
+			data?: { field?: string; index?: number; suggestion?: string };
+		}
+	 )?.data;
 	return data?.suggestion &&
-		( data.field === 'target' || data.field === 'fallback' )
-		? { field: data.field, value: data.suggestion }
+		( data.field === 'target' ||
+			data.field === 'fallback' ||
+			data.field === 'rotation' )
+		? { field: data.field, index: data.index ?? 0, value: data.suggestion }
 		: null;
 };

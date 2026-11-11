@@ -225,7 +225,7 @@ class Errors_Controller extends Controller {
 		}
 		if ( ! $created && $failed ) {
 			// The field and the corrected target of a refused target (#104) go along, for the one-click fix.
-			return new WP_Error( 'fair_redirect_batch_failed', $failed->get_error_message(), array( 'status' => 400 ) + array_intersect_key( (array) $failed->get_error_data(), array_flip( array( 'field', 'suggestion' ) ) ) );
+			return new WP_Error( 'fair_redirect_batch_failed', $failed->get_error_message(), array( 'status' => 400 ) + array_intersect_key( (array) $failed->get_error_data(), array_flip( array( 'field', 'index', 'suggestion' ) ) ) );
 		}
 		return rest_ensure_response(
 			array(

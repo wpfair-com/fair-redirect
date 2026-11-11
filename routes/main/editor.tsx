@@ -425,6 +425,27 @@ export function Editor( {
 		}
 	}, [ open, isShort, item ] );
 
+	// Puts the corrected target where the server found the problem: target, fallback or a further target.
+	const applyFix = () => {
+		if ( ! fix ) {
+			return;
+		}
+		if ( fix.field === 'rotation' && draft.rotation ) {
+			set( {
+				rotation: {
+					...draft.rotation,
+					targets: draft.rotation.targets.map( ( t, i ) =>
+						i === fix.index ? { ...t, url: fix.value } : t
+					),
+				},
+			} );
+		} else if ( fix.field !== 'rotation' ) {
+			set( { [ fix.field ]: fix.value } );
+		}
+		setError( '' );
+		setFix( null );
+	};
+
 	const save = async () => {
 		setSaving( true );
 		setError( '' );
@@ -528,13 +549,7 @@ export function Editor( {
 								{ fix && (
 									<Notice.Actions>
 										<Notice.ActionButton
-											onClick={ () => {
-												set( {
-													[ fix.field ]: fix.value,
-												} );
-												setError( '' );
-												setFix( null );
-											} }
+											onClick={ applyFix }
 										>
 											{ __(
 												'Add https://',
