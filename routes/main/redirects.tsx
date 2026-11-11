@@ -173,8 +173,8 @@ export function RedirectList( {
 	const [ fresh, setFresh ] = useState< number[] >( [] );
 
 	const saved = ( row: Redirect, created: boolean ) => {
-		// A new short link stays on top with a badge until the sort changes or the page reloads (#114): sorted
-		// by clicks it would land at the bottom, often on a later page.
+		// A new short link stays on top with a badge until the user sorts or reloads (#114): sorted by clicks
+		// it would land at the bottom, often on a later page.
 		if ( created && isShort ) {
 			setFresh( ( ids ) => [ row.id, ...ids ] );
 		}
@@ -852,6 +852,7 @@ export function RedirectList( {
 						defaultView={ view }
 						getItemId={ ( item ) => String( item.id ) }
 						pinned={ fresh.map( String ) }
+						onUnpin={ () => setFresh( [] ) }
 						emptyTitle={
 							isShort
 								? __( 'No short links yet', 'fair-redirect' )

@@ -33,6 +33,7 @@ export function ListView< Item >( {
 	selection,
 	onChangeSelection,
 	pinned,
+	onUnpin,
 }: {
 	items: Item[];
 	fields: Field< Item >[];
@@ -56,25 +57,33 @@ export function ListView< Item >( {
 	onChangeSelection?: ( selection: string[] ) => void;
 	/**
 	 * Item IDs shown first, in this order, whatever the sort: rows the user just created, so they do not
-	 * vanish on a later page. Within search and filters; until the user changes the sort.
+	 * vanish on a later page. Within search and filters. A new pin goes to the first page.
 	 */
 	pinned?: string[];
+	/** The user chose another sort while rows were pinned: the caller lets them go (and their marks). */
+	onUnpin?: () => void;
 } ) {
 	const [ view, setView ] = useState< View >( defaultView );
-	// Pins hold for the sort they were made under; a new sort chosen by the user lets them go.
-	const pinKey = ( pinned ?? [] ).join( ',' );
-	const [ pinnedSort, setPinnedSort ] = useState( () =>
-		JSON.stringify( view.sort ?? null )
-	);
+	const pins = pinned ?? [];
+	// A new pin is on the first page: show it there, wherever the user was.
+	const pinKey = pins.join( ',' );
 	useEffect( () => {
-		setPinnedSort( JSON.stringify( view.sort ?? null ) );
-		// Only new pins take the current sort; a sort change must not move them along.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		if ( pinKey ) {
+			setView( ( current ) => ( { ...current, page: 1 } ) );
+		}
 	}, [ pinKey ] );
-	const pins =
-		pinned?.length && JSON.stringify( view.sort ?? null ) === pinnedSort
-			? pinned
-			: [];
+	// Another sort chosen by the user lets the pins go for good.
+	const changeView = ( next: View ) => {
+		if (
+			pins.length &&
+			onUnpin &&
+			JSON.stringify( next.sort ?? null ) !==
+				JSON.stringify( view.sort ?? null )
+		) {
+			onUnpin();
+		}
+		setView( next );
+	};
 	// Rows that are gone (deleted, list emptied) leave the selection; not while loading, when items is empty.
 	useEffect( () => {
 		if ( ! selection || ! onChangeSelection || isLoading ) {
@@ -170,7 +179,7 @@ export function ListView< Item >( {
 				data={ data }
 				fields={ fields }
 				view={ view }
-				onChangeView={ setView }
+				onChangeView={ changeView }
 				paginationInfo={ paginationInfo }
 				defaultLayouts={ { table: {}, list: {} } }
 				actions={ actions }
