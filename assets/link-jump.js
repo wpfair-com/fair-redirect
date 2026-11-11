@@ -14,7 +14,8 @@
 	const { select, dispatch } = wp.data;
 
 	// Like the scan (Link_Scan::normalize()): absolute against the post's URL, without the fragment,
-	// decoded where possible; //host/path takes the site's scheme on its own host and https elsewhere.
+	// decoded where possible; //host/path takes the site's scheme on its own host name (any port, like
+	// Path::is_local()) and https elsewhere.
 	const normal = function ( url, base ) {
 		let href;
 		try {
@@ -22,7 +23,7 @@
 			if ( value.indexOf( '//' ) === 0 ) {
 				const site = new URL( base );
 				value =
-					( new URL( 'https:' + value ).host === site.host
+					( new URL( 'https:' + value ).hostname === site.hostname
 						? site.protocol
 						: 'https:' ) + value;
 			}

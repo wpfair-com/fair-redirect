@@ -130,6 +130,20 @@ test( 'a protocol-relative link matches the https URL the scan stored for it', (
 		'http://example.org/gone/'
 	);
 	expect( selected ).toEqual( [ 'own' ] );
+	// The host name decides, not the port.
+	selected = [];
+	notices = [];
+	run(
+		[
+			{
+				clientId: 'port',
+				html: '<p><a href="//example.org:8080/gone/">gone</a></p>',
+				innerBlocks: [],
+			},
+		],
+		'http://example.org:8080/gone/'
+	);
+	expect( selected ).toEqual( [ 'port' ] );
 } );
 
 test( 'an explicit scheme counts: the broken http link, not the working https one before it', () => {
