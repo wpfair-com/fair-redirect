@@ -1329,12 +1329,6 @@ msgstr "Escribe %s para confirmar."
 msgid "The action could not be completed. Try again."
 msgstr "No se ha podido completar la acción. Inténtalo de nuevo."
 
-#. translators: %s: word to type
-#: build/routes/main/content.js:50259
-#, js-format
-msgid "Type %s to confirm"
-msgstr "Escribe %s para confirmar"
-
 #: build/routes/main/content.js:50293
 msgid "Danger zone"
 msgstr "Zona de peligro"
@@ -4113,3 +4107,9 @@ msgstr "Sitio"
 #: build/routes/stats/content.js:57640
 msgid "The pages visitors came from, without their query string. For other sites browsers often send only the domain. At most 200 pages per link are kept; more count as other pages."
 msgstr "Las páginas de las que vinieron los visitantes, sin sus parámetros. De otros sitios, los navegadores a menudo solo envían el dominio. Se guardan como máximo 200 páginas por enlace; las demás cuentan como otras páginas."
+
+#. translators: %s: word to type; keep the quotation marks of your language around it
+#: build/routes/main/content.js:50259
+#, js-format
+msgid "Type “%s” to confirm"
+msgstr "Escribe «%s» para confirmar"

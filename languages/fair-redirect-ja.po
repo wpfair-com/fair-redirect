@@ -1325,12 +1325,6 @@ msgstr "確認のため %s と入力してください。"
 msgid "The action could not be completed. Try again."
 msgstr "操作を完了できませんでした。もう一度お試しください。"
 
-#. translators: %s: word to type
-#: build/routes/main/content.js:50259
-#, js-format
-msgid "Type %s to confirm"
-msgstr "確認のため %s と入力"
-
 #: build/routes/main/content.js:50293
 msgid "Danger zone"
 msgstr "危険な操作"
@@ -4056,3 +4050,9 @@ msgstr "サイト"
 #: build/routes/stats/content.js:57640
 msgid "The pages visitors came from, without their query string. For other sites browsers often send only the domain. At most 200 pages per link are kept; more count as other pages."
 msgstr "訪問者が来たページ（パラメーターなし）。他のサイトの場合、ブラウザーはドメインしか送らないことがよくあります。リンクごとに最大 200 ページまで保存し、それ以上はその他のページとして数えます。"
+
+#. translators: %s: word to type; keep the quotation marks of your language around it
+#: build/routes/main/content.js:50259
+#, js-format
+msgid "Type “%s” to confirm"
+msgstr "確認のため「%s」と入力してください"

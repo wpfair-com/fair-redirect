@@ -49,7 +49,12 @@ export function ConfirmDialog( {
 				onOpenChange( next );
 			} }
 			onConfirm={ async () => {
-				if ( confirmWord && typed.trim() !== confirmWord ) {
+				// Any case: field labels may show in capitals, and DELETE as read is what the user means.
+				if (
+					confirmWord &&
+					typed.trim().toLocaleLowerCase() !==
+						confirmWord.trim().toLocaleLowerCase()
+				) {
 					return {
 						close: false,
 						error: sprintf(
@@ -84,9 +89,10 @@ export function ConfirmDialog( {
 				) }
 				{ confirmWord && (
 					<InputControl
+						// The word in quotes and as it is typed, not in the capitals of a field label (#107).
 						label={ sprintf(
-							/* translators: %s: word to type */
-							__( 'Type %s to confirm', 'fair-redirect' ),
+							/* translators: %s: word to type; keep the quotation marks of your language around it */
+							__( 'Type “%s” to confirm', 'fair-redirect' ),
 							confirmWord
 						) }
 						value={ typed }
