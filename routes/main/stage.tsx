@@ -14,7 +14,7 @@ import { api } from './api';
 import { minutesLeft, useTracePolling } from './trace';
 import { Tools } from './tools';
 import { Overview } from './overview';
-import { statsUrl } from './stats';
+import { Statistics } from './statistics';
 import { RedirectList } from './redirects';
 import { SettingsTab, useSettingsForm } from './settings-tab';
 import './style.scss';
@@ -104,12 +104,11 @@ function Main() {
 				/>
 			),
 		},
-		// The statistics are their own page (#141); the tab bar leads there too (Chris, 2026-11-11).
+		// Clicks and hits in a range of days (#141); short links and redirects switch inside the tab.
 		{
 			id: 'statistics',
 			label: __( 'Statistics', 'fair-redirect' ),
-			content: null,
-			href: statsUrl(),
+			content: <Statistics />,
 		},
 		{
 			id: 'tools',

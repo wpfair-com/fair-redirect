@@ -30,9 +30,9 @@ class Test_Menu extends WP_UnitTestCase {
 	public function test_overview_comes_first_and_settings_opens_its_tab(): void {
 		$entries = $this->submenu_as( 'administrator' );
 		$this->assertSame(
-			array( 'fair-redirect-wp-admin', 'fair-redirect-wp-admin&tab=redirects', 'fair-redirect-wp-admin&tab=errors', 'fair-redirect-wp-admin&tab=broken-links', 'fair-redirect-wp-admin&tab=links', 'fair-redirect-stats-wp-admin', 'fair-redirect-wp-admin&tab=tools', 'fair-redirect-wp-admin&tab=settings' ),
+			array( 'fair-redirect-wp-admin', 'fair-redirect-wp-admin&tab=redirects', 'fair-redirect-wp-admin&tab=errors', 'fair-redirect-wp-admin&tab=broken-links', 'fair-redirect-wp-admin&tab=links', 'fair-redirect-wp-admin&tab=statistics', 'fair-redirect-wp-admin&tab=tools', 'fair-redirect-wp-admin&tab=settings' ),
 			array_column( $entries, 2 ),
-			'Statistics comes right after Short links (#141).'
+			'Statistics comes right after Short links (#141), as a tab of the page.'
 		);
 		$this->assertSame( array( 'fair_redirect_manage', 'fair_redirect_manage', 'fair_redirect_manage', 'fair_redirect_manage', 'fair_redirect_manage', 'fair_redirect_manage', 'fair_redirect_manage', 'manage_options' ), array_column( $entries, 1 ) );
 	}
@@ -54,7 +54,7 @@ class Test_Menu extends WP_UnitTestCase {
 	public function test_development_page_only_in_a_local_environment(): void {
 		$this->assertArrayHasKey( 'fair-redirect-dev', fair_redirect_menu_pages( 'local' ) );
 		foreach ( array( 'development', 'staging', 'production' ) as $environment ) {
-			$this->assertSame( array( 'fair-redirect', 'fair-redirect-stats' ), array_keys( fair_redirect_menu_pages( $environment ) ) );
+			$this->assertSame( array( 'fair-redirect' ), array_keys( fair_redirect_menu_pages( $environment ) ) );
 		}
 	}
 }

@@ -136,9 +136,7 @@ function fair_redirect_register_menu( string $menu_title, string $icon, array $p
  */
 function fair_redirect_menu_pages( string $environment ): array {
 	$pages = array(
-		'fair-redirect'       => __( 'Overview', 'fair-redirect' ),
-		// Clicks and hits of every short link and redirect in a range of days (#141).
-		'fair-redirect-stats' => __( 'Statistics', 'fair-redirect' ),
+		'fair-redirect' => __( 'Overview', 'fair-redirect' ),
 	);
 	// Tokens, components and patterns of the boilerplate, for local development only (release ZIP: #12).
 	if ( 'local' === $environment ) {
@@ -159,10 +157,10 @@ add_action(
 				'errors'       => __( '404 errors', 'fair-redirect' ),
 				'broken-links' => __( 'Broken links', 'fair-redirect' ),
 				'links'        => __( 'Short links', 'fair-redirect' ),
+				'statistics'   => __( 'Statistics', 'fair-redirect' ),
 				'tools'        => __( 'Tools', 'fair-redirect' ),
 				'settings'     => __( 'Settings', 'fair-redirect' ),
-			),
-			array( 'fair-redirect-stats' => 'links' )
+			)
 		);
 	}
 );
