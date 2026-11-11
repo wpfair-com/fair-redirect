@@ -326,10 +326,8 @@ export function StatsView( { kind }: { kind: Kind } ) {
 	const days = data ? fillRange( data.days, data.from, data.to ) : [];
 	const sources = data
 		? [
-				...data.referrers,
-				...( data.direct
-					? [ { host: '', hits: data.direct, last_seen: '' } ]
-					: [] ),
+				...data.sites,
+				...( data.direct ? [ { host: '', hits: data.direct } ] : [] ),
 			].sort( ( a, b ) => b.hits - a.hits )
 		: [];
 
@@ -651,10 +649,6 @@ export function StatsView( { kind }: { kind: Kind } ) {
 								'Where visitors came from',
 								'fair-redirect'
 							) }
-							description={ __(
-								'Since the start, not per day: only the domain of the referring page is kept.',
-								'fair-redirect'
-							) }
 						>
 							{ sources.length ? (
 								<Bars
@@ -662,7 +656,7 @@ export function StatsView( { kind }: { kind: Kind } ) {
 										label:
 											ref.host === 'other'
 												? __(
-														'Other sites',
+														'Other pages',
 														'fair-redirect'
 													)
 												: ref.host ||
@@ -683,9 +677,116 @@ export function StatsView( { kind }: { kind: Kind } ) {
 							) }
 						</Panel>
 					</div>
+					<Panel
+						title={ __( 'Referring pages', 'fair-redirect' ) }
+						description={ __(
+							'The pages visitors came from, without their query string. At most 200 pages per link are kept; more count as other pages.',
+							'fair-redirect'
+						) }
+					>
+						<ReferringPages
+							pages={ data.pages }
+							isShort={ isShort }
+						/>
+					</Panel>
 				</>
 			) }
 		</Stack>
+	);
+}
+
+type PageRow = { id: string; host: string; path: string; hits: number };
+
+/** The referring pages of the period as a list with search (#155). */
+function ReferringPages( {
+	pages,
+	isShort,
+}: {
+	pages: RangeStats[ 'pages' ];
+	isShort: boolean;
+} ) {
+	if ( ! pages.length ) {
+		return (
+			<Text variant="body-sm" className="fair-muted">
+				{ __(
+					'No page has linked here in this period, or visitors came directly.',
+					'fair-redirect'
+				) }
+			</Text>
+		);
+	}
+	const rows: PageRow[] = pages.map( ( page ) => ( {
+		...page,
+		id: `${ page.host }${ page.path }`,
+	} ) );
+	const fields: Field< PageRow >[] = [
+		{
+			id: 'page',
+			label: __( 'Page', 'fair-redirect' ),
+			type: 'text',
+			enableHiding: false,
+			enableGlobalSearch: true,
+			getValue: ( { item } ) => `${ item.host }${ item.path }`,
+			render: ( { item } ) => {
+				if ( item.host === 'other' ) {
+					return <>{ __( 'Other pages', 'fair-redirect' ) }</>;
+				}
+				// No scheme is stored; most sites answer on https.
+				return (
+					<a
+						className="fair-code fair-truncate fair-page-link"
+						href={ `https://${ item.host }${ item.path || '/' }` }
+						target="_blank"
+						rel="noopener noreferrer"
+						title={ `${ item.host }${ item.path }` }
+					>
+						{ item.host }
+						{ item.path }
+					</a>
+				);
+			},
+		},
+		{
+			id: 'host',
+			label: __( 'Site', 'fair-redirect' ),
+			type: 'text',
+			enableGlobalSearch: true,
+			render: ( { item } ) => (
+				<>
+					{ item.host === 'other'
+						? __( 'Other pages', 'fair-redirect' )
+						: item.host }
+				</>
+			),
+		},
+		{
+			id: 'hits',
+			label: isShort
+				? __( 'Clicks', 'fair-redirect' )
+				: __( 'Hits', 'fair-redirect' ),
+			type: 'integer',
+			render: ( { item } ) => <>{ formatNumber( item.hits ) }</>,
+		},
+	];
+	return (
+		<ListView< PageRow >
+			items={ rows }
+			fields={ fields }
+			getItemId={ ( item ) => item.id }
+			defaultView={ {
+				type: 'table',
+				perPage: 20,
+				page: 1,
+				search: '',
+				filters: [],
+				sort: { field: 'hits', direction: 'desc' },
+				fields: [ 'host', 'hits' ],
+				titleField: 'page',
+				layout: { density: 'compact' },
+			} }
+			emptyActionLabel=""
+			onEmptyAction={ () => {} }
+		/>
 	);
 }
 

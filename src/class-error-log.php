@@ -152,7 +152,7 @@ class Error_Log {
 			__( 'Fair Redirect', 'fair-redirect' ),
 			wp_kses_post(
 				'<p>' . __( 'When a page of this site is not found, the plugin stores the requested address, the time and how often it was requested. Depending on the settings it also stores the page the visitor came from and the browser name. It does not store IP addresses and sets no cookies.', 'fair-redirect' ) . '</p>'
-				. '<p>' . __( 'When a visitor is redirected, the plugin counts the redirect per day and stores the domain of the page the visitor came from. Nothing that identifies a visitor is stored.', 'fair-redirect' ) . '</p>'
+				. '<p>' . __( 'When a visitor is redirected, the plugin counts the redirect per day and the address of the page the visitor came from, without its query string. Nothing that identifies a visitor is stored.', 'fair-redirect' ) . '</p>'
 			)
 		);
 	}

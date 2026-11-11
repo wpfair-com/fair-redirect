@@ -78,12 +78,25 @@ class Test_Stats_Page extends WP_UnitTestCase {
 			)
 		);
 		$wpdb->insert(
-			$tables['referrers'],
+			$tables['pages'],
 			array(
 				'redirect_id' => $this->ids['partner'],
+				'day'         => gmdate( 'Y-m-d' ),
 				'host'        => 'instagram.com',
+				'path'        => '/p/abc/',
+				'page_hash'   => md5( 'instagram.com/p/abc/' ),
+				'hits'        => 6,
+			)
+		);
+		$wpdb->insert(
+			$tables['pages'],
+			array(
+				'redirect_id' => $this->ids['partner'],
+				'day'         => gmdate( 'Y-m-d', time() - 100 * DAY_IN_SECONDS ),
+				'host'        => 'old.example',
+				'path'        => '/',
+				'page_hash'   => md5( 'old.example/' ),
 				'hits'        => 40,
-				'last_seen'   => gmdate( 'Y-m-d H:i:s' ),
 			)
 		);
 		$wpdb->update( $tables['redirects'], array( 'hits' => 65 ), array( 'id' => $this->ids['partner'] ) );
@@ -153,14 +166,23 @@ class Test_Stats_Page extends WP_UnitTestCase {
 		$this->assertSame( 7, Stats::range( 'redirect', $from, $to )['totals']['hits'] );
 	}
 
-	public function test_one_link_or_one_group_narrows_everything_but_keeps_referrers_for_all_time(): void {
+	public function test_one_link_or_one_group_narrows_everything_also_the_referring_pages(): void {
 		$from    = gmdate( 'Y-m-d', time() - 99 * DAY_IN_SECONDS );
 		$to      = gmdate( 'Y-m-d' );
 		$partner = Stats::range( 'short', $from, $to, array( $this->ids['partner'] ) );
 		$this->assertSame( 15, $partner['totals']['hits'] );
-		$this->assertSame( 'instagram.com', $partner['referrers'][0]['host'] );
-		$this->assertSame( 40, $partner['referred'] );
-		$this->assertSame( 25, $partner['direct'], 'All-time hits (65) without a referring site.' );
+		$this->assertSame(
+			array(
+				array(
+					'host' => 'instagram.com',
+					'hits' => 6,
+				),
+			),
+			$partner['sites'],
+			'Only the range: the page of 100 days ago is left out.'
+		);
+		$this->assertSame( '/p/abc/', $partner['pages'][0]['path'] );
+		$this->assertSame( 9, $partner['direct'], '15 hits in the range, 6 of them from a page.' );
 		$this->assertSame( 15, Stats::range( 'short', $from, $to, array(), 'Social' )['totals']['hits'] );
 		$this->assertSame( 0, Stats::range( 'short', $from, $to, array( $this->ids['old'] ) )['totals']['hits'], 'A redirect is not a short link.' );
 		$with_old = Stats::range( 'short', gmdate( 'Y-m-d', time() - 100 * DAY_IN_SECONDS ), $to, array( $this->ids['partner'] ) );

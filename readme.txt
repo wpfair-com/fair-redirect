@@ -31,7 +31,7 @@ Fair Redirect sends visitors and search engines from old URLs to new ones and sh
 
 = Short links =
 
-Links like `example.com/go/partner` with a prefix of your choice and nofollow for sponsored links. Each one shows clicks per day, devices, browsers, countries and referring sites as counts, has a QR code as SVG or PNG, and can rotate between up to 10 targets. In the block editor, the Short link button finds or creates one and inserts it with rel="sponsored".
+Links like `example.com/go/partner` with a prefix of your choice and nofollow for sponsored links. Each one shows clicks per day, devices, browsers, countries, referring sites and pages as counts, has a QR code as SVG or PNG, and can rotate between up to 10 targets. In the block editor, the Short link button finds or creates one and inserts it with rel="sponsored".
 
 = 404 log and broken links =
 
@@ -85,7 +85,7 @@ Deactivating stops the redirects and keeps everything. Deleting keeps them too, 
 
 = Which data does it store? =
 
-No IP addresses and no cookies. Clicks are counted per day; only the domain of the referring page is kept. The 404 log keeps the last referring page and, if you turn it on, the browser name. All of it stays in your database; the statistics for 365 days, the 404 log for 30, both adjustable.
+No IP addresses and no cookies. Clicks are counted per day, with the address of the referring page without its query string. The 404 log keeps the last referring page and, if you turn it on, the browser name. All of it stays in your database; the statistics for 365 days, the 404 log for 30, both adjustable.
 
 = My redirect does not work. =
 
@@ -107,7 +107,7 @@ Bugs in the support forum of the plugin. Security issues only by email to securi
 
 Fair Redirect sends no data anywhere, loads nothing from other servers and sets no cookies. The exceptions are the target check and the check of links to other sites, only when you start the target check or turn either of them on in the settings: your server then sends one request to each external URL, without any data about visitors. It stores:
 
-* per redirect: hits per day, with the share of mobile and bot visits, counts per day by device type, browser family and (when you choose a country source) country, and the domains of referring pages;
+* per redirect: hits per day, with the share of mobile and bot visits, counts per day by device type, browser family and (when you choose a country source) country, and per day the referring pages without their query string (at most 200 per redirect);
 * per URL that ended in a 404 error: a counter, first and last visit, the last referring page without its query string, and the browser name only if you turn that on;
 * while a redirect trace runs: the redirects of the site with the code that sent them, secrets in URLs masked, removed after 7 days.
 

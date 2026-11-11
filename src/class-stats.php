@@ -15,8 +15,11 @@ defined( 'ABSPATH' ) || exit;
  */
 class Stats {
 
-	/** Referring hosts kept per redirect; more count as "other". */
-	const MAX_HOSTS = 100;
+	/**
+	 * Referring pages kept per redirect (#155); more count as "other", so made-up referrers cannot grow the
+	 * table.
+	 */
+	const MAX_PAGES = 200;
 
 	/** User agents of crawlers, monitors and scripts. */
 	const BOTS = '#bot|crawl|spider|slurp|scan|curl|wget|python|go-http|java/|libwww|httpclient|headless|phantom|lighthouse|pingdom|uptime|monitor|facebookexternalhit|preview|feed|okhttp|axios|node-fetch#i';
@@ -94,7 +97,6 @@ class Stats {
 		}
 		$id     = (int) $redirect['id'];
 		$tables = fair_redirect_tables();
-		$now    = current_time( 'mysql', true );
 		Redirect_Store::count_hit( $id );
 		if ( isset( $redirect['rotation_slot'] ) ) {
 			Rotation::count( $id, (int) $redirect['rotation_slot'] );
@@ -132,18 +134,52 @@ class Stats {
 				(int) self::is_bot( (string) $context['agent'] )
 			)
 		);
-		$host = strtolower( (string) wp_parse_url( (string) $context['referrer'], PHP_URL_HOST ) );
-		if ( '' !== $host && ! Path::is_local( (string) $context['referrer'] ) ) {
-			$host = substr( $host, 0, 191 );
-			// A known host costs one UPDATE. New hosts are kept up to MAX_HOSTS per redirect; beyond that they
-			// count as "other", so made-up referrers cannot grow the table.
-			$known = (int) $wpdb->query( $wpdb->prepare( 'UPDATE %i SET hits = hits + 1, last_seen = %s WHERE redirect_id = %d AND host = %s', $tables['referrers'], $now, $id, $host ) );
+		$page = self::referring_page( (string) $context['referrer'] );
+		if ( $page ) {
+			$day  = gmdate( 'Y-m-d' );
+			$hash = md5( $page['host'] . $page['path'] );
+			// A page counted today costs one UPDATE. A new one is kept up to MAX_PAGES pages per redirect; beyond
+			// that it counts as "other".
+			$known = (int) $wpdb->query( $wpdb->prepare( 'UPDATE %i SET hits = hits + 1 WHERE redirect_id = %d AND day = %s AND page_hash = %s', $tables['pages'], $id, $day, $hash ) );
 			if ( ! $known ) {
-				$hosts = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE redirect_id = %d', $tables['referrers'], $id ) );
-				$wpdb->query( $wpdb->prepare( 'INSERT INTO %i (redirect_id, host, hits, last_seen) VALUES (%d, %s, 1, %s) ON DUPLICATE KEY UPDATE hits = hits + 1, last_seen = VALUES(last_seen)', $tables['referrers'], $id, $hosts >= self::MAX_HOSTS ? 'other' : $host, $now ) );
+				$seen = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE redirect_id = %d AND page_hash = %s', $tables['pages'], $id, $hash ) );
+				if ( ! $seen && (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(DISTINCT page_hash) FROM %i WHERE redirect_id = %d', $tables['pages'], $id ) ) >= self::MAX_PAGES ) {
+					$page = array(
+						'host' => 'other',
+						'path' => '',
+					);
+					$hash = md5( 'other' );
+				}
+				$wpdb->query( $wpdb->prepare( 'INSERT INTO %i (redirect_id, day, host, path, page_hash, hits) VALUES (%d, %s, %s, %s, %s, 1) ON DUPLICATE KEY UPDATE hits = hits + 1', $tables['pages'], $id, $day, $page['host'], $page['path'], $hash ) );
 			}
 		}
 		// phpcs:enable
+	}
+
+	/**
+	 * The page a visitor came from (#155): host and path, without the query string, the fragment and a user
+	 * in the URL, at most 500 characters. A path segment that looks like a token (20 or more letters and
+	 * digits with at least 5 digits and no word breaks) is replaced, like the secrets of the trace. Null for
+	 * no referrer, a page of this site, or something that is not a web address.
+	 *
+	 * @param string $referrer Referer header.
+	 * @return array{host: string, path: string}|null
+	 */
+	public static function referring_page( string $referrer ): ?array {
+		$parts = wp_parse_url( $referrer );
+		$host  = strtolower( (string) ( $parts['host'] ?? '' ) );
+		if ( '' === $host || ! in_array( strtolower( (string) ( $parts['scheme'] ?? '' ) ), array( 'http', 'https' ), true ) || Path::is_local( $referrer ) ) {
+			return null;
+		}
+		$segments = array_map(
+			static fn( string $segment ) => strlen( $segment ) >= 20 && preg_match( '/^[A-Za-z0-9._~+=%]+$/', $segment ) && preg_match_all( '/\d/', $segment ) >= 5 ? '***' : $segment,
+			explode( '/', (string) ( $parts['path'] ?? '/' ) )
+		);
+		$path     = implode( '/', $segments );
+		return array(
+			'host' => substr( $host, 0, 191 ),
+			'path' => substr( '' === $path ? '/' : $path, 0, 500 ),
+		);
 	}
 
 	/**
@@ -200,9 +236,9 @@ class Stats {
 		$since  = gmdate( 'Y-m-d', time() - ( $days - 1 ) * DAY_IN_SECONDS );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own tables, admin only.
 		$rows      = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT day, hits, mobile, bots FROM %i WHERE redirect_id = %d AND day >= %s ORDER BY day ASC', $tables['stats'], $id, $since ), ARRAY_A );
-		$referrers = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT host, hits, last_seen FROM %i WHERE redirect_id = %d ORDER BY hits DESC LIMIT 10', $tables['referrers'], $id ), ARRAY_A );
-		// Every hit that came with a referring site; the rest of the redirect's hits came directly or without one.
-		$referred = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COALESCE(SUM(hits),0) FROM %i WHERE redirect_id = %d', $tables['referrers'], $id ) );
+		$referrers = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT host, SUM(hits) AS hits, MAX(day) AS last_seen FROM %i WHERE redirect_id = %d AND day >= %s GROUP BY host ORDER BY hits DESC LIMIT 10', $tables['pages'], $id, $since ), ARRAY_A );
+		// Every hit of the window that came with a referring site; the rest came directly or without one.
+		$referred = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COALESCE(SUM(hits),0) FROM %i WHERE redirect_id = %d AND day >= %s', $tables['pages'], $id, $since ) );
 		$parts    = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT dimension, value, SUM(hits) AS hits FROM %i WHERE redirect_id = %d AND day >= %s GROUP BY dimension, value ORDER BY hits DESC', $tables['breakdown'], $id, $since ), ARRAY_A );
 		// phpcs:enable
 		$breakdown = array(
@@ -241,7 +277,7 @@ class Stats {
 
 	/**
 	 * Statistics of the redirects or the short links in a range of days (#141): per day, per link, device type,
-	 * browser and country. Referring hosts are kept as totals without a day, so they cover all time.
+	 * browser, country, referring site and page (#155).
 	 *
 	 * @param string $kind  redirect or short.
 	 * @param string $from  First day, Y-m-d (UTC).
@@ -270,11 +306,11 @@ class Stats {
 		$days = (array) $wpdb->get_results( $wpdb->prepare( "SELECT s.day, SUM(s.hits) AS hits, SUM(s.mobile) AS mobile, SUM(s.bots) AS bots FROM %i s JOIN %i r ON r.id = s.redirect_id WHERE $where AND s.day BETWEEN %s AND %s GROUP BY s.day ORDER BY s.day ASC", array_merge( array( $tables['stats'], $tables['redirects'] ), $in_range ) ), ARRAY_A );
 		// Every link with hits, without a limit: the page shows each one and counts them. Numbers only; the
 		// page has the names from the list already.
-		$links     = (array) $wpdb->get_results( $wpdb->prepare( "SELECT s.redirect_id AS id, SUM(s.hits) AS hits, SUM(s.mobile) AS mobile, SUM(s.bots) AS bots FROM %i s JOIN %i r ON r.id = s.redirect_id WHERE $where AND s.day BETWEEN %s AND %s GROUP BY s.redirect_id ORDER BY hits DESC, s.redirect_id ASC", array_merge( array( $tables['stats'], $tables['redirects'] ), $in_range ) ), ARRAY_A );
-		$parts     = (array) $wpdb->get_results( $wpdb->prepare( "SELECT b.dimension, b.value, SUM(b.hits) AS hits FROM %i b JOIN %i r ON r.id = b.redirect_id WHERE $where AND b.day BETWEEN %s AND %s GROUP BY b.dimension, b.value ORDER BY hits DESC", array_merge( array( $tables['breakdown'], $tables['redirects'] ), $in_range ) ), ARRAY_A );
-		$referrers = (array) $wpdb->get_results( $wpdb->prepare( "SELECT f.host, SUM(f.hits) AS hits, MAX(f.last_seen) AS last_seen FROM %i f JOIN %i r ON r.id = f.redirect_id WHERE $where GROUP BY f.host ORDER BY hits DESC LIMIT 10", array_merge( array( $tables['referrers'], $tables['redirects'] ), $args ) ), ARRAY_A );
-		$referred  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE(SUM(f.hits),0) FROM %i f JOIN %i r ON r.id = f.redirect_id WHERE $where", array_merge( array( $tables['referrers'], $tables['redirects'] ), $args ) ) );
-		$all_time  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE(SUM(r.hits),0) FROM %i r WHERE $where", array_merge( array( $tables['redirects'] ), $args ) ) );
+		$links = (array) $wpdb->get_results( $wpdb->prepare( "SELECT s.redirect_id AS id, SUM(s.hits) AS hits, SUM(s.mobile) AS mobile, SUM(s.bots) AS bots FROM %i s JOIN %i r ON r.id = s.redirect_id WHERE $where AND s.day BETWEEN %s AND %s GROUP BY s.redirect_id ORDER BY hits DESC, s.redirect_id ASC", array_merge( array( $tables['stats'], $tables['redirects'] ), $in_range ) ), ARRAY_A );
+		$parts = (array) $wpdb->get_results( $wpdb->prepare( "SELECT b.dimension, b.value, SUM(b.hits) AS hits FROM %i b JOIN %i r ON r.id = b.redirect_id WHERE $where AND b.day BETWEEN %s AND %s GROUP BY b.dimension, b.value ORDER BY hits DESC", array_merge( array( $tables['breakdown'], $tables['redirects'] ), $in_range ) ), ARRAY_A );
+		// Referring pages of the range (#155): the 500 with most hits, and every site with its sum.
+		$pages = (array) $wpdb->get_results( $wpdb->prepare( "SELECT p.host, p.path, SUM(p.hits) AS hits FROM %i p JOIN %i r ON r.id = p.redirect_id WHERE $where AND p.day BETWEEN %s AND %s GROUP BY p.page_hash, p.host, p.path ORDER BY hits DESC LIMIT 500", array_merge( array( $tables['pages'], $tables['redirects'] ), $in_range ) ), ARRAY_A );
+		$sites = (array) $wpdb->get_results( $wpdb->prepare( "SELECT p.host, SUM(p.hits) AS hits FROM %i p JOIN %i r ON r.id = p.redirect_id WHERE $where AND p.day BETWEEN %s AND %s GROUP BY p.host ORDER BY hits DESC", array_merge( array( $tables['pages'], $tables['redirects'] ), $in_range ) ), ARRAY_A );
 		// phpcs:enable
 		$breakdown = array(
 			'device'  => array(),
@@ -316,17 +352,24 @@ class Stats {
 				$links
 			),
 			'breakdown' => $breakdown,
-			'referrers' => array_map(
+			'sites'     => array_map(
 				static fn( $row ) => array(
-					'host'      => $row['host'],
-					'hits'      => (int) $row['hits'],
-					'last_seen' => $row['last_seen'],
+					'host' => $row['host'],
+					'hits' => (int) $row['hits'],
 				),
-				$referrers
+				$sites
 			),
-			// Hits since the start that came with a referring site, and those without one (all time).
-			'referred'  => $referred,
-			'direct'    => max( 0, $all_time - $referred ),
+			'pages'     => array_map(
+				static fn( $row ) => array(
+					'host' => $row['host'],
+					'path' => $row['path'],
+					'hits' => (int) $row['hits'],
+				),
+				$pages
+			),
+			// Hits of the range without a referring site: typed in, bookmarked, from an app or a site that
+			// sends none.
+			'direct'    => max( 0, $sum( 'hits' ) - array_sum( array_map( 'intval', array_column( $sites, 'hits' ) ) ) ),
 		);
 	}
 
@@ -359,7 +402,7 @@ class Stats {
 	}
 
 	/**
-	 * Removes daily rows and referrers older than the retention.
+	 * Removes daily rows and referring pages older than the retention.
 	 *
 	 * @return int Rows removed.
 	 */
@@ -370,7 +413,7 @@ class Stats {
 		$since  = gmdate( 'Y-m-d', time() - $days * DAY_IN_SECONDS );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own tables, daily cron.
 		$removed  = (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE day < %s', $tables['stats'], $since ) );
-		$removed += (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE last_seen < %s', $tables['referrers'], $since . ' 00:00:00' ) );
+		$removed += (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE day < %s', $tables['pages'], $since ) );
 		$removed += (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE day < %s', $tables['breakdown'], $since ) );
 		// phpcs:enable
 		return $removed;
@@ -384,7 +427,7 @@ class Stats {
 		$tables = fair_redirect_tables();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- own tables, on request.
 		$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $tables['stats'] ) );
-		$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $tables['referrers'] ) );
+		$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $tables['pages'] ) );
 		$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $tables['breakdown'] ) );
 		// Hits per target of rotating short links; the counter of "in turn" only orders the next hits.
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE slot < %d', $tables['rotation'], Rotation::TURN ) );

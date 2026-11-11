@@ -386,13 +386,17 @@ class Test_Errors extends WP_UnitTestCase {
 				'target' => '/x',
 			)
 		);
-		for ( $i = 0; $i < Fair\Redirect\Stats::MAX_HOSTS + 5; $i++ ) {
-			Fair\Redirect\Stats::record( Redirect_Store::get( $id ), $this->context( array( 'referrer' => "https://site-$i.example/" ) ) );
+		for ( $i = 0; $i < Fair\Redirect\Stats::MAX_PAGES + 5; $i++ ) {
+			Fair\Redirect\Stats::record( Redirect_Store::get( $id ), $this->context( array( 'referrer' => "https://site.example/page-$i/" ) ) );
 		}
+		// A known page still counts after the limit.
+		Fair\Redirect\Stats::record( Redirect_Store::get( $id ), $this->context( array( 'referrer' => 'https://site.example/page-0/' ) ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- reads the test result.
-		$hosts = $wpdb->get_col( $wpdb->prepare( 'SELECT host FROM %i WHERE redirect_id = %d', fair_redirect_tables()['referrers'], $id ) );
-		$this->assertCount( Fair\Redirect\Stats::MAX_HOSTS + 1, $hosts );
-		$this->assertContains( 'other', $hosts );
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT host, path, hits FROM %i WHERE redirect_id = %d', fair_redirect_tables()['pages'], $id ), ARRAY_A );
+		$this->assertCount( Fair\Redirect\Stats::MAX_PAGES + 1, $rows );
+		$by_path = array_column( $rows, 'hits', 'path' );
+		$this->assertSame( '2', $by_path['/page-0/'] );
+		$this->assertSame( '5', array_column( $rows, 'hits', 'host' )['other'] );
 	}
 
 	public function test_the_statistics_count_every_referred_hit_beyond_the_top_ten(): void {
@@ -408,7 +412,11 @@ class Test_Errors extends WP_UnitTestCase {
 		Fair\Redirect\Stats::record( Redirect_Store::get( $id ), $this->context( array( 'referrer' => '' ) ) );
 		$stats = Fair\Redirect\Stats::for_redirect( $id );
 		$this->assertCount( 10, $stats['referrers'] );
-		$this->assertSame( 12, $stats['referred'], 'The panel shows the rest of the 13 hits as direct.' );
+		$this->assertSame( 12, $stats['referred'], 'The rest of the 13 hits counts as direct.' );
+		$today = gmdate( 'Y-m-d' );
+		$range = Fair\Redirect\Stats::range( 'redirect', $today, $today, array( $id ) );
+		$this->assertCount( 12, $range['sites'] );
+		$this->assertSame( 1, $range['direct'] );
 		$this->assertSame( 13, Redirect_Store::get( $id )['hits'] );
 	}
 
