@@ -30,7 +30,7 @@ WordPress 7.1 on PHP 8.2 with MariaDB in Docker, with this folder mounted read-o
 
 - Demo data for screenshots: `docker compose run --rm cli wp eval-file wp-content/plugins/fair-redirect/bin/demo-seed.php`. It deletes every post, page, redirect, 404 entry and statistic of the local site first and runs only when `WP_ENVIRONMENT_TYPE` is `local`.
 - Fair Redirect › Development shows the design tokens, components and patterns; the page exists only on a local site and never ships.
-- WP-CLI: `docker compose run --rm cli wp <command>`, for example `docker compose run --rm cli wp fair-redirect list`.
+- WP-CLI: `docker compose run --rm cli wp <command>`, for example `docker compose run --rm cli wp fair-redirect list --user=admin` (every `fair-redirect` subcommand needs a user who may manage redirects).
 - Watch mode: `pnpm dev` rebuilds on every change; reload the page to see it. It skips the PHP patch of the build, so run `pnpm build` before Plugin Check.
 - Debug log: `docker compose exec wordpress tail -f wp-content/debug.log`.
 - Stop: `docker compose down`. Start from scratch (deletes the database): `docker compose down -v`.

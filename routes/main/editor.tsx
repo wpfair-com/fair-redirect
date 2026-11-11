@@ -38,7 +38,7 @@ import {
 } from './labels';
 import { usePostSearch } from './post-search';
 import { StatsPanel } from './stats';
-import { DEFAULTS, loadSettings } from './settings';
+import { DEFAULTS, loadDisplaySettings } from './settings';
 
 type ConditionTypes = Record<
 	string,
@@ -416,9 +416,9 @@ export function Editor( {
 	}, [ open, isShort, types ] );
 
 	useEffect( () => {
-		// Only administrators may read the settings; for other roles the built-in default stays.
+		// Administrators read the settings, other roles the display settings of the page (#97).
 		if ( open && isShort && ! item ) {
-			loadSettings().then(
+			loadDisplaySettings().then(
 				( settings ) => setNofollowDefault( settings.short_nofollow ),
 				() => {}
 			);

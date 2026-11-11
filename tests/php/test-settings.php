@@ -110,6 +110,6 @@ class Test_Settings extends WP_UnitTestCase {
 		update_option( 'fair_redirect_settings', array( 'roles' => array() ) );
 		$this->assertFalse( get_role( 'editor' )->has_cap( 'fair_redirect_manage' ) );
 		$this->assertTrue( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
-		$this->assertSame( array( 'administrator' ), fair_redirect_get_settings()['roles'] );
+		$this->assertSame( array(), fair_redirect_get_settings()['roles'] );
 	}
 }

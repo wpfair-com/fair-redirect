@@ -51,7 +51,8 @@ function fair_redirect_settings_defaults(): array {
 		'check_external'  => false,
 		// Conditions (#63): where the country condition reads the visitor's country; none by default.
 		'country_source'  => 'none',
-		'roles'           => array( 'administrator' ),
+		// Roles besides administrators that get the capability (fair_redirect_sync_roles(), #97).
+		'roles'           => array(),
 		'delete_data'     => false,
 	);
 }
@@ -123,8 +124,12 @@ function fair_redirect_settings_schema(): array {
 				'enum' => array( 'none', 'cloudflare', 'cloudfront', 'vercel', 'appengine', 'geoip' ),
 			),
 			'roles'           => array(
-				'type'  => 'array',
-				'items' => array( 'type' => 'string' ),
+				'type'        => 'array',
+				'items'       => array(
+					'type' => 'string',
+					'enum' => array_keys( fair_redirect_assignable_roles() ),
+				),
+				'uniqueItems' => true,
 			),
 			'delete_data'     => $bool,
 		),
@@ -163,8 +168,10 @@ function fair_redirect_sanitize_settings( $value ): array {
 				$clean[ $key ] = $int;
 				break;
 			case 'array':
-				$roles         = array_values( array_intersect( array_map( 'strval', (array) $raw ), array_keys( wp_roles()->get_names() ) ) );
-				$clean[ $key ] = array_values( array_unique( array_merge( array( 'administrator' ), $roles ) ) );
+				// Assignable roles only, in their order: administrators always have the capability (schema.php),
+				// and a role that does not work in the admin never gets it (#97).
+				$items         = array_map( 'strval', array_filter( (array) $raw, 'is_scalar' ) );
+				$clean[ $key ] = array_values( array_intersect( $schema[ $key ]['items']['enum'], $items ) );
 				break;
 			default:
 				$clean[ $key ] = is_string( $raw ) ? $raw : $default;
@@ -225,17 +232,36 @@ add_action(
 	}
 );
 
-// The REST settings route checks the stored option against the schema, which allows no other keys: an option
-// saved before a key was renamed or removed (keep_data, 2026-11-05) would come back as null. It gets the
-// known keys, completed with defaults; the next save stores them that way.
+// The REST settings route checks the stored option against the schema, which allows no other keys and only
+// assignable roles: an option saved before a key was renamed or removed (keep_data, 2026-11-05), or with
+// `administrator` in the roles (before #97), would come back as null or be refused when sent back. It gets
+// the sanitized settings; the next save stores them that way.
 add_filter(
 	'rest_pre_get_setting',
 	static function ( $value, string $name ) {
-		return 'fair_redirect_settings' === $name ? array_intersect_key( fair_redirect_get_settings(), fair_redirect_settings_defaults() ) : $value;
+		return 'fair_redirect_settings' === $name ? fair_redirect_sanitize_settings( fair_redirect_get_settings() ) : $value;
 	},
 	10,
 	2
 );
+
+/**
+ * Roles that can get the capability through the setting, slug => name (untranslated): only roles that work
+ * in the admin (`edit_posts`), so members or customers who may log in never reach the redirects.
+ * Administrators always have it and are not listed. The "User role" condition lists every role
+ * (Conditions::types()); that is about visitors, not about who manages redirects (#97).
+ *
+ * @return array<string,string>
+ */
+function fair_redirect_assignable_roles(): array {
+	$roles = array();
+	foreach ( wp_roles()->role_objects as $slug => $role ) {
+		if ( 'administrator' !== $slug && $role->has_cap( 'edit_posts' ) ) {
+			$roles[ $slug ] = wp_roles()->role_names[ $slug ] ?? $slug;
+		}
+	}
+	return $roles;
+}
 
 /**
  * Gives the capability to the roles from the settings and takes it from the others. Administrators always
@@ -244,6 +270,9 @@ add_filter(
  * @param string[] $roles Roles that may manage redirects.
  */
 function fair_redirect_sync_roles( array $roles ): void {
+	// Whatever the caller passes (a stored value from before #97, a role that lost edit_posts since): only
+	// assignable roles get the capability.
+	$roles   = array_values( array_intersect( $roles, array_keys( fair_redirect_assignable_roles() ) ) );
 	$roles[] = 'administrator';
 	foreach ( wp_roles()->role_objects as $name => $role ) {
 		if ( in_array( $name, $roles, true ) ) {
@@ -276,6 +305,40 @@ add_action(
 	},
 	10,
 	2
+);
+
+/**
+ * The settings the admin page needs to show itself, for every user who may open it (#97). /wp/v2/settings
+ * needs manage_options; users with only the plugin's capability read these instead, so the short link
+ * drawer and the lists show the site's values, not the built-in defaults. Display settings only: never a
+ * key or anything a user without manage_options must not see.
+ *
+ * @return array<string,mixed>
+ */
+function fair_redirect_page_settings(): array {
+	return array_intersect_key( fair_redirect_get_settings(), array_flip( array( 'status_code', 'short_prefix', 'short_code', 'short_nofollow', 'short_sponsored', 'stats', 'log_404' ) ) );
+}
+
+// Embedded in the page as script module data (`wp-script-module-data-fair-redirect-wp-admin`).
+// phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- core hook named after the script module ID.
+add_filter(
+	'script_module_data_fair-redirect-wp-admin',
+	static function ( array $data ): array {
+		if ( current_user_can( 'fair_redirect_manage' ) ) {
+			$data['settings'] = fair_redirect_page_settings();
+		}
+		// The role choice on the Settings tab; only its users need the names.
+		if ( current_user_can( 'manage_options' ) ) {
+			$data['roles'] = array();
+			foreach ( fair_redirect_assignable_roles() as $value => $name ) {
+				$data['roles'][] = array(
+					'value' => $value,
+					'label' => translate_user_role( $name ),
+				);
+			}
+		}
+		return $data;
+	}
 );
 
 // The settings arrive with the page instead of after it, so the Settings tab shows no loading state.

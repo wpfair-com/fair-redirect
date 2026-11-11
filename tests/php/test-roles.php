@@ -1,0 +1,149 @@
+<?php
+/**
+ * Who may manage redirects (#97): only roles that work in the admin, administrators always, the page's
+ * display settings for users without manage_options, the capability in every WP-CLI subcommand.
+ *
+ * @package Fair\Redirect
+ */
+
+use Fair\Redirect\CLI;
+
+require_once __DIR__ . '/wp-cli-stub.php';
+require_once dirname( __DIR__, 2 ) . '/src/class-cli.php';
+
+/**
+ * Tests for the roles setting in src/settings.php, migration 8 and src/class-cli.php.
+ */
+class Test_Roles extends WP_UnitTestCase {
+
+	public function set_up(): void {
+		parent::set_up();
+		WP_CLI::$out = array();
+	}
+
+	public function tear_down(): void {
+		update_option( 'fair_redirect_settings', array( 'roles' => array() ) );
+		parent::tear_down();
+	}
+
+	public function test_only_roles_that_work_in_the_admin_are_offered(): void {
+		$roles = array_keys( fair_redirect_assignable_roles() );
+		$this->assertContains( 'editor', $roles );
+		$this->assertContains( 'contributor', $roles );
+		$this->assertNotContains( 'subscriber', $roles );
+		$this->assertNotContains( 'administrator', $roles );
+	}
+
+	public function test_a_subscriber_never_gets_the_capability(): void {
+		update_option( 'fair_redirect_settings', array( 'roles' => array( 'subscriber', 'administrator', 'author', 'editor', 'author' ) ) );
+		// In the order of the list, without administrator and subscriber.
+		$this->assertSame( array( 'editor', 'author' ), get_option( 'fair_redirect_settings' )['roles'] );
+		$this->assertFalse( get_role( 'subscriber' )->has_cap( 'fair_redirect_manage' ) );
+		$this->assertTrue( get_role( 'author' )->has_cap( 'fair_redirect_manage' ) );
+		$this->assertTrue( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
+
+		// Called directly with a role that may not have it (an old stored value): left out.
+		fair_redirect_sync_roles( array( 'subscriber', 'editor' ) );
+		$this->assertFalse( get_role( 'subscriber' )->has_cap( 'fair_redirect_manage' ) );
+		$this->assertTrue( get_role( 'editor' )->has_cap( 'fair_redirect_manage' ) );
+	}
+
+	public function test_rest_refuses_a_role_outside_the_list(): void {
+		global $wp_rest_server;
+		$wp_rest_server = new WP_REST_Server(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the REST test pattern of WordPress core.
+		do_action( 'rest_api_init', $wp_rest_server );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$send = static function ( array $roles ): WP_REST_Response {
+			$request = new WP_REST_Request( 'POST', '/wp/v2/settings' );
+			$request->set_header( 'Content-Type', 'application/json' );
+			$request->set_body( (string) wp_json_encode( array( 'fair_redirect_settings' => array( 'roles' => $roles ) + fair_redirect_get_settings() ) ) );
+			return rest_do_request( $request );
+		};
+		$this->assertSame( 400, $send( array( 'subscriber' ) )->get_status() );
+		$this->assertSame( 400, $send( array( 'administrator' ) )->get_status() );
+		$this->assertSame( 200, $send( array( 'editor' ) )->get_status() );
+		$this->assertSame( array( 'editor' ), fair_redirect_get_settings()['roles'] );
+	}
+
+	public function test_migration_8_cleans_the_stored_roles_and_takes_the_capability_away(): void {
+		global $wpdb;
+		// As saved before #97: administrator in the list, a subscriber with the capability.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- test setup, bypasses the sanitize callback on purpose.
+		$wpdb->replace(
+			$wpdb->options,
+			array(
+				'option_name'  => 'fair_redirect_settings',
+				'option_value' => maybe_serialize( array( 'roles' => array( 'administrator', 'subscriber' ) ) ),
+				'autoload'     => 'on',
+			)
+		);
+		wp_cache_delete( 'alloptions', 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
+		wp_cache_delete( 'fair_redirect_settings', 'options' );
+		$this->assertSame( array( 'administrator', 'subscriber' ), get_option( 'fair_redirect_settings' )['roles'], 'The old value is stored.' );
+		get_role( 'subscriber' )->add_cap( 'fair_redirect_manage' );
+
+		fair_redirect_migrations()[8]();
+		$this->assertSame( array(), get_option( 'fair_redirect_settings' )['roles'] );
+		$this->assertFalse( get_role( 'subscriber' )->has_cap( 'fair_redirect_manage' ) );
+		$this->assertTrue( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
+	}
+
+	public function test_the_page_carries_display_settings_and_roles_only_for_who_may_see_them(): void {
+		update_option(
+			'fair_redirect_settings',
+			array(
+				'short_nofollow' => false,
+				'roles'          => array( 'editor' ),
+			)
+		);
+		$data = static fn() => apply_filters( 'script_module_data_fair-redirect-wp-admin', array() ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- core hook named after the script module ID.
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$editor = $data();
+		$this->assertFalse( $editor['settings']['short_nofollow'] );
+		$this->assertSame( 'go', $editor['settings']['short_prefix'] );
+		$this->assertArrayNotHasKey( 'roles', $editor, 'Roles only for the Settings tab.' );
+		$this->assertArrayNotHasKey( 'country_source', $editor['settings'], 'Display settings only.' );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$this->assertSame( array(), $data() );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertNotContains( 'administrator', array_column( $data()['roles'], 'value' ) );
+		$this->assertContains( 'editor', array_column( $data()['roles'], 'value' ) );
+	}
+
+	public function test_every_cli_subcommand_needs_the_capability(): void {
+		wp_set_current_user( 0 );
+		$cli   = new CLI();
+		$calls = array(
+			'list_'       => array( array(), array() ),
+			'get'         => array( array( '1' ), array() ),
+			'add'         => array( array( '/a', '/b' ), array() ),
+			'update'      => array( array( '1' ), array() ),
+			'delete'      => array( array( '1' ) ),
+			'enable'      => array( array( '1' ) ),
+			'disable'     => array( array( '1' ) ),
+			'test'        => array( array( '/a' ) ),
+			'check'       => array( array(), array() ),
+			'import'      => array( array( 'redirection' ), array() ),
+			'export'      => array( array(), array() ),
+			'errors'      => array( array( 'clear' ), array() ),
+			'flush_cache' => array(),
+		);
+		foreach ( $calls as $method => $args ) {
+			try {
+				$cli->$method( ...$args );
+				$this->fail( "$method ran without the capability." );
+			} catch ( RuntimeException $e ) {
+				$this->assertStringContainsString( '--user=admin', $e->getMessage(), $method );
+			}
+		}
+		$this->assertSame( array(), WP_CLI::$out, 'Nothing ran.' );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$cli->flush_cache();
+		$this->assertStringStartsWith( 'Success: Cache rebuilt', WP_CLI::$out[0] );
+	}
+}

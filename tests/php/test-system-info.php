@@ -38,8 +38,9 @@ class Test_System_Info extends WP_UnitTestCase {
 		$this->assertSame( $settings['query_mode'], $support['query_mode'] );
 		$this->assertSame( 'set', $support['log_ignore'] );
 		$this->assertSame( 'set', $support['short_prefix'] );
-		// Roles have no enum in the schema (#97 decides the list), so they count as free text.
-		$this->assertSame( 'set', $support['roles'] );
+		// Roles are a list from an enum since #97: shown as they are.
+		$this->assertSame( $settings['roles'], $support['roles'] );
+		$this->assertSame( array( 'editor' ), fair_redirect_settings_for_support( array( 'roles' => array( 'editor' ) ) )['roles'] );
 		$this->assertSame( 'empty', fair_redirect_settings_for_support( array( 'log_ignore' => '' ) )['log_ignore'] );
 	}
 

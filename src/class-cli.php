@@ -20,10 +20,10 @@ defined( 'ABSPATH' ) || exit;
  *
  * ## EXAMPLES
  *
- *     wp fair-redirect add /old-page /new-page
- *     wp fair-redirect list --format=csv
- *     wp fair-redirect import redirection --dry-run
- *     wp fair-redirect export --format=htaccess > redirects.htaccess
+ *     wp fair-redirect add /old-page /new-page --user=admin
+ *     wp fair-redirect list --format=csv --user=admin
+ *     wp fair-redirect import redirection --dry-run --user=admin
+ *     wp fair-redirect export --format=htaccess --user=admin > redirects.htaccess
  */
 class CLI {
 
@@ -54,7 +54,7 @@ class CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp fair-redirect list --kind=short --format=json
+	 *     wp fair-redirect list --kind=short --format=json --user=admin
 	 *
 	 * @subcommand list
 	 *
@@ -62,6 +62,7 @@ class CLI {
 	 * @param array<string,string> $assoc_args Options.
 	 */
 	public function list_( array $args, array $assoc_args ): void {
+		self::check_user();
 		$rows = Redirect_Store::query(
 			array(
 				'kind'   => $assoc_args['kind'] ?? '',
@@ -90,6 +91,7 @@ class CLI {
 	 * @param array<string,string> $assoc_args Options.
 	 */
 	public function get( array $args, array $assoc_args ): void {
+		self::check_user();
 		$row = Redirect_Store::get( (int) $args[0] );
 		if ( ! $row ) {
 			WP_CLI::error( 'This redirect does not exist.' );
@@ -132,14 +134,15 @@ class CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp fair-redirect add /old /new --code=302
-	 *     wp fair-redirect add '/blog/*' '/news/*' --match=wildcard
-	 *     wp fair-redirect add partner https://example.com/?ref=1 --short
+	 *     wp fair-redirect add /old /new --code=302 --user=admin
+	 *     wp fair-redirect add '/blog/*' '/news/*' --match=wildcard --user=admin
+	 *     wp fair-redirect add partner https://example.com/?ref=1 --short --user=admin
 	 *
 	 * @param string[]             $args       Positional arguments.
 	 * @param array<string,string> $assoc_args Options.
 	 */
 	public function add( array $args, array $assoc_args ): void {
+		self::check_user();
 		$id = Redirect_Store::insert(
 			array_merge(
 				$this->data( $assoc_args ),
@@ -189,12 +192,13 @@ class CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp fair-redirect update 12 --target=/newer --code=308
+	 *     wp fair-redirect update 12 --target=/newer --code=308 --user=admin
 	 *
 	 * @param string[]             $args       Positional arguments.
 	 * @param array<string,string> $assoc_args Options.
 	 */
 	public function update( array $args, array $assoc_args ): void {
+		self::check_user();
 		$data = $this->data( $assoc_args );
 		foreach ( array( 'source', 'target' ) as $key ) {
 			if ( isset( $assoc_args[ $key ] ) ) {
@@ -240,6 +244,7 @@ class CLI {
 	 * @param string[] $args Positional arguments.
 	 */
 	public function delete( array $args ): void {
+		self::check_user();
 		WP_CLI::success( sprintf( 'Deleted %d redirects.', Redirect_Store::delete( array_map( 'intval', $args ) ) ) );
 	}
 
@@ -254,6 +259,7 @@ class CLI {
 	 * @param string[] $args Positional arguments.
 	 */
 	public function enable( array $args ): void {
+		self::check_user();
 		WP_CLI::success( sprintf( 'Turned on %d redirects.', Redirect_Store::set( array_map( 'intval', $args ), 'enabled', 1 ) ) );
 	}
 
@@ -268,6 +274,7 @@ class CLI {
 	 * @param string[] $args Positional arguments.
 	 */
 	public function disable( array $args ): void {
+		self::check_user();
 		WP_CLI::success( sprintf( 'Turned off %d redirects.', Redirect_Store::set( array_map( 'intval', $args ), 'enabled', 0 ) ) );
 	}
 
@@ -281,11 +288,12 @@ class CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp fair-redirect test /old-page
+	 *     wp fair-redirect test /old-page --user=admin
 	 *
 	 * @param string[] $args Positional arguments.
 	 */
 	public function test( array $args ): void {
+		self::check_user();
 		$trace = Health::trace( $args[0] );
 		foreach ( $trace['steps'] as $step ) {
 			WP_CLI::log( sprintf( '%s  --%d-->  %s  (redirect %d)', $step['url'], $step['code'], $step['target'] ? $step['target'] : '-', $step['id'] ) );
@@ -311,6 +319,7 @@ class CLI {
 	 * @param array<string,string> $assoc_args Options.
 	 */
 	public function check( array $args, array $assoc_args ): void {
+		self::check_user();
 		$problems = Health::problems();
 		if ( isset( $assoc_args['fix-chains'] ) ) {
 			foreach ( $problems as $problem ) {
@@ -346,14 +355,15 @@ class CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp fair-redirect import --list
-	 *     wp fair-redirect import rank-math --dry-run
-	 *     wp fair-redirect import redirects.csv
+	 *     wp fair-redirect import --list --user=admin
+	 *     wp fair-redirect import rank-math --dry-run --user=admin
+	 *     wp fair-redirect import redirects.csv --user=admin
 	 *
 	 * @param string[]             $args       Positional arguments.
 	 * @param array<string,string> $assoc_args Options.
 	 */
 	public function import( array $args, array $assoc_args ): void {
+		self::check_user();
 		if ( isset( $assoc_args['list'] ) || ! $args ) {
 			Utils\format_items( 'table', Importer::detect(), array( 'id', 'label', 'redirects', 'errors', 'imported' ) );
 			return;
@@ -405,13 +415,14 @@ class CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp fair-redirect export --format=nginx > redirects.conf
-	 *     wp fair-redirect export --format=htaccess --ids=12,14,15
+	 *     wp fair-redirect export --format=nginx --user=admin > redirects.conf
+	 *     wp fair-redirect export --format=htaccess --ids=12,14,15 --user=admin
 	 *
 	 * @param string[]             $args       Positional arguments.
 	 * @param array<string,string> $assoc_args Options.
 	 */
 	public function export( array $args, array $assoc_args ): void {
+		self::check_user();
 		$ids  = isset( $assoc_args['ids'] ) ? array_filter( array_map( 'absint', explode( ',', (string) $assoc_args['ids'] ) ) ) : array();
 		$file = Exporter::export( $assoc_args['format'] ?? 'csv', $ids );
 		WP_CLI::line( rtrim( $file['content'] ) );
@@ -439,8 +450,8 @@ class CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp fair-redirect 404 list --status=open
-	 *     wp fair-redirect 404 clear
+	 *     wp fair-redirect 404 list --status=open --user=admin
+	 *     wp fair-redirect 404 clear --user=admin
 	 *
 	 * @subcommand 404
 	 *
@@ -448,6 +459,7 @@ class CLI {
 	 * @param array<string,string> $assoc_args Options.
 	 */
 	public function errors( array $args, array $assoc_args ): void {
+		self::check_user();
 		$status = $assoc_args['status'] ?? '';
 		if ( 'clear' === $args[0] ) {
 			WP_CLI::success( sprintf( 'Deleted %d entries.', Error_Store::clear( $status ) ) );
@@ -462,6 +474,7 @@ class CLI {
 	 * @subcommand flush-cache
 	 */
 	public function flush_cache(): void {
+		self::check_user();
 		$cache = Redirect_Store::rebuild();
 		WP_CLI::success( sprintf( 'Cache rebuilt: %d exact, %d pattern redirects.', $cache['exact'], count( $cache['patterns'] ) ) );
 	}
@@ -561,5 +574,16 @@ class CLI {
 			$rows
 		);
 		Utils\format_items( $format, $rows, $fields );
+	}
+
+	/**
+	 * Like the admin page, every subcommand needs the capability (security.md, #97): run it with
+	 * `--user=<login>`. A policy, not a boundary: whoever has a shell can choose any user, but a script
+	 * without one no longer changes redirects by accident.
+	 */
+	private static function check_user(): void {
+		if ( ! current_user_can( 'fair_redirect_manage' ) ) {
+			WP_CLI::error( 'Run this command as a user who may manage redirects, for example with --user=admin.' );
+		}
 	}
 }

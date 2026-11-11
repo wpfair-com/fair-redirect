@@ -325,6 +325,15 @@ function fair_redirect_migrations(): array {
 		6 => 'fair_redirect_create_tables',
 		// Where in a post a link sits: an ACF field or block (#93).
 		7 => 'fair_redirect_create_tables',
+		// Only roles with edit_posts may get the capability (#97): the stored roles are cleaned (no
+		// administrator, no Subscriber) and the capability is taken from every other role right away.
+		8 => static function (): void {
+			$stored = get_option( 'fair_redirect_settings' );
+			if ( is_array( $stored ) ) {
+				update_option( 'fair_redirect_settings', fair_redirect_sanitize_settings( $stored ) );
+			}
+			fair_redirect_sync_roles( fair_redirect_get_settings()['roles'] );
+		},
 	);
 }
 
@@ -357,7 +366,8 @@ function fair_redirect_activate( bool $network_wide = false ): void {
 		// Uninstall drops the trace table even when the data is kept; a reinstall creates it again
 		// (dbDelta leaves existing tables as they are).
 		fair_redirect_create_tables();
-		// Uninstall takes the capability away even when the data is kept; a reinstall gives it back.
+		// The roles of the settings, also after a reinstall that kept them (uninstall removes the capability
+		// only with the data).
 		fair_redirect_sync_roles( fair_redirect_get_settings()['roles'] );
 		Fair\Redirect\Onboarding::activated();
 		if ( is_multisite() ) {

@@ -1294,3 +1294,69 @@ test( 'a further target of a rotation gets https:// with one click too (#104)', 
 		)
 	);
 } );
+
+/** Puts the script module data src/settings.php embeds into the page. */
+const embed = ( data: object ) => {
+	const script = document.createElement( 'script' );
+	script.type = 'application/json';
+	script.id = 'wp-script-module-data-fair-redirect-wp-admin';
+	script.text = JSON.stringify( data );
+	document.body.appendChild( script );
+	return () => script.remove();
+};
+
+test( 'access offers the roles sent with the page, administrators fixed (#97)', async () => {
+	const remove = embed( {
+		roles: [
+			{ value: 'editor', label: 'Editor' },
+			{ value: 'author', label: 'Author' },
+		],
+	} );
+	try {
+		open( 'settings' );
+		const admin = await screen.findByRole( 'checkbox', {
+			name: 'Administrator',
+		} );
+		expect( admin.getAttribute( 'aria-checked' ) ?? '' ).not.toBe(
+			'false'
+		);
+		expect(
+			screen.queryByRole( 'checkbox', { name: 'Subscriber' } )
+		).toBeNull();
+		fireEvent.click( screen.getByRole( 'checkbox', { name: 'Author' } ) );
+		fireEvent.click( screen.getByRole( 'checkbox', { name: 'Editor' } ) );
+		fireEvent.click(
+			screen.getByRole( 'button', { name: 'Save changes' } )
+		);
+		// In the order of the list, without administrator.
+		await waitFor( () =>
+			expect( stored.roles ).toEqual( [ 'editor', 'author' ] )
+		);
+	} finally {
+		remove();
+	}
+} );
+
+test( 'without manage_options the short link drawer uses the settings sent with the page (#97)', async () => {
+	const remove = embed( {
+		settings: { short_prefix: 'go', short_nofollow: false },
+	} );
+	settingsDenied = true;
+	try {
+		open( 'links' );
+		await screen.findByText( /\/go\/partner/ );
+		fireEvent.click(
+			screen.getAllByRole( 'button', { name: 'Create short link' } )[ 0 ]
+		);
+		await screen.findByRole( 'dialog' );
+		await waitFor( () =>
+			expect(
+				screen
+					.getByRole( 'switch', { name: 'Hide from search engines' } )
+					.getAttribute( 'aria-checked' )
+			).toBe( 'false' )
+		);
+	} finally {
+		remove();
+	}
+} );

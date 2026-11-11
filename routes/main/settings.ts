@@ -63,7 +63,8 @@ export const DEFAULTS: Settings = {
 	check_targets: false,
 	check_links: false,
 	check_external: false,
-	roles: [ 'administrator' ],
+	// Roles besides administrators (src/settings.php, #97).
+	roles: [],
 	delete_data: false,
 };
 
@@ -91,6 +92,56 @@ export async function loadSettings(): Promise< Settings > {
 	const response = await apiFetch< Response >( { path: PATH } );
 	return fromStored( response.fair_redirect_settings );
 }
+
+/**
+ * Whether a request failed because the user may not do it. /wp/v2/settings needs manage_options, the page
+ * only `fair_redirect_manage`; such users get no Settings tab.
+ *
+ * @param error Error thrown by apiFetch.
+ */
+export const isForbidden = ( error: unknown ): boolean =>
+	[ 401, 403 ].includes(
+		( error as { data?: { status?: number } } )?.data?.status ?? 0
+	);
+
+/** The data src/settings.php embeds in the page as script module data. */
+function pageData(): {
+	settings?: Partial< StoredSettings >;
+	roles?: { value: string; label: string }[];
+} {
+	const container = document.querySelector(
+		'script[id="wp-script-module-data-fair-redirect-wp-admin"]'
+	);
+	if ( container instanceof HTMLScriptElement ) {
+		try {
+			return JSON.parse( container.text );
+		} catch {}
+	}
+	return {};
+}
+
+/** Roles the Settings tab offers for the capability (src/settings.php), without administrators (#97). */
+export const assignableRoles = (): { value: string; label: string }[] =>
+	pageData().roles ?? [];
+
+/**
+ * The display settings the page embeds for users who may open it but not read /wp/v2/settings
+ * (`fair_redirect_page_settings()`), on top of the defaults (#97).
+ */
+export const pageSettings = (): Settings =>
+	fromStored( { ...toStored( DEFAULTS ), ...pageData().settings } );
+
+/**
+ * The settings as far as the user may read them: all of them with manage_options, the display settings
+ * of the page otherwise (#97).
+ */
+export const loadDisplaySettings = (): Promise< Settings > =>
+	loadSettings().catch( ( error ) => {
+		if ( isForbidden( error ) ) {
+			return pageSettings();
+		}
+		throw error;
+	} );
 
 /** Stores the settings and returns what WordPress saved. */
 export async function saveSettings( settings: Settings ): Promise< Settings > {

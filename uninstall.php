@@ -17,9 +17,6 @@ $fair_redirect_uninstall_site = static function (): void {
 	wp_clear_scheduled_hook( 'fair_redirect_target_check_more' );
 	wp_clear_scheduled_hook( 'fair_redirect_link_scan' );
 	wp_clear_scheduled_hook( 'fair_redirect_link_scan_more' );
-	foreach ( wp_roles()->role_objects as $role ) {
-		$role->remove_cap( 'fair_redirect_manage' );
-	}
 	delete_option( 'fair_redirect_patterns' );
 	delete_option( 'fair_redirect_onboarding' );
 	delete_option( 'fair_redirect_dismissed' );
@@ -45,6 +42,10 @@ $fair_redirect_uninstall_site = static function (): void {
 	}
 	delete_option( 'fair_redirect_db_version' );
 	delete_option( 'fair_redirect_settings' );
+	// The capability goes with the data (security.md); kept, a reinstall finds the roles as they were.
+	foreach ( wp_roles()->role_objects as $role ) {
+		$role->remove_cap( 'fair_redirect_manage' );
+	}
 };
 
 if ( is_multisite() ) {
