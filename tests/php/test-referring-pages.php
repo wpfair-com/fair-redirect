@@ -32,6 +32,8 @@ class Test_Referring_Pages extends WP_UnitTestCase {
 		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/a8F3k2%2BQ9xLmPzAb/done' ), 'Short base64 with +.' );
 		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/a8F3k2%2FQ9xLmPzAb/done' ), 'Short base64 with an encoded slash.' );
 		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/a8F3k2+Q9xLmPzAb/done' ), 'A plain + too.' );
+		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/a8F3k2~Q9xLmPzAb/done' ), 'A ~ does not split a token.' );
+		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/a8F3k2%7EQ9xLmPzAb/done' ), 'Nor an encoded one.' );
 		foreach ( array(
 			'/2026-sommer-aktion-berlin-mitte/',
 			'/iphone15-pro-max-angebot/',
