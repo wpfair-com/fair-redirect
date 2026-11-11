@@ -346,6 +346,9 @@
 .fair-row-title__button {
 	min-width: 0;
 	text-align: start;
+	// A long source or short link wraps instead of widening the table past its card (#137).
+	white-space: normal;
+	overflow-wrap: anywhere;
 	color: var(--wpds-color-foreground-interactive-neutral);
 	cursor: pointer;
 
