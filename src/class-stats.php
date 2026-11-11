@@ -197,10 +197,11 @@ class Stats {
 	 */
 	private static function token( string $segment ): bool {
 		$decoded = rawurldecode( $segment );
-		if ( strlen( $decoded ) < 8 || ! preg_match( '/^[A-Za-z0-9._~+=-]+$/', $decoded ) ) {
+		// Base64 has + / = in it; an encoded slash (%2F) belongs to the segment, not to the path.
+		if ( strlen( $decoded ) < 8 || ! preg_match( '#^[A-Za-z0-9._~+=/-]+$#', $decoded ) ) {
 			return false;
 		}
-		foreach ( preg_split( '/[-_.]+/', $decoded ) as $part ) {
+		foreach ( preg_split( '#[-_./+=]+#', $decoded ) as $part ) {
 			$digits = preg_match_all( '/\d/', $part );
 			if ( ( strlen( $part ) >= 8 && $digits >= 3 && preg_match( '/[A-Za-z]/', $part ) ) || ( strlen( $part ) >= 12 && strlen( $part ) === $digits ) ) {
 				return true;

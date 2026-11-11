@@ -27,6 +27,8 @@ class Test_Referring_Pages extends WP_UnitTestCase {
 		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/a8F3k2Q9x7Lm4Pz1Rt6Yw0/done' ), 'A token in the path is masked.' );
 		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/a8F3k2Q9x7-Lm4Pz1Rt6Yw0/done' ), 'Also a URL-safe one with a hyphen.' );
 		$this->assertSame( '/order/***/', $path( 'https://shop.example/order/202611110123456/' ), 'A long number.' );
+		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/a8F3k2Q9%2Fx7Lm4Pz1Rt6Yw0/done' ), 'Base64 with an encoded slash.' );
+		$this->assertSame( '/reset/***/done', $path( 'https://shop.example/reset/Zm9vYmFy%2BYmF6cXV4MTIzNDU2Nzg5%3D/done' ), 'Base64 with + and =.' );
 		foreach ( array(
 			'/2026-sommer-aktion-berlin-mitte/',
 			'/iphone15-pro-max-angebot/',
