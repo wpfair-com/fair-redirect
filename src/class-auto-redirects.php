@@ -28,6 +28,13 @@ class Auto_Redirects {
 	private static array $old_posts = array();
 
 	/**
+	 * Slug of the edited post before the update, as WordPress stores it in `_wp_old_slug` when it changes.
+	 *
+	 * @var string
+	 */
+	private static string $old_slug = '';
+
+	/**
 	 * Paths of terms before the update, term ID => path.
 	 *
 	 * @var array<int,string>
@@ -82,6 +89,7 @@ class Auto_Redirects {
 			return;
 		}
 		self::$old_posts[ $post->ID ] = self::path( (string) get_permalink( $post ) );
+		self::$old_slug               = (string) $post->post_name;
 		if ( is_post_type_hierarchical( $post->post_type ) ) {
 			$parents = array( $post->ID );
 			for ( $depth = 0; $depth < 5 && $parents; $depth++ ) {
@@ -117,26 +125,42 @@ class Auto_Redirects {
 			return;
 		}
 		$old_paths       = self::$old_posts;
+		$old_slug        = self::$old_slug;
 		self::$old_posts = array();
+		self::$old_slug  = '';
 		if ( 'publish' !== $after->post_status || 'publish' !== $before->post_status ) {
 			return;
 		}
 		$created = array();
+		$moved   = array();
+		$slugs   = array();
 		foreach ( $old_paths as $id => $old ) {
 			clean_post_cache( $id );
-			$new = self::path( (string) get_permalink( $id ) );
-			$new = self::create( $old, $new, 'post', (int) $id );
-			if ( $new ) {
-				$created[] = $new;
+			$path     = self::path( (string) get_permalink( $id ) );
+			$redirect = self::create( $old, $path, 'post', (int) $id );
+			if ( $redirect ) {
+				$created[] = $redirect;
+				// The exact old slug of the edited post, for Remove redirect (#109); a date that changed too
+				// would make it hard to find again from the old path.
+				if ( $id === $post_id && $old_slug !== $after->post_name && '' !== $old_slug ) {
+					$slugs[ $redirect ] = $old_slug;
+				}
+				// The edited post first: the notice names its old and new URL (#109).
+				$moved[ $id === $post_id ? 0 : count( $moved ) + 1 ] = array( $old, $path );
 			}
 		}
 		if ( $created ) {
+			ksort( $moved );
+			$first = reset( $moved );
 			// The notice remembers exactly these redirects, so Undo removes this change and nothing else.
 			self::remember_notice(
 				array(
 					'type'  => 'created',
 					'count' => count( $created ),
 					'ids'   => $created,
+					'from'  => $first[0],
+					'to'    => $first[1],
+					'slugs' => $slugs,
 				)
 			);
 		}
@@ -283,26 +307,58 @@ class Auto_Redirects {
 	 */
 	public static function describe( array $notice ): array {
 		if ( 'created' === $notice['type'] ) {
-			return array(
-				'message' => sprintf(
+			$count = (int) $notice['count'];
+			if ( isset( $notice['from'], $notice['to'] ) ) {
+				// Both URLs, so the user sees what happened (#109); pages below a renamed page move along.
+				$message = 1 === $count ? sprintf(
+					/* translators: 1: old path, 2: new path */
+					__( '%1$s now redirects to %2$s.', 'fair-redirect' ),
+					$notice['from'],
+					$notice['to']
+				) : sprintf(
+					/* translators: 1: old path, 2: new path, 3: number of pages below it */
+					_n( '%1$s now redirects to %2$s, and %3$d page below it too.', '%1$s now redirects to %2$s, and %3$d pages below it too.', $count - 1, 'fair-redirect' ),
+					$notice['from'],
+					$notice['to'],
+					$count - 1
+				);
+			} else {
+				// A notice stored before the URLs were kept.
+				$message = sprintf(
 					/* translators: %d: number of redirects */
-					_n( 'The URL changed, so Fair Redirect created %d redirect from the old URL.', 'The URL changed, so Fair Redirect created %d redirects from the old URLs.', (int) $notice['count'], 'fair-redirect' ),
-					(int) $notice['count']
-				),
+					_n( 'The URL changed, so Fair Redirect created %d redirect from the old URL.', 'The URL changed, so Fair Redirect created %d redirects from the old URLs.', $count, 'fair-redirect' ),
+					$count
+				);
+			}
+			return array(
+				'message' => $message,
 				'actions' => array(
 					array(
-						'label' => __( 'Undo', 'fair-redirect' ),
+						// Not "Undo": the URL stays changed, only the redirect goes.
+						'label' => _n( 'Remove redirect', 'Remove redirects', $count, 'fair-redirect' ),
 						// add_query_arg(), not wp_nonce_url(): its &amp; breaks the link in the block editor.
 						'url'   => add_query_arg(
 							array(
 								'action'   => 'fair_redirect_undo',
 								'ids'      => implode( ',', array_map( 'intval', (array) ( $notice['ids'] ?? array() ) ) ),
+								'slugs'    => array_map( 'rawurlencode', (array) ( $notice['slugs'] ?? array() ) ),
 								'_wpnonce' => wp_create_nonce( 'fair_redirect_undo' ),
 							),
 							admin_url( 'admin-post.php' )
 						),
 					),
 				),
+			);
+		}
+		if ( 'still' === $notice['type'] ) {
+			return array(
+				'message' => sprintf(
+					/* translators: 1: old path, 2: path WordPress sends it to */
+					__( 'The redirect is removed, but WordPress itself still sends %1$s to %2$s: for a missing URL it guesses a page with a similar one.', 'fair-redirect' ),
+					$notice['path'],
+					$notice['to']
+				),
+				'actions' => array( self::gone_action( (string) $notice['path'] ) ),
 			);
 		}
 		return array(
@@ -317,17 +373,27 @@ class Auto_Redirects {
 					'label' => __( 'Create redirect', 'fair-redirect' ),
 					'url'   => admin_url( 'admin.php?page=fair-redirect-wp-admin&tab=redirects&source=' . rawurlencode( $notice['path'] ) ),
 				),
+				self::gone_action( (string) $notice['path'] ),
+			),
+		);
+	}
+
+	/**
+	 * The action "Mark as gone (410)" for a path: a 410 answers before WordPress redirects or guesses.
+	 *
+	 * @param string $path Path.
+	 * @return array{label: string, url: string}
+	 */
+	private static function gone_action( string $path ): array {
+		return array(
+			'label' => __( 'Mark as gone (410)', 'fair-redirect' ),
+			'url'   => add_query_arg(
 				array(
-					'label' => __( 'Mark as gone (410)', 'fair-redirect' ),
-					'url'   => add_query_arg(
-						array(
-							'action'   => 'fair_redirect_gone',
-							'path'     => rawurlencode( $notice['path'] ),
-							'_wpnonce' => wp_create_nonce( 'fair_redirect_gone' ),
-						),
-						admin_url( 'admin-post.php' )
-					),
+					'action'   => 'fair_redirect_gone',
+					'path'     => rawurlencode( $path ),
+					'_wpnonce' => wp_create_nonce( 'fair_redirect_gone' ),
 				),
+				admin_url( 'admin-post.php' )
 			),
 		);
 	}
@@ -361,27 +427,103 @@ class Auto_Redirects {
 		if ( ! current_user_can( 'fair_redirect_manage' ) ) {
 			wp_die( esc_html__( 'You are not allowed to manage redirects.', 'fair-redirect' ), 403 );
 		}
-		$ids = isset( $_GET['ids'] ) ? array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $_GET['ids'] ) ) ) ) : array();
-		self::undo_for( $ids );
+		$ids   = isset( $_GET['ids'] ) ? array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $_GET['ids'] ) ) ) ) : array();
+		$slugs = array();
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each key is cast, each value checked against the characters of a slug below.
+		foreach ( isset( $_GET['slugs'] ) && is_array( $_GET['slugs'] ) ? wp_unslash( $_GET['slugs'] ) : array() as $id => $slug ) {
+			// A stored slug: lower case letters, digits, hyphens, underscores and percent-encoded bytes.
+			if ( is_string( $slug ) && preg_match( '/^[a-z0-9_%-]{1,200}$/', $slug ) ) {
+				$slugs[ absint( $id ) ] = $slug;
+			}
+		}
+		$paths = array();
+		foreach ( $ids as $id ) {
+			$row = Redirect_Store::get( $id );
+			if ( $row && 'auto' === $row['origin'] ) {
+				$paths[] = Path::stored( (string) $row['source'] )['path'];
+			}
+		}
+		self::undo_for( $ids, $slugs );
+		self::still_redirected( $paths );
 		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
 		exit;
 	}
 
 	/**
-	 * Deletes the automatic redirects of one change; other redirects among the IDs stay.
+	 * After Remove redirect: an old URL that still leads somewhere gets a notice that says why (#109).
+	 * WordPress guesses a post with a similar URL for a missing one (redirect_guess_404_permalink(), so
+	 * /issue-new/ can lead to /issue-new-2/); that is WordPress, for every missing URL. Asked like the link
+	 * scan does; when the site cannot ask itself, nothing is said.
 	 *
-	 * @param int[] $ids Redirect IDs from the notice.
+	 * @param string[] $paths Old paths whose redirect was removed.
+	 * @return int Notices left.
+	 */
+	public static function still_redirected( array $paths ): int {
+		$left = 0;
+		foreach ( array_slice( $paths, 0, 5 ) as $path ) {
+			$answer = Link_Scan::internal( Path::absolute( Path::encode( $path ) ) );
+			if ( $answer['status'] >= 300 && $answer['status'] < 400 && '' !== $answer['location'] ) {
+				self::remember_notice(
+					array(
+						'type' => 'still',
+						'path' => $path,
+						'to'   => self::path( $answer['location'] ),
+					)
+				);
+				++$left;
+			}
+		}
+		return $left;
+	}
+
+	/**
+	 * Deletes the automatic redirects of one change; other redirects among the IDs stay. WordPress keeps the
+	 * old slug of a post in `_wp_old_slug` and redirects from it itself (wp_old_slug_redirect()), so the
+	 * old URL would still lead to the post; that slug goes too, and the old URL answers 404 (#109).
+	 *
+	 * @param int[]              $ids   Redirect IDs from the notice.
+	 * @param array<int, string> $slugs Old slug per redirect ID, as the notice remembered it.
 	 * @return int Redirects deleted.
 	 */
-	public static function undo_for( array $ids ): int {
+	public static function undo_for( array $ids, array $slugs = array() ): int {
 		$auto = array();
 		foreach ( array_filter( array_map( 'intval', $ids ) ) as $id ) {
 			$row = Redirect_Store::get( $id );
 			if ( $row && 'auto' === $row['origin'] ) {
 				$auto[] = $id;
+				if ( 'post' === $row['target_type'] ) {
+					if ( isset( $slugs[ $id ] ) ) {
+						delete_post_meta( (int) $row['target_id'], '_wp_old_slug', $slugs[ $id ] );
+					}
+					// A notice from before the slug was remembered, or a post below a renamed page.
+					self::forget_old_slug( (int) $row['target_id'], Path::stored( (string) $row['source'] )['path'] );
+				}
 			}
 		}
 		return Redirect_Store::delete( $auto );
+	}
+
+	/**
+	 * Removes the old slug WordPress keeps for a post when it led to the given old path; the fallback when the
+	 * notice did not remember the slug. The slug is not read from the path: it is stored encoded
+	 * (`%e6%9d%b1…` for 東京), and a permalink can end in `.html`. Each stored old slug is put into the post's
+	 * current permalink instead and compared with the path (a date that changed too is not found this way).
+	 *
+	 * @param int    $post_id  Post ID.
+	 * @param string $old_path Old path, as the automatic redirect stored it.
+	 */
+	private static function forget_old_slug( int $post_id, string $old_path ): void {
+		$post = get_post( $post_id );
+		if ( ! $post ) {
+			return;
+		}
+		foreach ( array_unique( array_map( 'strval', (array) get_post_meta( $post_id, '_wp_old_slug', false ) ) ) as $slug ) {
+			$old            = clone $post;
+			$old->post_name = $slug;
+			if ( Path::key( self::path( (string) get_permalink( $old ) ), true, true ) === Path::key( $old_path, true, true ) ) {
+				delete_post_meta( $post_id, '_wp_old_slug', $slug );
+			}
+		}
 	}
 
 	/**

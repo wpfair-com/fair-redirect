@@ -110,25 +110,24 @@ msgid "Settings"
 msgstr "Ajustes"
 
 #. translators: %d: number of redirects
-#: src/class-auto-redirects.php:289
+#: src/class-auto-redirects.php:329
 #, php-format
 msgid "The URL changed, so Fair Redirect created %d redirect from the old URL."
 msgid_plural "The URL changed, so Fair Redirect created %d redirects from the old URLs."
 msgstr[0] "La URL ha cambiado, así que Fair Redirect ha creado %d redirección desde la URL antigua."
 msgstr[1] "La URL ha cambiado, así que Fair Redirect ha creado %d redirecciones desde las URL antiguas."
 
-#: src/class-auto-redirects.php:294
 #: build/routes/main/content.js:68013
 msgid "Undo"
 msgstr "Deshacer"
 
 #. translators: 1: post title, 2: path
-#: src/class-auto-redirects.php:311
+#: src/class-auto-redirects.php:367
 #, php-format
 msgid "\"%1$s\" is no longer published, so %2$s will end in a 404 error."
 msgstr "\"%1$s\" ya no está publicado, así que %2$s terminará en un error 404."
 
-#: src/class-auto-redirects.php:317
+#: src/class-auto-redirects.php:373
 #: build/routes/main/content.js:67894
 #: build/routes/main/content.js:71609
 #: build/routes/main/content.js:73690
@@ -136,12 +135,12 @@ msgstr "\"%1$s\" ya no está publicado, así que %2$s terminará en un error 404
 msgid "Create redirect"
 msgstr "Crear redirección"
 
-#: src/class-auto-redirects.php:321
+#: src/class-auto-redirects.php:389
 msgid "Mark as gone (410)"
 msgstr "Marcar como eliminado (410)"
 
-#: src/class-auto-redirects.php:362
-#: src/class-auto-redirects.php:393
+#: src/class-auto-redirects.php:428
+#: src/class-auto-redirects.php:535
 #: src/class-onboarding.php:204
 #: src/rest/class-controller.php:38
 msgid "You are not allowed to manage redirects."
@@ -3680,3 +3679,29 @@ msgstr "Al borrar Fair Redirect en la pantalla de plugins, sus redirecciones, en
 #: build/routes/main/content.js:74673
 msgid "While Fair Redirect is deactivated, its redirects and short links do not work. To keep them without the plugin, export them for your web server under Tools, Export."
 msgstr "Mientras Fair Redirect está desactivado, sus redirecciones y enlaces cortos no funcionan. Para conservarlos sin el plugin, expórtalos para tu servidor web en Herramientas, Exportar."
+
+#. translators: 1: old path, 2: new path
+#: src/class-auto-redirects.php:315
+#, php-format
+msgid "%1$s now redirects to %2$s."
+msgstr "%1$s ahora redirige a %2$s."
+
+#. translators: 1: old path, 2: new path, 3: number of pages below it
+#: src/class-auto-redirects.php:320
+#, php-format
+msgid "%1$s now redirects to %2$s, and %3$d page below it too."
+msgid_plural "%1$s now redirects to %2$s, and %3$d pages below it too."
+msgstr[0] "%1$s ahora redirige a %2$s, y también %3$d página que cuelga de ella."
+msgstr[1] "%1$s ahora redirige a %2$s, y también %3$d páginas que cuelgan de ella."
+
+#: src/class-auto-redirects.php:338
+msgid "Remove redirect"
+msgid_plural "Remove redirects"
+msgstr[0] "Quitar redirección"
+msgstr[1] "Quitar redirecciones"
+
+#. translators: 1: old path, 2: path WordPress sends it to
+#: src/class-auto-redirects.php:357
+#, php-format
+msgid "The redirect is removed, but WordPress itself still sends %1$s to %2$s: for a missing URL it guesses a page with a similar one."
+msgstr "La redirección se ha quitado, pero WordPress sigue enviando %1$s a %2$s por su cuenta: para una URL que falta, adivina una página con una URL parecida."
