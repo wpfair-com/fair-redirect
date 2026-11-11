@@ -325,12 +325,15 @@ export function Bars( { rows }: { rows: { label: string; hits: number }[] } ) {
  * @param kind redirect or short: the tab of the statistics page.
  * @param id   Only this link.
  */
-export const statsUrl = ( kind: Redirect[ 'kind' ], id?: number ): string => {
+export const statsUrl = ( kind?: Redirect[ 'kind' ], id?: number ): string => {
 	const url = new URL( window.location.href );
 	url.search = '';
 	url.hash = '';
 	url.searchParams.set( 'page', 'fair-redirect-stats-wp-admin' );
-	url.searchParams.set( 'tab', kind === 'short' ? 'links' : 'redirects' );
+	// Without a kind the page opens on its first tab.
+	if ( kind ) {
+		url.searchParams.set( 'tab', kind === 'short' ? 'links' : 'redirects' );
+	}
 	if ( id ) {
 		url.searchParams.set( 'link', String( id ) );
 	}

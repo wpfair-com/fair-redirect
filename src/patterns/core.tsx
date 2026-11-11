@@ -72,6 +72,11 @@ export type PluginTab = {
 	footer?: ReactNode;
 	/** "narrow" (forms, settings) or "full" (tables, lists). */
 	width?: 'narrow' | 'full';
+	/**
+	 * Another admin page shown as a tab (Statistics): it has no content here, choosing it opens the page.
+	 * Unsaved changes of the current tab ask first, as for any tab.
+	 */
+	href?: string;
 	/** Unsaved changes: switching to another tab asks first (design.md, #111). */
 	dirty?: boolean;
 	/** Drops the unsaved changes when the user chooses "Discard changes" on switching. */
@@ -80,6 +85,11 @@ export type PluginTab = {
 
 /** Help link on the right of the tab bar, e.g. Documentation or Support. Opens in a new tab. */
 export type PluginLink = { label: string; href: string };
+
+/** Leaves the page for a tab with `href`; an object so tests can watch it. */
+export const pageNavigation = {
+	go: ( url: string ) => window.location.assign( url ),
+};
 
 /**
  * Frame of every plugin page: header (title, badges, actions) → tabs → scrolling content → optional footer.
@@ -102,7 +112,7 @@ export function PluginPage( {
 	const [ active, setActive ] = useState( () =>
 		readTab(
 			window.location.search,
-			tabs.map( ( tab ) => tab.id )
+			tabs.filter( ( tab ) => ! tab.href ).map( ( tab ) => tab.id )
 		)
 	);
 	const current = tabs.find( ( tab ) => tab.id === active ) ?? tabs[ 0 ];
@@ -124,6 +134,11 @@ export function PluginPage( {
 
 	// Keep the tab in the URL (?tab=…, #group) so reloads and links open the same tab and group.
 	const open = ( id: string, group?: string ) => {
+		const page = tabs.find( ( tab ) => tab.id === id )?.href;
+		if ( page ) {
+			pageNavigation.go( page );
+			return;
+		}
 		setActive( id );
 		const url = new URL( window.location.href );
 		url.searchParams.set( 'tab', id );
@@ -195,6 +210,8 @@ export function PluginPage( {
 							<SettingsNav />
 							{ /* One tab has no tab list, so its content is a plain region, not an orphaned tab panel. */ }
 							{ tabs.length > 1 ? (
+								// Every tab needs its panel (@wordpress/ui); a tab with `href` gets an empty one,
+								// never shown, since choosing it leaves the page.
 								tabs.map( ( tab ) => (
 									<Tabs.Panel
 										key={ tab.id }
