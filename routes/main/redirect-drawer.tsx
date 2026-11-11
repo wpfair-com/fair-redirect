@@ -15,7 +15,12 @@ import {
 	Text,
 	VisuallyHidden,
 } from '@wordpress/ui';
-import { errorMessage, SkeletonBlock } from '../../src/patterns';
+import {
+	errorMessage,
+	SkeletonBlock,
+	useDiscardGuard,
+	useLeaveWarning,
+} from '../../src/patterns';
 import { targetFix } from './api';
 import type { Suggestion } from './api';
 import { usePostSearch, type PostResult } from './post-search';
@@ -57,6 +62,10 @@ export function RedirectDrawer( {
 	// The corrected target the server offers with the error (#104).
 	const [ fix, setFix ] = useState< ReturnType< typeof targetFix > >( null );
 	const key = urls.join( '\n' );
+	// A typed or picked target is a change: closing asks first, leaving the page warns (#111).
+	const dirty = urls.length > 0 && '' !== target.trim();
+	const guard = useDiscardGuard( dirty, onClose );
+	useLeaveWarning( dirty );
 	const single = urls.length === 1 && !! loadSuggestions;
 	const searching = search.trim().length >= 2;
 
@@ -114,7 +123,7 @@ export function RedirectDrawer( {
 		<Drawer.Root
 			swipeDirection="right"
 			open={ urls.length > 0 }
-			onOpenChange={ ( next ) => ! next && onClose() }
+			onOpenChange={ ( next ) => ! next && ! saving && guard.request() }
 		>
 			<Drawer.Popup size="medium">
 				<Drawer.Header>
@@ -310,6 +319,7 @@ export function RedirectDrawer( {
 					</Stack>
 				</Drawer.Content>
 			</Drawer.Popup>
+			{ guard.dialog }
 		</Drawer.Root>
 	);
 }

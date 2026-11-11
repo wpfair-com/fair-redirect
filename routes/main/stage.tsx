@@ -123,6 +123,9 @@ function Main() {
 				/>
 			),
 			width: 'narrow',
+			// Not while saving: the save decides, and a discard then would undo what the server stored.
+			dirty: form.changes > 0 && ! form.saving,
+			onDiscard: form.discard,
 			footer: (
 				<SaveBar
 					changes={ form.changes }

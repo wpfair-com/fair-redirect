@@ -26,6 +26,7 @@ import {
 	SkeletonBlock,
 	ToggleRow,
 	useCached,
+	useLeaveWarning,
 	ViewState,
 } from '../../src/patterns';
 import { api, NS } from './api';
@@ -233,6 +234,9 @@ export function useSettingsForm( onChanged: () => void ) {
 			setMoving( null );
 		}
 	};
+
+	// Leaving the page with unsaved settings asks first (#111); switching tabs keeps the draft.
+	useLeaveWarning( countChanges( saved, draft ) > 0 );
 
 	return {
 		state,

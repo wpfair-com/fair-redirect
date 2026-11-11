@@ -18,6 +18,8 @@ export type ConfirmDialogProps = {
 	/** The consequence in one sentence, with counts where possible ("Deletes 1,284 rows."). */
 	description?: string;
 	confirmLabel: string;
+	/** Label of the button that closes without acting; "Cancel" by default. */
+	cancelLabel?: string;
 	/** Red and focus on Cancel; for everything that deletes or overwrites data. */
 	irreversible?: boolean;
 	/** Word to type when data is lost (design.md: type-to-confirm). */
@@ -35,6 +37,7 @@ export function ConfirmDialog( {
 	title,
 	description,
 	confirmLabel,
+	cancelLabel,
 	irreversible,
 	confirmWord,
 	onConfirm,
@@ -82,7 +85,9 @@ export function ConfirmDialog( {
 				title={ title }
 				description={ description }
 				confirmButtonText={ confirmLabel }
-				cancelButtonText={ __( 'Cancel', 'fair-redirect' ) }
+				cancelButtonText={
+					cancelLabel ?? __( 'Cancel', 'fair-redirect' )
+				}
 			>
 				{ children && (
 					<div className="fair-confirm-extra">{ children }</div>

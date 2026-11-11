@@ -19,7 +19,13 @@ import {
 	TextareaControl,
 } from '@wordpress/ui';
 import apiFetch from '@wordpress/api-fetch';
-import { CopyField, errorMessage, Select } from '../../src/patterns';
+import {
+	CopyField,
+	errorMessage,
+	Select,
+	useDiscardGuard,
+	useLeaveWarning,
+} from '../../src/patterns';
 import { api, NS, targetFix } from './api';
 import type { Condition, Redirect, RedirectInput, Rotation } from './api';
 import {
@@ -383,7 +389,28 @@ export function Editor( {
 	const [ rotating, setRotating ] = useState( false );
 	const [ matchTouched, setMatchTouched ] = useState( false );
 
+	// What the drawer opened with: closing asks before it drops changes, and leaving the page warns (#111).
+	const [ start, setStart ] = useState< RedirectInput | null >( null );
 	const isShort = ( item?.kind ?? initial.kind ) === 'short';
+	// Compared as the form shows it: the name field of a short link holds the name without the prefix.
+	// Only the prefix goes; "/partner" stays apart from "partner", the server stores them differently.
+	const snapshot = ( value: RedirectInput ) =>
+		JSON.stringify(
+			isShort
+				? {
+						...value,
+						source: ( value.source ?? '' ).replace(
+							new RegExp( `^/?${ prefix }/` ),
+							''
+						),
+					}
+				: value
+		);
+	const dirty =
+		open && null !== start && snapshot( draft ) !== snapshot( start );
+	const guard = useDiscardGuard( dirty, onClose );
+	useLeaveWarning( dirty );
+
 	const set = ( patch: RedirectInput ) =>
 		setDraft( ( current ) => ( { ...current, ...patch } ) );
 
@@ -392,6 +419,7 @@ export function Editor( {
 			return;
 		}
 		setDraft( item ? { ...item } : initial );
+		setStart( item ? { ...item } : initial );
 		setError( '' );
 		setSearch( '' );
 		setMatchTouched( !! item );
@@ -550,7 +578,7 @@ export function Editor( {
 		<Drawer.Root
 			swipeDirection="right"
 			open={ open }
-			onOpenChange={ ( next ) => ! next && onClose() }
+			onOpenChange={ ( next ) => ! next && ! saving && guard.request() }
 		>
 			<Drawer.Popup
 				ref={ popupRef }
@@ -1293,6 +1321,14 @@ export function Editor( {
 					</Stack>
 				</Drawer.Content>
 				<Drawer.Footer>
+					<Button
+						variant="minimal"
+						tone="neutral"
+						onClick={ guard.request }
+						disabled={ saving }
+					>
+						{ __( 'Cancel', 'fair-redirect' ) }
+					</Button>
 					{ /* A plain button, not Drawer.Action: the drawer stays open when the server refuses the input. */ }
 					<Button
 						onClick={ save }
@@ -1303,6 +1339,7 @@ export function Editor( {
 					</Button>
 				</Drawer.Footer>
 			</Drawer.Popup>
+			{ guard.dialog }
 		</Drawer.Root>
 	);
 }
