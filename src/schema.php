@@ -254,6 +254,8 @@ function fair_redirect_table_definitions(): array {
   checked datetime NULL DEFAULT NULL,
   seen datetime NOT NULL,
   ignored tinyint(1) NOT NULL DEFAULT 0,
+  failures tinyint(3) unsigned NOT NULL DEFAULT 0,
+  failed datetime NULL DEFAULT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY link (object_type,object_id,url_hash,kind),
   KEY url_hash (url_hash),
@@ -333,6 +335,18 @@ function fair_redirect_migrations(): array {
 				update_option( 'fair_redirect_settings', fair_redirect_sanitize_settings( $stored ) );
 			}
 			fair_redirect_sync_roles( fair_redirect_get_settings()['roles'] );
+		},
+		// Failed checks of external links before they are listed (#143). An external link listed after one
+		// failed check before this version counts as failed once and waits for its next check, like a new one.
+		9 => static function (): void {
+			global $wpdb;
+			fair_redirect_create_tables();
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one data step; safe to run twice (failures = 0). Status 1 is Target_Check::NO_ANSWER.
+			$updated = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET failures = 1, failed = checked, status = 0 WHERE internal = 0 AND failures = 0 AND checked IS NOT NULL AND (status = 1 OR status IN (404, 410, 429, 451) OR status >= 500)', fair_redirect_tables()['links'] ) );
+			if ( false === $updated ) {
+				// The runner keeps version 8, so the step runs again on a later request.
+				throw new RuntimeException( 'Could not update the links table: ' . esc_html( $wpdb->last_error ) );
+			}
 		},
 	);
 }

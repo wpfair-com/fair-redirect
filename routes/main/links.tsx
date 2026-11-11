@@ -426,6 +426,7 @@ export function BrokenLinks( {
 	const state = scanning ?? data?.state;
 	const never = state?.phase === 'idle';
 	const externalWaiting = data?.summary.external_unchecked ?? 0;
+	const externalPending = data?.summary.external_pending ?? 0;
 	const settingsUrl = new URL( window.location.href );
 	settingsUrl.searchParams.set( 'tab', 'settings' );
 	settingsUrl.hash = 'weekly-checks';
@@ -532,6 +533,20 @@ export function BrokenLinks( {
 						>
 							{ __( 'Change in settings', 'fair-redirect' ) }
 						</Link>
+					</Text>
+				) }
+				{ externalPending > 0 && (
+					<Text variant="body-sm" className="fair-muted">
+						{ sprintf(
+							/* translators: %s: number of links to other sites */
+							_n(
+								'%s link to another site did not work in a check. Sites sometimes refuse checks for a while, so it is listed only if it still fails on another day.',
+								'%s links to other sites did not work in a check. Sites sometimes refuse checks for a while, so they are listed only if they still fail on another day.',
+								externalPending,
+								'fair-redirect'
+							),
+							formatNumber( externalPending )
+						) }
 					</Text>
 				) }
 				{ cached.error && ! data ? (

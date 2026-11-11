@@ -555,6 +555,7 @@ const handler = async ( options: APIFetchOptions ) => {
 				urls: done ? 4 : 0,
 				unchecked: done ? 1 : 0,
 				external_unchecked: done ? 1 : 0,
+				external_pending: done ? 2 : 0,
 			},
 			state: {
 				phase: done ? 'done' : 'idle',
@@ -1245,6 +1246,12 @@ test( 'the broken links tab scans the content', async () => {
 	fireEvent.click( buttons[ 0 ] );
 	fireEvent.click( buttons[ buttons.length - 1 ] );
 	expect( await screen.findByText( 'Not found (404)' ) ).toBeTruthy();
+	// Links to other sites that failed once are not listed yet; a line says so (#143).
+	expect(
+		screen.getByText(
+			/^2 links to other sites did not work in a check\. .* still fail on another day\.$/
+		)
+	).toBeTruthy();
 	// The list opens on the broken links; one that passes a redirect waits under its filter (#110).
 	expect( screen.queryByText( 'Redirects (301)' ) ).toBeNull();
 	expect( screen.getByText( 'Internal' ) ).toBeTruthy();

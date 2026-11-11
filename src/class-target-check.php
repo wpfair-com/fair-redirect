@@ -118,9 +118,11 @@ class Target_Check {
 	/**
 	 * The answer of one target: its HTTP status, NO_ANSWER or SKIPPED.
 	 *
-	 * @param string $target Stored target URL.
+	 * @param string $target   Stored target URL.
+	 * @param bool   $get_only One GET instead of HEAD and, when refused, GET: the link scan asks each host
+	 *                         at most once in 10 seconds (#143).
 	 */
-	public static function status( string $target ): int {
+	public static function status( string $target, bool $get_only = false ): int {
 		// A target with captures depends on the request; a local one is covered by the other checks.
 		if ( preg_match( '/\$\d|\*/', $target ) || Path::is_local( $target ) || self::private_host( $target ) ) {
 			return self::SKIPPED;
@@ -135,10 +137,10 @@ class Target_Check {
 			'limit_response_size' => 1024,
 			'user-agent'          => 'Mozilla/5.0 (compatible; Fair Redirect target check; +' . home_url( '/' ) . ')',
 		);
-		$response = wp_safe_remote_head( $url, $args );
+		$response = $get_only ? wp_safe_remote_get( $url, $args ) : wp_safe_remote_head( $url, $args );
 		$code     = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
 		// Some servers refuse HEAD or answer it wrongly; GET with a small body limit is the fallback.
-		if ( in_array( $code, array( 0, 403, 404, 405, 501 ), true ) ) {
+		if ( ! $get_only && in_array( $code, array( 0, 403, 404, 405, 501 ), true ) ) {
 			$response = wp_safe_remote_get( $url, $args );
 			$code     = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
 		}
