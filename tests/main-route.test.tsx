@@ -17,7 +17,8 @@ import { stage as Main } from '../routes/main/stage';
 import { clearCache } from '../src/patterns';
 import { shortUrl } from '../routes/main/trace';
 import { ServerExport } from '../routes/main/server-export';
-import type { Redirect } from '../routes/main/api';
+import type { BrokenLink, Redirect } from '../routes/main/api';
+import { editUrl } from '../routes/main/links';
 import { originLabel } from '../routes/main/labels';
 import { DayChart, fillDays } from '../routes/main/stats';
 import { filterNextList } from '../routes/main/redirects';
@@ -1247,14 +1248,20 @@ test( 'the broken links tab scans the content', async () => {
 	// The list opens on the broken links; one that passes a redirect waits under its filter (#110).
 	expect( screen.queryByText( 'Redirects (301)' ) ).toBeNull();
 	expect( screen.getByText( 'Internal' ) ).toBeTruthy();
-	// The link and the post it is in both open the editor in a new tab.
+	// The link and the post it is in both open the editor in a new tab, at the link (#120).
 	const edits = screen
 		.getAllByRole( 'link' )
-		.filter(
-			( link ) =>
-				link.getAttribute( 'href' ) ===
-				'/wp-admin/post.php?post=1&action=edit'
+		.filter( ( link ) =>
+			link.getAttribute( 'href' )?.includes( 'post.php?post=1' )
 		);
+	for ( const link of edits ) {
+		const href = new URL( link.getAttribute( 'href' )! );
+		expect( href.pathname ).toBe( '/wp-admin/post.php' );
+		expect( href.searchParams.get( 'action' ) ).toBe( 'edit' );
+		expect( href.searchParams.get( 'fair-redirect-link' ) ).toBe(
+			'http://example.org/lost-page/'
+		);
+	}
 	expect( edits.map( ( link ) => link.textContent ) ).toEqual( [
 		expect.stringContaining( 'http://example.org/lost-page/' ),
 		expect.stringContaining( 'Hello world' ),
@@ -1963,4 +1970,34 @@ test( 'snackbars of the list name count and object and undo what can be undone (
 		expect( rows().some( ( r ) => r.includes( '/added' ) ) ).toBe( false )
 	);
 	expect( batches()[ 2 ] ).toMatchObject( { action: 'delete', ids: [ 11 ] } );
+} );
+
+test( 'only a link in the content of a post names the link in the editor URL (#120)', () => {
+	const link = {
+		url: 'http://example.org/lost/',
+		field: '',
+		found_in: {
+			type: 'post',
+			id: 1,
+			title: 'Hello',
+			edit_url: 'http://example.org/wp-admin/post.php?post=1&action=edit',
+			view_url: '',
+		},
+	} as unknown as BrokenLink;
+	expect( editUrl( link ) ).toBe(
+		'http://example.org/wp-admin/post.php?post=1&action=edit&fair-redirect-link=http%3A%2F%2Fexample.org%2Flost%2F'
+	);
+	// An ACF field or a menu: the editor opens as it is.
+	expect( editUrl( { ...link, field: 'Teaser › Link' } ) ).toBe(
+		link.found_in.edit_url
+	);
+	expect(
+		editUrl( {
+			...link,
+			found_in: { ...link.found_in, type: 'menu' },
+		} )
+	).toBe( link.found_in.edit_url );
+	expect(
+		editUrl( { ...link, found_in: { ...link.found_in, edit_url: '' } } )
+	).toBe( '' );
 } );
