@@ -58,6 +58,25 @@ const stop = ( event: SyntheticEvent ) => event.stopPropagation();
  * Opens the editor of the post or menu the link was found in, in a new tab: broken links are fixed one
  * post after another. Plain text when there is nothing to edit.
  */
+/**
+ * The editor of the page a link was found on. For a link in the content of a post the URL names the link,
+ * so the block editor selects and marks it (#120, `assets/link-jump.js`); a link in a field or a menu
+ * opens the editor as it is.
+ *
+ * @param item Found link.
+ */
+export const editUrl = ( item: BrokenLink ): string => {
+	if ( ! item.found_in.edit_url ) {
+		return '';
+	}
+	if ( item.found_in.type !== 'post' || item.field ) {
+		return item.found_in.edit_url;
+	}
+	const url = new URL( item.found_in.edit_url, window.location.href );
+	url.searchParams.set( 'fair-redirect-link', item.url );
+	return url.toString();
+};
+
 export function EditLink( {
 	item,
 	children,
@@ -69,7 +88,7 @@ export function EditLink( {
 		return <span>{ children }</span>;
 	}
 	return (
-		<Link href={ item.found_in.edit_url } openInNewTab onClick={ stop }>
+		<Link href={ editUrl( item ) } openInNewTab onClick={ stop }>
 			{ children }
 		</Link>
 	);
@@ -377,7 +396,7 @@ export function BrokenLinks( {
 			icon: pencil,
 			isEligible: ( item ) => !! item.found_in.edit_url,
 			callback: ( [ item ] ) => {
-				window.open( item.found_in.edit_url, '_blank', 'noopener' );
+				window.open( editUrl( item ), '_blank', 'noopener' );
 			},
 		},
 		{
