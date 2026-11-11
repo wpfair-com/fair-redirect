@@ -1,13 +1,22 @@
 /**
- * QR code of a short link (#62): preview and download as SVG or PNG.
+ * QR code of a short link (#62): preview and download as PNG, JPEG (#142) or SVG.
  */
-import { download } from '../../src/patterns';
+import { download, Select } from '../../src/patterns';
 import { useDispatch } from '@wordpress/data';
+import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { store as noticesStore } from '@wordpress/notices';
 import { Button, Dialog, Notice, Stack, Text } from '@wordpress/ui';
 import type { Redirect } from './api';
-import { qrFilename, qrPng, qrSvg } from './qr';
+import { qrFilename, qrImage, qrSvg } from './qr';
+
+/** File formats: PNG for screens and most programs, JPEG where only that is taken, SVG for print. */
+const FORMATS = [
+	{ value: 'png', label: 'PNG' },
+	{ value: 'jpg', label: 'JPEG' },
+	{ value: 'svg', label: 'SVG' },
+] as const;
+type Format = ( typeof FORMATS )[ number ][ 'value' ];
 
 export function QrDialog( {
 	link,
@@ -23,17 +32,20 @@ export function QrDialog( {
 	try {
 		svg = url ? qrSvg( url ) : '';
 	} catch {}
-	const png = async () => {
+	const [ format, setFormat ] = useState< Format >( 'png' );
+	const save = async () => {
+		const name = qrFilename( link?.source ?? '', format );
+		if ( format === 'svg' ) {
+			download( name, 'image/svg+xml', svg );
+			return;
+		}
+		const type = format === 'jpg' ? 'image/jpeg' : 'image/png';
 		try {
-			download(
-				qrFilename( link?.source ?? '', 'png' ),
-				'image/png',
-				await qrPng( url )
-			);
+			download( name, type, await qrImage( url, type ) );
 		} catch {
 			createErrorNotice(
 				__(
-					'The browser could not create the PNG. Download the SVG instead.',
+					'The browser could not create the image. Download the SVG instead.',
 					'fair-redirect'
 				),
 				{ type: 'snackbar' }
@@ -53,39 +65,49 @@ export function QrDialog( {
 					<Dialog.CloseIconButton />
 				</Dialog.Header>
 				<Dialog.Content>
-					<Stack direction="column" gap="md" align="center">
-						{ ! svg && (
-							<Notice.Root intent="warning">
-								<Notice.Description>
-									{ __(
-										'This short link is too long for a QR code. Choose a shorter name for it.',
-										'fair-redirect'
+					<Stack direction="column" gap="lg" className="fair-qr-body">
+						<Stack direction="column" gap="md" align="center">
+							{ ! svg && (
+								<Notice.Root intent="warning">
+									<Notice.Description>
+										{ __(
+											'This short link is too long for a QR code. Choose a shorter name for it.',
+											'fair-redirect'
+										) }
+									</Notice.Description>
+								</Notice.Root>
+							) }
+							{ svg && (
+								<img
+									className="fair-qr"
+									src={ `data:image/svg+xml;charset=utf-8,${ encodeURIComponent(
+										svg
+									) }` }
+									alt={ sprintf(
+										/* translators: %s: short link URL */
+										__( 'QR code for %s', 'fair-redirect' ),
+										url
 									) }
-								</Notice.Description>
-							</Notice.Root>
-						) }
-						{ svg && (
-							<img
-								className="fair-qr"
-								src={ `data:image/svg+xml;charset=utf-8,${ encodeURIComponent(
-									svg
-								) }` }
-								alt={ sprintf(
-									/* translators: %s: short link URL */
-									__( 'QR code for %s', 'fair-redirect' ),
-									url
-								) }
-							/>
-						) }
-						<Text variant="body-md" className="fair-code">
-							{ url }
-						</Text>
+								/>
+							) }
+							<Text variant="body-md" className="fair-code">
+								{ url }
+							</Text>
+						</Stack>
 						<Text variant="body-sm" className="fair-muted">
 							{ __(
 								'Scanning it opens the short link, so every scan counts as a click. SVG stays sharp at any print size.',
 								'fair-redirect'
 							) }
 						</Text>
+						<Select
+							label={ __( 'File format', 'fair-redirect' ) }
+							items={ [ ...FORMATS ] }
+							value={ format }
+							onChange={ ( value ) =>
+								setFormat( value as Format )
+							}
+						/>
 					</Stack>
 				</Dialog.Content>
 				<Dialog.Footer>
@@ -96,24 +118,8 @@ export function QrDialog( {
 					>
 						{ __( 'Close', 'fair-redirect' ) }
 					</Button>
-					<Button
-						variant="outline"
-						disabled={ ! svg }
-						onClick={ png }
-					>
-						{ __( 'Download PNG', 'fair-redirect' ) }
-					</Button>
-					<Button
-						disabled={ ! svg }
-						onClick={ () =>
-							download(
-								qrFilename( link?.source ?? '', 'svg' ),
-								'image/svg+xml',
-								svg
-							)
-						}
-					>
-						{ __( 'Download SVG', 'fair-redirect' ) }
+					<Button disabled={ ! svg } onClick={ save }>
+						{ __( 'Download QR code', 'fair-redirect' ) }
 					</Button>
 				</Dialog.Footer>
 			</Dialog.Popup>

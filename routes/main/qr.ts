@@ -41,11 +41,16 @@ export function qrSvg( url: string ): string {
 }
 
 /**
- * The code as a PNG of about 1,000 pixels, each module a whole number of pixels so it stays sharp.
+ * The code as a PNG or JPEG of about 1,000 pixels, each module a whole number of pixels so it stays sharp;
+ * white behind it, so a JPEG has no black background.
  *
- * @param url Short link URL.
+ * @param url  Short link URL.
+ * @param type image/png or image/jpeg.
  */
-export function qrPng( url: string ): Promise< Blob > {
+export function qrImage(
+	url: string,
+	type: 'image/png' | 'image/jpeg' = 'image/png'
+): Promise< Blob > {
 	const modules = qrModules( url );
 	const scale = Math.max( 1, Math.floor( 1000 / modules.length ) );
 	const canvas = document.createElement( 'canvas' );
@@ -67,8 +72,10 @@ export function qrPng( url: string ): Promise< Blob > {
 	return new Promise( ( resolve, reject ) =>
 		canvas.toBlob(
 			( blob ) =>
-				blob ? resolve( blob ) : reject( new Error( 'No PNG' ) ),
-			'image/png'
+				blob ? resolve( blob ) : reject( new Error( 'No image' ) ),
+			type,
+			// Quality of a JPEG: high, so the edges of the modules stay clean for scanning.
+			0.95
 		)
 	);
 }
@@ -77,9 +84,12 @@ export function qrPng( url: string ): Promise< Blob > {
  * File name for a short link's code: `qr-go-partner.svg` for /go/partner.
  *
  * @param source    Source path of the short link.
- * @param extension svg or png.
+ * @param extension svg, png or jpg.
  */
-export const qrFilename = ( source: string, extension: 'svg' | 'png' ) =>
+export const qrFilename = (
+	source: string,
+	extension: 'svg' | 'png' | 'jpg'
+) =>
 	`qr-${
 		source
 			.replace( /^\/+|\/+$/g, '' )

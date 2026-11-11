@@ -281,6 +281,11 @@
 }
 
 
+// QR code dialog (#142): the format choice keeps the same distance to the buttons as the blocks above.
+.fair-qr-body {
+	padding-block-end: var(--wpds-dimension-gap-sm);
+}
+
 // QR code preview (#62): square, as large as the dialog allows, never blurred.
 .fair-qr {
 	width: min(16rem, 100%);
@@ -361,6 +366,7 @@
 	display: inline-flex;
 	flex: none;
 	color: var(--fair-text-muted);
+	cursor: pointer;
 
 	&:hover {
 		color: var(--wpds-color-foreground-interactive-brand);

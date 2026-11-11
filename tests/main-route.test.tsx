@@ -2001,3 +2001,33 @@ test( 'only a link in the content of a post names the link in the editor URL (#1
 		editUrl( { ...link, found_in: { ...link.found_in, edit_url: '' } } )
 	).toBe( '' );
 } );
+
+test( 'a short link row opens its QR code with one click (#142)', async () => {
+	redirects = [
+		row( {} ),
+		row( {
+			id: 2,
+			kind: 'short',
+			source: '/go/partner',
+			source_url: 'http://example.org/go/partner',
+		} ),
+	];
+	open( 'links' );
+	fireEvent.click(
+		await screen.findByRole( 'button', {
+			name: 'QR code for http://example.org/go/partner',
+		} )
+	);
+	expect(
+		await screen.findByAltText(
+			'QR code for http://example.org/go/partner'
+		)
+	).toBeTruthy();
+	// Redirects have no QR code.
+	cleanup();
+	open( 'redirects' );
+	await screen.findAllByRole( 'button', { name: '/old' } );
+	expect(
+		screen.queryByRole( 'button', { name: /^QR code for/ } )
+	).toBeNull();
+} );
