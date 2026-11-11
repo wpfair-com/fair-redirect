@@ -112,6 +112,40 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		$this->assertSame( get_term_link( $term ), $this->target( '/category/news/' ) );
 	}
 
+	public function test_paths_below_a_renamed_term_follow_without_chains_or_loops(): void {
+		$term = self::factory()->category->create( array( 'slug' => 'news' ) );
+		wp_update_term( $term, 'category', array( 'slug' => 'updates' ) );
+		$this->assertSame( home_url( '/category/updates/page/2/' ), $this->target( '/category/news/page/2/' ) );
+		$this->assertSame( home_url( '/category/updates/feed/' ), $this->target( '/category/news/feed/' ) );
+		// A second rename moves the target of the first wildcard along: one hop.
+		wp_update_term( $term, 'category', array( 'slug' => 'latest' ) );
+		$this->assertSame( home_url( '/category/latest/page/2/' ), $this->target( '/category/news/page/2/' ) );
+		$this->assertSame( home_url( '/category/latest/page/2/' ), $this->target( '/category/updates/page/2/' ) );
+		// Back to the first slug: no wildcard leads from /category/news/ any more, the others lead to it.
+		wp_update_term( $term, 'category', array( 'slug' => 'news' ) );
+		$this->assertNull( $this->target( '/category/news/page/2/' ) );
+		$this->assertSame( home_url( '/category/news/page/2/' ), $this->target( '/category/latest/page/2/' ) );
+		$this->assertSame( home_url( '/category/news/page/2/' ), $this->target( '/category/updates/page/2/' ) );
+		$this->assertCount( 2, Redirect_Store::query( array( 'match_type' => 'wildcard' ) ) );
+	}
+
+	public function test_a_rename_back_moves_the_wildcards_when_the_exact_redirect_exists(): void {
+		$term = self::factory()->category->create( array( 'slug' => 'news' ) );
+		wp_update_term( $term, 'category', array( 'slug' => 'updates' ) );
+		// A redirect from the path the term leaves next exists already, so no exact one is inserted.
+		Redirect_Store::insert(
+			array(
+				'source'      => '/category/updates/',
+				'target_type' => 'url',
+				'target'      => '/elsewhere/',
+				'status_code' => 301,
+			)
+		);
+		wp_update_term( $term, 'category', array( 'slug' => 'news' ) );
+		$this->assertNull( $this->target( '/category/news/page/2/' ), 'No wildcard loops from the current path.' );
+		$this->assertSame( home_url( '/category/news/page/2/' ), $this->target( '/category/updates/page/2/' ) );
+	}
+
 	public function test_drafts_and_the_setting_turn_it_off(): void {
 		$draft = self::factory()->post->create(
 			array(

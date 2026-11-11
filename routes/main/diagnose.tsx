@@ -81,7 +81,10 @@ export function Tester() {
 					<Stack direction="row" gap="sm" align="end">
 						<InputControl
 							label={ __( 'URL or path', 'fair-redirect' ) }
-							placeholder="/old-page"
+							placeholder={
+								/* translators: example path in an empty field; translate the words, keep the slash and the hyphens */
+								__( '/old-page', 'fair-redirect' )
+							}
 							value={ url }
 							onValueChange={ setUrl }
 						/>

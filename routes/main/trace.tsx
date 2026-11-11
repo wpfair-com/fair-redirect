@@ -247,7 +247,7 @@ function Details( {
 											() =>
 												createSuccessNotice(
 													__(
-														'Copied.',
+														'Details copied.',
 														'fair-redirect'
 													),
 													{

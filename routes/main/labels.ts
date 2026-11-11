@@ -175,3 +175,9 @@ export const originLabel = ( origin: string ): string => {
 			: origin )
 	);
 };
+
+/** Hint under the source of a regular expression that can match anywhere in a path (#117). */
+export const UNANCHORED_HINT = __(
+	'This pattern does not start with ^/, so it can match anywhere in a path, such as every path that ends the same way. Start it with ^/ to match from the beginning.',
+	'fair-redirect'
+);

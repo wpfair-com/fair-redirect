@@ -19,6 +19,7 @@ import { shortUrl } from '../routes/main/trace';
 import { ServerExport } from '../routes/main/server-export';
 import type { Redirect } from '../routes/main/api';
 import { originLabel } from '../routes/main/labels';
+import { DayChart, fillDays } from '../routes/main/stats';
 import { filterNextList } from '../routes/main/redirects';
 import { DEFAULTS, toStored } from '../routes/main/settings';
 import type { StoredSettings } from '../routes/main/settings';
@@ -394,6 +395,27 @@ const handler = async ( options: APIFetchOptions ) => {
 			},
 		};
 	}
+	if ( path === '/fair-redirect/v1/redirects/batch' ) {
+		const { action, ids, value } = options.data as {
+			action: string;
+			ids: number[];
+			value?: string;
+		};
+		redirects = redirects
+			.filter( ( r ) => action !== 'delete' || ! ids.includes( r.id ) )
+			.map( ( r ) => {
+				if ( ! ids.includes( r.id ) ) {
+					return r;
+				}
+				if ( action === 'group' ) {
+					return { ...r, group_name: value ?? '' };
+				}
+				return action === 'enable' || action === 'disable'
+					? { ...r, enabled: action === 'enable' }
+					: r;
+			} );
+		return { changed: ids.length };
+	}
 	if ( path.startsWith( '/fair-redirect/v1/redirects' ) ) {
 		if ( method === 'PUT' ) {
 			lastUpdate = options.data as Partial< Redirect >;
@@ -723,7 +745,7 @@ test( 'the redirects tab lists redirects and adds one with the quick form', asyn
 		target: '/newer',
 	} );
 	expect( posts[ 0 ].data ).not.toHaveProperty( 'status_code' );
-	expect( snackbars() ).toContain( 'Created.' );
+	expect( snackbars() ).toContain( '1 redirect created.' );
 } );
 
 test( 'a short link opens with its click statistics', async () => {
@@ -1815,4 +1837,130 @@ test( 'a new short link shows on top with a badge, the preview uses hyphens like
 	expect( rows()[ 0 ].textContent ).toContain( 'New' );
 	expect( rows()[ 1 ].textContent ).toContain( '/go/partner' );
 	expect( rows()[ 1 ].textContent ).not.toContain( 'New' );
+} );
+
+test( 'a regex redirect has no trailing slash switch and a hint without ^/ (#117)', async () => {
+	redirects = [ row( { id: 70, source: '(a+)+$', match_type: 'regex' } ) ];
+	open( 'redirects' );
+	fireEvent.click(
+		( await screen.findAllByRole( 'button', { name: '(a+)+$' } ) )[ 0 ]
+	);
+	const drawer = await screen.findByRole( 'dialog' );
+	expect( drawer.textContent ).toContain( 'does not start with ^/' );
+	fireEvent.click(
+		within( drawer ).getByRole( 'switch', {
+			name: 'Show advanced options',
+		} )
+	);
+	// The case switch is there, the slash switch is not.
+	expect(
+		within( drawer ).getByRole( 'switch', {
+			name: 'Ignore upper and lower case',
+		} )
+	).toBeTruthy();
+	expect(
+		within( drawer ).queryByRole( 'switch', {
+			name: 'Ignore a trailing slash',
+		} )
+	).toBeNull();
+} );
+
+test( 'an exact redirect keeps its trailing slash switch and has no regex hint (#117)', async () => {
+	redirects = [ row( { id: 71, source: '/plain', match_type: 'exact' } ) ];
+	open( 'redirects' );
+	fireEvent.click(
+		( await screen.findAllByRole( 'button', { name: '/plain' } ) )[ 0 ]
+	);
+	const exact = await screen.findByRole( 'dialog' );
+	fireEvent.click(
+		within( exact ).getByRole( 'switch', { name: 'Show advanced options' } )
+	);
+	expect(
+		within( exact ).getByRole( 'switch', {
+			name: 'Ignore a trailing slash',
+		} )
+	).toBeTruthy();
+	expect( exact.textContent ).not.toContain( 'does not start with ^/' );
+} );
+
+test( 'a chart without clicks says so instead of drawing a flat line (#117)', () => {
+	render( <DayChart days={ fillDays( [] ) } /> );
+	expect( screen.getByText( 'No clicks in the last 30 days.' ) ).toBeTruthy();
+	expect( document.querySelector( '.fair-chart' ) ).toBeNull();
+	cleanup();
+	render(
+		<DayChart
+			days={ fillDays( [
+				{
+					day: new Date().toISOString().slice( 0, 10 ),
+					hits: 3,
+					mobile: 0,
+					bots: 0,
+				},
+			] ) }
+		/>
+	);
+	expect( document.querySelector( '.fair-chart' ) ).toBeTruthy();
+} );
+
+test( 'snackbars of the list name count and object and undo what can be undone (#117)', async () => {
+	redirects = [
+		row( { id: 80, source: '/on', enabled: true, group_name: 'Shop' } ),
+	];
+	open( 'redirects' );
+	const notice = ( text: string ) =>
+		// The newest one: notices of earlier tests stay in the store.
+		select( noticesStore )
+			.getNotices()
+			.filter( ( n ) => n.content === text )
+			.pop()!;
+	const undo = ( text: string ) =>
+		act( () =>
+			( notice( text ).actions[ 0 ].onClick as () => Promise< void > )()
+		);
+	// Turn off, then undo: the row is turned on again.
+	const line = ( await screen.findByText( '/on' ) ).closest( 'tr' )!;
+	fireEvent.click(
+		within( line ).getByRole( 'button', { name: 'Actions' } )
+	);
+	fireEvent.click(
+		await screen.findByRole( 'menuitem', { name: 'Turn off' } )
+	);
+	await waitFor( () =>
+		expect( snackbars() ).toContain( '1 redirect turned off.' )
+	);
+	await undo( '1 redirect turned off.' );
+	const batches = () =>
+		posts
+			.filter( ( p ) => p.path === '/fair-redirect/v1/redirects/batch' )
+			.map( ( p ) => p.data );
+	expect( batches() ).toEqual( [
+		{ action: 'disable', ids: [ 80 ], value: undefined },
+		{ action: 'enable', ids: [ 80 ], value: undefined },
+	] );
+	// Quick add, then undo: the new row is deleted again.
+	const form = screen
+		.getByRole( 'textbox', { name: 'Source' } )
+		.closest( 'form' )!;
+	fireEvent.change(
+		within( form ).getByRole( 'textbox', { name: 'Source' } ),
+		{
+			target: { value: '/added' },
+		}
+	);
+	fireEvent.change(
+		within( form ).getByRole( 'textbox', { name: 'Target URL' } ),
+		{ target: { value: '/elsewhere' } }
+	);
+	fireEvent.submit( form );
+	expect( await screen.findByText( '/added' ) ).toBeTruthy();
+	await undo( '1 redirect created.' );
+	const rows = () =>
+		[ ...document.querySelectorAll( 'tbody tr' ) ].map(
+			( r ) => r.textContent ?? ''
+		);
+	await waitFor( () =>
+		expect( rows().some( ( r ) => r.includes( '/added' ) ) ).toBe( false )
+	);
+	expect( batches()[ 2 ] ).toMatchObject( { action: 'delete', ids: [ 11 ] } );
 } );
