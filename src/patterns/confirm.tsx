@@ -137,12 +137,19 @@ export function useConfirmAction< Item >(
 /** The last block of a settings tab (design.md). Holds DangerAction rows and switches that lead to data loss. */
 export function DangerZone( {
 	title = __( 'Danger zone', 'fair-redirect' ),
+	description,
 	children,
 }: {
 	title?: string;
+	/** What holds for every action of the block, such as what happens while the plugin is deactivated. */
+	description?: string;
 	children: ReactNode;
 } ) {
-	return <SettingsGroup title={ title }>{ children }</SettingsGroup>;
+	return (
+		<SettingsGroup title={ title } description={ description }>
+			{ children }
+		</SettingsGroup>
+	);
 }
 
 /** One destructive action: what it does, a red button, and a confirmation with its consequence. */

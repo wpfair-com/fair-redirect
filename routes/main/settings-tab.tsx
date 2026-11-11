@@ -830,14 +830,19 @@ export function SettingsTab( {
 				</SettingsGroup>
 
 				{ /* Data loss: the last block, and turning deletion on asks twice (design.md). */ }
-				<DangerZone>
+				<DangerZone
+					description={ __(
+						'While Fair Redirect is deactivated, its redirects and short links do not work. To keep them without the plugin, export them for your web server under Tools, Export.',
+						'fair-redirect'
+					) }
+				>
 					<ToggleRow
 						label={ __(
 							'Delete redirects when the plugin is deleted',
 							'fair-redirect'
 						) }
 						description={ __(
-							'On removes every redirect, the 404 log and the statistics when you delete Fair Redirect. Off keeps them for a reinstall.',
+							'On, deleting Fair Redirect removes its redirects, short links, 404 log, statistics and settings; off keeps them for a reinstall.',
 							'fair-redirect'
 						) }
 						checked={ draft.delete_data }
@@ -983,7 +988,7 @@ export function SettingsTab( {
 						'fair-redirect'
 					) }
 					description={ __(
-						'When you delete Fair Redirect on the Plugins screen, its redirects, short links, 404 log, statistics and settings are removed for good.',
+						'When you delete Fair Redirect on the Plugins screen, its redirects, short links, 404 log, statistics and settings are removed for good. This takes effect when you save the settings.',
 						'fair-redirect'
 					) }
 					confirmLabel={ __( 'Turn on deletion', 'fair-redirect' ) }
