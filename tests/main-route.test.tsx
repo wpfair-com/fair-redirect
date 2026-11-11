@@ -84,6 +84,9 @@ let linkSteps = 0;
 let onlyRedirectLinks = false;
 // The broken link is a missing upload under /wp-content, which Fair Redirect never redirects (#105).
 let protectedLink = false;
+// File import (#112): the second batch fails once; the runs the import batches sent.
+let failSecondBatch = false;
+let runsSent: string[] = [];
 // /wp/v2/settings answers 403, as for a user without manage_options.
 let settingsDenied = false;
 // fair-redirect/v1/system-info fails once, as on a dropped connection.
@@ -237,23 +240,47 @@ const handler = async ( options: APIFetchOptions ) => {
 			return { deleted: 2 };
 		}
 		const data = options.data as {
-			rows: { source: string; target: string }[];
+			rows: { source: string; target: string; kind?: string }[];
+			offset: number;
 			dry_run: boolean;
 			run?: string;
 		};
 		const run = data.run ?? '20261111102000-ab12';
 		if ( ! data.dry_run ) {
+			runsSent.push( data.run ?? '' );
+			// The second batch fails once, as on a dropped connection.
+			if ( failSecondBatch && data.offset > 0 ) {
+				failSecondBatch = false;
+				throw {
+					code: 'fetch_error',
+					message: 'You are probably offline.',
+				};
+			}
+			// What is there already counts as present, like on the server.
+			const fresh = data.rows.filter(
+				( r ) => ! redirects.some( ( x ) => x.source === r.source )
+			);
 			redirects = [
 				...redirects,
-				...data.rows.map( ( r, i ) =>
+				...fresh.map( ( r, i ) =>
 					row( {
-						id: 50 + i,
+						id: 50 + data.offset + i,
 						source: r.source,
 						target: r.target,
+						kind: r.kind === 'short' ? 'short' : 'redirect',
 						origin: `import-file:${ run }`,
 					} )
 				),
 			];
+			return {
+				processed: data.rows.length,
+				created: fresh.length,
+				exists: data.rows.length - fresh.length,
+				skipped: 0,
+				reasons: {},
+				examples: [],
+				run,
+			};
 		}
 		return {
 			processed: data.rows.length,
@@ -553,6 +580,8 @@ beforeEach( () => {
 	tracing = false;
 	linkSteps = 0;
 	onlyRedirectLinks = false;
+	failSecondBatch = false;
+	runsSent = [];
 	protectedLink = false;
 	systemInfoFails = false;
 	requested = [];
@@ -1590,4 +1619,107 @@ test( 'Show redirects after a file import opens the list filtered to that file (
 	// Taken once: the next visit shows the whole list.
 	open( 'redirects' );
 	expect( await screen.findByText( '/old' ) ).toBeTruthy();
+} );
+
+const chooseFile = async ( name: string, rows: object[] ) => {
+	const input = ( await waitFor( () => {
+		const found = document.querySelector( 'input[type="file"]' );
+		expect( found ).toBeTruthy();
+		return found;
+	} ) ) as HTMLInputElement;
+	fireEvent.change( input, {
+		target: {
+			files: [
+				new File( [ JSON.stringify( { redirects: rows } ) ], name, {
+					type: 'application/json',
+				} ),
+			],
+		},
+	} );
+};
+
+test( 'a file import that fails halfway keeps its run: Undo for what came in, Import again continues (#112)', async () => {
+	failSecondBatch = true;
+	open( 'tools' );
+	await chooseFile(
+		'big.json',
+		Array.from( { length: 600 }, ( _, i ) => ( {
+			source: `/big-${ i }`,
+			target: '/new',
+		} ) )
+	);
+	fireEvent.click(
+		await screen.findByRole( 'button', { name: 'Import 600 redirects' } )
+	);
+	expect(
+		await screen.findByText( 'You are probably offline.' )
+	).toBeTruthy();
+	// The first 500 came in and can be undone.
+	expect(
+		await screen.findByRole( 'button', { name: 'Undo import' } )
+	).toBeTruthy();
+	fireEvent.click(
+		screen.getByRole( 'button', { name: 'Import 600 redirects' } )
+	);
+	await waitFor( () => expect( runsSent ).toHaveLength( 4 ) );
+	// First batch without a run, then always the run it answered with, also after the failure.
+	expect( runsSent ).toEqual( [
+		'',
+		'20261111102000-ab12',
+		'20261111102000-ab12',
+		'20261111102000-ab12',
+	] );
+	// Done: the preview is gone, the result counts every redirect of the file over both attempts.
+	await waitFor( () =>
+		expect(
+			screen.queryByRole( 'button', { name: 'Import 600 redirects' } )
+		).toBeNull()
+	);
+	fireEvent.click( screen.getByRole( 'button', { name: 'Undo import' } ) );
+	const dialog = await screen.findByRole( 'alertdialog' );
+	expect( dialog.textContent ).toContain( 'Deletes the 600 redirects' );
+} );
+
+test( 'a file of short links offers Show short links, filtered to that file (#112)', async () => {
+	open( 'tools' );
+	await chooseFile( 'links.json', [
+		{
+			source: '/go/from-file',
+			target: 'https://example.com/',
+			kind: 'short',
+		},
+	] );
+	fireEvent.click(
+		await screen.findByRole( 'button', { name: 'Import 1 redirects' } )
+	);
+	const show = await screen.findByRole( 'button', {
+		name: 'Show short links',
+	} );
+	expect(
+		screen.queryByRole( 'button', { name: 'Show redirects' } )
+	).toBeNull();
+	fireEvent.click( show );
+	expect(
+		( await screen.findAllByRole( 'button', { name: '/go/from-file' } ) )
+			.length
+	).toBeGreaterThan( 0 );
+	expect(
+		screen.queryAllByRole( 'button', { name: '/go/partner' } )
+	).toHaveLength( 0 );
+	// Leaves nothing behind for the next test.
+	fireEvent.click( screen.getByRole( 'tab', { name: 'Tools' } ) );
+	fireEvent.click(
+		await screen.findByRole( 'button', { name: 'Undo import' } )
+	);
+	fireEvent.click(
+		within( await screen.findByRole( 'alertdialog' ) ).getByRole(
+			'button',
+			{
+				name: 'Undo import',
+			}
+		)
+	);
+	await waitFor( () =>
+		expect( screen.queryByRole( 'alertdialog' ) ).toBeNull()
+	);
 } );

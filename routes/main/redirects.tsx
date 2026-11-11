@@ -150,8 +150,8 @@ export function RedirectList( {
 				'1'
 			: !! sourceFromUrl()
 	);
-	// Opened from "Show redirects" after a file import: only the rows of that file (#112).
-	const [ origin ] = useState( () => ( isShort ? '' : takeOrigin() ) );
+	// Opened from "Show redirects" or "Show short links" after a file import: only the rows of that file (#112).
+	const [ origin ] = useState( takeOrigin );
 	const [ initial, setInitial ] = useState( () =>
 		blank( kind, isShort ? '' : sourceFromUrl() )
 	);
@@ -427,14 +427,15 @@ export function RedirectList( {
 						} ) ),
 						filterBy: { operators: [ 'isAny' ] },
 					},
-					{
-						id: 'origin',
-						label: __( 'Origin', 'fair-redirect' ),
-						type: 'text',
-						elements: origins,
-						filterBy: { operators: [ 'isAny' ] },
-					},
 				] as Field< Redirect >[] ) ),
+		// Both lists: a file import can bring short links too (#112).
+		{
+			id: 'origin',
+			label: __( 'Origin', 'fair-redirect' ),
+			type: 'text',
+			elements: origins,
+			filterBy: { operators: [ 'isAny' ] },
+		},
 	];
 
 	const view: View = {

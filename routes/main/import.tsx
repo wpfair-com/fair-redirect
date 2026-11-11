@@ -3,7 +3,7 @@
  * undo; CSV and JSON files; export as CSV, JSON, .htaccess and Nginx.
  */
 import { useDispatch } from '@wordpress/data';
-import { useEffect, useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { store as noticesStore } from '@wordpress/notices';
 import {
@@ -816,7 +816,13 @@ function SourceCard( {
 	);
 }
 
-type FileImportDone = { result: BatchResult; run: string; name: string };
+type FileImportDone = {
+	result: BatchResult;
+	run: string;
+	name: string;
+	/** Whether the file held redirects, short links or both, for the list to show. */
+	kinds: ( 'redirect' | 'short' )[];
+};
 
 /**
  * The last file import of this page view, so its result with Undo import is still there after "Show
@@ -841,6 +847,9 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 		setDoneState( value );
 	};
 	const [ undo, setUndo ] = useState( false );
+	// The run of this file and the redirects it created so far: an import that fails halfway keeps them,
+	// so Undo removes what came in and Import again continues the same run (#112).
+	const pending = useRef( { id: '', created: 0 } );
 
 	const read = async ( files: File[] ) => {
 		const file = files[ 0 ];
@@ -848,6 +857,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 		setCheck( null );
 		setDone( null );
 		setRows( [] );
+		pending.current = { id: '', created: 0 };
 		if ( ! file ) {
 			return;
 		}
@@ -902,7 +912,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 	const batchesFor = (
 		parsed: Record< string, unknown >[],
 		dryRun = true,
-		run = { id: '' }
+		run = { id: '', created: 0 }
 	) =>
 		runBatches(
 			async ( offset ) => {
@@ -914,6 +924,9 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 					run.id
 				);
 				run.id = result.run ?? run.id;
+				if ( ! dryRun ) {
+					run.created += result.created;
+				}
 				return {
 					...result,
 					next: offset + chunk.length,
@@ -924,10 +937,18 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 			() => {}
 		);
 
+	const kinds = (): FileImportDone[ 'kinds' ] => {
+		const found = new Set(
+			rows.map( ( r ) => ( r.kind === 'short' ? 'short' : 'redirect' ) )
+		);
+		return [ ...found ] as FileImportDone[ 'kinds' ];
+	};
+
 	const run = async () => {
 		setBusy( true );
+		setError( '' );
+		const id = pending.current;
 		try {
-			const id = { id: '' };
 			const result = await batchesFor( rows, false, id );
 			createSuccessNotice(
 				sprintf(
@@ -944,10 +965,36 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 			);
 			setRows( [] );
 			setCheck( null );
-			setDone( { result, run: id.id, name } );
+			// Created over every attempt of this file, so Undo names them all.
+			setDone( {
+				result: { ...result, created: id.created },
+				run: id.id,
+				name,
+				kinds: kinds(),
+			} );
 			onDone();
 		} catch ( e ) {
 			setError( errorMessage( e ) );
+			// Some batches came in: they can be undone, and Import again continues with the same run.
+			if ( id.id && id.created > 0 ) {
+				setDone( {
+					result: {
+						processed: id.created,
+						created: id.created,
+						exists: 0,
+						skipped: 0,
+						reasons: {},
+						examples: [],
+						next: 0,
+						done: false,
+						total: rows.length,
+					},
+					run: id.id,
+					name,
+					kinds: kinds(),
+				} );
+				onDone();
+			}
 		} finally {
 			setBusy( false );
 		}
@@ -987,18 +1034,39 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 						<Result result={ done.result } dryRun={ false } />
 						{ done.run && done.result.created > 0 && (
 							<Stack direction="row" gap="sm">
-								<Button
-									variant="outline"
-									onClick={ () => {
-										// The Redirects tab opens filtered to the rows of this file.
-										filterNextList(
-											`import-file:${ done.run }`
-										);
-										goTo( 'redirects' );
-									} }
-								>
-									{ __( 'Show redirects', 'fair-redirect' ) }
-								</Button>
+								{ /* The list opens filtered to the rows of this file; short links have their own tab. */ }
+								{ done.kinds.includes( 'redirect' ) && (
+									<Button
+										variant="outline"
+										onClick={ () => {
+											filterNextList(
+												`import-file:${ done.run }`
+											);
+											goTo( 'redirects' );
+										} }
+									>
+										{ __(
+											'Show redirects',
+											'fair-redirect'
+										) }
+									</Button>
+								) }
+								{ done.kinds.includes( 'short' ) && (
+									<Button
+										variant="outline"
+										onClick={ () => {
+											filterNextList(
+												`import-file:${ done.run }`
+											);
+											goTo( 'links' );
+										} }
+									>
+										{ __(
+											'Show short links',
+											'fair-redirect'
+										) }
+									</Button>
+								) }
 								<Button
 									variant="minimal"
 									tone="neutral"
