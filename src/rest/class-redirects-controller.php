@@ -9,6 +9,7 @@
 namespace Fair\Redirect\Rest;
 
 use Fair\Redirect\Conditions;
+use Fair\Redirect\Health;
 use Fair\Redirect\Matcher;
 use Fair\Redirect\Path;
 use Fair\Redirect\Redirect_Store;
@@ -184,7 +185,8 @@ class Redirects_Controller extends Controller {
 		if ( is_wp_error( $id ) ) {
 			return $id;
 		}
-		$response = $this->prepare_item_for_response( Redirect_Store::get( $id ), $request );
+		$row      = Redirect_Store::get( $id );
+		$response = $this->with_warning( $this->prepare_item_for_response( $row, $request ), $row );
 		$response->set_status( 201 );
 		return $response;
 	}
@@ -196,11 +198,13 @@ class Redirects_Controller extends Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function update_item( $request ) {
+		$before = Redirect_Store::get( (int) $request['id'] );
 		$result = Redirect_Store::update( (int) $request['id'], $this->input( $request ) );
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
-		return $this->prepare_item_for_response( Redirect_Store::get( (int) $request['id'] ), $request );
+		$row = Redirect_Store::get( (int) $request['id'] );
+		return $this->with_warning( $this->prepare_item_for_response( $row, $request ), $row, $before );
 	}
 
 	/**
@@ -267,6 +271,41 @@ class Redirects_Controller extends Controller {
 		}
 		// Hits per target of a rotating short link (#64), since the rotation was set up.
 		return rest_ensure_response( Stats::for_redirect( (int) $request['id'], (int) $request['days'] ) + array( 'targets' => $row['rotation'] ? Rotation::hits( $row ) : array() ) );
+	}
+
+	/**
+	 * Adds `target_warning` to the answer when the target, the URL for after the end or a further target
+	 * of a rotation is a path of this site that does not exist (Health::target_warning(), #104). On an
+	 * update only what changed is asked: an untouched target was saved like that on purpose.
+	 *
+	 * @param WP_REST_Response         $response Answer.
+	 * @param array<string,mixed>      $row      Saved row.
+	 * @param array<string,mixed>|null $before   Row before an update, null for a new one.
+	 */
+	private function with_warning( WP_REST_Response $response, array $row, ?array $before = null ): WP_REST_Response {
+		$targets = array();
+		if ( 'url' === $row['target_type'] && ( ! $before || $before['target'] !== $row['target'] || 'url' !== $before['target_type'] ) ) {
+			$targets[] = $row['target'];
+		}
+		if ( ! $before || $before['fallback'] !== $row['fallback'] ) {
+			$targets[] = $row['fallback'];
+		}
+		$old = array_column( (array) ( $before['rotation']['targets'] ?? array() ), 'url' );
+		foreach ( array_column( (array) ( $row['rotation']['targets'] ?? array() ), 'url' ) as $url ) {
+			if ( ! in_array( $url, $old, true ) ) {
+				$targets[] = $url;
+			}
+		}
+		foreach ( $targets as $target ) {
+			$warning = Health::target_warning( (string) $target );
+			if ( '' !== $warning ) {
+				$data                   = $response->get_data();
+				$data['target_warning'] = $warning;
+				$response->set_data( $data );
+				break;
+			}
+		}
+		return $response;
 	}
 
 	/**

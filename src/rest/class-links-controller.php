@@ -9,6 +9,7 @@
 namespace Fair\Redirect\Rest;
 
 use Fair\Redirect\Error_Log;
+use Fair\Redirect\Health;
 use Fair\Redirect\Link_Scan;
 use Fair\Redirect\Path;
 use Fair\Redirect\Redirect_Store;
@@ -173,6 +174,7 @@ class Links_Controller extends Controller {
 		$created   = array();
 		$redirect  = array();
 		$errors    = array();
+		$failed    = null;
 		$sources   = array();
 		foreach ( Link_Scan::get_many( $ids ) as $link ) {
 			if ( ! (int) $link['internal'] ) {
@@ -194,6 +196,7 @@ class Links_Controller extends Controller {
 				)
 			);
 			if ( is_wp_error( $result ) ) {
+				$failed   = $failed ?? $result;
 				$errors[] = array(
 					'url'     => $link['url'],
 					'message' => $result->get_error_message(),
@@ -204,16 +207,19 @@ class Links_Controller extends Controller {
 			$created[]          = $result;
 			$redirect[]         = (int) $link['id'];
 		}
-		if ( ! $created && $errors ) {
-			return new WP_Error( 'fair_redirect_batch_failed', $errors[0]['message'], array( 'status' => 400 ) );
+		if ( ! $created && $failed ) {
+			// The field and the corrected target of a refused target (#104) go along, for the one-click fix.
+			return new WP_Error( 'fair_redirect_batch_failed', $failed->get_error_message(), array( 'status' => 400 ) + array_intersect_key( (array) $failed->get_error_data(), array_flip( array( 'field', 'index', 'suggestion' ) ) ) );
 		}
 		// The links now redirect; the list shows that right away.
 		Link_Scan::recheck( $redirect );
 		return rest_ensure_response(
 			array(
-				'changed' => count( $created ),
-				'created' => $created,
-				'errors'  => $errors,
+				'changed'        => count( $created ),
+				'created'        => $created,
+				'errors'         => $errors,
+				// A target of this site that does not exist: created anyway, with a warning (#104).
+				'target_warning' => $created && ! $target_id ? Health::target_warning( Redirect_Store::get( $created[0] )['target'] ?? '' ) : '',
 			)
 		);
 	}

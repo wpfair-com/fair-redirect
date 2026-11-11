@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import {
+	act,
 	cleanup,
 	fireEvent,
 	render,
@@ -330,6 +331,22 @@ const handler = async ( options: APIFetchOptions ) => {
 	if ( path.startsWith( '/fair-redirect/v1/redirects' ) ) {
 		if ( method === 'PUT' ) {
 			lastUpdate = options.data as Partial< Redirect >;
+			// A further target without https:// is refused with its position and the fix (#104).
+			if (
+				lastUpdate.rotation?.targets[ 0 ]?.url === 'second.example/x'
+			) {
+				throw {
+					code: 'fair_redirect_target_invalid',
+					message:
+						'This looks like the address of a site. Did you mean https://second.example/x?',
+					data: {
+						status: 400,
+						field: 'rotation',
+						index: 0,
+						suggestion: 'https://second.example/x',
+					},
+				};
+			}
 			const id = Number( path.split( '/' ).pop() );
 			const changed = row( {
 				...redirects.find( ( r ) => r.id === id ),
@@ -341,11 +358,32 @@ const handler = async ( options: APIFetchOptions ) => {
 		if ( method === 'POST' ) {
 			const data = options.data as Partial< Redirect >;
 			lastUpdate = data;
+			// The server refuses an address without https:// and offers the fix (#104).
+			if ( data.target === 'example.com/x' ) {
+				throw {
+					code: 'fair_redirect_target_invalid',
+					message:
+						'This looks like the address of a site. Did you mean https://example.com/x?',
+					data: {
+						status: 400,
+						field: 'target',
+						suggestion: 'https://example.com/x',
+					},
+				};
+			}
 			const created = row( {
 				...data,
 				id: redirects.length + 10,
 				hits: 0,
 				last_hit: null,
+				// A path of this site that does not exist: saved with a warning (#104).
+				...( data.target === 'Bananenbrot'
+					? {
+							target: '/Bananenbrot',
+							target_warning:
+								'Saved, but /Bananenbrot does not exist on this site.',
+						}
+					: {} ),
 			} );
 			redirects = [ created, ...redirects ];
 			return created;
@@ -1150,4 +1188,109 @@ test( 'a 301 with only "the page does not exist" shows no such hint (#103)', asy
 	);
 	await screen.findByText( 'Edit redirect' );
 	expect( screen.queryByText( CHANGES_HINT ) ).toBeNull();
+} );
+
+test( 'quick add offers https:// for a site address and warns about a target that does not exist (#104)', async () => {
+	open( 'redirects' );
+	await screen.findByText( '/old' );
+	const form = screen
+		.getByRole( 'button', { name: 'Quick add' } )
+		.closest( 'form' ) as HTMLFormElement;
+	const target = within( form ).getByRole( 'textbox', {
+		name: 'Target URL',
+	} ) as HTMLInputElement;
+	fireEvent.change(
+		within( form ).getByRole( 'textbox', { name: 'Source' } ),
+		{ target: { value: '/issue-a' } }
+	);
+	fireEvent.change( target, { target: { value: 'example.com/x' } } );
+	fireEvent.submit( form );
+	await waitFor( () =>
+		expect( snackbars() ).toContain(
+			'This looks like the address of a site. Did you mean https://example.com/x?'
+		)
+	);
+	const notice = select( noticesStore )
+		.getNotices()
+		.find( ( n ) => n.content.startsWith( 'This looks like' ) )!;
+	expect( notice.actions[ 0 ].label ).toBe( 'Add https://' );
+	act( () => ( notice.actions[ 0 ].onClick as () => void )() );
+	expect( target.value ).toBe( 'https://example.com/x' );
+
+	fireEvent.change( target, { target: { value: 'Bananenbrot' } } );
+	fireEvent.submit( form );
+	await waitFor( () =>
+		expect( snackbars() ).toContain(
+			'Saved, but /Bananenbrot does not exist on this site.'
+		)
+	);
+	// The warning is the result of this save, not "Created." (the store keeps notices of earlier tests).
+	expect( snackbars().at( -1 ) ).toBe(
+		'Saved, but /Bananenbrot does not exist on this site.'
+	);
+} );
+
+test( 'the drawer puts https:// in front of a site address with one click (#104)', async () => {
+	open( 'redirects' );
+	await screen.findByText( '/old' );
+	fireEvent.click(
+		screen.getAllByRole( 'button', { name: 'Create redirect' } )[ 0 ]
+	);
+	const drawer = await screen.findByRole( 'dialog' );
+	fireEvent.change(
+		within( drawer ).getByRole( 'textbox', { name: 'Source' } ),
+		{ target: { value: '/issue-b' } }
+	);
+	const target = within( drawer ).getByRole( 'textbox', {
+		name: 'Target URL',
+	} ) as HTMLInputElement;
+	fireEvent.change( target, { target: { value: 'example.com/x' } } );
+	const buttons = within( drawer ).getAllByRole( 'button', {
+		name: 'Create redirect',
+	} );
+	fireEvent.click( buttons[ buttons.length - 1 ] );
+	fireEvent.click(
+		await within( drawer ).findByRole( 'button', { name: 'Add https://' } )
+	);
+	expect( target.value ).toBe( 'https://example.com/x' );
+	expect( within( drawer ).queryByRole( 'alert' ) ).toBeNull();
+} );
+
+test( 'a further target of a rotation gets https:// with one click too (#104)', async () => {
+	open( 'links' );
+	await screen.findByText( /\/go\/partner/ );
+	fireEvent.click(
+		screen.getAllByRole( 'button', { name: '/go/partner' } )[ 0 ]
+	);
+	await screen.findByText( 'Edit short link' );
+	fireEvent.click(
+		screen.getByRole( 'switch', { name: 'Rotate between several targets' } )
+	);
+	const second = screen.getByRole( 'textbox', {
+		name: 'Target 2',
+	} ) as HTMLInputElement;
+	fireEvent.change( second, { target: { value: 'second.example/x' } } );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
+	fireEvent.click(
+		await screen.findByRole( 'button', { name: 'Add https://' } )
+	);
+	expect( second.value ).toBe( 'https://second.example/x' );
+
+	// Changed after the error: the fix no longer belongs to this entry and changes nothing.
+	fireEvent.change( second, { target: { value: 'second.example/x' } } );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
+	const add = await screen.findByRole( 'button', { name: 'Add https://' } );
+	fireEvent.change( second, { target: { value: 'https://third.example/' } } );
+	fireEvent.click( add );
+	expect( second.value ).toBe( 'https://third.example/' );
+
+	fireEvent.change( second, {
+		target: { value: 'https://second.example/x' },
+	} );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
+	await waitFor( () =>
+		expect( lastUpdate?.rotation?.targets[ 0 ].url ).toBe(
+			'https://second.example/x'
+		)
+	);
 } );

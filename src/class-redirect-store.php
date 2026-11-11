@@ -149,6 +149,33 @@ class Redirect_Store {
 			// A 410 that becomes a redirect needs a target again; validate() asks for it.
 			$row['target_type'] = 'url';
 		}
+		// A target as entered is checked before cleaning turns it into a path (#104); a stored one stays as it
+		// is, so editing an old row never fails on a target nobody touched.
+		$row['bad_target'] = null;
+		$entered           = array(
+			'target'   => 'url' === $row['target_type'] ? ( $data['target'] ?? null ) : null,
+			'fallback' => $data['fallback'] ?? null,
+		);
+		$stored            = array_column( (array) ( $base['rotation']['targets'] ?? array() ), 'url' );
+		foreach ( ( is_array( $data['rotation'] ?? null ) ? array_values( (array) ( $data['rotation']['targets'] ?? array() ) ) : array() ) as $index => $target ) {
+			$url = is_array( $target ) ? ( $target['url'] ?? null ) : null;
+			// A further target sent back as it is stored was not entered now.
+			$entered[ 'rotation.' . $index ] = is_string( $url ) && in_array( $url, $stored, true ) ? null : $url;
+		}
+		foreach ( $entered as $field => $value ) {
+			if ( ! is_string( $value ) || ( isset( $base[ $field ] ) && (string) $base[ $field ] === $value ) ) {
+				continue;
+			}
+			$problem = self::target_problem( $value );
+			if ( $problem ) {
+				$where             = explode( '.', $field );
+				$row['bad_target'] = $problem + array(
+					'field' => $where[0],
+					'index' => (int) ( $where[1] ?? 0 ),
+				);
+				break;
+			}
+		}
 		if ( 'none' === $row['target_type'] ) {
 			$row['target']    = '';
 			$row['target_id'] = 0;
@@ -198,6 +225,75 @@ class Redirect_Store {
 	}
 
 	/**
+	 * What is wrong with a target as entered, before clean_target() turns anything without a host into a
+	 * path of this site (#104): another scheme than http and https (`javascript:`, `data:`, `mailto:`), an
+	 * address of another site without `https://` (`example.com/x`), or a space. Null when it is fine; a
+	 * path that leads nowhere is not wrong here, the REST answer warns about it (target_warning()).
+	 *
+	 * @param string $target Target as entered.
+	 * @return array{message: string, suggestion: string}|null
+	 */
+	public static function target_problem( string $target ): ?array {
+		$target = trim( $target );
+		if ( '' === $target ) {
+			return null;
+		}
+		// Anywhere, also in the query or fragment: esc_url_raw() would hide it by encoding it.
+		if ( preg_match( '/\s/u', $target ) ) {
+			return array(
+				'message'    => __( 'The target contains a space, which a URL never has. Use a hyphen, or %20 where the address really has a space.', 'fair-redirect' ),
+				'suggestion' => '',
+			);
+		}
+		if ( str_starts_with( $target, '//' ) ) {
+			return null;
+		}
+		if ( preg_match( '#^([a-z][a-z0-9+.-]*):(.*)$#is', $target, $parts ) ) {
+			if ( in_array( strtolower( $parts[1] ), array( 'http', 'https' ), true ) ) {
+				return null;
+			}
+			// A host with a port (example.com:8080/x) is an address without https://, not a scheme;
+			// javascript:1+alert(1) is a scheme.
+			if ( ! preg_match( '#^\d+(?:[/?\#]|$)#', $parts[2] ) || ! self::looks_like_host( $parts[1] ) ) {
+				return array(
+					'message'    => __( 'Fair Redirect can only send visitors to web addresses. Enter a URL that starts with https://, or a path like /new-page.', 'fair-redirect' ),
+					'suggestion' => '',
+				);
+			}
+		}
+		if ( ! str_starts_with( $target, '/' ) && self::looks_like_host( (string) preg_split( '#[/?\#]#', $target, 2 )[0] ) ) {
+			$suggestion = 'https://' . $target;
+			return array(
+				'message'    => sprintf(
+					/* translators: %s: the target with https:// in front, such as https://example.com/page */
+					__( 'This looks like the address of a site. Did you mean %s? Enter it with https:// in front, or a path of this site that starts with /.', 'fair-redirect' ),
+					$suggestion
+				),
+				'suggestion' => $suggestion,
+			);
+		}
+		return null;
+	}
+
+	/**
+	 * Whether the start of a target without scheme names a host: `www.` in front, or a dotted name that
+	 * ends in letters and is not a file name (`price-list.pdf`, `index.php` are paths of this site).
+	 *
+	 * @param string $first Text up to the first slash, question mark or hash.
+	 */
+	private static function looks_like_host( string $first ): bool {
+		$first = strtolower( (string) preg_replace( '/:\d+$/', '', $first ) );
+		if ( 'localhost' === $first ) {
+			return true;
+		}
+		if ( ! preg_match( '/^(?:[a-z0-9-]+\.)+([a-z]{2,24})$/', $first, $match ) ) {
+			return false;
+		}
+		$files = array( 'html', 'htm', 'php', 'asp', 'aspx', 'jsp', 'cgi', 'pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'avif', 'txt', 'xml', 'json', 'csv', 'zip', 'gz', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'mp3', 'mp4', 'mov', 'css', 'js', 'ico', 'rss', 'atom' );
+		return str_starts_with( $first, 'www.' ) || ! in_array( $match[1], $files, true );
+	}
+
+	/**
 	 * Date in the stored form (UTC, `Y-m-d H:i:s`) or null.
 	 *
 	 * @param mixed $value ISO date, MySQL date or empty.
@@ -240,6 +336,19 @@ class Redirect_Store {
 		}
 		if ( ! in_array( $row['status_code'], self::CODES, true ) ) {
 			return self::error( 'fair_redirect_code_invalid', __( 'This status code is not supported. Choose 301, 302, 303, 307, 308, 410 or 451.', 'fair-redirect' ) );
+		}
+		if ( ! empty( $row['bad_target'] ) ) {
+			return new WP_Error(
+				'fair_redirect_target_invalid',
+				$row['bad_target']['message'],
+				array(
+					'status'     => 400,
+					// The field and a corrected value, so the editor can offer the fix with one click.
+					'field'      => $row['bad_target']['field'],
+					'index'      => $row['bad_target']['index'],
+					'suggestion' => $row['bad_target']['suggestion'],
+				)
+			);
 		}
 		if ( 'url' === $row['target_type'] && '' === $row['target'] ) {
 			return self::error( 'fair_redirect_target_missing', __( 'The target is missing. Enter a URL or a path like /new-page.', 'fair-redirect' ) );

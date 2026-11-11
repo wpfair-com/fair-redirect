@@ -47,6 +47,8 @@ export type Redirect = {
 	nofollow: boolean;
 	created_at: string;
 	updated_at: string;
+	/** Set by create and update when the target is a path of this site that does not exist (#104). */
+	target_warning?: string;
 };
 
 export type RedirectInput = Partial<
@@ -364,6 +366,8 @@ export const api = {
 			created?: number[];
 			fixed?: number[];
 			errors?: { url: string; message: string }[];
+			/** The target is a path of this site that does not exist (#104). */
+			target_warning?: string;
 		} >( {
 			path: `${ NS }/404s/batch`,
 			method: 'POST',
@@ -397,6 +401,8 @@ export const api = {
 			/** Links a recheck did not reach in time. */
 			remaining?: number[];
 			errors?: { url: string; message: string }[];
+			/** The target is a path of this site that does not exist (#104). */
+			target_warning?: string;
 		} >( {
 			path: `${ NS }/links/batch`,
 			method: 'POST',
@@ -530,3 +536,29 @@ export async function runBatches(
 	totals.done = true;
 	return { ...totals, preview };
 }
+
+/**
+ * The corrected target a save error offers (#104): `example.com/x` becomes `https://example.com/x`. The
+ * field it belongs to, and for a further target of a rotation its position.
+ *
+ * @param error Error thrown by apiFetch.
+ */
+export const targetFix = (
+	error: unknown
+): {
+	field: 'target' | 'fallback' | 'rotation';
+	index: number;
+	value: string;
+} | null => {
+	const data = (
+		error as {
+			data?: { field?: string; index?: number; suggestion?: string };
+		}
+	 )?.data;
+	return data?.suggestion &&
+		( data.field === 'target' ||
+			data.field === 'fallback' ||
+			data.field === 'rotation' )
+		? { field: data.field, index: data.index ?? 0, value: data.suggestion }
+		: null;
+};
