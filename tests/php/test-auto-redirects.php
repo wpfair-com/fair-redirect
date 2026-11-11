@@ -239,4 +239,29 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		$this->assertSame( 0, Auto_Redirects::still_redirected( array( '/alpha/' ) ) );
 		remove_filter( 'pre_http_request', $missing );
 	}
+
+	public function test_remove_redirect_finds_the_old_slug_when_the_date_changed_too(): void {
+		$this->set_permalink_structure( '/%year%/%monthnum%/%day%/%postname%/' );
+		$post = self::factory()->post->create(
+			array(
+				'post_name' => 'before',
+				'post_date' => '2026-11-10 10:00:00',
+			)
+		);
+		wp_update_post(
+			array(
+				'ID'            => $post,
+				'post_name'     => 'after',
+				'post_date'     => '2026-11-11 10:00:00',
+				'post_date_gmt' => '2026-11-11 10:00:00',
+			)
+		);
+		$notice = Auto_Redirects::take_notices()[0];
+		$this->assertSame( '/2026/11/10/before/ now redirects to /2026/11/11/after/.', Auto_Redirects::describe( $notice )['message'] );
+		// The notice remembers the exact slug, and its link carries it.
+		$this->assertSame( array( 'before' ), array_values( $notice['slugs'] ) );
+		$this->assertStringContainsString( 'slugs', Auto_Redirects::describe( $notice )['actions'][0]['url'] );
+		Auto_Redirects::undo_for( $notice['ids'], $notice['slugs'] );
+		$this->assertNotContains( 'before', get_post_meta( $post, '_wp_old_slug', false ) );
+	}
 }

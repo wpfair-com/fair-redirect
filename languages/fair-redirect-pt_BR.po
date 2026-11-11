@@ -110,7 +110,7 @@ msgid "Settings"
 msgstr "Configurações"
 
 #. translators: %d: number of redirects
-#: src/class-auto-redirects.php:312
+#: src/class-auto-redirects.php:329
 #, php-format
 msgid "The URL changed, so Fair Redirect created %d redirect from the old URL."
 msgid_plural "The URL changed, so Fair Redirect created %d redirects from the old URLs."
@@ -122,12 +122,12 @@ msgid "Undo"
 msgstr "Desfazer"
 
 #. translators: 1: post title, 2: path
-#: src/class-auto-redirects.php:349
+#: src/class-auto-redirects.php:367
 #, php-format
 msgid "\"%1$s\" is no longer published, so %2$s will end in a 404 error."
 msgstr "\"%1$s\" não está mais publicado, então %2$s vai terminar em um erro 404."
 
-#: src/class-auto-redirects.php:355
+#: src/class-auto-redirects.php:373
 #: build/routes/main/content.js:67894
 #: build/routes/main/content.js:71609
 #: build/routes/main/content.js:73690
@@ -135,12 +135,12 @@ msgstr "\"%1$s\" não está mais publicado, então %2$s vai terminar em um erro 
 msgid "Create redirect"
 msgstr "Criar redirecionamento"
 
-#: src/class-auto-redirects.php:371
+#: src/class-auto-redirects.php:389
 msgid "Mark as gone (410)"
 msgstr "Marcar como removido (410)"
 
-#: src/class-auto-redirects.php:410
-#: src/class-auto-redirects.php:503
+#: src/class-auto-redirects.php:428
+#: src/class-auto-redirects.php:535
 #: src/class-onboarding.php:204
 #: src/rest/class-controller.php:38
 msgid "You are not allowed to manage redirects."
@@ -3681,27 +3681,27 @@ msgid "While Fair Redirect is deactivated, its redirects and short links do not 
 msgstr "Enquanto o Fair Redirect está desativado, os redirecionamentos e links curtos dele não funcionam. Para mantê-los sem o plugin, exporte-os para o seu servidor web em Ferramentas, Exportar."
 
 #. translators: 1: old path, 2: new path
-#: src/class-auto-redirects.php:298
+#: src/class-auto-redirects.php:315
 #, php-format
 msgid "%1$s now redirects to %2$s."
 msgstr "%1$s agora redireciona para %2$s."
 
 #. translators: 1: old path, 2: new path, 3: number of pages below it
-#: src/class-auto-redirects.php:303
+#: src/class-auto-redirects.php:320
 #, php-format
 msgid "%1$s now redirects to %2$s, and %3$d page below it too."
 msgid_plural "%1$s now redirects to %2$s, and %3$d pages below it too."
 msgstr[0] "%1$s agora redireciona para %2$s, assim como %3$d página abaixo dela."
 msgstr[1] "%1$s agora redireciona para %2$s, assim como %3$d páginas abaixo dela."
 
-#: src/class-auto-redirects.php:321
+#: src/class-auto-redirects.php:338
 msgid "Remove redirect"
 msgid_plural "Remove redirects"
 msgstr[0] "Remover redirecionamento"
 msgstr[1] "Remover redirecionamentos"
 
 #. translators: 1: old path, 2: path WordPress sends it to
-#: src/class-auto-redirects.php:339
+#: src/class-auto-redirects.php:357
 #, php-format
 msgid "The redirect is removed, but WordPress itself still sends %1$s to %2$s: for a missing URL it guesses a page with a similar one."
 msgstr "O redirecionamento foi removido, mas o próprio WordPress ainda envia %1$s para %2$s: para uma URL que falta, ele adivinha uma página com URL parecida."

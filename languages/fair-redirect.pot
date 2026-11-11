@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-11T10:18:20+00:00\n"
+"POT-Creation-Date: 2026-11-11T10:24:00+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: fair-redirect\n"
@@ -110,13 +110,13 @@ msgid "Settings"
 msgstr ""
 
 #. translators: 1: old path, 2: new path
-#: src/class-auto-redirects.php:298
+#: src/class-auto-redirects.php:315
 #, php-format
 msgid "%1$s now redirects to %2$s."
 msgstr ""
 
 #. translators: 1: old path, 2: new path, 3: number of pages below it
-#: src/class-auto-redirects.php:303
+#: src/class-auto-redirects.php:320
 #, php-format
 msgid "%1$s now redirects to %2$s, and %3$d page below it too."
 msgid_plural "%1$s now redirects to %2$s, and %3$d pages below it too."
@@ -124,32 +124,32 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of redirects
-#: src/class-auto-redirects.php:312
+#: src/class-auto-redirects.php:329
 #, php-format
 msgid "The URL changed, so Fair Redirect created %d redirect from the old URL."
 msgid_plural "The URL changed, so Fair Redirect created %d redirects from the old URLs."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/class-auto-redirects.php:321
+#: src/class-auto-redirects.php:338
 msgid "Remove redirect"
 msgid_plural "Remove redirects"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: old path, 2: path WordPress sends it to
-#: src/class-auto-redirects.php:339
+#: src/class-auto-redirects.php:357
 #, php-format
 msgid "The redirect is removed, but WordPress itself still sends %1$s to %2$s: for a missing URL it guesses a page with a similar one."
 msgstr ""
 
 #. translators: 1: post title, 2: path
-#: src/class-auto-redirects.php:349
+#: src/class-auto-redirects.php:367
 #, php-format
 msgid "\"%1$s\" is no longer published, so %2$s will end in a 404 error."
 msgstr ""
 
-#: src/class-auto-redirects.php:355
+#: src/class-auto-redirects.php:373
 #: build/routes/main/content.js:67894
 #: build/routes/main/content.js:71609
 #: build/routes/main/content.js:73690
@@ -157,12 +157,12 @@ msgstr ""
 msgid "Create redirect"
 msgstr ""
 
-#: src/class-auto-redirects.php:371
+#: src/class-auto-redirects.php:389
 msgid "Mark as gone (410)"
 msgstr ""
 
-#: src/class-auto-redirects.php:410
-#: src/class-auto-redirects.php:503
+#: src/class-auto-redirects.php:428
+#: src/class-auto-redirects.php:535
 #: src/class-onboarding.php:204
 #: src/rest/class-controller.php:38
 msgid "You are not allowed to manage redirects."
