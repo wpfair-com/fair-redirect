@@ -15,6 +15,9 @@ import {
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { ThemeProvider } from '@wordpress/theme';
 import { copySmall, lock } from '@wordpress/icons';
+// Used at render time only, so the import cycle with confirm.tsx (which uses SettingRow) is harmless.
+
+import { ConfirmDialog } from './confirm';
 import {
 	Badge,
 	Button,
@@ -69,6 +72,10 @@ export type PluginTab = {
 	footer?: ReactNode;
 	/** "narrow" (forms, settings) or "full" (tables, lists). */
 	width?: 'narrow' | 'full';
+	/** Unsaved changes: switching to another tab asks first (design.md, #111). */
+	dirty?: boolean;
+	/** Drops the unsaved changes when the user chooses "Discard changes" on switching. */
+	onDiscard?: () => void;
 };
 
 /** Help link on the right of the tab bar, e.g. Documentation or Support. Opens in a new tab. */
@@ -109,14 +116,27 @@ export function PluginPage( {
 			tabs.length > 1 ? tabTitle( wpTitle, current.label ) : wpTitle;
 	}, [ current.label, tabs.length, wpTitle ] );
 
+	// A tab with unsaved changes asks before another tab opens (#111); the target waits here.
+	const [ pending, setPending ] = useState< {
+		id: string;
+		group?: string;
+	} | null >( null );
+
 	// Keep the tab in the URL (?tab=…, #group) so reloads and links open the same tab and group.
-	const select = ( id: string, group?: string ) => {
+	const open = ( id: string, group?: string ) => {
 		setActive( id );
 		const url = new URL( window.location.href );
 		url.searchParams.set( 'tab', id );
 		url.hash = group ?? '';
 		window.history.replaceState( null, '', url );
 		markSubmenu( id, tabs[ 0 ].id );
+	};
+	const select = ( id: string, group?: string ) => {
+		if ( id !== current.id && current.dirty ) {
+			setPending( { id, group } );
+			return;
+		}
+		open( id, group );
 	};
 
 	const Theme = ThemeProvider ?? NoTheme;
@@ -196,6 +216,30 @@ export function PluginPage( {
 							</div>
 						) }
 					</Tabs.Root>
+					<ConfirmDialog
+						open={ !! pending }
+						onOpenChange={ ( next ) =>
+							! next && setPending( null )
+						}
+						title={ __( 'Discard changes?', 'fair-redirect' ) }
+						description={ __(
+							'Your changes are not saved and will be lost.',
+							'fair-redirect'
+						) }
+						confirmLabel={ __(
+							'Discard changes',
+							'fair-redirect'
+						) }
+						cancelLabel={ __( 'Keep editing', 'fair-redirect' ) }
+						irreversible
+						onConfirm={ () => {
+							if ( pending ) {
+								current.onDiscard?.();
+								open( pending.id, pending.group );
+							}
+							setPending( null );
+						} }
+					/>
 				</Page>
 			</TabContext.Provider>
 		</Theme>

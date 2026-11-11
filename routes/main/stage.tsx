@@ -123,6 +123,8 @@ function Main() {
 				/>
 			),
 			width: 'narrow',
+			dirty: form.changes > 0,
+			onDiscard: form.discard,
 			footer: (
 				<SaveBar
 					changes={ form.changes }

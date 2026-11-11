@@ -2291,15 +2291,28 @@ test( 'a drawer with changes asks before it drops them, one without closes at on
 		( await screen.findAllByRole( 'button', { name: '/go/partner' } ) )[ 0 ]
 	);
 	const again = await screen.findByRole( 'dialog' );
+	// A name changed and changed back is no change: Escape closes without a question.
+	const name = within( again ).getByRole( 'textbox', { name: 'Name' } );
+	fireEvent.change( name, { target: { value: 'partner-edit' } } );
+	fireEvent.change( name, { target: { value: 'partner' } } );
+	fireEvent.keyDown( again, { key: 'Escape' } );
+	await waitFor( () => expect( screen.queryByRole( 'dialog' ) ).toBeNull() );
+	expect( screen.queryByRole( 'alertdialog' ) ).toBeNull();
+	fireEvent.click(
+		( await screen.findAllByRole( 'button', { name: '/go/partner' } ) )[ 0 ]
+	);
+	await screen.findByRole( 'dialog' );
 	fireEvent.change(
-		within( again ).getByRole( 'textbox', { name: 'Target URL' } ),
+		within( screen.getByRole( 'dialog' ) ).getByRole( 'textbox', {
+			name: 'Target URL',
+		} ),
 		{ target: { value: 'https://example.com/changed' } }
 	);
 	// The browser warns before the page is left.
 	const leave = new Event( 'beforeunload', { cancelable: true } );
 	window.dispatchEvent( leave );
 	expect( leave.defaultPrevented ).toBe( true );
-	fireEvent.keyDown( again, { key: 'Escape' } );
+	fireEvent.keyDown( screen.getByRole( 'dialog' ), { key: 'Escape' } );
 	const ask = await screen.findByRole( 'alertdialog' );
 	expect( ask.textContent ).toContain( 'Discard changes?' );
 	fireEvent.click(
@@ -2348,4 +2361,37 @@ test( 'leaving the page with unsaved settings warns, without changes it does not
 	expect( leaves() ).toBe( false );
 	fireEvent.change( days, { target: { value: '90' } } );
 	await waitFor( () => expect( leaves() ).toBe( true ) );
+
+	// Another tab asks too; "Keep editing" stays, "Discard changes" drops the draft and switches.
+	fireEvent.click( screen.getByRole( 'tab', { name: 'Overview' } ) );
+	fireEvent.click(
+		within( await screen.findByRole( 'alertdialog' ) ).getByRole(
+			'button',
+			{
+				name: 'Keep editing',
+			}
+		)
+	);
+	await waitFor( () =>
+		expect( screen.queryByRole( 'alertdialog' ) ).toBeNull()
+	);
+	expect(
+		screen.getByRole( 'tab', { name: 'Settings', selected: true } )
+	).toBeTruthy();
+	expect( days.value ).toBe( '90' );
+	fireEvent.click( screen.getByRole( 'tab', { name: 'Overview' } ) );
+	fireEvent.click(
+		within( await screen.findByRole( 'alertdialog' ) ).getByRole(
+			'button',
+			{
+				name: 'Discard changes',
+			}
+		)
+	);
+	await waitFor( () =>
+		expect(
+			screen.getByRole( 'tab', { name: 'Overview', selected: true } )
+		).toBeTruthy()
+	);
+	expect( leaves() ).toBe( false );
 } );

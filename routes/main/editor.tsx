@@ -390,12 +390,26 @@ export function Editor( {
 	const [ matchTouched, setMatchTouched ] = useState( false );
 
 	// What the drawer opened with: closing asks before it drops changes, and leaving the page warns (#111).
-	const [ start, setStart ] = useState( '' );
-	const dirty = open && '' !== start && JSON.stringify( draft ) !== start;
+	const [ start, setStart ] = useState< RedirectInput | null >( null );
+	const isShort = ( item?.kind ?? initial.kind ) === 'short';
+	// Compared as the form shows it: the name field of a short link holds the name without the prefix.
+	const snapshot = ( value: RedirectInput ) =>
+		JSON.stringify(
+			isShort
+				? {
+						...value,
+						source: ( value.source ?? '' )
+							.replace( new RegExp( `^/?${ prefix }/` ), '' )
+							.trim()
+							.replace( /^\/+|\/+$/g, '' ),
+					}
+				: value
+		);
+	const dirty =
+		open && null !== start && snapshot( draft ) !== snapshot( start );
 	const guard = useDiscardGuard( dirty, onClose );
 	useLeaveWarning( dirty );
 
-	const isShort = ( item?.kind ?? initial.kind ) === 'short';
 	const set = ( patch: RedirectInput ) =>
 		setDraft( ( current ) => ( { ...current, ...patch } ) );
 
@@ -404,7 +418,7 @@ export function Editor( {
 			return;
 		}
 		setDraft( item ? { ...item } : initial );
-		setStart( JSON.stringify( item ? { ...item } : initial ) );
+		setStart( item ? { ...item } : initial );
 		setError( '' );
 		setSearch( '' );
 		setMatchTouched( !! item );
