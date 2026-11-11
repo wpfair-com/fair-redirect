@@ -13,19 +13,22 @@
 	}
 	const { select, dispatch } = wp.data;
 
-	// Like the scan: absolute against the post's URL, without the fragment, decoded where possible.
+	// Like the scan: absolute against the post's URL, without the fragment, decoded where possible. Without
+	// the scheme: the scan stores //host/path as https (Link_Scan::normalize()), the browser would take the
+	// scheme of the page.
 	const normal = function ( url, base ) {
+		let href;
 		try {
 			const parsed = new URL( url, base );
 			parsed.hash = '';
-			try {
-				return decodeURI( parsed.href );
-			} catch {
-				return parsed.href;
-			}
+			href = parsed.href;
 		} catch {
-			return url;
+			href = url;
 		}
+		try {
+			href = decodeURI( href );
+		} catch {}
+		return href.replace( /^[a-z][a-z0-9+.-]*:/i, '' );
 	};
 
 	const isTarget = function ( element, base ) {

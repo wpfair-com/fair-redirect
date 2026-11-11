@@ -104,6 +104,20 @@ test( 'selects the innermost block with the link, also relative, and marks the l
 	expect( link.style.outline ).toBe( '' );
 } );
 
+test( 'a protocol-relative link matches the https URL the scan stored for it', () => {
+	run(
+		[
+			{
+				clientId: 'text',
+				html: '<p><a href="//external.example/missing">gone</a></p>',
+				innerBlocks: [],
+			},
+		],
+		'https://external.example/missing'
+	);
+	expect( selected ).toEqual( [ 'text' ] );
+} );
+
 test( 'an image counts by its src; a link the blocks do not hold gets a notice', () => {
 	run(
 		[
