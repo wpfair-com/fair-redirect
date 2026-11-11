@@ -855,6 +855,7 @@ test( 'the total in the list is a link to the statistics of the row, with a 30-d
 			source: '/go/quiet',
 			hits: 0,
 			spark: [],
+			group_name: 'Partners',
 		} ),
 	];
 	open( 'links' );
@@ -869,7 +870,11 @@ test( 'the total in the list is a link to the statistics of the row, with a 30-d
 		name: '0 clicks of /go/quiet, open statistics',
 	} );
 	expect( quiet.querySelector( 'svg' ) ).toBeNull();
-	// A click switches to the Statistics tab on this page, without a reload, on that link.
+	// A click switches to the Statistics tab on this page, without a reload, on that link; a group chosen
+	// there before does not narrow it.
+	const url = new URL( window.location.href );
+	url.searchParams.set( 'group', 'Partners' );
+	window.history.replaceState( null, '', url );
 	fireEvent.click( total );
 	await waitFor( () =>
 		expect(
@@ -880,6 +885,7 @@ test( 'the total in the list is a link to the statistics of the row, with a 30-d
 	expect( idsOf( statsQueries[ statsQueries.length - 1 ] ) ).toEqual( [
 		'2',
 	] );
+	expect( statsQueries[ statsQueries.length - 1 ].get( 'group' ) ).toBeNull();
 } );
 
 test( 'the statistics page opens on one link and shows its days, devices, sources and targets (#141)', async () => {

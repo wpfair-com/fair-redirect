@@ -377,6 +377,8 @@ export const openStats =
 		} else {
 			url.searchParams.delete( 'link' );
 		}
+		// A group chosen earlier would hide this link or narrow the view the link leads to.
+		url.searchParams.delete( 'group' );
 		window.history.replaceState( null, '', url );
 		goTo( 'statistics' );
 	};
