@@ -55,12 +55,12 @@ The All in One SEO Pro importer is checked against the admin code of version 4.4
 
 ## For developers
 
-**WP-CLI:** `wp fair-redirect` with the subcommands `list`, `get`, `add`, `update`, `delete`, `enable`, `disable`, `test`, `check`, `import`, `export`, `404` and `flush-cache`. For example:
+**WP-CLI:** `wp fair-redirect` with the subcommands `list`, `get`, `add`, `update`, `delete`, `enable`, `disable`, `test`, `check`, `import`, `export`, `404` and `flush-cache`. Like the admin page, each needs a user who may manage redirects, so add `--user=<login>`. For example:
 
 ```sh
-wp fair-redirect add /old-page /new-page/ --code=301
-wp fair-redirect test /old-page
-wp fair-redirect import redirection --dry-run
+wp fair-redirect add /old-page /new-page/ --code=301 --user=admin
+wp fair-redirect test /old-page --user=admin
+wp fair-redirect import redirection --dry-run --user=admin
 ```
 
 `wp help fair-redirect <subcommand>` lists the options.

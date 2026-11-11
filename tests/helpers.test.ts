@@ -24,12 +24,10 @@ test( 'countChanges counts settings that differ, arrays by value', () => {
 		countChanges( DEFAULTS, {
 			...DEFAULTS,
 			stats: false,
-			roles: [ 'administrator', 'editor' ],
+			roles: [ 'editor' ],
 		} )
 	).toBe( 2 );
-	expect(
-		countChanges( DEFAULTS, { ...DEFAULTS, roles: [ 'administrator' ] } )
-	).toBe( 0 );
+	expect( countChanges( DEFAULTS, { ...DEFAULTS, roles: [] } ) ).toBe( 0 );
 } );
 
 test( 'numbers stay strings in the form and become numbers when stored', () => {

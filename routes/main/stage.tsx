@@ -27,10 +27,11 @@ function Main() {
 	const tracing = !! trace.data?.active;
 	useTracePolling( tracing, trace.reload );
 	const stopTrace = async () => trace.setData( await api.stopTrace() );
-	// /wp/v2/settings answers 403 without manage_options; then the tab is left out.
-	const canSettings = form.state !== 'error';
+	// /wp/v2/settings answers 403 without manage_options; then the tab is left out and the page shows the
+	// display settings it was sent with (#97).
+	const canSettings = form.state !== 'error' && form.state !== 'denied';
 	// The default status codes are known once the settings are read; until then "Default" shows no number.
-	const settingsRead = form.state === 'ready';
+	const settingsRead = form.state === 'ready' || form.state === 'denied';
 
 	const tabs: PluginTab[] = [
 		{

@@ -32,9 +32,12 @@ import { api, NS } from './api';
 import { CODES, QUERY_MODES, REDIRECT_CODES } from './labels';
 import {
 	DEFAULTS,
+	assignableRoles,
 	countChanges,
 	formErrors,
+	isForbidden,
 	loadSettings,
+	pageSettings,
 	saveSettings,
 } from './settings';
 import type { Settings } from './settings';
@@ -42,9 +45,10 @@ import type { Settings } from './settings';
 /** State of the settings form; the stage renders the tab and its save bar from it. */
 export function useSettingsForm( onChanged: () => void ) {
 	const { createSuccessNotice } = useDispatch( noticesStore );
-	const [ state, setState ] = useState< 'loading' | 'ready' | 'error' >(
-		'loading'
-	);
+	// "denied": the user may open the page but not the settings; the page's display settings stand in.
+	const [ state, setState ] = useState<
+		'loading' | 'ready' | 'denied' | 'error'
+	>( 'loading' );
 	const [ saved, setSaved ] = useState( DEFAULTS );
 	const [ draft, setDraft ] = useState( DEFAULTS );
 	const [ saving, setSaving ] = useState( false );
@@ -58,7 +62,16 @@ export function useSettingsForm( onChanged: () => void ) {
 				setDraft( settings );
 				setState( 'ready' );
 			},
-			() => setState( 'error' )
+			( error ) => {
+				if ( isForbidden( error ) ) {
+					const shown = pageSettings();
+					setSaved( shown );
+					setDraft( shown );
+					setState( 'denied' );
+					return;
+				}
+				setState( 'error' );
+			}
 		);
 	}, [] );
 	useEffect( load, [ load ] );
@@ -159,20 +172,17 @@ export function SettingsTab( {
 	// after a save or a cleared log, so the copied text is current. Not on `saved`: that also changes when
 	// the settings first load, which would ask twice when the page opens on this tab.
 	const info = useCached( 'system-info', api.systemInfo, [ refresh ] );
-	const [ roles, setRoles ] = useState< Record< string, string > >( {} );
+	// Only roles that work in the admin, sent with the page (src/settings.php, #97).
+	const roles = assignableRoles();
 	// Country sources that carry a country on this request (Conditions::detected_sources()).
 	const [ detected, setDetected ] = useState< string[] >( [] );
 	useEffect( () => {
 		apiFetch< {
-			role?: { values?: Record< string, string > };
 			country?: { detected?: string[] };
 		} >( {
 			path: `${ NS }/conditions`,
 		} ).then(
-			( types ) => {
-				setRoles( types.role?.values ?? {} );
-				setDetected( types.country?.detected ?? [] );
-			},
+			( types ) => setDetected( types.country?.detected ?? [] ),
 			() => {}
 		);
 	}, [] );
@@ -218,7 +228,8 @@ export function SettingsTab( {
 
 	return (
 		<ViewState
-			state={ state }
+			// The tab is not shown while denied (stage.tsx); the type only knows its three states.
+			state={ state === 'denied' ? 'error' : state }
 			onRecover={ load }
 			errorMessage={ __(
 				'The settings could not be loaded. Check your connection and try again.',
@@ -615,36 +626,41 @@ export function SettingsTab( {
 						) }
 						control={
 							<Stack direction="row" gap="lg" wrap="wrap">
-								{ Object.entries( roles ).map(
-									( [ role, label ] ) => (
-										<CheckboxControl
-											key={ role }
-											label={ label }
-											disabled={
-												role === 'administrator'
-											}
-											checked={
-												role === 'administrator' ||
-												draft.roles.includes( role )
-											}
-											onCheckedChange={ (
-												checked: boolean
-											) =>
-												set( {
-													roles: checked
-														? [
-																...draft.roles,
-																role,
-															]
-														: draft.roles.filter(
-																( r ) =>
-																	r !== role
-															),
-												} )
-											}
-										/>
-									)
-								) }
+								<CheckboxControl
+									label={ __(
+										'Administrator',
+										'fair-redirect'
+									) }
+									checked
+									disabled
+								/>
+								{ roles.map( ( role ) => (
+									<CheckboxControl
+										key={ role.value }
+										label={ role.label }
+										checked={ draft.roles.includes(
+											role.value
+										) }
+										onCheckedChange={ (
+											checked: boolean
+										) =>
+											set( {
+												// In the order of the list, so unchecking and checking again is no change.
+												roles: roles
+													.map(
+														( { value } ) => value
+													)
+													.filter( ( value ) =>
+														value === role.value
+															? checked
+															: draft.roles.includes(
+																	value
+																)
+													),
+											} )
+										}
+									/>
+								) ) }
 							</Stack>
 						}
 					/>

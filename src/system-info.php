@@ -64,7 +64,7 @@ function fair_redirect_system_info(): array {
 /**
  * Settings as support may see them: switches, numbers and fixed choices (an `enum` in the schema, also as a
  * list) as they are; every free-text value (the paths to leave out, the prefix) only as "set" or "empty",
- * whatever its name. The roles have no `enum` in the schema, so they show as "set".
+ * whatever its name. The roles are a list from an `enum` (#97), so they show as they are.
  *
  * @param array<string,mixed> $settings Settings.
  * @return array<string,mixed>
