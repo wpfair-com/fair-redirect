@@ -222,7 +222,7 @@ The scan of #89 runs in steps through REST (15 seconds each) or the weekly event
 ## Known limits
 
 - Plugin Check reports 9 warnings in the PHP that `@wordpress/build` generates and one for `load_plugin_textdomain()`; see the boilerplate README.
-- Plugin Check reports 10 more warnings (`UnescapedDBParameter`): 9 where a WHERE clause is built from filters, and one where the link scan writes the links of a post in one multi-row INSERT: the SQL holds placeholders only and every value goes through `$wpdb->prepare()`. They are warnings, not errors; the directory does not reject them.
+- Plugin Check reports 16 more warnings (`UnescapedDBParameter`): 9 where a WHERE clause is built from filters, one where the link scan writes the links of a post in one multi-row INSERT, and 6 where the statistics page filters the redirects by kind, links and group (`Stats::range()`, #141): the SQL holds placeholders only and every value goes through `$wpdb->prepare()`. They are warnings, not errors; the directory does not reject them.
 - The server export leaves out what a web server cannot answer like Fair Redirect, each with its reason (Server export).
 - The link scan reads stored content and ACF fields: links that a shortcode, a dynamic block, a widget or another field plugin (Meta Box, Pods, Carbon Fields) holds are not found. A host name other than the home URL's (`www.` or not) counts as an external site.
 - Redirects handled by the web server or a page cache run before WordPress; Fair Redirect cannot see or count them. The URL tester says so when a cached response differs.
