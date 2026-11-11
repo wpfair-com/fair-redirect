@@ -19,7 +19,7 @@ import {
 import { api } from './api';
 import type { Overview as OverviewData, TraceState } from './api';
 import { minutesLeft } from './trace';
-import { DayChart, fillDays } from './stats';
+import { DayChart, fillDays, statsUrl } from './stats';
 import { StillActiveNotice } from './still-active';
 
 /** What the Broken links card says below its number. */
@@ -255,6 +255,11 @@ export function Overview( {
 				{ data.settings.stats && stats.hits > 0 && (
 					<Panel
 						title={ __( 'Hits per day', 'fair-redirect' ) }
+						actions={
+							<Link href={ statsUrl( 'short' ) }>
+								{ __( 'Open statistics', 'fair-redirect' ) }
+							</Link>
+						}
 						description={ sprintf(
 							/* translators: 1: number of hits, 2: percent mobile, 3: percent bots */
 							_n(

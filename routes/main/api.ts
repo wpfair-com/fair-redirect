@@ -42,6 +42,8 @@ export type Redirect = {
 	target_checked: string | null;
 	hits: number;
 	last_hit: string | null;
+	/** Hits per day of the last 30 days, oldest first, for the small chart of the lists (#141); empty without hits. */
+	spark?: number[];
 	origin: string;
 	kind: 'redirect' | 'short';
 	nofollow: boolean;
@@ -179,6 +181,34 @@ export type RedirectStats = {
 		'device' | 'browser' | 'country',
 		{ value: string; hits: number }[]
 	>;
+};
+
+/** The statistics page (#141): the redirects or the short links in a range of days. */
+export type RangeStats = {
+	from: string;
+	to: string;
+	totals: { hits: number; mobile: number; bots: number; links: number };
+	days: DayStat[];
+	/** Links with hits in the range, most first. */
+	links: {
+		id: number;
+		source: string;
+		group: string;
+		hits: number;
+		mobile: number;
+		bots: number;
+	}[];
+	breakdown: NonNullable< RedirectStats[ 'breakdown' ] >;
+	/** Referring hosts since the start: they are kept without days. */
+	referrers: RedirectStats[ 'referrers' ];
+	referred: number;
+	/** Hits since the start without a referring site. */
+	direct: number;
+	targets: RedirectStats[ 'targets' ];
+	/** Statistics are turned on in the settings. */
+	enabled: boolean;
+	/** Days the daily rows are kept. */
+	retention: number;
 };
 
 /** Further targets of a short link (#64). */
@@ -335,6 +365,28 @@ export const api = {
 			method: 'POST',
 			data: { action, ids, value },
 		} ),
+	rangeStats: ( query: {
+		kind: 'redirect' | 'short';
+		from: string;
+		to: string;
+		ids?: number[];
+		group?: string;
+	} ) => {
+		const params = new URLSearchParams( {
+			kind: query.kind,
+			from: query.from,
+			to: query.to,
+		} );
+		( query.ids ?? [] ).forEach( ( id ) =>
+			params.append( 'ids[]', String( id ) )
+		);
+		if ( query.group ) {
+			params.set( 'group', query.group );
+		}
+		return apiFetch< RangeStats >( {
+			path: `${ NS }/stats?${ params.toString() }`,
+		} );
+	},
 	stats: ( id: number, days = 30 ) =>
 		apiFetch< RedirectStats >( {
 			path: `${ NS }/redirects/${ id }/stats?days=${ days }`,

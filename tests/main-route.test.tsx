@@ -14,6 +14,7 @@ import { select } from '@wordpress/data';
 import { store as noticesStore } from '@wordpress/notices';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { stage as Main } from '../routes/main/stage';
+import { stage as StatsPage } from '../routes/stats/stage';
 import { clearCache } from '../src/patterns';
 import { shortUrl } from '../routes/main/trace';
 import { ServerExport } from '../routes/main/server-export';
@@ -76,6 +77,13 @@ let redirects: Redirect[];
 // The last redirect a POST created or changed.
 let lastUpdate: Partial< Redirect > | undefined;
 let posts: { path: string; data: unknown }[];
+/** Queries the statistics page sent (#141). */
+let statsQueries: URLSearchParams[] = [];
+/** The IDs of a query: apiFetch writes ids[] as ids[0], ids[1], WordPress reads both. */
+const idsOf = ( query: URLSearchParams ) =>
+	[ ...query.entries() ]
+		.filter( ( [ key ] ) => key.startsWith( 'ids[' ) )
+		.map( ( [ , value ] ) => value );
 let keepPrefix: boolean;
 let tracing: boolean;
 let slowApache = false;
@@ -361,6 +369,56 @@ const handler = async ( options: APIFetchOptions ) => {
 			},
 		};
 	}
+	// The statistics page (#141): what it asked for, answered with one rotating short link.
+	if ( path.startsWith( '/fair-redirect/v1/stats?' ) ) {
+		statsQueries.push( new URLSearchParams( path.split( '?' )[ 1 ] ) );
+		const query = statsQueries[ statsQueries.length - 1 ];
+		const today = new Date().toISOString().slice( 0, 10 );
+		return {
+			from: query.get( 'from' ),
+			to: query.get( 'to' ),
+			totals: { hits: 5, mobile: 2, bots: 1, links: 1 },
+			days: [ { day: today, hits: 5, mobile: 2, bots: 1 } ],
+			links: [
+				{
+					id: 2,
+					source: '/go/partner',
+					group: '',
+					hits: 5,
+					mobile: 2,
+					bots: 1,
+				},
+			],
+			breakdown: {
+				device: [
+					{ value: 'mobile', hits: 3 },
+					{ value: 'desktop', hits: 2 },
+				],
+				browser: [ { value: 'safari', hits: 5 } ],
+				country: [
+					{ value: 'AT', hits: 4 },
+					{ value: 'unknown', hits: 1 },
+				],
+			},
+			referrers: [
+				{
+					host: 'www.google.com',
+					hits: 4,
+					last_seen: '2026-11-03 10:00:00',
+				},
+			],
+			referred: 4,
+			direct: 95,
+			targets: idsOf( query ).length
+				? [
+						{ url: 'https://a.example/', weight: 100, hits: 7 },
+						{ url: 'https://b.example/', weight: 100, hits: 5 },
+					]
+				: [],
+			enabled: true,
+			retention: 365,
+		};
+	}
 	if ( /\/redirects\/\d+\/stats/.test( path ) ) {
 		return {
 			days: [
@@ -600,6 +658,7 @@ beforeEach( () => {
 		} ),
 	];
 	posts = [];
+	statsQueries = [];
 	keepPrefix = false;
 	tracing = false;
 	linkSteps = 0;
@@ -750,27 +809,130 @@ test( 'the redirects tab lists redirects and adds one with the quick form', asyn
 	expect( snackbars() ).toContain( '1 redirect created.' );
 } );
 
-test( 'a short link opens with its click statistics', async () => {
+test( 'the drawer only edits; its statistics open on their own page (#141)', async () => {
 	open( 'links' );
 	await screen.findByText( /\/go\/partner/ );
 	fireEvent.click(
 		screen.getAllByRole( 'button', { name: '/go/partner' } )[ 0 ]
 	);
 	await screen.findByText( 'Edit short link' );
+	expect( screen.queryByText( 'Where visitors came from' ) ).toBeNull();
+	const link = screen.getByRole( 'link', { name: 'Open statistics' } );
+	const url = new URL( link.getAttribute( 'href' )! );
+	expect( url.searchParams.get( 'page' ) ).toBe(
+		'fair-redirect-stats-wp-admin'
+	);
+	expect( url.searchParams.get( 'tab' ) ).toBe( 'links' );
+	expect( url.searchParams.get( 'link' ) ).toBe( '2' );
+} );
+
+test( 'the total in the list is a link to the statistics of the row, with a 30-day chart (#141)', async () => {
+	redirects = [
+		row( {
+			id: 2,
+			kind: 'short',
+			source: '/go/partner',
+			hits: 99,
+			spark: [ ...Array( 29 ).fill( 0 ), 5 ],
+		} ),
+		row( {
+			id: 3,
+			kind: 'short',
+			source: '/go/quiet',
+			hits: 0,
+			spark: [],
+		} ),
+	];
+	open( 'links' );
+	const total = await screen.findByRole( 'link', {
+		name: '99 clicks of /go/partner, open statistics',
+	} );
 	expect(
-		await screen.findByText( 'Where visitors came from' )
+		new URL( total.getAttribute( 'href' )! ).searchParams.get( 'link' )
+	).toBe( '2' );
+	expect( total.querySelector( 'polyline' ) ).toBeTruthy();
+	const quiet = screen.getByRole( 'link', {
+		name: '0 clicks of /go/quiet, open statistics',
+	} );
+	expect( quiet.querySelector( 'svg' ) ).toBeNull();
+} );
+
+test( 'the statistics page opens on one link and shows its days, devices, sources and targets (#141)', async () => {
+	window.history.replaceState(
+		null,
+		'',
+		'/wp-admin/admin.php?page=fair-redirect-stats-wp-admin&tab=links&link=2'
+	);
+	render( <StatsPage /> );
+	expect(
+		( await screen.findAllByText( 'Clicks per day' ) ).length
+	).toBeGreaterThan( 0 );
+	expect( screen.getByText( '5 clicks in this period' ) ).toBeTruthy();
+	expect( statsQueries[ 0 ].get( 'kind' ) ).toBe( 'short' );
+	expect( idsOf( statsQueries[ 0 ] ) ).toEqual( [ '2' ] );
+	// 30 days up to today, UTC like the stored days.
+	expect( statsQueries[ 0 ].get( 'to' ) ).toBe(
+		new Date().toISOString().slice( 0, 10 )
+	);
+	expect(
+		await screen.findByText( 'Showing only /go/partner.' )
 	).toBeTruthy();
-	expect( screen.getByText( 'www.google.com' ) ).toBeTruthy();
-	expect( screen.getByText( 'Clicks per day' ) ).toBeTruthy();
-	expect( screen.getByText( '5 clicks in the last 30 days' ) ).toBeTruthy();
-	// A rotating short link shows the clicks of each target.
 	expect( screen.getByText( 'Clicks per target' ) ).toBeTruthy();
 	expect( screen.getByText( 'https://b.example/' ) ).toBeTruthy();
-	// Device type, browser and country as counts.
-	expect( screen.getByText( 'Devices' ) ).toBeTruthy();
 	expect( screen.getByText( 'Safari' ) ).toBeTruthy();
 	expect( screen.getByText( 'Austria' ) ).toBeTruthy();
-	expect( screen.getByText( 'Unknown' ) ).toBeTruthy();
+	expect( screen.getByText( 'www.google.com' ) ).toBeTruthy();
+	expect( screen.getByText( 'Direct or unknown' ) ).toBeTruthy();
+	// Back to every short link: no ID in the query, none in the URL, the list of links shows.
+	fireEvent.click(
+		screen.getByRole( 'button', { name: 'Show all short links' } )
+	);
+	await waitFor( () =>
+		expect( idsOf( statsQueries[ statsQueries.length - 1 ] ) ).toEqual( [] )
+	);
+	expect(
+		new URLSearchParams( window.location.search ).get( 'link' )
+	).toBeNull();
+	expect( await screen.findByText( 'Short links used' ) ).toBeTruthy();
+} );
+
+test( 'the redirects tab asks for redirects, last month and a custom range (#141)', async () => {
+	window.history.replaceState(
+		null,
+		'',
+		'/wp-admin/admin.php?page=fair-redirect-stats-wp-admin&tab=redirects&period=month'
+	);
+	render( <StatsPage /> );
+	expect(
+		( await screen.findAllByText( 'Hits per day' ) ).length
+	).toBeGreaterThan( 0 );
+	const query = statsQueries[ statsQueries.length - 1 ];
+	expect( query.get( 'kind' ) ).toBe( 'redirect' );
+	const today = new Date();
+	const first = new Date(
+		Date.UTC( today.getUTCFullYear(), today.getUTCMonth() - 1, 1 )
+	);
+	const last = new Date(
+		Date.UTC( today.getUTCFullYear(), today.getUTCMonth(), 0 )
+	);
+	expect( [ query.get( 'from' ), query.get( 'to' ) ] ).toEqual( [
+		first.toISOString().slice( 0, 10 ),
+		last.toISOString().slice( 0, 10 ),
+	] );
+	cleanup();
+	window.history.replaceState(
+		null,
+		'',
+		'/wp-admin/admin.php?page=fair-redirect-stats-wp-admin&tab=redirects&period=custom&from=2026-03-01&to=2026-02-01'
+	);
+	const asked = statsQueries.length;
+	render( <StatsPage /> );
+	expect(
+		await screen.findByText(
+			'The date range is not valid. Choose a start day before the end day.'
+		)
+	).toBeTruthy();
+	expect( statsQueries.length ).toBe( asked );
 } );
 
 test( 'a short link gets further targets in the drawer', async () => {

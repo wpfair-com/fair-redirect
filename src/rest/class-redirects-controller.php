@@ -138,7 +138,7 @@ class Redirects_Controller extends Controller {
 	 * @return WP_REST_Response
 	 */
 	public function get_items( $request ) {
-		$args     = array(
+		$args  = array(
 			'search'      => (string) $request['search'],
 			'kind'        => (string) $request['kind'],
 			'origin'      => (string) $request['origin'],
@@ -151,10 +151,12 @@ class Redirects_Controller extends Controller {
 			'page'        => (int) $request['page'],
 			'per_page'    => (int) $request['per_page'],
 		);
-		$total    = Redirect_Store::count( $args );
+		$total = Redirect_Store::count( $args );
+		// The small 30-day chart of the lists (#141): one query for all rows, only while statistics are on.
+		$sparks   = fair_redirect_get_settings()['stats'] ? Stats::sparks() : array();
 		$response = rest_ensure_response(
 			array_map(
-				fn( array $row ) => $this->prepare_response_for_collection( $this->prepare_item_for_response( $row, $request ) ),
+				fn( array $row ) => $this->prepare_response_for_collection( $this->prepare_item_for_response( $row + array( 'spark' => $sparks[ (int) $row['id'] ] ?? array() ), $request ) ),
 				Redirect_Store::query( $args )
 			)
 		);
@@ -505,6 +507,7 @@ class Redirects_Controller extends Controller {
 				),
 				'fallback'       => $text( __( 'Where visitors go after the end (end date or hit limit); empty for nowhere.', 'fair-redirect' ), 2000 ),
 				'hits'           => $read( __( 'Number of hits.', 'fair-redirect' ), 'integer' ),
+				'spark'          => $read( __( 'Hits per day of the last 30 days, oldest first; only in the list, empty without hits.', 'fair-redirect' ), 'array' ) + array( 'items' => array( 'type' => 'integer' ) ),
 				'last_hit'       => $read( __( 'Last hit, UTC.', 'fair-redirect' ), array( 'string', 'null' ) ),
 				'target_status'  => $read( __( 'Answer of the external target at the last check: HTTP status, 1 for no answer, 2 for not checked, 0 for never checked.', 'fair-redirect' ), 'integer' ),
 				'target_checked' => $read( __( 'When the target was last checked, UTC.', 'fair-redirect' ), array( 'string', 'null' ) ),

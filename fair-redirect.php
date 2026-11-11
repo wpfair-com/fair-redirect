@@ -89,8 +89,9 @@ unset( $fair_redirect_route );
  * @param string               $icon       Dashicon class.
  * @param array<string,string> $pages      Page ID => submenu title; the first page is the top-level entry and its first tab.
  * @param array<string,string> $tabs       Tab ID => submenu title for further tabs of the first page.
+ * @param array<string,string> $after      Page ID => tab ID: the page's entry comes right after that tab's entry.
  */
-function fair_redirect_register_menu( string $menu_title, string $icon, array $pages, array $tabs = array() ): void {
+function fair_redirect_register_menu( string $menu_title, string $icon, array $pages, array $tabs = array(), array $after = array() ): void {
 	$parent = array_key_first( $pages ) . '-wp-admin';
 	foreach ( $pages as $id => $title ) {
 		$callback = 'fair_redirect_' . str_replace( '-', '_', $id ) . '_wp_admin_render_page';
@@ -101,7 +102,9 @@ function fair_redirect_register_menu( string $menu_title, string $icon, array $p
 		if ( "$id-wp-admin" === $parent ) {
 			add_menu_page( $menu_title, $menu_title, 'fair_redirect_manage', $parent, $callback, $icon );
 		}
-		add_submenu_page( $parent, $title, $title, 'fair_redirect_manage', "$id-wp-admin", $callback );
+		// The first entry is the page itself, then its tabs: a page after tab N goes to position N + 1.
+		$position = isset( $after[ $id ] ) ? array_search( $after[ $id ], array_keys( $tabs ), true ) : false;
+		add_submenu_page( $parent, $title, $title, 'fair_redirect_manage', "$id-wp-admin", $callback, false === $position ? null : $position + 2 );
 		if ( "$id-wp-admin" === $parent ) {
 			// Further tabs open the same page; the app reads `tab` from the URL. The callback only
 			// makes WordPress link the entry to admin.php?page=…, it never runs for this slug.
@@ -132,7 +135,11 @@ function fair_redirect_register_menu( string $menu_title, string $icon, array $p
  * @return array<string,string> Page ID => submenu title.
  */
 function fair_redirect_menu_pages( string $environment ): array {
-	$pages = array( 'fair-redirect' => __( 'Overview', 'fair-redirect' ) );
+	$pages = array(
+		'fair-redirect'       => __( 'Overview', 'fair-redirect' ),
+		// Clicks and hits of every short link and redirect in a range of days (#141).
+		'fair-redirect-stats' => __( 'Statistics', 'fair-redirect' ),
+	);
 	// Tokens, components and patterns of the boilerplate, for local development only (release ZIP: #12).
 	if ( 'local' === $environment ) {
 		$pages['fair-redirect-dev'] = __( 'Development', 'fair-redirect' );
@@ -154,7 +161,8 @@ add_action(
 				'links'        => __( 'Short links', 'fair-redirect' ),
 				'tools'        => __( 'Tools', 'fair-redirect' ),
 				'settings'     => __( 'Settings', 'fair-redirect' ),
-			)
+			),
+			array( 'fair-redirect-stats' => 'links' )
 		);
 	}
 );
