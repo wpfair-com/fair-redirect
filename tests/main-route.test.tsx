@@ -395,6 +395,27 @@ const handler = async ( options: APIFetchOptions ) => {
 			},
 		};
 	}
+	if ( path === '/fair-redirect/v1/redirects/batch' ) {
+		const { action, ids, value } = options.data as {
+			action: string;
+			ids: number[];
+			value?: string;
+		};
+		redirects = redirects
+			.filter( ( r ) => action !== 'delete' || ! ids.includes( r.id ) )
+			.map( ( r ) => {
+				if ( ! ids.includes( r.id ) ) {
+					return r;
+				}
+				if ( action === 'group' ) {
+					return { ...r, group_name: value ?? '' };
+				}
+				return action === 'enable' || action === 'disable'
+					? { ...r, enabled: action === 'enable' }
+					: r;
+			} );
+		return { changed: ids.length };
+	}
 	if ( path.startsWith( '/fair-redirect/v1/redirects' ) ) {
 		if ( method === 'PUT' ) {
 			lastUpdate = options.data as Partial< Redirect >;
@@ -724,7 +745,7 @@ test( 'the redirects tab lists redirects and adds one with the quick form', asyn
 		target: '/newer',
 	} );
 	expect( posts[ 0 ].data ).not.toHaveProperty( 'status_code' );
-	expect( snackbars() ).toContain( 'Created.' );
+	expect( snackbars() ).toContain( '1 redirect created.' );
 } );
 
 test( 'a short link opens with its click statistics', async () => {
@@ -1880,4 +1901,66 @@ test( 'a chart without clicks says so instead of drawing a flat line (#117)', ()
 		/>
 	);
 	expect( document.querySelector( '.fair-chart' ) ).toBeTruthy();
+} );
+
+test( 'snackbars of the list name count and object and undo what can be undone (#117)', async () => {
+	redirects = [
+		row( { id: 80, source: '/on', enabled: true, group_name: 'Shop' } ),
+	];
+	open( 'redirects' );
+	const notice = ( text: string ) =>
+		// The newest one: notices of earlier tests stay in the store.
+		select( noticesStore )
+			.getNotices()
+			.filter( ( n ) => n.content === text )
+			.pop()!;
+	const undo = ( text: string ) =>
+		act( () =>
+			( notice( text ).actions[ 0 ].onClick as () => Promise< void > )()
+		);
+	// Turn off, then undo: the row is turned on again.
+	const line = ( await screen.findByText( '/on' ) ).closest( 'tr' )!;
+	fireEvent.click(
+		within( line ).getByRole( 'button', { name: 'Actions' } )
+	);
+	fireEvent.click(
+		await screen.findByRole( 'menuitem', { name: 'Turn off' } )
+	);
+	await waitFor( () =>
+		expect( snackbars() ).toContain( '1 redirect turned off.' )
+	);
+	await undo( '1 redirect turned off.' );
+	const batches = () =>
+		posts
+			.filter( ( p ) => p.path === '/fair-redirect/v1/redirects/batch' )
+			.map( ( p ) => p.data );
+	expect( batches() ).toEqual( [
+		{ action: 'disable', ids: [ 80 ], value: undefined },
+		{ action: 'enable', ids: [ 80 ], value: undefined },
+	] );
+	// Quick add, then undo: the new row is deleted again.
+	const form = screen
+		.getByRole( 'textbox', { name: 'Source' } )
+		.closest( 'form' )!;
+	fireEvent.change(
+		within( form ).getByRole( 'textbox', { name: 'Source' } ),
+		{
+			target: { value: '/added' },
+		}
+	);
+	fireEvent.change(
+		within( form ).getByRole( 'textbox', { name: 'Target URL' } ),
+		{ target: { value: '/elsewhere' } }
+	);
+	fireEvent.submit( form );
+	expect( await screen.findByText( '/added' ) ).toBeTruthy();
+	await undo( '1 redirect created.' );
+	const rows = () =>
+		[ ...document.querySelectorAll( 'tbody tr' ) ].map(
+			( r ) => r.textContent ?? ''
+		);
+	await waitFor( () =>
+		expect( rows().some( ( r ) => r.includes( '/added' ) ) ).toBe( false )
+	);
+	expect( batches()[ 2 ] ).toMatchObject( { action: 'delete', ids: [ 11 ] } );
 } );

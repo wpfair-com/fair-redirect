@@ -119,6 +119,108 @@ export const hasEnded = (
 	( !! item.ends_at && new Date( item.ends_at ).getTime() <= now ) ||
 	( item.max_hits > 0 && item.hits >= item.max_hits );
 
+/** Snackbar after turning rows on or off: count and object (#117). */
+function toggledMessage( isShort: boolean, enabled: boolean, n: number ) {
+	if ( isShort && enabled ) {
+		return sprintf(
+			/* translators: %d: number of short links */
+			_n(
+				'%d short link turned on.',
+				'%d short links turned on.',
+				n,
+				'fair-redirect'
+			),
+			n
+		);
+	}
+	if ( isShort ) {
+		return sprintf(
+			/* translators: %d: number of short links */
+			_n(
+				'%d short link turned off.',
+				'%d short links turned off.',
+				n,
+				'fair-redirect'
+			),
+			n
+		);
+	}
+	if ( enabled ) {
+		return sprintf(
+			/* translators: %d: number of redirects */
+			_n(
+				'%d redirect turned on.',
+				'%d redirects turned on.',
+				n,
+				'fair-redirect'
+			),
+			n
+		);
+	}
+	return sprintf(
+		/* translators: %d: number of redirects */
+		_n(
+			'%d redirect turned off.',
+			'%d redirects turned off.',
+			n,
+			'fair-redirect'
+		),
+		n
+	);
+}
+
+/** Snackbar after moving rows to a group, or out of one with an empty name (#117). */
+function movedMessage( isShort: boolean, n: number, name: string ) {
+	if ( isShort && name ) {
+		return sprintf(
+			/* translators: 1: number of short links, 2: group name */
+			_n(
+				'%1$d short link moved to %2$s.',
+				'%1$d short links moved to %2$s.',
+				n,
+				'fair-redirect'
+			),
+			n,
+			name
+		);
+	}
+	if ( name ) {
+		return sprintf(
+			/* translators: 1: number of redirects, 2: group name */
+			_n(
+				'%1$d redirect moved to %2$s.',
+				'%1$d redirects moved to %2$s.',
+				n,
+				'fair-redirect'
+			),
+			n,
+			name
+		);
+	}
+	if ( isShort ) {
+		return sprintf(
+			/* translators: %d: number of short links */
+			_n(
+				'%d short link taken out of its group.',
+				'%d short links taken out of their groups.',
+				n,
+				'fair-redirect'
+			),
+			n
+		);
+	}
+	return sprintf(
+		/* translators: %d: number of redirects */
+		_n(
+			'%d redirect taken out of its group.',
+			'%d redirects taken out of their groups.',
+			n,
+			'fair-redirect'
+		),
+		n
+	);
+}
+
 export function RedirectList( {
 	kind,
 	prefix,
@@ -193,11 +295,61 @@ export function RedirectList( {
 			createWarningNotice( row.target_warning, { type: 'snackbar' } );
 			return;
 		}
+		if ( ! created ) {
+			createSuccessNotice(
+				isShort
+					? __( 'Short link saved.', 'fair-redirect' )
+					: __( 'Redirect saved.', 'fair-redirect' ),
+				{ type: 'snackbar' }
+			);
+			return;
+		}
 		createSuccessNotice(
-			created
-				? __( 'Created.', 'fair-redirect' )
-				: __( 'Changes saved.', 'fair-redirect' ),
-			{ type: 'snackbar' }
+			isShort
+				? sprintf(
+						/* translators: %d: number of short links */
+						_n(
+							'%d short link created.',
+							'%d short links created.',
+							1,
+							'fair-redirect'
+						),
+						1
+					)
+				: sprintf(
+						/* translators: %d: number of redirects */
+						_n(
+							'%d redirect created.',
+							'%d redirects created.',
+							1,
+							'fair-redirect'
+						),
+						1
+					),
+			{
+				type: 'snackbar',
+				actions: [
+					{
+						label: __( 'Undo', 'fair-redirect' ),
+						onClick: async () => {
+							try {
+								await api.batch( 'delete', [ row.id ] );
+								setItems( ( list ) =>
+									list.filter( ( r ) => r.id !== row.id )
+								);
+								setFresh( ( ids ) =>
+									ids.filter( ( id ) => id !== row.id )
+								);
+								onChanged?.();
+							} catch ( e ) {
+								createErrorNotice( errorMessage( e ), {
+									type: 'snackbar',
+								} );
+							}
+						},
+					},
+				],
+			}
 		);
 	};
 
@@ -473,25 +625,44 @@ export function RedirectList( {
 		layout: { density: 'balanced' },
 	};
 
+	const setEnabled = async ( ids: number[], enabled: boolean ) => {
+		await api.batch( enabled ? 'enable' : 'disable', ids );
+		setItems( ( list ) =>
+			list.map( ( r ) =>
+				ids.includes( r.id ) ? { ...r, enabled } : r
+			)
+		);
+		onChanged?.();
+	};
+
 	const toggle = async ( selected: Redirect[], enabled: boolean ) => {
+		const ids = selected.map( ( r ) => r.id );
+		// Undo puts back only the rows this action changed.
+		const changed = selected
+			.filter( ( r ) => r.enabled !== enabled )
+			.map( ( r ) => r.id );
 		try {
-			await api.batch(
-				enabled ? 'enable' : 'disable',
-				selected.map( ( r ) => r.id )
-			);
-			const ids = selected.map( ( r ) => r.id );
-			setItems( ( list ) =>
-				list.map( ( r ) =>
-					ids.includes( r.id ) ? { ...r, enabled } : r
-				)
-			);
-			onChanged?.();
-			createSuccessNotice(
-				enabled
-					? __( 'Turned on.', 'fair-redirect' )
-					: __( 'Turned off.', 'fair-redirect' ),
-				{ type: 'snackbar' }
-			);
+			await setEnabled( ids, enabled );
+			const n = ids.length;
+			const message = toggledMessage( isShort, enabled, n );
+			createSuccessNotice( message, {
+				type: 'snackbar',
+				actions: changed.length
+					? [
+							{
+								label: __( 'Undo', 'fair-redirect' ),
+								onClick: () =>
+									setEnabled( changed, ! enabled ).catch(
+										( e ) =>
+											createErrorNotice(
+												errorMessage( e ),
+												{ type: 'snackbar' }
+											)
+									),
+							},
+						]
+					: [],
+			} );
 		} catch ( error ) {
 			createErrorNotice( errorMessage( error ), { type: 'snackbar' } );
 		}
@@ -552,17 +723,29 @@ export function RedirectList( {
 					list.filter( ( r ) => ! ids.includes( r.id ) )
 				);
 				onChanged?.();
+				// No Undo: deleting also deletes the statistics (the dialog says so).
 				createSuccessNotice(
-					sprintf(
-						/* translators: %d: number of redirects */
-						_n(
-							'%d deleted.',
-							'%d deleted.',
-							ids.length,
-							'fair-redirect'
-						),
-						ids.length
-					),
+					isShort
+						? sprintf(
+								/* translators: %d: number of short links */
+								_n(
+									'%d short link deleted.',
+									'%d short links deleted.',
+									ids.length,
+									'fair-redirect'
+								),
+								ids.length
+							)
+						: sprintf(
+								/* translators: %d: number of redirects */
+								_n(
+									'%d redirect deleted.',
+									'%d redirects deleted.',
+									ids.length,
+									'fair-redirect'
+								),
+								ids.length
+							),
 					{ type: 'snackbar' }
 				);
 			},
@@ -920,16 +1103,48 @@ export function RedirectList( {
 				onConfirm={ async () => {
 					const ids = moving.map( ( r ) => r.id );
 					const name = group.trim();
-					await api.batch( 'group', ids, name );
-					setItems( ( list ) =>
-						list.map( ( r ) =>
-							ids.includes( r.id )
-								? { ...r, group_name: name }
-								: r
-						)
-					);
-					createSuccessNotice( __( 'Moved.', 'fair-redirect' ), {
+					// Undo puts each row back into the group it had.
+					const before = new Map< string, number[] >();
+					moving
+						.filter( ( r ) => r.group_name !== name )
+						.forEach( ( r ) =>
+							before.set( r.group_name, [
+								...( before.get( r.group_name ) ?? [] ),
+								r.id,
+							] )
+						);
+					const regroup = async ( rows: [ string, number[] ][] ) => {
+						for ( const [ to, rowIds ] of rows ) {
+							await api.batch( 'group', rowIds, to );
+							setItems( ( list ) =>
+								list.map( ( r ) =>
+									rowIds.includes( r.id )
+										? { ...r, group_name: to }
+										: r
+								)
+							);
+						}
+					};
+					await regroup( [ [ name, ids ] ] );
+					const n = ids.length;
+					const message = movedMessage( isShort, n, name );
+					createSuccessNotice( message, {
 						type: 'snackbar',
+						actions: before.size
+							? [
+									{
+										label: __( 'Undo', 'fair-redirect' ),
+										onClick: () =>
+											regroup( [ ...before ] ).catch(
+												( e ) =>
+													createErrorNotice(
+														errorMessage( e ),
+														{ type: 'snackbar' }
+													)
+											),
+									},
+								]
+							: [],
 					} );
 				} }
 			>
