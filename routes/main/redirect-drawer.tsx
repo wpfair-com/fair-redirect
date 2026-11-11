@@ -288,7 +288,10 @@ export function RedirectDrawer( {
 										'Target URL',
 										'fair-redirect'
 									) }
-									placeholder="/new-page"
+									placeholder={
+										/* translators: example path in an empty field; translate the words, keep the slash and the hyphens */
+										__( '/new-page', 'fair-redirect' )
+									}
 									value={ target }
 									onValueChange={ ( value ) => {
 										setTarget( value );

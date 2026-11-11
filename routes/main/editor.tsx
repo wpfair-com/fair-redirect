@@ -278,7 +278,10 @@ function EndFields( {
 					'After the end, send visitors to',
 					'fair-redirect'
 				) }
-				placeholder="/offer-ended"
+				placeholder={
+					/* translators: example path in an empty field; translate the words, keep the slash and the hyphens */
+					__( '/offer-ended', 'fair-redirect' )
+				}
 				description={ __(
 					'Optional. Without it, the URL shows the 404 page of the site after the end.',
 					'fair-redirect'
@@ -625,7 +628,10 @@ export function Editor( {
 														'exact' )
 											)?.description
 								}
-								placeholder="/old-page"
+								placeholder={
+									/* translators: example path in an empty field; translate the words, keep the slash and the hyphens */
+									__( '/old-page', 'fair-redirect' )
+								}
 								value={ draft.source ?? '' }
 								onValueChange={ ( value ) => {
 									// A pasted URL becomes its path; * and ^ pick the match type until the user does.
@@ -793,7 +799,10 @@ export function Editor( {
 										'A path of this site like /new-page, or a full URL.',
 										'fair-redirect'
 									) }
-									placeholder="/new-page"
+									placeholder={
+										/* translators: example path in an empty field; translate the words, keep the slash and the hyphens */
+										__( '/new-page', 'fair-redirect' )
+									}
 									value={ draft.target ?? '' }
 									onValueChange={ ( value ) =>
 										set( {
