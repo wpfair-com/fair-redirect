@@ -359,7 +359,7 @@ export const api = {
 		} ),
 	clearErrors: () =>
 		apiFetch< { deleted: number } >( {
-			path: `${ NS }/404s`,
+			path: `${ NS }/404s?all=true`,
 			method: 'DELETE',
 		} ),
 	suggestions: ( id: number ) =>

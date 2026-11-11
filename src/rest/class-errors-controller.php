@@ -52,6 +52,11 @@ class Errors_Controller extends Controller {
 					'callback'            => array( $this, 'clear' ),
 					'permission_callback' => $permission,
 					'args'                => array(
+						'all'    => array(
+							'description' => __( 'Set to true to delete every entry. Without it or a status, nothing is deleted.', 'fair-redirect' ),
+							'type'        => 'boolean',
+							'default'     => false,
+						),
 						'status' => array(
 							'type' => 'string',
 							'enum' => array_merge( array( '' ), Error_Store::STATUSES ),
@@ -151,11 +156,22 @@ class Errors_Controller extends Controller {
 	/**
 	 * Empties the log or the entries with one status.
 	 *
+	 * Needs `all` or a status: WordPress drops the trailing slash of `404s/`, so a delete of one entry
+	 * with an empty ID would otherwise land here and clear the whole log (#115).
+	 *
 	 * @param WP_REST_Request $request Request.
-	 * @return WP_REST_Response
+	 * @return WP_REST_Response|WP_Error
 	 */
 	public function clear( $request ) {
-		return rest_ensure_response( array( 'deleted' => Error_Store::clear( (string) $request['status'] ) ) );
+		$status = (string) $request['status'];
+		if ( '' === $status && true !== $request['all'] ) {
+			return new WP_Error(
+				'fair_redirect_clear_needs_all',
+				__( 'Nothing was deleted. To clear the whole 404 log, send all=true.', 'fair-redirect' ),
+				array( 'status' => 400 )
+			);
+		}
+		return rest_ensure_response( array( 'deleted' => Error_Store::clear( $status ) ) );
 	}
 
 	/**
