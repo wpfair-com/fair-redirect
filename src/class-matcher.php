@@ -22,9 +22,12 @@ class Matcher {
 	 * @param string              $uri     Request URI or URL of this site.
 	 * @param array<string,mixed> $context Request context for the conditions (Conditions::context()).
 	 * @param int[]               $skip    Redirect IDs to leave out (the tester follows chains with it).
+	 * @param string[]|null       $varies  Set by reference when the answer for this URL can change with the
+	 *                                     visitor or the time (#103): the request headers it read, for Vary,
+	 *                                     an empty list when only time matters; left null otherwise.
 	 * @return array{redirect: array<string,mixed>, code: int, url: string}|null
 	 */
-	public static function find( string $uri, array $context, array $skip = array() ): ?array {
+	public static function find( string $uri, array $context, array $skip = array(), ?array &$varies = null ): ?array {
 		$request = Path::split( $uri );
 		$cache   = Redirect_Store::cache();
 		$now     = gmdate( 'Y-m-d H:i:s' );
@@ -41,7 +44,7 @@ class Matcher {
 				if ( Path::key( $source['path'], $row['ignore_case'], $row['ignore_slash'] ) !== Path::key( $request['path'], $row['ignore_case'], $row['ignore_slash'] ) ) {
 					continue;
 				}
-				$result = self::evaluate( $row, $source['query'], array(), $request, $context, $now );
+				$result = self::evaluate( $row, $source['query'], array(), $request, $context, $now, $varies );
 				if ( $result ) {
 					return $result;
 				}
@@ -78,7 +81,7 @@ class Matcher {
 			if ( ! $row ) {
 				continue;
 			}
-			$result = self::evaluate( $row, 'regex' === $row['match_type'] ? '' : Path::stored( $row['source'] )['query'], $captures, $request, $context, $now );
+			$result = self::evaluate( $row, 'regex' === $row['match_type'] ? '' : Path::stored( $row['source'] )['query'], $captures, $request, $context, $now, $varies );
 			if ( $result ) {
 				return $result;
 			}
@@ -253,11 +256,17 @@ class Matcher {
 	 * @param array{path: string, query: string} $request      Request.
 	 * @param array<string,mixed>                $context      Request context.
 	 * @param string                             $now          Current UTC time.
+	 * @param string[]|null                      $varies       See find().
 	 * @return array{redirect: array<string,mixed>, code: int, url: string}|null
 	 */
-	private static function evaluate( array $row, string $source_query, array $captures, array $request, array $context, string $now ): ?array {
+	private static function evaluate( array $row, string $source_query, array $captures, array $request, array $context, string $now, ?array &$varies ): ?array {
 		if ( ! self::query_matches( $row['query_mode'], $source_query, $request['query'] ) ) {
 			return null;
+		}
+		// Whether it applies or not, this redirect decided the answer for this URL.
+		$headers = self::varies( $row, $now );
+		if ( null !== $headers ) {
+			$varies = array_values( array_unique( array_merge( $varies ?? array(), $headers ) ) );
 		}
 		if ( $row['starts_at'] && $now < $row['starts_at'] ) {
 			return null;
@@ -299,6 +308,33 @@ class Matcher {
 			'code'     => $code,
 			'url'      => $url,
 		);
+	}
+
+	/**
+	 * What else than the URL decides whether a redirect applies and where it leads (#103): conditions on
+	 * the request, a start that is still to come, an end or a hit limit still ahead, a rotation. Null for
+	 * a redirect that answers every request the same; otherwise the request headers it reads, so caches
+	 * can vary on them (an empty list when only time or the hit counter matter). "Only when the page does
+	 * not exist" depends on the site's content, not the request, like any redirect that is later deleted.
+	 *
+	 * @param array<string,mixed> $row Redirect.
+	 * @param string              $now Current UTC time.
+	 * @return string[]|null
+	 */
+	public static function varies( array $row, string $now ): ?array {
+		$headers = array();
+		$varies  = false;
+		foreach ( (array) $row['conditions'] as $condition ) {
+			if ( 'not_found' === $condition['type'] ) {
+				continue;
+			}
+			$varies  = true;
+			$headers = array_merge( $headers, Conditions::headers( (string) $condition['type'] ) );
+		}
+		if ( ! Redirect_Store::ended( $row, $now ) && ( ( $row['starts_at'] && $now < $row['starts_at'] ) || $row['ends_at'] || $row['max_hits'] || ! empty( $row['rotation'] ) ) ) {
+			$varies = true;
+		}
+		return $varies ? array_values( array_unique( $headers ) ) : null;
 	}
 
 	/**
