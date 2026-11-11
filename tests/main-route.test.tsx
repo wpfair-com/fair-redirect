@@ -19,6 +19,7 @@ import { shortUrl } from '../routes/main/trace';
 import { ServerExport } from '../routes/main/server-export';
 import type { Redirect } from '../routes/main/api';
 import { originLabel } from '../routes/main/labels';
+import { DayChart, fillDays } from '../routes/main/stats';
 import { filterNextList } from '../routes/main/redirects';
 import { DEFAULTS, toStored } from '../routes/main/settings';
 import type { StoredSettings } from '../routes/main/settings';
@@ -1859,4 +1860,24 @@ test( 'an exact redirect keeps its trailing slash switch and has no regex hint (
 		} )
 	).toBeTruthy();
 	expect( exact.textContent ).not.toContain( 'does not start with ^/' );
+} );
+
+test( 'a chart without clicks says so instead of drawing a flat line (#117)', () => {
+	render( <DayChart days={ fillDays( [] ) } /> );
+	expect( screen.getByText( 'No clicks in the last 30 days.' ) ).toBeTruthy();
+	expect( document.querySelector( '.fair-chart' ) ).toBeNull();
+	cleanup();
+	render(
+		<DayChart
+			days={ fillDays( [
+				{
+					day: new Date().toISOString().slice( 0, 10 ),
+					hits: 3,
+					mobile: 0,
+					bots: 0,
+				},
+			] ) }
+		/>
+	);
+	expect( document.querySelector( '.fair-chart' ) ).toBeTruthy();
 } );

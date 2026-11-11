@@ -49,6 +49,7 @@ const linePath = ( points: [ number, number ][] ) =>
 /** Words of the chart: clicks of a short link, or hits of every redirect. */
 const NOUNS = {
 	clicks: {
+		none: () => __( 'No clicks in the last 30 days.', 'fair-redirect' ),
 		day: ( n: number ) =>
 			/* translators: %s: number of clicks */
 			_n( '%s click', '%s clicks', n, 'fair-redirect' ),
@@ -62,6 +63,7 @@ const NOUNS = {
 			),
 	},
 	hits: {
+		none: () => __( 'No hits in the last 30 days.', 'fair-redirect' ),
 		day: ( n: number ) =>
 			/* translators: %s: number of hits */
 			_n( '%s hit', '%s hits', n, 'fair-redirect' ),
@@ -85,6 +87,14 @@ export function DayChart( {
 } ) {
 	const max = Math.max( 1, ...days.map( ( d ) => d.hits ) );
 	const total = days.reduce( ( sum, d ) => sum + d.hits, 0 );
+	// An empty chart showed a flat line, the axis "1" and a tip "0 clicks" on every day (#117).
+	if ( ! total ) {
+		return (
+			<Text variant="body-sm" className="fair-muted">
+				{ NOUNS[ noun ].none() }
+			</Text>
+		);
+	}
 	const x = ( i: number ) => ( i / Math.max( 1, days.length - 1 ) ) * 100;
 	// 8 % headroom so the peak does not touch the top edge.
 	const y = ( value: number ) => 100 - ( value / max ) * 92;
