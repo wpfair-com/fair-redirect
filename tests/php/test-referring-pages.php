@@ -49,6 +49,9 @@ class Test_Referring_Pages extends WP_UnitTestCase {
 			'/Casual-Apfelkuchen-Insta/',
 			'/mp3-player-test2026/',
 			'/product/sku-4711-blau/',
+			'/blog/b2b-vs-b2c-marketing/',
+			'/blog/b2b-and-b2c-ecommerce/',
+			'/4x4-offroad-touren/',
 		) as $page ) {
 			$this->assertSame( $page, $path( 'https://site.example' . $page ), 'A page name stays: ' . $page );
 		}

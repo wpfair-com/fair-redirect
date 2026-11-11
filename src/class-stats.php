@@ -192,7 +192,7 @@ class Stats {
 	 * Random strings switch between letters and digits, and between lower and upper case, again and again;
 	 * page names hardly do (blackfriday2026, iphone15-pro-max, Casual-Apfelkuchen, 東京都). Decoded, a
 	 * segment of 8 or more characters is one when it holds + / or = (base64), has a run of 12 or more
-	 * digits, or, within its parts between - _ . ~, switches between letter and digit 4 or more times or
+	 * digits, or when one of its parts between - _ . ~ switches between letter and digit 4 or more times or
 	 * from lower to upper case 4 or more times. A word that starts with a capital is no switch.
 	 *
 	 * @param string $segment Path segment as sent, possibly percent-encoded.
@@ -208,11 +208,12 @@ class Stats {
 		if ( ! preg_match( '/^[A-Za-z0-9._~-]+$/', $decoded ) ) {
 			return false;
 		}
-		// Counted within each part between separators: a word that starts with a capital is no switch.
-		$kinds = 0;
-		$ups   = 0;
+		// Counted per part between separators: a word that starts with a capital is no switch, and short
+		// codes in a slug (b2b-vs-b2c, 4x4) do not add up.
 		foreach ( preg_split( '/[._~-]+/', $decoded ) as $part ) {
 			$chars = str_split( (string) $part );
+			$kinds = 0;
+			$ups   = 0;
 			for ( $i = 1, $n = count( $chars ); $i < $n; $i++ ) {
 				if ( ctype_digit( $chars[ $i ] ) !== ctype_digit( $chars[ $i - 1 ] ) ) {
 					++$kinds;
@@ -221,8 +222,11 @@ class Stats {
 					++$ups;
 				}
 			}
+			if ( $kinds >= 4 || $ups >= 4 ) {
+				return true;
+			}
 		}
-		return $kinds >= 4 || $ups >= 4;
+		return false;
 	}
 
 	/**
