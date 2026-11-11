@@ -254,6 +254,8 @@ function fair_redirect_table_definitions(): array {
   checked datetime NULL DEFAULT NULL,
   seen datetime NOT NULL,
   ignored tinyint(1) NOT NULL DEFAULT 0,
+  failures tinyint(3) unsigned NOT NULL DEFAULT 0,
+  failed datetime NULL DEFAULT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY link (object_type,object_id,url_hash,kind),
   KEY url_hash (url_hash),
@@ -334,6 +336,8 @@ function fair_redirect_migrations(): array {
 			}
 			fair_redirect_sync_roles( fair_redirect_get_settings()['roles'] );
 		},
+		// Failed checks of external links before they are listed (#143).
+		9 => 'fair_redirect_create_tables',
 	);
 }
 

@@ -136,6 +136,8 @@ export type LinkData = {
 		urls: number;
 		unchecked: number;
 		external_unchecked: number;
+		/** Links to other sites that failed a check but are not listed yet (#143). */
+		external_pending: number;
 	};
 	state: LinkScanState;
 };

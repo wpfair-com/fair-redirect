@@ -42,6 +42,24 @@ class Link_Scan {
 	const TOKEN = 'fair_redirect_link_check';
 
 	/**
+	 * Failed checks, each at least RETRY_GAP after the one before, before an external link is listed (#143):
+	 * hosts throttle or block a site that checks them, then answer with errors although the page works.
+	 */
+	const RETRIES = 3;
+
+	/** The same for an external link that answers not found or gone (404, 410, 451): a clearer answer. */
+	const RETRIES_GONE = 2;
+
+	/** Seconds between two failed checks that both count, and between two scans that ask an external URL. */
+	const RETRY_GAP = DAY_IN_SECONDS;
+
+	/** Seconds between two requests to the same external host. */
+	const HOST_GAP = 10;
+
+	/** Transient with the time of the last request per external host, so steps and cron runs share it. */
+	const HOSTS = 'fair_redirect_link_hosts';
+
+	/**
 	 * Registers the hooks: the weekly event, and keeping the found links current when content changes.
 	 */
 	public static function init(): void {
@@ -221,7 +239,8 @@ class Link_Scan {
 					$result            = self::check( $state['started'], $state['external'], $deadline );
 					$state['checked'] += $result['checked'];
 					$state['local']    = $state['local'] || $result['local'];
-					if ( ! $result['checked'] || ! $result['remaining'] ) {
+					// Nothing checked while URLs wait for their host (#143) is not the end of the scan.
+					if ( ( ! $result['checked'] && ! $result['waiting'] ) || ! $result['remaining'] ) {
 						$state['phase']    = 'done';
 						$state['finished'] = current_time( 'mysql', true );
 					}
@@ -590,7 +609,7 @@ class Link_Scan {
 		$hashes = array_values( array_unique( array_map( static fn( $link ) => md5( $link['url'] ), $links ) ) );
 		$in     = implode( ',', array_fill( 0, count( $hashes ), '%s' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- own table; $in holds placeholders only.
-		$known   = (array) $wpdb->get_results( $wpdb->prepare( "SELECT url_hash, status, location, checked, ignored FROM %i WHERE url_hash IN ($in) ORDER BY checked IS NULL, checked DESC", array_merge( array( $table ), $hashes ) ), ARRAY_A );
+		$known   = (array) $wpdb->get_results( $wpdb->prepare( "SELECT url_hash, status, location, checked, ignored, failures, failed FROM %i WHERE url_hash IN ($in) ORDER BY checked IS NULL, checked DESC", array_merge( array( $table ), $hashes ) ), ARRAY_A );
 		$answers = array();
 		foreach ( $known as $row ) {
 			if ( ! isset( $answers[ $row['url_hash'] ] ) ) {
@@ -606,15 +625,18 @@ class Link_Scan {
 		foreach ( $links as $link ) {
 			$hash     = md5( $link['url'] );
 			$answer   = $answers[ $hash ] ?? null;
-			$values[] = '(%s, %d, %s, %s, %d, %s, %s, %d, %s, ' . ( $answer && null !== $answer['checked'] ? '%s' : 'NULL' ) . ', %s, %d)';
+			$values[] = '(%s, %d, %s, %s, %d, %s, %s, %d, %s, ' . ( $answer && null !== $answer['checked'] ? '%s' : 'NULL' ) . ', %s, %d, %d, ' . ( $answer && null !== $answer['failed'] ? '%s' : 'NULL' ) . ')';
 			array_push( $args, $type, $id, $link['url'], $hash, Path::is_local( $link['url'] ) ? 1 : 0, $link['kind'], substr( (string) ( $link['place'] ?? '' ), 0, 255 ), $answer ? (int) $answer['status'] : 0, $answer ? (string) $answer['location'] : '' );
 			if ( $answer && null !== $answer['checked'] ) {
 				$args[] = $answer['checked'];
 			}
-			array_push( $args, $now, $answer ? (int) $answer['ignored'] : 0 );
+			array_push( $args, $now, $answer ? (int) $answer['ignored'] : 0, $answer ? (int) $answer['failures'] : 0 );
+			if ( $answer && null !== $answer['failed'] ) {
+				$args[] = $answer['failed'];
+			}
 			$keys[] = $hash . $link['kind'];
 		}
-		$sql = 'INSERT INTO %i (object_type, object_id, url, url_hash, internal, kind, place, status, location, checked, seen, ignored) VALUES ' . implode( ', ', $values ) . ' ON DUPLICATE KEY UPDATE seen = VALUES(seen), place = VALUES(place)';
+		$sql = 'INSERT INTO %i (object_type, object_id, url, url_hash, internal, kind, place, status, location, checked, seen, ignored, failures, failed) VALUES ' . implode( ', ', $values ) . ' ON DUPLICATE KEY UPDATE seen = VALUES(seen), place = VALUES(place)';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- own table, one statement per post; $sql holds placeholders only.
 		$wpdb->query( $wpdb->prepare( $sql, $args ) );
 		$in = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
@@ -658,35 +680,34 @@ class Link_Scan {
 	 * @param string $since    UTC time; URLs checked before it, or never, are due.
 	 * @param bool   $external Check external URLs too.
 	 * @param float  $deadline microtime( true ) after which no new URL starts.
-	 * @return array{checked: int, remaining: int, local: bool}
+	 * @return array{checked: int, remaining: int, local: bool, waiting: bool} waiting: URLs of this batch were left for their host (HOST_GAP).
 	 */
 	public static function check( string $since, bool $external, float $deadline ): array {
 		global $wpdb;
 		$table = self::table();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one batch.
-		$rows    = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT url_hash, MAX(url) AS url, MAX(internal) AS internal FROM %i WHERE ignored = 0 AND (checked IS NULL OR checked < %s) AND (internal = 1 OR %d = 1) GROUP BY url_hash ORDER BY internal DESC LIMIT %d', $table, $since, $external ? 1 : 0, self::BATCH ), ARRAY_A );
+		$rows    = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT url_hash, MAX(url) AS url, MAX(internal) AS internal FROM %i WHERE ignored = 0 AND (checked IS NULL OR checked < %s) AND (internal = 1 OR (%d = 1 AND (checked IS NULL OR checked < %s))) GROUP BY url_hash ORDER BY internal DESC LIMIT %d', $table, $since, $external ? 1 : 0, self::day_ago(), self::BATCH ), ARRAY_A );
 		$checked = 0;
 		$local   = self::state()['local'];
-		foreach ( $rows as $row ) {
-			if ( $checked && microtime( true ) >= $deadline ) {
+		while ( $rows ) {
+			$row = self::next( $rows, $deadline, 0 === $checked );
+			if ( ! $row ) {
 				break;
 			}
 			if ( (int) $row['internal'] ) {
 				$answer = self::internal( (string) $row['url'], $local );
 				$local  = $local || $answer['local'];
+				self::answer( (string) $row['url_hash'], (int) $answer['status'], (string) $answer['location'] );
 			} else {
-				$answer = array(
-					'status'   => Target_Check::status( (string) $row['url'] ),
-					'location' => '',
-				);
+				self::external( (string) $row['url_hash'], (string) $row['url'] );
 			}
-			self::answer( (string) $row['url_hash'], (int) $answer['status'], (string) $answer['location'] );
 			++$checked;
 		}
 		return array(
 			'checked'   => $checked,
 			'remaining' => self::due( $since, $external ),
 			'local'     => $local,
+			'waiting'   => (bool) $rows,
 		);
 	}
 
@@ -719,17 +740,25 @@ class Link_Scan {
 		$deadline  = $deadline ?? microtime( true ) + 15;
 		$checked   = 0;
 		$remaining = array();
+		$queue     = array();
 		foreach ( $by_url as $hash => $link ) {
-			if ( $checked && microtime( true ) >= $deadline ) {
-				$remaining = array_merge( $remaining, $link['ids'] );
-				continue;
+			$queue[] = $link + array( 'url_hash' => (string) $hash );
+		}
+		while ( $queue ) {
+			$link = self::next( $queue, $deadline, 0 === $checked );
+			if ( ! $link ) {
+				break;
 			}
-			$answer = $link['internal'] ? self::internal( $link['url'], self::state()['local'] ) : array(
-				'status'   => Target_Check::status( $link['url'] ),
-				'location' => '',
-			);
-			self::answer( (string) $hash, (int) $answer['status'], (string) $answer['location'] );
+			if ( $link['internal'] ) {
+				$answer = self::internal( $link['url'], self::state()['local'] );
+				self::answer( $link['url_hash'], (int) $answer['status'], (string) $answer['location'] );
+			} else {
+				self::external( $link['url_hash'], $link['url'] );
+			}
 			++$checked;
+		}
+		foreach ( $queue as $link ) {
+			$remaining = array_merge( $remaining, $link['ids'] );
 		}
 		return array(
 			'checked'   => $checked,
@@ -746,7 +775,109 @@ class Link_Scan {
 	public static function due( string $since, bool $external ): int {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, a count.
-		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(DISTINCT url_hash) FROM %i WHERE ignored = 0 AND (checked IS NULL OR checked < %s) AND (internal = 1 OR %d = 1)', self::table(), $since, $external ? 1 : 0 ) );
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(DISTINCT url_hash) FROM %i WHERE ignored = 0 AND (checked IS NULL OR checked < %s) AND (internal = 1 OR (%d = 1 AND (checked IS NULL OR checked < %s)))', self::table(), $since, $external ? 1 : 0, self::day_ago() ) );
+	}
+
+	/**
+	 * A day ago, UTC: a scan asks an external URL at most once a day (#143), however often it runs.
+	 */
+	private static function day_ago(): string {
+		return gmdate( 'Y-m-d H:i:s', time() - self::RETRY_GAP );
+	}
+
+	/**
+	 * The next link to check from a queue, taken out of it: an internal one, or an external one whose host
+	 * was not asked in the last HOST_GAP seconds. When every host left waits, it waits for the first that is
+	 * free, as long as the deadline allows. Null when the deadline is reached; the queue keeps the rest.
+	 *
+	 * @param array<int,array<string,mixed>> $queue    Rows with url and internal.
+	 * @param float                          $deadline microtime( true ) after which no new URL starts.
+	 * @param bool                           $first    The first of this step: it starts even after the deadline.
+	 * @return array<string,mixed>|null
+	 */
+	private static function next( array &$queue, float $deadline, bool $first ): ?array {
+		if ( ! $first && microtime( true ) >= $deadline ) {
+			return null;
+		}
+		while ( true ) {
+			$hosts = self::hosts();
+			$wait  = null;
+			foreach ( $queue as $key => $row ) {
+				$host = (int) $row['internal'] ? '' : strtolower( (string) wp_parse_url( (string) $row['url'], PHP_URL_HOST ) );
+				$left = '' === $host ? 0.0 : ( $hosts[ $host ] ?? 0 ) + self::HOST_GAP - microtime( true );
+				if ( $left <= 0 ) {
+					unset( $queue[ $key ] );
+					return $row;
+				}
+				$wait = null === $wait ? $left : min( $wait, $left );
+			}
+			if ( null === $wait || microtime( true ) + $wait >= $deadline ) {
+				return null;
+			}
+			usleep( (int) ceil( $wait * 1000000 ) );
+		}
+	}
+
+	/**
+	 * Time of the last request per external host, for HOST_GAP.
+	 *
+	 * @return array<string,float>
+	 */
+	private static function hosts(): array {
+		$hosts = get_transient( self::HOSTS );
+		return is_array( $hosts ) ? $hosts : array();
+	}
+
+	/**
+	 * Asks an external URL and stores what counts (#143). A working answer clears the failed checks. A failed
+	 * one counts when it comes at least RETRY_GAP after the last one that counted; the link is listed with
+	 * that answer only from the RETRIES-th (RETRIES_GONE-th for 404, 410, 451). Until then it keeps its last
+	 * answer and only counts as checked.
+	 *
+	 * @param string $hash URL hash.
+	 * @param string $url  Absolute URL.
+	 */
+	private static function external( string $hash, string $url ): void {
+		global $wpdb;
+		$host           = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		$status         = Target_Check::status( $url );
+		$hosts          = self::hosts();
+		$hosts[ $host ] = microtime( true );
+		// Only hosts still within their gap; the rest would only grow the transient.
+		$hosts = array_filter( $hosts, static fn( $time ) => $time > microtime( true ) - self::HOST_GAP );
+		set_transient( self::HOSTS, $hosts, MINUTE_IN_SECONDS );
+		$now = current_time( 'mysql', true );
+		if ( ! self::failing( $status ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+			$wpdb->query( $wpdb->prepare( "UPDATE %i SET status = %d, location = '', checked = %s, failures = 0, failed = NULL WHERE url_hash = %s", self::table(), $status, $now, $hash ) );
+			return;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+		$last     = (array) $wpdb->get_row( $wpdb->prepare( 'SELECT MAX(failures) AS failures, MAX(failed) AS failed FROM %i WHERE url_hash = %s', self::table(), $hash ), ARRAY_A );
+		$failures = (int) ( $last['failures'] ?? 0 );
+		$failed   = (string) ( $last['failed'] ?? '' );
+		if ( '' === $failed || strtotime( $failed . ' UTC' ) <= time() - self::RETRY_GAP ) {
+			$failures = min( 255, $failures + 1 );
+			$failed   = $now;
+		}
+		$needed = in_array( $status, array( 404, 410, 451 ), true ) ? self::RETRIES_GONE : self::RETRIES;
+		if ( $failures >= $needed ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+			$wpdb->query( $wpdb->prepare( "UPDATE %i SET status = %d, location = '', checked = %s, failures = %d, failed = %s WHERE url_hash = %s", self::table(), $status, $now, $failures, $failed, $hash ) );
+			return;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET checked = %s, failures = %d, failed = %s WHERE url_hash = %s', self::table(), $now, $failures, $failed, $hash ) );
+	}
+
+	/**
+	 * Whether an external answer is a failed check (#143): no answer, not found, gone, unavailable for legal
+	 * reasons, too many requests, or a server error. 401 and 403 are not: shops answer bots that way (#60).
+	 *
+	 * @param int $status Answer.
+	 */
+	private static function failing( int $status ): bool {
+		return Target_Check::NO_ANSWER === $status || in_array( $status, array( 404, 410, 429, 451 ), true ) || $status >= 500;
 	}
 
 	/**
@@ -984,7 +1115,8 @@ class Link_Scan {
 	 * @param string $url      The link's URL; without it a short link counts as a redirect.
 	 */
 	public static function problem( int $status, bool $internal, string $url = '' ): string {
-		if ( Target_Check::broken( $status ) || 451 === $status ) {
+		// An external 429 is stored only after its failed checks (#143), so it is broken by then.
+		if ( Target_Check::broken( $status ) || 451 === $status || ( 429 === $status && ! $internal ) ) {
 			return 'broken';
 		}
 		if ( ! $internal || $status < 300 || $status >= 400 ) {
@@ -1005,7 +1137,7 @@ class Link_Scan {
 		global $wpdb;
 		// The same rule as problem(), in SQL; the REST list then drops the plugin's own short links.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
-		return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE (status = %d OR status IN (404, 410, 451) OR status >= 500 OR (internal = 1 AND status BETWEEN 300 AND 399)) ORDER BY checked IS NULL, checked DESC, id LIMIT %d', self::table(), Target_Check::NO_ANSWER, $limit ), ARRAY_A );
+		return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE (status = %d OR status IN (404, 410, 451) OR status >= 500 OR (internal = 0 AND status = 429) OR (internal = 1 AND status BETWEEN 300 AND 399)) ORDER BY checked IS NULL, checked DESC, id LIMIT %d', self::table(), Target_Check::NO_ANSWER, $limit ), ARRAY_A );
 	}
 
 	/**
@@ -1016,23 +1148,25 @@ class Link_Scan {
 		global $wpdb;
 		// The broken half of the rule of problems(), without the ignored links.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, count.
-		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE ignored = 0 AND (status = %d OR status IN (404, 410, 451) OR status >= 500)', self::table(), Target_Check::NO_ANSWER ) );
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE ignored = 0 AND (status = %d OR status IN (404, 410, 451) OR status >= 500 OR (internal = 0 AND status = 429))', self::table(), Target_Check::NO_ANSWER ) );
 	}
 
 	/**
-	 * Numbers for the list: links found, distinct URLs, and URLs not checked yet.
+	 * Numbers for the list: links found, distinct URLs, URLs not checked yet, and external URLs that failed
+	 * a check but are not listed yet (#143).
 	 *
-	 * @return array{links: int, urls: int, unchecked: int, external_unchecked: int}
+	 * @return array{links: int, urls: int, unchecked: int, external_unchecked: int, external_pending: int}
 	 */
 	public static function summary(): array {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, counts.
-		$row = (array) $wpdb->get_row( $wpdb->prepare( 'SELECT COUNT(*) AS links, COUNT(DISTINCT url_hash) AS urls, COUNT(DISTINCT CASE WHEN checked IS NULL AND ignored = 0 THEN url_hash END) AS unchecked, COUNT(DISTINCT CASE WHEN checked IS NULL AND ignored = 0 AND internal = 0 THEN url_hash END) AS external_unchecked FROM %i', self::table() ), ARRAY_A );
+		$row = (array) $wpdb->get_row( $wpdb->prepare( 'SELECT COUNT(*) AS links, COUNT(DISTINCT url_hash) AS urls, COUNT(DISTINCT CASE WHEN checked IS NULL AND ignored = 0 THEN url_hash END) AS unchecked, COUNT(DISTINCT CASE WHEN checked IS NULL AND ignored = 0 AND internal = 0 THEN url_hash END) AS external_unchecked, COUNT(DISTINCT CASE WHEN failures > 0 AND ignored = 0 AND internal = 0 AND NOT (status = %d OR status IN (404, 410, 429, 451) OR status >= 500) THEN url_hash END) AS external_pending FROM %i', Target_Check::NO_ANSWER, self::table() ), ARRAY_A );
 		return array(
 			'links'              => (int) ( $row['links'] ?? 0 ),
 			'urls'               => (int) ( $row['urls'] ?? 0 ),
 			'unchecked'          => (int) ( $row['unchecked'] ?? 0 ),
 			'external_unchecked' => (int) ( $row['external_unchecked'] ?? 0 ),
+			'external_pending'   => (int) ( $row['external_pending'] ?? 0 ),
 		);
 	}
 
