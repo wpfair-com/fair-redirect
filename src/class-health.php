@@ -196,6 +196,20 @@ class Health {
 			)
 		);
 		foreach ( $rows as $row ) {
+			// Saved before such sources were refused (#105), or through a filter that protects more paths now.
+			$root = Redirect_Store::protected_root( $row );
+			if ( '' !== $root ) {
+				$add(
+					'protected',
+					$row,
+					sprintf(
+						/* translators: %s: a path WordPress uses itself, such as /wp-content */
+						__( 'WordPress uses %s itself, so this redirect never applies. Delete it or change its source.', 'fair-redirect' ),
+						$root
+					)
+				);
+				continue;
+			}
 			// After the end a fallback URL keeps the redirect running; without one it is dead weight.
 			if ( '' === $row['fallback'] && Redirect_Store::ended( $row, $now ) ) {
 				$hit_limit = $row['max_hits'] && $row['hits'] >= $row['max_hits'];

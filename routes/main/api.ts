@@ -186,7 +186,14 @@ export type Rotation = {
 };
 
 export type Problem = {
-	type: 'expired' | 'target_missing' | 'loop' | 'chain' | 'hides_page';
+	type:
+		| 'protected'
+		| 'expired'
+		| 'target_missing'
+		| 'target_failing'
+		| 'loop'
+		| 'chain'
+		| 'hides_page';
 	id: number;
 	source: string;
 	message: string;

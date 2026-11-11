@@ -339,53 +339,53 @@ msgstr "Quando una pagina di questo sito non viene trovata, il plugin salva l'in
 msgid "When a visitor is redirected, the plugin counts the redirect per day and stores the domain of the page the visitor came from. Nothing that identifies a visitor is stored."
 msgstr "Quando un visitatore viene reindirizzato, il plugin conta il reindirizzamento per giorno e salva il dominio della pagina da cui arrivava. Non viene salvato nulla che identifichi un visitatore."
 
-#: src/class-health.php:206
+#: src/class-health.php:220
 msgid "The hit limit is reached, so this redirect no longer runs. Delete it, raise the limit or add a URL for after the end."
 msgstr "Il limite di accessi è stato raggiunto, quindi questo reindirizzamento non è più attivo. Eliminalo, aumenta il limite o aggiungi un URL per dopo la fine."
 
-#: src/class-health.php:207
+#: src/class-health.php:221
 msgid "The schedule has ended, so this redirect no longer runs. Delete it or change the end date."
 msgstr "La programmazione è terminata, quindi questo reindirizzamento non è più attivo. Eliminalo o modifica la data di fine."
 
-#: src/class-health.php:219
+#: src/class-health.php:233
 msgid "The target did not answer when Fair Redirect checked it. Check the URL, or change the target."
 msgstr "La destinazione non ha risposto quando Fair Redirect l'ha controllata. Controlla l'URL o cambia la destinazione."
 
 #. translators: %d: HTTP status code, such as 404
-#: src/class-health.php:222
+#: src/class-health.php:236
 #, php-format
 msgid "The target answered with %d when Fair Redirect checked it, so visitors end on an error page. Change the target."
 msgstr "La destinazione ha risposto con %d quando Fair Redirect l'ha controllata, quindi i visitatori finiscono su una pagina di errore. Cambia la destinazione."
 
-#: src/class-health.php:229
+#: src/class-health.php:243
 msgid "The target was deleted or is not published. Choose a new target."
 msgstr "La destinazione è stata eliminata o non è pubblicata. Scegli una nuova destinazione."
 
-#: src/class-health.php:235
+#: src/class-health.php:249
 msgid "The target matches the pattern again, which loops. Change the pattern or the target."
 msgstr "La destinazione corrisponde di nuovo al modello, creando un ciclo. Cambia il modello o la destinazione."
 
-#: src/class-health.php:241
+#: src/class-health.php:255
 msgid "A published page has this URL, and the redirect hides it. Delete the redirect or add the condition \"Only when the page does not exist\"."
 msgstr "Una pagina pubblicata ha questo URL e il reindirizzamento la nasconde. Elimina il reindirizzamento o aggiungi la condizione “Solo se la pagina non esiste”."
 
-#: src/class-health.php:248
+#: src/class-health.php:262
 msgid "The redirects lead back to where they started, so browsers stop with an error. Change one of the targets."
 msgstr "I reindirizzamenti tornano al punto di partenza, quindi i browser si fermano con un errore. Cambia una delle destinazioni."
 
 #. translators: %d: number of redirects in a row
-#: src/class-health.php:256
+#: src/class-health.php:270
 #, php-format
 msgid "Visitors pass %d redirects in a row. Point this redirect straight to the final URL."
 msgstr "I visitatori passano per %d reindirizzamenti di fila. Fai puntare questo reindirizzamento direttamente all'URL finale."
 
-#: src/class-health.php:275
+#: src/class-health.php:289
 #: src/class-redirect-store.php:482
 #: src/rest/class-redirects-controller.php:520
 msgid "This redirect does not exist. It may have been deleted already."
 msgstr "Questo reindirizzamento non esiste. Forse è già stato eliminato."
 
-#: src/class-health.php:280
+#: src/class-health.php:294
 msgid "This redirect is not part of a chain any more. Run the check again."
 msgstr "Questo reindirizzamento non fa più parte di una catena. Esegui di nuovo il controllo."
 
@@ -3578,3 +3578,9 @@ msgstr "WordPress usa %s direttamente, quindi Fair Redirect non può reindirizza
 #: build/routes/main/content.js:69048
 msgid "WordPress uses this URL itself, so Fair Redirect never redirects it."
 msgstr "WordPress usa questo URL direttamente, quindi Fair Redirect non lo reindirizza mai."
+
+#. translators: %s: a path WordPress uses itself, such as /wp-content
+#: src/class-health.php:207
+#, php-format
+msgid "WordPress uses %s itself, so this redirect never applies. Delete it or change its source."
+msgstr "WordPress usa %s direttamente, quindi questo reindirizzamento non si applica mai. Eliminalo o cambia la sua origine."

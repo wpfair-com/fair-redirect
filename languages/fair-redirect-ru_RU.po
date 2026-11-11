@@ -340,53 +340,53 @@ msgstr "Если страница этого сайта не найдена, п�
 msgid "When a visitor is redirected, the plugin counts the redirect per day and stores the domain of the page the visitor came from. Nothing that identifies a visitor is stored."
 msgstr "Когда посетителя перенаправляют, плагин считает перенаправления по дням и сохраняет домен страницы, с которой пришёл посетитель. Ничего, что позволяет опознать посетителя, не сохраняется."
 
-#: src/class-health.php:206
+#: src/class-health.php:220
 msgid "The hit limit is reached, so this redirect no longer runs. Delete it, raise the limit or add a URL for after the end."
 msgstr "Достигнут предел обращений, поэтому это перенаправление больше не работает. Удалите его, увеличьте предел или добавьте URL на время после окончания."
 
-#: src/class-health.php:207
+#: src/class-health.php:221
 msgid "The schedule has ended, so this redirect no longer runs. Delete it or change the end date."
 msgstr "Расписание закончилось, поэтому это перенаправление больше не работает. Удалите его или измените дату окончания."
 
-#: src/class-health.php:219
+#: src/class-health.php:233
 msgid "The target did not answer when Fair Redirect checked it. Check the URL, or change the target."
 msgstr "Цель не ответила, когда Fair Redirect её проверял. Проверьте URL или измените цель."
 
 #. translators: %d: HTTP status code, such as 404
-#: src/class-health.php:222
+#: src/class-health.php:236
 #, php-format
 msgid "The target answered with %d when Fair Redirect checked it, so visitors end on an error page. Change the target."
 msgstr "При проверке Fair Redirect цель ответила кодом %d, поэтому посетители попадают на страницу ошибки. Измените цель."
 
-#: src/class-health.php:229
+#: src/class-health.php:243
 msgid "The target was deleted or is not published. Choose a new target."
 msgstr "Цель удалена или не опубликована. Выберите новую цель."
 
-#: src/class-health.php:235
+#: src/class-health.php:249
 msgid "The target matches the pattern again, which loops. Change the pattern or the target."
 msgstr "Цель снова совпадает с шаблоном, это приводит к циклу. Измените шаблон или цель."
 
-#: src/class-health.php:241
+#: src/class-health.php:255
 msgid "A published page has this URL, and the redirect hides it. Delete the redirect or add the condition \"Only when the page does not exist\"."
 msgstr "Опубликованная страница имеет этот URL, и перенаправление скрывает её. Удалите перенаправление или добавьте условие «Только если страница не существует»."
 
-#: src/class-health.php:248
+#: src/class-health.php:262
 msgid "The redirects lead back to where they started, so browsers stop with an error. Change one of the targets."
 msgstr "Перенаправления ведут обратно к началу, поэтому браузеры останавливаются с ошибкой. Измените одну из целей."
 
 #. translators: %d: number of redirects in a row
-#: src/class-health.php:256
+#: src/class-health.php:270
 #, php-format
 msgid "Visitors pass %d redirects in a row. Point this redirect straight to the final URL."
 msgstr "Посетители проходят %d перенаправлений подряд. Направьте это перенаправление сразу на конечный URL."
 
-#: src/class-health.php:275
+#: src/class-health.php:289
 #: src/class-redirect-store.php:482
 #: src/rest/class-redirects-controller.php:520
 msgid "This redirect does not exist. It may have been deleted already."
 msgstr "Это перенаправление не существует. Возможно, оно уже удалено."
 
-#: src/class-health.php:280
+#: src/class-health.php:294
 msgid "This redirect is not part of a chain any more. Run the check again."
 msgstr "Это перенаправление больше не входит в цепочку. Запустите проверку ещё раз."
 
@@ -3616,3 +3616,9 @@ msgstr "WordPress сам использует %s, поэтому Fair Redirect �
 #: build/routes/main/content.js:69048
 msgid "WordPress uses this URL itself, so Fair Redirect never redirects it."
 msgstr "WordPress сам использует этот URL, поэтому Fair Redirect никогда его не перенаправляет."
+
+#. translators: %s: a path WordPress uses itself, such as /wp-content
+#: src/class-health.php:207
+#, php-format
+msgid "WordPress uses %s itself, so this redirect never applies. Delete it or change its source."
+msgstr "WordPress сам использует %s, поэтому это перенаправление никогда не срабатывает. Удалите его или измените источник."

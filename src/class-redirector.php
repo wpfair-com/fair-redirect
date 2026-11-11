@@ -61,7 +61,8 @@ class Redirector {
 			$protected = rtrim( (string) $protected, '/' );
 			$key       = strtolower( $protected );
 			if ( ( ! $below && $lower === $key ) || str_starts_with( $lower, $key . '/' ) ) {
-				return $protected;
+				// A filter that protects `/` protects every path; '' would read as "not protected".
+				return '' === $protected ? '/' : $protected;
 			}
 		}
 		return '';

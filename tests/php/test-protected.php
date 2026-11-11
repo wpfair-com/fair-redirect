@@ -10,6 +10,7 @@ use Fair\Redirect\Error_Log;
 use Fair\Redirect\Health;
 use Fair\Redirect\Import\Importer;
 use Fair\Redirect\Redirect_Store;
+use Fair\Redirect\Redirector;
 
 /**
  * Tests for Redirect_Store::protected_root(), Health::trace() and the redirectable flag of the lists.
@@ -126,6 +127,10 @@ class Test_Protected extends WP_UnitTestCase {
 		$trace = Health::trace( '/wp-content/uploads/old.jpg' );
 		$this->assertSame( 'protected', $trace['result'] );
 		$this->assertSame( array(), $trace['steps'] );
+		// The Check names it, so it can be deleted.
+		$problems = wp_list_filter( Health::problems(), array( 'id' => $id ) );
+		$this->assertSame( array( 'protected' ), array_column( $problems, 'type' ) );
+		$this->assertStringContainsString( '/wp-content', array_values( $problems )[0]['message'] );
 
 		// A redirect to a file under /wp-content is fine: the chain ends there.
 		$this->assertIsInt(
@@ -159,5 +164,17 @@ class Test_Protected extends WP_UnitTestCase {
 			),
 			array_column( wp_list_sort( $rows, 'url' ), 'redirectable', 'url' )
 		);
+	}
+
+	public function test_a_filter_that_protects_the_root_protects_every_path(): void {
+		$filter = static fn( array $paths ) => array_merge( $paths, array( '/' ) );
+		add_filter( 'fair_redirect_protected_paths', $filter );
+		try {
+			$this->assertTrue( Redirector::is_protected( '/ordinary-page' ) );
+			$this->assertSame( '/', Redirector::protected_root( '/ordinary-page' ) );
+			$this->assertSame( 'fair_redirect_source_protected', $this->save( '/ordinary-page' )->get_error_code() );
+		} finally {
+			remove_filter( 'fair_redirect_protected_paths', $filter );
+		}
 	}
 }
