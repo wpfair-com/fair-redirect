@@ -23,6 +23,10 @@ function Main() {
 	const [ refresh, setRefresh ] = useState( 0 );
 	const changed = () => setRefresh( ( n ) => n + 1 );
 	const form = useSettingsForm( changed );
+	// A visit from the import notice (#38) imports first; the tour waits for the next visit (#139).
+	const [ fromImport ] = useState(
+		() => window.location.hash === '#import-from-plugins'
+	);
 	const trace = useCached( 'trace', () => api.trace() );
 	const tracing = !! trace.data?.active;
 	useTracePolling( tracing, trace.reload );
@@ -43,6 +47,7 @@ function Main() {
 					onChanged={ changed }
 					trace={ trace.data }
 					onStopTrace={ stopTrace }
+					tour={ ! fromImport }
 				/>
 			),
 		},

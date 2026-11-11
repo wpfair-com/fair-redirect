@@ -10,7 +10,8 @@ import {
 } from '@testing-library/react';
 import apiFetch from '@wordpress/api-fetch';
 import type { APIFetchOptions } from '@wordpress/api-fetch';
-import { select } from '@wordpress/data';
+import { dispatch, select } from '@wordpress/data';
+import { store as preferencesStore } from '@wordpress/preferences';
 import { store as noticesStore } from '@wordpress/notices';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { stage as Main } from '../routes/main/stage';
@@ -651,6 +652,8 @@ const open = ( tab: string ) => {
 
 beforeEach( () => {
 	clearCache();
+	// The first-visit tour (#139) covers the page; its own tests turn it back on.
+	dispatch( preferencesStore ).set( 'fair-redirect', 'tour-main', true );
 	stored = toStored( DEFAULTS );
 	settingsDenied = false;
 	lastUpdate = undefined;
@@ -2416,4 +2419,54 @@ test( 'switching tabs while the settings save does not ask (#111)', async () => 
 			screen.getByRole( 'tab', { name: 'Overview', selected: true } )
 		).toBeTruthy()
 	);
+} );
+
+test( 'the tour shows once on the Overview and walks the main tabs (#139)', async () => {
+	dispatch( preferencesStore ).set( 'fair-redirect', 'tour-main', false );
+	open( 'overview' );
+	const tour = await screen.findByRole( 'dialog', { name: 'Overview' } );
+	expect( tour.textContent ).toContain( 'Step 1 of 5' );
+	const titles = [ 'Redirects', '404 errors', 'Short links', 'Tools' ];
+	for ( const title of titles ) {
+		fireEvent.click( screen.getByRole( 'button', { name: 'Next' } ) );
+		expect(
+			( await screen.findByRole( 'dialog', { name: title } ) ).textContent
+		).toContain( `Step ${ titles.indexOf( title ) + 2 } of 5` );
+	}
+	fireEvent.click( screen.getByRole( 'button', { name: 'Finish tour' } ) );
+	await waitFor( () =>
+		expect( screen.queryByRole( 'dialog', { name: 'Tools' } ) ).toBeNull()
+	);
+	expect(
+		select( preferencesStore ).get( 'fair-redirect', 'tour-main' )
+	).toBe( true );
+	// Done for this user: the next visit shows no tour.
+	cleanup();
+	open( 'overview' );
+	await screen.findAllByText( /^1[,.]234$/ );
+	expect( screen.queryByText( /Step 1 of 5/ ) ).toBeNull();
+} );
+
+test( 'skipping ends the tour; a visit from the import notice shows none (#139)', async () => {
+	dispatch( preferencesStore ).set( 'fair-redirect', 'tour-main', false );
+	window.history.replaceState(
+		null,
+		'',
+		`${ ADMIN_URL }&tab=tools#import-from-plugins`
+	);
+	render( <Main /> );
+	fireEvent.click( await screen.findByRole( 'tab', { name: 'Overview' } ) );
+	await screen.findAllByText( /^1[,.]234$/ );
+	expect( screen.queryByText( /Step 1 of 5/ ) ).toBeNull();
+	cleanup();
+
+	open( 'overview' );
+	await screen.findByText( 'Step 1 of 5' );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Skip tour' } ) );
+	await waitFor( () =>
+		expect( screen.queryByText( /Step 1 of 5/ ) ).toBeNull()
+	);
+	expect(
+		select( preferencesStore ).get( 'fair-redirect', 'tour-main' )
+	).toBe( true );
 } );
