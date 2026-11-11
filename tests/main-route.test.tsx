@@ -2273,3 +2273,79 @@ test( 'a short link row opens its QR code with one click (#142)', async () => {
 		screen.queryByRole( 'button', { name: /^QR code for/ } )
 	).toBeNull();
 } );
+
+test( 'a drawer with changes asks before it drops them, one without closes at once (#111)', async () => {
+	open( 'links' );
+	fireEvent.click(
+		( await screen.findAllByRole( 'button', { name: '/go/partner' } ) )[ 0 ]
+	);
+	const drawer = await screen.findByRole( 'dialog' );
+	// Unchanged: Cancel closes without a question.
+	fireEvent.click(
+		within( drawer ).getByRole( 'button', { name: 'Cancel' } )
+	);
+	await waitFor( () => expect( screen.queryByRole( 'dialog' ) ).toBeNull() );
+	expect( screen.queryByRole( 'alertdialog' ) ).toBeNull();
+
+	fireEvent.click(
+		( await screen.findAllByRole( 'button', { name: '/go/partner' } ) )[ 0 ]
+	);
+	const again = await screen.findByRole( 'dialog' );
+	fireEvent.change(
+		within( again ).getByRole( 'textbox', { name: 'Target URL' } ),
+		{ target: { value: 'https://example.com/changed' } }
+	);
+	// The browser warns before the page is left.
+	const leave = new Event( 'beforeunload', { cancelable: true } );
+	window.dispatchEvent( leave );
+	expect( leave.defaultPrevented ).toBe( true );
+	fireEvent.keyDown( again, { key: 'Escape' } );
+	const ask = await screen.findByRole( 'alertdialog' );
+	expect( ask.textContent ).toContain( 'Discard changes?' );
+	fireEvent.click(
+		within( ask ).getByRole( 'button', { name: 'Keep editing' } )
+	);
+	await waitFor( () =>
+		expect( screen.queryByRole( 'alertdialog' ) ).toBeNull()
+	);
+	expect(
+		(
+			within( screen.getByRole( 'dialog' ) ).getByRole( 'textbox', {
+				name: 'Target URL',
+			} ) as HTMLInputElement
+		 ).value
+	).toBe( 'https://example.com/changed' );
+	fireEvent.click(
+		within( screen.getByRole( 'dialog' ) ).getByRole( 'button', {
+			name: 'Cancel',
+		} )
+	);
+	fireEvent.click(
+		within( await screen.findByRole( 'alertdialog' ) ).getByRole(
+			'button',
+			{
+				name: 'Discard changes',
+			}
+		)
+	);
+	await waitFor( () => expect( screen.queryByRole( 'dialog' ) ).toBeNull() );
+	const after = new Event( 'beforeunload', { cancelable: true } );
+	window.dispatchEvent( after );
+	expect( after.defaultPrevented ).toBe( false );
+	expect( lastUpdate ).toBeUndefined();
+} );
+
+test( 'leaving the page with unsaved settings warns, without changes it does not (#111)', async () => {
+	open( 'settings' );
+	const days = ( await screen.findByRole( 'spinbutton', {
+		name: 'Keep entries for (days)',
+	} ) ) as HTMLInputElement;
+	const leaves = () => {
+		const event = new Event( 'beforeunload', { cancelable: true } );
+		window.dispatchEvent( event );
+		return event.defaultPrevented;
+	};
+	expect( leaves() ).toBe( false );
+	fireEvent.change( days, { target: { value: '90' } } );
+	await waitFor( () => expect( leaves() ).toBe( true ) );
+} );

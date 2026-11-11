@@ -2,6 +2,7 @@
 export * from './core';
 export * from './states';
 export * from './confirm';
+export * from './discard';
 export * from './list-view';
 export * from './hierarchy';
 export * from './wizard';

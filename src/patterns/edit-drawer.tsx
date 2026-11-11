@@ -7,6 +7,7 @@ import { useEffect, useId, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Button, Drawer, Notice, Stack } from '@wordpress/ui';
 import type { ReactNode } from 'react';
+import { useDiscardGuard, useLeaveWarning } from './discard';
 import { errorMessage } from './format';
 
 export function EditDrawer( {
@@ -14,6 +15,7 @@ export function EditDrawer( {
 	title,
 	saveLabel,
 	saveDisabled,
+	dirty = false,
 	onClose,
 	onSave,
 	children,
@@ -24,12 +26,16 @@ export function EditDrawer( {
 	saveLabel: string;
 	/** For an incomplete form; say why next to the field. */
 	saveDisabled?: boolean;
+	/** The form differs from what it opened with: closing asks first, leaving the page warns (#111). */
+	dirty?: boolean;
 	onClose: () => void;
 	/** Saves; a thrown error stays in the drawer, success closes it. */
 	onSave: () => Promise< void >;
 	children: ReactNode;
 } ) {
 	const [ saving, setSaving ] = useState( false );
+	const guard = useDiscardGuard( open && dirty, onClose );
+	useLeaveWarning( open && dirty );
 	const [ error, setError ] = useState( '' );
 	const formId = useId();
 	useEffect( () => {
@@ -56,7 +62,7 @@ export function EditDrawer( {
 			open={ open }
 			// Not while saving: the result belongs to this drawer, and a failure must stay visible.
 			onOpenChange={ ( next: boolean ) =>
-				! next && ! saving && onClose()
+				! next && ! saving && guard.request()
 			}
 		>
 			<Drawer.Popup size="medium">
@@ -92,7 +98,7 @@ export function EditDrawer( {
 				<Drawer.Footer>
 					<Button
 						variant="outline"
-						onClick={ onClose }
+						onClick={ guard.request }
 						disabled={ saving }
 					>
 						{ __( 'Cancel', 'fair-redirect' ) }
@@ -107,6 +113,7 @@ export function EditDrawer( {
 					</Button>
 				</Drawer.Footer>
 			</Drawer.Popup>
+			{ guard.dialog }
 		</Drawer.Root>
 	);
 }
