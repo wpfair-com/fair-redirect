@@ -2293,6 +2293,10 @@ test( 'a drawer with changes asks before it drops them, one without closes at on
 	const again = await screen.findByRole( 'dialog' );
 	// A name changed and changed back is no change: Escape closes without a question.
 	const name = within( again ).getByRole( 'textbox', { name: 'Name' } );
+	fireEvent.change( name, { target: { value: '/partner' } } );
+	const slash = new Event( 'beforeunload', { cancelable: true } );
+	window.dispatchEvent( slash );
+	expect( slash.defaultPrevented ).toBe( true );
 	fireEvent.change( name, { target: { value: 'partner-edit' } } );
 	fireEvent.change( name, { target: { value: 'partner' } } );
 	fireEvent.keyDown( again, { key: 'Escape' } );
@@ -2394,4 +2398,22 @@ test( 'leaving the page with unsaved settings warns, without changes it does not
 		).toBeTruthy()
 	);
 	expect( leaves() ).toBe( false );
+} );
+
+test( 'switching tabs while the settings save does not ask (#111)', async () => {
+	open( 'settings' );
+	const days = ( await screen.findByRole( 'spinbutton', {
+		name: 'Keep entries for (days)',
+	} ) ) as HTMLInputElement;
+	fireEvent.change( days, { target: { value: '90' } } );
+	fireEvent.click(
+		await screen.findByRole( 'button', { name: 'Save changes' } )
+	);
+	fireEvent.click( screen.getByRole( 'tab', { name: 'Overview' } ) );
+	expect( screen.queryByRole( 'alertdialog' ) ).toBeNull();
+	await waitFor( () =>
+		expect(
+			screen.getByRole( 'tab', { name: 'Overview', selected: true } )
+		).toBeTruthy()
+	);
 } );

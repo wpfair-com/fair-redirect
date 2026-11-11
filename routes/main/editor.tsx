@@ -393,15 +393,16 @@ export function Editor( {
 	const [ start, setStart ] = useState< RedirectInput | null >( null );
 	const isShort = ( item?.kind ?? initial.kind ) === 'short';
 	// Compared as the form shows it: the name field of a short link holds the name without the prefix.
+	// Only the prefix goes; "/partner" stays apart from "partner", the server stores them differently.
 	const snapshot = ( value: RedirectInput ) =>
 		JSON.stringify(
 			isShort
 				? {
 						...value,
-						source: ( value.source ?? '' )
-							.replace( new RegExp( `^/?${ prefix }/` ), '' )
-							.trim()
-							.replace( /^\/+|\/+$/g, '' ),
+						source: ( value.source ?? '' ).replace(
+							new RegExp( `^/?${ prefix }/` ),
+							''
+						),
 					}
 				: value
 		);
