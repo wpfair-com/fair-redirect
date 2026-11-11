@@ -122,21 +122,28 @@ class Auto_Redirects {
 			return;
 		}
 		$created = array();
+		$moved   = array();
 		foreach ( $old_paths as $id => $old ) {
 			clean_post_cache( $id );
-			$new = self::path( (string) get_permalink( $id ) );
-			$new = self::create( $old, $new, 'post', (int) $id );
-			if ( $new ) {
-				$created[] = $new;
+			$path     = self::path( (string) get_permalink( $id ) );
+			$redirect = self::create( $old, $path, 'post', (int) $id );
+			if ( $redirect ) {
+				$created[] = $redirect;
+				// The edited post first: the notice names its old and new URL (#109).
+				$moved[ $id === $post_id ? 0 : count( $moved ) + 1 ] = array( $old, $path );
 			}
 		}
 		if ( $created ) {
+			ksort( $moved );
+			$first = reset( $moved );
 			// The notice remembers exactly these redirects, so Undo removes this change and nothing else.
 			self::remember_notice(
 				array(
 					'type'  => 'created',
 					'count' => count( $created ),
 					'ids'   => $created,
+					'from'  => $first[0],
+					'to'    => $first[1],
 				)
 			);
 		}
@@ -283,15 +290,35 @@ class Auto_Redirects {
 	 */
 	public static function describe( array $notice ): array {
 		if ( 'created' === $notice['type'] ) {
-			return array(
-				'message' => sprintf(
+			$count = (int) $notice['count'];
+			if ( isset( $notice['from'], $notice['to'] ) ) {
+				// Both URLs, so the user sees what happened (#109); pages below a renamed page move along.
+				$message = 1 === $count ? sprintf(
+					/* translators: 1: old path, 2: new path */
+					__( '%1$s now redirects to %2$s.', 'fair-redirect' ),
+					$notice['from'],
+					$notice['to']
+				) : sprintf(
+					/* translators: 1: old path, 2: new path, 3: number of pages below it */
+					_n( '%1$s now redirects to %2$s, and %3$d page below it too.', '%1$s now redirects to %2$s, and %3$d pages below it too.', $count - 1, 'fair-redirect' ),
+					$notice['from'],
+					$notice['to'],
+					$count - 1
+				);
+			} else {
+				// A notice stored before the URLs were kept.
+				$message = sprintf(
 					/* translators: %d: number of redirects */
-					_n( 'The URL changed, so Fair Redirect created %d redirect from the old URL.', 'The URL changed, so Fair Redirect created %d redirects from the old URLs.', (int) $notice['count'], 'fair-redirect' ),
-					(int) $notice['count']
-				),
+					_n( 'The URL changed, so Fair Redirect created %d redirect from the old URL.', 'The URL changed, so Fair Redirect created %d redirects from the old URLs.', $count, 'fair-redirect' ),
+					$count
+				);
+			}
+			return array(
+				'message' => $message,
 				'actions' => array(
 					array(
-						'label' => __( 'Undo', 'fair-redirect' ),
+						// Not "Undo": the URL stays changed, only the redirect goes.
+						'label' => _n( 'Remove redirect', 'Remove redirects', $count, 'fair-redirect' ),
 						// add_query_arg(), not wp_nonce_url(): its &amp; breaks the link in the block editor.
 						'url'   => add_query_arg(
 							array(
@@ -368,7 +395,9 @@ class Auto_Redirects {
 	}
 
 	/**
-	 * Deletes the automatic redirects of one change; other redirects among the IDs stay.
+	 * Deletes the automatic redirects of one change; other redirects among the IDs stay. WordPress keeps the
+	 * old slug of a post in `_wp_old_slug` and redirects from it itself (wp_old_slug_redirect()), so the
+	 * old URL would still lead to the post; that slug goes too, and the old URL answers 404 (#109).
 	 *
 	 * @param int[] $ids Redirect IDs from the notice.
 	 * @return int Redirects deleted.
@@ -379,6 +408,10 @@ class Auto_Redirects {
 			$row = Redirect_Store::get( $id );
 			if ( $row && 'auto' === $row['origin'] ) {
 				$auto[] = $id;
+				if ( 'post' === $row['target_type'] ) {
+					$slug = basename( untrailingslashit( Path::stored( (string) $row['source'] )['path'] ) );
+					delete_post_meta( (int) $row['target_id'], '_wp_old_slug', $slug );
+				}
 			}
 		}
 		return Redirect_Store::delete( $auto );

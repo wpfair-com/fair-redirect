@@ -1,5 +1,5 @@
 /**
- * Block editor: after a save, shows the notices of Fair Redirect (automatic redirect created, with Undo).
+ * Block editor: after a save, shows the notices of Fair Redirect (automatic redirect created, with Remove redirect).
  * Plain script without a build step; the texts and links come translated from the REST route.
  *
  * @param {Object} wp The WordPress globals.

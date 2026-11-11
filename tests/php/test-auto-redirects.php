@@ -131,9 +131,19 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		$this->rename( $post, 'renamed-notice' );
 		$notices = Auto_Redirects::take_notices();
 		$this->assertSame( 'created', $notices[0]['type'] );
-		$this->assertSame( 'Undo', Auto_Redirects::describe( $notices[0] )['actions'][0]['label'] );
+		$text = Auto_Redirects::describe( $notices[0] );
+		// Both URLs, and an action that says what it does (#109).
+		$this->assertSame( '/with-notice/ now redirects to /renamed-notice/.', $text['message'] );
+		$this->assertSame( 'Remove redirect', $text['actions'][0]['label'] );
+		// WordPress keeps the old slug and would redirect from it itself (wp_old_slug_redirect()).
+		$this->go_to( '/with-notice/' );
+		$this->assertSame( $post, _find_post_by_old_slug( 'post' ) );
 		$this->assertSame( 1, Auto_Redirects::undo_for( $notices[0]['ids'] ) );
 		$this->assertSame( 0, Redirect_Store::count() );
+		// Now nothing leads there: the old URL answers 404.
+		$this->go_to( '/with-notice/' );
+		$this->assertTrue( is_404() );
+		$this->assertSame( 0, _find_post_by_old_slug( 'post' ) );
 	}
 
 	public function test_undo_removes_exactly_one_change_including_children(): void {
@@ -155,6 +165,8 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		$this->rename( $parent, 'p3' );
 		$second = Auto_Redirects::take_notices()[0];
 		$this->assertSame( 2, $second['count'], 'Parent and child.' );
+		$this->assertSame( '/p2/ now redirects to /p3/, and 1 page below it too.', Auto_Redirects::describe( $second )['message'] );
+		$this->assertSame( 'Remove redirects', Auto_Redirects::describe( $second )['actions'][0]['label'] );
 		$this->assertSame( 2, Auto_Redirects::undo_for( $second['ids'] ) );
 		$sources = array_column( Redirect_Store::query(), 'source' );
 		sort( $sources );

@@ -93,7 +93,7 @@ Nothing personal is stored: no IP addresses, no cookies. The 404 log keeps the l
 ## Entry points
 
 - Admin page `admin.php?page=fair-redirect-wp-admin` with the tabs Overview, Redirects, 404 errors, Broken links, Short links, Tools, Settings; capability `fair_redirect_manage`, the Settings tab `manage_options` (it saves through `/wp/v2/settings`).
-- Notices on the Plugins screen only: the import offer after activation (#38). In the editors: the undo notice after an automatic redirect (#9).
+- Notices on the Plugins screen only: the import offer after activation (#38). In the editors: the notice after an automatic redirect, "/old/ now redirects to /new/.", with "Remove redirect", which deletes the redirects of that change and the old slug WordPress keeps in `_wp_old_slug`, so the old URL answers 404 instead of WordPress redirecting it itself (#9, #109).
 - REST under `fair-redirect/v1`, every route with a `permission_callback` on `fair_redirect_manage`, nonce from `apiFetch`:
   - `redirects`, `redirects/<id>`, `redirects/<id>/stats`, `redirects/batch` (#6, #11); create and update answer with `target_warning` when a changed target is a path of this site that does not exist, and a refused target (`fair_redirect_target_invalid`) carries `field` (target, fallback, rotation), `index` (the further target) and `suggestion` in its error data, so the editor offers "Add https://" (#104)
   - `404s` (list; DELETE clears the log only with `all=true`, or the entries of one `status`, and otherwise answers 400, because WordPress drops the trailing slash of `404s/` and a delete with an empty ID lands here, #115), `404s/<id>`, `404s/batch` (ignore, reopen, delete, redirect to one target), `404s/<id>/suggestions` (#12, #13)
