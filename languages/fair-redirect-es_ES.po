@@ -3272,10 +3272,6 @@ msgstr "Información del sistema"
 msgid "Copy it into a support request. It holds no passwords and no personal data."
 msgstr "Cópiala en una solicitud de soporte. No contiene contraseñas ni datos personales."
 
-#: build/routes/main/content.js:75132
-msgid "Delete redirects when the plugin is deleted"
-msgstr "Borrar las redirecciones al borrar el plugin"
-
 #: build/routes/main/content.js:75150
 msgid "Clear the 404 log"
 msgstr "Vaciar el registro de 404"
@@ -3857,3 +3853,7 @@ msgstr "El enlace roto está en el bloque seleccionado."
 #: src/class-editor-links.php:52
 msgid "The broken link is not in the blocks of this post. It may sit in a field, a reusable block or a block that loads its content itself."
 msgstr "El enlace roto no está en los bloques de esta entrada. Puede estar en un campo, en un bloque reutilizable o en un bloque que carga su contenido por sí mismo."
+
+#: build/routes/main/content.js:75132
+msgid "Delete data when the plugin is deleted"
+msgstr "Borrar los datos al borrar el plugin"

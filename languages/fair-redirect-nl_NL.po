@@ -3272,10 +3272,6 @@ msgstr "Systeeminformatie"
 msgid "Copy it into a support request. It holds no passwords and no personal data."
 msgstr "Kopieer deze in een ondersteuningsverzoek. Ze bevat geen wachtwoorden en geen persoonsgegevens."
 
-#: build/routes/main/content.js:75132
-msgid "Delete redirects when the plugin is deleted"
-msgstr "Doorverwijzingen verwijderen als de plugin wordt verwijderd"
-
 #: build/routes/main/content.js:75150
 msgid "Clear the 404 log"
 msgstr "Het 404-logboek wissen"
@@ -3857,3 +3853,7 @@ msgstr "De gebroken link staat in het geselecteerde blok."
 #: src/class-editor-links.php:52
 msgid "The broken link is not in the blocks of this post. It may sit in a field, a reusable block or a block that loads its content itself."
 msgstr "De gebroken link staat niet in de blokken van dit bericht. Hij kan in een veld staan, in een herbruikbaar blok of in een blok dat zijn inhoud zelf laadt."
+
+#: build/routes/main/content.js:75132
+msgid "Delete data when the plugin is deleted"
+msgstr "Gegevens verwijderen als de plugin wordt verwijderd"

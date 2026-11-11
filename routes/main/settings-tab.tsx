@@ -838,7 +838,7 @@ export function SettingsTab( {
 				>
 					<ToggleRow
 						label={ __(
-							'Delete redirects when the plugin is deleted',
+							'Delete data when the plugin is deleted',
 							'fair-redirect'
 						) }
 						description={ __(

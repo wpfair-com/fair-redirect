@@ -3242,10 +3242,6 @@ msgstr "システム情報"
 msgid "Copy it into a support request. It holds no passwords and no personal data."
 msgstr "サポートへの問い合わせに貼り付けてください。パスワードや個人データは含まれていません。"
 
-#: build/routes/main/content.js:75132
-msgid "Delete redirects when the plugin is deleted"
-msgstr "プラグインの削除時にリダイレクトを削除"
-
 #: build/routes/main/content.js:75150
 msgid "Clear the 404 log"
 msgstr "404 ログを消去"
@@ -3804,3 +3800,7 @@ msgstr "リンク切れは選択中のブロックにあります。"
 #: src/class-editor-links.php:52
 msgid "The broken link is not in the blocks of this post. It may sit in a field, a reusable block or a block that loads its content itself."
 msgstr "リンク切れはこの投稿のブロック内にありません。フィールド、再利用ブロック、または内容を自分で読み込むブロックにある可能性があります。"
+
+#: build/routes/main/content.js:75132
+msgid "Delete data when the plugin is deleted"
+msgstr "プラグインの削除時にデータを削除"

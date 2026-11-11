@@ -3129,10 +3129,6 @@ msgstr "Geänderte Beiträge"
 msgid "The user role %s of this rule does not exist on this site. Create the redirect by hand with a role that exists."
 msgstr "Die Benutzerrolle %s dieser Regel gibt es auf dieser Website nicht. Erstellen Sie die Weiterleitung manuell mit einer vorhandenen Rolle."
 
-#: build/routes/main/content.js:75132
-msgid "Delete redirects when the plugin is deleted"
-msgstr "Weiterleitungen beim Löschen des Plugins entfernen"
-
 #. translators: 1: menu item label, 2: menu name
 #: src/class-link-scan.php:1100
 #, php-format
@@ -3857,3 +3853,7 @@ msgstr "Der defekte Link steht im ausgewählten Block."
 #: src/class-editor-links.php:52
 msgid "The broken link is not in the blocks of this post. It may sit in a field, a reusable block or a block that loads its content itself."
 msgstr "Der defekte Link steht nicht in den Blöcken dieses Beitrags. Er kann in einem Feld, einem wiederverwendbaren Block oder einem Block stehen, der seinen Inhalt selbst lädt."
+
+#: build/routes/main/content.js:75132
+msgid "Delete data when the plugin is deleted"
+msgstr "Daten beim Löschen des Plugins entfernen"

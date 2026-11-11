@@ -1,7 +1,7 @@
 <?php
 /**
  * Keeps the redirects, the 404 log, the statistics and the settings when the plugin is deleted, so a
- * reinstall finds them, unless the setting "Delete redirects when the plugin is deleted" is on. What only
+ * reinstall finds them, unless the setting "Delete data when the plugin is deleted" is on. What only
  * matters while the plugin runs is removed every time. On multisite every site is handled.
  *
  * @package Fair\Redirect

@@ -3272,10 +3272,6 @@ msgstr "Informazioni di sistema"
 msgid "Copy it into a support request. It holds no passwords and no personal data."
 msgstr "Copiale in una richiesta di supporto. Non contengono password né dati personali."
 
-#: build/routes/main/content.js:75132
-msgid "Delete redirects when the plugin is deleted"
-msgstr "Elimina i reindirizzamenti quando il plugin viene eliminato"
-
 #: build/routes/main/content.js:75150
 msgid "Clear the 404 log"
 msgstr "Svuota il registro 404"
@@ -3857,3 +3853,7 @@ msgstr "Il link interrotto è nel blocco selezionato."
 #: src/class-editor-links.php:52
 msgid "The broken link is not in the blocks of this post. It may sit in a field, a reusable block or a block that loads its content itself."
 msgstr "Il link interrotto non è nei blocchi di questo articolo. Può trovarsi in un campo, in un blocco riutilizzabile o in un blocco che carica da sé il proprio contenuto."
+
+#: build/routes/main/content.js:75132
+msgid "Delete data when the plugin is deleted"
+msgstr "Elimina i dati quando il plugin viene eliminato"
