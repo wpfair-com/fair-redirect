@@ -202,7 +202,10 @@ class Auto_Redirects {
 			return;
 		}
 		$current = self::path( $link );
-		if ( self::create( $old, $current, 'term', $term_id ) ) {
+		self::create( $old, $current, 'term', $term_id );
+		// Also when the exact redirect was not inserted (one with that source exists): the wildcards follow
+		// every change of the path, or a rename back would leave the one that now loops.
+		if ( '' !== $old && '' !== $current && Path::key( $old, true, true ) !== Path::key( $current, true, true ) ) {
 			self::create_below( $old, $current );
 		}
 	}
