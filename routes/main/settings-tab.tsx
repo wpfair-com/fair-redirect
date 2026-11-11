@@ -4,8 +4,8 @@
  */
 import apiFetch from '@wordpress/api-fetch';
 import { useDispatch } from '@wordpress/data';
-import { useCallback, useEffect, useState } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { store as noticesStore } from '@wordpress/notices';
 import {
 	CheckboxControl,
@@ -81,10 +81,22 @@ export function useSettingsForm( onChanged: () => void ) {
 	const errors = formErrors( draft );
 	const invalid = Object.keys( errors ).length > 0;
 
-	const save = async () => {
-		if ( invalid ) {
-			return;
-		}
+	// A new short link prefix moves every short link (#106): asked first, with the number of links and
+	// whether the old URLs keep working through a redirect.
+	const [ moving, setMoving ] = useState< {
+		from: string;
+		to: string;
+		count: number;
+	} | null >( null );
+
+	/**
+	 * Saves the draft; the stored settings when the prefix was taken as sent, null otherwise.
+	 *
+	 * @param notice Snackbar after the save; false when the caller says what happened.
+	 */
+	const store = async (
+		notice: string | false = __( 'Settings saved.', 'fair-redirect' )
+	) => {
 		const sent = draft;
 		setSaving( true );
 		setSaveError( '' );
@@ -104,15 +116,116 @@ export function useSettingsForm( onChanged: () => void ) {
 						sent.short_prefix
 					)
 				);
-				return;
+				return null;
 			}
-			createSuccessNotice( __( 'Settings saved.', 'fair-redirect' ), {
-				type: 'snackbar',
-			} );
+			if ( notice ) {
+				createSuccessNotice( notice, { type: 'snackbar' } );
+			}
+			return stored;
 		} catch ( error ) {
 			setSaveError( errorMessage( error ) );
+			return null;
 		} finally {
 			setSaving( false );
+		}
+	};
+
+	const save = async () => {
+		if ( invalid ) {
+			return;
+		}
+		const from = saved.short_prefix;
+		const to = draft.short_prefix;
+		if ( from !== to ) {
+			setSaving( true );
+			let count = 0;
+			try {
+				count = ( await api.redirects( 'short' ) ).filter( ( r ) =>
+					r.source.startsWith( `/${ from }/` )
+				).length;
+			} catch {
+				// Unknown: ask anyway, without a number.
+				count = -1;
+			}
+			setSaving( false );
+			if ( count !== 0 ) {
+				setMoving( { from, to, count } );
+				return;
+			}
+		}
+		await store();
+	};
+
+	/**
+	 * Saves the new prefix and, when wanted, sends the old URLs on: one wildcard redirect /from/* to /to/*,
+	 * a normal row in the Redirects list. One that led the other way (an earlier change back) would now
+	 * loop, so it goes.
+	 */
+	const move = async ( keep: boolean ) => {
+		if ( ! moving ) {
+			return;
+		}
+		const { from, to } = moving;
+		const stored = await store( keep ? false : undefined );
+		if ( ! stored || ! keep ) {
+			setMoving( null );
+			return;
+		}
+		try {
+			const reverse = ( await api.redirects( 'redirect' ) ).filter(
+				( r ) =>
+					r.match_type === 'wildcard' &&
+					r.source === `/${ to }/*` &&
+					r.target === `/${ from }/*`
+			);
+			if ( reverse.length ) {
+				await api.batch(
+					'delete',
+					reverse.map( ( r ) => r.id )
+				);
+			}
+			await api.create( {
+				kind: 'redirect',
+				source: `/${ from }/*`,
+				match_type: 'wildcard',
+				target: `/${ to }/*`,
+				status_code: 301,
+				note: sprintf(
+					/* translators: 1: old prefix, 2: new prefix */
+					__(
+						'Short links moved from /%1$s/ to /%2$s/ in the settings.',
+						'fair-redirect'
+					),
+					from,
+					to
+				),
+			} );
+			onChanged();
+			createSuccessNotice(
+				sprintf(
+					/* translators: 1: old prefix, 2: new prefix */
+					__(
+						'Settings saved. Links with /%1$s/ now redirect to /%2$s/.',
+						'fair-redirect'
+					),
+					from,
+					to
+				),
+				{ type: 'snackbar' }
+			);
+		} catch ( error ) {
+			setSaveError(
+				sprintf(
+					/* translators: %s: error message */
+					__(
+						'The short links moved, but the redirect for the old links was not created: %s',
+						'fair-redirect'
+					),
+					errorMessage( error )
+				)
+			);
+		} finally {
+			setMoving( null );
 		}
 	};
 
@@ -131,6 +244,16 @@ export function useSettingsForm( onChanged: () => void ) {
 		discard: () => {
 			setDraft( saved );
 			setSaveError( '' );
+		},
+		moving,
+		move,
+		// Cancel keeps the old prefix: nothing is saved, the field shows the stored one again.
+		cancelMove: () => {
+			setMoving( null );
+			setDraft( ( current ) => ( {
+				...current,
+				short_prefix: saved.short_prefix,
+			} ) );
 		},
 	};
 }
@@ -167,6 +290,11 @@ export function SettingsTab( {
 	refresh: number;
 } ) {
 	const { state, saved, draft, set, load, saveError, errors } = form;
+	// The old short link URLs keep working unless the user says otherwise (#106).
+	const [ keepOld, setKeepOld ] = useState( true );
+	useEffect( () => setKeepOld( true ), [ form.moving ] );
+	// Closing after "Move short links" is no cancel: the new prefix stays in the draft.
+	const confirmed = useRef( false );
 	const [ confirmDelete, setConfirmDelete ] = useState( false );
 	// Loaded when the tab opens, not with the page: it counts the rows of the plugin's tables. Reloaded
 	// after a save or a cleared log, so the copied text is current. Not on `saved`: that also changes when
@@ -762,6 +890,85 @@ export function SettingsTab( {
 						} }
 					/>
 				</DangerZone>
+				{ form.moving && (
+					<ConfirmDialog
+						open
+						onOpenChange={ ( next ) => {
+							if ( ! next && ! confirmed.current ) {
+								form.cancelMove();
+							}
+							confirmed.current = false;
+						} }
+						title={ sprintf(
+							/* translators: %s: new prefix */
+							__( 'Move short links to /%s/?', 'fair-redirect' ),
+							form.moving.to
+						) }
+						description={
+							form.moving.count > 0
+								? sprintf(
+										/* translators: 1: number of short links, 2: old prefix, 3: new prefix */
+										_n(
+											'%1$d short link moves from /%2$s/ to /%3$s/. Printed QR codes, posts and shared links still use /%2$s/.',
+											'%1$d short links move from /%2$s/ to /%3$s/. Printed QR codes, posts and shared links still use /%2$s/.',
+											form.moving.count,
+											'fair-redirect'
+										),
+										form.moving.count,
+										form.moving.from,
+										form.moving.to
+									)
+								: sprintf(
+										/* translators: 1: old prefix, 2: new prefix */
+										__(
+											'Every short link moves from /%1$s/ to /%2$s/. Printed QR codes, posts and shared links still use /%1$s/.',
+											'fair-redirect'
+										),
+										form.moving.from,
+										form.moving.to
+									)
+						}
+						confirmLabel={ __(
+							'Move short links',
+							'fair-redirect'
+						) }
+						onConfirm={ async () => {
+							confirmed.current = true;
+							await form.move( keepOld );
+						} }
+					>
+						<CheckboxControl
+							label={ sprintf(
+								/* translators: 1: old prefix, 2: new prefix */
+								__(
+									'Redirect links with /%1$s/ to /%2$s/',
+									'fair-redirect'
+								),
+								form.moving.from,
+								form.moving.to
+							) }
+							description={
+								keepOld
+									? __(
+											'One redirect in the Redirects list keeps the old links working.',
+											'fair-redirect'
+										)
+									: sprintf(
+											/* translators: %s: old prefix */
+											__(
+												'Links with /%s/ stop working and end on a 404 page.',
+												'fair-redirect'
+											),
+											form.moving.from
+										)
+							}
+							checked={ keepOld }
+							onCheckedChange={ ( checked: boolean ) =>
+								setKeepOld( checked )
+							}
+						/>
+					</ConfirmDialog>
+				) }
 				<ConfirmDialog
 					open={ confirmDelete }
 					onOpenChange={ setConfirmDelete }
