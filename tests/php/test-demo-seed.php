@@ -125,8 +125,14 @@ class Test_Demo_Seed extends WP_UnitTestCase {
 		$this->assertGreaterThanOrEqual( 5, $kinds['short'] );
 		$this->assertContains( false, array_column( Redirect_Store::query(), 'enabled' ), 'One redirect is switched off.' );
 		$this->assertEqualsCanonicalizing( array( 'fixed', 'ignored', 'open' ), array_values( array_unique( $first['errors'] ) ) );
-		$this->assertSame( 3, Link_Scan::open_count(), 'One internal and two external broken links; the ignored one does not count.' );
-		$this->assertCount( 5, $first['links'], 'The broken, the redirected and the ignored links, not the working one.' );
+		$this->assertSame( 5, Link_Scan::open_count(), 'Two internal links, an image and two external links are broken; the ignored one does not count.' );
+		$this->assertCount( 7, $first['links'], 'The broken, the redirected and the ignored links, not the working one.' );
+		$texts = array_column( Link_Scan::problems(), null, 'url' );
+		$this->assertSame( 'AeroPress guide', $texts[ home_url( '/brewing-guides/aeropress' ) ]['text'] );
+		$image = $texts[ home_url( '/wp-content/uploads/2023/05/roastery-team.jpg' ) ];
+		$this->assertSame( array( 'image', 'Our team at the roastery' ), array( $image['kind'], $image['text'] ) );
+		$field = $texts[ home_url( '/wholesale/price-list.pdf' ) ];
+		$this->assertSame( array( 'cta', 'Download the wholesale price list' ), array( $field['place'], $field['text'] ) );
 		$this->assertSame( 'done', Link_Scan::state()['phase'] );
 		$this->assertStringStartsWith( 'Success: Demo data replaced: ', end( WP_CLI::$out ) );
 	}
