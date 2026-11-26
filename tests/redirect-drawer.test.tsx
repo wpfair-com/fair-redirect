@@ -106,3 +106,27 @@ test( 'a target typed after a pick is a plain URL', async () => {
 		expect( onRedirect ).toHaveBeenCalledWith( '/somewhere-else', 0 )
 	);
 } );
+
+test( 'a failed redirect focuses its message and the next change of the target clears it (#184)', async () => {
+	open(
+		vi.fn( async () => {
+			throw { code: 'x', message: 'The target does not exist.' };
+		} )
+	);
+	fireEvent.change( field( 'Target URL' ), {
+		target: { value: '/missing' },
+	} );
+	fireEvent.click(
+		screen.getByRole( 'button', { name: 'Create redirect' } )
+	);
+	const alert = await screen.findByRole( 'alert' );
+	await waitFor( () =>
+		expect( alert.ownerDocument.activeElement?.contains( alert ) ).toBe(
+			true
+		)
+	);
+	fireEvent.change( field( 'Target URL' ), {
+		target: { value: '/found' },
+	} );
+	expect( screen.queryByRole( 'alert' ) ).toBeNull();
+} );

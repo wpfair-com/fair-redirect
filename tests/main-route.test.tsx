@@ -1798,6 +1798,41 @@ test( 'the drawer puts https:// in front of a site address with one click (#104)
 	expect( within( drawer ).queryByRole( 'alert' ) ).toBeNull();
 } );
 
+test( "the drawer focuses a failed save's message and a changed select clears it (#184)", async () => {
+	open( 'redirects' );
+	await screen.findByText( '/old' );
+	fireEvent.click(
+		screen.getAllByRole( 'button', { name: 'Create redirect' } )[ 0 ]
+	);
+	const drawer = await screen.findByRole( 'dialog' );
+	fireEvent.change(
+		within( drawer ).getByRole( 'textbox', { name: 'Source' } ),
+		{ target: { value: '/issue-c' } }
+	);
+	fireEvent.change(
+		within( drawer ).getByRole( 'textbox', { name: 'Target URL' } ),
+		{ target: { value: 'example.com/x' } }
+	);
+	const buttons = within( drawer ).getAllByRole( 'button', {
+		name: 'Create redirect',
+	} );
+	fireEvent.click( buttons[ buttons.length - 1 ] );
+	const alert = await within( drawer ).findByRole( 'alert' );
+	await waitFor( () =>
+		expect( alert.ownerDocument.activeElement?.contains( alert ) ).toBe(
+			true
+		)
+	);
+	const code = within( drawer ).getByRole( 'combobox', {
+		name: 'Status code',
+	} );
+	fireEvent.click( code );
+	pick( await screen.findByRole( 'option', { name: /^302/ } ) );
+	await waitFor( () =>
+		expect( within( drawer ).queryByRole( 'alert' ) ).toBeNull()
+	);
+} );
+
 test( 'a further target of a rotation gets https:// with one click too (#104)', async () => {
 	open( 'links' );
 	await screen.findByText( /\/go\/partner/ );

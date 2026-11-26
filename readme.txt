@@ -137,6 +137,7 @@ No IP addresses are stored. Nothing identifies a visitor.
 * Added: Copy in the message after creating a short link.
 * Added: opening a post from Broken links shows the link in the block editor, the Classic Editor and Elementor; in the block editor it stays outlined until the next click and the message names it by its text.
 * Added: links to a Settings group jump to it on every screen width; the post search in the redirect drawer shows titles with special characters and offers a retry when it fails.
+* Fixed: a failed save in a drawer scrolls into view, takes focus and goes away with the next change.
 * Added: links to the overview and the settings in the plugin's row on the Plugins screen.
 * Added: Broken links show the link text or image alt text of each link.
 * Added: a new short link prefix is checked before any short link moves; a page's URL or a path WordPress uses itself, such as wp-admin, is refused at the field.

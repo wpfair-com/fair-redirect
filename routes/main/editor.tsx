@@ -411,6 +411,16 @@ export function Editor( {
 	const guard = useDiscardGuard( dirty, onClose );
 	useLeaveWarning( dirty );
 
+	// A failed save as in the pattern EditDrawer (#184): the message scrolls into view and takes focus, since
+	// the advanced options push it out of sight, and the next change of the form clears it.
+	const notice = useRef< HTMLDivElement >( null );
+	useEffect( () => notice.current?.focus(), [ error ] );
+	const signature = JSON.stringify( draft );
+	useEffect( () => {
+		setError( '' );
+		setFix( null );
+	}, [ signature ] );
+
 	const set = ( patch: RedirectInput ) =>
 		setDraft( ( current ) => ( { ...current, ...patch } ) );
 
@@ -592,23 +602,25 @@ export function Editor( {
 				<Drawer.Content>
 					<Stack direction="column" gap="lg">
 						{ error && (
-							<Notice.Root intent="error" role="alert">
-								<Notice.Description>
-									{ error }
-								</Notice.Description>
-								{ fix && (
-									<Notice.Actions>
-										<Notice.ActionButton
-											onClick={ applyFix }
-										>
-											{ __(
-												'Add https://',
-												'fair-redirect'
-											) }
-										</Notice.ActionButton>
-									</Notice.Actions>
-								) }
-							</Notice.Root>
+							<div ref={ notice } tabIndex={ -1 }>
+								<Notice.Root intent="error" role="alert">
+									<Notice.Description>
+										{ error }
+									</Notice.Description>
+									{ fix && (
+										<Notice.Actions>
+											<Notice.ActionButton
+												onClick={ applyFix }
+											>
+												{ __(
+													'Add https://',
+													'fair-redirect'
+												) }
+											</Notice.ActionButton>
+										</Notice.Actions>
+									) }
+								</Notice.Root>
+							</div>
 						) }
 
 						{ isShort ? (
