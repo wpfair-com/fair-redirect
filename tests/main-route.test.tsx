@@ -91,6 +91,8 @@ let prefixRefusals: Record< string, string > | null;
 let listFails = false;
 /** While set, the list of redirects answers only once it resolves (#141). */
 let listGate: Promise< void > | null = null;
+/** While set, creating a redirect answers only once it resolves (#181). */
+let createGate: Promise< void > | null = null;
 let tracing: boolean;
 let slowApache = false;
 let stillActive = false;
@@ -522,6 +524,9 @@ const handler = async ( options: APIFetchOptions ) => {
 		if ( method === 'POST' ) {
 			const data = options.data as Partial< Redirect >;
 			lastUpdate = data;
+			if ( createGate ) {
+				await createGate;
+			}
 			// The server refuses an address without https:// and offers the fix (#104).
 			if ( data.target === 'example.com/x' ) {
 				throw {
@@ -724,6 +729,7 @@ beforeEach( () => {
 	};
 	listFails = false;
 	listGate = null;
+	createGate = null;
 	tracing = false;
 	linkSteps = 0;
 	onlyRedirectLinks = false;
@@ -1857,6 +1863,31 @@ test( 'quick add offers https:// for a site address at its row and warns about a
 	expect( snackbars().at( -1 ) ).toBe(
 		'Saved, but /Bananenbrot does not exist on this site.'
 	);
+} );
+
+test( 'a late quick-add error never overwrites a target edited meanwhile (#181)', async () => {
+	open( 'redirects' );
+	await screen.findByText( '/old' );
+	const form = screen
+		.getByRole( 'button', { name: 'Quick add' } )
+		.closest( 'form' ) as HTMLFormElement;
+	const target = within( form ).getByRole( 'textbox', {
+		name: 'Target URL',
+	} ) as HTMLInputElement;
+	fireEvent.change(
+		within( form ).getByRole( 'textbox', { name: 'Source' } ),
+		{ target: { value: '/issue-b' } }
+	);
+	fireEvent.change( target, { target: { value: 'example.com/x' } } );
+	let release = () => {};
+	createGate = new Promise( ( resolve ) => ( release = resolve ) );
+	fireEvent.submit( form );
+	fireEvent.change( target, { target: { value: '/edited' } } );
+	release();
+	fireEvent.click(
+		await screen.findByRole( 'button', { name: 'Add https://' } )
+	);
+	expect( target.value ).toBe( '/edited' );
 } );
 
 test( 'quick add of an existing source offers to edit that row, and a change clears the error (#181)', async () => {

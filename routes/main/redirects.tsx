@@ -1054,10 +1054,13 @@ export function RedirectList( {
 										if ( existing ) {
 											setEditing( existing );
 										} else if ( fix ) {
-											setQuick( {
-												...quick,
-												target: fix,
-											} );
+											// Only while the field still holds what was refused.
+											setQuick( ( q ) =>
+												q.target.trim() ===
+												fix.replace( /^https:\/\//, '' )
+													? { ...q, target: fix }
+													: q
+											);
 										}
 									} }
 								>
