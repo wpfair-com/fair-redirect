@@ -1,8 +1,9 @@
 /**
  * The editor, opened from Broken links with `fair-redirect-link` (#120, #163), shows where the broken link
- * sits. Block editor: selects the block that holds it and outlines the link for 2 seconds. Classic Editor:
- * selects the link in the visual or the text tab. Elementor: selects the widget that holds it, which opens
- * its settings, and outlines the link for 2 seconds. Each scrolls to the link; none changes the content.
+ * sits. Block editor: selects the block that holds it, outlines the link and names it by its text (#182).
+ * Classic Editor: selects the link in the visual or the text tab. Elementor: selects the widget that holds
+ * it, which opens its settings, and outlines the link. The outline stays until the next click or key press.
+ * Each scrolls to the link; none changes the content.
  * A link the content does not hold (a field, a reusable block, a template) gets a notice instead. Plain
  * script without a build step; the URL, the editor and the texts come from Editor_Links::link_jump().
  *
@@ -58,18 +59,47 @@
 		);
 	};
 
-	// Scrolls to the element and outlines it for 2 seconds; the outline lives in the editor's view only.
+	// Scrolls to the element and outlines it until the next click or key press, in the page or the canvas.
+	// The outline lives in the editor's view only: it goes before the editor reads the edited text from
+	// the page, and the style attribute is restored as it was (also absent), so nothing reaches the content.
 	const flash = function ( element ) {
 		element.scrollIntoView( { block: 'center' } );
-		const before = element.style.outline;
-		const offset = element.style.outlineOffset;
+		const before = element.getAttribute( 'style' );
 		element.style.outline =
 			'2px solid var(--wp-admin-theme-color, #3858e9)';
 		element.style.outlineOffset = '2px';
-		window.setTimeout( function () {
-			element.style.outline = before;
-			element.style.outlineOffset = offset;
-		}, 2000 );
+		const docs = [ document, element.ownerDocument ];
+		const listen = function ( method ) {
+			docs.forEach( function ( doc ) {
+				doc[ method ]( 'pointerdown', clear, true );
+				doc[ method ]( 'keydown', clear, true );
+			} );
+		};
+		const clear = function () {
+			listen( 'removeEventListener' );
+			if ( before === null ) {
+				element.removeAttribute( 'style' );
+			} else {
+				element.setAttribute( 'style', before );
+			}
+		};
+		listen( 'addEventListener' );
+	};
+
+	// The link's text, or an image's alt, short enough for a snackbar; like the list's text (#166).
+	const label = function ( element ) {
+		const image =
+			element.tagName === 'IMG'
+				? element
+				: element.querySelector( 'img' );
+		const text = (
+			element.textContent.trim() ||
+			( image && image.getAttribute( 'alt' ) ) ||
+			''
+		)
+			.replace( /\s+/g, ' ' )
+			.trim();
+		return text.length > 60 ? text.slice( 0, 59 ) + '…' : text;
 	};
 
 	// Asks `ready` every 200 ms; once it answers true, or after `limit` ms, removes the parameter from the
@@ -90,9 +120,13 @@
 	const block = function () {
 		const { select, dispatch } = wp.data;
 
-		const holds = function ( html, base ) {
-			return !! first(
-				new window.DOMParser().parseFromString( html, 'text/html' ),
+		// The link in the block's saved HTML, or undefined.
+		const holds = function ( item, base ) {
+			return first(
+				new window.DOMParser().parseFromString(
+					wp.blocks.getBlockContent( item ),
+					'text/html'
+				),
 				base
 			);
 		};
@@ -104,7 +138,7 @@
 				if ( inner ) {
 					return inner;
 				}
-				if ( holds( wp.blocks.getBlockContent( blocks[ i ] ), base ) ) {
+				if ( holds( blocks[ i ], base ) ) {
 					return blocks[ i ];
 				}
 			}
@@ -161,9 +195,16 @@
 				window.setTimeout( function () {
 					mark( found.clientId, base );
 				}, 300 );
-				dispatch( 'core/notices' ).createNotice( 'info', config.found, {
-					type: 'snackbar',
-				} );
+				const name = label( holds( found, base ) );
+				dispatch( 'core/notices' ).createNotice(
+					'info',
+					name
+						? config.named.replace( '%s', function () {
+								return name;
+							} )
+						: config.found,
+					{ type: 'snackbar' }
+				);
 			}
 		);
 	};
