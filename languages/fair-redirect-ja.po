@@ -3083,9 +3083,6 @@ msgstr "毎週のスキャンはオフです"
 msgid "Send an old URL to a new one. When a post or page gets a new URL, Fair Redirect adds the redirect itself."
 msgstr "古い URL を新しい URL に転送します。投稿や固定ページに新しい URL が付くと、Fair Redirect が自動でリダイレクトを追加します。"
 
-msgid "Addresses visitors asked for but did not find, counted per URL. Turn one into a redirect with a single click."
-msgstr "訪問者がアクセスしたものの見つからなかったアドレスを、URL ごとに数えます。1 クリックでリダイレクトにできます。"
-
 msgid "Links in your posts and pages that lead nowhere. Scan now or weekly. Each entry opens the post with the link."
 msgstr "投稿や固定ページ内の、どこにもつながらないリンクです。今すぐ、または毎週スキャンできます。各項目から、そのリンクを含む投稿を開けます。"
 
@@ -3566,9 +3563,6 @@ msgstr "「プラグイン」画面で Fair Redirect を削除すると、その
 msgid "Turn on deletion"
 msgstr "削除をオンにする"
 
-msgid "Redirects old URLs to new ones, shortens links and shows which URLs end in a 404 error."
-msgstr "古い URL を新しい URL へリダイレクトし、リンクを短縮し、404 エラーになる URL を表示します。"
-
 msgid "Documentation"
 msgstr "ドキュメント"
 
@@ -3616,3 +3610,9 @@ msgstr "任意。グループで短縮リンクを整理できます (例: キ�
 msgid "The URL stops redirecting and its statistics are deleted. Export first if you may need them again."
 msgid_plural "The URLs stop redirecting and their statistics are deleted. Export first if you may need them again."
 msgstr[0] "URL はリダイレクトしなくなり、統計も削除されます。再び必要になる可能性がある場合は、先にエクスポートしてください。"
+
+msgid "Addresses visitors asked for but did not find, counted per URL. Send each one to the right page in its row."
+msgstr "訪問者がアクセスしたものの見つからなかったアドレスを、URL ごとに数えます。各行からそれぞれを正しいページへ送れます。"
+
+msgid "Redirects old URLs to new ones, shows 404 errors and broken links, and shortens links."
+msgstr "古い URL を新しい URL へリダイレクトし、404 エラーとリンク切れを表示し、リンクを短縮します。"
