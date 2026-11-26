@@ -65,8 +65,11 @@ export function RedirectDrawer( {
 	const [ error, setError ] = useState( '' );
 	// The corrected target the server offers with the error (#104).
 	const [ fix, setFix ] = useState< ReturnType< typeof targetFix > >( null );
-	// The server found no page at the target (#181): a warning that offers to save anyway.
-	const [ missing, setMissing ] = useState( false );
+	// The server found no page at the target (#181): a warning that offers to save exactly that target anyway.
+	const [ missing, setMissing ] = useState< {
+		target: string;
+		postId: number;
+	} | null >( null );
 	const key = urls.join( '\n' );
 	// A typed or picked target is a change: closing asks first, leaving the page warns (#111).
 	const dirty = urls.length > 0 && '' !== target.trim();
@@ -78,7 +81,7 @@ export function RedirectDrawer( {
 		setTarget( '' );
 		setPostId( 0 );
 		setError( '' );
-		setMissing( false );
+		setMissing( null );
 		setSuggestions( null );
 		if ( urls.length === 1 && loadSuggestions ) {
 			loadSuggestions().then( setSuggestions, () =>
@@ -95,25 +98,38 @@ export function RedirectDrawer( {
 	// next change of the target clears it.
 	const notice = useRef< HTMLDivElement >( null );
 	useEffect( () => notice.current?.focus(), [ error ] );
+	// Counts changes of the target and saves: an answer that arrives after either belongs to an older target.
+	const request = useRef( 0 );
 	useEffect( () => {
+		request.current++;
 		setError( '' );
 		setFix( null );
-		setMissing( false );
+		setMissing( null );
 	}, [ target, postId ] );
 
-	const redirect = async ( anyway = false ) => {
+	const redirect = async (
+		to = target.trim(),
+		id = postId,
+		anyway = false
+	) => {
+		const mine = ++request.current;
 		setSaving( true );
 		setError( '' );
 		setFix( null );
-		setMissing( false );
+		setMissing( null );
 		try {
-			await onRedirect( target.trim(), postId, anyway );
+			await onRedirect( to, id, anyway );
 		} catch ( e ) {
+			if ( mine !== request.current ) {
+				return;
+			}
 			setError( errorMessage( e ) );
 			setFix( targetFix( e ) );
 			setMissing(
 				( e as { code?: string } )?.code ===
 					'fair_redirect_target_not_found'
+					? { target: to, postId: id }
+					: null
 			);
 		} finally {
 			setSaving( false );
@@ -159,7 +175,11 @@ export function RedirectDrawer( {
 										<Notice.Actions>
 											<Notice.ActionButton
 												onClick={ () =>
-													redirect( true )
+													redirect(
+														missing.target,
+														missing.postId,
+														true
+													)
 												}
 											>
 												{ __(

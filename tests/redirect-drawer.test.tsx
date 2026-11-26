@@ -183,3 +183,61 @@ test( 'another target clears the warning, so Create anyway never saves an unchec
 	);
 	expect( screen.queryByRole( 'alert' ) ).toBe( null );
 } );
+
+// The save button waits for an answer; `@wordpress/ui` marks that with aria-disabled.
+const busy = () =>
+	screen
+		.getByRole( 'button', { name: 'Create redirect' } )
+		.getAttribute( 'aria-disabled' ) === 'true';
+
+test( 'an answer that arrives after the target changed is dropped, so Create anyway saves only the checked target (#181)', async () => {
+	let refuse: ( error: unknown ) => void = () => {};
+	const onRedirect = vi.fn( ( _t: string, _p: number, anyway: boolean ) =>
+		anyway
+			? Promise.resolve()
+			: new Promise< void >( ( _resolve, reject ) => {
+					refuse = reject;
+				} )
+	);
+	open( onRedirect );
+	await screen.findByText( 'New page' );
+	fireEvent.change( field( 'Target URL' ), {
+		target: { value: '/missing-first' },
+	} );
+	fireEvent.click(
+		screen.getByRole( 'button', { name: 'Create redirect' } )
+	);
+	fireEvent.change( field( 'Target URL' ), {
+		target: { value: '/missing-second' },
+	} );
+	expect( busy() ).toBe( true );
+	refuse( {
+		code: 'fair_redirect_target_not_found',
+		message: '/missing-first does not exist on this site.',
+	} );
+	await waitFor( () => expect( busy() ).toBe( false ) );
+	expect( screen.queryByRole( 'alert' ) ).toBe( null );
+	expect( screen.queryByRole( 'button', { name: 'Create anyway' } ) ).toBe(
+		null
+	);
+
+	// The answer for the current target binds Create anyway to the target that was checked.
+	fireEvent.click(
+		screen.getByRole( 'button', { name: 'Create redirect' } )
+	);
+	refuse( {
+		code: 'fair_redirect_target_not_found',
+		message: '/missing-second does not exist on this site.',
+	} );
+	fireEvent.click(
+		await screen.findByRole( 'button', { name: 'Create anyway' } )
+	);
+	await waitFor( () =>
+		expect( onRedirect ).toHaveBeenLastCalledWith(
+			'/missing-second',
+			0,
+			true
+		)
+	);
+	expect( onRedirect ).toHaveBeenCalledTimes( 3 );
+} );
