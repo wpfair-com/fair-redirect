@@ -16,7 +16,7 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: fair-redirect.php
-#: fair-redirect.php:152
+#: fair-redirect.php:170
 #: src/class-error-log.php:152
 #: build/routes/main/content.js:70599
 #: build/routes/main/content.js:78054
@@ -61,17 +61,17 @@ msgstr "К сожалению, у вас нет доступа к этой ст�
 msgid "Fair Redirect is not built yet. Run %s in the plugin folder."
 msgstr "Fair Redirect ещё не собран. Выполните %s в папке плагина."
 
-#: fair-redirect.php:139
+#: fair-redirect.php:157
 #: build/routes/main/content.js:76084
 #: build/routes/main/content.js:77941
 msgid "Overview"
 msgstr "Обзор"
 
-#: fair-redirect.php:143
+#: fair-redirect.php:161
 msgid "Development"
 msgstr "Разработка"
 
-#: fair-redirect.php:156
+#: fair-redirect.php:174
 #: build/routes/main/content.js:74636
 #: build/routes/main/content.js:76092
 #: build/routes/main/content.js:76213
@@ -80,7 +80,7 @@ msgstr "Разработка"
 msgid "Redirects"
 msgstr "Перенаправления"
 
-#: fair-redirect.php:157
+#: fair-redirect.php:175
 #: src/import/sources/class-aioseo.php:120
 #: build/routes/main/content.js:70058
 #: build/routes/main/content.js:76100
@@ -88,14 +88,14 @@ msgstr "Перенаправления"
 msgid "404 errors"
 msgstr "Ошибки 404"
 
-#: fair-redirect.php:158
+#: fair-redirect.php:176
 #: build/routes/main/content.js:70444
 #: build/routes/main/content.js:76239
 #: build/routes/main/content.js:77980
 msgid "Broken links"
 msgstr "Битые ссылки"
 
-#: fair-redirect.php:159
+#: fair-redirect.php:177
 #: build/routes/main/content.js:74636
 #: build/routes/main/content.js:76108
 #: build/routes/main/content.js:76248
@@ -105,13 +105,13 @@ msgstr "Битые ссылки"
 msgid "Short links"
 msgstr "Короткие ссылки"
 
-#: fair-redirect.php:161
+#: fair-redirect.php:179
 #: build/routes/main/content.js:76116
 #: build/routes/main/content.js:78011
 msgid "Tools"
 msgstr "Инструменты"
 
-#: fair-redirect.php:162
+#: fair-redirect.php:180
 #: build/routes/main/content.js:78026
 msgid "Settings"
 msgstr "Настройки"
@@ -1198,10 +1198,6 @@ msgstr "Создано, UTC."
 #: src/rest/class-redirects-controller.php:524
 msgid "Last changed, UTC."
 msgstr "Последнее изменение, UTC."
-
-#: src/rest/class-system-info-controller.php:31
-msgid "Only administrators can read the system information."
-msgstr "Только администраторы могут просматривать информацию о системе."
 
 #: src/rest/class-tools-controller.php:45
 msgid "URL or path of this site to test."
@@ -2465,7 +2461,7 @@ msgstr "Другое"
 msgid "Direct or unknown"
 msgstr "Напрямую или неизвестно"
 
-#: fair-redirect.php:160
+#: fair-redirect.php:178
 #: build/routes/main/content.js:77623
 #: build/routes/main/content.js:78006
 msgid "Statistics"
