@@ -25,6 +25,7 @@ import {
 	Select,
 	useDiscardGuard,
 	useLeaveWarning,
+	usePostSearch,
 } from '../../src/patterns';
 import { api, NS, targetFix } from './api';
 import type { Condition, Redirect, RedirectInput, Rotation } from './api';
@@ -45,7 +46,6 @@ import {
 	REDIRECT_CODES,
 	withDefault,
 } from './labels';
-import { usePostSearch } from './post-search';
 import { statsUrl } from './stats';
 import { DEFAULTS, loadDisplaySettings } from './settings';
 

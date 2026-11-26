@@ -1,17 +1,23 @@
 import { useDispatch } from '@wordpress/data';
-import { useState } from '@wordpress/element';
+import { useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { copy, pencil, trash, unseen } from '@wordpress/icons';
 import { store as noticesStore } from '@wordpress/notices';
 import {
 	Badge,
 	Button,
-	Drawer,
 	InputControl,
 	RadioGroupControl,
 	Stack,
 } from '@wordpress/ui';
-import { ListView, Panel, useConfirmAction } from '../../src/patterns';
+import {
+	EditDrawer,
+	formatShortDate,
+	ListView,
+	Panel,
+	RowTitle,
+	useConfirmAction,
+} from '../../src/patterns';
 import type { Action, Field, View } from '../../src/patterns';
 
 type Status = 'active' | 'inactive' | 'draft';
@@ -22,6 +28,8 @@ type Item = {
 	type: string;
 	views: number;
 	updated: string;
+	/** A page has a URL on the site; the row gets the icon that opens it (#156). */
+	url?: string;
 };
 
 const STATUS = [
@@ -39,15 +47,25 @@ const TYPES = [
 // 12 deterministic sample rows, 5 per page: short, and paging still shows.
 const SAMPLE: Item[] = Array.from( { length: 12 }, ( _, i ) => ( {
 	id: i + 1,
-	title: sprintf(
-		/* translators: %d: item number */
-		__( 'Item %d', 'fair-redirect' ),
-		i + 1
-	),
+	// One long title shows that titles wrap instead of pushing columns out of view.
+	title:
+		i === 2
+			? __(
+					'Spring sale landing page for returning customers with free shipping on every order over fifty euros',
+					'fair-redirect'
+				)
+			: sprintf(
+					/* translators: %d: item number */
+					__( 'Item %d', 'fair-redirect' ),
+					i + 1
+				),
 	status: ( [ 'active', 'active', 'inactive', 'draft' ] as Status[] )[
 		i % 4
 	],
 	type: TYPES[ i % 3 ].value,
+	// The sample page of a fresh WordPress install, so the icon opens a page that exists; by ID, as its
+	// slug works only with pretty permalinks (WordPress forwards the ID to the slug where they are on).
+	url: i % 3 === 0 ? window.location.origin + '/?page_id=2' : undefined,
 	views: ( i * 37 ) % 500,
 	updated: new Date(
 		Date.UTC( 2026, 9, 31 - ( i % 28 ), 9 + ( i % 8 ) )
@@ -55,13 +73,6 @@ const SAMPLE: Item[] = Array.from( { length: 12 }, ( _, i ) => ( {
 } ) );
 
 const FIELDS: Field< Item >[] = [
-	{
-		id: 'title',
-		label: __( 'Title', 'fair-redirect' ),
-		type: 'text',
-		enableHiding: false,
-		enableGlobalSearch: true,
-	},
 	{
 		id: 'status',
 		label: __( 'Status', 'fair-redirect' ),
@@ -87,6 +98,8 @@ const FIELDS: Field< Item >[] = [
 		id: 'updated',
 		label: __( 'Updated', 'fair-redirect' ),
 		type: 'date',
+		// Lists show dates short and numeric (design.md), not in the site's long format.
+		render: ( { item } ) => <>{ formatShortDate( item.updated ) }</>,
 	},
 ];
 
@@ -102,15 +115,57 @@ const VIEW: View = {
 };
 
 export function ListDemo() {
-	const { createSuccessNotice } = useDispatch( noticesStore );
+	const { createSuccessNotice, removeNotice } = useDispatch( noticesStore );
+	const notice = useRef( 0 );
 	const [ items, setItems ] = useState( SAMPLE );
 	const [ data, setData ] = useState( 'sample' );
 	const [ editing, setEditing ] = useState< Item | null >( null );
 	const [ draft, setDraft ] = useState< Item | null >( null );
 	// Controlled, so choices survive paging: choose on page 1, page on, choose more.
 	const [ selection, setSelection ] = useState< string[] >( [] );
-	const done = ( message: string ) =>
-		createSuccessNotice( message, { type: 'snackbar' } );
+	// New rows (here: duplicates) stay on top, whatever the sort, until the user sorts again.
+	const [ fresh, setFresh ] = useState< string[] >( [] );
+	// Never reuse a deleted item's id: a stale pin would pin the new row twice.
+	const nextId = useRef( SAMPLE.length + 1 );
+	// A new action removes the previous snackbar, so only the latest Undo can run. Each gets its own id:
+	// reusing one would keep the old snackbar mounted with the rest of its timer (#159).
+	const done = ( message: string, undo?: () => void ) => {
+		removeNotice( `fair-list-demo-${ notice.current }` );
+		notice.current += 1;
+		return createSuccessNotice( message, {
+			id: `fair-list-demo-${ notice.current }`,
+			type: 'snackbar',
+			actions: undo
+				? [ { label: __( 'Undo', 'fair-redirect' ), onClick: undo } ]
+				: [],
+		} );
+	};
+	const deactivate = ( ids: number[] ) => {
+		setItems( ( list ) =>
+			list.map( ( it ) =>
+				ids.includes( it.id ) ? { ...it, status: 'inactive' } : it
+			)
+		);
+		done(
+			sprintf(
+				/* translators: %d: number of items */
+				_n(
+					'%d item deactivated.',
+					'%d items deactivated.',
+					ids.length,
+					'fair-redirect'
+				),
+				ids.length
+			),
+			// Only active items can be deactivated, so Undo sets them active again.
+			() =>
+				setItems( ( list ) =>
+					list.map( ( it ) =>
+						ids.includes( it.id ) ? { ...it, status: 'active' } : it
+					)
+				)
+		);
+	};
 
 	const edit = ( item: Item ) => {
 		setEditing( item );
@@ -135,13 +190,18 @@ export function ListDemo() {
 				),
 				selected.length
 			),
-			description: __( 'This cannot be undone.', 'fair-redirect' ),
+			description: __(
+				'You can undo this in the notice that follows.',
+				'fair-redirect'
+			),
 			confirmLabel: __( 'Delete', 'fair-redirect' ),
-			irreversible: true,
 			onConfirm: () => {
 				const ids = selected.map( ( s ) => s.id );
 				setItems( ( list ) =>
 					list.filter( ( it ) => ! ids.includes( it.id ) )
+				);
+				setFresh( ( pins ) =>
+					pins.filter( ( pin ) => ! ids.includes( Number( pin ) ) )
 				);
 				done(
 					sprintf(
@@ -153,7 +213,15 @@ export function ListDemo() {
 							'fair-redirect'
 						),
 						ids.length
-					)
+					),
+					// Rows come back once, even if the list was refilled meanwhile; the view sorts them.
+					() =>
+						setItems( ( list ) => [
+							...list,
+							...selected.filter(
+								( s ) => ! list.some( ( it ) => it.id === s.id )
+							),
+						] )
 				);
 			},
 		} )
@@ -171,7 +239,7 @@ export function ListDemo() {
 			label: __( 'Duplicate', 'fair-redirect' ),
 			icon: copy,
 			callback: ( [ item ] ) => {
-				const id = Math.max( ...items.map( ( it ) => it.id ) ) + 1;
+				const id = nextId.current++;
 				setItems( ( list ) => [
 					{
 						...item,
@@ -186,6 +254,7 @@ export function ListDemo() {
 					},
 					...list,
 				] );
+				setFresh( ( pins ) => [ String( id ), ...pins ] );
 				done( __( 'Item duplicated.', 'fair-redirect' ) );
 			},
 		},
@@ -195,26 +264,33 @@ export function ListDemo() {
 			icon: unseen,
 			supportsBulk: true,
 			isEligible: ( item ) => item.status === 'active',
-			callback: ( selected ) => {
-				const ids = selected.map( ( s ) => s.id );
-				setItems( ( list ) =>
-					list.map( ( it ) =>
-						ids.includes( it.id )
-							? { ...it, status: 'inactive' }
-							: it
-					)
-				);
-				done( __( 'Deactivated.', 'fair-redirect' ) );
-			},
+			callback: ( selected ) =>
+				deactivate( selected.map( ( s ) => s.id ) ),
 		},
 		del.action as Action< Item >,
+	];
+	// The title runs the main action (edit); a page gets the icon that opens it in a new tab (#156).
+	const fields: Field< Item >[] = [
+		{
+			id: 'title',
+			label: __( 'Title', 'fair-redirect' ),
+			type: 'text',
+			enableHiding: false,
+			enableGlobalSearch: true,
+			render: ( { item } ) => (
+				<RowTitle onOpen={ () => edit( item ) } href={ item.url }>
+					{ item.title }
+				</RowTitle>
+			),
+		},
+		...FIELDS,
 	];
 
 	return (
 		<Panel
 			title="ListView"
 			description={ __(
-				'DataViews with search, filters, sort, view options (columns, items per page, density), row and bulk actions. Click a row to edit it; checked rows stay checked across pages.',
+				'DataViews with search, filters, sort, view options (columns, items per page, density), row and bulk actions. Click a title to edit it; the icon after the title of a page opens the page in a new tab; checked rows stay checked across pages; a duplicate stays on top until you sort again.',
 				'fair-redirect'
 			) }
 		>
@@ -224,6 +300,7 @@ export function ListDemo() {
 					value={ data }
 					onValueChange={ ( value ) => {
 						setData( String( value ) );
+						setFresh( [] );
 						// The demo really empties and refills the list, so the empty state's action has work to do.
 						if ( value === 'none' ) {
 							setItems( [] );
@@ -234,7 +311,7 @@ export function ListDemo() {
 					items={ [
 						{
 							value: 'sample',
-							label: __( '50 sample items', 'fair-redirect' ),
+							label: __( '12 sample items', 'fair-redirect' ),
 						},
 						{
 							value: 'none',
@@ -249,13 +326,14 @@ export function ListDemo() {
 				<ListView< Item >
 					items={ items }
 					isLoading={ data === 'loading' }
-					fields={ FIELDS }
+					fields={ fields }
 					actions={ actions }
 					defaultView={ VIEW }
 					getItemId={ ( item ) => String( item.id ) }
-					onClickItem={ edit }
 					selection={ selection }
 					onChangeSelection={ setSelection }
+					pinned={ fresh }
+					onUnpin={ () => setFresh( [] ) }
 					emptyActionLabel={ __(
 						'Add sample items',
 						'fair-redirect'
@@ -263,6 +341,7 @@ export function ListDemo() {
 					onEmptyAction={ () => {
 						setItems( SAMPLE );
 						setData( 'sample' );
+						setFresh( [] );
 					} }
 				/>
 				{ selection.length > 0 && (
@@ -283,15 +362,18 @@ export function ListDemo() {
 						<Button
 							variant="outline"
 							onClick={ () => {
-								setItems( ( list ) =>
-									list.map( ( it ) =>
-										selection.includes( String( it.id ) )
-											? { ...it, status: 'inactive' }
-											: it
-									)
+								deactivate(
+									items
+										.filter(
+											( it ) =>
+												it.status === 'active' &&
+												selection.includes(
+													String( it.id )
+												)
+										)
+										.map( ( it ) => it.id )
 								);
 								setSelection( [] );
-								done( __( 'Deactivated.', 'fair-redirect' ) );
 							} }
 						>
 							{ __(
@@ -303,69 +385,56 @@ export function ListDemo() {
 				) }
 			</Stack>
 			{ del.element }
-			<Drawer.Root
-				swipeDirection="right"
+			<EditDrawer
 				open={ !! editing }
-				onOpenChange={ ( open ) => ! open && setEditing( null ) }
-			>
-				<Drawer.Popup size="small">
-					<Drawer.Header>
-						<Drawer.Title>
-							{ __( 'Edit item', 'fair-redirect' ) }
-						</Drawer.Title>
-						<Drawer.CloseIconButton />
-					</Drawer.Header>
-					{ draft && (
-						<Drawer.Content>
-							<Stack direction="column" gap="lg">
-								<InputControl
-									label={ __( 'Title', 'fair-redirect' ) }
-									value={ draft.title }
-									onValueChange={ ( title ) =>
-										setDraft( { ...draft, title } )
-									}
-								/>
-								<RadioGroupControl
-									label={ __( 'Status', 'fair-redirect' ) }
-									value={ draft.status }
-									onValueChange={ ( status ) =>
-										setDraft( {
+				title={ __( 'Edit item', 'fair-redirect' ) }
+				saveLabel={ __( 'Save changes', 'fair-redirect' ) }
+				dirty={
+					!! draft &&
+					!! editing &&
+					( draft.title !== editing.title ||
+						draft.status !== editing.status )
+				}
+				onClose={ () => setEditing( null ) }
+				onSave={ async () => {
+					if ( draft ) {
+						setItems( ( list ) =>
+							list.map( ( it ) =>
+								it.id === draft.id
+									? {
 											...draft,
-											status: status as Status,
-										} )
-									}
-									items={ STATUS }
-								/>
-							</Stack>
-						</Drawer.Content>
-					) }
-					<Drawer.Footer>
-						<Drawer.Action
-							onClick={ () => {
-								if ( draft ) {
-									setItems( ( list ) =>
-										list.map( ( it ) =>
-											it.id === draft.id
-												? {
-														...draft,
-														updated:
-															new Date().toISOString(),
-													}
-												: it
-										)
-									);
-									done(
-										__( 'Changes saved.', 'fair-redirect' )
-									);
-								}
-								setEditing( null );
-							} }
-						>
-							{ __( 'Save changes', 'fair-redirect' ) }
-						</Drawer.Action>
-					</Drawer.Footer>
-				</Drawer.Popup>
-			</Drawer.Root>
+											updated: new Date().toISOString(),
+										}
+									: it
+							)
+						);
+						done( __( 'Changes saved.', 'fair-redirect' ) );
+					}
+				} }
+			>
+				{ draft && (
+					<>
+						<InputControl
+							label={ __( 'Title', 'fair-redirect' ) }
+							value={ draft.title }
+							onValueChange={ ( title ) =>
+								setDraft( { ...draft, title } )
+							}
+						/>
+						<RadioGroupControl
+							label={ __( 'Status', 'fair-redirect' ) }
+							value={ draft.status }
+							onValueChange={ ( status ) =>
+								setDraft( {
+									...draft,
+									status: status as Status,
+								} )
+							}
+							items={ STATUS }
+						/>
+					</>
+				) }
+			</EditDrawer>
 		</Panel>
 	);
 }

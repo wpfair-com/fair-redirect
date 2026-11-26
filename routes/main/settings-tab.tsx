@@ -384,6 +384,7 @@ export function SettingsTab( {
 					/>
 				) }
 				<SettingsGroup
+					id="new-redirects"
 					title={ __( 'New redirects', 'fair-redirect' ) }
 					description={ __(
 						'Defaults for redirects you create. Each redirect can change them.',
@@ -490,6 +491,7 @@ export function SettingsTab( {
 				</SettingsGroup>
 
 				<SettingsGroup
+					id="conditions"
 					title={ __( 'Conditions', 'fair-redirect' ) }
 					description={ __(
 						'What the conditions of redirects may read.',
@@ -539,6 +541,7 @@ export function SettingsTab( {
 				</SettingsGroup>
 
 				<SettingsGroup
+					id="automatic-redirects"
 					title={ __( 'Automatic redirects', 'fair-redirect' ) }
 					description={ __(
 						'When the URL of published content changes, the old URL keeps working.',
@@ -572,6 +575,7 @@ export function SettingsTab( {
 				</SettingsGroup>
 
 				<SettingsGroup
+					id="404-log"
 					title={ __( '404 log', 'fair-redirect' ) }
 					description={ __(
 						'One entry per URL with a counter. IP addresses are never stored.',
@@ -652,6 +656,7 @@ export function SettingsTab( {
 				</SettingsGroup>
 
 				<SettingsGroup
+					id="short-links"
 					title={ __( 'Short links', 'fair-redirect' ) }
 					description={ __(
 						'Links like example.com/go/partner that count every click.',
@@ -724,6 +729,7 @@ export function SettingsTab( {
 				</SettingsGroup>
 
 				<SettingsGroup
+					id="statistics"
 					title={ __( 'Statistics', 'fair-redirect' ) }
 					description={ __(
 						'Counted per day without IP addresses or cookies, so no consent banner is needed.',
@@ -749,6 +755,7 @@ export function SettingsTab( {
 				</SettingsGroup>
 
 				<SettingsGroup
+					id="access"
 					title={ __( 'Access', 'fair-redirect' ) }
 					description={ __(
 						'Administrators can always manage redirects. The settings stay with administrators.',
@@ -804,6 +811,7 @@ export function SettingsTab( {
 				</SettingsGroup>
 
 				<SettingsGroup
+					id="system-information"
 					title={ __( 'System information', 'fair-redirect' ) }
 					description={ __(
 						'Copy it into a support request. It holds no passwords and no personal data.',

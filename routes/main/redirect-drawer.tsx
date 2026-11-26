@@ -1,10 +1,10 @@
 /**
  * The drawer that redirects URLs of this site to one target. Shared by the 404 log and the broken links
- * (#89), so both lead to the same fix. One search field on top (#113): empty, it lists the suggested posts
- * for a single URL; typing searches all posts and pages. Picking one fills the target URL below.
+ * (#89), so both lead to the same fix. The pick list on top (#113, pattern `PickList`): empty, it lists the
+ * suggested posts for a single URL; typing searches all posts and pages. Picking one fills the target URL below.
  */
 import { useEffect, useState } from '@wordpress/element';
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import {
 	Badge,
 	Button,
@@ -13,17 +13,16 @@ import {
 	Notice,
 	Stack,
 	Text,
-	VisuallyHidden,
 } from '@wordpress/ui';
 import {
 	errorMessage,
-	SkeletonBlock,
+	PickList,
 	useDiscardGuard,
 	useLeaveWarning,
+	type PickItem,
 } from '../../src/patterns';
 import { targetFix } from './api';
 import type { Suggestion } from './api';
-import { usePostSearch, type PostResult } from './post-search';
 
 /** Path of a URL of this site, shorter to read than the full URL. */
 const pathOf = ( url: string ): string => {
@@ -52,8 +51,6 @@ export function RedirectDrawer( {
 	const [ target, setTarget ] = useState( '' );
 	// The post picked from the list; the redirect then follows it when its URL changes. Typing clears it.
 	const [ postId, setPostId ] = useState( 0 );
-	const [ search, setSearch ] = useState( '' );
-	const { results, pending } = usePostSearch( search );
 	const [ suggestions, setSuggestions ] = useState< Suggestion[] | null >(
 		null
 	);
@@ -67,12 +64,10 @@ export function RedirectDrawer( {
 	const guard = useDiscardGuard( dirty, onClose );
 	useLeaveWarning( dirty );
 	const single = urls.length === 1 && !! loadSuggestions;
-	const searching = search.trim().length >= 2;
 
 	useEffect( () => {
 		setTarget( '' );
 		setPostId( 0 );
-		setSearch( '' );
 		setError( '' );
 		setSuggestions( null );
 		if ( urls.length === 1 && loadSuggestions ) {
@@ -100,24 +95,10 @@ export function RedirectDrawer( {
 		}
 	};
 
-	const pick = ( item: PostResult ) => {
+	const pick = ( item: PickItem ) => {
 		setTarget( pathOf( item.url ) );
 		setPostId( item.id );
 	};
-
-	const list: ( PostResult & { score?: number } )[] = searching
-		? results
-		: ( suggestions ?? [] );
-
-	let empty = '';
-	if ( searching && ! pending && ! results.length ) {
-		empty = __( 'No post or page matches the search.', 'fair-redirect' );
-	} else if ( ! searching && single && suggestions?.length === 0 ) {
-		empty = __(
-			'No post has a similar URL. Search for one or enter a target URL.',
-			'fair-redirect'
-		);
-	}
 
 	return (
 		<Drawer.Root
@@ -189,102 +170,51 @@ export function RedirectDrawer( {
 								</Text>
 							) }
 						</Stack>
-						<Stack direction="column" gap="sm">
-							<InputControl
-								label={ __(
-									'Search posts and pages',
-									'fair-redirect'
-								) }
-								description={
-									single
-										? __(
-												'Without a search, posts with a similar URL are listed.',
-												'fair-redirect'
-											)
-										: undefined
-								}
-								value={ search }
-								onValueChange={ setSearch }
-							/>
-							{ ! searching && single && suggestions === null && (
-								<SkeletonBlock rows={ 3 } />
-							) }
-							{ /* One live region: the number found while searching, or why the list is empty. */ }
-							<div role="status">
-								{ searching &&
-									! pending &&
-									results.length > 0 && (
-										<VisuallyHidden>
+						<PickList
+							key={ key }
+							picked={ postId }
+							onPick={ pick }
+							suggestions={
+								suggestions?.map( ( item ) => ( {
+									...item,
+									badge: (
+										<Badge
+											className="fair-nowrap"
+											intent={
+												item.score >= 80
+													? 'stable'
+													: 'informational'
+											}
+										>
 											{ sprintf(
-												/* translators: %d: number of posts and pages found */
-												_n(
-													'%d post or page found.',
-													'%d posts and pages found.',
-													results.length,
+												/* translators: %d: how closely the URLs match, in percent */
+												__(
+													'%d %% similar',
 													'fair-redirect'
 												),
-												results.length
+												item.score
 											) }
-										</VisuallyHidden>
-									) }
-								{ empty && (
-									<Text
-										variant="body-sm"
-										className="fair-muted"
-									>
-										{ empty }
-									</Text>
-								) }
-							</div>
-							{ list.length > 0 && (
-								<ul className="fair-pick-list">
-									{ list.map( ( item ) => (
-										<li key={ item.id }>
-											<Button
-												variant="unstyled"
-												className="fair-pick"
-												aria-pressed={
-													item.id === postId
-												}
-												onClick={ () => pick( item ) }
-											>
-												<span className="fair-pick__text">
-													<span className="fair-pick__title">
-														{ item.title ||
-															__(
-																'(no title)',
-																'fair-redirect'
-															) }
-													</span>
-													<span className="fair-pick__url fair-code">
-														{ pathOf( item.url ) }
-													</span>
-												</span>
-												{ item.score !== undefined && (
-													<Badge
-														className="fair-nowrap"
-														intent={
-															item.score >= 80
-																? 'stable'
-																: 'informational'
-														}
-													>
-														{ sprintf(
-															/* translators: %d: how closely the URLs match, in percent */
-															__(
-																'%d %% similar',
-																'fair-redirect'
-															),
-															item.score
-														) }
-													</Badge>
-												) }
-											</Button>
-										</li>
-									) ) }
-								</ul>
-							) }
-						</Stack>
+										</Badge>
+									),
+								} ) ) ?? null
+							}
+							noSuggestions={
+								single
+									? __(
+											'No post has a similar URL. Search for one or enter a target URL.',
+											'fair-redirect'
+										)
+									: undefined
+							}
+							description={
+								single
+									? __(
+											'Without a search, posts with a similar URL are listed.',
+											'fair-redirect'
+										)
+									: undefined
+							}
+						/>
 						<form
 							onSubmit={ ( event ) => {
 								event.preventDefault();

@@ -26,7 +26,7 @@ export function EditDrawer( {
 	saveLabel: string;
 	/** For an incomplete form; say why next to the field. */
 	saveDisabled?: boolean;
-	/** The form differs from what it opened with: closing asks first, leaving the page warns (#111). */
+	/** The form differs from what it opened with: closing asks first, leaving the page warns (#136). */
 	dirty?: boolean;
 	onClose: () => void;
 	/** Saves; a thrown error stays in the drawer, success closes it. */

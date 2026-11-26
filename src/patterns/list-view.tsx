@@ -57,14 +57,16 @@ export function ListView< Item >( {
 	onChangeSelection?: ( selection: string[] ) => void;
 	/**
 	 * Item IDs shown first, in this order, whatever the sort: rows the user just created, so they do not
-	 * vanish on a later page. Within search and filters. A new pin goes to the first page.
+	 * vanish on a later page. Within search and filters. A new pin goes to the first page. The caller marks
+	 * pinned rows itself (e.g. a "New" badge); ListView only orders them.
 	 */
 	pinned?: string[];
 	/** The user chose another sort while rows were pinned: the caller lets them go (and their marks). */
 	onUnpin?: () => void;
 } ) {
 	const [ view, setView ] = useState< View >( defaultView );
-	const pins = pinned ?? [];
+	// Each pin once, or its row would show twice while the pagination counts it once.
+	const pins = [ ...new Set( pinned ?? [] ) ];
 	// A new pin is on the first page: show it there, wherever the user was.
 	const pinKey = pins.join( ',' );
 	useEffect( () => {
@@ -123,7 +125,7 @@ export function ListView< Item >( {
 	}
 
 	// The user's own search or filters hide every row: offer to clear them. Otherwise, also when the default
-	// view hides every row (all broken links fixed), say why the list is empty and offer the first step.
+	// view hides every row (e.g. all done), say why the list is empty and offer the first step.
 	const narrowed =
 		( view.search ?? '' ) !== ( defaultView.search ?? '' ) ||
 		JSON.stringify( view.filters ?? [] ) !==
@@ -145,10 +147,11 @@ export function ListView< Item >( {
 					<Button
 						variant="outline"
 						onClick={ () =>
+							// Back to the default view's search and filters, not none: those are not the user's.
 							setView( {
 								...view,
-								search: '',
-								filters: [],
+								search: defaultView.search ?? '',
+								filters: defaultView.filters ?? [],
 								page: 1,
 							} )
 						}

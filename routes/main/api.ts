@@ -536,14 +536,6 @@ export const api = {
 				.map( ( id ) => `&ids[]=${ id }` )
 				.join( '' ) }`,
 		} ),
-	searchPosts: ( search: string ) =>
-		apiFetch<
-			{ id: number; title: string; url: string; subtype: string }[]
-		>( {
-			path: `/wp/v2/search?type=post&per_page=10&search=${ encodeURIComponent(
-				search
-			) }`,
-		} ),
 };
 
 /**

@@ -1,6 +1,14 @@
 import { useState } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
-import { Badge, Button, RadioGroupControl, Stack, Text } from '@wordpress/ui';
+import { __, sprintf } from '@wordpress/i18n';
+import {
+	Badge,
+	Button,
+	CheckboxControl,
+	InputControl,
+	RadioGroupControl,
+	Stack,
+	Text,
+} from '@wordpress/ui';
 import {
 	CopyField,
 	DangerAction,
@@ -9,10 +17,12 @@ import {
 	ModeBadge,
 	ModeBanner,
 	Panel,
+	PickList,
 	SaveBar,
 	SettingRow,
 	SettingsGroup,
 	Stat,
+	SkeletonBlock,
 	StatGrid,
 	EditDrawer,
 	Select,
@@ -22,7 +32,7 @@ import {
 	useGoToTab,
 	useTour,
 } from '../../src/patterns';
-import type { ViewStateKind } from '../../src/patterns';
+import type { PickItem, ViewStateKind } from '../../src/patterns';
 import { HierarchyDemo } from './hierarchy-demo';
 import { ImportDemo } from './import-demo';
 import { ListDemo } from './list-demo';
@@ -37,6 +47,42 @@ const FACTS: [ string, string ][] = [
 	[ __( 'Version', 'fair-redirect' ), '0.1.0' ],
 ];
 
+/**
+ * A suggestion as a drawer would offer it for one URL; the badge says how well it fits.
+ *
+ * @param id    Post ID.
+ * @param title Post title.
+ * @param path  Path of the post.
+ * @param score Similarity in percent.
+ */
+const suggestion = (
+	id: number,
+	title: string,
+	path: string,
+	score: number
+): PickItem => ( {
+	id,
+	title,
+	url: window.location.origin + path,
+	badge: (
+		<Badge
+			className="fair-nowrap"
+			intent={ score >= 80 ? 'stable' : 'informational' }
+		>
+			{ sprintf(
+				/* translators: %d: how closely the URLs match, in percent */
+				__( '%d %% similar', 'fair-redirect' ),
+				score
+			) }
+		</Badge>
+	),
+} );
+
+const SUGGESTIONS = [
+	suggestion( 1, __( 'Sample Page', 'fair-redirect' ), '/sample-page/', 92 ),
+	suggestion( 2, __( 'Hello world!', 'fair-redirect' ), '/hello-world/', 61 ),
+];
+
 export function Patterns() {
 	const goTo = useGoToTab();
 	const [ changes, setChanges ] = useState( 2 );
@@ -46,7 +92,9 @@ export function Patterns() {
 	const tour = useTour( 'dev' );
 	const [ touring, setTouring ] = useState( false );
 	const [ editing, setEditing ] = useState( false );
-	const [ status, setStatus ] = useState( 'draft' );
+	const [ item, setItem ] = useState( { title: '', status: 'draft' } );
+	const [ draft, setDraft ] = useState( item );
+	const [ picked, setPicked ] = useState< PickItem | null >( null );
 	return (
 		<>
 			<Panel
@@ -58,7 +106,10 @@ export function Patterns() {
 				actions={
 					<Button
 						variant="outline"
-						onClick={ () => setEditing( true ) }
+						onClick={ () => {
+							setDraft( item );
+							setEditing( true );
+						} }
 					>
 						{ __( 'Edit item', 'fair-redirect' ) }
 					</Button>
@@ -72,13 +123,24 @@ export function Patterns() {
 				open={ editing }
 				title={ __( 'Edit item', 'fair-redirect' ) }
 				saveLabel={ __( 'Save item', 'fair-redirect' ) }
+				// Something typed or chosen: Escape, the X, a click outside or Cancel ask first (#136).
+				dirty={
+					draft.title !== item.title || draft.status !== item.status
+				}
 				onClose={ () => setEditing( false ) }
-				onSave={ async () => {} }
+				onSave={ async () => setItem( draft ) }
 			>
+				<InputControl
+					label={ __( 'Title', 'fair-redirect' ) }
+					value={ draft.title }
+					onValueChange={ ( title ) =>
+						setDraft( { ...draft, title } )
+					}
+				/>
 				<Select
 					label={ __( 'Status', 'fair-redirect' ) }
-					value={ status }
-					onChange={ setStatus }
+					value={ draft.status }
+					onChange={ ( status ) => setDraft( { ...draft, status } ) }
 					items={ [
 						{
 							value: 'active',
@@ -152,13 +214,34 @@ export function Patterns() {
 				actions={
 					<Button
 						variant="outline"
-						onClick={ () => goTo( 'foundation' ) }
+						// Jumps to the Focus group and highlights it.
+						onClick={ () => goTo( 'foundation', 'focus' ) }
 					>
 						{ __( 'Go to Foundation', 'fair-redirect' ) }
 					</Button>
 				}
 			>
 				<Text variant="body-md">src/patterns/core.tsx</Text>
+			</Panel>
+			<Panel
+				title="PickList, usePostSearch"
+				description={ __(
+					'One field with one compact list for choosing a post or page: suggestions without a search, posts and pages while typing.',
+					'fair-redirect'
+				) }
+			>
+				<PickList
+					picked={ picked?.id ?? 0 }
+					onPick={ setPicked }
+					description={ __(
+						'Without a search, posts with a similar URL are listed.',
+						'fair-redirect'
+					) }
+					suggestions={ SUGGESTIONS }
+				/>
+				<Text variant="body-sm" className="fair-muted">
+					{ picked?.url ?? 'src/patterns/pick-list.tsx' }
+				</Text>
 			</Panel>
 			<Panel
 				title="Panel"
@@ -263,21 +346,29 @@ export function Patterns() {
 					'fair-redirect'
 				) }
 			>
-				<StatGrid>
-					<Stat
-						label={ __( 'Items', 'fair-redirect' ) }
-						value={ 128 }
-						hint={ __( '12 added this week', 'fair-redirect' ) }
-					/>
-					<Stat
-						label={ __( 'Views today', 'fair-redirect' ) }
-						value={ 341 }
-					/>
-					<Stat
-						label={ __( 'Errors', 'fair-redirect' ) }
-						value={ 0 }
-					/>
-				</StatGrid>
+				<Stack direction="column" gap="lg">
+					{ /* Items opens the Data tab, Errors a group on Foundation (#157); Views today has no tab. */ }
+					<StatGrid>
+						<Stat
+							label={ __( 'Items', 'fair-redirect' ) }
+							value={ 128 }
+							hint={ __( '12 added this week', 'fair-redirect' ) }
+							tab="data"
+						/>
+						<Stat
+							label={ __( 'Views today', 'fair-redirect' ) }
+							value={ 341 }
+						/>
+						<Stat
+							label={ __( 'Errors', 'fair-redirect' ) }
+							value={ 0 }
+							tab="foundation"
+							group="focus"
+						/>
+					</StatGrid>
+					{ /* The same three tiles while loading (#139). */ }
+					<SkeletonBlock variant="tiles" rows={ 3 } />
+				</Stack>
 			</Panel>
 			<Panel
 				title="FactList"
@@ -292,7 +383,21 @@ export function Patterns() {
 			<HierarchyDemo />
 			<ImportDemo />
 			<SettingsGroup
+				id="settings-group"
 				title="SettingsGroup, SettingRow, ToggleRow, CopyField"
+				actions={
+					// A link into another page: the Settings tab opens at the danger zone and highlights it.
+					<Button
+						variant="outline"
+						onClick={ () =>
+							window.location.assign(
+								'admin.php?page=fair-redirect-wp-admin&tab=settings#danger-zone'
+							)
+						}
+					>
+						{ __( 'Open settings', 'fair-redirect' ) }
+					</Button>
+				}
 				description={ __(
 					'One row per setting: label, one sentence, control. A locked option says why it is locked.',
 					'fair-redirect'
@@ -343,7 +448,12 @@ export function Patterns() {
 					}
 				/>
 			</SettingsGroup>
-			<DangerZone>
+			<DangerZone
+				description={ __(
+					'These actions delete data for good, so export what you may need again first.',
+					'fair-redirect'
+				) }
+			>
 				<DangerAction
 					title={ __( 'Clear log', 'fair-redirect' ) }
 					description={ __(
@@ -371,7 +481,13 @@ export function Patterns() {
 					) }
 					confirmWord="RESET"
 					onConfirm={ () => {} }
-				/>
+				>
+					{ /* Extra content of the dialog, set apart like the typed word (#146). */ }
+					<CheckboxControl
+						label={ __( 'Export settings first', 'fair-redirect' ) }
+						defaultChecked
+					/>
+				</DangerAction>
 			</DangerZone>
 			<Panel
 				title="SaveBar"

@@ -18,12 +18,12 @@ import {
 	useCached,
 	useConfirmAction,
 	useGoToTab,
+	RowTitle,
 } from '../../src/patterns';
 import type { Action, Field, View } from '../../src/patterns';
 import { api } from './api';
 import type { ErrorEntry } from './api';
 import { RedirectDrawer } from './redirect-drawer';
-import { RowTitle } from './row-title';
 
 /** Fixed entries have their redirect; paths such as /wp-content are never redirected (#105). */
 const canRedirect = ( item: ErrorEntry ) =>

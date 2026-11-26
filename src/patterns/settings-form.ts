@@ -3,11 +3,11 @@
  * with the success snackbar, discard, and the fallback for users who may open the page but not read the
  * settings. The Settings tab of the boilerplate (routes/main/stage.tsx) uses it; SaveBar shows its result.
  */
-import { useLeaveWarning } from './discard';
 import { useDispatch } from '@wordpress/data';
 import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { store as noticesStore } from '@wordpress/notices';
+import { useLeaveWarning } from './discard';
 import { errorMessage } from './format';
 
 /** Number of settings that differ between two states; lists compare by content. */
@@ -98,7 +98,7 @@ export function useSettingsForm< T extends object >( {
 		}
 	};
 
-	// Leaving the page with unsaved settings asks first (#111).
+	// Leaving the page with unsaved settings asks first (#136).
 	useLeaveWarning( countChanges( saved, draft ) > 0 );
 
 	return {

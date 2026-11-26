@@ -19,6 +19,7 @@ import {
 	Select,
 	useCached,
 	useConfirmAction,
+	RowTitle,
 } from '../../src/patterns';
 import type { Action, Field, View } from '../../src/patterns';
 import { api, targetFix } from './api';
@@ -43,7 +44,6 @@ import {
 } from './labels';
 import { QrDialog } from './qr-dialog';
 import { qrCode } from './qr-icon';
-import { RowTitle } from './row-title';
 import { Sparkline } from './stats';
 import { ServerExport } from './server-export';
 
@@ -451,7 +451,7 @@ export function RedirectList( {
 							onOpen={ () => setEditing( item ) }
 							href={ item.source_url || undefined }
 							hrefLabel={ sprintf(
-								/* translators: %s: source URL or short link */
+								/* translators: %s: title of the row, or its URL */
 								__( 'Open %s in a new tab', 'fair-redirect' ),
 								item.source
 							) }
