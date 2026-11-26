@@ -85,6 +85,8 @@ const idsOf = ( query: URLSearchParams ) =>
 		.filter( ( [ key ] ) => key.startsWith( 'ids[' ) )
 		.map( ( [ , value ] ) => value );
 let keepPrefix: boolean;
+/** Prefixes the prefix check refuses, with the reason (#179); null: the check fails. */
+let prefixRefusals: Record< string, string > | null;
 /** The list of redirects answers with an error (#141). */
 let listFails = false;
 /** While set, the list of redirects answers only once it resolves (#141). */
@@ -178,12 +180,10 @@ const handler = async ( options: APIFetchOptions ) => {
 		const prefix = new URLSearchParams( path.split( '?' )[ 1 ] ).get(
 			'prefix'
 		);
-		const messages: Record< string, string > = {
-			shop: 'The prefix /shop/ is the URL of a page of this site, so short links would hide it. Choose another prefix.',
-			'wp-admin':
-				'WordPress uses /wp-admin itself, so Fair Redirect cannot redirect it. Choose another prefix.',
-		};
-		return { message: messages[ prefix ?? '' ] ?? '' };
+		if ( ! prefixRefusals ) {
+			throw { code: 'internal_server_error', message: 'Check failed.' };
+		}
+		return { message: prefixRefusals[ prefix ?? '' ] ?? '' };
 	}
 	if ( path === '/fair-redirect/v1/system-info' ) {
 		if ( systemInfoFails ) {
@@ -686,6 +686,11 @@ beforeEach( () => {
 	posts = [];
 	statsQueries = [];
 	keepPrefix = false;
+	prefixRefusals = {
+		shop: 'The prefix /shop/ is the URL of a page of this site, so short links would hide it. Choose another prefix.',
+		'wp-admin':
+			'WordPress uses /wp-admin itself, so Fair Redirect cannot redirect it. Choose another prefix.',
+	};
 	listFails = false;
 	listGate = null;
 	tracing = false;
@@ -1100,6 +1105,54 @@ test( 'settings: a prefix that hides a page or WordPress uses is refused before 
 	// Another prefix clears the message.
 	fireEvent.change( prefix, { target: { value: 'links' } } );
 	expect( screen.queryByText( /WordPress uses/ ) ).toBeNull();
+} );
+
+test( 'settings: a refused prefix is checked again once the conflict is gone (#179)', async () => {
+	open( 'settings' );
+	const prefix = await screen.findByRole( 'textbox', { name: 'Prefix' } );
+	const save = screen.getByRole( 'button', { name: 'Save changes' } );
+	fireEvent.change( prefix, { target: { value: 'shop' } } );
+	fireEvent.click( save );
+	expect( await screen.findByText( /is the URL of a page/ ) ).toBeTruthy();
+	// The page is renamed in another tab; the user types the prefix again and saves.
+	delete prefixRefusals!.shop;
+	fireEvent.change( prefix, { target: { value: 'sho' } } );
+	fireEvent.change( prefix, { target: { value: 'shop' } } );
+	expect( screen.queryByText( /is the URL of a page/ ) ).toBeNull();
+	expect( prefix.getAttribute( 'aria-invalid' ) ).not.toBe( 'true' );
+	fireEvent.click( save );
+	expect( await screen.findByRole( 'alertdialog' ) ).toBeTruthy();
+} );
+
+test( 'settings: a failed prefix check saves nothing and offers a retry (#179)', async () => {
+	prefixRefusals = null;
+	open( 'settings' );
+	const prefix = await screen.findByRole( 'textbox', { name: 'Prefix' } );
+	fireEvent.change( prefix, { target: { value: 'wp-admin' } } );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
+	expect(
+		await screen.findByText(
+			'The new prefix could not be checked, so nothing was saved.'
+		)
+	).toBeTruthy();
+	expect( screen.queryByRole( 'alertdialog' ) ).toBeNull();
+	expect( screen.queryByText( /is the URL of a page/ ) ).toBeNull();
+	expect( stored.short_prefix ).toBe( 'go' );
+	expect( posts ).toEqual( [] );
+	// The retry asks again; now the check answers with the real reason.
+	prefixRefusals = {
+		'wp-admin':
+			'WordPress uses /wp-admin itself, so Fair Redirect cannot redirect it. Choose another prefix.',
+	};
+	fireEvent.click( screen.getByRole( 'button', { name: 'Try again' } ) );
+	expect(
+		await screen.findByText( /WordPress uses \/wp-admin itself/ )
+	).toBeTruthy();
+	expect(
+		screen.queryByText(
+			'The new prefix could not be checked, so nothing was saved.'
+		)
+	).toBeNull();
 } );
 
 test( 'settings: a prefix the save still refuses is reported', async () => {

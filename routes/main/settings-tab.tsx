@@ -78,10 +78,17 @@ export function useSettingsForm( onChanged: () => void ) {
 	}, [] );
 	useEffect( load, [ load ] );
 
-	const set = ( patch: Partial< Settings > ) =>
-		setDraft( ( current ) => ( { ...current, ...patch } ) );
-	// The server's reason against a prefix (#179), shown while the field still holds that prefix.
+	// The server's reason against a prefix (#179), shown until the field changes; the next save asks again.
 	const [ refused, setRefused ] = useState( { prefix: '', message: '' } );
+	// The prefix check failed, so nothing was saved; the notice offers a retry.
+	const [ checkError, setCheckError ] = useState( '' );
+	const set = ( patch: Partial< Settings > ) => {
+		if ( 'short_prefix' in patch ) {
+			setRefused( { prefix: '', message: '' } );
+			setCheckError( '' );
+		}
+		setDraft( ( current ) => ( { ...current, ...patch } ) );
+	};
 	const errors = formErrors( draft );
 	if ( refused.message && refused.prefix === draft.short_prefix ) {
 		errors.short_prefix ??= refused.message;
@@ -148,8 +155,17 @@ export function useSettingsForm( onChanged: () => void ) {
 		const to = sent.short_prefix;
 		if ( from !== to ) {
 			setSaving( true );
-			// Refused before the move is asked (#179); a failed check leaves it to the save.
-			const message = await checkPrefix( to ).catch( () => '' );
+			setCheckError( '' );
+			// Refused before the move is asked (#179). A failed check stops here: the save's own refusal
+			// could not say whether a page or WordPress holds the prefix.
+			let message;
+			try {
+				message = await checkPrefix( to );
+			} catch ( error ) {
+				setCheckError( errorMessage( error ) );
+				setSaving( false );
+				return;
+			}
 			if ( message ) {
 				setRefused( { prefix: to, message } );
 				setSaving( false );
@@ -260,12 +276,14 @@ export function useSettingsForm( onChanged: () => void ) {
 		save,
 		saving,
 		saveError,
+		checkError,
 		errors,
 		invalid,
 		changes: countChanges( saved, draft ),
 		discard: () => {
 			setDraft( saved );
 			setSaveError( '' );
+			setCheckError( '' );
 		},
 		moving,
 		move,
@@ -311,7 +329,8 @@ export function SettingsTab( {
 	/** Bumped after every save and every change of the data; reloads the system information. */
 	refresh: number;
 } ) {
-	const { state, saved, draft, set, load, saveError, errors } = form;
+	const { state, saved, draft, set, load, saveError, checkError, errors } =
+		form;
 	// The old short link URLs keep working unless the user says otherwise (#106).
 	const [ keepOld, setKeepOld ] = useState( true );
 	useEffect( () => setKeepOld( true ), [ form.moving ] );
@@ -394,6 +413,16 @@ export function SettingsTab( {
 							'fair-redirect'
 						) }
 						message={ saveError }
+					/>
+				) }
+				{ checkError && (
+					<ErrorNotice
+						title={ __(
+							'The new prefix could not be checked, so nothing was saved.',
+							'fair-redirect'
+						) }
+						message={ checkError }
+						onRetry={ form.save }
 					/>
 				) }
 				<SettingsGroup
