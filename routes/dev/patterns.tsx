@@ -8,6 +8,7 @@ import {
 	RadioGroupControl,
 	Stack,
 	Text,
+	TextareaControl,
 } from '@wordpress/ui';
 import {
 	CopyField,
@@ -92,7 +93,11 @@ export function Patterns() {
 	const tour = useTour( 'dev' );
 	const [ touring, setTouring ] = useState( false );
 	const [ editing, setEditing ] = useState( false );
-	const [ item, setItem ] = useState( { title: '', status: 'draft' } );
+	const [ item, setItem ] = useState( {
+		title: '',
+		status: 'draft',
+		notes: '',
+	} );
 	const [ draft, setDraft ] = useState( item );
 	const [ picked, setPicked ] = useState< PickItem | null >( null );
 	return (
@@ -100,7 +105,7 @@ export function Patterns() {
 			<Panel
 				title="EditDrawer, Select"
 				description={ __(
-					'Create or edit one item next to a list. A failed save stays in the drawer with its message.',
+					'Create or edit one item next to a list. A failed save stays in the drawer with its message, which scrolls into view and goes away with the next change: save without a title to see it.',
 					'fair-redirect'
 				) }
 				actions={
@@ -125,10 +130,25 @@ export function Patterns() {
 				saveLabel={ __( 'Save item', 'fair-redirect' ) }
 				// Something typed or chosen: Escape, the X, a click outside or Cancel ask first (#136).
 				dirty={
-					draft.title !== item.title || draft.status !== item.status
+					draft.title !== item.title ||
+					draft.status !== item.status ||
+					draft.notes !== item.notes
 				}
+				values={ draft }
 				onClose={ () => setEditing( false ) }
-				onSave={ async () => setItem( draft ) }
+				onSave={ async () => {
+					// Fails like a REST answer would, to show a failed save (#193).
+					if ( ! draft.title.trim() ) {
+						throw {
+							code: 'rest_invalid_param',
+							message: __(
+								'Enter a title, then save again.',
+								'fair-redirect'
+							),
+						};
+					}
+					setItem( draft );
+				} }
 			>
 				<InputControl
 					label={ __( 'Title', 'fair-redirect' ) }
@@ -151,6 +171,15 @@ export function Patterns() {
 							label: __( 'Draft', 'fair-redirect' ),
 						},
 					] }
+				/>
+				{ /* Long, so a failed save's message starts out of view below the fold. */ }
+				<TextareaControl
+					label={ __( 'Notes', 'fair-redirect' ) }
+					value={ draft.notes }
+					rows={ 24 }
+					onChange={ ( event ) =>
+						setDraft( { ...draft, notes: event.target.value } )
+					}
 				/>
 			</EditDrawer>
 			<Panel

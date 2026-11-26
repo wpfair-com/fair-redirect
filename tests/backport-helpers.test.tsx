@@ -125,6 +125,8 @@ function Drawer( {
 	dirty?: boolean;
 } ) {
 	const [ open, setOpen ] = useState( true );
+	// Changed through a button, like a select of `@wordpress/ui` that fires no change event.
+	const [ status, setStatus ] = useState( 'draft' );
 	return (
 		<>
 			<p>{ open ? 'open' : 'closed' }</p>
@@ -133,10 +135,14 @@ function Drawer( {
 				title="Edit item"
 				saveLabel="Save item"
 				dirty={ dirty }
+				values={ { status } }
 				onClose={ () => setOpen( false ) }
 				onSave={ onSave }
 			>
-				<p>Form</p>
+				<input aria-label="Title" />
+				<button type="button" onClick={ () => setStatus( 'active' ) }>
+					Activate
+				</button>
 			</EditDrawer>
 		</>
 	);
@@ -158,6 +164,37 @@ test( 'EditDrawer keeps a failed save open with its message and closes after a g
 	expect( screen.getByText( 'open' ) ).toBeTruthy();
 	fireEvent.click( screen.getByRole( 'button', { name: 'Save item' } ) );
 	await waitFor( () => expect( screen.getByText( 'closed' ) ).toBeTruthy() );
+} );
+
+test( "EditDrawer focuses a failed save's message and clears it on the next change (#193)", async () => {
+	const onSave = vi.fn().mockRejectedValue( {
+		code: 'x',
+		message: 'The title is missing.',
+	} );
+	render( <Drawer onSave={ onSave } /> );
+	fireEvent.click(
+		await screen.findByRole( 'button', { name: 'Save item' } )
+	);
+	const focused = () => {
+		const alert = screen.getByRole( 'alert' );
+		return !! alert.ownerDocument.activeElement?.contains( alert );
+	};
+	await screen.findByRole( 'alert' );
+	await waitFor( () => expect( focused() ).toBe( true ) );
+	// The same message again still takes focus back from the button.
+	const save = screen.getByRole( 'button', { name: 'Save item' } );
+	save.focus();
+	fireEvent.click( save );
+	await waitFor( () => expect( focused() ).toBe( true ) );
+	fireEvent.change( screen.getByLabelText( 'Title' ), {
+		target: { value: 'Hello' },
+	} );
+	expect( screen.queryByRole( 'alert' ) ).toBeNull();
+	// A new object with the same values on every render keeps the message.
+	fireEvent.click( save );
+	await screen.findByRole( 'alert' );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Activate' } ) );
+	await waitFor( () => expect( screen.queryByRole( 'alert' ) ).toBeNull() );
 } );
 
 function Keyed( { name }: { name: string } ) {

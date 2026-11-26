@@ -395,6 +395,7 @@ export function ListDemo() {
 					( draft.title !== editing.title ||
 						draft.status !== editing.status )
 				}
+				values={ draft }
 				onClose={ () => setEditing( null ) }
 				onSave={ async () => {
 					if ( draft ) {

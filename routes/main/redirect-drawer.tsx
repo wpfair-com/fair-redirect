@@ -3,7 +3,7 @@
  * (#89), so both lead to the same fix. The pick list on top (#113, pattern `PickList`): empty, it lists the
  * suggested posts for a single URL; typing searches all posts and pages. Picking one fills the target URL below.
  */
-import { useEffect, useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import {
 	Badge,
@@ -81,6 +81,15 @@ export function RedirectDrawer( {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ key ] );
 
+	// A failed save as in the pattern EditDrawer (#184): the message scrolls into view and takes focus, and the
+	// next change of the target clears it.
+	const notice = useRef< HTMLDivElement >( null );
+	useEffect( () => notice.current?.focus(), [ error ] );
+	useEffect( () => {
+		setError( '' );
+		setFix( null );
+	}, [ target, postId ] );
+
 	const redirect = async () => {
 		setSaving( true );
 		setError( '' );
@@ -122,37 +131,39 @@ export function RedirectDrawer( {
 				<Drawer.Content>
 					<Stack direction="column" gap="lg">
 						{ error && (
-							<Notice.Root intent="error" role="alert">
-								<Notice.Description>
-									{ error }
-								</Notice.Description>
-								{ fix && (
-									<Notice.Actions>
-										<Notice.ActionButton
-											onClick={ () => {
-												// Only while the field still holds what was refused.
-												if (
-													target.trim() ===
-													fix.value.replace(
-														/^https:\/\//,
-														''
-													)
-												) {
-													setTarget( fix.value );
-													setPostId( 0 );
-												}
-												setError( '' );
-												setFix( null );
-											} }
-										>
-											{ __(
-												'Add https://',
-												'fair-redirect'
-											) }
-										</Notice.ActionButton>
-									</Notice.Actions>
-								) }
-							</Notice.Root>
+							<div ref={ notice } tabIndex={ -1 }>
+								<Notice.Root intent="error" role="alert">
+									<Notice.Description>
+										{ error }
+									</Notice.Description>
+									{ fix && (
+										<Notice.Actions>
+											<Notice.ActionButton
+												onClick={ () => {
+													// Only while the field still holds what was refused.
+													if (
+														target.trim() ===
+														fix.value.replace(
+															/^https:\/\//,
+															''
+														)
+													) {
+														setTarget( fix.value );
+														setPostId( 0 );
+													}
+													setError( '' );
+													setFix( null );
+												} }
+											>
+												{ __(
+													'Add https://',
+													'fair-redirect'
+												) }
+											</Notice.ActionButton>
+										</Notice.Actions>
+									) }
+								</Notice.Root>
+							</div>
 						) }
 						<Stack direction="column" gap="xs">
 							{ urls.slice( 0, 5 ).map( ( url ) => (
