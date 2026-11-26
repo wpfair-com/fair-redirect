@@ -13,6 +13,7 @@ import {
 	Skeleton,
 	Text,
 } from '@wordpress/ui';
+import { StatGrid } from './core';
 import type { ReactNode } from 'react';
 
 /** Placeholder in the shape of the content while it loads (design.md: skeleton, never a full-page spinner). */
@@ -23,14 +24,16 @@ export function SkeletonBlock( {
 	rows?: number;
 	variant?: 'lines' | 'tiles';
 } ) {
+	const items = Array.from( { length: rows } ).map( ( _, i ) => (
+		<Skeleton key={ i } className="fair-skeleton__item" />
+	) );
 	return (
 		<div
 			className={ `fair-skeleton fair-skeleton--${ variant }` }
 			aria-hidden="true"
 		>
-			{ Array.from( { length: rows } ).map( ( _, i ) => (
-				<Skeleton key={ i } className="fair-skeleton__item" />
-			) ) }
+			{ /* Tiles sit on the stats grid, so the loaded stats keep the same columns (#139). */ }
+			{ variant === 'tiles' ? <StatGrid>{ items }</StatGrid> : items }
 		</div>
 	);
 }

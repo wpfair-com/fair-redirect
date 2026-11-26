@@ -53,10 +53,11 @@ export function ConfirmDialog( {
 			} }
 			onConfirm={ async () => {
 				// Any case: field labels may show in capitals, and DELETE as read is what the user means.
+				// toLowerCase, not toLocaleLowerCase: a Turkish browser would turn ELIMINA into "elımına".
 				if (
 					confirmWord &&
-					typed.trim().toLocaleLowerCase() !==
-						confirmWord.trim().toLocaleLowerCase()
+					typed.trim().toLowerCase() !==
+						confirmWord.trim().toLowerCase()
 				) {
 					return {
 						close: false,
@@ -94,7 +95,7 @@ export function ConfirmDialog( {
 				) }
 				{ confirmWord && (
 					<InputControl
-						// The word in quotes and as it is typed, not in the capitals of a field label (#107).
+						// The word in quotes and as it is typed, not in the capitals of a field label (#135).
 						label={ sprintf(
 							/* translators: %s: word to type; keep the quotation marks of your language around it */
 							__( 'Type “%s” to confirm', 'fair-redirect' ),
@@ -156,8 +157,13 @@ export function DangerZone( {
 	description?: string;
 	children: ReactNode;
 } ) {
+	// A fixed anchor, so a link can jump here: `?tab=settings#danger-zone`.
 	return (
-		<SettingsGroup title={ title } description={ description }>
+		<SettingsGroup
+			id="danger-zone"
+			title={ title }
+			description={ description }
+		>
 			{ children }
 		</SettingsGroup>
 	);

@@ -6,6 +6,7 @@ import {
 	render,
 	screen,
 	waitFor,
+	within,
 } from '@testing-library/react';
 import apiFetch from '@wordpress/api-fetch';
 import type { APIFetchOptions } from '@wordpress/api-fetch';
@@ -116,7 +117,13 @@ test( 'useCached shows the error of a failed load', async () => {
 	await screen.findByText( 'The server did not answer.' );
 } );
 
-function Drawer( { onSave }: { onSave: () => Promise< void > } ) {
+function Drawer( {
+	onSave,
+	dirty,
+}: {
+	onSave: () => Promise< void >;
+	dirty?: boolean;
+} ) {
 	const [ open, setOpen ] = useState( true );
 	return (
 		<>
@@ -125,6 +132,7 @@ function Drawer( { onSave }: { onSave: () => Promise< void > } ) {
 				open={ open }
 				title="Edit item"
 				saveLabel="Save item"
+				dirty={ dirty }
 				onClose={ () => setOpen( false ) }
 				onSave={ onSave }
 			>
@@ -241,4 +249,62 @@ test( 'Select shows the item of a string value', () => {
 		screen.getByRole( 'combobox', { name: 'Letter' } ).textContent
 	).toContain( 'B' );
 	expect( screen.getByText( 'value: b' ) ).toBeTruthy();
+} );
+
+// True when the browser would warn before the page is left.
+const leaves = () => {
+	const event = new Event( 'beforeunload', { cancelable: true } );
+	window.dispatchEvent( event );
+	return event.defaultPrevented;
+};
+
+test( 'EditDrawer without changes closes at once on Escape and Cancel (#136)', async () => {
+	render( <Drawer onSave={ vi.fn() } /> );
+	expect( leaves() ).toBe( false );
+	fireEvent.keyDown( await screen.findByRole( 'dialog' ), {
+		key: 'Escape',
+	} );
+	await waitFor( () => expect( screen.getByText( 'closed' ) ).toBeTruthy() );
+	expect( screen.queryByRole( 'alertdialog' ) ).toBeNull();
+	cleanup();
+	render( <Drawer onSave={ vi.fn() } /> );
+	fireEvent.click( await screen.findByRole( 'button', { name: 'Cancel' } ) );
+	await waitFor( () => expect( screen.getByText( 'closed' ) ).toBeTruthy() );
+	expect( screen.queryByRole( 'alertdialog' ) ).toBeNull();
+} );
+
+test( 'EditDrawer with changes asks on Escape and the X; Keep editing stays, Discard closes (#136)', async () => {
+	const onSave = vi.fn();
+	render( <Drawer onSave={ onSave } dirty /> );
+	expect( leaves() ).toBe( true );
+	fireEvent.keyDown( await screen.findByRole( 'dialog' ), {
+		key: 'Escape',
+	} );
+	const ask = await screen.findByRole( 'alertdialog' );
+	expect( ask.textContent ).toContain( 'Discard changes?' );
+	expect( ask.textContent ).toContain(
+		'Your changes are not saved and will be lost.'
+	);
+	fireEvent.click(
+		within( ask ).getByRole( 'button', { name: 'Keep editing' } )
+	);
+	await waitFor( () =>
+		expect( screen.queryByRole( 'alertdialog' ) ).toBeNull()
+	);
+	expect( screen.getByText( 'open' ) ).toBeTruthy();
+
+	fireEvent.click(
+		within( screen.getByRole( 'dialog' ) ).getByRole( 'button', {
+			name: 'Close',
+		} )
+	);
+	fireEvent.click(
+		within( await screen.findByRole( 'alertdialog' ) ).getByRole(
+			'button',
+			{ name: 'Discard changes' }
+		)
+	);
+	await waitFor( () => expect( screen.getByText( 'closed' ) ).toBeTruthy() );
+	expect( onSave ).not.toHaveBeenCalled();
+	expect( leaves() ).toBe( false );
 } );

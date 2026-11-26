@@ -8,7 +8,7 @@ import {
 	createContext,
 	useContext,
 	useEffect,
-	useId,
+	useLayoutEffect,
 	useRef,
 	useState,
 } from '@wordpress/element';
@@ -16,7 +16,6 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { ThemeProvider } from '@wordpress/theme';
 import { copySmall, lock } from '@wordpress/icons';
 // Used at render time only, so the import cycle with confirm.tsx (which uses SettingRow) is harmless.
-
 import { ConfirmDialog } from './confirm';
 import {
 	Badge,
@@ -32,7 +31,7 @@ import {
 	Text,
 	TextareaControl,
 } from '@wordpress/ui';
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import { formatNumber } from './format';
 import { markSubmenu, readTab, tabTitle } from './tabs';
 import './patterns.scss';
@@ -60,7 +59,7 @@ const TabContext = createContext< ( id: string, group?: string ) => void >(
 
 /**
  * Switch the tab from inside the content, e.g. an empty state that sends the user to Settings: `useGoToTab()( 'settings' )`.
- * A second argument jumps to the SettingsGroup with that `id` on the tab: `useGoToTab()( 'tools', 'export' )`.
+ * A second argument jumps to the SettingsGroup with that `id` on the tab and highlights it: `useGoToTab()( 'settings', 'danger-zone' )`.
  */
 export const useGoToTab = () => useContext( TabContext );
 
@@ -72,7 +71,7 @@ export type PluginTab = {
 	footer?: ReactNode;
 	/** "narrow" (forms, settings) or "full" (tables, lists). */
 	width?: 'narrow' | 'full';
-	/** Unsaved changes: switching to another tab asks first (design.md, #111). */
+	/** Unsaved changes: switching to another tab asks first (design.md, #136). */
 	dirty?: boolean;
 	/** Drops the unsaved changes when the user chooses "Discard changes" on switching. */
 	onDiscard?: () => void;
@@ -116,7 +115,7 @@ export function PluginPage( {
 			tabs.length > 1 ? tabTitle( wpTitle, current.label ) : wpTitle;
 	}, [ current.label, tabs.length, wpTitle ] );
 
-	// A tab with unsaved changes asks before another tab opens (#111); the target waits here.
+	// A tab with unsaved changes asks before another tab opens (#136); the target waits here.
 	const [ pending, setPending ] = useState< {
 		id: string;
 		group?: string;
@@ -333,16 +332,26 @@ export function StatGrid( { children }: { children: ReactNode } ) {
 	);
 }
 
+/**
+ * One number with its label and an optional hint. With `tab` the whole card links to that tab (design.md: Overview
+ * cards linked to their tab), with `group` also to a SettingsGroup there; the link's name is everything the card
+ * says, and a click with a modifier key opens a new browser tab.
+ */
 export function Stat( {
 	label,
 	value,
 	hint,
+	tab,
+	group,
 }: {
 	label: string;
 	value: ReactNode;
 	hint?: ReactNode;
+	tab?: string;
+	group?: string;
 } ) {
-	return (
+	const goTo = useGoToTab();
+	const card = (
 		<Card.Root className="fair-stat">
 			<Card.Content>
 				<Stack direction="column" gap="xs">
@@ -362,6 +371,34 @@ export function Stat( {
 				</Stack>
 			</Card.Content>
 		</Card.Root>
+	);
+	if ( ! tab ) {
+		return card;
+	}
+	const url = new URL( window.location.href );
+	url.searchParams.set( 'tab', tab );
+	url.hash = group ?? '';
+	return (
+		<Link
+			variant="unstyled"
+			className="fair-stat-link"
+			href={ url.toString() }
+			onClick={ ( event: MouseEvent ) => {
+				if (
+					event.button !== 0 ||
+					event.metaKey ||
+					event.ctrlKey ||
+					event.shiftKey ||
+					event.altKey
+				) {
+					return;
+				}
+				event.preventDefault();
+				goTo( tab, group );
+			} }
+		>
+			{ card }
+		</Link>
 	);
 }
 
@@ -410,6 +447,54 @@ export function Panel( {
 	);
 }
 
+/** A group title as an ASCII slug: `Danger zone` → `danger-zone`; a title without Latin letters or digits → `section`. */
+export function toSlug( title: string ) {
+	return (
+		title
+			.normalize( 'NFKD' )
+			.replace( /[\u0300-\u036f]/g, '' )
+			.toLowerCase()
+			.replace( /[^a-z0-9]+/g, '-' )
+			.replace( /^-|-$/g, '' ) || 'section'
+	);
+}
+
+/**
+ * The anchors of the groups without a fixed `id`, in page order: the slug, or `-2`, `-3` … when an earlier
+ * group or a fixed `id` has it. Read from the page, so groups that mount together agree on the same result.
+ */
+function slugAnchors() {
+	const groups = [
+		...document.querySelectorAll< HTMLElement >(
+			'[data-fair-settings-group]'
+		),
+	];
+	const used = new Set(
+		groups.filter( ( el ) => ! el.dataset.fairSlug ).map( ( el ) => el.id )
+	);
+	const anchors = new Map< HTMLElement, string >();
+	for ( const el of groups ) {
+		const slug = el.dataset.fairSlug;
+		if ( slug ) {
+			let id = slug;
+			for ( let n = 2; used.has( id ); n++ ) {
+				id = `${ slug }-${ n }`;
+			}
+			used.add( id );
+			anchors.set( el, id );
+		}
+	}
+	return anchors;
+}
+
+// Every mounted group: a group that mounts, leaves or changes its title or fixed id re-anchors all of them,
+// so an earlier automatic slug gives way to a fixed id or to a same-title group placed in front of it.
+const slugGroups = new Set< ( anchors: Map< HTMLElement, string > ) => void >();
+function reconcileSlugs() {
+	const anchors = slugAnchors();
+	slugGroups.forEach( ( update ) => update( anchors ) );
+}
+
 /**
  * Panel that holds setting rows.
  */
@@ -420,7 +505,10 @@ export function SettingsGroup( {
 	actions,
 	children,
 }: {
-	/** Anchor for links from elsewhere (`?tab=tools#export`); the English title as a slug. */
+	/**
+	 * Anchor for links from elsewhere (`?tab=settings#danger-zone`): the English title as a slug, the same in
+	 * every language. Without it the group gets a slug of its (translated) title, unique on the page.
+	 */
 	id?: string;
 	title: string;
 	description?: ReactNode;
@@ -428,13 +516,32 @@ export function SettingsGroup( {
 	actions?: ReactNode;
 	children: ReactNode;
 } ) {
-	const autoId = useId();
-	const id = anchor ?? autoId;
+	const ref = useRef< HTMLElement >( null );
+	const slug = toSlug( title );
+	// Empty until the page is read: the contents list then never sees a slug twice.
+	const [ unique, setUnique ] = useState( '' );
+	// Before paint, so the first frame already has the final anchor.
+	useLayoutEffect( () => {
+		const update = ( anchors: Map< HTMLElement, string > ) => {
+			if ( ! anchor && ref.current ) {
+				setUnique( anchors.get( ref.current ) ?? slug );
+			}
+		};
+		slugGroups.add( update );
+		reconcileSlugs();
+		return () => {
+			slugGroups.delete( update );
+			// After the commit, when a leaving group is out of the page.
+			queueMicrotask( reconcileSlugs );
+		};
+	}, [ anchor, slug ] );
 	return (
 		// The anchor SettingsNav finds and jumps to; tabIndex lets the jump move keyboard focus here.
 		<section
-			id={ id }
+			ref={ ref }
+			id={ anchor ?? ( unique || undefined ) }
 			data-fair-settings-group={ title }
+			data-fair-slug={ anchor ? undefined : slug }
 			className="fair-settings-group"
 			tabIndex={ -1 }
 		>
@@ -492,7 +599,7 @@ function scrollToGroup( body: Element | null | undefined, id: string ) {
 /**
  * Contents list for long settings tabs: one link per SettingsGroup of the visible tab, the group in view
  * marked. PluginPage renders it; it finds the groups in the page itself, so plugins only use SettingsGroup.
- * Hidden below 1280 px, where the groups fill the width.
+ * Below 1280 px, where the groups fill the width, the same list sits above them as a wrapping row (patterns.scss).
  */
 function SettingsNav() {
 	const ref = useRef< HTMLElement >( null );
@@ -509,25 +616,33 @@ function SettingsNav() {
 			return;
 		}
 		let key = '';
+		// The group a link already jumped to: groups that get their anchor later must not repeat the jump.
+		let arrived = '';
 		const read = () => {
 			const found = [
 				...body.querySelectorAll< HTMLElement >(
 					'[data-fair-settings-group]'
 				),
-			].map( ( el ) => ( {
-				id: el.id,
-				title: el.dataset.fairSettingsGroup ?? '',
-			} ) );
+			]
+				// Groups still hidden (ViewState while loading) or without their anchor yet can neither be listed nor jumped to.
+				.filter( ( el ) => el.id && ! el.closest( '[hidden]' ) )
+				.map( ( el ) => ( {
+					id: el.id,
+					title: el.dataset.fairSettingsGroup ?? '',
+				} ) );
 			const next = JSON.stringify( found );
 			// Rendering the list changes the body too; only a different set of groups updates the state.
 			if ( next !== key ) {
 				key = next;
 				setGroups( found );
-				// A link to a group (`#export`) jumps once its tab shows it, also with fewer than 5 groups.
+				// A link to a group (`#danger-zone`) jumps once its tab shows it, also with fewer than 5 groups.
 				// Raw, not decoded: group ids are ASCII slugs, and a malformed `%` must not break the page.
 				const hash = window.location.hash.slice( 1 );
 				const target = found.find( ( group ) => group.id === hash );
-				if ( target ) {
+				if ( ! target ) {
+					arrived = '';
+				} else if ( target.id !== arrived ) {
+					arrived = target.id;
 					// Arrived from elsewhere (a notice, another tab): show which group the link meant.
 					highlight( scrollToGroup( body, target.id ) );
 					jumped.current = Date.now();
@@ -537,7 +652,14 @@ function SettingsNav() {
 		};
 		read();
 		const observer = new MutationObserver( read );
-		observer.observe( body, { childList: true, subtree: true } );
+		// `hidden` too: ViewState shows the loaded groups by dropping it, without adding nodes;
+		// `id`: a group without a fixed id gets its slug right after mounting.
+		observer.observe( body, {
+			childList: true,
+			subtree: true,
+			attributes: true,
+			attributeFilter: [ 'hidden', 'id' ],
+		} );
 		return () => observer.disconnect();
 	}, [] );
 
@@ -588,7 +710,7 @@ function SettingsNav() {
 	}
 	const jump = ( id: string ) => {
 		scrollToGroup( ref.current?.parentElement, id );
-		// A fixed id goes into the URL, so a reload or a shared link opens the same group.
+		// The slug goes into the URL, so a reload or a shared link opens the same group; a fixed id that is no slug stays out.
 		if ( /^[a-z0-9-]+$/.test( id ) ) {
 			window.history.replaceState( null, '', `#${ id }` );
 		}

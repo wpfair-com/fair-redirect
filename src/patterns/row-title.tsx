@@ -1,10 +1,12 @@
 /**
- * Title of a list row: a click runs the row's main action, and a row with a URL gets a small icon after
- * the text that opens it in a new tab. Every other action sits in the "…" menu of the row.
+ * Title of a list row (design.md "Lists"): a click runs the row's main action, and a row whose item is a
+ * working URL of the site gets a small icon after the text that opens it in a new tab. Every other action
+ * sits in the "…" menu of the row. Styles in list-view.scss, as it is used inside `ListView`.
  *
  * Not the clickable title of DataViews (`onClickItem`): that is a role="button" element, and a link inside
  * it would be hidden from screen readers. Here the title and the icon are two controls side by side.
  */
+import { __, sprintf } from '@wordpress/i18n';
 import { external } from '@wordpress/icons';
 import { Button, Icon } from '@wordpress/ui';
 import type {
@@ -29,9 +31,9 @@ export function RowTitle( {
 	onOpen?: () => void;
 	/** URL the icon opens in a new tab; without it there is no icon. */
 	href?: string;
-	/** Name of the icon for screen readers, e.g. "Open /old-page in a new tab". */
+	/** Name of the icon for screen readers; by default "Open <title> in a new tab". */
 	hrefLabel?: string;
-	/** A further icon that opens something about the row, such as the QR code of a short link (#142). */
+	/** A further icon that opens something about the row, such as the QR code of a short link. */
 	icon?: {
 		icon: ReactElement< ComponentProps< 'svg' > >;
 		label: string;
@@ -61,7 +63,14 @@ export function RowTitle( {
 					href={ href }
 					target="_blank"
 					rel="noopener noreferrer"
-					aria-label={ hrefLabel }
+					aria-label={
+						hrefLabel ??
+						sprintf(
+							/* translators: %s: title of the row, or its URL */
+							__( 'Open %s in a new tab', 'fair-redirect' ),
+							typeof children === 'string' ? children : href
+						)
+					}
 					onClick={ stop }
 				>
 					<Icon icon={ external } size={ 16 } />

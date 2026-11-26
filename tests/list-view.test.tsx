@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import {
+	act,
 	cleanup,
 	fireEvent,
 	render,
@@ -7,7 +8,9 @@ import {
 	waitFor,
 	within,
 } from '@testing-library/react';
+import { dispatch, select } from '@wordpress/data';
 import { useState } from '@wordpress/element';
+import { store as noticesStore } from '@wordpress/notices';
 import { afterEach, beforeAll, expect, test } from 'vitest';
 import { ListView } from '../src/patterns';
 import { ListDemo } from '../routes/dev/list-demo';
@@ -174,13 +177,122 @@ test( 'rows hidden only by the default view show the empty state, not "No items 
 		/>
 	);
 	expect( screen.queryByText( 'No items match' ) ).toBeNull();
+	expect( screen.getByText( 'No items yet' ) ).toBeTruthy();
 } );
 
-test( 'pinned rows come first on the first page; another sort lets them go for good', async () => {
-	const sorted: View = {
-		...VIEW,
-		sort: { field: 'title', direction: 'asc' },
+// The demo's snackbar: its text and a click on its Undo, as the snackbar list would do it.
+const snackbar = () => {
+	const notice = select( noticesStore )
+		.getNotices()
+		.find( ( n ) => String( n.id ).startsWith( 'fair-list-demo-' ) );
+	return {
+		text: notice?.content,
+		undo: () =>
+			act( () => {
+				const action = notice?.actions?.find(
+					( a ) => a.label === 'Undo'
+				);
+				( action?.onClick as () => void )();
+			} ),
 	};
+};
+const checkRow = ( title: string ) =>
+	fireEvent.click(
+		within( screen.getByText( title ).closest( 'tr' )! ).getByRole(
+			'checkbox'
+		)
+	);
+
+test( 'the demo deletes checked rows with count, object and an Undo that brings them back (#159)', async () => {
+	dispatch( noticesStore ).removeAllNotices( 'snackbar' );
+	render( <ListDemo /> );
+	checkRow( 'Item 1' );
+	checkRow( 'Item 2' );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Delete' } ) );
+	const ask = await screen.findByRole( 'alertdialog' );
+	expect( ask.textContent ).toContain( 'Delete 2 items?' );
+	fireEvent.click( within( ask ).getByRole( 'button', { name: 'Delete' } ) );
+	await waitFor( () => expect( screen.queryByText( 'Item 1' ) ).toBeNull() );
+	expect( screen.queryByText( 'Item 2' ) ).toBeNull();
+	expect( snackbar().text ).toBe( '2 items deleted.' );
+	snackbar().undo();
+	expect( screen.getByText( 'Item 1' ) ).toBeTruthy();
+	expect( screen.getByText( 'Item 2' ) ).toBeTruthy();
+} );
+
+test( 'the demo deactivates checked items and Undo makes them active again (#159)', () => {
+	dispatch( noticesStore ).removeAllNotices( 'snackbar' );
+	render( <ListDemo /> );
+	const status = ( title: string ) =>
+		screen.getByText( title ).closest( 'tr' )!.textContent;
+	checkRow( 'Item 1' );
+	checkRow( 'Item 2' );
+	fireEvent.click(
+		screen.getByRole( 'button', { name: 'Deactivate checked items' } )
+	);
+	expect( status( 'Item 1' ) ).toContain( 'Inactive' );
+	expect( status( 'Item 2' ) ).toContain( 'Inactive' );
+	expect( snackbar().text ).toBe( '2 items deactivated.' );
+	snackbar().undo();
+	expect( status( 'Item 1' ) ).not.toContain( 'Inactive' );
+	expect( status( 'Item 2' ) ).not.toContain( 'Inactive' );
+} );
+
+test( 'each demo snackbar replaces the previous one with a fresh id, so its timer starts anew (#159)', () => {
+	dispatch( noticesStore ).removeAllNotices( 'snackbar' );
+	render( <ListDemo /> );
+	const demo = () =>
+		select( noticesStore )
+			.getNotices()
+			.filter( ( n ) => String( n.id ).startsWith( 'fair-list-demo-' ) );
+	checkRow( 'Item 1' );
+	fireEvent.click(
+		screen.getByRole( 'button', { name: 'Deactivate checked items' } )
+	);
+	const first = demo()[ 0 ].id;
+	checkRow( 'Item 2' );
+	fireEvent.click(
+		screen.getByRole( 'button', { name: 'Deactivate checked items' } )
+	);
+	// One snackbar left, under a new id: the snackbar list mounts it new instead of keeping the old timer.
+	expect( demo() ).toHaveLength( 1 );
+	expect( demo()[ 0 ].id ).not.toBe( first );
+} );
+
+test( 'the demo drawer asks before it drops changes (#159)', async () => {
+	render( <ListDemo /> );
+	fireEvent.click( screen.getByText( 'Item 1' ) );
+	const drawer = await screen.findByRole( 'dialog' );
+	fireEvent.change(
+		within( drawer ).getByRole( 'textbox', { name: 'Title' } ),
+		{
+			target: { value: 'Renamed' },
+		}
+	);
+	fireEvent.click(
+		within( drawer ).getByRole( 'button', { name: 'Cancel' } )
+	);
+	const ask = await screen.findByRole( 'alertdialog' );
+	expect( ask.textContent ).toContain( 'Discard changes?' );
+	fireEvent.click(
+		within( ask ).getByRole( 'button', { name: 'Keep editing' } )
+	);
+	fireEvent.click(
+		within( screen.getByRole( 'dialog' ) ).getByRole( 'button', {
+			name: 'Save changes',
+		} )
+	);
+	expect( await screen.findByText( 'Renamed' ) ).toBeTruthy();
+	expect( screen.queryByText( 'Item 1' ) ).toBeNull();
+} );
+
+const titles = () =>
+	[ ...document.querySelectorAll( 'tbody tr' ) ].map(
+		( row ) => row.textContent ?? ''
+	);
+const byTitle: View = { ...VIEW, sort: { field: 'title', direction: 'asc' } };
+
+test( 'pinned rows come first on the first page; another sort lets them go for good', async () => {
 	function Pinning() {
 		const [ pinned, setPinned ] = useState< string[] >( [ '25', '17' ] );
 		return (
@@ -191,7 +303,7 @@ test( 'pinned rows come first on the first page; another sort lets them go for g
 				<ListView< Row >
 					items={ ROWS }
 					{ ...props }
-					defaultView={ sorted }
+					defaultView={ byTitle }
 					pinned={ pinned }
 					onUnpin={ () => setPinned( [] ) }
 				/>
@@ -199,10 +311,6 @@ test( 'pinned rows come first on the first page; another sort lets them go for g
 		);
 	}
 	render( <Pinning /> );
-	const titles = () =>
-		[ ...document.querySelectorAll( 'tbody tr' ) ].map(
-			( row ) => row.textContent ?? ''
-		);
 	// Row 25 and Row 17 would sit on later pages in title order.
 	expect( titles()[ 0 ] ).toContain( 'Row 25' );
 	expect( titles()[ 1 ] ).toContain( 'Row 17' );
@@ -230,4 +338,96 @@ test( 'pinned rows come first on the first page; another sort lets them go for g
 	await sortBy( /Sort ascending/ );
 	expect( titles()[ 0 ] ).toContain( 'Row 1' );
 	expect( titles()[ 0 ] ).not.toContain( 'Row 25' );
+} );
+
+test( 'pinned rows respect the search and leave page 2 to the rest, without repeats', async () => {
+	render(
+		<ListView< Row >
+			items={ ROWS }
+			{ ...props }
+			defaultView={ byTitle }
+			pinned={ [ '25', '3' ] }
+		/>
+	);
+	// Page 2 continues the title order behind the pins; neither pin shows again.
+	fireEvent.click( screen.getByRole( 'button', { name: 'Next page' } ) );
+	const second = titles();
+	expect( second ).toHaveLength( 10 );
+	expect( second.some( ( t ) => /Row (25|3)$/.test( t ) ) ).toBe( false );
+	// "Row 2" matches Row 2 and Row 20 to 25: the pinned Row 25 leads, the unmatched pinned Row 3 is not shown.
+	fireEvent.change( screen.getByRole( 'searchbox' ), {
+		target: { value: 'Row 2' },
+	} );
+	await waitFor( () => expect( titles() ).toHaveLength( 7 ) );
+	expect( titles()[ 0 ] ).toContain( 'Row 25' );
+	expect( titles()[ 1 ] ).toContain( 'Row 2' );
+	expect( titles().some( ( t ) => /Row 3$/.test( t ) ) ).toBe( false );
+} );
+
+test( 'a pin passed twice shows its row once (#148)', () => {
+	render(
+		<ListView< Row >
+			items={ ROWS }
+			{ ...props }
+			defaultView={ byTitle }
+			pinned={ [ '25', '25' ] }
+		/>
+	);
+	expect( titles() ).toHaveLength( 10 );
+	expect( titles().filter( ( t ) => /Row 25$/.test( t ) ) ).toHaveLength( 1 );
+} );
+
+test( 'the demo never reuses a deleted id: duplicate, delete the copy, duplicate again shows one copy (#148)', async () => {
+	render( <ListDemo /> );
+	const duplicate = async ( title: string ) => {
+		fireEvent.click(
+			within( screen.getByText( title ).closest( 'tr' )! ).getByRole(
+				'button',
+				{ name: 'Actions' }
+			)
+		);
+		fireEvent.click(
+			await screen.findByRole( 'menuitem', { name: 'Duplicate' } )
+		);
+		await waitFor( () =>
+			expect( screen.queryAllByRole( 'menuitem' ) ).toHaveLength( 0 )
+		);
+	};
+	await duplicate( 'Item 1' );
+	fireEvent.click(
+		within(
+			screen.getByText( 'Item 1 (copy)' ).closest( 'tr' )!
+		).getByRole( 'checkbox' )
+	);
+	fireEvent.click( screen.getByRole( 'button', { name: 'Delete' } ) );
+	const ask = await screen.findByRole( 'alertdialog' );
+	fireEvent.click( within( ask ).getByRole( 'button', { name: 'Delete' } ) );
+	await waitFor( () =>
+		expect( screen.queryByText( 'Item 1 (copy)' ) ).toBeNull()
+	);
+	await duplicate( 'Item 1' );
+	expect( screen.getAllByText( 'Item 1 (copy)' ) ).toHaveLength( 1 );
+	expect( titles() ).toHaveLength( 5 );
+} );
+
+test( 'in the demo a title opens the drawer and a page gets the icon to open it (#156)', async () => {
+	render( <ListDemo /> );
+	// Item 1 is a page, Item 2 a post.
+	expect(
+		screen
+			.getByRole( 'link', { name: 'Open Item 1 in a new tab' } )
+			.getAttribute( 'href' )
+	).toBe( window.location.origin + '/?page_id=2' );
+	expect(
+		screen.queryByRole( 'link', { name: 'Open Item 2 in a new tab' } )
+	).toBeNull();
+	fireEvent.click( screen.getByRole( 'button', { name: 'Item 2' } ) );
+	const drawer = await screen.findByRole( 'dialog' );
+	expect(
+		(
+			within( drawer ).getByRole( 'textbox', {
+				name: 'Title',
+			} ) as HTMLInputElement
+		 ).value
+	).toBe( 'Item 2' );
 } );

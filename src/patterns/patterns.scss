@@ -137,10 +137,15 @@ body:has(.fair-plugin),
 	min-height: 0;
 	overflow: auto;
 	background: var(--fair-canvas);
+
+	// Narrow screens: the contents list takes its own line above the groups.
+	@media (max-width: 1280px) {
+		flex-wrap: wrap;
+	}
 }
 
 // Long settings tabs: the contents list (SettingsNav) sits left of the groups and stays while they scroll.
-// Below 1280 px the groups take the full width (design.md, Responsive).
+// Below 1280 px the groups take the full width and the list sits above them as a wrapping row (design.md, Responsive).
 .fair-settings-nav {
 	position: sticky;
 	top: 0;
@@ -187,7 +192,23 @@ body:has(.fair-plugin),
 	}
 
 	@media (max-width: 1280px) {
-		display: none;
+		position: static;
+		box-sizing: border-box;
+		flex-basis: 100%;
+		max-width: none;
+		padding-block-end: 0;
+		padding-inline-end: var(--wpds-dimension-padding-2xl);
+
+		ul {
+			flex-direction: row;
+			flex-wrap: wrap;
+		}
+
+		// No line under the marked title: the row must not read as a second row of tabs (DESIGN.md, 2026-11-09).
+		// The marked title is bold, like the current status link above a WordPress list table.
+		a {
+			border-inline-start: 0;
+		}
 	}
 }
 
@@ -321,6 +342,21 @@ body:has(.fair-plugin),
 	font-variant-numeric: tabular-nums;
 }
 
+// Stat with `tab`: the whole card is the link; the focus ring comes from @wordpress/ui. Its link reset sets the
+// radius from --_gcd-a-border-radius (0 for an unstyled link), so the ring follows the card radius only through it.
+.fair-stat-link {
+	--_gcd-a-border-radius: var(--fair-radius);
+	display: block;
+
+	> .fair-stat {
+		height: 100%;
+	}
+
+	&:is(:hover, :focus-visible) .fair-stat__value {
+		color: var(--wpds-color-foreground-interactive-brand);
+	}
+}
+
 /* ---------------------------------------------------------------- Settings */
 
 // Notices without a border and with the card radius. @wordpress/ui sets the border color on the
@@ -405,6 +441,20 @@ body:has(.fair-plugin),
 	}
 }
 
+// Quick add (#185, from Fair Redirect): a wrapping row under a list card's head. Stable widths, so empty fields
+// are not tiny and nothing moves when a choice changes. Text fields grow from three quarters of the select width,
+// so a row stays in one line while the card is wide enough and wraps otherwise (two text fields and two
+// choices need about 870 px plus the button, more than a narrow card at 1280 px gives).
+.fair-quick-add__text {
+	flex: 1 1 calc(var(--wpds-dimension-surface-width-xs) * 0.75);
+	min-width: min(calc(var(--wpds-dimension-surface-width-xs) * 0.75), 100%);
+}
+
+.fair-quick-add__choice {
+	flex: 0 0 var(--wpds-dimension-surface-width-xs);
+	max-width: 100%;
+}
+
 /* ---------------------------------------------------------------- Admin frame */
 
 // Core uses the 32 px admin bar height at exactly 782 px while the toolbar is still 46 px high.
@@ -435,13 +485,13 @@ body:has(.fair-plugin),
 /* ---------------------------------------------------------------- Overlays */
 
 // Below the consequence of a confirmation dialog: a type-to-confirm field or extra content (a switch "Export
-// first"), set apart a little more than the title from the consequence, so the control reads as its own step.
+// first"), set apart a little more than the title from the consequence, so the control reads as its own step (#146).
 .fair-confirm-word,
 .fair-confirm-extra {
 	margin-block-start: var(--wpds-dimension-gap-xl);
 }
 
-// The word to type, as it is typed: field labels are in capitals otherwise (#107, boilerplate#135).
+// The word to type, as it is typed: field labels are in capitals otherwise (#135).
 .fair-confirm-word label {
 	text-transform: none;
 }
@@ -484,11 +534,8 @@ body:has(.fair-plugin),
 	block-size: var(--wpds-dimension-size-3xs);
 }
 
+// The tiles lie in a StatGrid (.fair-stats), which sets the columns.
 .fair-skeleton--tiles {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: var(--wpds-dimension-gap-lg);
-
 	.fair-skeleton__item {
 		block-size: calc(2 * var(--wpds-dimension-size-lg));
 		border-radius: var(--fair-radius);
@@ -522,7 +569,6 @@ body:has(.fair-plugin),
 	flex: 1;
 	min-width: 0;
 }
-
 
 // Tour (#139): one width for every step, so the box does not jump between a short and a long text, and
 // the text wraps into a few readable lines instead of one long one.

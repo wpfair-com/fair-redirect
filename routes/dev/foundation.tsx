@@ -319,7 +319,7 @@ export const foundation = (
 				/>
 			) ) }
 		</SettingsGroup>
-		<SettingsGroup title={ __( 'Focus', 'fair-redirect' ) }>
+		<SettingsGroup id="focus" title={ __( 'Focus', 'fair-redirect' ) }>
 			<SettingRow
 				label={ `${ tokenName( 'var(--wpds-color-stroke-focus)' ) }, ${ tokenName( 'var(--wpds-border-width-focus)' ) }` }
 				description={ __(

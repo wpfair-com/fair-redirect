@@ -1,5 +1,5 @@
 /**
- * Unsaved changes (#111, boilerplate#136): a drawer or form with changes asks before it drops them, and
+ * Unsaved changes (#136, from Fair Redirect): a drawer or form with changes asks before it drops them, and
  * the browser warns before the page is left. Without changes nothing asks.
  */
 import { useEffect, useState } from '@wordpress/element';

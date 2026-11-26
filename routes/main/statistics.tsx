@@ -19,10 +19,10 @@ import {
 	Stat,
 	StatGrid,
 	useGoToTab,
+	RowTitle,
 } from '../../src/patterns';
 import { api } from './api';
 import type { RangeStats, Redirect } from './api';
-import { RowTitle } from './row-title';
 import {
 	Bars,
 	BROWSERS,

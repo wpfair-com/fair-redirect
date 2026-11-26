@@ -5,7 +5,6 @@
  */
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { Button, Link, Notice, Stack } from '@wordpress/ui';
-import type { MouseEvent, ReactNode } from 'react';
 import {
 	ErrorNotice,
 	formatNumber,
@@ -33,46 +32,6 @@ const linksHint = ( data: OverviewData ) => {
 		? __( 'Scanned every week', 'fair-redirect' )
 		: __( 'The weekly scan is off', 'fair-redirect' );
 };
-
-/**
- * A stat card that opens its tab (design.md: Overview cards linked to their tab). The whole card is the
- * link, so its name is everything the card says; a click with a modifier key opens a new browser tab.
- */
-function TabStat( {
-	tab,
-	...stat
-}: {
-	tab: string;
-	label: string;
-	value: string;
-	hint?: ReactNode;
-} ) {
-	const goTo = useGoToTab();
-	const url = new URL( window.location.href );
-	url.searchParams.set( 'tab', tab );
-	return (
-		<Link
-			variant="unstyled"
-			className="fair-stat-link"
-			href={ url.toString() }
-			onClick={ ( event: MouseEvent ) => {
-				if (
-					event.button !== 0 ||
-					event.metaKey ||
-					event.ctrlKey ||
-					event.shiftKey ||
-					event.altKey
-				) {
-					return;
-				}
-				event.preventDefault();
-				goTo( tab );
-			} }
-		>
-			<Stat { ...stat } />
-		</Link>
-	);
-}
 
 /** The first-visit tour (#139, design.md: 3 to 5 steps, once per user): the Overview, then the main tabs. */
 export const tourSteps = (): TourStep[] => [
@@ -238,7 +197,7 @@ export function Overview( {
 				</Notice.Root>
 			) }
 			<StatGrid>
-				<TabStat
+				<Stat
 					tab="redirects"
 					label={ __( 'Redirects', 'fair-redirect' ) }
 					value={ formatNumber( data.redirects ) }
@@ -252,7 +211,7 @@ export function Overview( {
 							: __( 'All active', 'fair-redirect' )
 					}
 				/>
-				<TabStat
+				<Stat
 					tab="errors"
 					label={ __( 'Open 404 errors', 'fair-redirect' ) }
 					value={
@@ -270,7 +229,7 @@ export function Overview( {
 							: __( 'The log is off', 'fair-redirect' )
 					}
 				/>
-				<TabStat
+				<Stat
 					tab="broken-links"
 					label={ __( 'Broken links', 'fair-redirect' ) }
 					value={
@@ -280,7 +239,7 @@ export function Overview( {
 					}
 					hint={ linksHint( data ) }
 				/>
-				<TabStat
+				<Stat
 					tab="links"
 					label={ __( 'Short links', 'fair-redirect' ) }
 					value={ formatNumber( data.short ) }

@@ -21,7 +21,7 @@ beforeAll( () => {
 afterEach( cleanup );
 
 // Renders the whole page with all icons; slow on a busy machine, so it gets more than the 5 s default.
-test( 'the Development page shows Foundation, Components and Patterns', () => {
+test( 'the Development page shows Foundation, Components and Patterns', async () => {
 	window.history.replaceState(
 		null,
 		'',
@@ -40,9 +40,10 @@ test( 'the Development page shows Foundation, Components and Patterns', () => {
 			within( screen.getByRole( 'tabpanel' ) ).getByText( title )
 		).toBeTruthy();
 	}
+	// The list follows once the groups have their anchors.
 	expect(
 		within(
-			screen.getByRole( 'navigation', { name: 'Sections' } )
+			await screen.findByRole( 'navigation', { name: 'Sections' } )
 		).getByRole( 'link', { name: 'Error strong' } )
 	).toBeTruthy();
 

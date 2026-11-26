@@ -11,3 +11,51 @@
 .fair-list .dataviews-no-results {
 	padding-block-end: var(--wp-ui-card-padding);
 }
+
+// DataViews keeps the title on one line without clipping it: a long title runs under the next column and
+// widens the table until columns scroll out of view behind the actions (#159). Long titles wrap instead.
+.fair-list .dataviews-view-table tbody .dataviews-title-field {
+	white-space: normal;
+}
+
+// Row title (row-title.tsx): looks like the clickable title of DataViews, the icon sits right after it.
+.fair-row-title {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wpds-dimension-gap-xs);
+	max-width: 100%;
+}
+
+.fair-row-title__button {
+	min-width: 0;
+	text-align: start;
+	// A long title wraps instead of widening the table past its card.
+	white-space: normal;
+	overflow-wrap: anywhere;
+	color: var(--wpds-color-foreground-interactive-neutral);
+	cursor: pointer;
+
+	&:hover {
+		color: var(--wpds-color-foreground-interactive-brand);
+	}
+}
+
+.fair-row-title__open {
+	display: inline-flex;
+	flex: none;
+	color: var(--fair-text-muted);
+	cursor: pointer;
+
+	&:hover {
+		color: var(--wpds-color-foreground-interactive-brand);
+	}
+
+	svg {
+		fill: currentColor;
+	}
+
+	&:focus-visible {
+		outline: var(--wpds-border-width-focus) solid var(--wpds-color-stroke-focus);
+		border-radius: var(--wpds-border-radius-xs);
+	}
+}
