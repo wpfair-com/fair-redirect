@@ -1,7 +1,8 @@
 <?php
 /**
  * Who may manage redirects (#97): only roles that work in the admin, administrators always, the page's
- * display settings for users without manage_options, the capability in every WP-CLI subcommand.
+ * display settings for users without manage_options, the capability in every WP-CLI subcommand, and the
+ * setting as the one source when a role editor changes roles (boilerplate #149).
  *
  * @package Fair\Redirect
  */
@@ -22,7 +23,10 @@ class Test_Roles extends WP_UnitTestCase {
 	}
 
 	public function tear_down(): void {
+		get_role( 'author' )->add_cap( 'edit_posts' );
+		remove_role( 'fair_redirect_clone' );
 		update_option( 'fair_redirect_settings', array( 'roles' => array() ) );
+		fair_redirect_reconcile_roles();
 		parent::tear_down();
 	}
 
@@ -112,6 +116,64 @@ class Test_Roles extends WP_UnitTestCase {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$this->assertNotContains( 'administrator', array_column( $data()['roles'], 'value' ) );
 		$this->assertContains( 'editor', array_column( $data()['roles'], 'value' ) );
+	}
+
+	public function test_roles_changed_outside_the_setting_are_put_back_in_line(): void {
+		update_option( 'fair_redirect_settings', array( 'roles' => array( 'editor', 'author' ) ) );
+		// A: a role editor took the capability from a chosen role.
+		get_role( 'editor' )->remove_cap( 'fair_redirect_manage' );
+		// B: a chosen role lost edit_posts, so the setting no longer offers it.
+		get_role( 'author' )->remove_cap( 'edit_posts' );
+		// C: a role editor cloned a role with the capability, or gave it to a role that is not chosen.
+		add_role(
+			'fair_redirect_clone',
+			'Clone',
+			array(
+				'edit_posts'           => true,
+				'fair_redirect_manage' => true,
+			)
+		);
+		get_role( 'contributor' )->add_cap( 'fair_redirect_manage' );
+		$editor = self::factory()->user->create( array( 'role' => 'editor' ) );
+		wp_set_current_user( $editor );
+		$this->assertFalse( current_user_can( 'fair_redirect_manage' ) );
+
+		fair_redirect_reconcile_roles();
+
+		$this->assertTrue( get_role( 'editor' )->has_cap( 'fair_redirect_manage' ) );
+		$this->assertFalse( get_role( 'author' )->has_cap( 'fair_redirect_manage' ) );
+		$this->assertFalse( get_role( 'fair_redirect_clone' )->has_cap( 'fair_redirect_manage' ) );
+		$this->assertFalse( get_role( 'contributor' )->has_cap( 'fair_redirect_manage' ) );
+		// The current request already follows, and administrators are never touched.
+		$this->assertTrue( current_user_can( 'fair_redirect_manage' ) );
+		$this->assertTrue( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
+	}
+
+	public function test_reconcile_writes_only_on_a_difference(): void {
+		update_option( 'fair_redirect_settings', array( 'roles' => array( 'editor' ) ) );
+		$writes = 0;
+		$count  = static function ( $value ) use ( &$writes ) {
+			++$writes;
+			return $value;
+		};
+		add_filter( 'pre_update_option_' . wp_roles()->role_key, $count );
+
+		fair_redirect_reconcile_roles();
+		$this->assertSame( 0, $writes );
+
+		// An administrator without the capability is left alone too: no write, no change.
+		get_role( 'administrator' )->remove_cap( 'fair_redirect_manage' );
+		$writes = 0;
+		fair_redirect_reconcile_roles();
+		$this->assertSame( 0, $writes );
+		$this->assertFalse( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
+		get_role( 'administrator' )->add_cap( 'fair_redirect_manage' );
+
+		get_role( 'author' )->add_cap( 'fair_redirect_manage' );
+		$writes = 0;
+		fair_redirect_reconcile_roles();
+		$this->assertGreaterThan( 0, $writes );
+		remove_filter( 'pre_update_option_' . wp_roles()->role_key, $count );
 	}
 
 	public function test_every_cli_subcommand_needs_the_capability(): void {
