@@ -2168,6 +2168,58 @@ test( 'a new short link offers Copy in its snackbar, copied like from the row me
 	);
 } );
 
+test( 'Copy explains how to copy by hand when the clipboard is missing or refused (#167)', async () => {
+	redirects = [
+		row( {
+			id: 2,
+			kind: 'short',
+			source: '/go/partner',
+			source_url: 'http://example.org/go/partner',
+		} ),
+	];
+	open( 'links' );
+	const copyFromRow = async () => {
+		const line = screen
+			.getAllByRole( 'button', { name: '/go/partner' } )[ 0 ]
+			.closest( 'tr' )!;
+		fireEvent.click(
+			within( line ).getByRole( 'button', { name: 'Actions' } )
+		);
+		fireEvent.click(
+			await screen.findByRole( 'menuitem', { name: 'Copy link' } )
+		);
+	};
+	const manual =
+		'Copying is not possible here. Select the link and copy it: http://example.org/go/partner';
+	const errors = () =>
+		select( noticesStore )
+			.getNotices()
+			.filter( ( n ) => n.status === 'error' )
+			.map( ( n ) => n.content );
+	await screen.findAllByRole( 'button', { name: '/go/partner' } );
+
+	Object.assign( navigator, { clipboard: undefined } );
+	await copyFromRow();
+	await waitFor( () => expect( errors() ).toContain( manual ) );
+
+	const copied = () =>
+		snackbars().filter( ( c ) => c === 'Link copied.' ).length;
+	const before = {
+		copied: copied(),
+		manual: errors().filter( ( c ) => c === manual ).length,
+	};
+	const writeText = vi.fn().mockRejectedValue( new Error( 'denied' ) );
+	Object.assign( navigator, { clipboard: { writeText } } );
+	await copyFromRow();
+	await waitFor( () =>
+		expect(
+			errors().filter( ( c ) => c === manual ).length
+		).toBeGreaterThan( before.manual )
+	);
+	expect( writeText ).toHaveBeenCalled();
+	expect( copied() ).toBe( before.copied );
+} );
+
 test( 'a regex redirect has no trailing slash switch and a hint without ^/ (#117)', async () => {
 	redirects = [ row( { id: 70, source: '(a+)+$', match_type: 'regex' } ) ];
 	open( 'redirects' );

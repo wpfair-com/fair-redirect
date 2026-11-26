@@ -279,14 +279,27 @@ export function RedirectList( {
 	const [ fresh, setFresh ] = useState< number[] >( [] );
 
 	// The row menu and the snackbar after creating a short link (#167) copy the same way.
-	const copyLink = ( url: string ) =>
-		navigator.clipboard.writeText( url ).then(
-			() =>
-				createSuccessNotice( __( 'Link copied.', 'fair-redirect' ), {
-					type: 'snackbar',
-				} ),
-			() => {}
-		);
+	const copyLink = async ( url: string ) => {
+		try {
+			// Without a secure context or with the permission denied there is no clipboard (#167 review).
+			await navigator.clipboard.writeText( url );
+			createSuccessNotice( __( 'Link copied.', 'fair-redirect' ), {
+				type: 'snackbar',
+			} );
+		} catch {
+			// A notice that stays, so the link can be selected and copied by hand.
+			createErrorNotice(
+				sprintf(
+					/* translators: %s: the full short link URL */
+					__(
+						'Copying is not possible here. Select the link and copy it: %s',
+						'fair-redirect'
+					),
+					url
+				)
+			);
+		}
+	};
 
 	const saved = ( row: Redirect, created: boolean ) => {
 		// A new short link stays on top with a badge until the user sorts or reloads (#114): sorted by clicks
