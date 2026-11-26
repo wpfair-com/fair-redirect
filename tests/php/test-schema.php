@@ -35,6 +35,20 @@ class Test_Schema extends WP_UnitTestCase {
 		return $steps;
 	}
 
+	public function test_the_list_names_every_table_once_with_the_site_prefix(): void {
+		global $wpdb;
+		$tables = fair_redirect_tables();
+		$this->assertSame( array( 'redirects', 'errors', 'stats', 'pages', 'trace', 'rotation', 'breakdown', 'links' ), array_keys( $tables ) );
+		$this->assertCount( count( $tables ), array_unique( $tables ) );
+		foreach ( $tables as $table ) {
+			$this->assertStringStartsWith( $wpdb->prefix . 'fair_redirect', $table );
+		}
+		// The stores read their names from the list instead of keeping their own.
+		$this->assertSame( $tables['redirects'], Fair\Redirect\Redirect_Store::table() );
+		$this->assertSame( $tables['errors'], Fair\Redirect\Error_Store::table() );
+		$this->assertSame( $tables['links'], Fair\Redirect\Link_Scan::table() );
+	}
+
 	public function test_a_fresh_site_runs_every_step_in_order(): void {
 		$this->assertSame( 3, fair_redirect_migrate( self::OPTION, $this->steps( array( 3, 1, 2 ) ) ) );
 		$this->assertSame( array( 1, 2, 3 ), $this->ran );

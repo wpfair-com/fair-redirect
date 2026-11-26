@@ -93,12 +93,17 @@ class Test_Uninstall extends WP_UnitTestCase {
 	}
 
 	public function test_uninstall_removes_tables_options_and_capability(): void {
+		global $wpdb;
 		fair_redirect_activate();
+		// A site that never ran migration 10 still has the referrer table it replaced.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- test setup.
+		$wpdb->query( $wpdb->prepare( 'CREATE TABLE IF NOT EXISTS %i (id bigint(20) unsigned NOT NULL)', $wpdb->prefix . 'fair_redirect_referrers' ) );
 		add_option( 'fair_redirect_settings', array( 'delete_data' => true ) );
 		$this->uninstall();
 		foreach ( fair_redirect_tables() as $table ) {
 			$this->assertFalse( $this->table_exists( $table ), $table );
 		}
+		$this->assertFalse( $this->table_exists( $GLOBALS['wpdb']->prefix . 'fair_redirect_referrers' ), 'The table schema version 10 replaced goes too.' );
 		$this->assertFalse( get_option( 'fair_redirect_db_version' ) );
 		$this->assertSame( 'gone', get_option( 'fair_redirect_settings', 'gone' ) );
 		$this->assertFalse( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
@@ -115,7 +120,10 @@ class Test_Uninstall extends WP_UnitTestCase {
 		fair_redirect_activate();
 		update_option( 'fair_redirect_settings', array( 'delete_data' => false ) );
 		$this->uninstall();
-		$this->assertTrue( $this->table_exists( Redirect_Store::table() ) );
+		// Every listed table but the trace and the found links stays.
+		foreach ( array_diff_key( fair_redirect_tables(), array_flip( array( 'trace', 'links' ) ) ) as $table ) {
+			$this->assertTrue( $this->table_exists( $table ), $table );
+		}
 		$this->assertFalse( fair_redirect_get_settings()['delete_data'] );
 		// The capability goes only with the data (#97).
 		$this->assertTrue( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
