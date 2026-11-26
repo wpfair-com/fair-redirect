@@ -19,7 +19,7 @@ msgstr ""
 #: fair-redirect.php:170
 #: src/class-error-log.php:152
 #: build/routes/main/content.js:70599
-#: build/routes/main/content.js:78054
+#: build/routes/main/content.js:78059
 msgid "Fair Redirect"
 msgstr "Fair Redirect"
 
@@ -40,8 +40,8 @@ msgid "Fair Redirect is not built yet. Run %s in the plugin folder."
 msgstr "Fair Redirect ist noch nicht gebaut. Führen Sie %s im Plugin-Ordner aus."
 
 #: fair-redirect.php:157
-#: build/routes/main/content.js:76084
-#: build/routes/main/content.js:77941
+#: build/routes/main/content.js:76089
+#: build/routes/main/content.js:77946
 msgid "Overview"
 msgstr "Übersicht"
 
@@ -50,7 +50,7 @@ msgid "Development"
 msgstr "Entwicklung"
 
 #: fair-redirect.php:180
-#: build/routes/main/content.js:78026
+#: build/routes/main/content.js:78031
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -81,11 +81,11 @@ msgstr "Änderungen speichern"
 msgid "Locked"
 msgstr "Gesperrt"
 
-#: build/routes/main/content.js:78061
+#: build/routes/main/content.js:78066
 msgid "Documentation"
 msgstr "Dokumentation"
 
-#: build/routes/main/content.js:78065
+#: build/routes/main/content.js:78070
 msgid "Support"
 msgstr "Support"
 
@@ -148,11 +148,11 @@ msgstr "Wird geladen …"
 msgid "The server did not answer."
 msgstr "Der Server hat nicht geantwortet."
 
-#: build/routes/main/content.js:77015
+#: build/routes/main/content.js:77020
 msgid "Settings saved."
 msgstr "Einstellungen gespeichert."
 
-#: build/routes/main/content.js:77240
+#: build/routes/main/content.js:77245
 msgid "The settings could not be loaded. Check your connection and try again."
 msgstr "Die Einstellungen konnten nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
 
@@ -167,29 +167,29 @@ msgid "Redirects old URLs to new ones and shows which URLs end in a 404 error. I
 msgstr "Leitet alte URLs auf neue weiter und zeigt, welche URLs in einem 404-Fehler enden. Importiert die Weiterleitungen anderer Plugins."
 
 #: fair-redirect.php:174
-#: build/routes/main/content.js:74636
-#: build/routes/main/content.js:76092
-#: build/routes/main/content.js:76213
-#: build/routes/main/content.js:76963
-#: build/routes/main/content.js:77955
+#: build/routes/main/content.js:74641
+#: build/routes/main/content.js:76097
+#: build/routes/main/content.js:76218
+#: build/routes/main/content.js:76968
+#: build/routes/main/content.js:77960
 msgid "Redirects"
 msgstr "Weiterleitungen"
 
 #: fair-redirect.php:177
-#: build/routes/main/content.js:74636
-#: build/routes/main/content.js:76108
-#: build/routes/main/content.js:76248
-#: build/routes/main/content.js:76959
-#: build/routes/main/content.js:77543
-#: build/routes/main/content.js:77992
+#: build/routes/main/content.js:74641
+#: build/routes/main/content.js:76113
+#: build/routes/main/content.js:76253
+#: build/routes/main/content.js:76964
+#: build/routes/main/content.js:77548
+#: build/routes/main/content.js:77997
 msgid "Short links"
 msgstr "Kurzlinks"
 
 #: fair-redirect.php:175
 #: src/import/sources/class-aioseo.php:120
 #: build/routes/main/content.js:70058
-#: build/routes/main/content.js:76100
-#: build/routes/main/content.js:77968
+#: build/routes/main/content.js:76105
+#: build/routes/main/content.js:77973
 msgid "404 errors"
 msgstr "404-Fehler"
 
@@ -202,9 +202,9 @@ msgstr[0] "Die URL hat sich geändert, daher hat Fair Redirect %d Weiterleitung 
 msgstr[1] "Die URL hat sich geändert, daher hat Fair Redirect %d Weiterleitungen von den alten URLs erstellt."
 
 #: build/routes/main/content.js:69895
-#: build/routes/main/content.js:74189
-#: build/routes/main/content.js:74447
-#: build/routes/main/content.js:74856
+#: build/routes/main/content.js:74211
+#: build/routes/main/content.js:74466
+#: build/routes/main/content.js:74861
 msgid "Undo"
 msgstr "Rückgängig"
 
@@ -217,9 +217,9 @@ msgstr "„%1$s“ ist nicht mehr veröffentlicht, daher endet %2$s in einem 404
 #: src/class-auto-redirects.php:421
 #: build/routes/main/content.js:69812
 #: build/routes/main/content.js:72295
-#: build/routes/main/content.js:74648
-#: build/routes/main/content.js:74794
-#: build/routes/main/content.js:76739
+#: build/routes/main/content.js:74653
+#: build/routes/main/content.js:74799
+#: build/routes/main/content.js:76744
 msgid "Create redirect"
 msgstr "Weiterleitung erstellen"
 
@@ -256,8 +256,8 @@ msgstr "Gerät"
 
 #: src/class-conditions.php:50
 #: build/routes/main/content.js:71658
-#: build/routes/main/content.js:76524
-#: build/routes/main/content.js:76673
+#: build/routes/main/content.js:76529
+#: build/routes/main/content.js:76678
 msgid "Mobile"
 msgstr "Mobil"
 
@@ -345,14 +345,14 @@ msgstr "Fair Redirect hat Weiterleitungen eines anderen Plugins gefunden."
 #. translators: %s: plugin names
 #. translators: %s: plugin name
 #: src/class-onboarding.php:152
-#: build/routes/main/content.js:75396
+#: build/routes/main/content.js:75401
 #, php-format,js-format
 msgid "%s deletes its data when it is deleted. Import before you delete it."
 msgstr "%s löscht seine Daten, wenn es gelöscht wird. Importieren Sie vorher."
 
 #: src/class-onboarding.php:160
-#: build/routes/main/content.js:75565
-#: build/routes/main/content.js:76204
+#: build/routes/main/content.js:75570
+#: build/routes/main/content.js:76209
 msgid "Import redirects"
 msgstr "Weiterleitungen importieren"
 
@@ -880,8 +880,8 @@ msgid "URL or path of this site to test."
 msgstr "Zu testende URL oder Pfad dieser Website."
 
 #: fair-redirect.php:179
-#: build/routes/main/content.js:76116
-#: build/routes/main/content.js:78011
+#: build/routes/main/content.js:76121
+#: build/routes/main/content.js:78016
 msgid "Tools"
 msgstr "Werkzeuge"
 
@@ -960,8 +960,8 @@ msgstr "Die Aktion konnte nicht abgeschlossen werden. Versuchen Sie es erneut."
 #: src/class-editor-links.php:93
 #: build/routes/main/content.js:50960
 #: build/routes/main/content.js:72953
-#: build/routes/main/content.js:75456
-#: build/routes/main/content.js:75923
+#: build/routes/main/content.js:75461
+#: build/routes/main/content.js:75928
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -988,7 +988,7 @@ msgid "Change the search or the filters to see more."
 msgstr "Ändern Sie die Suche oder die Filter, um mehr zu sehen."
 
 #: build/routes/main/content.js:68880
-#: build/routes/main/content.js:75183
+#: build/routes/main/content.js:75188
 msgid "Clear search and filters"
 msgstr "Suche und Filter zurücksetzen"
 
@@ -1141,7 +1141,7 @@ msgstr "Behoben"
 #. translators: %d: number of redirects
 #: build/routes/main/content.js:69883
 #: build/routes/main/content.js:70297
-#: build/routes/main/content.js:74177
+#: build/routes/main/content.js:74199
 #, js-format
 msgid "%d redirect created."
 msgid_plural "%d redirects created."
@@ -1149,7 +1149,7 @@ msgstr[0] "%d Weiterleitung erstellt."
 msgstr[1] "%d Weiterleitungen erstellt."
 
 #: build/routes/main/content.js:69924
-#: build/routes/main/content.js:74464
+#: build/routes/main/content.js:74483
 msgid "Delete"
 msgstr "Löschen"
 
@@ -1172,9 +1172,9 @@ msgstr "URL"
 
 #: build/routes/main/content.js:69978
 #: build/routes/main/content.js:71645
-#: build/routes/main/content.js:76518
-#: build/routes/main/content.js:76647
-#: build/routes/main/content.js:76898
+#: build/routes/main/content.js:76523
+#: build/routes/main/content.js:76652
+#: build/routes/main/content.js:76903
 msgid "Hits"
 msgstr "Aufrufe"
 
@@ -1192,8 +1192,8 @@ msgstr "Letzte verweisende Seite"
 
 #: build/routes/main/content.js:70005
 #: build/routes/main/content.js:70386
-#: build/routes/main/content.js:74354
-#: build/routes/main/content.js:75105
+#: build/routes/main/content.js:74373
+#: build/routes/main/content.js:75110
 msgid "Status"
 msgstr "Status"
 
@@ -1263,7 +1263,7 @@ msgstr "(kein Titel)"
 #: src/class-editor-links.php:89
 #: build/routes/main/content.js:69791
 #: build/routes/main/content.js:72510
-#: build/routes/main/content.js:74720
+#: build/routes/main/content.js:74725
 msgid "Target URL"
 msgstr "Ziel-URL"
 
@@ -1405,7 +1405,7 @@ msgid "Open the page that redirects in another tab or browser; new entries show 
 msgstr "Öffnen Sie die Seite, die weiterleitet, in einem anderen Tab oder Browser. Neue Einträge erscheinen hier. Die Aufzeichnung endet von selbst."
 
 #: build/routes/main/content.js:70869
-#: build/routes/main/content.js:76173
+#: build/routes/main/content.js:76178
 msgid "Stop trace"
 msgstr "Aufzeichnung beenden"
 
@@ -1441,7 +1441,7 @@ msgstr "Aktualisieren"
 
 #: build/routes/main/content.js:70942
 #: build/routes/main/content.js:70958
-#: build/routes/main/content.js:77769
+#: build/routes/main/content.js:77774
 msgid "Clear log"
 msgstr "Protokoll leeren"
 
@@ -1514,127 +1514,127 @@ msgid "Check again"
 msgstr "Erneut prüfen"
 
 #. translators: %d: line number
-#: build/routes/main/content.js:74964
+#: build/routes/main/content.js:74969
 #, js-format
 msgid "A quote on line %d is never closed. Fix the file and try again."
 msgstr "Ein Anführungszeichen in Zeile %d wird nie geschlossen. Korrigieren Sie die Datei und versuchen Sie es erneut."
 
-#: build/routes/main/content.js:74975
+#: build/routes/main/content.js:74980
 msgid "The file is empty."
 msgstr "Die Datei ist leer."
 
-#: build/routes/main/content.js:75007
+#: build/routes/main/content.js:75012
 msgid "Will be imported"
 msgstr "Wird importiert"
 
-#: build/routes/main/content.js:75007
+#: build/routes/main/content.js:75012
 msgid "Imported"
 msgstr "Importiert"
 
-#: build/routes/main/content.js:75011
-#: build/routes/main/content.js:75060
-#: build/routes/main/content.js:75372
+#: build/routes/main/content.js:75016
+#: build/routes/main/content.js:75065
+#: build/routes/main/content.js:75377
 msgid "Already present"
 msgstr "Bereits vorhanden"
 
-#: build/routes/main/content.js:75015
-#: build/routes/main/content.js:75063
-#: build/routes/main/content.js:75379
+#: build/routes/main/content.js:75020
+#: build/routes/main/content.js:75068
+#: build/routes/main/content.js:75384
 msgid "Skipped"
 msgstr "Übersprungen"
 
-#: build/routes/main/content.js:74307
-#: build/routes/main/content.js:75058
-#: build/routes/main/content.js:75364
+#: build/routes/main/content.js:74326
+#: build/routes/main/content.js:75063
+#: build/routes/main/content.js:75369
 msgid "New"
 msgstr "Neu"
 
 #: build/routes/main/content.js:72373
-#: build/routes/main/content.js:74276
-#: build/routes/main/content.js:74671
-#: build/routes/main/content.js:75074
-#: build/routes/main/content.js:76504
+#: build/routes/main/content.js:74295
+#: build/routes/main/content.js:74676
+#: build/routes/main/content.js:75079
+#: build/routes/main/content.js:76509
 msgid "Source"
 msgstr "Quelle"
 
 #: build/routes/main/content.js:72449
-#: build/routes/main/content.js:74314
-#: build/routes/main/content.js:75082
+#: build/routes/main/content.js:74333
+#: build/routes/main/content.js:75087
 msgid "Target"
 msgstr "Ziel"
 
 #: build/routes/main/content.js:72435
-#: build/routes/main/content.js:74396
-#: build/routes/main/content.js:74706
-#: build/routes/main/content.js:75095
+#: build/routes/main/content.js:74415
+#: build/routes/main/content.js:74711
+#: build/routes/main/content.js:75100
 msgid "Match"
 msgstr "Vergleichsart"
 
 #. translators: %s: number of new redirects
-#: build/routes/main/content.js:75130
+#: build/routes/main/content.js:75135
 #, js-format
 msgid "Choose all %s new"
 msgstr "Alle %s neuen auswählen"
 
-#: build/routes/main/content.js:75143
+#: build/routes/main/content.js:75148
 msgid "Choose none"
 msgstr "Keine auswählen"
 
-#: build/routes/main/content.js:75175
+#: build/routes/main/content.js:75180
 msgid "No redirects in this source"
 msgstr "Keine Weiterleitungen in dieser Quelle"
 
-#: build/routes/main/content.js:75179
+#: build/routes/main/content.js:75184
 msgid "The other plugin has no redirects to import, only its 404 log."
 msgstr "Das andere Plugin hat keine Weiterleitungen zum Importieren, nur sein 404-Protokoll."
 
 #. translators: %s: plugin name
-#: build/routes/main/content.js:75309
+#: build/routes/main/content.js:75314
 #, js-format
 msgid "Import from %s"
 msgstr "Aus %s importieren"
 
-#: build/routes/main/content.js:75316
+#: build/routes/main/content.js:75321
 msgid "Checking what can be imported. Nothing is changed yet."
 msgstr "Es wird geprüft, was importiert werden kann. Noch wird nichts geändert."
 
-#: build/routes/main/content.js:75319
+#: build/routes/main/content.js:75324
 msgid "Importing. Keep this window open until it is done."
 msgstr "Import läuft. Lassen Sie dieses Fenster geöffnet, bis er fertig ist."
 
 #. translators: 1: processed, 2: total
-#: build/routes/main/content.js:75325
+#: build/routes/main/content.js:75330
 #, js-format
 msgid "%1$s of %2$s"
 msgstr "%1$s von %2$s"
 
-#: build/routes/main/content.js:75335
+#: build/routes/main/content.js:75340
 msgid "Starting…"
 msgstr "Wird gestartet …"
 
-#: build/routes/main/content.js:75341
+#: build/routes/main/content.js:75346
 msgid "This is what the import will do. The data of the other plugin stays as it is."
 msgstr "Das wird der Import tun. Die Daten des anderen Plugins bleiben unverändert."
 
-#: build/routes/main/content.js:75344
+#: build/routes/main/content.js:75349
 msgid "Nothing new to import: every redirect is already present or cannot be imported."
 msgstr "Nichts Neues zu importieren: Jede Weiterleitung ist bereits vorhanden oder kann nicht importiert werden."
 
 #. translators: %s: number of 404 URLs
-#: build/routes/main/content.js:75350
+#: build/routes/main/content.js:75355
 #, js-format
 msgid "%s logged 404 URL comes along. Importing it again does not count its hits twice."
 msgid_plural "%s logged 404 URLs come along. Importing them again does not count their hits twice."
 msgstr[0] "%s protokollierte 404-URL wird mit übernommen. Ein erneuter Import zählt ihre Aufrufe nicht doppelt."
 msgstr[1] "%s protokollierte 404-URLs werden mit übernommen. Ein erneuter Import zählt ihre Aufrufe nicht doppelt."
 
-#: build/routes/main/content.js:75368
+#: build/routes/main/content.js:75373
 msgid "Chosen"
 msgstr "Ausgewählt"
 
 #. translators: %s: number of redirects
-#: build/routes/main/content.js:75407
-#: build/routes/main/content.js:75726
+#: build/routes/main/content.js:75412
+#: build/routes/main/content.js:75731
 #, js-format
 msgid "%s redirect imported."
 msgid_plural "%s redirects imported."
@@ -1642,23 +1642,23 @@ msgstr[0] "%s Weiterleitung importiert."
 msgstr[1] "%s Weiterleitungen importiert."
 
 #. translators: %s: number of 404 URLs
-#: build/routes/main/content.js:75417
+#: build/routes/main/content.js:75422
 #, js-format
 msgid "%s URL added to the 404 log."
 msgid_plural "%s URLs added to the 404 log."
 msgstr[0] "%s URL zum 404-Protokoll hinzugefügt."
 msgstr[1] "%s URLs zum 404-Protokoll hinzugefügt."
 
-#: build/routes/main/content.js:75439
+#: build/routes/main/content.js:75444
 msgid "The import stopped."
 msgstr "Der Import wurde abgebrochen."
 
-#: build/routes/main/content.js:75464
+#: build/routes/main/content.js:75469
 msgid "Import the 404 log"
 msgstr "404-Protokoll importieren"
 
 #. translators: %s: number of chosen redirects
-#: build/routes/main/content.js:75469
+#: build/routes/main/content.js:75474
 #, js-format
 msgid "Import %s redirect"
 msgid_plural "Import %s redirects"
@@ -1667,17 +1667,17 @@ msgstr[1] "%s Weiterleitungen importieren"
 
 #: build/routes/main/content.js:73778
 #: build/routes/main/content.js:73953
-#: build/routes/main/content.js:75487
+#: build/routes/main/content.js:75492
 msgid "Close"
 msgstr "Schließen"
 
-#: build/routes/main/content.js:75497
-#: build/routes/main/content.js:75811
+#: build/routes/main/content.js:75502
+#: build/routes/main/content.js:75816
 msgid "Show redirects"
 msgstr "Weiterleitungen anzeigen"
 
 #. translators: %s: number of redirects
-#: build/routes/main/content.js:75515
+#: build/routes/main/content.js:75520
 #, js-format
 msgid "%s redirect"
 msgid_plural "%s redirects"
@@ -1685,7 +1685,7 @@ msgstr[0] "%s Weiterleitung"
 msgstr[1] "%s Weiterleitungen"
 
 #. translators: %s: number of logged 404 URLs
-#: build/routes/main/content.js:75525
+#: build/routes/main/content.js:75530
 #, js-format
 msgid "%s logged 404 URL"
 msgid_plural "%s logged 404 URLs"
@@ -1693,165 +1693,165 @@ msgstr[0] "%s protokollierte 404-URL"
 msgstr[1] "%s protokollierte 404-URLs"
 
 #. translators: %s: number of imported redirects
-#: build/routes/main/content.js:75546
+#: build/routes/main/content.js:75551
 #, js-format
 msgid "%s imported"
 msgstr "%s importiert"
 
-#: build/routes/main/content.js:75554
+#: build/routes/main/content.js:75559
 msgid "Deletes its data when it is deleted. Import first."
 msgstr "Löscht seine Daten, wenn es gelöscht wird. Importieren Sie zuerst."
 
-#: build/routes/main/content.js:75565
+#: build/routes/main/content.js:75570
 msgid "Import again"
 msgstr "Erneut importieren"
 
-#: build/routes/main/content.js:75574
-#: build/routes/main/content.js:75607
-#: build/routes/main/content.js:75840
-#: build/routes/main/content.js:75864
+#: build/routes/main/content.js:75579
+#: build/routes/main/content.js:75612
+#: build/routes/main/content.js:75845
+#: build/routes/main/content.js:75869
 msgid "Undo import"
 msgstr "Import rückgängig machen"
 
 #. translators: %s: plugin name
-#: build/routes/main/content.js:75596
+#: build/routes/main/content.js:75601
 #, js-format
 msgid "Undo the import from %s?"
 msgstr "Import aus %s rückgängig machen?"
 
 #. translators: %s: number of redirects
-#: build/routes/main/content.js:75601
+#: build/routes/main/content.js:75606
 #, js-format
 msgid "Deletes the %s redirects this import created, with their statistics. The data of the other plugin stays as it is."
 msgstr "Löscht die %s Weiterleitungen, die dieser Import erstellt hat, samt ihrer Statistiken. Die Daten des anderen Plugins bleiben unverändert."
 
-#: build/routes/main/content.js:75647
+#: build/routes/main/content.js:75652
 msgid "The file is larger than 20 MB. Split it into smaller files."
 msgstr "Die Datei ist größer als 20 MB. Teilen Sie sie in kleinere Dateien auf."
 
-#: build/routes/main/content.js:75662
+#: build/routes/main/content.js:75667
 msgid "The file is not valid JSON. Use a file exported by Fair Redirect."
 msgstr "Die Datei ist kein gültiges JSON. Nutzen Sie eine von Fair Redirect exportierte Datei."
 
-#: build/routes/main/content.js:75775
+#: build/routes/main/content.js:75780
 msgid "CSV with a header row (source, target, status_code and the other columns of the export) or a JSON export of Fair Redirect."
 msgstr "CSV mit Kopfzeile (source, target, status_code und die übrigen Spalten des Exports) oder ein JSON-Export von Fair Redirect."
 
-#: build/routes/main/content.js:75783
+#: build/routes/main/content.js:75788
 msgid "Drop a CSV or JSON file here"
 msgstr "CSV- oder JSON-Datei hier ablegen"
 
-#: build/routes/main/content.js:75787
+#: build/routes/main/content.js:75792
 msgid "Nothing is imported before you confirm."
 msgstr "Nichts wird importiert, bevor Sie bestätigen."
 
 #. translators: %s: number of redirects
-#: build/routes/main/content.js:75906
+#: build/routes/main/content.js:75911
 #, js-format
 msgid "Import %s redirects"
 msgstr "%s Weiterleitungen importieren"
 
-#: build/routes/main/content.js:75936
+#: build/routes/main/content.js:75941
 msgid "CSV"
 msgstr "CSV"
 
-#: build/routes/main/content.js:75937
+#: build/routes/main/content.js:75942
 msgid "JSON"
 msgstr "JSON"
 
 #: build/routes/main/content.js:73823
-#: build/routes/main/content.js:75938
+#: build/routes/main/content.js:75943
 msgid "Apache (.htaccess)"
 msgstr "Apache (.htaccess)"
 
 #: build/routes/main/content.js:73824
-#: build/routes/main/content.js:75939
+#: build/routes/main/content.js:75944
 msgid "Nginx"
 msgstr "Nginx"
 
 #. translators: %s: number of redirects
-#: build/routes/main/content.js:75957
+#: build/routes/main/content.js:75962
 #, js-format
 msgid "%s redirects exported."
 msgstr "%s Weiterleitungen exportiert."
 
-#: build/routes/main/content.js:75972
+#: build/routes/main/content.js:75977
 msgid "Export"
 msgstr "Export"
 
-#: build/routes/main/content.js:75973
+#: build/routes/main/content.js:75978
 msgid "CSV and JSON keep every field and import again on another site. The server formats run the redirects in the web server, before WordPress."
 msgstr "CSV und JSON behalten jedes Feld und lassen sich auf einer anderen Website wieder importieren. Mit den Serverformaten laufen die Weiterleitungen im Webserver, noch vor WordPress."
 
-#: build/routes/main/content.js:76013
+#: build/routes/main/content.js:76018
 msgid "No redirects of another plugin were found on this site. If you used one before, its data may already be deleted; import its export file below."
 msgstr "Auf dieser Website wurden keine Weiterleitungen eines anderen Plugins gefunden. Falls Sie vorher eines genutzt haben, sind seine Daten vielleicht schon gelöscht. Importieren Sie dann unten seine Exportdatei."
 
-#: build/routes/main/content.js:76033
+#: build/routes/main/content.js:76038
 msgid "Fair Redirect reads the data of the other plugin and never changes it, so you can compare first. The other plugin may stay active until you are done."
 msgstr "Fair Redirect liest die Daten des anderen Plugins und ändert sie nie, so können Sie zuerst vergleichen. Das andere Plugin kann aktiv bleiben, bis Sie fertig sind."
 
-#: build/routes/main/content.js:76043
+#: build/routes/main/content.js:76048
 msgid "Hide supported plugins"
 msgstr "Unterstützte Plugins ausblenden"
 
-#: build/routes/main/content.js:76043
+#: build/routes/main/content.js:76048
 msgid "Show supported plugins"
 msgstr "Unterstützte Plugins anzeigen"
 
 #. translators: %d: minutes left
-#: build/routes/main/content.js:76161
+#: build/routes/main/content.js:76166
 #, js-format
 msgid "Redirects are being traced, %d minute left."
 msgid_plural "Redirects are being traced, %d minutes left."
 msgstr[0] "Weiterleitungen werden aufgezeichnet, noch %d Minute."
 msgstr[1] "Weiterleitungen werden aufgezeichnet, noch %d Minuten."
 
-#: build/routes/main/content.js:76169
+#: build/routes/main/content.js:76174
 msgid "Every redirect of the site is recorded with the code that sent it. The trace ends by itself."
 msgstr "Jede Weiterleitung der Website wird mit dem Code aufgezeichnet, der sie gesendet hat. Die Aufzeichnung endet von selbst."
 
 #. translators: %d: number of redirects
-#: build/routes/main/content.js:76178
+#: build/routes/main/content.js:76183
 #, js-format
 msgid "%d redirect needs attention: a loop, a chain, a missing target, an ended schedule or a hidden page."
 msgid_plural "%d redirects need attention: loops, chains, missing targets, ended schedules or hidden pages."
 msgstr[0] "%d Weiterleitung braucht Aufmerksamkeit: eine Schleife, eine Kette, ein fehlendes Ziel, ein abgelaufener Zeitplan oder eine verdeckte Seite."
 msgstr[1] "%d Weiterleitungen brauchen Aufmerksamkeit: Schleifen, Ketten, fehlende Ziele, abgelaufene Zeitpläne oder verdeckte Seiten."
 
-#: build/routes/main/content.js:76195
+#: build/routes/main/content.js:76200
 msgid "No redirects yet."
 msgstr "Noch keine Weiterleitungen."
 
-#: build/routes/main/content.js:76196
+#: build/routes/main/content.js:76201
 msgid "Create the first redirect, or import the redirects of the plugin you used before."
 msgstr "Erstellen Sie die erste Weiterleitung oder importieren Sie die Weiterleitungen des Plugins, das Sie vorher genutzt haben."
 
 #. translators: %s: number of redirects that are off
-#: build/routes/main/content.js:76217
+#: build/routes/main/content.js:76222
 #, js-format
 msgid "%s turned off"
 msgstr "%s deaktiviert"
 
-#: build/routes/main/content.js:76219
+#: build/routes/main/content.js:76224
 msgid "All active"
 msgstr "Alle aktiv"
 
-#: build/routes/main/content.js:76226
+#: build/routes/main/content.js:76231
 msgid "Open 404 errors"
 msgstr "Offene 404-Fehler"
 
 #. translators: %s: number of fixed 404 errors
-#: build/routes/main/content.js:76230
+#: build/routes/main/content.js:76235
 #, js-format
 msgid "%s fixed"
 msgstr "%s behoben"
 
-#: build/routes/main/content.js:76232
+#: build/routes/main/content.js:76237
 msgid "The log is off"
 msgstr "Das Protokoll ist ausgeschaltet"
 
-#: build/routes/main/content.js:76294
+#: build/routes/main/content.js:76299
 msgid "Most used in 30 days"
 msgstr "Am meisten genutzt in 30 Tagen"
 
@@ -1882,7 +1882,7 @@ msgid "of these by bots"
 msgstr "davon durch Bots"
 
 #: build/routes/main/content.js:71642
-#: build/routes/main/content.js:76688
+#: build/routes/main/content.js:76693
 msgid "Clicks per day"
 msgstr "Klicks pro Tag"
 
@@ -1891,39 +1891,39 @@ msgid "Day"
 msgstr "Tag"
 
 #: build/routes/main/content.js:71645
-#: build/routes/main/content.js:76518
-#: build/routes/main/content.js:76647
-#: build/routes/main/content.js:76898
+#: build/routes/main/content.js:76523
+#: build/routes/main/content.js:76652
+#: build/routes/main/content.js:76903
 msgid "Clicks"
 msgstr "Klicks"
 
 #: build/routes/main/content.js:71646
 #: build/routes/main/content.js:71660
 #: build/routes/main/content.js:71669
-#: build/routes/main/content.js:76530
-#: build/routes/main/content.js:76680
+#: build/routes/main/content.js:76535
+#: build/routes/main/content.js:76685
 msgid "Bots"
 msgstr "Bots"
 
 #: fair-redirect.php:178
-#: build/routes/main/content.js:77623
-#: build/routes/main/content.js:78006
+#: build/routes/main/content.js:77628
+#: build/routes/main/content.js:78011
 msgid "Statistics"
 msgstr "Statistiken"
 
-#: build/routes/main/content.js:74340
+#: build/routes/main/content.js:74359
 msgid "Clicks in total"
 msgstr "Klicks insgesamt"
 
-#: build/routes/main/content.js:74347
+#: build/routes/main/content.js:74366
 msgid "Last click"
 msgstr "Letzter Klick"
 
-#: build/routes/main/content.js:76802
+#: build/routes/main/content.js:76807
 msgid "Where visitors came from"
 msgstr "Woher die Besuche kamen"
 
-#: build/routes/main/content.js:76820
+#: build/routes/main/content.js:76825
 msgid "No other site has linked here yet, or visitors came directly."
 msgstr "Noch keine andere Website hat hierher verlinkt, oder die Besuche kamen direkt."
 
@@ -1952,9 +1952,9 @@ msgid "does not exist"
 msgstr "existiert nicht"
 
 #: build/routes/main/content.js:72126
-#: build/routes/main/content.js:74388
-#: build/routes/main/content.js:76512
-#: build/routes/main/content.js:76585
+#: build/routes/main/content.js:74407
+#: build/routes/main/content.js:76517
+#: build/routes/main/content.js:76590
 msgid "Group"
 msgstr "Gruppe"
 
@@ -1971,15 +1971,15 @@ msgid "Edit short link"
 msgstr "Kurzlink bearbeiten"
 
 #: build/routes/main/content.js:72297
-#: build/routes/main/content.js:74648
-#: build/routes/main/content.js:74794
-#: build/routes/main/content.js:76739
+#: build/routes/main/content.js:74653
+#: build/routes/main/content.js:74799
+#: build/routes/main/content.js:76744
 msgid "Create short link"
 msgstr "Kurzlink erstellen"
 
 #: src/class-editor-links.php:87
 #: build/routes/main/content.js:72335
-#: build/routes/main/content.js:74671
+#: build/routes/main/content.js:74676
 msgid "Name"
 msgstr "Name"
 
@@ -1992,8 +1992,8 @@ msgstr "Buchstaben, Ziffern und Bindestriche. Der Link lautet dann %s."
 #: src/class-editor-links.php:82
 #: src/class-editor-links.php:114
 #: build/routes/main/content.js:72351
-#: build/routes/main/content.js:74276
-#: build/routes/main/content.js:76504
+#: build/routes/main/content.js:74295
+#: build/routes/main/content.js:76509
 msgid "Short link"
 msgstr "Kurzlink"
 
@@ -2022,12 +2022,12 @@ msgstr "Ein Pfad dieser Website wie /new-page oder eine vollständige URL."
 
 #: build/routes/main/content.js:70777
 #: build/routes/main/content.js:72532
-#: build/routes/main/content.js:74329
-#: build/routes/main/content.js:74733
-#: build/routes/main/content.js:75089
-#: build/routes/main/content.js:77268
-#: build/routes/main/content.js:77276
-#: build/routes/main/content.js:77577
+#: build/routes/main/content.js:74348
+#: build/routes/main/content.js:74738
+#: build/routes/main/content.js:75094
+#: build/routes/main/content.js:77273
+#: build/routes/main/content.js:77281
+#: build/routes/main/content.js:77582
 msgid "Status code"
 msgstr "Statuscode"
 
@@ -2036,8 +2036,8 @@ msgid "Note"
 msgstr "Notiz"
 
 #: build/routes/main/content.js:72579
-#: build/routes/main/content.js:74358
-#: build/routes/main/content.js:74383
+#: build/routes/main/content.js:74377
+#: build/routes/main/content.js:74402
 msgid "Active"
 msgstr "Aktiv"
 
@@ -2046,18 +2046,18 @@ msgid "Show advanced options"
 msgstr "Erweiterte Optionen anzeigen"
 
 #: build/routes/main/content.js:72654
-#: build/routes/main/content.js:77304
-#: build/routes/main/content.js:77311
+#: build/routes/main/content.js:77309
+#: build/routes/main/content.js:77316
 msgid "Query string"
 msgstr "URL-Parameter"
 
 #: build/routes/main/content.js:72671
-#: build/routes/main/content.js:77287
+#: build/routes/main/content.js:77292
 msgid "Ignore upper and lower case"
 msgstr "Groß- und Kleinschreibung ignorieren"
 
 #: build/routes/main/content.js:72682
-#: build/routes/main/content.js:77295
+#: build/routes/main/content.js:77300
 msgid "Ignore a trailing slash"
 msgstr "Abschließenden Schrägstrich ignorieren"
 
@@ -2071,7 +2071,7 @@ msgid "Active until"
 msgstr "Aktiv bis"
 
 #: build/routes/main/content.js:72742
-#: build/routes/main/content.js:77372
+#: build/routes/main/content.js:77377
 msgid "Conditions"
 msgstr "Bedingungen"
 
@@ -2100,71 +2100,71 @@ msgstr "Bedingung entfernen"
 msgid "Add condition"
 msgstr "Bedingung hinzufügen"
 
-#: build/routes/main/content.js:74347
+#: build/routes/main/content.js:74366
 msgid "Last hit"
 msgstr "Letzter Aufruf"
 
-#: build/routes/main/content.js:74364
-#: build/routes/main/content.js:74369
+#: build/routes/main/content.js:74383
+#: build/routes/main/content.js:74388
 msgid "Off"
 msgstr "Aus"
 
-#: build/routes/main/content.js:74408
+#: build/routes/main/content.js:74427
 msgid "Origin"
 msgstr "Herkunft"
 
 #. translators: %d: number of redirects
-#: build/routes/main/content.js:74481
+#: build/routes/main/content.js:74500
 #, js-format
 msgid "Delete %d redirect?"
 msgid_plural "Delete %d redirects?"
 msgstr[0] "%d Weiterleitung löschen?"
 msgstr[1] "%d Weiterleitungen löschen?"
 
-#: build/routes/main/content.js:74489
+#: build/routes/main/content.js:74508
 msgid "The URLs stop redirecting and their statistics are deleted. Export first if you may need them again."
 msgstr "Die URLs leiten nicht mehr weiter und ihre Statistiken werden gelöscht. Exportieren Sie vorher, falls Sie sie wieder brauchen."
 
-#: build/routes/main/content.js:74540
+#: build/routes/main/content.js:74559
 msgid "Edit and statistics"
 msgstr "Bearbeiten und Statistiken"
 
-#: build/routes/main/content.js:74540
+#: build/routes/main/content.js:74559
 msgid "Edit"
 msgstr "Bearbeiten"
 
-#: build/routes/main/content.js:74562
+#: build/routes/main/content.js:74581
 msgid "Copy link"
 msgstr "Link kopieren"
 
-#: build/routes/main/content.js:74567
+#: build/routes/main/content.js:74147
 msgid "Link copied."
 msgstr "Link kopiert."
 
-#: build/routes/main/content.js:74583
+#: build/routes/main/content.js:74588
 msgid "Duplicate"
 msgstr "Duplizieren"
 
-#: build/routes/main/content.js:74604
-#: build/routes/main/content.js:74828
+#: build/routes/main/content.js:74609
+#: build/routes/main/content.js:74833
 msgid "Move to group"
 msgstr "In Gruppe verschieben"
 
-#: build/routes/main/content.js:74613
+#: build/routes/main/content.js:74618
 msgid "Turn on"
 msgstr "Aktivieren"
 
-#: build/routes/main/content.js:74621
+#: build/routes/main/content.js:74626
 msgid "Turn off"
 msgstr "Deaktivieren"
 
 #. translators: %s: example short link
-#: build/routes/main/content.js:74639
+#: build/routes/main/content.js:74644
 #, js-format
 msgid "Short, memorable links like %s that send visitors on and count every click."
 msgstr "Kurze, einprägsame Links wie %s, die Besucher weiterleiten und jeden Klick zählen."
 
-#: build/routes/main/content.js:74644
+#: build/routes/main/content.js:74649
 msgid "Old URLs that send visitors and search engines to a new address."
 msgstr "Alte URLs, die Besucher und Suchmaschinen zu einer neuen Adresse schicken."
 
@@ -2172,33 +2172,33 @@ msgstr "Alte URLs, die Besucher und Suchmaschinen zu einer neuen Adresse schicke
 msgid "Default"
 msgstr "Standard"
 
-#: build/routes/main/content.js:74786
-#: build/routes/main/content.js:76728
+#: build/routes/main/content.js:74791
+#: build/routes/main/content.js:76733
 msgid "No short links yet"
 msgstr "Noch keine Kurzlinks"
 
-#: build/routes/main/content.js:74786
-#: build/routes/main/content.js:76731
+#: build/routes/main/content.js:74791
+#: build/routes/main/content.js:76736
 msgid "No redirects yet"
 msgstr "Noch keine Weiterleitungen"
 
-#: build/routes/main/content.js:74787
+#: build/routes/main/content.js:74792
 msgid "Short links make long or affiliate URLs easy to share, and show how often they were clicked."
 msgstr "Kurzlinks machen lange URLs oder Affiliate-URLs leicht teilbar und zeigen, wie oft sie geklickt wurden."
 
-#: build/routes/main/content.js:74790
+#: build/routes/main/content.js:74795
 msgid "Redirects send visitors from an old URL to a new one. Create one, or import them from another plugin."
 msgstr "Weiterleitungen schicken Besucher von einer alten URL zu einer neuen. Erstellen Sie eine oder importieren Sie sie aus einem anderen Plugin."
 
 #. translators: %d: number of redirects
-#: build/routes/main/content.js:74816
+#: build/routes/main/content.js:74821
 #, js-format
 msgid "Move %d redirect to a group"
 msgid_plural "Move %d redirects to a group"
 msgstr[0] "%d Weiterleitung in eine Gruppe verschieben"
 msgstr[1] "%d Weiterleitungen in eine Gruppe verschieben"
 
-#: build/routes/main/content.js:74824
+#: build/routes/main/content.js:74829
 msgid "Choose a group or type a new name. Leave it empty to take them out of their group."
 msgstr "Wählen Sie eine Gruppe oder geben Sie einen neuen Namen ein. Lassen Sie das Feld leer, um sie aus ihrer Gruppe zu nehmen."
 
@@ -2213,242 +2213,242 @@ msgid "Use lowercase letters, digits, hyphens and underscores, starting with a l
 msgstr "Nutzen Sie Kleinbuchstaben, Ziffern, Bindestriche und Unterstriche, beginnend mit einem Buchstaben oder einer Ziffer."
 
 #. translators: %s: prefix
-#: build/routes/main/content.js:77027
+#: build/routes/main/content.js:77032
 #, js-format
 msgid "The prefix /%s/ is the URL of a page of this site, so short links would hide it. The other settings were saved; choose another prefix."
 msgstr "Das Präfix /%s/ ist die URL einer Seite dieser Website, Kurzlinks würden sie verdecken. Die anderen Einstellungen wurden gespeichert. Wählen Sie ein anderes Präfix."
 
-#: build/routes/main/content.js:77248
+#: build/routes/main/content.js:77253
 msgid "Not everything was saved."
 msgstr "Nicht alles wurde gespeichert."
 
-#: build/routes/main/content.js:77259
+#: build/routes/main/content.js:77264
 msgid "New redirects"
 msgstr "Neue Weiterleitungen"
 
-#: build/routes/main/content.js:77260
+#: build/routes/main/content.js:77265
 msgid "Defaults for redirects you create. Each redirect can change them."
 msgstr "Standardwerte für Weiterleitungen, die Sie erstellen. Jede Weiterleitung kann sie ändern."
 
-#: build/routes/main/content.js:77269
+#: build/routes/main/content.js:77274
 msgid "301 tells search engines the move is permanent."
 msgstr "301 teilt Suchmaschinen mit, dass der Umzug dauerhaft ist."
 
-#: build/routes/main/content.js:77288
+#: build/routes/main/content.js:77293
 msgid "/Old-Page and /old-page find the same redirect."
 msgstr "/Old-Page und /old-page finden dieselbe Weiterleitung."
 
-#: build/routes/main/content.js:77296
+#: build/routes/main/content.js:77301
 msgid "/old-page and /old-page/ find the same redirect."
 msgstr "/old-page und /old-page/ finden dieselbe Weiterleitung."
 
-#: build/routes/main/content.js:77420
+#: build/routes/main/content.js:77425
 msgid "Automatic redirects"
 msgstr "Automatische Weiterleitungen"
 
-#: build/routes/main/content.js:77421
+#: build/routes/main/content.js:77426
 msgid "When the URL of published content changes, the old URL keeps working."
 msgstr "Wenn sich die URL veröffentlichter Inhalte ändert, funktioniert die alte URL weiter."
 
-#: build/routes/main/content.js:77428
+#: build/routes/main/content.js:77433
 msgid "Posts and pages"
 msgstr "Beiträge und Seiten"
 
-#: build/routes/main/content.js:77429
+#: build/routes/main/content.js:77434
 msgid "Creates a redirect when the URL of a post, page or child page changes."
 msgstr "Erstellt eine Weiterleitung, wenn sich die URL eines Beitrags, einer Seite oder einer Unterseite ändert."
 
-#: build/routes/main/content.js:77436
+#: build/routes/main/content.js:77441
 msgid "Categories and tags"
 msgstr "Kategorien und Schlagwörter"
 
-#: build/routes/main/content.js:77437
+#: build/routes/main/content.js:77442
 msgid "Creates a redirect when the URL of a category, tag or other term changes."
 msgstr "Erstellt eine Weiterleitung, wenn sich die URL einer Kategorie, eines Schlagworts oder eines anderen Begriffs ändert."
 
-#: build/routes/main/content.js:77444
+#: build/routes/main/content.js:77449
 msgid "Notice when content is removed"
 msgstr "Hinweis, wenn Inhalte entfernt werden"
 
-#: build/routes/main/content.js:77445
+#: build/routes/main/content.js:77450
 msgid "Offers to redirect the URL of published content that goes to the trash."
 msgstr "Bietet an, die URL veröffentlichter Inhalte weiterzuleiten, die in den Papierkorb verschoben werden."
 
-#: build/routes/main/content.js:77544
+#: build/routes/main/content.js:77549
 msgid "Links like example.com/go/partner that count every click."
 msgstr "Links wie example.com/go/partner, die jeden Klick zählen."
 
-#: build/routes/main/content.js:77552
-#: build/routes/main/content.js:77565
+#: build/routes/main/content.js:77557
+#: build/routes/main/content.js:77570
 msgid "Prefix"
 msgstr "Präfix"
 
 #. translators: %s: example URL
-#: build/routes/main/content.js:77555
+#: build/routes/main/content.js:77560
 #, js-format
 msgid "Short links start with %s. Changing it moves every short link."
 msgstr "Kurzlinks beginnen mit %s. Eine Änderung verschiebt alle Kurzlinks."
 
-#: build/routes/main/content.js:77578
+#: build/routes/main/content.js:77583
 msgid "307 lets you change the target later without search engines keeping the old one."
 msgstr "Mit 307 können Sie das Ziel später ändern, ohne dass Suchmaschinen das alte behalten."
 
-#: build/routes/main/content.js:77585
+#: build/routes/main/content.js:77590
 msgid "Status code of short links"
 msgstr "Statuscode von Kurzlinks"
 
 #: build/routes/main/content.js:72547
-#: build/routes/main/content.js:77599
+#: build/routes/main/content.js:77604
 msgid "Hide from search engines"
 msgstr "Vor Suchmaschinen verbergen"
 
 #: build/routes/main/content.js:72551
-#: build/routes/main/content.js:77600
+#: build/routes/main/content.js:77605
 msgid "Sends noindex, nofollow, as search engines expect for sponsored links."
 msgstr "Sendet noindex, nofollow, wie es Suchmaschinen bei gesponserten Links erwarten."
 
-#: build/routes/main/content.js:77457
+#: build/routes/main/content.js:77462
 msgid "404 log"
 msgstr "404-Protokoll"
 
-#: build/routes/main/content.js:77458
+#: build/routes/main/content.js:77463
 msgid "One entry per URL with a counter. IP addresses are never stored."
 msgstr "Ein Eintrag pro URL mit Zähler. IP-Adressen werden nie gespeichert."
 
-#: build/routes/main/content.js:77465
+#: build/routes/main/content.js:77470
 msgid "Log 404 errors"
 msgstr "404-Fehler protokollieren"
 
-#: build/routes/main/content.js:77466
+#: build/routes/main/content.js:77471
 msgid "Records URLs of this site that visitors did not find."
 msgstr "Erfasst URLs dieser Website, die bei Besuchen nicht gefunden wurden."
 
-#: build/routes/main/content.js:77473
+#: build/routes/main/content.js:77478
 msgid "Keep the referring page"
 msgstr "Verweisende Seite speichern"
 
-#: build/routes/main/content.js:77474
+#: build/routes/main/content.js:77479
 msgid "Shows which page links to the missing URL."
 msgstr "Zeigt, welche Seite auf die fehlende URL verlinkt."
 
-#: build/routes/main/content.js:77481
+#: build/routes/main/content.js:77486
 msgid "Keep the browser name"
 msgstr "Browsernamen speichern"
 
-#: build/routes/main/content.js:77482
+#: build/routes/main/content.js:77487
 msgid "Stores the user agent of the last visit. Off keeps less data."
 msgstr "Speichert den User-Agent des letzten Besuchs. Ausgeschaltet werden weniger Daten gespeichert."
 
-#: build/routes/main/content.js:77489
+#: build/routes/main/content.js:77494
 msgid "Log bots too"
 msgstr "Auch Bots protokollieren"
 
-#: build/routes/main/content.js:77490
+#: build/routes/main/content.js:77495
 msgid "Search engines and scripts also cause 404s; most sites leave them out."
 msgstr "Auch Suchmaschinen und Skripte verursachen 404-Fehler. Die meisten Websites lassen sie aus."
 
-#: build/routes/main/content.js:77497
+#: build/routes/main/content.js:77502
 msgid "Keep entries for (days)"
 msgstr "Einträge aufbewahren (Tage)"
 
-#: build/routes/main/content.js:77498
+#: build/routes/main/content.js:77503
 msgid "Entries not seen for this long are removed every day."
 msgstr "Einträge, die so lange nicht mehr aufgetreten sind, werden täglich entfernt."
 
-#: build/routes/main/content.js:77505
+#: build/routes/main/content.js:77510
 msgid "Entries at most"
 msgstr "Maximale Anzahl Einträge"
 
-#: build/routes/main/content.js:77506
+#: build/routes/main/content.js:77511
 msgid "The oldest entries above this number are removed every day."
 msgstr "Die ältesten Einträge über dieser Anzahl werden täglich entfernt."
 
-#: build/routes/main/content.js:77515
-#: build/routes/main/content.js:77523
+#: build/routes/main/content.js:77520
+#: build/routes/main/content.js:77528
 msgid "Paths to leave out"
 msgstr "Auszulassende Pfade"
 
-#: build/routes/main/content.js:77516
+#: build/routes/main/content.js:77521
 msgid "One path per line. A path also covers everything below it; * stands for any text."
 msgstr "Ein Pfad pro Zeile. Ein Pfad umfasst auch alles darunter. * steht für beliebigen Text."
 
-#: build/routes/main/content.js:77624
+#: build/routes/main/content.js:77629
 msgid "Counted per day without IP addresses or cookies, so no consent banner is needed."
 msgstr "Pro Tag gezählt, ohne IP-Adressen oder Cookies, daher ist kein Einwilligungsbanner nötig."
 
-#: build/routes/main/content.js:77631
+#: build/routes/main/content.js:77636
 msgid "Count hits"
 msgstr "Aufrufe zählen"
 
-#: build/routes/main/content.js:77632
+#: build/routes/main/content.js:77637
 msgid "Counts how often each redirect and short link is used."
 msgstr "Zählt, wie oft jede Weiterleitung und jeder Kurzlink genutzt wird."
 
-#: build/routes/main/content.js:77639
+#: build/routes/main/content.js:77644
 msgid "Keep statistics for (days)"
 msgstr "Statistiken aufbewahren (Tage)"
 
-#: build/routes/main/content.js:77640
+#: build/routes/main/content.js:77645
 msgid "Older days are removed every day. The total per redirect stays."
 msgstr "Ältere Tage werden täglich entfernt. Die Gesamtzahl pro Weiterleitung bleibt erhalten."
 
-#: build/routes/main/content.js:77652
+#: build/routes/main/content.js:77657
 msgid "Access"
 msgstr "Zugriff"
 
-#: build/routes/main/content.js:77653
+#: build/routes/main/content.js:77658
 msgid "Administrators can always manage redirects. The settings stay with administrators."
 msgstr "Administratoren können Weiterleitungen immer verwalten. Die Einstellungen bleiben den Administratoren vorbehalten."
 
-#: build/routes/main/content.js:77661
+#: build/routes/main/content.js:77666
 msgid "Roles that may manage redirects"
 msgstr "Rollen, die Weiterleitungen verwalten dürfen"
 
-#: build/routes/main/content.js:77764
+#: build/routes/main/content.js:77769
 msgid "Clear the 404 log"
 msgstr "404-Protokoll leeren"
 
-#: build/routes/main/content.js:77765
+#: build/routes/main/content.js:77770
 msgid "Deletes every entry of the 404 log. Redirects stay."
 msgstr "Löscht alle Einträge des 404-Protokolls. Weiterleitungen bleiben erhalten."
 
-#: build/routes/main/content.js:77770
+#: build/routes/main/content.js:77775
 msgid "Every 404 entry is deleted, including ignored and fixed ones."
 msgstr "Alle 404-Einträge werden gelöscht, auch ignorierte und behobene."
 
 #. translators: a short word the user types to confirm; in the same case as the English source (lowercase)
-#: build/routes/main/content.js:77776
+#: build/routes/main/content.js:77781
 msgid "clear"
 msgstr "leeren"
 
-#: build/routes/main/content.js:77787
+#: build/routes/main/content.js:77792
 msgid "Delete all statistics"
 msgstr "Alle Statistiken löschen"
 
-#: build/routes/main/content.js:77788
+#: build/routes/main/content.js:77793
 msgid "Resets the counters of every redirect and short link."
 msgstr "Setzt die Zähler aller Weiterleitungen und Kurzlinks zurück."
 
-#: build/routes/main/content.js:77792
+#: build/routes/main/content.js:77797
 msgid "Delete statistics"
 msgstr "Statistiken löschen"
 
-#: build/routes/main/content.js:77796
+#: build/routes/main/content.js:77801
 msgid "Clicks per day, referring domains and every counter are deleted."
 msgstr "Klicks pro Tag, verweisende Domains und alle Zähler werden gelöscht."
 
 #. translators: a short word the user types to confirm; in the same case as the English source (lowercase)
-#: build/routes/main/content.js:77802
-#: build/routes/main/content.js:77905
+#: build/routes/main/content.js:77807
+#: build/routes/main/content.js:77910
 msgid "delete"
 msgstr "löschen"
 
-#: build/routes/main/content.js:78055
+#: build/routes/main/content.js:78060
 msgid "Redirects old URLs to new ones, shortens links and shows which URLs end in a 404 error."
 msgstr "Leitet alte URLs auf neue weiter, kürzt Links und zeigt, welche URLs in einem 404-Fehler enden."
 
 #. translators: %d: minutes left
-#: build/routes/main/content.js:78071
+#: build/routes/main/content.js:78076
 #, js-format
 msgid "Tracing redirects, %d min"
 msgstr "Aufzeichnung läuft, %d Min."
@@ -2473,12 +2473,12 @@ msgid_plural "%s hits in the last 30 days"
 msgstr[0] "%s Aufruf in den letzten 30 Tagen"
 msgstr[1] "%s Aufrufe in den letzten 30 Tagen"
 
-#: build/routes/main/content.js:74340
+#: build/routes/main/content.js:74359
 msgid "Hits in total"
 msgstr "Aufrufe insgesamt"
 
 #. translators: %s: number of clicks
-#: build/routes/main/content.js:76252
+#: build/routes/main/content.js:76257
 #, js-format
 msgid "%s click in 30 days"
 msgid_plural "%s clicks in 30 days"
@@ -2486,8 +2486,8 @@ msgstr[0] "%s Klick in 30 Tagen"
 msgstr[1] "%s Klicks in 30 Tagen"
 
 #: build/routes/main/content.js:71642
-#: build/routes/main/content.js:76267
-#: build/routes/main/content.js:76688
+#: build/routes/main/content.js:76272
+#: build/routes/main/content.js:76693
 msgid "Hits per day"
 msgstr "Aufrufe pro Tag"
 
@@ -2509,22 +2509,22 @@ msgstr "Fair Redirect hat keine Weiterleitung für diese URL. WordPress, das The
 msgid "Shows which redirects of Fair Redirect apply and where they lead. Runs on this site, no external service."
 msgstr "Zeigt, welche Weiterleitungen von Fair Redirect greifen und wohin sie führen. Läuft auf dieser Website, ohne externen Dienst."
 
-#: build/routes/main/content.js:75020
+#: build/routes/main/content.js:75025
 msgid "Left out by you"
 msgstr "Von Ihnen ausgelassen"
 
-#: build/routes/main/content.js:76813
+#: build/routes/main/content.js:76818
 msgid "Direct or unknown"
 msgstr "Direkt oder unbekannt"
 
 #. translators: %s: domain of the old site
 #: build/routes/main/content.js:72426
-#: build/routes/main/content.js:74763
+#: build/routes/main/content.js:74768
 #, js-format
 msgid "Only the path is used. The redirect works once %s points to this site."
 msgstr "Nur der Pfad wird verwendet. Die Weiterleitung greift, sobald %s auf diese Website zeigt."
 
-#: build/routes/main/content.js:75169
+#: build/routes/main/content.js:75174
 msgid "Import"
 msgstr "Importieren"
 
@@ -2597,7 +2597,7 @@ msgid "Redirects to export; all when empty."
 msgstr "Zu exportierende Weiterleitungen; alle, wenn leer."
 
 #. translators: 1: exported, 2: left out
-#: build/routes/main/content.js:75949
+#: build/routes/main/content.js:75954
 #, js-format
 msgid "%1$s redirects exported. %2$s were left out; the top of the file says which and why."
 msgstr "%1$s Weiterleitungen exportiert. %2$s wurden ausgelassen; welche und warum, steht am Anfang der Datei."
@@ -2611,7 +2611,7 @@ msgid "The browser did not allow copying. Select the rules and copy them by hand
 msgstr "Der Browser hat das Kopieren nicht erlaubt. Markieren Sie die Regeln und kopieren Sie sie von Hand."
 
 #: build/routes/main/content.js:73873
-#: build/routes/main/content.js:74598
+#: build/routes/main/content.js:74603
 msgid "Export for the web server"
 msgstr "Für den Webserver exportieren"
 
@@ -2688,7 +2688,7 @@ msgid "URL of an exact source on this site, to try the redirect; empty for patte
 msgstr "URL einer exakten Quelle auf dieser Website, um die Weiterleitung auszuprobieren; leer bei Mustern."
 
 #. translators: 1: plugin name, 2: number of redirects
-#: build/routes/main/content.js:74916
+#: build/routes/main/content.js:74921
 #, js-format
 msgid "%1$s still redirects %2$s URL"
 msgid_plural "%1$s still redirects %2$s URLs"
@@ -2696,23 +2696,23 @@ msgstr[0] "%1$s leitet noch %2$s URL weiter"
 msgstr[1] "%1$s leitet noch %2$s URLs weiter"
 
 #. translators: %s: plugin name
-#: build/routes/main/content.js:74928
+#: build/routes/main/content.js:74933
 #, js-format
 msgid "While %s is on, it can answer these URLs before Fair Redirect, and the statistics here do not count them."
 msgstr "Solange %s aktiv ist, kann es diese URLs vor Fair Redirect beantworten, und die Statistik hier zählt sie nicht."
 
 #. translators: %s: plugin name
-#: build/routes/main/content.js:74939
+#: build/routes/main/content.js:74944
 #, js-format
 msgid "Open %s"
 msgstr "%s öffnen"
 
-#: build/routes/main/content.js:74940
+#: build/routes/main/content.js:74945
 msgid "Plugins"
 msgstr "Plugins"
 
 #: src/class-editor-links.php:92
-#: build/routes/main/content.js:74547
+#: build/routes/main/content.js:74566
 msgid "Open in a new tab"
 msgstr "In neuem Tab öffnen"
 
@@ -2720,7 +2720,7 @@ msgstr "In neuem Tab öffnen"
 msgid "This import source does not exist."
 msgstr "Diese Importquelle gibt es nicht."
 
-#: build/routes/main/content.js:74945
+#: build/routes/main/content.js:74950
 msgid "I turned these redirects off"
 msgstr "Ich habe diese Weiterleitungen abgeschaltet"
 
@@ -2792,34 +2792,34 @@ msgstr "Zweistellige Ländercodes, durch Kommas getrennt, zum Beispiel DE, AT, C
 msgid "Choose where the country comes from under Settings, Conditions. Until then this condition never applies."
 msgstr "Wählen Sie unter Einstellungen, Bedingungen, woher das Land kommt. Bis dahin greift diese Bedingung nie."
 
-#: build/routes/main/content.js:77170
+#: build/routes/main/content.js:77175
 msgid "None, the country condition never applies"
 msgstr "Keine, die Länder-Bedingung greift nie"
 
-#: build/routes/main/content.js:77181
+#: build/routes/main/content.js:77186
 msgid "GeoIP module of the web server"
 msgstr "GeoIP-Modul des Webservers"
 
-#: build/routes/main/content.js:77373
+#: build/routes/main/content.js:77378
 msgid "What the conditions of redirects may read."
 msgstr "Was die Bedingungen von Weiterleitungen auslesen dürfen."
 
-#: build/routes/main/content.js:77380
-#: build/routes/main/content.js:77402
+#: build/routes/main/content.js:77385
+#: build/routes/main/content.js:77407
 msgid "Country source"
 msgstr "Quelle für das Land"
 
-#: build/routes/main/content.js:77382
+#: build/routes/main/content.js:77387
 msgid "Where the country condition reads the visitor’s country. Choose only what your host or CDN sets on every request: a visitor can send any other header."
 msgstr "Woher die Länder-Bedingung das Land des Besuchers liest. Wählen Sie nur, was Ihr Hoster oder CDN bei jeder Anfrage setzt: Jeden anderen Header kann ein Besucher selbst senden."
 
 #. translators: %s: names of hosts or CDNs, separated by commas
-#: build/routes/main/content.js:77389
+#: build/routes/main/content.js:77394
 #, js-format
 msgid "Found on this request: %s."
 msgstr "In dieser Anfrage gefunden: %s."
 
-#: build/routes/main/content.js:77394
+#: build/routes/main/content.js:77399
 msgid "This request carries no country from a host or CDN."
 msgstr "Diese Anfrage enthält kein Land von einem Hoster oder CDN."
 
@@ -2871,23 +2871,23 @@ msgstr "Optional. Ohne sie zeigt die URL nach dem Ende die 404-Seite der Website
 msgid "End after a date or a number of clicks"
 msgstr "Nach einem Datum oder einer Anzahl von Klicks enden"
 
-#: build/routes/main/content.js:74379
+#: build/routes/main/content.js:74398
 msgid "Ended, to fallback"
 msgstr "Beendet, zur Ersatz-URL"
 
-#: build/routes/main/content.js:74363
-#: build/routes/main/content.js:74379
+#: build/routes/main/content.js:74382
+#: build/routes/main/content.js:74398
 msgid "Ended"
 msgstr "Beendet"
 
 #: build/routes/main/content.js:73732
-#: build/routes/main/content.js:74557
+#: build/routes/main/content.js:74576
 msgid "QR code"
 msgstr "QR-Code"
 
 #. translators: %s: short link URL
 #: build/routes/main/content.js:73750
-#: build/routes/main/content.js:74296
+#: build/routes/main/content.js:74315
 #, js-format
 msgid "QR code for %s"
 msgstr "QR-Code für %s"
@@ -2954,11 +2954,11 @@ msgstr "Ziel antwortet nicht"
 msgid "Target fails (%d)"
 msgstr "Ziel fehlerhaft (%d)"
 
-#: build/routes/main/content.js:74361
+#: build/routes/main/content.js:74380
 msgid "Target fails"
 msgstr "Ziel fehlerhaft"
 
-#: build/routes/main/content.js:77337
+#: build/routes/main/content.js:77342
 msgid "Check external targets every week"
 msgstr "Externe Ziele jede Woche prüfen"
 
@@ -2994,11 +2994,11 @@ msgstr "Setzt rel=\"sponsored\", wie Suchmaschinen es für bezahlte und Affiliat
 msgid "Create and insert"
 msgstr "Anlegen und einfügen"
 
-#: build/routes/main/content.js:77607
+#: build/routes/main/content.js:77612
 msgid "Mark inserted links as sponsored"
 msgstr "Eingefügte Links als gesponsert kennzeichnen"
 
-#: build/routes/main/content.js:77611
+#: build/routes/main/content.js:77616
 msgid "Short links you insert with the Short link button of the block editor get rel=\"sponsored\", as search engines ask for paid and affiliate links. You can change it per link there."
 msgstr "Kurzlinks, die Sie mit dem Knopf „Kurzlink“ im Block-Editor einfügen, bekommen rel=\"sponsored\", wie Suchmaschinen es für bezahlte und Affiliate-Links verlangen. Dort können Sie es pro Link ändern."
 
@@ -3018,7 +3018,7 @@ msgstr "Sie wechselt zwischen mehreren Zielen, und ein Webserver kann sie nicht 
 msgid "Further targets of a short link, chosen at random by weight or in turn; null for one target."
 msgstr "Weitere Ziele eines Kurzlinks, zufällig nach Gewicht oder der Reihe nach gewählt; null für ein Ziel."
 
-#: build/routes/main/content.js:76746
+#: build/routes/main/content.js:76751
 msgid "Clicks per target"
 msgstr "Klicks pro Ziel"
 
@@ -3084,19 +3084,19 @@ msgstr "Tablet"
 msgid "Other"
 msgstr "Andere"
 
-#: build/routes/main/content.js:76763
+#: build/routes/main/content.js:76768
 msgid "Devices"
 msgstr "Geräte"
 
-#: build/routes/main/content.js:76772
+#: build/routes/main/content.js:76777
 msgid "Browsers"
 msgstr "Browser"
 
-#: build/routes/main/content.js:76783
+#: build/routes/main/content.js:76788
 msgid "Countries"
 msgstr "Länder"
 
-#: build/routes/main/content.js:76795
+#: build/routes/main/content.js:76800
 msgid "Countries show once a country source is chosen under Settings, Conditions."
 msgstr "Länder erscheinen, sobald unter Einstellungen, Bedingungen eine Quelle für das Land gewählt ist."
 
@@ -3227,8 +3227,8 @@ msgstr "Beitrag bearbeiten"
 
 #: fair-redirect.php:176
 #: build/routes/main/content.js:70444
-#: build/routes/main/content.js:76239
-#: build/routes/main/content.js:77980
+#: build/routes/main/content.js:76244
+#: build/routes/main/content.js:77985
 msgid "Broken links"
 msgstr "Defekte Links"
 
@@ -3246,7 +3246,7 @@ msgid "The weekly scan is under way. The list fills in as it goes."
 msgstr "Der wöchentliche Scan läuft. Die Liste füllt sich dabei."
 
 #: build/routes/main/content.js:70543
-#: build/routes/main/content.js:76077
+#: build/routes/main/content.js:76082
 msgid "No scan yet"
 msgstr "Noch kein Scan"
 
@@ -3262,15 +3262,15 @@ msgstr "Fair Redirect hat Ihre Inhalte noch nicht gelesen. Ein Scan findet Links
 msgid "Every link that was checked works. Links added later are checked by the next scan."
 msgstr "Jeder geprüfte Link funktioniert. Später hinzugefügte Links prüft der nächste Scan."
 
-#: build/routes/main/content.js:77329
+#: build/routes/main/content.js:77334
 msgid "Weekly checks"
 msgstr "Wöchentliche Prüfungen"
 
-#: build/routes/main/content.js:77330
+#: build/routes/main/content.js:77335
 msgid "Whether the URLs your redirects, short links and content lead to still answer."
 msgstr "Ob die URLs, zu denen Ihre Weiterleitungen, Kurzlinks und Inhalte führen, noch antworten."
 
-#: build/routes/main/content.js:77348
+#: build/routes/main/content.js:77353
 msgid "Scan links every week"
 msgstr "Links jede Woche scannen"
 
@@ -3314,20 +3314,20 @@ msgid_plural "%s links to other sites are not checked."
 msgstr[0] "%s Link zu einer anderen Website wird nicht geprüft."
 msgstr[1] "%s Links zu anderen Websites werden nicht geprüft."
 
-#: build/routes/main/content.js:77706
-#: build/routes/main/content.js:77723
+#: build/routes/main/content.js:77711
+#: build/routes/main/content.js:77728
 msgid "System information"
 msgstr "Systeminformationen"
 
-#: build/routes/main/content.js:77707
+#: build/routes/main/content.js:77712
 msgid "Copy it into a support request. It holds no passwords and no personal data."
 msgstr "Kopieren Sie sie in Ihre Support-Anfrage. Sie enthalten keine Passwörter und keine persönlichen Daten."
 
-#: build/routes/main/content.js:77894
+#: build/routes/main/content.js:77899
 msgid "Delete all data with the plugin?"
 msgstr "Alle Daten mit dem Plugin löschen?"
 
-#: build/routes/main/content.js:77902
+#: build/routes/main/content.js:77907
 msgid "Turn on deletion"
 msgstr "Löschen einschalten"
 
@@ -3337,35 +3337,35 @@ msgstr "Löschen einschalten"
 msgid "Default (%d)"
 msgstr "Standard (%d)"
 
-#: build/routes/main/content.js:76079
+#: build/routes/main/content.js:76084
 msgid "Scanned every week"
 msgstr "Wird jede Woche gescannt"
 
-#: build/routes/main/content.js:76079
+#: build/routes/main/content.js:76084
 msgid "The weekly scan is off"
 msgstr "Der wöchentliche Scan ist ausgeschaltet"
 
-#: build/routes/main/content.js:76295
+#: build/routes/main/content.js:76300
 msgid "The redirects and short links with the most hits."
 msgstr "Die Weiterleitungen und Kurzlinks mit den meisten Aufrufen."
 
 #. translators: %s: title of the row, or its URL
 #: build/routes/main/content.js:68959
-#: build/routes/main/content.js:74289
+#: build/routes/main/content.js:74308
 #, js-format
 msgid "Open %s in a new tab"
 msgstr "%s in neuem Tab öffnen"
 
-#: build/routes/main/content.js:74752
+#: build/routes/main/content.js:74757
 msgid "Quick add"
 msgstr "Schnell hinzufügen"
 
-#: build/routes/main/content.js:76259
+#: build/routes/main/content.js:76264
 msgid "Counting is off"
 msgstr "Zählung ist ausgeschaltet"
 
 #. translators: 1: number of hits, 2: percent mobile, 3: percent bots
-#: build/routes/main/content.js:76278
+#: build/routes/main/content.js:76283
 #, js-format
 msgid "%1$s hit in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
 msgid_plural "%1$s hits in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
@@ -3395,27 +3395,27 @@ msgstr[0] "Eintrag löschen"
 msgstr[1] "Einträge löschen"
 
 #. translators: %d: number of short links
-#: build/routes/main/content.js:74472
+#: build/routes/main/content.js:74491
 #, js-format
 msgid "Delete %d short link?"
 msgid_plural "Delete %d short links?"
 msgstr[0] "%d Kurzlink löschen?"
 msgstr[1] "%d Kurzlinks löschen?"
 
-#: build/routes/main/content.js:74493
+#: build/routes/main/content.js:74512
 msgid "Delete short link"
 msgid_plural "Delete short links"
 msgstr[0] "Kurzlink löschen"
 msgstr[1] "Kurzlinks löschen"
 
-#: build/routes/main/content.js:74498
+#: build/routes/main/content.js:74517
 msgid "Delete redirect"
 msgid_plural "Delete redirects"
 msgstr[0] "Weiterleitung löschen"
 msgstr[1] "Weiterleitungen löschen"
 
 #. translators: %d: number of short links
-#: build/routes/main/content.js:74807
+#: build/routes/main/content.js:74812
 #, js-format
 msgid "Move %d short link to a group"
 msgid_plural "Move %d short links to a group"
@@ -3444,19 +3444,19 @@ msgstr "Zustandsprüfung"
 msgid "Checks every redirect for loops, chains, missing or failing targets, ended schedules and pages it hides."
 msgstr "Prüft jede Weiterleitung auf Schleifen, Ketten, fehlende oder fehlerhafte Ziele, abgelaufene Zeitpläne und verdeckte Seiten."
 
-#: build/routes/main/content.js:75774
+#: build/routes/main/content.js:75779
 msgid "Import from file"
 msgstr "Aus Datei importieren"
 
-#: build/routes/main/content.js:76032
+#: build/routes/main/content.js:76037
 msgid "Import from plugins"
 msgstr "Aus Plugins importieren"
 
-#: build/routes/main/content.js:77341
+#: build/routes/main/content.js:77346
 msgid "Your server sends one request to each external target URL, without any visitor data. Targets that answer with an error show up in Tools, Health check. Off sends nothing; you can still check by hand there."
 msgstr "Ihr Server sendet eine Anfrage an jede externe Ziel-URL, ohne Daten von Besuchern. Ziele, die mit einem Fehler antworten, erscheinen unter Werkzeuge, Zustandsprüfung. Ausgeschaltet wird nichts gesendet; von Hand prüfen können Sie dort trotzdem."
 
-#: build/routes/main/content.js:76190
+#: build/routes/main/content.js:76195
 msgid "Open health check"
 msgstr "Zustandsprüfung öffnen"
 
@@ -3494,7 +3494,7 @@ msgstr "Ihre Website konnte ihre eigenen Seiten nicht öffnen."
 msgid "This is common on local test sites and usually works on a live site. Fair Redirect checked the links within this site from its own data instead. Redirects of other plugins are not seen, and some links may show as not found."
 msgstr "Das ist bei lokalen Testseiten häufig und klappt auf einer Live-Website meist. Fair Redirect hat die Links innerhalb dieser Website stattdessen aus den eigenen Daten geprüft. Weiterleitungen anderer Plugins werden nicht erkannt, und manche Links werden eventuell als nicht gefunden angezeigt."
 
-#: build/routes/main/content.js:77356
+#: build/routes/main/content.js:77361
 msgid "Also check links to other sites"
 msgstr "Auch Links zu anderen Websites prüfen"
 
@@ -3506,11 +3506,11 @@ msgstr "Links werden nur geprüft, wenn Sie auf Links scannen klicken. Schalten 
 msgid "Change in settings"
 msgstr "In den Einstellungen ändern"
 
-#: build/routes/main/content.js:77349
+#: build/routes/main/content.js:77354
 msgid "Reads posts, pages and menus for links and images and checks where they lead. Broken links show up on the Broken links tab. Off, you can still scan by hand there."
 msgstr "Liest Beiträge, Seiten und Menüs nach Links und Bildern aus und prüft, wohin sie führen. Defekte Links erscheinen im Tab „Defekte Links“. Ist es aus, können Sie dort trotzdem von Hand scannen."
 
-#: build/routes/main/content.js:77360
+#: build/routes/main/content.js:77365
 msgid "Slower: on every scan, weekly or by hand, your server sends one request to each linked site, without any visitor data."
 msgstr "Langsamer: Bei jedem Scan, wöchentlich oder von Hand, sendet Ihr Server eine Anfrage an jede verlinkte Website, ohne Besucherdaten."
 
@@ -3572,40 +3572,40 @@ msgstr "Das Ziel enthält ein Leerzeichen, und das hat eine URL nie. Nutzen Sie 
 
 #: build/routes/main/content.js:69731
 #: build/routes/main/content.js:72324
-#: build/routes/main/content.js:74236
+#: build/routes/main/content.js:74255
 msgid "Add https://"
 msgstr "https:// ergänzen"
 
-#: build/routes/main/content.js:77669
+#: build/routes/main/content.js:77674
 msgid "Administrator"
 msgstr "Administrator"
 
 #. translators: 1: old prefix, 2: new prefix
-#: build/routes/main/content.js:77102
+#: build/routes/main/content.js:77107
 #, js-format
 msgid "Short links moved from /%1$s/ to /%2$s/ in the settings."
 msgstr "Kurzlinks in den Einstellungen von /%1$s/ nach /%2$s/ verschoben."
 
 #. translators: 1: old prefix, 2: new prefix
-#: build/routes/main/content.js:77114
+#: build/routes/main/content.js:77119
 #, js-format
 msgid "Settings saved. Links with /%1$s/ now redirect to /%2$s/."
 msgstr "Einstellungen gespeichert. Links mit /%1$s/ leiten jetzt nach /%2$s/ weiter."
 
 #. translators: %s: error message
-#: build/routes/main/content.js:77127
+#: build/routes/main/content.js:77132
 #, js-format
 msgid "The short links moved, but the redirect for the old links was not created: %s"
 msgstr "Die Kurzlinks wurden verschoben, aber die Weiterleitung für die alten Links wurde nicht angelegt: %s"
 
 #. translators: %s: new prefix
-#: build/routes/main/content.js:77828
+#: build/routes/main/content.js:77833
 #, js-format
 msgid "Move short links to /%s/?"
 msgstr "Kurzlinks nach /%s/ verschieben?"
 
 #. translators: 1: number of short links, 2: old prefix, 3: new prefix
-#: build/routes/main/content.js:77833
+#: build/routes/main/content.js:77838
 #, js-format
 msgid "%1$d short link moves from /%2$s/ to /%3$s/. Printed QR codes, posts and shared links still use /%2$s/."
 msgid_plural "%1$d short links move from /%2$s/ to /%3$s/. Printed QR codes, posts and shared links still use /%2$s/."
@@ -3613,40 +3613,40 @@ msgstr[0] "%1$d Kurzlink zieht von /%2$s/ nach /%3$s/ um. Gedruckte QR-Codes, Be
 msgstr[1] "%1$d Kurzlinks ziehen von /%2$s/ nach /%3$s/ um. Gedruckte QR-Codes, Beiträge und geteilte Links nutzen weiter /%2$s/."
 
 #. translators: 1: old prefix, 2: new prefix
-#: build/routes/main/content.js:77844
+#: build/routes/main/content.js:77849
 #, js-format
 msgid "Every short link moves from /%1$s/ to /%2$s/. Printed QR codes, posts and shared links still use /%1$s/."
 msgstr "Jeder Kurzlink zieht von /%1$s/ nach /%2$s/ um. Gedruckte QR-Codes, Beiträge und geteilte Links nutzen weiter /%1$s/."
 
-#: build/routes/main/content.js:77851
+#: build/routes/main/content.js:77856
 msgid "Move short links"
 msgstr "Kurzlinks verschieben"
 
 #. translators: 1: old prefix, 2: new prefix
-#: build/routes/main/content.js:77864
+#: build/routes/main/content.js:77869
 #, js-format
 msgid "Redirect links with /%1$s/ to /%2$s/"
 msgstr "Links mit /%1$s/ nach /%2$s/ weiterleiten"
 
-#: build/routes/main/content.js:77871
+#: build/routes/main/content.js:77876
 msgid "One redirect in the Redirects list keeps the old links working."
 msgstr "Eine Weiterleitung in der Liste der Weiterleitungen sorgt dafür, dass die alten Links weiter funktionieren."
 
 #. translators: %s: old prefix
-#: build/routes/main/content.js:77876
+#: build/routes/main/content.js:77881
 #, js-format
 msgid "Links with /%s/ stop working and end on a 404 page."
 msgstr "Links mit /%s/ funktionieren nicht mehr und enden auf einer 404-Seite."
 
-#: build/routes/main/content.js:77750
+#: build/routes/main/content.js:77755
 msgid "On, deleting Fair Redirect removes its redirects, short links, 404 log, statistics and settings; off keeps them for a reinstall."
 msgstr "Eingeschaltet entfernt das Löschen von Fair Redirect seine Weiterleitungen, Kurzlinks, das 404-Protokoll, die Statistik und die Einstellungen; ausgeschaltet bleiben sie für eine Neuinstallation erhalten."
 
-#: build/routes/main/content.js:77898
+#: build/routes/main/content.js:77903
 msgid "When you delete Fair Redirect on the Plugins screen, its redirects, short links, 404 log, statistics and settings are removed for good. This takes effect when you save the settings."
 msgstr "Wenn Sie Fair Redirect unter „Plugins“ löschen, werden seine Weiterleitungen, Kurzlinks, das 404-Protokoll, die Statistik und die Einstellungen endgültig entfernt. Das gilt, sobald Sie die Einstellungen speichern."
 
-#: build/routes/main/content.js:77738
+#: build/routes/main/content.js:77743
 msgid "While Fair Redirect is deactivated, its redirects and short links do not work. To keep them without the plugin, export them for your web server under Tools, Export."
 msgstr "Solange Fair Redirect deaktiviert ist, funktionieren seine Weiterleitungen und Kurzlinks nicht. Um sie ohne das Plugin zu behalten, exportieren Sie sie unter Werkzeuge, Export für Ihren Webserver."
 
@@ -3687,13 +3687,13 @@ msgid "File import, %s"
 msgstr "Dateiimport, %s"
 
 #. translators: %s: file name
-#: build/routes/main/content.js:75851
+#: build/routes/main/content.js:75856
 #, js-format
 msgid "Undo the import of %s?"
 msgstr "Import von %s rückgängig machen?"
 
 #. translators: %s: number of redirects
-#: build/routes/main/content.js:75856
+#: build/routes/main/content.js:75861
 #, js-format
 msgid "Deletes the %s redirect this import created, with its statistics. Earlier imports stay."
 msgid_plural "Deletes the %s redirects this import created, with their statistics. Earlier imports stay."
@@ -3701,14 +3701,14 @@ msgstr[0] "Löscht die %s Weiterleitung, die dieser Import erstellt hat, samt ih
 msgstr[1] "Löscht die %s Weiterleitungen, die dieser Import erstellt hat, samt ihrer Statistiken. Frühere Importe bleiben."
 
 #. translators: %s: number of redirects
-#: build/routes/main/content.js:75880
+#: build/routes/main/content.js:75885
 #, js-format
 msgid "%s imported redirect deleted."
 msgid_plural "%s imported redirects deleted."
 msgstr[0] "%s importierte Weiterleitung gelöscht."
 msgstr[1] "%s importierte Weiterleitungen gelöscht."
 
-#: build/routes/main/content.js:75827
+#: build/routes/main/content.js:75832
 msgid "Show short links"
 msgstr "Kurzlinks anzeigen"
 
@@ -3809,24 +3809,16 @@ msgid_plural "%d redirects taken out of their groups."
 msgstr[0] "%d Weiterleitung aus ihrer Gruppe genommen."
 msgstr[1] "%d Weiterleitungen aus ihren Gruppen genommen."
 
-#: build/routes/main/content.js:74160
+#: build/routes/main/content.js:74179
 msgid "Short link saved."
 msgstr "Kurzlink gespeichert."
 
-#: build/routes/main/content.js:74160
+#: build/routes/main/content.js:74179
 msgid "Redirect saved."
 msgstr "Weiterleitung gespeichert."
 
 #. translators: %d: number of short links
-#: build/routes/main/content.js:74168
-#, js-format
-msgid "%d short link created."
-msgid_plural "%d short links created."
-msgstr[0] "%d Kurzlink erstellt."
-msgstr[1] "%d Kurzlinks erstellt."
-
-#. translators: %d: number of short links
-#: build/routes/main/content.js:74515
+#: build/routes/main/content.js:74534
 #, js-format
 msgid "%d short link deleted."
 msgid_plural "%d short links deleted."
@@ -3834,7 +3826,7 @@ msgstr[0] "%d Kurzlink gelöscht."
 msgstr[1] "%d Kurzlinks gelöscht."
 
 #. translators: %d: number of redirects
-#: build/routes/main/content.js:74524
+#: build/routes/main/content.js:74543
 #, js-format
 msgid "%d redirect deleted."
 msgid_plural "%d redirects deleted."
@@ -3849,7 +3841,7 @@ msgstr "Der defekte Link steht im ausgewählten Block."
 msgid "The broken link is not in the blocks of this post. It may sit in a field, a reusable block or a block that loads its content itself."
 msgstr "Der defekte Link steht nicht in den Blöcken dieses Beitrags. Er kann in einem Feld, einem wiederverwendbaren Block oder einem Block stehen, der seinen Inhalt selbst lädt."
 
-#: build/routes/main/content.js:77746
+#: build/routes/main/content.js:77751
 msgid "Delete data when the plugin is deleted"
 msgstr "Daten beim Löschen des Plugins entfernen"
 
@@ -3898,7 +3890,7 @@ msgid "Only this group."
 msgstr "Nur diese Gruppe."
 
 #: src/rest/class-tools-controller.php:224
-#: build/routes/main/content.js:76619
+#: build/routes/main/content.js:76624
 msgid "The date range is not valid. Choose a start day before the end day."
 msgstr "Der Zeitraum ist nicht gültig. Wählen Sie einen Starttag vor dem Endtag."
 
@@ -3940,104 +3932,104 @@ msgstr "%1$s Aufrufe von %2$s, Statistik öffnen"
 
 #: build/routes/main/content.js:72364
 #: build/routes/main/content.js:72941
-#: build/routes/main/content.js:76273
+#: build/routes/main/content.js:76278
 msgid "Open statistics"
 msgstr "Statistik öffnen"
 
-#: build/routes/main/content.js:76424
-#: build/routes/main/content.js:76451
+#: build/routes/main/content.js:76429
+#: build/routes/main/content.js:76456
 msgid "The statistics could not be loaded."
 msgstr "Die Statistik konnte nicht geladen werden."
 
-#: build/routes/main/content.js:76495
+#: build/routes/main/content.js:76500
 msgid "Last 7 days"
 msgstr "Letzte 7 Tage"
 
-#: build/routes/main/content.js:76496
+#: build/routes/main/content.js:76501
 msgid "Last 30 days"
 msgstr "Letzte 30 Tage"
 
-#: build/routes/main/content.js:76497
+#: build/routes/main/content.js:76502
 msgid "Last 90 days"
 msgstr "Letzte 90 Tage"
 
-#: build/routes/main/content.js:76498
+#: build/routes/main/content.js:76503
 msgid "Last month"
 msgstr "Letzter Monat"
 
-#: build/routes/main/content.js:76499
+#: build/routes/main/content.js:76504
 msgid "Custom range"
 msgstr "Eigener Zeitraum"
 
-#: build/routes/main/content.js:76554
+#: build/routes/main/content.js:76559
 msgid "Period"
 msgstr "Zeitraum"
 
-#: build/routes/main/content.js:76565
+#: build/routes/main/content.js:76570
 msgid "From"
 msgstr "Von"
 
-#: build/routes/main/content.js:76575
+#: build/routes/main/content.js:76580
 msgid "To"
 msgstr "Bis"
 
-#: build/routes/main/content.js:76589
+#: build/routes/main/content.js:76594
 msgid "All groups"
 msgstr "Alle Gruppen"
 
 #. translators: %s: short link or redirect source
-#: build/routes/main/content.js:76606
+#: build/routes/main/content.js:76611
 #, js-format
 msgid "Showing only %s."
 msgstr "Nur %s."
 
-#: build/routes/main/content.js:76615
+#: build/routes/main/content.js:76620
 msgid "Show all short links"
 msgstr "Alle Kurzlinks anzeigen"
 
-#: build/routes/main/content.js:76615
+#: build/routes/main/content.js:76620
 msgid "Show all redirects"
 msgstr "Alle Weiterleitungen anzeigen"
 
-#: build/routes/main/content.js:76623
+#: build/routes/main/content.js:76628
 msgid "Statistics are turned off, so nothing new is counted. Turn them on under Settings, Statistics."
 msgstr "Die Statistik ist ausgeschaltet, daher wird nichts Neues gezählt. Schalten Sie sie unter Einstellungen, Statistiken ein."
 
-#: build/routes/main/content.js:76655
+#: build/routes/main/content.js:76660
 msgid "Short links used"
 msgstr "Genutzte Kurzlinks"
 
-#: build/routes/main/content.js:76658
+#: build/routes/main/content.js:76663
 msgid "Redirects used"
 msgstr "Genutzte Weiterleitungen"
 
 #. translators: %s: number of links
-#: build/routes/main/content.js:76665
+#: build/routes/main/content.js:76670
 #, js-format
 msgid "of %s"
 msgstr "von %s"
 
 #. translators: %d: days the statistics are kept
-#: build/routes/main/content.js:76694
+#: build/routes/main/content.js:76699
 #, js-format
 msgid "Statistics are kept for %d day; earlier days show no numbers."
 msgid_plural "Statistics are kept for %d days; earlier days show no numbers."
 msgstr[0] "Die Statistik wird %d Tag lang aufbewahrt; frühere Tage zeigen keine Zahlen."
 msgstr[1] "Die Statistik wird %d Tage lang aufbewahrt; frühere Tage zeigen keine Zahlen."
 
-#: build/routes/main/content.js:76732
+#: build/routes/main/content.js:76737
 msgid "Their clicks show here once you create one."
 msgstr "Ihre Klicks erscheinen hier, sobald Sie einen erstellen."
 
-#: build/routes/main/content.js:76735
+#: build/routes/main/content.js:76740
 msgid "Their hits show here once you create one."
 msgstr "Ihre Aufrufe erscheinen hier, sobald Sie eine erstellen."
 
-#: build/routes/main/content.js:76747
+#: build/routes/main/content.js:76752
 msgid "Counted since the short link rotates, not per day."
 msgstr "Gezählt, seit der Kurzlink rotiert, nicht pro Tag."
 
-#: build/routes/main/content.js:76932
+#: build/routes/main/content.js:76937
 msgid "Nothing counted in this period."
 msgstr "In diesem Zeitraum wurde nichts gezählt."
 
@@ -4045,29 +4037,29 @@ msgstr "In diesem Zeitraum wurde nichts gezählt."
 msgid "When a visitor is redirected, the plugin counts the redirect per day and the address of the page the visitor came from, without its query string. Nothing that identifies a visitor is stored."
 msgstr "Wenn ein Besuch weitergeleitet wird, zählt das Plugin die Weiterleitung pro Tag und die Adresse der Seite, von der der Besuch kam, ohne URL-Parameter. Nichts, was Besucher identifiziert, wird gespeichert."
 
-#: build/routes/main/content.js:76810
-#: build/routes/main/content.js:76871
-#: build/routes/main/content.js:76894
+#: build/routes/main/content.js:76815
+#: build/routes/main/content.js:76876
+#: build/routes/main/content.js:76899
 msgid "Other pages"
 msgstr "Andere Seiten"
 
-#: build/routes/main/content.js:76830
+#: build/routes/main/content.js:76835
 msgid "Referring pages"
 msgstr "Verweisende Seiten"
 
-#: build/routes/main/content.js:76852
+#: build/routes/main/content.js:76857
 msgid "No page has linked here in this period, or visitors came directly."
 msgstr "In diesem Zeitraum hat keine Seite hierher verlinkt, oder Besucher kamen direkt."
 
-#: build/routes/main/content.js:76864
+#: build/routes/main/content.js:76869
 msgid "Page"
 msgstr "Seite"
 
-#: build/routes/main/content.js:76891
+#: build/routes/main/content.js:76896
 msgid "Site"
 msgstr "Website"
 
-#: build/routes/main/content.js:76831
+#: build/routes/main/content.js:76836
 msgid "The pages visitors came from, without their query string. For other sites browsers often send only the domain. At most 200 pages per link are kept; more count as other pages."
 msgstr "Die Seiten, von denen Besucher kamen, ohne URL-Parameter. Bei anderen Websites senden Browser oft nur die Domain. Höchstens 200 Seiten pro Link werden gespeichert; weitere zählen als andere Seiten."
 
@@ -4114,30 +4106,44 @@ msgstr "Tour beenden"
 msgid "Next"
 msgstr "Weiter"
 
-#: build/routes/main/content.js:76085
+#: build/routes/main/content.js:76090
 msgid "What Fair Redirect watches on this site: redirects, 404 errors, broken links and short links. Each number opens its tab."
 msgstr "Was Fair Redirect auf dieser Website im Blick hat: Weiterleitungen, 404-Fehler, defekte Links und Kurzlinks. Jede Zahl öffnet ihren Tab."
 
-#: build/routes/main/content.js:76093
+#: build/routes/main/content.js:76098
 msgid "Send an old URL to a new one. When the URL of a post or page changes, Fair Redirect adds the redirect itself."
 msgstr "Leiten Sie eine alte URL auf eine neue weiter. Ändert sich die URL eines Beitrags oder einer Seite, legt Fair Redirect die Weiterleitung selbst an."
 
-#: build/routes/main/content.js:76101
+#: build/routes/main/content.js:76106
 msgid "URLs visitors did not find. Turn one into a redirect with one click."
 msgstr "URLs, die Besucher nicht gefunden haben. Machen Sie mit einem Klick eine Weiterleitung daraus."
 
-#: build/routes/main/content.js:76109
+#: build/routes/main/content.js:76114
 msgid "Short links that count every click. The statistics show which pages the clicks come from."
 msgstr "Kurzlinks, die jeden Klick zählen. Die Statistiken zeigen, von welchen Seiten die Klicks kommen."
 
-#: build/routes/main/content.js:76117
+#: build/routes/main/content.js:76122
 msgid "Import redirects from another plugin, export them for the web server, or find out why a URL redirects."
 msgstr "Importieren Sie Weiterleitungen aus einem anderen Plugin, exportieren Sie sie für den Webserver oder finden Sie heraus, warum eine URL weiterleitet."
 
-#: build/routes/main/content.js:76955
+#: build/routes/main/content.js:76960
 msgid "Show"
 msgstr "Anzeigen"
 
 #: build/routes/main/content.js:69414
 msgid "Posts and pages could not be searched."
 msgstr "Beiträge und Seiten konnten nicht durchsucht werden."
+
+#: build/routes/main/content.js:74185
+msgid "Short link created."
+msgstr "Kurzlink erstellt."
+
+#: build/routes/main/content.js:74189
+msgid "Copy"
+msgstr "Kopieren"
+
+#. translators: %s: the full short link URL
+#: build/routes/main/content.js:74154
+#, js-format
+msgid "Copying is not possible here. Select the link and copy it: %s"
+msgstr "Kopieren ist hier nicht möglich. Markieren Sie den Link und kopieren Sie ihn: %s"

@@ -55,7 +55,8 @@ class Test_Onboarding extends WP_UnitTestCase {
 		Onboarding::detect();
 		$html = $this->notice();
 		$this->assertStringContainsString( 'Simple 301 Redirects: 2 redirects', $html );
-		$this->assertStringContainsString( 'name="action" value="fair_redirect_onboarding"', $html );
+		// Any attribute order: the WordPress beta prints them differently (#170).
+		$this->assertMatchesRegularExpression( '/<input(?=[^>]*\\bname="action")(?=[^>]*\\bvalue="fair_redirect_onboarding")[^>]*>/', $html );
 		$this->assertStringContainsString( 'Import redirects', $html );
 	}
 
