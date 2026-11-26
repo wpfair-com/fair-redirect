@@ -278,6 +278,29 @@ export function RedirectList( {
 	// Short links created in this visit of the list, newest first (#114).
 	const [ fresh, setFresh ] = useState< number[] >( [] );
 
+	// The row menu and the snackbar after creating a short link (#167) copy the same way.
+	const copyLink = async ( url: string ) => {
+		try {
+			// Without a secure context or with the permission denied there is no clipboard (#167 review).
+			await navigator.clipboard.writeText( url );
+			createSuccessNotice( __( 'Link copied.', 'fair-redirect' ), {
+				type: 'snackbar',
+			} );
+		} catch {
+			// A notice that stays, so the link can be selected and copied by hand.
+			createErrorNotice(
+				sprintf(
+					/* translators: %s: the full short link URL */
+					__(
+						'Copying is not possible here. Select the link and copy it: %s',
+						'fair-redirect'
+					),
+					url
+				)
+			);
+		}
+	};
+
 	const saved = ( row: Redirect, created: boolean ) => {
 		// A new short link stays on top with a badge until the user sorts or reloads (#114): sorted by clicks
 		// it would land at the bottom, often on a later page.
@@ -306,28 +329,30 @@ export function RedirectList( {
 			);
 			return;
 		}
+		// The one thing to do with a new short link is to share it, so Copy takes the place of Undo (#167).
+		if ( isShort ) {
+			createSuccessNotice( __( 'Short link created.', 'fair-redirect' ), {
+				type: 'snackbar',
+				actions: [
+					{
+						label: __( 'Copy', 'fair-redirect' ),
+						onClick: () => copyLink( row.source_url ),
+					},
+				],
+			} );
+			return;
+		}
 		createSuccessNotice(
-			isShort
-				? sprintf(
-						/* translators: %d: number of short links */
-						_n(
-							'%d short link created.',
-							'%d short links created.',
-							1,
-							'fair-redirect'
-						),
-						1
-					)
-				: sprintf(
-						/* translators: %d: number of redirects */
-						_n(
-							'%d redirect created.',
-							'%d redirects created.',
-							1,
-							'fair-redirect'
-						),
-						1
-					),
+			sprintf(
+				/* translators: %d: number of redirects */
+				_n(
+					'%d redirect created.',
+					'%d redirects created.',
+					1,
+					'fair-redirect'
+				),
+				1
+			),
 			{
 				type: 'snackbar',
 				actions: [
@@ -338,9 +363,6 @@ export function RedirectList( {
 								await api.batch( 'delete', [ row.id ] );
 								setItems( ( list ) =>
 									list.filter( ( r ) => r.id !== row.id )
-								);
-								setFresh( ( ids ) =>
-									ids.filter( ( id ) => id !== row.id )
 								);
 								onChanged?.();
 							} catch ( e ) {
@@ -804,23 +826,8 @@ export function RedirectList( {
 						id: 'copy',
 						label: __( 'Copy link', 'fair-redirect' ),
 						icon: copy,
-						callback: ( [ item ]: Redirect[] ) => {
-							navigator.clipboard
-								.writeText( item.source_url )
-								.then(
-									() =>
-										createSuccessNotice(
-											__(
-												'Link copied.',
-												'fair-redirect'
-											),
-											{
-												type: 'snackbar',
-											}
-										),
-									() => {}
-								);
-						},
+						callback: ( [ item ]: Redirect[] ) =>
+							copyLink( item.source_url ),
 					},
 				]
 			: [
