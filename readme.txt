@@ -134,6 +134,7 @@ No IP addresses are stored. Nothing identifies a visitor.
 * Added: import from 27 plugins, CSV and JSON; export to CSV, JSON, Apache and Nginx.
 * Added: WP-CLI commands and REST API.
 * Added: system information for support on the Settings tab and in Site Health.
+* Added: Copy in the message after creating a short link.
 * Added: links to a Settings group jump to it on every screen width; the post search in the redirect drawer shows titles with special characters and offers a retry when it fails.
 * Translations: German (informal and formal), Spanish, French, Italian, Dutch, Brazilian Portuguese, Japanese, Polish and Russian, inside the plugin.
 

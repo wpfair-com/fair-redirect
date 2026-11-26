@@ -13,7 +13,7 @@ import type { APIFetchOptions } from '@wordpress/api-fetch';
 import { dispatch, select } from '@wordpress/data';
 import { store as preferencesStore } from '@wordpress/preferences';
 import { store as noticesStore } from '@wordpress/notices';
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { stage as Main } from '../routes/main/stage';
 import { clearCache } from '../src/patterns';
 import { shortUrl } from '../routes/main/trace';
@@ -2105,6 +2105,67 @@ test( 'a new short link shows on top with a badge, the preview uses hyphens like
 	expect( rows()[ 0 ].textContent ).toContain( 'New' );
 	expect( rows()[ 1 ].textContent ).toContain( '/go/partner' );
 	expect( rows()[ 1 ].textContent ).not.toContain( 'New' );
+} );
+
+test( 'a new short link offers Copy in its snackbar, copied like from the row menu (#167)', async () => {
+	const writeText = vi.fn().mockResolvedValue( undefined );
+	Object.assign( navigator, { clipboard: { writeText } } );
+	redirects = [
+		row( {
+			id: 2,
+			kind: 'short',
+			source: '/go/partner',
+			source_url: 'http://example.org/go/partner',
+		} ),
+	];
+	open( 'links' );
+	await screen.findAllByRole( 'button', { name: '/go/partner' } );
+	fireEvent.click(
+		screen.getAllByRole( 'button', { name: 'Create short link' } )[ 0 ]
+	);
+	const drawer = await screen.findByRole( 'dialog' );
+	fireEvent.change(
+		within( drawer ).getByRole( 'textbox', { name: 'Name' } ),
+		{ target: { value: 'offer' } }
+	);
+	fireEvent.change(
+		within( drawer ).getByRole( 'textbox', { name: 'Target URL' } ),
+		{ target: { value: 'https://example.org/offer' } }
+	);
+	const save = within( drawer ).getAllByRole( 'button', {
+		name: 'Create short link',
+	} );
+	fireEvent.click( save[ save.length - 1 ] );
+	await waitFor( () =>
+		expect( snackbars() ).toContain( 'Short link created.' )
+	);
+	const notice = select( noticesStore )
+		.getNotices()
+		.filter( ( n ) => n.content === 'Short link created.' )
+		.pop()!;
+	// One action, Copy (design.md: one action per notice); it copies the full short URL.
+	expect( notice.actions.map( ( a ) => a.label ) ).toEqual( [ 'Copy' ] );
+	await act( async () => {
+		await ( notice.actions[ 0 ].onClick as () => Promise< void > )();
+	} );
+	expect( writeText ).toHaveBeenLastCalledWith( redirects[ 0 ].source_url );
+	expect( snackbars() ).toContain( 'Link copied.' );
+
+	// The row menu copies through the same helper.
+	const line = screen
+		.getAllByRole( 'button', { name: '/go/partner' } )[ 0 ]
+		.closest( 'tr' )!;
+	fireEvent.click(
+		within( line ).getByRole( 'button', { name: 'Actions' } )
+	);
+	fireEvent.click(
+		await screen.findByRole( 'menuitem', { name: 'Copy link' } )
+	);
+	await waitFor( () =>
+		expect( writeText ).toHaveBeenLastCalledWith(
+			'http://example.org/go/partner'
+		)
+	);
 } );
 
 test( 'a regex redirect has no trailing slash switch and a hint without ^/ (#117)', async () => {
