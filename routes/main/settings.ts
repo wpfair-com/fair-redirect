@@ -153,6 +153,16 @@ export async function saveSettings( settings: Settings ): Promise< Settings > {
 	return fromStored( response.fair_redirect_settings );
 }
 
+/** Why the server refuses a short link prefix (a protected path, a page), or an empty string (#179). */
+export async function checkPrefix( prefix: string ): Promise< string > {
+	const response = await apiFetch< { message: string } >( {
+		path: `/fair-redirect/v1/settings/prefix?prefix=${ encodeURIComponent(
+			prefix
+		) }`,
+	} );
+	return response.message;
+}
+
 /** Number of settings that differ between the draft and the saved state. */
 export const countChanges = ( saved: Settings, draft: Settings ): number =>
 	( Object.keys( draft ) as ( keyof Settings )[] ).filter(
