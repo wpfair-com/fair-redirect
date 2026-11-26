@@ -3703,3 +3703,33 @@ msgstr "Поддержка"
 #, js-format
 msgid "Tracing redirects, %d min"
 msgstr "Отслеживание перенаправлений, %d мин."
+
+msgid "No post or page is chosen. Search for one and pick it in the list, or enter a URL."
+msgstr "Запись или страница не выбрана. Найдите её и выберите в списке или введите URL."
+
+msgid "Create the redirects even when the target is a path of this site that does not exist."
+msgstr "Создать перенаправления, даже если цель — путь этого сайта, которого не существует."
+
+#. translators: %s: path of this site, such as /new-page
+#, php-format
+msgid "%s does not exist on this site, so visitors would land on an error page. Pick a post or page in the list, or create the redirect anyway."
+msgstr "%s нет на этом сайте, поэтому посетители попали бы на страницу ошибки. Выберите запись или страницу в списке или всё равно создайте перенаправление."
+
+msgid "Create anyway"
+msgstr "Всё равно создать"
+
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry ignored."
+msgid_plural "%d entries ignored."
+msgstr[0] "%d запись проигнорирована."
+msgstr[1] "%d записи проигнорированы."
+msgstr[2] "%d записей проигнорировано."
+
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry marked as open."
+msgid_plural "%d entries marked as open."
+msgstr[0] "%d запись отмечена как открытая."
+msgstr[1] "%d записи отмечены как открытые."
+msgstr[2] "%d записей отмечено как открытые."
