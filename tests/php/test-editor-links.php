@@ -56,6 +56,7 @@ class Test_Editor_Links extends WP_UnitTestCase {
 		$data = wp_scripts()->get_data( 'fair-redirect-link-jump', 'data' );
 		$this->assertStringContainsString( '"url":"http://example.org/lost-page/"', $data );
 		$this->assertStringContainsString( '"found":"The broken link is in the selected block."', $data );
+		$this->assertStringContainsString( '"named":"The broken link \\"%s\\" is in the selected block."', $data );
 	}
 
 	public function test_the_classic_editor_gets_the_jump_with_the_post_and_its_permalink(): void {
