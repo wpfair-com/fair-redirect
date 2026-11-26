@@ -229,8 +229,10 @@ export function ErrorList( {
 				),
 				selected.length
 			),
-			description: __(
+			description: _n(
+				'The entry leaves the log. If the URL fails again, it comes back.',
 				'The entries leave the log. If the URLs fail again, they come back.',
+				selected.length,
 				'fair-redirect'
 			),
 			confirmLabel: _n(

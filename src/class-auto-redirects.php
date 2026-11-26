@@ -527,7 +527,8 @@ class Auto_Redirects {
 	/**
 	 * Deletes the automatic redirects of one change; other redirects among the IDs stay. WordPress keeps the
 	 * old slug of a post in `_wp_old_slug` and redirects from it itself (wp_old_slug_redirect()), so the
-	 * old URL would still lead to the post; that slug goes too, and the old URL answers 404 (#109).
+	 * old URL would still lead to the post; that slug goes too, and the old URL answers 404 (#109). That
+	 * edits the post, so a redirect to a post the current user may not edit stays (#183).
 	 *
 	 * @param int[]              $ids   Redirect IDs from the notice.
 	 * @param array<int, string> $slugs Old slug per redirect ID, as the notice remembered it.
@@ -538,6 +539,9 @@ class Auto_Redirects {
 		foreach ( array_filter( array_map( 'intval', $ids ) ) as $id ) {
 			$row = Redirect_Store::get( $id );
 			if ( $row && 'auto' === $row['origin'] ) {
+				if ( 'post' === $row['target_type'] && ! current_user_can( 'edit_post', (int) $row['target_id'] ) ) {
+					continue;
+				}
 				$auto[] = $id;
 				if ( 'post' === $row['target_type'] ) {
 					if ( isset( $slugs[ $id ] ) ) {

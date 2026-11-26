@@ -47,7 +47,8 @@ class Health {
 	}
 
 	/**
-	 * Whether a path of this site shows content (front page, a post or a term archive) rather than a 404.
+	 * Whether a path of this site shows content (front page, a post, a term archive, or a feed, search,
+	 * author or date archive of WordPress) rather than a 404.
 	 *
 	 * @param string $path Clean path.
 	 */
@@ -65,6 +66,53 @@ class Health {
 			if ( $term && untrailingslashit( Path::split( (string) get_term_link( $term ) )['path'] ) === untrailingslashit( $path ) ) {
 				return true;
 			}
+		}
+		return self::archive( $path );
+	}
+
+	/**
+	 * Whether a path is a feed, search, author or date archive by WordPress' rewrite rules (#183). Like
+	 * WordPress, an author archive needs the author, a date archive a published post on that date, and a
+	 * page beyond the first posts on that page.
+	 *
+	 * @param string $path Clean path.
+	 */
+	private static function archive( string $path ): bool {
+		global $wp_rewrite;
+		$request = trim( $path, '/' );
+		foreach ( (array) $wp_rewrite->wp_rewrite_rules() as $match => $query ) {
+			if ( ! preg_match( "#^$match#", $request, $matches ) ) {
+				continue;
+			}
+			// The first rule that matches decides, as in WP::parse_request().
+			parse_str( \WP_MatchesMapRegex::apply( (string) preg_replace( '!^.+\?!', '', $query ), $matches ), $vars );
+			// A post or page that url_to_postid() did not find, such as /2026/11/missing-post/.
+			if ( array_intersect_key( $vars, array_flip( array( 'name', 'pagename', 'p', 'page_id', 'attachment' ) ) ) ) {
+				return false;
+			}
+			if ( isset( $vars['feed'] ) ) {
+				return true;
+			}
+			if ( isset( $vars['author_name'] ) && ! get_user_by( 'slug', $vars['author_name'] ) ) {
+				return false;
+			}
+			// Page 1 of a search or of an author shows without posts; a later page or a date archive needs
+			// posts on that page, as in WP::handle_404().
+			$paged = (int) ( $vars['paged'] ?? 1 );
+			if ( $paged < 2 && ( isset( $vars['s'] ) || isset( $vars['author_name'] ) ) ) {
+				return true;
+			}
+			if ( isset( $vars['s'] ) || isset( $vars['author_name'] ) || isset( $vars['year'] ) ) {
+				$keys = array( 's', 'author_name', 'year', 'monthnum', 'day', 'paged' );
+				return (bool) get_posts(
+					array_intersect_key( $vars, array_flip( $keys ) ) + array(
+						'post_type'      => isset( $vars['s'] ) ? 'any' : 'post',
+						'fields'         => 'ids',
+						'posts_per_page' => (int) get_option( 'posts_per_page' ),
+					)
+				);
+			}
+			return false;
 		}
 		return false;
 	}

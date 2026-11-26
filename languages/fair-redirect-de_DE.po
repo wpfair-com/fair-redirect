@@ -1781,9 +1781,6 @@ msgid_plural "Delete %d entries?"
 msgstr[0] "%d Eintrag löschen?"
 msgstr[1] "%d Einträge löschen?"
 
-msgid "The entries leave the log. If the URLs fail again, they come back."
-msgstr "Die Einträge verschwinden aus dem Protokoll. Wenn die URLs wieder fehlschlagen, kommen sie zurück."
-
 msgid "Delete entry"
 msgid_plural "Delete entries"
 msgstr[0] "Eintrag löschen"
@@ -2797,9 +2794,6 @@ msgid_plural "Delete %d redirects?"
 msgstr[0] "%d Weiterleitung löschen?"
 msgstr[1] "%d Weiterleitungen löschen?"
 
-msgid "The URLs stop redirecting and their statistics are deleted. Export first if you may need them again."
-msgstr "Die URLs leiten nicht mehr weiter und ihre Statistiken werden gelöscht. Exportiere vorher, falls du sie wieder brauchst."
-
 msgid "Delete short link"
 msgid_plural "Delete short links"
 msgstr[0] "Kurzlink löschen"
@@ -3672,3 +3666,16 @@ msgid "%d entry marked as open."
 msgid_plural "%d entries marked as open."
 msgstr[0] "%d Eintrag als offen markiert."
 msgstr[1] "%d Einträge als offen markiert."
+
+msgid "The entry leaves the log. If the URL fails again, it comes back."
+msgid_plural "The entries leave the log. If the URLs fail again, they come back."
+msgstr[0] "Der Eintrag verschwindet aus dem Protokoll. Wenn die URL wieder fehlschlägt, kommt er zurück."
+msgstr[1] "Die Einträge verschwinden aus dem Protokoll. Wenn die URLs wieder fehlschlagen, kommen sie zurück."
+
+msgid "Optional. Groups sort short links, for example by campaign or channel."
+msgstr "Optional. Gruppen ordnen Kurzlinks, zum Beispiel nach Kampagne oder Kanal."
+
+msgid "The URL stops redirecting and its statistics are deleted. Export first if you may need them again."
+msgid_plural "The URLs stop redirecting and their statistics are deleted. Export first if you may need them again."
+msgstr[0] "Die URL leitet nicht mehr weiter und ihre Statistiken werden gelöscht. Exportiere vorher, falls du sie wieder brauchst."
+msgstr[1] "Die URLs leiten nicht mehr weiter und ihre Statistiken werden gelöscht. Exportiere vorher, falls du sie wieder brauchst."

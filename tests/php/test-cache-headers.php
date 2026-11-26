@@ -6,8 +6,10 @@
  * @package Fair\Redirect
  */
 
+use Fair\Redirect\Health;
 use Fair\Redirect\Matcher;
 use Fair\Redirect\Redirect_Store;
+use Fair\Redirect\Redirector;
 
 /**
  * Tests for Matcher::varies() and the `$varies` argument of Matcher::find().
@@ -200,5 +202,32 @@ class Test_Cache_Headers extends WP_UnitTestCase {
 		$this->assertSame( array( array(), true ), $this->varies( '/limited' ) );
 		$this->assertSame( array( null, true ), $this->varies( '/over' ), 'Ended: the fallback answers from now on.' );
 		$this->assertSame( array( array(), true ), $this->varies( '/go/spin' ) );
+	}
+
+	public function test_a_plain_redirect_from_a_404_drops_the_no_cache_headers_of_the_404(): void {
+		$this->set_permalink_structure( '/%postname%/' );
+		$this->add( array( 'source' => '/gone-page' ) );
+		$this->add(
+			array(
+				'source'  => '/gone-soon',
+				'ends_at' => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ),
+			)
+		);
+		$this->go_to( '/gone-page/' );
+		$this->assertTrue( is_404() );
+		$varies       = null;
+		$timed_varies = null;
+		$plain        = Matcher::find( '/gone-page', Health::visitor( array( 'not_found' => true ) ), array(), $varies );
+		$this->assertTrue( Redirector::cacheable_404( $plain, $varies ) );
+		// An answer that changes with the time stays uncached (#103), and so do 410 and logged-in visitors.
+		$timed = Matcher::find( '/gone-soon', Health::visitor( array( 'not_found' => true ) ), array(), $timed_varies );
+		$this->assertFalse( Redirector::cacheable_404( $timed, $timed_varies ) );
+		$this->assertFalse( Redirector::cacheable_404( array( 'url' => '' ) + $plain, null ) );
+		wp_set_current_user( self::factory()->user->create() );
+		$this->assertFalse( Redirector::cacheable_404( $plain, null ) );
+		// A redirect from a page that exists: WordPress sent no 404 headers to drop.
+		wp_set_current_user( 0 );
+		$this->go_to( '/' );
+		$this->assertFalse( Redirector::cacheable_404( $plain, null ) );
 	}
 }

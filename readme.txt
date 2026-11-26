@@ -144,6 +144,11 @@ No IP addresses are stored. Nothing identifies a visitor.
 * Added: redirects and 404 log entries for missing files in the uploads folder, where the web server passes them to WordPress.
 * Added: the 404 and Broken links drawers say before saving when a target does not exist; Ignore in the 404 log can be undone.
 * Added: a post or page as target is chosen from a list; a failed quick add says why at its row and offers to edit the existing redirect; new redirects stay on top, marked New.
+* Fixed: a plain redirect from a URL that does not exist can be cached again; WordPress' no-cache headers of the 404 no longer go out with it.
+* Fixed: no false "does not exist" warning for feeds, searches, author and date archives when the site cannot reach itself.
+* Fixed: "Remove redirect" leaves the redirect of a post the user may not edit alone.
+* Fixed: in Broken links the icon after a link opens the link itself; the link text still opens the editor.
+* Fixed: wording of the group help for short links and of the delete dialogs for a single item.
 * Translations: German (informal and formal), Spanish, French, Italian, Dutch, Brazilian Portuguese, Japanese, Polish and Russian, inside the plugin, including the table controls, filters and dialogs of the admin screens.
 
 Full history: https://github.com/wpfair-com/fair-redirect/releases

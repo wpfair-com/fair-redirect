@@ -1769,9 +1769,6 @@ msgid "Delete %d entry?"
 msgid_plural "Delete %d entries?"
 msgstr[0] "%d 件の項目を削除しますか?"
 
-msgid "The entries leave the log. If the URLs fail again, they come back."
-msgstr "項目はログから削除されます。URL で再びエラーが発生すると、また表示されます。"
-
 msgid "Delete entry"
 msgid_plural "Delete entries"
 msgstr[0] "項目を削除"
@@ -2759,9 +2756,6 @@ msgid "Delete %d redirect?"
 msgid_plural "Delete %d redirects?"
 msgstr[0] "%d 件のリダイレクトを削除しますか?"
 
-msgid "The URLs stop redirecting and their statistics are deleted. Export first if you may need them again."
-msgstr "これらの URL はリダイレクトしなくなり、統計も削除されます。再び必要になる可能性がある場合は、先にエクスポートしてください。"
-
 msgid "Delete short link"
 msgid_plural "Delete short links"
 msgstr[0] "短縮リンクを削除"
@@ -3611,3 +3605,14 @@ msgstr[0] "%d 件の項目を無視しました。"
 msgid "%d entry marked as open."
 msgid_plural "%d entries marked as open."
 msgstr[0] "%d 件の項目を未対応にしました。"
+
+msgid "The entry leaves the log. If the URL fails again, it comes back."
+msgid_plural "The entries leave the log. If the URLs fail again, they come back."
+msgstr[0] "項目はログから削除されます。URL で再びエラーが発生すると、また表示されます。"
+
+msgid "Optional. Groups sort short links, for example by campaign or channel."
+msgstr "任意。グループで短縮リンクを整理できます (例: キャンペーン別、チャネル別)。"
+
+msgid "The URL stops redirecting and its statistics are deleted. Export first if you may need them again."
+msgid_plural "The URLs stop redirecting and their statistics are deleted. Export first if you may need them again."
+msgstr[0] "URL はリダイレクトしなくなり、統計も削除されます。再び必要になる可能性がある場合は、先にエクスポートしてください。"

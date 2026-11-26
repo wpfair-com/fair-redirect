@@ -738,8 +738,10 @@ export function RedirectList( {
 						),
 						selected.length
 					),
-			description: __(
+			description: _n(
+				'The URL stops redirecting and its statistics are deleted. Export first if you may need them again.',
 				'The URLs stop redirecting and their statistics are deleted. Export first if you may need them again.',
+				selected.length,
 				'fair-redirect'
 			),
 			confirmLabel: isShort
@@ -1213,6 +1215,7 @@ export function RedirectList( {
 				} }
 			>
 				<GroupInput
+					short={ isShort }
 					value={ group }
 					onChange={ setGroup }
 					groups={ groups.map( ( g ) => g.value ) }

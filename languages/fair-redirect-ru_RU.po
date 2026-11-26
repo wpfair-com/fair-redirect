@@ -1793,9 +1793,6 @@ msgstr[0] "Удалить %d запись?"
 msgstr[1] "Удалить %d записи?"
 msgstr[2] "Удалить %d записей?"
 
-msgid "The entries leave the log. If the URLs fail again, they come back."
-msgstr "Записи исчезнут из журнала. Если URL снова не откроются, они вернутся."
-
 msgid "Delete entry"
 msgid_plural "Delete entries"
 msgstr[0] "Удалить запись"
@@ -2835,9 +2832,6 @@ msgstr[0] "Удалить %d перенаправление?"
 msgstr[1] "Удалить %d перенаправления?"
 msgstr[2] "Удалить %d перенаправлений?"
 
-msgid "The URLs stop redirecting and their statistics are deleted. Export first if you may need them again."
-msgstr "URL перестанут перенаправлять, а их статистика будет удалена. Если она может понадобиться, сначала выполните экспорт."
-
 msgid "Delete short link"
 msgid_plural "Delete short links"
 msgstr[0] "Удалить короткую ссылку"
@@ -3733,3 +3727,18 @@ msgid_plural "%d entries marked as open."
 msgstr[0] "%d запись отмечена как открытая."
 msgstr[1] "%d записи отмечены как открытые."
 msgstr[2] "%d записей отмечено как открытые."
+
+msgid "The entry leaves the log. If the URL fails again, it comes back."
+msgid_plural "The entries leave the log. If the URLs fail again, they come back."
+msgstr[0] "Запись исчезнет из журнала. Если URL снова не откроется, она вернётся."
+msgstr[1] "Записи исчезнут из журнала. Если URL снова не откроются, они вернутся."
+msgstr[2] "Записи исчезнут из журнала. Если URL снова не откроются, они вернутся."
+
+msgid "Optional. Groups sort short links, for example by campaign or channel."
+msgstr "Необязательно. Группы упорядочивают короткие ссылки, например по кампании или каналу."
+
+msgid "The URL stops redirecting and its statistics are deleted. Export first if you may need them again."
+msgid_plural "The URLs stop redirecting and their statistics are deleted. Export first if you may need them again."
+msgstr[0] "URL перестанет перенаправлять, а его статистика будет удалена. Если она может понадобиться, сначала выполните экспорт."
+msgstr[1] "URL перестанут перенаправлять, а их статистика будет удалена. Если она может понадобиться, сначала выполните экспорт."
+msgstr[2] "URL перестанут перенаправлять, а их статистика будет удалена. Если она может понадобиться, сначала выполните экспорт."

@@ -24,6 +24,7 @@ import {
 	formatNumber,
 	ListView,
 	Panel,
+	RowTitle,
 	useCached,
 	useGoToTab,
 } from '../../src/patterns';
@@ -282,7 +283,20 @@ export function BrokenLinks( {
 			enableGlobalSearch: true,
 			render: ( { item } ) => (
 				<Stack direction="column" gap="xs">
-					<EditLink item={ item }>
+					{ /* The title opens the post with the link, the icon the link itself (#183). */ }
+					<RowTitle
+						onOpen={
+							item.found_in.edit_url
+								? () =>
+										window.open(
+											editUrl( item ),
+											'_blank',
+											'noopener'
+										)
+								: undefined
+						}
+						href={ item.url }
+					>
 						<span className="fair-code">{ item.url }</span>
 						{ /* Only a real link says which post it edits. */ }
 						{ item.found_in.edit_url && (
@@ -296,7 +310,7 @@ export function BrokenLinks( {
 									) }
 							</VisuallyHidden>
 						) }
-					</EditLink>
+					</RowTitle>
 					{ item.text && (
 						<Text variant="body-sm" className="fair-muted">
 							{ item.kind === 'image'
