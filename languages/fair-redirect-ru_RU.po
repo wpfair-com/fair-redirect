@@ -274,61 +274,61 @@ msgstr "Только если страница не существует"
 msgid "Yes"
 msgstr "Да"
 
-#: src/class-editor-links.php:82
-#: src/class-editor-links.php:114
+#: src/class-editor-links.php:145
+#: src/class-editor-links.php:177
 #: build/routes/main/content.js:72351
 #: build/routes/main/content.js:74295
 #: build/routes/main/content.js:76509
 msgid "Short link"
 msgstr "Короткая ссылка"
 
-#: src/class-editor-links.php:83
+#: src/class-editor-links.php:146
 msgid "Insert a short link"
 msgstr "Вставить короткую ссылку"
 
-#: src/class-editor-links.php:84
+#: src/class-editor-links.php:147
 msgid "Search short links"
 msgstr "Искать короткие ссылки"
 
-#: src/class-editor-links.php:85
+#: src/class-editor-links.php:148
 msgid "No short link found. Create one below."
 msgstr "Короткая ссылка не найдена. Создайте её ниже."
 
-#: src/class-editor-links.php:86
+#: src/class-editor-links.php:149
 msgid "New short link"
 msgstr "Новая короткая ссылка"
 
-#: src/class-editor-links.php:87
+#: src/class-editor-links.php:150
 #: build/routes/main/content.js:72335
 #: build/routes/main/content.js:74676
 msgid "Name"
 msgstr "Название"
 
-#: src/class-editor-links.php:88
+#: src/class-editor-links.php:151
 msgid "name"
 msgstr "name"
 
-#: src/class-editor-links.php:89
+#: src/class-editor-links.php:152
 #: build/routes/main/content.js:69791
 #: build/routes/main/content.js:72510
 #: build/routes/main/content.js:74725
 msgid "Target URL"
 msgstr "Целевой URL"
 
-#: src/class-editor-links.php:90
+#: src/class-editor-links.php:153
 msgid "Sponsored link"
 msgstr "Спонсорская ссылка"
 
-#: src/class-editor-links.php:91
+#: src/class-editor-links.php:154
 msgid "Adds rel=\"sponsored\", as search engines ask for paid and affiliate links."
 msgstr "Добавляет rel=\"sponsored\", как требуют поисковые системы для платных и партнёрских ссылок."
 
-#: src/class-editor-links.php:92
+#: src/class-editor-links.php:155
 #: build/routes/main/content.js:74566
 msgid "Open in a new tab"
 msgstr "Открывать в новой вкладке"
 
-#: src/class-editor-links.php:93
+#: src/class-editor-links.php:156
 #: build/routes/main/content.js:50960
 #: build/routes/main/content.js:72953
 #: build/routes/main/content.js:75461
@@ -336,11 +336,11 @@ msgstr "Открывать в новой вкладке"
 msgid "Cancel"
 msgstr "Отмена"
 
-#: src/class-editor-links.php:94
+#: src/class-editor-links.php:157
 msgid "Create and insert"
 msgstr "Создать и вставить"
 
-#: src/class-editor-links.php:95
+#: src/class-editor-links.php:158
 #: build/routes/main/content.js:51072
 msgid "The server did not answer."
 msgstr "Сервер не ответил."
@@ -3889,11 +3889,11 @@ msgstr[0] "Удалено %d перенаправление."
 msgstr[1] "Удалено %d перенаправления."
 msgstr[2] "Удалено %d перенаправлений."
 
-#: src/class-editor-links.php:51
+#: src/class-editor-links.php:60
 msgid "The broken link is in the selected block."
 msgstr "Битая ссылка находится в выбранном блоке."
 
-#: src/class-editor-links.php:52
+#: src/class-editor-links.php:62
 msgid "The broken link is not in the blocks of this post. It may sit in a field, a reusable block or a block that loads its content itself."
 msgstr "Битой ссылки нет в блоках этой записи. Она может быть в поле, в повторно используемом блоке или в блоке, который сам загружает своё содержимое."
 
@@ -4207,3 +4207,7 @@ msgstr "Копировать"
 #, js-format
 msgid "Copying is not possible here. Select the link and copy it: %s"
 msgstr "Здесь нельзя скопировать. Выделите ссылку и скопируйте её: %s"
+
+#: src/class-editor-links.php:63
+msgid "The broken link is not in the content of this post. It may sit in a field, a template or a shortcode that loads its content itself."
+msgstr "Битой ссылки нет в содержимом этой записи. Она может быть в поле, в шаблоне или в шорткоде, который сам загружает своё содержимое."

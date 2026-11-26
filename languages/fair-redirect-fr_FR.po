@@ -273,61 +273,61 @@ msgstr "Uniquement si la page n’existe pas"
 msgid "Yes"
 msgstr "Oui"
 
-#: src/class-editor-links.php:82
-#: src/class-editor-links.php:114
+#: src/class-editor-links.php:145
+#: src/class-editor-links.php:177
 #: build/routes/main/content.js:72351
 #: build/routes/main/content.js:74295
 #: build/routes/main/content.js:76509
 msgid "Short link"
 msgstr "Lien court"
 
-#: src/class-editor-links.php:83
+#: src/class-editor-links.php:146
 msgid "Insert a short link"
 msgstr "Insérer un lien court"
 
-#: src/class-editor-links.php:84
+#: src/class-editor-links.php:147
 msgid "Search short links"
 msgstr "Rechercher des liens courts"
 
-#: src/class-editor-links.php:85
+#: src/class-editor-links.php:148
 msgid "No short link found. Create one below."
 msgstr "Aucun lien court trouvé. Créez-en un ci-dessous."
 
-#: src/class-editor-links.php:86
+#: src/class-editor-links.php:149
 msgid "New short link"
 msgstr "Nouveau lien court"
 
-#: src/class-editor-links.php:87
+#: src/class-editor-links.php:150
 #: build/routes/main/content.js:72335
 #: build/routes/main/content.js:74676
 msgid "Name"
 msgstr "Nom"
 
-#: src/class-editor-links.php:88
+#: src/class-editor-links.php:151
 msgid "name"
 msgstr "name"
 
-#: src/class-editor-links.php:89
+#: src/class-editor-links.php:152
 #: build/routes/main/content.js:69791
 #: build/routes/main/content.js:72510
 #: build/routes/main/content.js:74725
 msgid "Target URL"
 msgstr "URL cible"
 
-#: src/class-editor-links.php:90
+#: src/class-editor-links.php:153
 msgid "Sponsored link"
 msgstr "Lien sponsorisé"
 
-#: src/class-editor-links.php:91
+#: src/class-editor-links.php:154
 msgid "Adds rel=\"sponsored\", as search engines ask for paid and affiliate links."
 msgstr "Ajoute rel=\"sponsored\", comme le demandent les moteurs de recherche pour les liens payants et d’affiliation."
 
-#: src/class-editor-links.php:92
+#: src/class-editor-links.php:155
 #: build/routes/main/content.js:74566
 msgid "Open in a new tab"
 msgstr "Ouvrir dans un nouvel onglet"
 
-#: src/class-editor-links.php:93
+#: src/class-editor-links.php:156
 #: build/routes/main/content.js:50960
 #: build/routes/main/content.js:72953
 #: build/routes/main/content.js:75461
@@ -335,11 +335,11 @@ msgstr "Ouvrir dans un nouvel onglet"
 msgid "Cancel"
 msgstr "Annuler"
 
-#: src/class-editor-links.php:94
+#: src/class-editor-links.php:157
 msgid "Create and insert"
 msgstr "Créer et insérer"
 
-#: src/class-editor-links.php:95
+#: src/class-editor-links.php:158
 #: build/routes/main/content.js:51072
 msgid "The server did not answer."
 msgstr "Le serveur n’a pas répondu."
@@ -3837,11 +3837,11 @@ msgid_plural "%d redirects deleted."
 msgstr[0] "%d redirection supprimée."
 msgstr[1] "%d redirections supprimées."
 
-#: src/class-editor-links.php:51
+#: src/class-editor-links.php:60
 msgid "The broken link is in the selected block."
 msgstr "Le lien brisé se trouve dans le bloc sélectionné."
 
-#: src/class-editor-links.php:52
+#: src/class-editor-links.php:62
 msgid "The broken link is not in the blocks of this post. It may sit in a field, a reusable block or a block that loads its content itself."
 msgstr "Le lien brisé ne se trouve pas dans les blocs de cet article. Il peut se trouver dans un champ, un bloc réutilisable ou un bloc qui charge lui-même son contenu."
 
@@ -4151,3 +4151,7 @@ msgstr "Copier"
 #, js-format
 msgid "Copying is not possible here. Select the link and copy it: %s"
 msgstr "La copie n’est pas possible ici. Sélectionnez le lien et copiez-le : %s"
+
+#: src/class-editor-links.php:63
+msgid "The broken link is not in the content of this post. It may sit in a field, a template or a shortcode that loads its content itself."
+msgstr "Le lien brisé ne se trouve pas dans le contenu de cet article. Il peut se trouver dans un champ, un modèle ou un shortcode qui charge lui-même son contenu."

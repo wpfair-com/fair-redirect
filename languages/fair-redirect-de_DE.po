@@ -143,7 +143,7 @@ msgstr "Prüfe deine Verbindung und versuche es erneut. Deine Eingaben bleiben e
 msgid "Loading…"
 msgstr "Wird geladen …"
 
-#: src/class-editor-links.php:95
+#: src/class-editor-links.php:158
 #: build/routes/main/content.js:51072
 msgid "The server did not answer."
 msgstr "Der Server hat nicht geantwortet."
@@ -957,7 +957,7 @@ msgstr "Gib zur Bestätigung %s ein."
 msgid "The action could not be completed. Try again."
 msgstr "Die Aktion konnte nicht abgeschlossen werden. Versuche es erneut."
 
-#: src/class-editor-links.php:93
+#: src/class-editor-links.php:156
 #: build/routes/main/content.js:50960
 #: build/routes/main/content.js:72953
 #: build/routes/main/content.js:75461
@@ -1260,7 +1260,7 @@ msgstr "und %d weitere"
 msgid "(no title)"
 msgstr "(kein Titel)"
 
-#: src/class-editor-links.php:89
+#: src/class-editor-links.php:152
 #: build/routes/main/content.js:69791
 #: build/routes/main/content.js:72510
 #: build/routes/main/content.js:74725
@@ -1977,7 +1977,7 @@ msgstr "Kurzlink bearbeiten"
 msgid "Create short link"
 msgstr "Kurzlink erstellen"
 
-#: src/class-editor-links.php:87
+#: src/class-editor-links.php:150
 #: build/routes/main/content.js:72335
 #: build/routes/main/content.js:74676
 msgid "Name"
@@ -1989,8 +1989,8 @@ msgstr "Name"
 msgid "Letters, digits and hyphens. The link becomes %s."
 msgstr "Buchstaben, Ziffern und Bindestriche. Der Link lautet dann %s."
 
-#: src/class-editor-links.php:82
-#: src/class-editor-links.php:114
+#: src/class-editor-links.php:145
+#: src/class-editor-links.php:177
 #: build/routes/main/content.js:72351
 #: build/routes/main/content.js:74295
 #: build/routes/main/content.js:76509
@@ -2711,7 +2711,7 @@ msgstr "%s öffnen"
 msgid "Plugins"
 msgstr "Plugins"
 
-#: src/class-editor-links.php:92
+#: src/class-editor-links.php:155
 #: build/routes/main/content.js:74566
 msgid "Open in a new tab"
 msgstr "In neuem Tab öffnen"
@@ -2962,35 +2962,35 @@ msgstr "Ziel fehlerhaft"
 msgid "Check external targets every week"
 msgstr "Externe Ziele jede Woche prüfen"
 
-#: src/class-editor-links.php:83
+#: src/class-editor-links.php:146
 msgid "Insert a short link"
 msgstr "Kurzlink einfügen"
 
-#: src/class-editor-links.php:84
+#: src/class-editor-links.php:147
 msgid "Search short links"
 msgstr "Kurzlinks suchen"
 
-#: src/class-editor-links.php:85
+#: src/class-editor-links.php:148
 msgid "No short link found. Create one below."
 msgstr "Kein Kurzlink gefunden. Lege unten einen an."
 
-#: src/class-editor-links.php:86
+#: src/class-editor-links.php:149
 msgid "New short link"
 msgstr "Neuer Kurzlink"
 
-#: src/class-editor-links.php:88
+#: src/class-editor-links.php:151
 msgid "name"
 msgstr "name"
 
-#: src/class-editor-links.php:90
+#: src/class-editor-links.php:153
 msgid "Sponsored link"
 msgstr "Gesponserter Link"
 
-#: src/class-editor-links.php:91
+#: src/class-editor-links.php:154
 msgid "Adds rel=\"sponsored\", as search engines ask for paid and affiliate links."
 msgstr "Setzt rel=\"sponsored\", wie Suchmaschinen es für bezahlte und Affiliate-Links verlangen."
 
-#: src/class-editor-links.php:94
+#: src/class-editor-links.php:157
 msgid "Create and insert"
 msgstr "Anlegen und einfügen"
 
@@ -3837,11 +3837,11 @@ msgid_plural "%d redirects deleted."
 msgstr[0] "%d Weiterleitung gelöscht."
 msgstr[1] "%d Weiterleitungen gelöscht."
 
-#: src/class-editor-links.php:51
+#: src/class-editor-links.php:60
 msgid "The broken link is in the selected block."
 msgstr "Der defekte Link steht im ausgewählten Block."
 
-#: src/class-editor-links.php:52
+#: src/class-editor-links.php:62
 msgid "The broken link is not in the blocks of this post. It may sit in a field, a reusable block or a block that loads its content itself."
 msgstr "Der defekte Link steht nicht in den Blöcken dieses Beitrags. Er kann in einem Feld, einem wiederverwendbaren Block oder einem Block stehen, der seinen Inhalt selbst lädt."
 
@@ -4151,3 +4151,7 @@ msgstr "Kopieren"
 #, js-format
 msgid "Copying is not possible here. Select the link and copy it: %s"
 msgstr "Kopieren ist hier nicht möglich. Markiere den Link und kopiere ihn: %s"
+
+#: src/class-editor-links.php:63
+msgid "The broken link is not in the content of this post. It may sit in a field, a template or a shortcode that loads its content itself."
+msgstr "Der defekte Link steht nicht im Inhalt dieses Beitrags. Er kann in einem Feld, einer Vorlage oder einem Shortcode stehen, der seinen Inhalt selbst lädt."
