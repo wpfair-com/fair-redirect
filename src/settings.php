@@ -291,7 +291,8 @@ function fair_redirect_sync_roles( array $roles ): void {
  * slugs leave the stored option on the next changed save.
  */
 function fair_redirect_reconcile_roles(): void {
-	$chosen = fair_redirect_get_settings()['roles'];
+	// The roles the sync would grant: a chosen role that lost edit_posts counts as settled once its capability is gone.
+	$chosen = array_intersect( fair_redirect_get_settings()['roles'], array_keys( fair_redirect_assignable_roles() ) );
 	foreach ( wp_roles()->role_objects as $slug => $role ) {
 		if ( 'administrator' !== $slug && (bool) $role->has_cap( 'fair_redirect_manage' ) !== in_array( $slug, $chosen, true ) ) {
 			fair_redirect_sync_roles( $chosen );

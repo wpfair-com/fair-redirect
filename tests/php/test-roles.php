@@ -149,6 +149,39 @@ class Test_Roles extends WP_UnitTestCase {
 		$this->assertTrue( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
 	}
 
+	public function test_a_chosen_role_that_only_loses_edit_posts_loses_the_capability_once(): void {
+		update_option( 'fair_redirect_settings', array( 'roles' => array( 'editor', 'author' ) ) );
+		// The only change: a role editor took edit_posts from a chosen role (boilerplate #189).
+		get_role( 'author' )->remove_cap( 'edit_posts' );
+
+		fair_redirect_reconcile_roles();
+		$this->assertFalse( get_role( 'author' )->has_cap( 'fair_redirect_manage' ) );
+		$this->assertTrue( get_role( 'editor' )->has_cap( 'fair_redirect_manage' ) );
+
+		// The next request finds nothing to do: a sync would write the roles option (add_cap for editor).
+		$writes = 0;
+		$count  = static function ( $value ) use ( &$writes ) {
+			++$writes;
+			return $value;
+		};
+		add_filter( 'pre_update_option_' . wp_roles()->role_key, $count );
+		fair_redirect_reconcile_roles();
+		remove_filter( 'pre_update_option_' . wp_roles()->role_key, $count );
+		$this->assertSame( 0, $writes );
+	}
+
+	public function test_the_sync_gives_the_capability_to_assignable_roles_only(): void {
+		update_option( 'fair_redirect_settings', array( 'roles' => array( 'editor', 'author' ) ) );
+		get_role( 'author' )->remove_cap( 'edit_posts' );
+
+		// Called with roles the setting would no longer offer, as a stored value from before the change.
+		fair_redirect_sync_roles( array( 'editor', 'author', 'subscriber' ) );
+
+		$this->assertTrue( get_role( 'editor' )->has_cap( 'fair_redirect_manage' ) );
+		$this->assertFalse( get_role( 'author' )->has_cap( 'fair_redirect_manage' ) );
+		$this->assertFalse( get_role( 'subscriber' )->has_cap( 'fair_redirect_manage' ) );
+	}
+
 	public function test_reconcile_writes_only_on_a_difference(): void {
 		update_option( 'fair_redirect_settings', array( 'roles' => array( 'editor' ) ) );
 		$writes = 0;
