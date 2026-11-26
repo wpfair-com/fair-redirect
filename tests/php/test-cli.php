@@ -142,6 +142,44 @@ class Test_CLI extends WP_UnitTestCase {
 		$this->assertStringStartsWith( 'Unknown action.', $this->error_of( fn() => $cli->broken_links( array( 'fix' ), array() ) ) );
 	}
 
+	public function test_recheck_and_scan_stop_with_an_error_while_another_request_holds_the_check(): void {
+		Redirect_Store::insert(
+			array(
+				'source'      => '/removed',
+				'status_code' => 410,
+				'target_type' => 'none',
+			)
+		);
+		self::factory()->post->create( array( 'post_content' => '<a href="' . home_url( '/removed' ) . '">Gone</a>' ) );
+		$cli = new CLI();
+		$cli->broken_links( array( 'scan' ), array() );
+		$cli->broken_links( array( 'list' ), array( 'format' => 'ids' ) );
+		$id = $this->last();
+		// Checked long ago, so the next scan has the URL to check again (a scan only checks URLs older than its start).
+		global $wpdb;
+		$wpdb->update( Link_Scan::table(), array( 'checked' => '2000-01-01 00:00:00' ), array( 'id' => (int) $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test setup.
+
+		// Another request (the tab, the weekly run) checks links right now.
+		$lock        = fair_redirect_migration_lock( Link_Scan::LOCK );
+		CLI::$pause  = 0;
+		WP_CLI::$out = array();
+		$recheck     = $this->error_of( fn() => $cli->broken_links( array( 'recheck', $id ), array() ) );
+		$scan        = $this->error_of( fn() => $cli->broken_links( array( 'scan' ), array() ) );
+		CLI::$pause  = 5;
+		fair_redirect_migration_unlock( Link_Scan::LOCK, $lock );
+
+		// No success while links stay unchecked; the error names them.
+		$this->assertSame( "Checked 0 URLs; links not checked: $id. Another request is checking links; run the command again in a few minutes.", $recheck );
+		$this->assertStringStartsWith( 'Scan not finished: ', $scan );
+		$this->assertStringContainsString( ' 0 checked, 1 URLs left. Another request is checking links', $scan );
+		$this->assertNotContains( 'Success: Checked 0 URLs.', WP_CLI::$out );
+		// The scan logs progress only, not the same line for every round it waited.
+		$this->assertSame( array_unique( WP_CLI::$out ), WP_CLI::$out );
+
+		$cli->broken_links( array( 'recheck', $id ), array() );
+		$this->assertSame( 'Success: Checked 1 URLs.', $this->last() );
+	}
+
 	public function test_both_subcommands_need_the_capability(): void {
 		wp_set_current_user( 0 );
 		$cli = new CLI();

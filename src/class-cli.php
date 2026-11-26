@@ -29,6 +29,16 @@ class CLI {
 
 	const FIELDS = array( 'id', 'source', 'target', 'status_code', 'match_type', 'enabled', 'hits', 'group_name', 'origin' );
 
+	/** Rounds without progress before `broken-links recheck` or `scan` gives up: about a minute with $pause. */
+	const TRIES = 12;
+
+	/**
+	 * Seconds between two such rounds; tests set 0.
+	 *
+	 * @var int
+	 */
+	public static $pause = 5;
+
 	/**
 	 * Lists redirects.
 	 *
@@ -547,21 +557,34 @@ class CLI {
 				// recheck() stops after 15 seconds for a web request; here it goes on until every link is done.
 				$ids     = self::ids( $ids );
 				$checked = 0;
-				do {
+				$stalled = 0;
+				while ( $ids ) {
 					$left     = count( $ids );
 					$result   = Link_Scan::recheck( $ids );
 					$checked += $result['checked'];
 					$ids      = $result['remaining'];
-					// Stops when a round got nowhere, instead of looping on a URL that never answers.
-					$more = $ids && count( $ids ) < $left;
-				} while ( $more );
+					if ( count( $ids ) < $left ) {
+						$stalled = 0;
+						continue;
+					}
+					// A round that got nowhere: another request holds the check (Link_Scan::LOCK).
+					self::wait( $stalled, sprintf( 'Checked %d URLs; links not checked: %s. Another request is checking links; run the command again in a few minutes.', $checked, implode( ' ', $ids ) ) );
+				}
 				WP_CLI::success( sprintf( 'Checked %d URLs.', $checked ) );
 				return;
 			case 'scan':
 				// Links to other sites follow the setting check_external, like the weekly scan and the tab.
 				Link_Scan::start( ! empty( fair_redirect_get_settings()['check_external'] ) );
+				$stalled = 0;
 				do {
-					$state = Link_Scan::step( microtime( true ) + 15 );
+					$before = Link_Scan::state();
+					$state  = Link_Scan::step( microtime( true ) + 15 );
+					if ( $state === $before ) {
+						// Another request holds the check, or the URLs wait for their host.
+						self::wait( $stalled, sprintf( 'Scan not finished: %d scanned, %d checked, %d URLs left. Another request is checking links; run the command again in a few minutes.', $state['scanned'], $state['checked'], Link_Scan::due( $state['started'], $state['external'] ) ) );
+						continue;
+					}
+					$stalled = 0;
 					WP_CLI::log( sprintf( '%s: %d scanned, %d checked', $state['phase'], $state['scanned'], $state['checked'] ) );
 				} while ( Link_Scan::running() );
 				WP_CLI::success( sprintf( 'Scan finished: %d open broken links.', Link_Scan::open_count() ) );
@@ -695,6 +718,20 @@ class CLI {
 			return;
 		}
 		Utils\format_items( $format, $rows, $fields );
+	}
+
+	/**
+	 * Waits before the next round when a round got nowhere; after TRIES such rounds in a row it stops with
+	 * the message, which names what is not done. An abandoned lock is only freed after 10 minutes.
+	 *
+	 * @param int    $stalled Rounds in a row without progress.
+	 * @param string $message Error when the command gives up.
+	 */
+	private static function wait( int &$stalled, string $message ): void {
+		if ( ++$stalled >= self::TRIES ) {
+			WP_CLI::error( $message );
+		}
+		sleep( self::$pause );
 	}
 
 	/**
