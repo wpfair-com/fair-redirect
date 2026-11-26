@@ -341,4 +341,28 @@ class Test_Targets extends WP_UnitTestCase {
 			$this->assertStringContainsString( 'does not exist', Fair\Redirect\Health::target_warning( $path ), $path );
 		}
 	}
+
+	/**
+	 * A later page of a search, author or date archive exists only with posts on it, as WordPress answers 404.
+	 */
+	public function test_archive_pages_beyond_the_posts_do_not_exist(): void {
+		update_option( 'posts_per_page', 1 );
+		$author = self::factory()->user->create( array( 'user_nicename' => 'jane' ) );
+		foreach ( array( 'cake-one', 'cake-two' ) as $slug ) {
+			self::factory()->post->create(
+				array(
+					'post_author' => $author,
+					'post_date'   => '2026-11-20 10:00:00',
+					'post_name'   => $slug,
+					'post_title'  => 'Cake',
+				)
+			);
+		}
+		foreach ( array( '/author/jane/page/2/', '/search/cake/page/2/', '/2026/11/page/2/', '/2026/11/20/page/2/' ) as $path ) {
+			$this->assertSame( '', Fair\Redirect\Health::target_warning( $path ), $path );
+		}
+		foreach ( array( '/author/jane/page/3/', '/search/cake/page/3/', '/search/pie/page/2/', '/2026/11/page/3/', '/2026/page/999/' ) as $path ) {
+			$this->assertStringContainsString( 'does not exist', Fair\Redirect\Health::target_warning( $path ), $path );
+		}
+	}
 }

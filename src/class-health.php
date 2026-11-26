@@ -72,7 +72,8 @@ class Health {
 
 	/**
 	 * Whether a path is a feed, search, author or date archive by WordPress' rewrite rules (#183). Like
-	 * WordPress, an author archive needs the author, a date archive a published post on that date.
+	 * WordPress, an author archive needs the author, a date archive a published post on that date, and a
+	 * page beyond the first posts on that page.
 	 *
 	 * @param string $path Clean path.
 	 */
@@ -89,18 +90,25 @@ class Health {
 			if ( array_intersect_key( $vars, array_flip( array( 'name', 'pagename', 'p', 'page_id', 'attachment' ) ) ) ) {
 				return false;
 			}
-			if ( isset( $vars['feed'] ) || isset( $vars['s'] ) ) {
+			if ( isset( $vars['feed'] ) ) {
 				return true;
 			}
-			if ( isset( $vars['author_name'] ) ) {
-				return (bool) get_user_by( 'slug', $vars['author_name'] );
+			if ( isset( $vars['author_name'] ) && ! get_user_by( 'slug', $vars['author_name'] ) ) {
+				return false;
 			}
-			if ( isset( $vars['year'] ) ) {
-				$date = array_intersect_key( $vars, array_flip( array( 'year', 'monthnum', 'day' ) ) );
+			// Page 1 of a search or of an author shows without posts; a later page or a date archive needs
+			// posts on that page, as in WP::handle_404().
+			$paged = (int) ( $vars['paged'] ?? 1 );
+			if ( $paged < 2 && ( isset( $vars['s'] ) || isset( $vars['author_name'] ) ) ) {
+				return true;
+			}
+			if ( isset( $vars['s'] ) || isset( $vars['author_name'] ) || isset( $vars['year'] ) ) {
+				$keys = array( 's', 'author_name', 'year', 'monthnum', 'day', 'paged' );
 				return (bool) get_posts(
-					$date + array(
+					array_intersect_key( $vars, array_flip( $keys ) ) + array(
+						'post_type'      => isset( $vars['s'] ) ? 'any' : 'post',
 						'fields'         => 'ids',
-						'posts_per_page' => 1,
+						'posts_per_page' => (int) get_option( 'posts_per_page' ),
 					)
 				);
 			}
