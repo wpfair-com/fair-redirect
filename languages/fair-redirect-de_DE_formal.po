@@ -3639,6 +3639,34 @@ msgstr "Support"
 msgid "Tracing redirects, %d min"
 msgstr "Aufzeichnung läuft, %d Min."
 
+msgid "No post or page is chosen. Search for one and pick it in the list, or enter a URL."
+msgstr "Es ist kein Beitrag und keine Seite gewählt. Suchen Sie einen und wählen Sie ihn in der Liste aus, oder geben Sie eine URL ein."
+
+msgid "Create the redirects even when the target is a path of this site that does not exist."
+msgstr "Die Weiterleitungen auch dann erstellen, wenn das Ziel ein Pfad dieser Website ist, den es nicht gibt."
+
+#. translators: %s: path of this site, such as /new-page
+#, php-format
+msgid "%s does not exist on this site, so visitors would land on an error page. Pick a post or page in the list, or create the redirect anyway."
+msgstr "%s gibt es auf dieser Website nicht, deshalb würden Besucher auf einer Fehlerseite landen. Wählen Sie einen Beitrag oder eine Seite in der Liste, oder erstellen Sie die Weiterleitung trotzdem."
+
+msgid "Create anyway"
+msgstr "Trotzdem erstellen"
+
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry ignored."
+msgid_plural "%d entries ignored."
+msgstr[0] "%d Eintrag ignoriert."
+msgstr[1] "%d Einträge ignoriert."
+
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry marked as open."
+msgid_plural "%d entries marked as open."
+msgstr[0] "%d Eintrag als offen markiert."
+msgstr[1] "%d Einträge als offen markiert."
+
 msgid "The entry leaves the log. If the URL fails again, it comes back."
 msgid_plural "The entries leave the log. If the URLs fail again, they come back."
 msgstr[0] "Der Eintrag verschwindet aus dem Protokoll. Wenn die URL wieder fehlschlägt, kommt er zurück."

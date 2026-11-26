@@ -3698,6 +3698,36 @@ msgstr "Pomoc techniczna"
 msgid "Tracing redirects, %d min"
 msgstr "Śledzenie przekierowań, %d min"
 
+msgid "No post or page is chosen. Search for one and pick it in the list, or enter a URL."
+msgstr "Nie wybrano wpisu ani strony. Wyszukaj jeden i wybierz go z listy albo wpisz adres URL."
+
+msgid "Create the redirects even when the target is a path of this site that does not exist."
+msgstr "Utwórz przekierowania, nawet jeśli cel jest ścieżką tej witryny, która nie istnieje."
+
+#. translators: %s: path of this site, such as /new-page
+#, php-format
+msgid "%s does not exist on this site, so visitors would land on an error page. Pick a post or page in the list, or create the redirect anyway."
+msgstr "%s nie istnieje w tej witrynie, więc odwiedzający trafiliby na stronę błędu. Wybierz wpis lub stronę z listy albo mimo to utwórz przekierowanie."
+
+msgid "Create anyway"
+msgstr "Utwórz mimo to"
+
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry ignored."
+msgid_plural "%d entries ignored."
+msgstr[0] "Zignorowano %d wpis."
+msgstr[1] "Zignorowano %d wpisy."
+msgstr[2] "Zignorowano %d wpisów."
+
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry marked as open."
+msgid_plural "%d entries marked as open."
+msgstr[0] "Oznaczono %d wpis jako otwarty."
+msgstr[1] "Oznaczono %d wpisy jako otwarte."
+msgstr[2] "Oznaczono %d wpisów jako otwarte."
+
 msgid "The entry leaves the log. If the URL fails again, it comes back."
 msgid_plural "The entries leave the log. If the URLs fail again, they come back."
 msgstr[0] "Wpis zniknie z dziennika. Jeśli adres URL znów zawiedzie, wróci."

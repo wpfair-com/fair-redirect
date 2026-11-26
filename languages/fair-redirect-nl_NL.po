@@ -3639,6 +3639,34 @@ msgstr "Ondersteuning"
 msgid "Tracing redirects, %d min"
 msgstr "Doorverwijzingen traceren, %d min"
 
+msgid "No post or page is chosen. Search for one and pick it in the list, or enter a URL."
+msgstr "Er is geen bericht of pagina gekozen. Zoek er een en kies die in de lijst, of voer een URL in."
+
+msgid "Create the redirects even when the target is a path of this site that does not exist."
+msgstr "Maak de doorverwijzingen ook als het doel een pad van deze site is dat niet bestaat."
+
+#. translators: %s: path of this site, such as /new-page
+#, php-format
+msgid "%s does not exist on this site, so visitors would land on an error page. Pick a post or page in the list, or create the redirect anyway."
+msgstr "%s bestaat niet op deze site, dus bezoekers zouden op een foutpagina komen. Kies een bericht of pagina in de lijst, of maak de doorverwijzing toch."
+
+msgid "Create anyway"
+msgstr "Toch maken"
+
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry ignored."
+msgid_plural "%d entries ignored."
+msgstr[0] "%d item genegeerd."
+msgstr[1] "%d items genegeerd."
+
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry marked as open."
+msgid_plural "%d entries marked as open."
+msgstr[0] "%d item gemarkeerd als open."
+msgstr[1] "%d items gemarkeerd als open."
+
 msgid "The entry leaves the log. If the URL fails again, it comes back."
 msgid_plural "The entries leave the log. If the URLs fail again, they come back."
 msgstr[0] "Het item verdwijnt uit het logboek. Als de URL opnieuw mislukt, komt het terug."

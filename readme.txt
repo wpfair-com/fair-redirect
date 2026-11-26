@@ -142,6 +142,8 @@ No IP addresses are stored. Nothing identifies a visitor.
 * Added: Broken links show the link text or image alt text of each link.
 * Added: a new short link prefix is checked before any short link moves; a page's URL or a path WordPress uses itself, such as wp-admin, is refused at the field.
 * Added: redirects and 404 log entries for missing files in the uploads folder, where the web server passes them to WordPress.
+* Added: the 404 and Broken links drawers say before saving when a target does not exist; Ignore in the 404 log can be undone.
+* Added: a post or page as target is chosen from a list; a failed quick add says why at its row and offers to edit the existing redirect; new redirects stay on top, marked New.
 * Fixed: a plain redirect from a URL that does not exist can be cached again; WordPress' no-cache headers of the 404 no longer go out with it.
 * Fixed: no false "does not exist" warning for feeds, searches, author and date archives when the site cannot reach itself.
 * Fixed: "Remove redirect" leaves the redirect of a post the user may not edit alone.

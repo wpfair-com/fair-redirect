@@ -24,8 +24,8 @@ import {
 	errorMessage,
 	Select,
 	useDiscardGuard,
+	PickList,
 	useLeaveWarning,
-	usePostSearch,
 } from '../../src/patterns';
 import { api, NS, targetFix } from './api';
 import type { Condition, Redirect, RedirectInput, Rotation } from './api';
@@ -389,8 +389,8 @@ export function Editor( {
 	const [ nofollowDefault, setNofollowDefault ] = useState(
 		DEFAULTS.short_nofollow
 	);
-	const [ search, setSearch ] = useState( '' );
-	const { results } = usePostSearch( search );
+	// Title of the post picked in this visit of the drawer; a stored one comes with the row.
+	const [ pickedTitle, setPickedTitle ] = useState( '' );
 	const [ advanced, setAdvanced ] = useState( false );
 	// Short links: the end fields show once an end is set or asked for.
 	const [ ending, setEnding ] = useState( false );
@@ -440,7 +440,7 @@ export function Editor( {
 		setDraft( item ? { ...item } : initial );
 		setStart( item ? { ...item } : initial );
 		setError( '' );
-		setSearch( '' );
+		setPickedTitle( '' );
 		setMatchTouched( !! item );
 		setStripped( '' );
 		setEnding(
@@ -809,46 +809,26 @@ export function Editor( {
 													'Redirects to: %s',
 													'fair-redirect'
 												),
-												results.find(
-													( r ) =>
-														r.id === draft.target_id
-												)?.title ||
+												pickedTitle ||
 													item?.target_title ||
 													`#${ draft.target_id }`
 											) }
 										</Text>
 									) : null }
-									<InputControl
-										label={ __(
-											'Search posts and pages',
-											'fair-redirect'
-										) }
+									{ /* One field with one list, the chosen row marked (#181): one outlined button per
+									hit did not read as a choice. */ }
+									<PickList
+										key={ String( open ) }
+										picked={ draft.target_id ?? 0 }
+										onPick={ ( post ) => {
+											setPickedTitle( post.title );
+											set( { target_id: post.id } );
+										} }
 										description={ __(
 											'The redirect follows the post when its URL changes later.',
 											'fair-redirect'
 										) }
-										value={ search }
-										onValueChange={ setSearch }
 									/>
-									{ results.map( ( result ) => (
-										<Button
-											key={ result.id }
-											variant={
-												result.id === draft.target_id
-													? 'solid'
-													: 'outline'
-											}
-											onClick={ () =>
-												set( { target_id: result.id } )
-											}
-										>
-											{ result.title ||
-												__(
-													'(no title)',
-													'fair-redirect'
-												) }
-										</Button>
-									) ) }
 								</Stack>
 							) : (
 								<InputControl

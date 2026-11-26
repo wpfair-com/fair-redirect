@@ -29,7 +29,11 @@ const suggestion = {
 	score: 90,
 };
 
-const open = ( onRedirect = vi.fn( async () => {} ) ) => {
+const open = (
+	onRedirect = vi.fn<
+		( target: string, postId: number, anyway: boolean ) => Promise< void >
+	>( async () => {} )
+) => {
 	render(
 		<RedirectDrawer
 			urls={ [ '/old-page' ] }
@@ -89,7 +93,7 @@ test( 'a picked post fills the target URL and the redirect follows the post', as
 		screen.getByRole( 'button', { name: 'Create redirect' } )
 	);
 	await waitFor( () =>
-		expect( onRedirect ).toHaveBeenCalledWith( '/new-page/', 1 )
+		expect( onRedirect ).toHaveBeenCalledWith( '/new-page/', 1, false )
 	);
 } );
 
@@ -103,7 +107,7 @@ test( 'a target typed after a pick is a plain URL', async () => {
 		screen.getByRole( 'button', { name: 'Create redirect' } )
 	);
 	await waitFor( () =>
-		expect( onRedirect ).toHaveBeenCalledWith( '/somewhere-else', 0 )
+		expect( onRedirect ).toHaveBeenCalledWith( '/somewhere-else', 0, false )
 	);
 } );
 
@@ -129,4 +133,111 @@ test( 'a failed redirect focuses its message and the next change of the target c
 		target: { value: '/found' },
 	} );
 	expect( screen.queryByRole( 'alert' ) ).toBeNull();
+} );
+
+test( 'a target that does not exist is named before saving, and Create anyway saves it (#181)', async () => {
+	const onRedirect = vi.fn(
+		async ( _t: string, _p: number, anyway: boolean ) => {
+			if ( ! anyway ) {
+				throw {
+					code: 'fair_redirect_target_not_found',
+					message:
+						'/menu does not exist on this site, so visitors would land on an error page. Pick a post or page in the list, or create the redirect anyway.',
+				};
+			}
+		}
+	);
+	open( onRedirect );
+	await screen.findByText( 'New page' );
+	fireEvent.change( field( 'Target URL' ), { target: { value: '/menu' } } );
+	fireEvent.click(
+		screen.getByRole( 'button', { name: 'Create redirect' } )
+	);
+	expect( ( await screen.findByRole( 'alert' ) ).textContent ).toContain(
+		'/menu does not exist on this site'
+	);
+	fireEvent.click( screen.getByRole( 'button', { name: 'Create anyway' } ) );
+	await waitFor( () =>
+		expect( onRedirect ).toHaveBeenLastCalledWith( '/menu', 0, true )
+	);
+} );
+
+test( 'another target clears the warning, so Create anyway never saves an unchecked one (#181)', async () => {
+	open(
+		vi.fn( async () => {
+			throw {
+				code: 'fair_redirect_target_not_found',
+				message: '/menu does not exist on this site.',
+			};
+		} )
+	);
+	await screen.findByText( 'New page' );
+	fireEvent.change( field( 'Target URL' ), { target: { value: '/menu' } } );
+	fireEvent.click(
+		screen.getByRole( 'button', { name: 'Create redirect' } )
+	);
+	await screen.findByRole( 'button', { name: 'Create anyway' } );
+	fireEvent.change( field( 'Target URL' ), { target: { value: '/menus' } } );
+	expect( screen.queryByRole( 'button', { name: 'Create anyway' } ) ).toBe(
+		null
+	);
+	expect( screen.queryByRole( 'alert' ) ).toBe( null );
+} );
+
+// The save button waits for an answer; `@wordpress/ui` marks that with aria-disabled.
+const busy = () =>
+	screen
+		.getByRole( 'button', { name: 'Create redirect' } )
+		.getAttribute( 'aria-disabled' ) === 'true';
+
+test( 'an answer that arrives after the target changed is dropped, so Create anyway saves only the checked target (#181)', async () => {
+	let refuse: ( error: unknown ) => void = () => {};
+	const onRedirect = vi.fn( ( _t: string, _p: number, anyway: boolean ) =>
+		anyway
+			? Promise.resolve()
+			: new Promise< void >( ( _resolve, reject ) => {
+					refuse = reject;
+				} )
+	);
+	open( onRedirect );
+	await screen.findByText( 'New page' );
+	fireEvent.change( field( 'Target URL' ), {
+		target: { value: '/missing-first' },
+	} );
+	fireEvent.click(
+		screen.getByRole( 'button', { name: 'Create redirect' } )
+	);
+	fireEvent.change( field( 'Target URL' ), {
+		target: { value: '/missing-second' },
+	} );
+	expect( busy() ).toBe( true );
+	refuse( {
+		code: 'fair_redirect_target_not_found',
+		message: '/missing-first does not exist on this site.',
+	} );
+	await waitFor( () => expect( busy() ).toBe( false ) );
+	expect( screen.queryByRole( 'alert' ) ).toBe( null );
+	expect( screen.queryByRole( 'button', { name: 'Create anyway' } ) ).toBe(
+		null
+	);
+
+	// The answer for the current target binds Create anyway to the target that was checked.
+	fireEvent.click(
+		screen.getByRole( 'button', { name: 'Create redirect' } )
+	);
+	refuse( {
+		code: 'fair_redirect_target_not_found',
+		message: '/missing-second does not exist on this site.',
+	} );
+	fireEvent.click(
+		await screen.findByRole( 'button', { name: 'Create anyway' } )
+	);
+	await waitFor( () =>
+		expect( onRedirect ).toHaveBeenLastCalledWith(
+			'/missing-second',
+			0,
+			true
+		)
+	);
+	expect( onRedirect ).toHaveBeenCalledTimes( 3 );
 } );

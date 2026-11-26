@@ -3580,6 +3580,32 @@ msgstr "サポート"
 msgid "Tracing redirects, %d min"
 msgstr "リダイレクトを追跡中、%d 分"
 
+msgid "No post or page is chosen. Search for one and pick it in the list, or enter a URL."
+msgstr "投稿または固定ページが選ばれていません。検索して一覧から選ぶか、URL を入力してください。"
+
+msgid "Create the redirects even when the target is a path of this site that does not exist."
+msgstr "リダイレクト先がこのサイトに存在しないパスでも、リダイレクトを作成します。"
+
+#. translators: %s: path of this site, such as /new-page
+#, php-format
+msgid "%s does not exist on this site, so visitors would land on an error page. Pick a post or page in the list, or create the redirect anyway."
+msgstr "%s はこのサイトに存在しないため、訪問者はエラーページに着きます。一覧から投稿または固定ページを選ぶか、このままリダイレクトを作成してください。"
+
+msgid "Create anyway"
+msgstr "このまま作成"
+
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry ignored."
+msgid_plural "%d entries ignored."
+msgstr[0] "%d 件の項目を無視しました。"
+
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry marked as open."
+msgid_plural "%d entries marked as open."
+msgstr[0] "%d 件の項目を未対応にしました。"
+
 msgid "The entry leaves the log. If the URL fails again, it comes back."
 msgid_plural "The entries leave the log. If the URLs fail again, they come back."
 msgstr[0] "項目はログから削除されます。URL で再びエラーが発生すると、また表示されます。"

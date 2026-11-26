@@ -105,3 +105,27 @@ test( 'a link too long for any QR code gets a message instead of a crash', () =>
 		isDisabled( screen.getByRole( 'button', { name: 'Download QR code' } ) )
 	).toBe( true );
 } );
+
+test( 'closing gives the focus back to the QR button of the row, also when the row was drawn anew (#181)', async () => {
+	const url = 'http://example.org/go/x';
+	const { rerender } = render(
+		<>
+			<button aria-label={ `QR code for ${ url }` } />
+			<QrDialog link={ link( url ) } onClose={ () => {} } />
+		</>
+	);
+	await screen.findByRole( 'dialog' );
+	// The list draws its rows anew: the button that opened the dialog is a new element now.
+	rerender(
+		<>
+			<button key="new" aria-label={ `QR code for ${ url }` } />
+			<QrDialog link={ null } onClose={ () => {} } />
+		</>
+	);
+	const button = screen.getByRole( 'button', {
+		name: `QR code for ${ url }`,
+	} );
+	await waitFor( () =>
+		expect( button.ownerDocument.activeElement ).toBe( button )
+	);
+} );

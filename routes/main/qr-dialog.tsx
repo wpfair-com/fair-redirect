@@ -3,7 +3,7 @@
  */
 import { download, Select } from '../../src/patterns';
 import { useDispatch } from '@wordpress/data';
-import { useState } from '@wordpress/element';
+import { useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { store as noticesStore } from '@wordpress/notices';
 import { Button, Dialog, Notice, Stack, Text } from '@wordpress/ui';
@@ -27,6 +27,15 @@ export function QrDialog( {
 } ) {
 	const { createErrorNotice } = useDispatch( noticesStore );
 	const url = link?.source_url ?? '';
+	// The label of the row's QR button, kept for closing, when `link` is already gone.
+	const label = useRef( '' );
+	if ( url ) {
+		label.current = sprintf(
+			/* translators: %s: short link URL */
+			__( 'QR code for %s', 'fair-redirect' ),
+			url
+		);
+	}
 	// A URL too long for any QR code (thousands of characters) gets a message instead of a code.
 	let svg = '';
 	try {
@@ -57,7 +66,22 @@ export function QrDialog( {
 			open={ !! link }
 			onOpenChange={ ( next ) => ! next && onClose() }
 		>
-			<Dialog.Popup size="medium">
+			<Dialog.Popup
+				size="medium"
+				// Back to the row's QR button (#181): the list renders its rows anew while the dialog is open,
+				// so the button that opened it is gone; from the "…" menu, its item is gone too.
+				finalFocus={ () =>
+					Array.from(
+						document.querySelectorAll< HTMLElement >(
+							'button[aria-label]'
+						)
+					).find(
+						( button ) =>
+							button.getAttribute( 'aria-label' ) ===
+							label.current
+					) ?? true
+				}
+			>
 				<Dialog.Header>
 					<Dialog.Title>
 						{ __( 'QR code', 'fair-redirect' ) }
@@ -83,11 +107,7 @@ export function QrDialog( {
 									src={ `data:image/svg+xml;charset=utf-8,${ encodeURIComponent(
 										svg
 									) }` }
-									alt={ sprintf(
-										/* translators: %s: short link URL */
-										__( 'QR code for %s', 'fair-redirect' ),
-										url
-									) }
+									alt={ label.current }
 								/>
 							) }
 							<Text variant="body-md" className="fair-code">

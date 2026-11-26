@@ -170,7 +170,7 @@ export function BrokenLinks( {
 	onChanged?: () => void;
 } ) {
 	const goTo = useGoToTab();
-	const { createSuccessNotice, createErrorNotice, createWarningNotice } =
+	const { createSuccessNotice, createErrorNotice } =
 		useDispatch( noticesStore );
 	const cached = useCached( 'links', () => api.links() );
 	const data = cached.data;
@@ -240,11 +240,15 @@ export function BrokenLinks( {
 		}
 	};
 
-	const redirect = async ( target: string, postId: number ) => {
+	const redirect = async (
+		target: string,
+		postId: number,
+		anyway: boolean
+	) => {
 		const result = await api.linkBatch(
 			'redirect',
 			fixing.map( ( link ) => link.id ),
-			{ target, target_id: postId }
+			{ target, target_id: postId, anyway }
 		);
 		setFixing( [] );
 		await cached.reload();
@@ -267,9 +271,6 @@ export function BrokenLinks( {
 			createErrorNotice( result.errors[ 0 ].message, {
 				type: 'snackbar',
 			} );
-		}
-		if ( result.target_warning ) {
-			createWarningNotice( result.target_warning, { type: 'snackbar' } );
 		}
 	};
 

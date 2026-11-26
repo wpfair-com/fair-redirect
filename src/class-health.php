@@ -118,25 +118,33 @@ class Health {
 	}
 
 	/**
-	 * A warning for a target that is a path of this site that does not exist (#104), '' otherwise. The
-	 * redirect is saved anyway, because the page may come later; the warning points to the target type
-	 * "Post or page". Asked like the link scan does (Link_Scan::internal()); external targets, patterns
-	 * with placeholders and protocol-relative URLs are left alone.
+	 * The path of a target of this site that does not exist (#104), '' otherwise. Asked like the link scan
+	 * does (Link_Scan::internal()); external targets, patterns with placeholders and protocol-relative URLs
+	 * are left alone.
 	 *
 	 * @param string $target Stored target.
 	 */
-	public static function target_warning( string $target ): string {
+	public static function missing_path( string $target ): string {
 		if ( '' === $target || ! Path::is_local( $target ) || str_starts_with( $target, '//' ) || preg_match( '/[$*]/', $target ) ) {
 			return '';
 		}
 		$answer = Link_Scan::internal( Path::absolute( $target ) );
-		if ( ! in_array( $answer['status'], array( 404, 410 ), true ) ) {
-			return '';
-		}
-		return sprintf(
+		return in_array( $answer['status'], array( 404, 410 ), true ) ? Path::split( $target )['path'] : '';
+	}
+
+	/**
+	 * A warning for a target that is a path of this site that does not exist (#104), '' otherwise. The
+	 * redirect is saved anyway, because the page may come later; the warning points to the target type
+	 * "Post or page" of the editor.
+	 *
+	 * @param string $target Stored target.
+	 */
+	public static function target_warning( string $target ): string {
+		$path = self::missing_path( $target );
+		return '' === $path ? '' : sprintf(
 			/* translators: %s: path of this site, such as /new-page */
 			__( 'Saved, but %s does not exist on this site, so visitors land on an error page. To send them to a post or page, choose Post or page as the target.', 'fair-redirect' ),
-			Path::split( $target )['path']
+			$path
 		);
 	}
 
