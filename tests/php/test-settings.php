@@ -165,4 +165,43 @@ class Test_Settings extends WP_UnitTestCase {
 		update_option( 'fair_redirect_settings', array( 'short_prefix' => '' ) );
 		$this->assertSame( 'go-links', fair_redirect_get_settings()['short_prefix'] );
 	}
+
+	public function test_a_protected_prefix_is_refused(): void {
+		foreach ( array( 'wp-admin', 'wp-json', 'wp-content', 'wp-includes' ) as $prefix ) {
+			update_option( 'fair_redirect_settings', array( 'short_prefix' => $prefix ) );
+			$this->assertSame( 'go', fair_redirect_get_settings()['short_prefix'], $prefix );
+		}
+		$this->assertStringStartsWith( 'WordPress uses /wp-admin itself', fair_redirect_prefix_error( 'wp-admin' ) );
+		// Only a part of /wp-content protected: short links under /wp-content/ could still fall into it (#179).
+		$only_plugins = static fn() => array( '/wp-content/plugins' );
+		add_filter( 'fair_redirect_protected_paths', $only_plugins );
+		$this->assertStringStartsWith( 'WordPress uses /wp-content itself', fair_redirect_prefix_error( 'wp-content' ) );
+		$this->assertSame( '', fair_redirect_prefix_error( 'wp-admin' ) );
+		remove_filter( 'fair_redirect_protected_paths', $only_plugins );
+	}
+
+	public function test_the_prefix_check_answers_before_saving_and_only_to_administrators(): void {
+		self::factory()->post->create(
+			array(
+				'post_type'   => 'page',
+				'post_name'   => 'shop',
+				'post_status' => 'publish',
+			)
+		);
+		$check = function ( string $role, string $prefix ): WP_REST_Response {
+			wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
+			$request = new WP_REST_Request( 'GET', '/fair-redirect/v1/settings/prefix' );
+			$request->set_query_params( array( 'prefix' => $prefix ) );
+			return rest_do_request( $request );
+		};
+		$this->assertStringStartsWith( 'The prefix /shop/ is the URL of a page', $check( 'administrator', 'shop' )->get_data()['message'] );
+		$this->assertStringStartsWith( 'WordPress uses /wp-json itself', $check( 'administrator', 'wp-json' )->get_data()['message'] );
+		$this->assertSame( '', $check( 'administrator', 'links' )->get_data()['message'] );
+		$this->assertSame( 400, $check( 'administrator', 'Not a slug' )->get_status() );
+		// The plugin's capability alone is not enough, like for /wp/v2/settings.
+		update_option( 'fair_redirect_settings', array_merge( fair_redirect_get_settings(), array( 'roles' => array( 'editor' ) ) ) );
+		$this->assertSame( 403, $check( 'editor', 'shop' )->get_status() );
+		$this->assertTrue( current_user_can( 'fair_redirect_manage' ) );
+		$this->assertSame( 'go', fair_redirect_get_settings()['short_prefix'], 'The check stores nothing.' );
+	}
 }

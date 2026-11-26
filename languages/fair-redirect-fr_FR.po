@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-26T15:05:13+00:00\n"
+"POT-Creation-Date: 2026-11-26T16:34:03+00:00\n"
 "PO-Revision-Date: 2026-11-10 23:00+0100\n"
 "Language: fr_FR\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
@@ -201,6 +201,11 @@ msgstr "Oui"
 
 msgid "The broken link is in the selected block."
 msgstr "Le lien brisé se trouve dans le bloc sélectionné."
+
+#. translators: %s: the text of the broken link, as it reads in the post.
+#, php-format
+msgid "The broken link \"%s\" is in the selected block."
+msgstr "Le lien brisé « %s » se trouve dans le bloc sélectionné."
 
 msgid "The broken link is not in the blocks of this post. It may sit in a field, a reusable block or a block that loads its content itself."
 msgstr "Le lien brisé ne se trouve pas dans les blocs de cet article. Il peut se trouver dans un champ, un bloc réutilisable ou un bloc qui charge lui-même son contenu."
@@ -971,6 +976,19 @@ msgstr "Seuls les administrateurs peuvent tracer les redirections."
 
 msgid "How long the trace runs."
 msgstr "Durée du traçage."
+
+#. translators: %s: a path WordPress uses itself, such as /wp-content
+#, php-format
+msgid "WordPress uses %s itself, so Fair Redirect cannot redirect it. Choose another prefix."
+msgstr "WordPress utilise %s lui-même, Fair Redirect ne peut donc pas le rediriger. Choisissez un autre préfixe."
+
+#. translators: %s: prefix
+#, php-format
+msgid "The prefix /%s/ is the URL of a page of this site, so short links would hide it. Choose another prefix."
+msgstr "Le préfixe /%s/ est l’URL d’une page de ce site, les liens courts la masqueraient. Choisissez un autre préfixe."
+
+msgid "Short link prefix to check, without slashes."
+msgstr "Préfixe des liens courts à vérifier, sans barres obliques."
 
 msgid "Loading"
 msgstr "Chargement"
@@ -3346,6 +3364,9 @@ msgstr "Les réglages n’ont pas pu être chargés. Vérifiez votre connexion e
 msgid "Not everything was saved."
 msgstr "Tout n’a pas été enregistré."
 
+msgid "The new prefix could not be checked, so nothing was saved."
+msgstr "Le nouveau préfixe n’a pas pu être vérifié, rien n’a donc été enregistré."
+
 msgid "New redirects"
 msgstr "Nouvelles redirections"
 
@@ -3623,8 +3644,3 @@ msgstr "Assistance"
 #, js-format
 msgid "Tracing redirects, %d min"
 msgstr "Traçage, %d min"
-
-#. translators: %s: the text of the broken link, as it reads in the post.
-#, php-format
-msgid "The broken link \"%s\" is in the selected block."
-msgstr "Le lien brisé « %s » se trouve dans le bloc sélectionné."
