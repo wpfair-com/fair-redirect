@@ -62,7 +62,6 @@ msgid "Fair Redirect is not built yet. Run %s in the plugin folder."
 msgstr "Fair Redirect aún no está compilado. Ejecuta %s en la carpeta del plugin."
 
 #: fair-redirect.php:139
-#: build/routes/main/content.js:76089
 #: build/routes/main/content.js:77946
 msgid "Overview"
 msgstr "Resumen"
@@ -73,7 +72,7 @@ msgstr "Desarrollo"
 
 #: fair-redirect.php:156
 #: build/routes/main/content.js:74641
-#: build/routes/main/content.js:76097
+#: build/routes/main/content.js:76089
 #: build/routes/main/content.js:76218
 #: build/routes/main/content.js:76968
 #: build/routes/main/content.js:77960
@@ -83,13 +82,14 @@ msgstr "Redirecciones"
 #: fair-redirect.php:157
 #: src/import/sources/class-aioseo.php:120
 #: build/routes/main/content.js:70058
-#: build/routes/main/content.js:76105
+#: build/routes/main/content.js:76097
 #: build/routes/main/content.js:77973
 msgid "404 errors"
 msgstr "Errores 404"
 
 #: fair-redirect.php:158
 #: build/routes/main/content.js:70444
+#: build/routes/main/content.js:76105
 #: build/routes/main/content.js:76244
 #: build/routes/main/content.js:77985
 msgid "Broken links"
@@ -106,7 +106,6 @@ msgid "Short links"
 msgstr "Enlaces cortos"
 
 #: fair-redirect.php:161
-#: build/routes/main/content.js:76121
 #: build/routes/main/content.js:78016
 msgid "Tools"
 msgstr "Herramientas"
@@ -2443,6 +2442,7 @@ msgid "Direct or unknown"
 msgstr "Directo o desconocido"
 
 #: fair-redirect.php:160
+#: build/routes/main/content.js:76121
 #: build/routes/main/content.js:77628
 #: build/routes/main/content.js:78011
 msgid "Statistics"
@@ -4110,26 +4110,6 @@ msgstr "Terminar el recorrido"
 msgid "Next"
 msgstr "Siguiente"
 
-#: build/routes/main/content.js:76090
-msgid "What Fair Redirect watches on this site: redirects, 404 errors, broken links and short links. Each number opens its tab."
-msgstr "Lo que Fair Redirect vigila en este sitio: redirecciones, errores 404, enlaces rotos y enlaces cortos. Cada número abre su pestaña."
-
-#: build/routes/main/content.js:76098
-msgid "Send an old URL to a new one. When the URL of a post or page changes, Fair Redirect adds the redirect itself."
-msgstr "Envía una URL antigua a una nueva. Cuando cambia la URL de una entrada o página, Fair Redirect añade la redirección por sí mismo."
-
-#: build/routes/main/content.js:76106
-msgid "URLs visitors did not find. Turn one into a redirect with one click."
-msgstr "URLs que los visitantes no encontraron. Conviértelas en una redirección con un clic."
-
-#: build/routes/main/content.js:76114
-msgid "Short links that count every click. The statistics show which pages the clicks come from."
-msgstr "Enlaces cortos que cuentan cada clic. Las estadísticas muestran de qué páginas vienen los clics."
-
-#: build/routes/main/content.js:76122
-msgid "Import redirects from another plugin, export them for the web server, or find out why a URL redirects."
-msgstr "Importa redirecciones de otro plugin, expórtalas para el servidor web o averigua por qué una URL redirige."
-
 #: build/routes/main/content.js:76960
 msgid "Show"
 msgstr "Mostrar"
@@ -4151,3 +4131,23 @@ msgstr "Copiar"
 #, js-format
 msgid "Copying is not possible here. Select the link and copy it: %s"
 msgstr "Aquí no se puede copiar. Selecciona el enlace y cópialo: %s"
+
+#: build/routes/main/content.js:76090
+msgid "Send an old URL to a new one. When a post or page gets a new URL, Fair Redirect adds the redirect itself."
+msgstr "Envía una URL antigua a una nueva. Cuando una entrada o página recibe una URL nueva, Fair Redirect añade la redirección por sí mismo."
+
+#: build/routes/main/content.js:76098
+msgid "Addresses visitors asked for but did not find, counted per URL. Turn one into a redirect with a single click."
+msgstr "Direcciones que los visitantes pidieron pero no encontraron, contadas por URL. Convierte una en una redirección con un solo clic."
+
+#: build/routes/main/content.js:76106
+msgid "Links in your posts and pages that lead nowhere. Scan now or weekly. Each entry opens the post with the link."
+msgstr "Enlaces de tus entradas y páginas que no llevan a ninguna parte. Analiza ahora o cada semana. Cada elemento abre la entrada con el enlace."
+
+#: build/routes/main/content.js:76114
+msgid "Short links like example.com/go/offer that are easy to share. Fair Redirect counts every click on them."
+msgstr "Enlaces cortos como example.com/go/offer, fáciles de compartir. Fair Redirect cuenta cada clic en ellos."
+
+#: build/routes/main/content.js:76122
+msgid "Hits and clicks per day for redirects and short links, with devices, referring sites and, if set, countries."
+msgstr "Accesos y clics por día de redirecciones y enlaces cortos, con dispositivos, sitios de origen y, si se configura, países."

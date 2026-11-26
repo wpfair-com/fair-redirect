@@ -62,7 +62,6 @@ msgid "Fair Redirect is not built yet. Run %s in the plugin folder."
 msgstr "Fair Redirect はまだビルドされていません。プラグインのフォルダーで %s を実行してください。"
 
 #: fair-redirect.php:139
-#: build/routes/main/content.js:76089
 #: build/routes/main/content.js:77946
 msgid "Overview"
 msgstr "概要"
@@ -73,7 +72,7 @@ msgstr "開発"
 
 #: fair-redirect.php:156
 #: build/routes/main/content.js:74641
-#: build/routes/main/content.js:76097
+#: build/routes/main/content.js:76089
 #: build/routes/main/content.js:76218
 #: build/routes/main/content.js:76968
 #: build/routes/main/content.js:77960
@@ -83,13 +82,14 @@ msgstr "リダイレクト"
 #: fair-redirect.php:157
 #: src/import/sources/class-aioseo.php:120
 #: build/routes/main/content.js:70058
-#: build/routes/main/content.js:76105
+#: build/routes/main/content.js:76097
 #: build/routes/main/content.js:77973
 msgid "404 errors"
 msgstr "404 エラー"
 
 #: fair-redirect.php:158
 #: build/routes/main/content.js:70444
+#: build/routes/main/content.js:76105
 #: build/routes/main/content.js:76244
 #: build/routes/main/content.js:77985
 msgid "Broken links"
@@ -106,7 +106,6 @@ msgid "Short links"
 msgstr "短縮リンク"
 
 #: fair-redirect.php:161
-#: build/routes/main/content.js:76121
 #: build/routes/main/content.js:78016
 msgid "Tools"
 msgstr "ツール"
@@ -2420,6 +2419,7 @@ msgid "Direct or unknown"
 msgstr "直接または不明"
 
 #: fair-redirect.php:160
+#: build/routes/main/content.js:76121
 #: build/routes/main/content.js:77628
 #: build/routes/main/content.js:78011
 msgid "Statistics"
@@ -4054,26 +4054,6 @@ msgstr "ツアーを終了"
 msgid "Next"
 msgstr "次へ"
 
-#: build/routes/main/content.js:76090
-msgid "What Fair Redirect watches on this site: redirects, 404 errors, broken links and short links. Each number opens its tab."
-msgstr "Fair Redirect がこのサイトで見ているもの：リダイレクト、404 エラー、リンク切れ、短縮リンク。各数値からそのタブを開けます。"
-
-#: build/routes/main/content.js:76098
-msgid "Send an old URL to a new one. When the URL of a post or page changes, Fair Redirect adds the redirect itself."
-msgstr "古い URL を新しい URL に転送します。投稿や固定ページの URL が変わると、Fair Redirect が自動でリダイレクトを追加します。"
-
-#: build/routes/main/content.js:76106
-msgid "URLs visitors did not find. Turn one into a redirect with one click."
-msgstr "訪問者が見つけられなかった URL です。1 クリックでリダイレクトにできます。"
-
-#: build/routes/main/content.js:76114
-msgid "Short links that count every click. The statistics show which pages the clicks come from."
-msgstr "クリックを毎回数える短縮リンクです。統計で、クリックがどのページから来たかがわかります。"
-
-#: build/routes/main/content.js:76122
-msgid "Import redirects from another plugin, export them for the web server, or find out why a URL redirects."
-msgstr "他のプラグインからリダイレクトをインポートしたり、Web サーバー用にエクスポートしたり、URL がリダイレクトする理由を調べたりできます。"
-
 #: build/routes/main/content.js:76960
 msgid "Show"
 msgstr "表示"
@@ -4095,3 +4075,23 @@ msgstr "コピー"
 #, js-format
 msgid "Copying is not possible here. Select the link and copy it: %s"
 msgstr "ここではコピーできません。リンクを選択してコピーしてください: %s"
+
+#: build/routes/main/content.js:76090
+msgid "Send an old URL to a new one. When a post or page gets a new URL, Fair Redirect adds the redirect itself."
+msgstr "古い URL を新しい URL に転送します。投稿や固定ページに新しい URL が付くと、Fair Redirect が自動でリダイレクトを追加します。"
+
+#: build/routes/main/content.js:76098
+msgid "Addresses visitors asked for but did not find, counted per URL. Turn one into a redirect with a single click."
+msgstr "訪問者がアクセスしたものの見つからなかったアドレスを、URL ごとに数えます。1 クリックでリダイレクトにできます。"
+
+#: build/routes/main/content.js:76106
+msgid "Links in your posts and pages that lead nowhere. Scan now or weekly. Each entry opens the post with the link."
+msgstr "投稿や固定ページ内の、どこにもつながらないリンクです。今すぐ、または毎週スキャンできます。各項目から、そのリンクを含む投稿を開けます。"
+
+#: build/routes/main/content.js:76114
+msgid "Short links like example.com/go/offer that are easy to share. Fair Redirect counts every click on them."
+msgstr "example.com/go/offer のような、共有しやすい短縮リンクです。Fair Redirect がすべてのクリックを数えます。"
+
+#: build/routes/main/content.js:76122
+msgid "Hits and clicks per day for redirects and short links, with devices, referring sites and, if set, countries."
+msgstr "リダイレクトと短縮リンクの 1 日ごとのアクセス数とクリック数を、デバイス、参照元サイト、設定していれば国とあわせて表示します。"
