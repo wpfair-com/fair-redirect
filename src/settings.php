@@ -99,8 +99,10 @@ function fair_redirect_settings_schema(): array {
 				'minimum' => 100,
 				'maximum' => 1000000,
 			),
+			// One path per line.
 			'log_ignore'      => array(
 				'type'      => 'string',
+				'format'    => 'textarea-field',
 				'maxLength' => 10000,
 			),
 			'stats'           => $bool,
@@ -137,7 +139,10 @@ function fair_redirect_settings_schema(): array {
 }
 
 /**
- * Sanitizes the settings option: known keys only, each cast and clamped, defaults for missing keys.
+ * Sanitizes the settings option from the schema: known keys only, each cast to its type and kept inside
+ * its enum and range, defaults for missing keys. Covers writes that skip REST, such as update_option().
+ * Shared with the boilerplate (`fair_boilerplate_sanitize_settings()`, #169); the short link prefix adds
+ * the one rule that depends on the site.
  *
  * @param mixed $value Value to store.
  * @return array<string,mixed>
@@ -148,44 +153,56 @@ function fair_redirect_sanitize_settings( $value ): array {
 	$schema   = fair_redirect_settings_schema()['properties'];
 	$clean    = array();
 	foreach ( $defaults as $key => $default ) {
-		if ( ! array_key_exists( $key, $value ) ) {
-			$clean[ $key ] = $default;
-			continue;
-		}
-		$raw = $value[ $key ];
-		switch ( $schema[ $key ]['type'] ) {
-			case 'boolean':
-				$clean[ $key ] = rest_sanitize_boolean( $raw );
-				break;
-			case 'integer':
-				$int = (int) $raw;
-				if ( isset( $schema[ $key ]['enum'] ) && ! in_array( $int, $schema[ $key ]['enum'], true ) ) {
-					$int = $default;
-				}
-				if ( isset( $schema[ $key ]['minimum'] ) ) {
-					$int = min( $schema[ $key ]['maximum'], max( $schema[ $key ]['minimum'], $int ) );
-				}
-				$clean[ $key ] = $int;
-				break;
-			case 'array':
-				// Assignable roles only, in their order: administrators always have the capability (schema.php),
-				// and a role that does not work in the admin never gets it (#97).
-				$items         = array_map( 'strval', array_filter( (array) $raw, 'is_scalar' ) );
-				$clean[ $key ] = array_values( array_intersect( $schema[ $key ]['items']['enum'], $items ) );
-				break;
-			default:
-				$clean[ $key ] = is_string( $raw ) ? $raw : $default;
-		}
+		$rule          = $schema[ $key ];
+		$clean[ $key ] = array_key_exists( $key, $value ) ? fair_redirect_sanitize_value( $value[ $key ], $rule, $default ) : $default;
 	}
-	$clean['query_mode']     = in_array( $clean['query_mode'], array( 'pass', 'ignore', 'exact' ), true ) ? $clean['query_mode'] : 'pass';
-	$clean['country_source'] = in_array( $clean['country_source'], $schema['country_source']['enum'], true ) ? $clean['country_source'] : 'none';
-	$clean['log_ignore']     = sanitize_textarea_field( $clean['log_ignore'] );
-	$clean['short_prefix']   = sanitize_title( $clean['short_prefix'] );
+	$clean['short_prefix'] = sanitize_title( $clean['short_prefix'] );
 	if ( '' === $clean['short_prefix'] || fair_redirect_prefix_conflict( $clean['short_prefix'] ) ) {
 		// A prefix that hides a page is refused; the Settings tab says so before saving.
 		$clean['short_prefix'] = (string) ( get_option( 'fair_redirect_settings', array() )['short_prefix'] ?? $defaults['short_prefix'] );
 	}
 	return $clean;
+}
+
+/**
+ * One value cast to its schema type. Booleans, integers (enum, minimum, maximum) and strings (enum,
+ * maxLength, format `textarea-field` keeps line breaks); a plugin with other types or rules that depend on
+ * the site adds a case here.
+ *
+ * @param mixed               $raw      Value to store.
+ * @param array<string,mixed> $rule     Schema of the key.
+ * @param mixed               $fallback Default of the key.
+ * @return mixed
+ */
+function fair_redirect_sanitize_value( $raw, array $rule, $fallback ) {
+	switch ( $rule['type'] ) {
+		case 'boolean':
+			return rest_sanitize_boolean( $raw );
+		case 'integer':
+			$int = is_numeric( $raw ) ? (int) $raw : $fallback;
+			if ( isset( $rule['enum'] ) && ! in_array( $int, $rule['enum'], true ) ) {
+				return $fallback;
+			}
+			return min( $rule['maximum'] ?? PHP_INT_MAX, max( $rule['minimum'] ?? PHP_INT_MIN, $int ) );
+		case 'array':
+			// A list of strings, each kept only when it is one of the item enum.
+			$items = array_map( static fn( $item ) => sanitize_text_field( (string) $item ), array_filter( (array) $raw, 'is_scalar' ) );
+			// With an enum, in the enum's order: a list stored another way then reads as no change.
+			if ( isset( $rule['items']['enum'] ) ) {
+				return array_values( array_intersect( $rule['items']['enum'], $items ) );
+			}
+			return array_values( array_unique( $items ) );
+		case 'string':
+			// The same format REST sanitizes with (rest_sanitize_value_from_schema()).
+			$clean = 'textarea-field' === ( $rule['format'] ?? '' ) ? 'sanitize_textarea_field' : 'sanitize_text_field';
+			$text  = is_scalar( $raw ) ? $clean( (string) $raw ) : $fallback;
+			if ( isset( $rule['enum'] ) && ! in_array( $text, $rule['enum'], true ) ) {
+				return $fallback;
+			}
+			return isset( $rule['maxLength'] ) ? mb_substr( $text, 0, $rule['maxLength'] ) : $text;
+		default:
+			return $fallback;
+	}
 }
 
 /**
