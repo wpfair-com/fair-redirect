@@ -139,6 +139,7 @@ No IP addresses are stored. Nothing identifies a visitor.
 * Added: links to a Settings group jump to it on every screen width; the post search in the redirect drawer shows titles with special characters and offers a retry when it fails.
 * Added: links to the overview and the settings in the plugin's row on the Plugins screen.
 * Added: Broken links show the link text or image alt text of each link.
+* Added: redirects and 404 log entries for missing files in the uploads folder, where the web server passes them to WordPress.
 * Translations: German (informal and formal), Spanish, French, Italian, Dutch, Brazilian Portuguese, Japanese, Polish and Russian, inside the plugin, including the table controls, filters and dialogs of the admin screens.
 
 Full history: https://github.com/wpfair-com/fair-redirect/releases

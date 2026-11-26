@@ -39,9 +39,10 @@ class Redirector {
 	}
 
 	/**
-	 * Whether a path is protected.
+	 * Whether a path is protected: the one check for "Fair Redirect never redirects this path", shared by
+	 * the front end, saving, the URL tester, the Check, the lists and the short link prefix.
 	 *
-	 * @param string $path Clean path.
+	 * @param string $path Clean path relative to the home URL.
 	 */
 	public static function is_protected( string $path ): bool {
 		return '' !== self::protected_root( $path );
@@ -51,6 +52,9 @@ class Redirector {
 	 * The protected path a path falls under, '' when none. With `$below`, only a path strictly below it
 	 * counts: the literal start of a pattern (`/wp-content` of `/wp-content*`) may go on with other
 	 * characters (`/wp-content-old`), so only a start that already reached the slash is protected.
+	 * The uploads folder is free below a protected path that holds it (#180): a missing file there that
+	 * reaches WordPress may be redirected and logged; a filter entry at or below the uploads folder, or
+	 * `/`, still protects it.
 	 *
 	 * @param string $path  Clean path, or the literal start of a pattern.
 	 * @param bool   $below Only a path below a protected one counts.
@@ -61,11 +65,35 @@ class Redirector {
 			$protected = rtrim( (string) $protected, '/' );
 			$key       = strtolower( $protected );
 			if ( ( ! $below && $lower === $key ) || str_starts_with( $lower, $key . '/' ) ) {
+				if ( '' !== $key && self::in_uploads( $lower, $key, $below ) ) {
+					continue;
+				}
 				// A filter that protects `/` protects every path; '' would read as "not protected".
 				return '' === $protected ? '/' : $protected;
 			}
 		}
 		return '';
+	}
+
+	/**
+	 * Path of the uploads folder relative to the home URL, without trailing slash: `/wp-content/uploads`
+	 * by default; multisite and the `UPLOADS` constant move it.
+	 */
+	public static function uploads_path(): string {
+		// Without creating the folder: this runs on front-end requests.
+		return rtrim( Path::split( (string) wp_upload_dir( null, false )['baseurl'] )['path'], '/' );
+	}
+
+	/**
+	 * Whether a path lies in the uploads folder and that folder lies below the protected path `$key`.
+	 *
+	 * @param string $lower Path in lower case.
+	 * @param string $key   Protected path in lower case.
+	 * @param bool   $below Only a path below the uploads folder counts (pattern start, see protected_root()).
+	 */
+	private static function in_uploads( string $lower, string $key, bool $below ): bool {
+		$uploads = strtolower( self::uploads_path() );
+		return str_starts_with( $uploads, $key . '/' ) && ( ( ! $below && $lower === $uploads ) || str_starts_with( $lower, $uploads . '/' ) );
 	}
 
 	/**
