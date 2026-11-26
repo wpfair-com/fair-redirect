@@ -421,8 +421,6 @@ export const api = {
 			created?: number[];
 			fixed?: number[];
 			errors?: { url: string; message: string }[];
-			/** The target is a path of this site that does not exist (#104). */
-			target_warning?: string;
 		} >( {
 			path: `${ NS }/404s/batch`,
 			method: 'POST',
@@ -456,8 +454,6 @@ export const api = {
 			/** Links a recheck did not reach in time. */
 			remaining?: number[];
 			errors?: { url: string; message: string }[];
-			/** The target is a path of this site that does not exist (#104). */
-			target_warning?: string;
 		} >( {
 			path: `${ NS }/links/batch`,
 			method: 'POST',

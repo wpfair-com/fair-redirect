@@ -353,6 +353,10 @@ class Redirect_Store {
 		if ( 'url' === $row['target_type'] && '' === $row['target'] ) {
 			return self::error( 'fair_redirect_target_missing', __( 'The target is missing. Enter a URL or a path like /new-page.', 'fair-redirect' ) );
 		}
+		// "Post or page" chosen, nothing picked in the list (#181): "does not exist" would point the wrong way.
+		if ( 'post' === $row['target_type'] && ! $row['target_id'] ) {
+			return self::error( 'fair_redirect_target_missing', __( 'No post or page is chosen. Search for one and pick it in the list, or enter a URL.', 'fair-redirect' ) );
+		}
 		if ( 'post' === $row['target_type'] && ( ! get_post( $row['target_id'] ) || ( is_user_logged_in() && ! current_user_can( 'read_post', $row['target_id'] ) ) ) ) {
 			return self::error( 'fair_redirect_target_missing', __( 'The target post does not exist. Choose another post or enter a URL.', 'fair-redirect' ) );
 		}
@@ -403,14 +407,18 @@ class Redirect_Store {
 		}
 		$existing = self::find_duplicate( $row, $exclude_id );
 		if ( $existing ) {
-			return self::error(
+			// The ID goes along, so the quick-add row offers to edit that one (#181).
+			return new WP_Error(
 				'fair_redirect_duplicate',
 				sprintf(
 					/* translators: %d: ID of the existing redirect */
 					__( 'A redirect for this source already exists (ID %d). Edit that one or change the source.', 'fair-redirect' ),
 					$existing
 				),
-				409
+				array(
+					'status' => 409,
+					'id'     => $existing,
+				)
 			);
 		}
 		return true;

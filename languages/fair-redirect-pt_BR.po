@@ -3644,3 +3644,31 @@ msgstr "Suporte"
 #, js-format
 msgid "Tracing redirects, %d min"
 msgstr "Rastreando redirecionamentos, %d min"
+
+msgid "No post or page is chosen. Search for one and pick it in the list, or enter a URL."
+msgstr "Nenhum post ou página foi escolhido. Pesquise um e escolha-o na lista, ou digite uma URL."
+
+msgid "Create the redirects even when the target is a path of this site that does not exist."
+msgstr "Criar os redirecionamentos mesmo quando o destino é um caminho deste site que não existe."
+
+#. translators: %s: path of this site, such as /new-page
+#, php-format
+msgid "%s does not exist on this site, so visitors would land on an error page. Pick a post or page in the list, or create the redirect anyway."
+msgstr "%s não existe neste site, então os visitantes chegariam a uma página de erro. Escolha um post ou página na lista, ou crie o redirecionamento mesmo assim."
+
+msgid "Create anyway"
+msgstr "Criar mesmo assim"
+
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry ignored."
+msgid_plural "%d entries ignored."
+msgstr[0] "%d entrada ignorada."
+msgstr[1] "%d entradas ignoradas."
+
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry marked as open."
+msgid_plural "%d entries marked as open."
+msgstr[0] "%d entrada marcada como aberta."
+msgstr[1] "%d entradas marcadas como abertas."
