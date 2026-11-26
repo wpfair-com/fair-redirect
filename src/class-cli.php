@@ -1,7 +1,7 @@
 <?php
 /**
- * `wp fair-redirect` (#39): redirects, short links, 404 log, import, export, test and check. Every write
- * goes through Redirect_Store, so the command refuses what the admin page refuses.
+ * `wp fair-redirect` (#39): redirects, short links, 404 log, broken links, import, export, test and check.
+ * Every write goes through the stores, so the command refuses what the admin page refuses.
  *
  * @package Fair\Redirect
  */
@@ -16,7 +16,7 @@ use WP_CLI\Utils;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Manage redirects, short links and the 404 log of Fair Redirect.
+ * Manage redirects, short links, the 404 log and the broken links of Fair Redirect.
  *
  * ## EXAMPLES
  *
@@ -432,18 +432,21 @@ class CLI {
 	}
 
 	/**
-	 * Lists or clears the 404 log.
+	 * Lists, shows, ignores, opens again, deletes or clears 404 log entries.
 	 *
 	 * ## OPTIONS
 	 *
 	 * <action>
-	 * : list or clear.
+	 * : list, get, ignore, open, delete or clear.
+	 *
+	 * [<id>...]
+	 * : Entry IDs, for get (one), ignore, open and delete.
 	 *
 	 * [--status=<status>]
-	 * : open, ignored or fixed.
+	 * : open, ignored or fixed; for list and clear.
 	 *
 	 * [--format=<format>]
-	 * : table, csv, json, yaml or count.
+	 * : table, csv, json, yaml, ids or count.
 	 * ---
 	 * default: table
 	 * ---
@@ -451,6 +454,7 @@ class CLI {
 	 * ## EXAMPLES
 	 *
 	 *     wp fair-redirect 404 list --status=open --user=admin
+	 *     wp fair-redirect 404 ignore 12 13 --user=admin
 	 *     wp fair-redirect 404 clear --user=admin
 	 *
 	 * @subcommand 404
@@ -460,12 +464,110 @@ class CLI {
 	 */
 	public function errors( array $args, array $assoc_args ): void {
 		self::check_user();
+		$action = array_shift( $args );
+		$ids    = array_map( 'intval', $args );
 		$status = $assoc_args['status'] ?? '';
-		if ( 'clear' === $args[0] ) {
-			WP_CLI::success( sprintf( 'Deleted %d entries.', Error_Store::clear( $status ) ) );
-			return;
+		$format = $assoc_args['format'] ?? 'table';
+		switch ( $action ) {
+			case 'list':
+				self::items( $format, Error_Store::query( array( 'status' => $status ) ), array( 'id', 'url', 'hits', 'last_seen', 'status', 'referrer' ) );
+				return;
+			case 'get':
+				$entry = Error_Store::get( $ids[0] ?? 0 );
+				if ( ! $entry ) {
+					WP_CLI::error( 'This 404 log entry does not exist.' );
+				}
+				Utils\format_items( $format, array( $entry ), array_keys( $entry ) );
+				return;
+			case 'ignore':
+			case 'open':
+				WP_CLI::success( sprintf( 'Changed %d entries.', Error_Store::set_status( self::ids( $ids ), 'ignore' === $action ? 'ignored' : 'open' ) ) );
+				return;
+			case 'delete':
+				WP_CLI::success( sprintf( 'Deleted %d entries.', Error_Store::delete( self::ids( $ids ) ) ) );
+				return;
+			case 'clear':
+				WP_CLI::success( sprintf( 'Deleted %d entries.', Error_Store::clear( $status ) ) );
+				return;
 		}
-		Utils\format_items( $assoc_args['format'] ?? 'table', Error_Store::query( array( 'status' => $status ) ), array( 'id', 'url', 'hits', 'last_seen', 'status', 'referrer' ) );
+		WP_CLI::error( 'Unknown action. Use list, get, ignore, open, delete or clear.' );
+	}
+
+	/**
+	 * Lists the links with a problem that the link scan found, ignores them, opens them again, checks them
+	 * again or runs the scan. Ignoring or opening a link does the same for every link to its URL, as on the
+	 * Broken links tab.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <action>
+	 * : list, ignore, open, recheck or scan.
+	 *
+	 * [<id>...]
+	 * : Link IDs, for ignore, open and recheck.
+	 *
+	 * [--format=<format>]
+	 * : table, csv, json, yaml, ids or count.
+	 * ---
+	 * default: table
+	 * ---
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp fair-redirect broken-links scan --user=admin
+	 *     wp fair-redirect broken-links list --format=csv --user=admin
+	 *     wp fair-redirect broken-links ignore 7 --user=admin
+	 *
+	 * @subcommand broken-links
+	 *
+	 * @param string[]             $args       Positional arguments.
+	 * @param array<string,string> $assoc_args Options.
+	 */
+	public function broken_links( array $args, array $assoc_args ): void {
+		self::check_user();
+		$action = array_shift( $args );
+		$ids    = array_map( 'intval', $args );
+		switch ( $action ) {
+			case 'list':
+				// The same rows as the tab: the site's own short links redirect by design and are left out.
+				$rows = array();
+				foreach ( Link_Scan::problems() as $row ) {
+					$row['problem'] = Link_Scan::problem( (int) $row['status'], (bool) $row['internal'], (string) $row['url'] );
+					if ( '' !== $row['problem'] ) {
+						$rows[] = $row;
+					}
+				}
+				self::items( $assoc_args['format'] ?? 'table', $rows, array( 'id', 'url', 'status', 'problem', 'object_type', 'object_id', 'checked', 'ignored' ) );
+				return;
+			case 'ignore':
+			case 'open':
+				WP_CLI::success( sprintf( 'Changed %d links.', Link_Scan::set_ignored( self::ids( $ids ), 'ignore' === $action ) ) );
+				return;
+			case 'recheck':
+				// recheck() stops after 15 seconds for a web request; here it goes on until every link is done.
+				$ids     = self::ids( $ids );
+				$checked = 0;
+				do {
+					$left     = count( $ids );
+					$result   = Link_Scan::recheck( $ids );
+					$checked += $result['checked'];
+					$ids      = $result['remaining'];
+					// Stops when a round got nowhere, instead of looping on a URL that never answers.
+					$more = $ids && count( $ids ) < $left;
+				} while ( $more );
+				WP_CLI::success( sprintf( 'Checked %d URLs.', $checked ) );
+				return;
+			case 'scan':
+				// Links to other sites follow the setting check_external, like the weekly scan and the tab.
+				Link_Scan::start( ! empty( fair_redirect_get_settings()['check_external'] ) );
+				do {
+					$state = Link_Scan::step( microtime( true ) + 15 );
+					WP_CLI::log( sprintf( '%s: %d scanned, %d checked', $state['phase'], $state['scanned'], $state['checked'] ) );
+				} while ( Link_Scan::running() );
+				WP_CLI::success( sprintf( 'Scan finished: %d open broken links.', Link_Scan::open_count() ) );
+				return;
+		}
+		WP_CLI::error( 'Unknown action. Use list, ignore, open, recheck or scan.' );
 	}
 
 	/**
@@ -574,6 +676,39 @@ class CLI {
 			$rows
 		);
 		Utils\format_items( $format, $rows, $fields );
+	}
+
+	/**
+	 * Rows in a format, with ids and count like list.
+	 *
+	 * @param string                         $format Output format.
+	 * @param array<int,array<string,mixed>> $rows   Rows.
+	 * @param string[]                       $fields Fields.
+	 */
+	private static function items( string $format, array $rows, array $fields ): void {
+		if ( 'ids' === $format ) {
+			WP_CLI::line( implode( ' ', array_column( $rows, 'id' ) ) );
+			return;
+		}
+		if ( 'count' === $format ) {
+			WP_CLI::line( (string) count( $rows ) );
+			return;
+		}
+		Utils\format_items( $format, $rows, $fields );
+	}
+
+	/**
+	 * The IDs an action needs; stops without any.
+	 *
+	 * @param int[] $ids IDs from the arguments.
+	 * @return int[]
+	 */
+	private static function ids( array $ids ): array {
+		$ids = array_values( array_filter( $ids ) );
+		if ( ! $ids ) {
+			WP_CLI::error( 'Name at least one ID.' );
+		}
+		return $ids;
 	}
 
 	/**

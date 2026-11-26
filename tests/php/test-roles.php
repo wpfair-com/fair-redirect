@@ -118,19 +118,20 @@ class Test_Roles extends WP_UnitTestCase {
 		wp_set_current_user( 0 );
 		$cli   = new CLI();
 		$calls = array(
-			'list_'       => array( array(), array() ),
-			'get'         => array( array( '1' ), array() ),
-			'add'         => array( array( '/a', '/b' ), array() ),
-			'update'      => array( array( '1' ), array() ),
-			'delete'      => array( array( '1' ) ),
-			'enable'      => array( array( '1' ) ),
-			'disable'     => array( array( '1' ) ),
-			'test'        => array( array( '/a' ) ),
-			'check'       => array( array(), array() ),
-			'import'      => array( array( 'redirection' ), array() ),
-			'export'      => array( array(), array() ),
-			'errors'      => array( array( 'clear' ), array() ),
-			'flush_cache' => array(),
+			'list_'        => array( array(), array() ),
+			'get'          => array( array( '1' ), array() ),
+			'add'          => array( array( '/a', '/b' ), array() ),
+			'update'       => array( array( '1' ), array() ),
+			'delete'       => array( array( '1' ) ),
+			'enable'       => array( array( '1' ) ),
+			'disable'      => array( array( '1' ) ),
+			'test'         => array( array( '/a' ) ),
+			'check'        => array( array(), array() ),
+			'import'       => array( array( 'redirection' ), array() ),
+			'export'       => array( array(), array() ),
+			'errors'       => array( array( 'clear' ), array() ),
+			'broken_links' => array( array( 'scan' ), array() ),
+			'flush_cache'  => array(),
 		);
 		foreach ( $calls as $method => $args ) {
 			try {
