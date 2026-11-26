@@ -567,6 +567,10 @@ class Link_Scan {
 				$alt   = is_string( $alt ) ? $alt : '';
 				$text .= null !== $open ? ' ' . $alt : '';
 			} else {
+				// A line break or a block inside a link separates words ("Our<br>team", a linked card).
+				if ( null !== $open && in_array( $name, self::TEXT_BREAKS, true ) ) {
+					$text .= ' ';
+				}
 				continue;
 			}
 			$url = is_string( $value ) ? self::normalize( $value, $base ) : '';
@@ -585,6 +589,11 @@ class Link_Scan {
 		}
 		return array_values( $links );
 	}
+
+	/**
+	 * Tags that separate words in the link text, as a browser shows them (line breaks and blocks).
+	 */
+	private const TEXT_BREAKS = array( 'BR', 'P', 'DIV', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'LI', 'UL', 'OL', 'DL', 'DT', 'DD', 'SECTION', 'ARTICLE', 'HEADER', 'FOOTER', 'FIGURE', 'FIGCAPTION', 'BLOCKQUOTE', 'TABLE', 'TR', 'TD', 'TH', 'HR' );
 
 	/**
 	 * Link text as the list shows it: whitespace collapsed, the first 100 characters.

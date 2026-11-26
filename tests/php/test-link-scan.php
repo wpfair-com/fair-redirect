@@ -165,7 +165,8 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$links = Link_Scan::extract(
 			'<p><a href="/icon"><span class="icon"></span></a> <a href="/price">our <strong>price</strong>'
 			. "\n  list &amp; more</a> <a href=\"/icon\">Icon again</a> <a href=\"/logo\"><img src=\"/logo.png\" alt=\"Our logo\"></a>"
-			. ' <a href="/long">' . $long . '</a> <img src="/photo.jpg" alt=" Team  photo "> <a href="mailto:a@example.org">Mail</a> Outside</p>',
+			. ' <a href="/long">' . $long . '</a> <img src="/photo.jpg" alt=" Team  photo "> <a href="mailto:a@example.org">Mail</a> Outside</p>'
+			. '<a href="/team">Our<br>team</a><a href="/card"><h3>Card</h3><p>Read <em>more</em></p></a>',
 			home_url( '/' )
 		);
 		$text  = array_column( array_map( static fn( $link ) => array( $link['kind'] . ' ' . $link['url'], $link['text'] ), $links ), 1, 0 );
@@ -177,9 +178,11 @@ class Test_Link_Scan extends WP_UnitTestCase {
 				'image ' . home_url( '/logo.png' )  => 'Our logo',
 				'link ' . home_url( '/long' )       => str_repeat( 'ä', 100 ),
 				'image ' . home_url( '/photo.jpg' ) => 'Team photo',
+				'link ' . home_url( '/team' )       => 'Our team',
+				'link ' . home_url( '/card' )       => 'Card Read more',
 			),
 			$text,
-			'Inner markup and entities read as text, an empty first link takes a later text, images give their alt, 100 characters at most.'
+			'Inner markup and entities read as text, an empty first link takes a later text, images give their alt, 100 characters at most, line breaks and blocks separate words.'
 		);
 
 		// Stored with the link, the title of an ACF Link field included, and refilled by the next scan.
