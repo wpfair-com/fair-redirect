@@ -73,11 +73,29 @@ foreach ( require __DIR__ . '/build/routes/registry.php' as $fair_redirect_route
 					wp_set_script_module_translations( "fair-redirect/routes/{$fair_redirect_route['name']}/$part", 'fair-redirect', __DIR__ . '/languages' );
 				}
 			}
+			add_action( 'admin_print_footer_scripts', 'fair_redirect_share_translations', 12 );
 		},
 		20
 	);
 }
 unset( $fair_redirect_route );
+
+/**
+ * Translates the bundled `@wordpress/*` packages (dataviews, ui, admin-ui) on the plugin's pages (#134).
+ *
+ * They call `__()` without a text domain and so read "default", which holds WordPress' translations only
+ * for the scripts WordPress itself loads on the page. `pnpm i18n` puts their strings into this plugin's
+ * POT; `src/share-translations.js` copies the plugin's translations into "default" wherever WordPress has
+ * none. It runs after the module translations (priority 11) and before the deferred modules. A classic
+ * script by URL, so no file is read: WP_Filesystem() fails on FTP hosts without credentials (#176).
+ */
+function fair_redirect_share_translations() {
+	$version = get_file_data( FAIR_REDIRECT_FILE, array( 'Version' => 'Version' ) )['Version'];
+	// Registered like any script (WordPress.org asks for the enqueue APIs), but printed here, synchronous:
+	// the normal footer queue would print it before the module translations it builds on.
+	wp_register_script( 'fair-redirect-share-translations', plugins_url( 'src/share-translations.js', FAIR_REDIRECT_FILE ), array( 'wp-i18n' ), $version, false );
+	wp_print_scripts( 'fair-redirect-share-translations' );
+}
 
 /**
  * Registers admin menu entries for pages from `wpPlugin.pages` in package.json.
@@ -124,6 +142,24 @@ function fair_redirect_register_menu( string $menu_title, string $icon, array $p
 			$tab  = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
 			// phpcs:enable
 			return $parent === $page && isset( $tabs[ $tab ] ) ? "$parent&tab=$tab" : $submenu_file;
+		}
+	);
+
+	// Plugins screen: the main page and the settings before "Deactivate", with the titles and capabilities of
+	// their menu entries (design.md). menu_page_url() is empty for a page missing from the build.
+	add_filter(
+		'plugin_action_links_' . plugin_basename( FAIR_REDIRECT_FILE ),
+		static function ( array $links ) use ( $parent, $pages, $tabs ): array {
+			$url = menu_page_url( $parent, false );
+			if ( '' === $url || ! current_user_can( 'fair_redirect_manage' ) ) {
+				return $links;
+			}
+			$own   = array();
+			$own[] = sprintf( '<a href="%s">%s</a>', esc_url( $url ), esc_html( reset( $pages ) ) );
+			if ( isset( $tabs['settings'] ) && current_user_can( 'manage_options' ) ) {
+				$own[] = sprintf( '<a href="%s">%s</a>', esc_url( menu_page_url( "$parent&tab=settings", false ) ), esc_html( $tabs['settings'] ) );
+			}
+			return array_merge( $own, $links );
 		}
 	);
 }

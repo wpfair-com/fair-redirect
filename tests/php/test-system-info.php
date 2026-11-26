@@ -63,8 +63,14 @@ class Test_System_Info extends WP_UnitTestCase {
 		$info = fair_redirect_system_info();
 		$this->assertSame( (string) ( $before['Redirects'] + 1 ), $info['Redirects'] );
 		$this->assertSame( (string) ( $before['Short links'] + 1 ), $info['Short links'] );
-		$this->assertSame( (string) ( $before['404 log entries'] + 1 ), $info['404 log entries'] );
-		$this->assertMatchesRegularExpression( '/^\d+$/', $info['Links found'] );
+		// Rows per table of fair_redirect_tables() (boilerplate #158), in the order of the list.
+		$rows = static function ( string $line ): array {
+			preg_match_all( '/(\w+): (\d+)/', $line, $found );
+			return array_combine( $found[1], array_map( 'intval', $found[2] ) );
+		};
+		$this->assertSame( array_keys( fair_redirect_tables() ), array_keys( $rows( $info['Table rows'] ) ) );
+		$this->assertSame( $rows( $before['Table rows'] )['redirects'] + 2, $rows( $info['Table rows'] )['redirects'] );
+		$this->assertSame( $rows( $before['Table rows'] )['errors'] + 1, $rows( $info['Table rows'] )['errors'] );
 		$this->assertStringStartsWith( 'idle', $info['Link scan'] );
 		$this->assertSame( 'off', $info['Trace'] );
 
@@ -73,6 +79,21 @@ class Test_System_Info extends WP_UnitTestCase {
 		wp_schedule_event( 1893456000, 'daily', 'fair_redirect_daily' );
 		$this->assertSame( 'next 2030-01-01 00:00 UTC', fair_redirect_system_info()['Daily cleanup'] );
 		wp_clear_scheduled_hook( 'fair_redirect_daily' );
+	}
+
+	public function test_a_refused_lookup_is_unavailable_never_a_wrong_count(): void {
+		global $wpdb;
+		$wpdb->suppress_errors( true );
+		foreach ( array( 'SELECT COUNT', 'SHOW TABLES' ) as $start ) {
+			$break = static fn( $query ) => str_starts_with( $query, $start ) ? 'SELECT * FROM fair_redirect_missing_table' : $query;
+			add_filter( 'query', $break );
+			try {
+				$this->assertStringStartsWith( 'redirects: unavailable, errors: unavailable', fair_redirect_system_info()['Table rows'], $start );
+			} finally {
+				remove_filter( 'query', $break );
+			}
+		}
+		$wpdb->suppress_errors( false );
 	}
 
 	/**
@@ -91,6 +112,7 @@ class Test_System_Info extends WP_UnitTestCase {
 		$this->assertArrayHasKey( 'schema_version', $fields );
 		$this->assertArrayHasKey( 'settings', $fields );
 		$this->assertArrayHasKey( 'redirects', $fields );
+		$this->assertArrayHasKey( 'table_rows', $fields );
 		// Core's own sections already list PHP and the plugins.
 		$this->assertArrayNotHasKey( 'php', $fields );
 	}
