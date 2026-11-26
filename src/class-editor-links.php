@@ -58,6 +58,8 @@ class Editor_Links {
 				'post'    => $post,
 				'base'    => $post ? (string) get_permalink( $post ) : '',
 				'found'   => __( 'The broken link is in the selected block.', 'fair-redirect' ),
+				/* translators: %s: the text of the broken link, as it reads in the post. */
+				'named'   => __( 'The broken link "%s" is in the selected block.', 'fair-redirect' ),
 				'missing' => 'block' === $editor
 					? __( 'The broken link is not in the blocks of this post. It may sit in a field, a reusable block or a block that loads its content itself.', 'fair-redirect' )
 					: __( 'The broken link is not in the content of this post. It may sit in a field, a template or a shortcode that loads its content itself.', 'fair-redirect' ),

@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-26T15:05:13+00:00\n"
+"POT-Creation-Date: 2026-11-26T16:34:03+00:00\n"
 "PO-Revision-Date: 2026-11-10 23:00+0100\n"
 "Language: es_ES\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -201,6 +201,11 @@ msgstr "Sí"
 
 msgid "The broken link is in the selected block."
 msgstr "El enlace roto está en el bloque seleccionado."
+
+#. translators: %s: the text of the broken link, as it reads in the post.
+#, php-format
+msgid "The broken link \"%s\" is in the selected block."
+msgstr "El enlace roto \"%s\" está en el bloque seleccionado."
 
 msgid "The broken link is not in the blocks of this post. It may sit in a field, a reusable block or a block that loads its content itself."
 msgstr "El enlace roto no está en los bloques de esta entrada. Puede estar en un campo, en un bloque reutilizable o en un bloque que carga su contenido por sí mismo."
@@ -971,6 +976,19 @@ msgstr "Solo los administradores pueden rastrear redirecciones."
 
 msgid "How long the trace runs."
 msgstr "Cuánto dura el rastreo."
+
+#. translators: %s: a path WordPress uses itself, such as /wp-content
+#, php-format
+msgid "WordPress uses %s itself, so Fair Redirect cannot redirect it. Choose another prefix."
+msgstr "WordPress usa %s por sí mismo, así que Fair Redirect no puede redirigirlo. Elige otro prefijo."
+
+#. translators: %s: prefix
+#, php-format
+msgid "The prefix /%s/ is the URL of a page of this site, so short links would hide it. Choose another prefix."
+msgstr "El prefijo /%s/ es la URL de una página de este sitio, así que los enlaces cortos la ocultarían. Elige otro prefijo."
+
+msgid "Short link prefix to check, without slashes."
+msgstr "Prefijo de enlaces cortos que se va a comprobar, sin barras."
 
 msgid "Loading"
 msgstr "Cargando"
@@ -3346,6 +3364,9 @@ msgstr "No se han podido cargar los ajustes. Revisa tu conexión e inténtalo de
 msgid "Not everything was saved."
 msgstr "No se ha guardado todo."
 
+msgid "The new prefix could not be checked, so nothing was saved."
+msgstr "No se pudo comprobar el nuevo prefijo, así que no se ha guardado nada."
+
 msgid "New redirects"
 msgstr "Nuevas redirecciones"
 
@@ -3623,19 +3644,3 @@ msgstr "Soporte"
 #, js-format
 msgid "Tracing redirects, %d min"
 msgstr "Rastreando redirecciones, %d min"
-
-#. translators: %s: a path WordPress uses itself, such as /wp-content
-#, php-format
-msgid "WordPress uses %s itself, so Fair Redirect cannot redirect it. Choose another prefix."
-msgstr "WordPress usa %s por sí mismo, así que Fair Redirect no puede redirigirlo. Elige otro prefijo."
-
-#. translators: %s: prefix
-#, php-format
-msgid "The prefix /%s/ is the URL of a page of this site, so short links would hide it. Choose another prefix."
-msgstr "El prefijo /%s/ es la URL de una página de este sitio, así que los enlaces cortos la ocultarían. Elige otro prefijo."
-
-msgid "Short link prefix to check, without slashes."
-msgstr "Prefijo de enlaces cortos que se va a comprobar, sin barras."
-
-msgid "The new prefix could not be checked, so nothing was saved."
-msgstr "No se pudo comprobar el nuevo prefijo, así que no se ha guardado nada."

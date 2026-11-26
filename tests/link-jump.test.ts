@@ -20,6 +20,7 @@ const run = ( blocks: Block[], url: string ) => {
 	( window as any ).fairRedirectLinkJump = {
 		url,
 		found: 'Marked.',
+		named: 'Marked: "%s".',
 		missing: 'Not in the blocks.',
 	};
 	( window as any ).wp = {
@@ -72,7 +73,7 @@ beforeEach( () => {
 
 afterEach( () => vi.useRealTimers() );
 
-test( 'selects the innermost block with the link, also relative, and marks the link for 2 seconds', () => {
+test( 'selects the innermost block with the link, also relative, and marks the link until the next click', () => {
 	document.body.innerHTML =
 		'<div data-block="inner"><p><a href="../lost-page/#part">here</a></p></div>';
 	run(
@@ -93,15 +94,74 @@ test( 'selects the innermost block with the link, also relative, and marks the l
 		'http://example.org/lost-page/'
 	);
 	expect( selected ).toEqual( [ 'inner' ] );
-	expect( notices ).toEqual( [ { status: 'info', message: 'Marked.' } ] );
+	expect( notices ).toEqual( [
+		{ status: 'info', message: 'Marked: "here".' },
+	] );
 	// The parameter is gone, so a reload does not jump again.
 	expect( window.location.search ).toBe( '?post=1&action=edit' );
 	const link = document.querySelector( 'a' )!;
 	Element.prototype.scrollIntoView = vi.fn();
 	vi.advanceTimersByTime( 300 );
 	expect( link.style.outline ).toContain( '2px solid' );
-	vi.advanceTimersByTime( 2000 );
-	expect( link.style.outline ).toBe( '' );
+	vi.advanceTimersByTime( 10000 );
+	expect( link.style.outline ).toContain( '2px solid' );
+	// A key press removes it before the editor reads the text, and leaves no empty style attribute behind.
+	document.dispatchEvent( new KeyboardEvent( 'keydown' ) );
+	expect( link.hasAttribute( 'style' ) ).toBe( false );
+} );
+
+test( 'in a block with several links, outlines and names the broken one; a style of its own stays', () => {
+	document.body.innerHTML =
+		'<p data-block="text"><a href="https://wordpress.org/">WordPress</a>, ' +
+		'<a style="color: red" href="/lost-page/">our  $& price\n list</a> and <a href="/sample-page/">sample</a></p>';
+	run(
+		[
+			{
+				clientId: 'text',
+				html: document.body.innerHTML,
+				innerBlocks: [],
+			},
+		],
+		'http://example.org/lost-page/'
+	);
+	// The text as it reads, with its spaces collapsed; a `$&` in it stays as it is.
+	expect( notices ).toEqual( [
+		{ status: 'info', message: 'Marked: "our $& price list".' },
+	] );
+	Element.prototype.scrollIntoView = vi.fn();
+	vi.advanceTimersByTime( 300 );
+	const links = document.querySelectorAll( 'a' );
+	expect( links[ 1 ].style.outline ).toContain( '2px solid' );
+	expect( links[ 0 ].style.outline + links[ 2 ].style.outline ).toBe( '' );
+	document.dispatchEvent( new Event( 'pointerdown' ) );
+	expect( links[ 1 ].getAttribute( 'style' ) ).toBe( 'color: red' );
+} );
+
+test( 'an image link is named by its alt; without text or alt the message names nothing', () => {
+	run(
+		[
+			{
+				clientId: 'image',
+				html: '<a href="/lost/"><img src="/a.jpg" alt="Price list"></a><img src="/old.jpg">',
+				innerBlocks: [],
+			},
+		],
+		'http://example.org/lost/'
+	);
+	expect( notices[ 0 ].message ).toBe( 'Marked: "Price list".' );
+	selected = [];
+	notices = [];
+	run(
+		[
+			{
+				clientId: 'image',
+				html: '<img src="/old.jpg">',
+				innerBlocks: [],
+			},
+		],
+		'http://example.org/old.jpg'
+	);
+	expect( notices[ 0 ].message ).toBe( 'Marked.' );
 } );
 
 test( 'a protocol-relative link matches the https URL the scan stored for it', () => {
