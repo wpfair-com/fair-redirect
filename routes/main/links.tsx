@@ -296,6 +296,21 @@ export function BrokenLinks( {
 							</VisuallyHidden>
 						) }
 					</EditLink>
+					{ item.text && (
+						<Text variant="body-sm" className="fair-muted">
+							{ item.kind === 'image'
+								? sprintf(
+										/* translators: %s: alternative text of an image */
+										__( 'Alt text: %s', 'fair-redirect' ),
+										item.text
+									)
+								: sprintf(
+										/* translators: %s: text of a link, as the visitor sees it */
+										__( 'Link text: %s', 'fair-redirect' ),
+										item.text
+									) }
+						</Text>
+					) }
 					{ item.location && (
 						<Text variant="body-sm" className="fair-muted">
 							{ sprintf(

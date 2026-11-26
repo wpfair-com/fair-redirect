@@ -577,6 +577,10 @@ const handler = async ( options: APIFetchOptions ) => {
 							internal: true,
 							redirectable: ! protectedLink,
 							kind: protectedLink ? 'image' : 'link',
+							text: protectedLink
+								? 'Team photo'
+								: 'our price list',
+							field: '',
 							status: 404,
 							problem: 'broken',
 							location: '',
@@ -1509,6 +1513,8 @@ test( 'the broken links tab scans the content', async () => {
 	// The list opens on the broken links; one that passes a redirect waits under its filter (#110).
 	expect( screen.queryByText( 'Redirects (301)' ) ).toBeNull();
 	expect( screen.getByText( 'Internal' ) ).toBeTruthy();
+	// Where on the page: the text the visitor sees (#166).
+	expect( screen.getByText( 'Link text: our price list' ) ).toBeTruthy();
 	// The link and the post it is in both open the editor in a new tab, at the link (#120).
 	const edits = screen
 		.getAllByRole( 'link' )
@@ -1606,6 +1612,7 @@ test( 'a broken link under /wp-content offers no Redirect, only the editor (#105
 	const line = (
 		await screen.findByText( /wp-content\/uploads\/old\.jpg/ )
 	).closest( 'tr' )!;
+	expect( within( line ).getByText( 'Alt text: Team photo' ) ).toBeTruthy();
 	fireEvent.click(
 		within( line ).getByRole( 'button', { name: 'Actions' } )
 	);

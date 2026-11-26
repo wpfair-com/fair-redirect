@@ -99,6 +99,8 @@ export type BrokenLink = {
 	/** An internal link outside the paths Fair Redirect never redirects, such as /wp-content (#105). */
 	redirectable: boolean;
 	kind: 'link' | 'image';
+	/** Link text, or the image's alt; '' when there is none (#166). */
+	text: string;
 	/** HTTP status, 1 for no answer. */
 	status: number;
 	problem: 'broken' | 'redirect';

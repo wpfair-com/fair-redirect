@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-26T14:53:04+00:00\n"
+"POT-Creation-Date: 2026-11-26T14:59:57+00:00\n"
 "PO-Revision-Date: 2026-11-10 23:00+0100\n"
 "Language: ru_RU\n"
 "Plural-Forms: nplurals=3; plural=(n % 10 == 1 && n % 100 != 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 1 : 2);\n"
@@ -1891,6 +1891,16 @@ msgstr "Ссылка"
 #, js-format
 msgid "Edit %s"
 msgstr "Изменить %s"
+
+#. translators: %s: alternative text of an image
+#, js-format
+msgid "Alt text: %s"
+msgstr "Альтернативный текст: %s"
+
+#. translators: %s: text of a link, as the visitor sees it
+#, js-format
+msgid "Link text: %s"
+msgstr "Текст ссылки: %s"
 
 #. translators: %s: URL the link redirects to
 #, js-format
