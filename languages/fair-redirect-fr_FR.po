@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-26T14:55:15+00:00\n"
+"POT-Creation-Date: 2026-11-26T15:05:13+00:00\n"
 "PO-Revision-Date: 2026-11-10 23:00+0100\n"
 "Language: fr_FR\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
@@ -1880,6 +1880,16 @@ msgstr "Lien"
 msgid "Edit %s"
 msgstr "Modifier %s"
 
+#. translators: %s: alternative text of an image
+#, js-format
+msgid "Alt text: %s"
+msgstr "Texte alternatif : %s"
+
+#. translators: %s: text of a link, as the visitor sees it
+#, js-format
+msgid "Link text: %s"
+msgstr "Texte du lien : %s"
+
 #. translators: %s: URL the link redirects to
 #, js-format
 msgid "Leads to %s"
@@ -3111,20 +3121,20 @@ msgstr "Analysé chaque semaine"
 msgid "The weekly scan is off"
 msgstr "L’analyse hebdomadaire est désactivée"
 
-msgid "What Fair Redirect watches on this site: redirects, 404 errors, broken links and short links. Each number opens its tab."
-msgstr "Ce que Fair Redirect surveille sur ce site : redirections, erreurs 404, liens cassés et liens courts. Chaque nombre ouvre son onglet."
+msgid "Send an old URL to a new one. When a post or page gets a new URL, Fair Redirect adds the redirect itself."
+msgstr "Envoyez une ancienne URL vers une nouvelle. Quand un article ou une page reçoit une nouvelle URL, Fair Redirect ajoute la redirection lui-même."
 
-msgid "Send an old URL to a new one. When the URL of a post or page changes, Fair Redirect adds the redirect itself."
-msgstr "Envoyez une ancienne URL vers une nouvelle. Quand l’URL d’un article ou d’une page change, Fair Redirect ajoute la redirection lui-même."
+msgid "Addresses visitors asked for but did not find, counted per URL. Turn one into a redirect with a single click."
+msgstr "Les adresses que les visiteurs ont demandées sans les trouver, comptées par URL. Transformez-en une en redirection en un seul clic."
 
-msgid "URLs visitors did not find. Turn one into a redirect with one click."
-msgstr "Les URL que les visiteurs n’ont pas trouvées. Transformez-en une en redirection en un clic."
+msgid "Links in your posts and pages that lead nowhere. Scan now or weekly. Each entry opens the post with the link."
+msgstr "Les liens de vos articles et pages qui ne mènent nulle part. Analysez maintenant ou chaque semaine. Chaque entrée ouvre l’article avec le lien."
 
-msgid "Short links that count every click. The statistics show which pages the clicks come from."
-msgstr "Des liens courts qui comptent chaque clic. Les statistiques montrent de quelles pages viennent les clics."
+msgid "Short links like example.com/go/offer that are easy to share. Fair Redirect counts every click on them."
+msgstr "Des liens courts comme example.com/go/offer, faciles à partager. Fair Redirect compte chaque clic sur ces liens."
 
-msgid "Import redirects from another plugin, export them for the web server, or find out why a URL redirects."
-msgstr "Importez les redirections d’une autre extension, exportez-les pour le serveur web ou découvrez pourquoi une URL redirige."
+msgid "Hits and clicks per day for redirects and short links, with devices, referring sites and, if set, countries."
+msgstr "Accès et clics par jour pour les redirections et les liens courts, avec les appareils, les sites d’origine et, si configurés, les pays."
 
 #. translators: %d: minutes left
 #, js-format

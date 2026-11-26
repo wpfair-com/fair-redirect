@@ -132,27 +132,78 @@ class Test_Link_Scan extends WP_UnitTestCase {
 				array(
 					'url'  => home_url( '/about' ),
 					'kind' => 'link',
+					'text' => 'About',
 				),
 				array(
 					'url'  => 'https://shop.example/x',
 					'kind' => 'link',
+					'text' => 'Shop',
 				),
 				array(
 					'url'  => 'https://cdn.example/file.pdf',
 					'kind' => 'link',
+					'text' => 'PDF',
 				),
 				array(
 					'url'  => home_url( '/post/sibling' ),
 					'kind' => 'link',
+					'text' => 'Sibling',
 				),
 				array(
 					'url'  => home_url( '/wp-content/uploads/a.jpg' ),
 					'kind' => 'image',
+					'text' => '',
 				),
 			),
 			$links
 		);
 		$this->assertSame( array(), Link_Scan::extract( 'No HTML at all', home_url( '/' ) ) );
+	}
+
+	public function test_the_text_of_a_link_is_what_the_visitor_sees(): void {
+		$long  = str_repeat( 'ä', 120 );
+		$links = Link_Scan::extract(
+			'<p><a href="/icon"><span class="icon"></span></a> <a href="/price">our <strong>price</strong>'
+			. "\n  list &amp; more</a> <a href=\"/icon\">Icon again</a> <a href=\"/logo\"><img src=\"/logo.png\" alt=\"Our logo\"></a>"
+			. ' <a href="/long">' . $long . '</a> <img src="/photo.jpg" alt=" Team  photo "> <a href="mailto:a@example.org">Mail</a> Outside</p>'
+			. '<a href="/team">Our<br>team</a><a href="/card"><h3>Card</h3><p>Read <em>more</em></p></a>',
+			home_url( '/' )
+		);
+		$text  = array_column( array_map( static fn( $link ) => array( $link['kind'] . ' ' . $link['url'], $link['text'] ), $links ), 1, 0 );
+		$this->assertSame(
+			array(
+				'link ' . home_url( '/icon' )       => 'Icon again',
+				'link ' . home_url( '/price' )      => 'our price list & more',
+				'link ' . home_url( '/logo' )       => 'Our logo',
+				'image ' . home_url( '/logo.png' )  => 'Our logo',
+				'link ' . home_url( '/long' )       => str_repeat( 'ä', 100 ),
+				'image ' . home_url( '/photo.jpg' ) => 'Team photo',
+				'link ' . home_url( '/team' )       => 'Our team',
+				'link ' . home_url( '/card' )       => 'Card Read more',
+			),
+			$text,
+			'Inner markup and entities read as text, an empty first link takes a later text, images give their alt, 100 characters at most, line breaks and blocks separate words.'
+		);
+
+		// Stored with the link, the title of an ACF Link field included, and refilled by the next scan.
+		$post = self::factory()->post->create( array( 'post_content' => '<p><a href="/price/">our price list</a></p>' ) );
+		update_post_meta(
+			$post,
+			'cta',
+			array(
+				'title' => 'Buy now',
+				'url'   => '/buy/',
+			)
+		);
+		update_post_meta( $post, '_cta', 'field_cta' );
+		$this->scan();
+		$rows = $this->rows();
+		$this->assertSame( 'our price list', $rows[ home_url( '/price/' ) ]['text'] );
+		$this->assertSame( 'Buy now', $rows[ home_url( '/buy/' ) ]['text'] );
+		global $wpdb;
+		$wpdb->query( $wpdb->prepare( "UPDATE %i SET text = ''", Link_Scan::table() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a row from before the column.
+		$this->scan();
+		$this->assertSame( 'our price list', $this->rows()[ home_url( '/price/' ) ]['text'] );
 	}
 
 	public function test_internal_links_are_checked_on_the_site_and_only_unclear_ones_are_requested(): void {

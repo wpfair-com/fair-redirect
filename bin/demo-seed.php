@@ -248,7 +248,8 @@ if ( is_int( $fair_redirect_fixed ) ) {
 
 // Broken links: a post with links of every kind the Broken links tab tells apart, read by the scan and
 // answered as a check would (no request leaves the site): internal 404, internal link through a redirect,
-// external 404 and 503 after their failed checks, an ignored one and a working one.
+// external 404 and 503 after their failed checks, an ignored one and a working one, a missing image with its
+// alt text and an ACF Link field (its title is the link text, the field the place).
 $fair_redirect_post = wp_insert_post(
 	array(
 		'post_status'  => 'publish',
@@ -263,7 +264,17 @@ $fair_redirect_post = wp_insert_post(
 				'<p><a href="https://beans-supplier.example/catalog">Supplier catalog</a></p>',
 				'<p><a href="https://old-roaster.example/">Our old roaster</a></p>',
 				'<p><a href="https://partner.example/2023-offer">Partner offer 2023</a></p>',
+				'<p><img src="/wp-content/uploads/2023/05/roastery-team.jpg" alt="Our team at the roastery"></p>',
 			)
+		),
+		// What ACF stores for a Link field named cta; the scan reads it without ACF active.
+		'meta_input'   => array(
+			'cta'  => array(
+				'title'  => 'Download the wholesale price list',
+				'url'    => '/wholesale/price-list.pdf',
+				'target' => '',
+			),
+			'_cta' => 'field_fair_redirect_demo_cta',
 		),
 	)
 );
@@ -275,6 +286,8 @@ foreach ( array(
 	'https://beans-supplier.example/catalog' => array( 404, '', 2, 0 ),
 	'https://old-roaster.example/'           => array( 503, '', 2, 0 ),
 	'https://partner.example/2023-offer'     => array( 410, '', 2, 1 ),
+	home_url( '/wp-content/uploads/2023/05/roastery-team.jpg' ) => array( 404, '', 0, 0 ),
+	home_url( '/wholesale/price-list.pdf' )  => array( 404, '', 0, 0 ),
 ) as $fair_redirect_url => $fair_redirect_answer ) {
 	$fair_redirect_checked = gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS );
 	$wpdb->query( $wpdb->prepare( 'UPDATE %i SET status = %d, location = %s, checked = %s, failures = %d, failed = IF(%d > 0, %s, NULL), ignored = %d WHERE url_hash = %s', $fair_redirect_tables['links'], $fair_redirect_answer[0], $fair_redirect_answer[1], $fair_redirect_checked, $fair_redirect_answer[2], $fair_redirect_answer[2], $fair_redirect_checked, $fair_redirect_answer[3], md5( $fair_redirect_url ) ) );
@@ -296,7 +309,7 @@ update_option(
 					)
 				)
 			),
-			'checked'  => 6,
+			'checked'  => 8,
 		)
 	),
 	false

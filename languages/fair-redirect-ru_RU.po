@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-26T14:55:15+00:00\n"
+"POT-Creation-Date: 2026-11-26T15:05:13+00:00\n"
 "PO-Revision-Date: 2026-11-10 23:00+0100\n"
 "Language: ru_RU\n"
 "Plural-Forms: nplurals=3; plural=(n % 10 == 1 && n % 100 != 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 1 : 2);\n"
@@ -1895,6 +1895,16 @@ msgstr "Ссылка"
 msgid "Edit %s"
 msgstr "Изменить %s"
 
+#. translators: %s: alternative text of an image
+#, js-format
+msgid "Alt text: %s"
+msgstr "Альтернативный текст: %s"
+
+#. translators: %s: text of a link, as the visitor sees it
+#, js-format
+msgid "Link text: %s"
+msgstr "Текст ссылки: %s"
+
 #. translators: %s: URL the link redirects to
 #, js-format
 msgid "Leads to %s"
@@ -3164,20 +3174,20 @@ msgstr "Сканируется каждую неделю"
 msgid "The weekly scan is off"
 msgstr "Еженедельное сканирование выключено"
 
-msgid "What Fair Redirect watches on this site: redirects, 404 errors, broken links and short links. Each number opens its tab."
-msgstr "Что Fair Redirect отслеживает на этом сайте: перенаправления, ошибки 404, битые ссылки и короткие ссылки. Каждое число открывает свою вкладку."
+msgid "Send an old URL to a new one. When a post or page gets a new URL, Fair Redirect adds the redirect itself."
+msgstr "Перенаправьте старый URL на новый. Когда запись или страница получает новый URL, Fair Redirect сам добавляет перенаправление."
 
-msgid "Send an old URL to a new one. When the URL of a post or page changes, Fair Redirect adds the redirect itself."
-msgstr "Перенаправьте старый URL на новый. Когда меняется URL записи или страницы, Fair Redirect сам добавляет перенаправление."
+msgid "Addresses visitors asked for but did not find, counted per URL. Turn one into a redirect with a single click."
+msgstr "Адреса, которые посетители запрашивали, но не нашли, с подсчётом по каждому URL. Превратите любой из них в перенаправление одним щелчком."
 
-msgid "URLs visitors did not find. Turn one into a redirect with one click."
-msgstr "URL, которые посетители не нашли. Превратите любой из них в перенаправление одним щелчком."
+msgid "Links in your posts and pages that lead nowhere. Scan now or weekly. Each entry opens the post with the link."
+msgstr "Ссылки в ваших записях и страницах, которые никуда не ведут. Сканируйте сейчас или еженедельно. Каждый элемент списка открывает запись с этой ссылкой."
 
-msgid "Short links that count every click. The statistics show which pages the clicks come from."
-msgstr "Короткие ссылки, которые считают каждый щелчок. Статистика показывает, с каких страниц приходят щелчки."
+msgid "Short links like example.com/go/offer that are easy to share. Fair Redirect counts every click on them."
+msgstr "Короткие ссылки вида example.com/go/offer, которыми легко делиться. Fair Redirect считает каждый клик по ним."
 
-msgid "Import redirects from another plugin, export them for the web server, or find out why a URL redirects."
-msgstr "Импортируйте перенаправления из другого плагина, экспортируйте их для веб-сервера или выясните, почему URL перенаправляет."
+msgid "Hits and clicks per day for redirects and short links, with devices, referring sites and, if set, countries."
+msgstr "Обращения и клики по дням для перенаправлений и коротких ссылок, с устройствами, ссылающимися сайтами и, если настроено, странами."
 
 #. translators: %d: minutes left
 #, js-format

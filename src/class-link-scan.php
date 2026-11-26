@@ -431,6 +431,7 @@ class Link_Scan {
 				array(
 					'url'  => $url,
 					'kind' => 'link',
+					'text' => self::text( is_string( $value['title'] ?? null ) ? $value['title'] : '' ),
 				),
 			) : array();
 		}
@@ -525,11 +526,12 @@ class Link_Scan {
 	}
 
 	/**
-	 * The links and images of HTML, as absolute URLs without fragment; each URL and kind once.
+	 * The links and images of HTML, as absolute URLs without fragment; each URL and kind once, with the text
+	 * the visitor sees (#166): a link's text, or the `alt` of an image in it; an image's own `alt`.
 	 *
 	 * @param string $html HTML, such as post content.
 	 * @param string $base URL that relative links are relative to.
-	 * @return array<int,array{url: string, kind: string}>
+	 * @return array<int,array{url: string, kind: string, text: string}>
 	 */
 	public static function extract( string $html, string $base ): array {
 		$links = array();
@@ -537,26 +539,69 @@ class Link_Scan {
 			return $links;
 		}
 		$tags = new \WP_HTML_Tag_Processor( $html );
-		while ( $tags->next_tag() ) {
-			$name = $tags->get_tag();
+		$open = null;
+		$text = '';
+		while ( $tags->next_token() ) {
+			$name = $tags->get_token_name();
+			if ( '#text' === $name ) {
+				$text .= null !== $open ? $tags->get_modifiable_text() : '';
+				continue;
+			}
+			if ( 'A' === $name && $tags->is_tag_closer() ) {
+				// The first occurrence of a URL with text keeps it.
+				if ( null !== $open && '' === $links[ $open ]['text'] ) {
+					$links[ $open ]['text'] = self::text( $text );
+				}
+				$open = null;
+				continue;
+			}
 			if ( 'A' === $name ) {
 				$value = $tags->get_attribute( 'href' );
 				$kind  = 'link';
+				$open  = null;
+				$text  = '';
 			} elseif ( 'IMG' === $name ) {
 				$value = $tags->get_attribute( 'src' );
 				$kind  = 'image';
+				$alt   = $tags->get_attribute( 'alt' );
+				$alt   = is_string( $alt ) ? $alt : '';
+				$text .= null !== $open ? ' ' . $alt : '';
 			} else {
+				// A line break or a block inside a link separates words ("Our<br>team", a linked card).
+				if ( null !== $open && in_array( $name, self::TEXT_BREAKS, true ) ) {
+					$text .= ' ';
+				}
 				continue;
 			}
 			$url = is_string( $value ) ? self::normalize( $value, $base ) : '';
-			if ( '' !== $url ) {
-				$links[ $kind . ' ' . $url ] = array(
-					'url'  => $url,
-					'kind' => $kind,
-				);
+			if ( '' === $url ) {
+				continue;
+			}
+			$key             = $kind . ' ' . $url;
+			$links[ $key ] ??= array(
+				'url'  => $url,
+				'kind' => $kind,
+				'text' => 'image' === $kind ? self::text( $alt ) : '',
+			);
+			if ( 'link' === $kind ) {
+				$open = $key;
 			}
 		}
 		return array_values( $links );
+	}
+
+	/**
+	 * Tags that separate words in the link text, as a browser shows them (line breaks and blocks).
+	 */
+	private const TEXT_BREAKS = array( 'BR', 'P', 'DIV', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'LI', 'UL', 'OL', 'DL', 'DT', 'DD', 'SECTION', 'ARTICLE', 'HEADER', 'FOOTER', 'FIGURE', 'FIGCAPTION', 'BLOCKQUOTE', 'TABLE', 'TR', 'TD', 'TH', 'HR' );
+
+	/**
+	 * Link text as the list shows it: whitespace collapsed, the first 100 characters.
+	 *
+	 * @param string $text Text.
+	 */
+	private static function text( string $text ): string {
+		return mb_substr( trim( (string) preg_replace( '/\s+/u', ' ', $text ) ), 0, 100 );
 	}
 
 	/**
@@ -597,9 +642,9 @@ class Link_Scan {
 	 * Stores the links of one post or menu item: new ones are added and take the answer another post's
 	 * link to the same URL already has, gone ones are removed, the others keep their answer.
 	 *
-	 * @param string                                                      $type  post or menu.
-	 * @param int                                                         $id    Post or menu item ID.
-	 * @param array<int,array{url: string, kind: string, place?: string}> $links Links; place is the ACF field or block.
+	 * @param string                                                                     $type  post or menu.
+	 * @param int                                                                        $id    Post or menu item ID.
+	 * @param array<int,array{url: string, kind: string, text?: string, place?: string}> $links Links; place is the ACF field or block.
 	 */
 	private static function store( string $type, int $id, array $links ): void {
 		global $wpdb;
@@ -633,8 +678,8 @@ class Link_Scan {
 		foreach ( $links as $link ) {
 			$hash     = md5( $link['url'] );
 			$answer   = $answers[ $hash ] ?? null;
-			$values[] = '(%s, %d, %s, %s, %d, %s, %s, %d, %s, ' . ( $answer && null !== $answer['checked'] ? '%s' : 'NULL' ) . ', %s, %d, %d, ' . ( $answer && null !== $answer['failed'] ? '%s' : 'NULL' ) . ')';
-			array_push( $args, $type, $id, $link['url'], $hash, Path::is_local( $link['url'] ) ? 1 : 0, $link['kind'], substr( (string) ( $link['place'] ?? '' ), 0, 255 ), $answer ? (int) $answer['status'] : 0, $answer ? (string) $answer['location'] : '' );
+			$values[] = '(%s, %d, %s, %s, %d, %s, %s, %s, %d, %s, ' . ( $answer && null !== $answer['checked'] ? '%s' : 'NULL' ) . ', %s, %d, %d, ' . ( $answer && null !== $answer['failed'] ? '%s' : 'NULL' ) . ')';
+			array_push( $args, $type, $id, $link['url'], $hash, Path::is_local( $link['url'] ) ? 1 : 0, $link['kind'], substr( (string) ( $link['place'] ?? '' ), 0, 255 ), (string) ( $link['text'] ?? '' ), $answer ? (int) $answer['status'] : 0, $answer ? (string) $answer['location'] : '' );
 			if ( $answer && null !== $answer['checked'] ) {
 				$args[] = $answer['checked'];
 			}
@@ -644,7 +689,7 @@ class Link_Scan {
 			}
 			$keys[] = $hash . $link['kind'];
 		}
-		$sql = 'INSERT INTO %i (object_type, object_id, url, url_hash, internal, kind, place, status, location, checked, seen, ignored, failures, failed) VALUES ' . implode( ', ', $values ) . ' ON DUPLICATE KEY UPDATE seen = VALUES(seen), place = VALUES(place)';
+		$sql = 'INSERT INTO %i (object_type, object_id, url, url_hash, internal, kind, place, text, status, location, checked, seen, ignored, failures, failed) VALUES ' . implode( ', ', $values ) . ' ON DUPLICATE KEY UPDATE seen = VALUES(seen), place = VALUES(place), text = VALUES(text)';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- own table, one statement per post; $sql holds placeholders only.
 		$wpdb->query( $wpdb->prepare( $sql, $args ) );
 		$in = implode( ',', array_fill( 0, count( $keys ), '%s' ) );

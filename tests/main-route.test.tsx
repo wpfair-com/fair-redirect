@@ -577,6 +577,10 @@ const handler = async ( options: APIFetchOptions ) => {
 							internal: true,
 							redirectable: ! protectedLink,
 							kind: protectedLink ? 'image' : 'link',
+							text: protectedLink
+								? 'Team photo'
+								: 'our price list',
+							field: '',
 							status: 404,
 							problem: 'broken',
 							location: '',
@@ -1509,6 +1513,8 @@ test( 'the broken links tab scans the content', async () => {
 	// The list opens on the broken links; one that passes a redirect waits under its filter (#110).
 	expect( screen.queryByText( 'Redirects (301)' ) ).toBeNull();
 	expect( screen.getByText( 'Internal' ) ).toBeTruthy();
+	// Where on the page: the text the visitor sees (#166).
+	expect( screen.getByText( 'Link text: our price list' ) ).toBeTruthy();
 	// The link and the post it is in both open the editor in a new tab, at the link (#120).
 	const edits = screen
 		.getAllByRole( 'link' )
@@ -1606,6 +1612,7 @@ test( 'a broken link under /wp-content offers no Redirect, only the editor (#105
 	const line = (
 		await screen.findByText( /wp-content\/uploads\/old\.jpg/ )
 	).closest( 'tr' )!;
+	expect( within( line ).getByText( 'Alt text: Team photo' ) ).toBeTruthy();
 	fireEvent.click(
 		within( line ).getByRole( 'button', { name: 'Actions' } )
 	);
@@ -2550,12 +2557,18 @@ test( 'switching tabs while the settings save does not ask (#111)', async () => 
 	);
 } );
 
-test( 'the tour shows once on the Overview and walks the main tabs (#139)', async () => {
+test( 'the tour shows once on the Overview and walks the four main functions and Statistics (#139, #160)', async () => {
 	dispatch( preferencesStore ).set( 'fair-redirect', 'tour-main', false );
 	open( 'overview' );
-	const tour = await screen.findByRole( 'dialog', { name: 'Overview' } );
+	// No step for Overview, Tools or Settings (#160).
+	const tour = await screen.findByRole( 'dialog', { name: 'Redirects' } );
 	expect( tour.textContent ).toContain( 'Step 1 of 5' );
-	const titles = [ 'Redirects', '404 errors', 'Short links', 'Tools' ];
+	const titles = [
+		'404 errors',
+		'Broken links',
+		'Short links',
+		'Statistics',
+	];
 	for ( const title of titles ) {
 		fireEvent.click( screen.getByRole( 'button', { name: 'Next' } ) );
 		expect(
@@ -2564,7 +2577,9 @@ test( 'the tour shows once on the Overview and walks the main tabs (#139)', asyn
 	}
 	fireEvent.click( screen.getByRole( 'button', { name: 'Finish tour' } ) );
 	await waitFor( () =>
-		expect( screen.queryByRole( 'dialog', { name: 'Tools' } ) ).toBeNull()
+		expect(
+			screen.queryByRole( 'dialog', { name: 'Statistics' } )
+		).toBeNull()
 	);
 	expect(
 		select( preferencesStore ).get( 'fair-redirect', 'tour-main' )
