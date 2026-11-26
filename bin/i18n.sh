@@ -7,10 +7,30 @@ set -e
 # The built route bundles are large; the default 128 MB of WP-CLI is not enough to parse them.
 WP_BIN="$(command -v wp)"
 wp() { php -d memory_limit=1024M "$WP_BIN" "$@"; }
+# make-json needs the `#:` source references to map strings to scripts, but in Git they only shift line
+# numbers on every build (#143). So the POT with references lives in a temporary folder, and Git gets it without.
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+# --ignore-domain: the bundled @wordpress/* packages (dataviews, ui, admin-ui) call __() without a text domain.
+# Their strings join the POT, and fair-redirect.php hands the translations to them (#134). The POT loses
+# its X-Domain header with the flag; the PO files keep theirs, and only they are compiled.
+wp i18n make-pot . "$tmp/fair-redirect.pot" --slug=fair-redirect --ignore-domain --exclude=bin,tests,languages,dist,build/routes/dev
 if [ "$1" != compile ]; then
-	wp i18n make-pot . languages/fair-redirect.pot --slug=fair-redirect --domain=fair-redirect --exclude=bin,tests,languages,dist,build/routes/dev
+	sed '/^#:/d' "$tmp/fair-redirect.pot" > languages/fair-redirect.pot
 	wp i18n update-po languages/fair-redirect.pot languages/
 fi
 wp i18n make-mo languages/
 wp i18n make-php languages/
-wp i18n make-json languages/ --no-purge --pretty-print
+cp languages/*.po "$tmp/"
+wp i18n update-po "$tmp/fair-redirect.pot" "$tmp/"
+mkdir "$tmp/json"
+wp i18n make-json "$tmp/" "$tmp/json" --no-purge --pretty-print
+# make-json reports success even when it maps nothing (no `#:` references): every language needs its JSON.
+for po in "$tmp"/*.po; do
+	locale="$(basename "$po" .po)"
+	if ! ls "$tmp/json/$locale"-*.json > /dev/null 2>&1; then
+		echo "i18n: make-json wrote no JSON for $locale" >&2
+		exit 1
+	fi
+done
+cp "$tmp/json"/*.json languages/
