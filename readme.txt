@@ -135,6 +135,7 @@ No IP addresses are stored. Nothing identifies a visitor.
 * Added: WP-CLI commands and REST API.
 * Added: system information for support on the Settings tab and in Site Health.
 * Added: links to a Settings group jump to it on every screen width; the post search in the redirect drawer shows titles with special characters and offers a retry when it fails.
+* Added: Broken links show the link text or image alt text of each link.
 * Translations: German (informal and formal), Spanish, French, Italian, Dutch, Brazilian Portuguese, Japanese, Polish and Russian, inside the plugin.
 
 Full history: https://github.com/wpfair-com/fair-redirect/releases

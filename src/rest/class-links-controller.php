@@ -276,6 +276,8 @@ class Links_Controller extends Controller {
 			// A link into /wp-content (a missing image) cannot be redirected: the Redirector skips it (#105).
 			'redirectable' => (bool) $row['internal'] && ! Redirector::is_protected( Path::split( (string) $row['url'] )['path'] ),
 			'kind'         => (string) $row['kind'],
+			// Link text or image alt, '' when there is none (#166).
+			'text'         => (string) ( $row['text'] ?? '' ),
 			'status'       => (int) $row['status'],
 			'problem'      => Link_Scan::problem( (int) $row['status'], (bool) $row['internal'], (string) $row['url'] ),
 			'location'     => (string) $row['location'],

@@ -252,6 +252,7 @@ function fair_redirect_table_definitions(): array {
   internal tinyint(1) NOT NULL DEFAULT 1,
   kind varchar(10) NOT NULL DEFAULT 'link',
   place varchar(255) NOT NULL DEFAULT '',
+  text varchar(255) NOT NULL DEFAULT '',
   status smallint(3) unsigned NOT NULL DEFAULT 0,
   location varchar(2000) NOT NULL DEFAULT '',
   checked datetime NULL DEFAULT NULL,
@@ -368,6 +369,8 @@ function fair_redirect_migrations(): array {
 			}
 			// phpcs:enable
 		},
+		// The link text or image alt of a found link (#166); the next scan fills it.
+		11 => 'fair_redirect_create_tables',
 	);
 }
 
