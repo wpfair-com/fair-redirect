@@ -22,10 +22,6 @@
 			"en": {
 				"headline": "Old URLs keep working.",
 				"highlight": "Every 404 in view."
-			},
-			"de": {
-				"headline": "Alte URLs funktionieren weiter.",
-				"highlight": "Jeder 404 im Blick."
 			}
 		}
 	},
@@ -41,12 +37,17 @@
 			"wait": ".fair-stat"
 		},
 		{
-			"path": "admin.php?page=fair-redirect-wp-admin&tab=links",
+			"path": "admin.php?page=fair-redirect-wp-admin&tab=errors",
 			"kind": "task",
 			"wait": ".dataviews-view-table"
 		},
 		{
-			"path": "admin.php?page=fair-redirect-wp-admin&tab=errors",
+			"path": "admin.php?page=fair-redirect-wp-admin&tab=broken-links",
+			"kind": "task",
+			"wait": ".dataviews-view-table"
+		},
+		{
+			"path": "admin.php?page=fair-redirect-wp-admin&tab=links",
 			"kind": "task",
 			"wait": ".dataviews-view-table"
 		},

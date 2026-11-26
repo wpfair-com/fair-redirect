@@ -18,11 +18,11 @@ From the research concept, the `reference` rows of `research/5-concepts/fair-red
 
 ## Search term
 
-From the research concept `research/5-concepts/fair-redirect/` at commit `cb70080` (2026-11-26): directory title as decided in its README, keywords from its `keywords.csv` (KWFinder, 2026-11-09). Numbers stay in the concept; the proposal below cites them so André can choose.
+From the research concept `research/5-concepts/fair-redirect/` at commit `cb70080` (2026-11-26): directory title as decided in its README, keywords from its `keywords.csv` (KWFinder, 2026-11-09). Numbers stay in the concept; the choice below cites them.
 
 Directory title: `Fair Redirect – 404 Errors, Broken Link Checker, URL Shortener` (decided by André, 2026-11-26, agreed with Chris; fair-redirect#96). Search term: `redirect`, the strongest specific term of main function 1 (`wordpress redirect plugin`) without WordPress and plugin; into `listing.json` `term`.
 
-Tags (proposal, waits for André or Chris): `redirect, 404, broken links, url shortener, 301`.
+Tags (decided by André, 2026-11-26, fair-redirect#96): `redirect, 404, broken links, url shortener, 301`.
 
 - `redirect`: the search term (SE3); function 1.
 - `404`: function 2 (`404 errors wordpress`); `404 errors` as a tag is used by 2 plugins only, `404` by 195.
@@ -44,7 +44,7 @@ No new requests: the 1- and 2-star reviews of the replaced plugins were already 
 | Redirects do not work or stop | redirection (1 recent), eps-301-redirects (3 recent) | Redirects stop after an update or work at random; caches answer first; loops. | FAQ | "My redirect does not work." |
 | Query string | eps-301-redirects (2 of 10) | The source's query is carried to the target; Facebook's `fbclid` breaks the match. | FAQ | "What happens to the query string of a URL?" |
 | Update broke the site or lost data | redirection (2), broken-link-checker (3, 2026), pretty-link (1, old) | Table upgrades failed or removed data. | Not an FAQ answer (it would be a promise). Product practice: a migration step that fails keeps the previous version and runs again (`docs/ARCHITECTURE.md` › Migrations). | none |
-| Nagging and review requests | pretty-link (4 of 10, all before 2023-11, so not a top cluster) | Review notices that come back after dismissal. | Open: the line "No review requests" in `= Limits =` waits for André and Chris. | none yet |
+| Nagging and review requests | pretty-link (4 of 10, all before 2023-11, so not a top cluster) | Review notices that come back after dismissal. | "No review requests" in `= Limits =` (André, 2026-11-26). | `= Limits =` |
 | Missing feature: email alerts | broken-link-checker (1) | No email when links break. | Plain fact in `= Limits =` (concept: Should, not built). | `= Limits =` |
 | Support does not answer | redirection (1), 404-to-301 (1) | Bugs reported, no answer. | Not us (support process: forum and GitHub, `= Docs and support =`). | none |
 
@@ -53,6 +53,6 @@ Sources (read in full): https://wordpress.org/support/topic/does-not-function-wi
 ## Decisions
 
 - 2026-11-26: Directory title `Fair Redirect – 404 Errors, Broken Link Checker, URL Shortener` (André, agreed with Chris; research#12).
-- 2026-11-26: Search term `redirect` (rule of the skill: strongest specific term of function 1). Tags: proposal above, open for André.
+- 2026-11-26: Search term `redirect` (rule of the skill: strongest specific term of function 1). Tags `redirect, 404, broken links, url shortener, 301` (André, fair-redirect#96).
 - 2026-11-26: The import count is 28 plugins (one importer class per plugin in `src/import/sources/`); earlier texts said 27.
-- Open: community translations through translate.wordpress.org or only the bundled ten languages; personal contributor accounts besides `wpfair` (H4); "No review requests" in `= Limits =`; the brand look of banners and icons.
+- 2026-11-26 (André, fair-redirect#96): community translations: only the ten bundled languages for now, decided again after the first upload. Contributors: only `wpfair` (H4). `= Limits =` says "No review requests". Banner and icon: the skill's template for now, brought in line with the brand once the design system stands.

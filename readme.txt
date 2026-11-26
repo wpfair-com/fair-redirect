@@ -48,7 +48,7 @@ Links like `example.com/go/partner` with a prefix of your choice, nofollow and r
 
 No email alerts. Fair Redirect does not change links in your content; you fix them in the editor or with a redirect. Requests a web server or page cache answers never reach WordPress, so Fair Redirect cannot count them.
 
-Free. No paid version. No ads. No tracking. No account needed.
+Free. No paid version. No ads. No tracking. No account needed. No review requests.
 
 = Docs and support =
 
@@ -132,10 +132,11 @@ No IP addresses are stored. Nothing identifies a visitor.
 
 1. The Redirects tab lists every redirect with target, status code and hits, and adds one in a row.
 2. The overview shows hits per day, the most used redirects and what needs attention.
-3. Short links list their clicks; each one has statistics, a QR code and rotating targets.
-4. The 404 log counts every missing URL and redirects it to a suggested post in one step.
-5. Tools trace any redirect to the code that sent it, test URLs and check all redirects.
-6. Settings hold the defaults for new redirects, automatic redirects, short links, the 404 log and access.
+3. The 404 log counts every missing URL and redirects it to a suggested post in one step.
+4. Broken links lists each link with its text, its error and the post it is in.
+5. Short links list their clicks; each one has statistics, a QR code and rotating targets.
+6. Tools trace any redirect to the code that sent it, test URLs and check all redirects.
+7. Settings hold the defaults for new redirects, automatic redirects, short links, the 404 log and access.
 
 == Changelog ==
 
@@ -145,7 +146,7 @@ No IP addresses are stored. Nothing identifies a visitor.
 * Added: short links with click statistics, QR codes, rotation and a button in the block editor.
 * Added: 404 log with suggested targets.
 * Added: a short tour of the main tabs on the first visit.
-* Added: a scan for broken links and images in posts, pages, menus and ACF fields, on its own tab.
+* Added: a scan for broken links and images in posts, pages, menus and ACF fields, with the link text, on its own tab.
 * Added: URL tester, a check for loops, chains and failing targets, and a redirect trace.
 * Added: import from 28 plugins, CSV and JSON; export to CSV, JSON, Apache and Nginx.
 * Added: WP-CLI commands and REST API.
@@ -154,7 +155,6 @@ No IP addresses are stored. Nothing identifies a visitor.
 * Added: opening a post from Broken links shows the link in the block editor, the Classic Editor and Elementor.
 * Added: links to a Settings group jump to it on every screen width; the post search in the redirect drawer shows titles with special characters and offers a retry when it fails.
 * Added: links to the overview and the settings in the plugin's row on the Plugins screen.
-* Added: Broken links show the link text or image alt text of each link.
 * Added: the admin screens in German (informal and formal), Spanish, French, Italian, Dutch, Brazilian Portuguese, Japanese, Polish and Russian.
 
 Full history: https://github.com/wpfair-com/fair-redirect/releases
