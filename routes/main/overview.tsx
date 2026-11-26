@@ -33,21 +33,13 @@ const linksHint = ( data: OverviewData ) => {
 		: __( 'The weekly scan is off', 'fair-redirect' );
 };
 
-/** The first-visit tour (#139, design.md: 3 to 5 steps, once per user): the Overview, then the main tabs. */
+/** The first-visit tour (#139, #160; design.md: 3 to 5 steps, once per user): the four main functions and Statistics. */
 export const tourSteps = (): TourStep[] => [
-	{
-		target: '.fair-stats',
-		title: __( 'Overview', 'fair-redirect' ),
-		description: __(
-			'What Fair Redirect watches on this site: redirects, 404 errors, broken links and short links. Each number opens its tab.',
-			'fair-redirect'
-		),
-	},
 	{
 		target: '.fair-plugin__tab--redirects',
 		title: __( 'Redirects', 'fair-redirect' ),
 		description: __(
-			'Send an old URL to a new one. When the URL of a post or page changes, Fair Redirect adds the redirect itself.',
+			'Send an old URL to a new one. When a post or page gets a new URL, Fair Redirect adds the redirect itself.',
 			'fair-redirect'
 		),
 	},
@@ -55,7 +47,15 @@ export const tourSteps = (): TourStep[] => [
 		target: '.fair-plugin__tab--errors',
 		title: __( '404 errors', 'fair-redirect' ),
 		description: __(
-			'URLs visitors did not find. Turn one into a redirect with one click.',
+			'Addresses visitors asked for but did not find, counted per URL. Turn one into a redirect with a single click.',
+			'fair-redirect'
+		),
+	},
+	{
+		target: '.fair-plugin__tab--broken-links',
+		title: __( 'Broken links', 'fair-redirect' ),
+		description: __(
+			'Links in your posts and pages that lead nowhere. Scan now or weekly. Each entry opens the post with the link.',
 			'fair-redirect'
 		),
 	},
@@ -63,15 +63,15 @@ export const tourSteps = (): TourStep[] => [
 		target: '.fair-plugin__tab--links',
 		title: __( 'Short links', 'fair-redirect' ),
 		description: __(
-			'Short links that count every click. The statistics show which pages the clicks come from.',
+			'Short links like example.com/go/offer that are easy to share. Fair Redirect counts every click on them.',
 			'fair-redirect'
 		),
 	},
 	{
-		target: '.fair-plugin__tab--tools',
-		title: __( 'Tools', 'fair-redirect' ),
+		target: '.fair-plugin__tab--statistics',
+		title: __( 'Statistics', 'fair-redirect' ),
 		description: __(
-			'Import redirects from another plugin, export them for the web server, or find out why a URL redirects.',
+			'Hits and clicks per day for redirects and short links, with devices, referring sites and, if set, countries.',
 			'fair-redirect'
 		),
 	},
