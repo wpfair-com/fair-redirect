@@ -174,6 +174,17 @@ const handler = async ( options: APIFetchOptions ) => {
 				: [],
 		};
 	}
+	if ( path.startsWith( '/fair-redirect/v1/settings/prefix' ) ) {
+		const prefix = new URLSearchParams( path.split( '?' )[ 1 ] ).get(
+			'prefix'
+		);
+		const messages: Record< string, string > = {
+			shop: 'The prefix /shop/ is the URL of a page of this site, so short links would hide it. Choose another prefix.',
+			'wp-admin':
+				'WordPress uses /wp-admin itself, so Fair Redirect cannot redirect it. Choose another prefix.',
+		};
+		return { message: messages[ prefix ?? '' ] ?? '' };
+	}
 	if ( path === '/fair-redirect/v1/system-info' ) {
 		if ( systemInfoFails ) {
 			systemInfoFails = false;
@@ -1071,11 +1082,31 @@ test( 'settings: an invalid number blocks saving, a valid one is stored as a num
 	expect( snackbars() ).toContain( 'Settings saved.' );
 } );
 
-test( 'settings: a prefix that hides a page is reported', async () => {
+test( 'settings: a prefix that hides a page or WordPress uses is refused before the move is asked (#179)', async () => {
+	open( 'settings' );
+	const prefix = await screen.findByRole( 'textbox', { name: 'Prefix' } );
+	const save = screen.getByRole( 'button', { name: 'Save changes' } );
+	for ( const [ value, message ] of [
+		[ 'shop', /The prefix \/shop\/ is the URL of a page/ ],
+		[ 'wp-admin', /WordPress uses \/wp-admin itself/ ],
+	] as const ) {
+		fireEvent.change( prefix, { target: { value } } );
+		fireEvent.click( save );
+		expect( await screen.findByText( message ) ).toBeTruthy();
+		expect( prefix.getAttribute( 'aria-invalid' ) ).toBe( 'true' );
+		expect( screen.queryByRole( 'alertdialog' ) ).toBeNull();
+	}
+	expect( posts ).toEqual( [] );
+	// Another prefix clears the message.
+	fireEvent.change( prefix, { target: { value: 'links' } } );
+	expect( screen.queryByText( /WordPress uses/ ) ).toBeNull();
+} );
+
+test( 'settings: a prefix the save still refuses is reported', async () => {
 	keepPrefix = true;
 	open( 'settings' );
 	const prefix = await screen.findByRole( 'textbox', { name: 'Prefix' } );
-	fireEvent.change( prefix, { target: { value: 'shop' } } );
+	fireEvent.change( prefix, { target: { value: 'taken' } } );
 	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
 	// Asked first (#106); refused afterwards, so no redirect for the old links is made.
 	const dialog = await screen.findByRole( 'alertdialog' );
@@ -1083,7 +1114,7 @@ test( 'settings: a prefix that hides a page is reported', async () => {
 		within( dialog ).getByRole( 'button', { name: 'Move short links' } )
 	);
 	expect(
-		await screen.findByText( /The prefix \/shop\/ is the URL of a page/ )
+		await screen.findByText( /The prefix \/taken\/ is the URL of a page/ )
 	).toBeTruthy();
 	expect(
 		posts.some( ( p ) => p.path === '/fair-redirect/v1/redirects' )

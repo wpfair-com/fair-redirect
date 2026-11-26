@@ -157,8 +157,8 @@ function fair_redirect_sanitize_settings( $value ): array {
 		$clean[ $key ] = array_key_exists( $key, $value ) ? fair_redirect_sanitize_value( $value[ $key ], $rule, $default ) : $default;
 	}
 	$clean['short_prefix'] = sanitize_title( $clean['short_prefix'] );
-	if ( '' === $clean['short_prefix'] || fair_redirect_prefix_conflict( $clean['short_prefix'] ) ) {
-		// A prefix that hides a page is refused; the Settings tab says so before saving.
+	if ( '' === $clean['short_prefix'] || '' !== fair_redirect_prefix_error( $clean['short_prefix'] ) ) {
+		// A protected prefix or one that hides a page is refused; the Settings tab checks it before saving (#179).
 		$clean['short_prefix'] = (string) ( get_option( 'fair_redirect_settings', array() )['short_prefix'] ?? $defaults['short_prefix'] );
 	}
 	return $clean;
@@ -233,6 +233,36 @@ function fair_redirect_prefix_conflict( string $prefix ): int {
 	return $page ? (int) $page->ID : 0;
 }
 
+/**
+ * Why a short link prefix cannot be used, '' when it can (#179). A prefix under a protected path would save
+ * short links that never redirect (Redirector::handle()), so it gets the message of a protected source.
+ *
+ * @param string $prefix Prefix without slashes.
+ */
+function fair_redirect_prefix_error( string $prefix ): string {
+	$path = '/' . $prefix;
+	$root = Fair\Redirect\Redirector::protected_root( $path );
+	// A protected path below the prefix (a part of `/wp-content`) would catch some short links too.
+	if ( '' === $root && array_filter( Fair\Redirect\Redirector::protected_paths(), static fn( $root_path ) => str_starts_with( strtolower( (string) $root_path ), $path . '/' ) ) ) {
+		$root = $path;
+	}
+	if ( '' !== $root ) {
+		return sprintf(
+			/* translators: %s: a path WordPress uses itself, such as /wp-content */
+			__( 'WordPress uses %s itself, so Fair Redirect cannot redirect it. Choose another prefix.', 'fair-redirect' ),
+			$root
+		);
+	}
+	if ( fair_redirect_prefix_conflict( $prefix ) ) {
+		return sprintf(
+			/* translators: %s: prefix */
+			__( 'The prefix /%s/ is the URL of a page of this site, so short links would hide it. Choose another prefix.', 'fair-redirect' ),
+			$prefix
+		);
+	}
+	return '';
+}
+
 add_action(
 	'init',
 	static function () {
@@ -260,6 +290,31 @@ add_filter(
 	},
 	10,
 	2
+);
+
+// The Settings tab checks a new prefix before it asks to move the short links (#179). Read-only, and only for
+// the users of the settings route (manage_options).
+add_action(
+	'rest_api_init',
+	static function (): void {
+		register_rest_route(
+			'fair-redirect/v1',
+			'/settings/prefix',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => static fn( WP_REST_Request $request ) => rest_ensure_response( array( 'message' => fair_redirect_prefix_error( (string) $request['prefix'] ) ) ),
+				'permission_callback' => static fn() => current_user_can( 'manage_options' ),
+				'args'                => array(
+					'prefix' => array(
+						'description' => __( 'Short link prefix to check, without slashes.', 'fair-redirect' ),
+						'type'        => 'string',
+						'required'    => true,
+						'pattern'     => '^[a-z0-9][a-z0-9_-]{0,39}$',
+					),
+				),
+			)
+		);
+	}
 );
 
 /**

@@ -3623,3 +3623,16 @@ msgstr "Support"
 #, js-format
 msgid "Tracing redirects, %d min"
 msgstr "Aufzeichnung läuft, %d Min."
+
+#. translators: %s: a path WordPress uses itself, such as /wp-content
+#, php-format
+msgid "WordPress uses %s itself, so Fair Redirect cannot redirect it. Choose another prefix."
+msgstr "WordPress nutzt %s selbst, deshalb kann Fair Redirect davon nicht weiterleiten. Wähle ein anderes Präfix."
+
+#. translators: %s: prefix
+#, php-format
+msgid "The prefix /%s/ is the URL of a page of this site, so short links would hide it. Choose another prefix."
+msgstr "Das Präfix /%s/ ist die URL einer Seite dieser Website, Kurzlinks würden sie verdecken. Wähle ein anderes Präfix."
+
+msgid "Short link prefix to check, without slashes."
+msgstr "Zu prüfendes Präfix für Kurzlinks, ohne Schrägstriche."

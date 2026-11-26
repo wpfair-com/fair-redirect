@@ -34,6 +34,7 @@ import { CODES, QUERY_MODES, REDIRECT_CODES } from './labels';
 import {
 	DEFAULTS,
 	assignableRoles,
+	checkPrefix,
 	countChanges,
 	formErrors,
 	isForbidden,
@@ -79,7 +80,12 @@ export function useSettingsForm( onChanged: () => void ) {
 
 	const set = ( patch: Partial< Settings > ) =>
 		setDraft( ( current ) => ( { ...current, ...patch } ) );
+	// The server's reason against a prefix (#179), shown while the field still holds that prefix.
+	const [ refused, setRefused ] = useState( { prefix: '', message: '' } );
 	const errors = formErrors( draft );
+	if ( refused.message && refused.prefix === draft.short_prefix ) {
+		errors.short_prefix ??= refused.message;
+	}
 	const invalid = Object.keys( errors ).length > 0;
 
 	// A new short link prefix moves every short link (#106): asked first, with the number of links and
@@ -142,6 +148,13 @@ export function useSettingsForm( onChanged: () => void ) {
 		const to = sent.short_prefix;
 		if ( from !== to ) {
 			setSaving( true );
+			// Refused before the move is asked (#179); a failed check leaves it to the save.
+			const message = await checkPrefix( to ).catch( () => '' );
+			if ( message ) {
+				setRefused( { prefix: to, message } );
+				setSaving( false );
+				return;
+			}
 			let count = 0;
 			try {
 				count = ( await api.redirects( 'short' ) ).filter( ( r ) =>
