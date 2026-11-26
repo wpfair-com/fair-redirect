@@ -123,6 +123,11 @@ class Health {
 				$result = $steps ? 'ok' : 'protected';
 				break;
 			}
+			// The web server sends an existing upload itself; only a missing one reaches the Redirector.
+			if ( Redirector::is_upload_file( $path ) ) {
+				$result = $steps ? 'ok' : 'none';
+				break;
+			}
 			$match = Matcher::find( $current, self::visitor( $context + array( 'not_found' => ! self::exists( $path ) ) ) );
 			if ( ! $match ) {
 				$result = $steps ? 'ok' : 'none';

@@ -10,6 +10,7 @@
 use Fair\Redirect\Error_Log;
 use Fair\Redirect\Health;
 use Fair\Redirect\Import\Importer;
+use Fair\Redirect\Link_Scan;
 use Fair\Redirect\Redirect_Store;
 use Fair\Redirect\Redirector;
 
@@ -217,6 +218,30 @@ class Test_Protected extends WP_UnitTestCase {
 			} finally {
 				remove_filter( 'fair_redirect_protected_paths', $filter );
 			}
+		}
+	}
+
+	public function test_an_existing_upload_is_never_reported_as_a_redirect(): void {
+		$this->assertIsInt( $this->save( '/wp-content/uploads/*', 'wildcard' ) );
+		$file = wp_upload_dir()['basedir'] . '/2026/11/exists.jpg';
+		wp_mkdir_p( dirname( $file ) );
+		file_put_contents( $file, 'x' ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- test fixture.
+		try {
+			// The web server sends the file itself: no redirect, and the link scan sees a working image.
+			$this->assertTrue( Redirector::is_upload_file( '/wp-content/uploads/2026/11/exists.jpg' ) );
+			$trace = Health::trace( '/wp-content/uploads/2026/11/exists.jpg' );
+			$this->assertSame( 'none', $trace['result'] );
+			$this->assertSame( array(), $trace['steps'] );
+			$this->assertSame( 200, Link_Scan::internal( home_url( '/wp-content/uploads/2026/11/exists.jpg' ), true )['status'] );
+
+			// A missing file, the folder itself and a path that leaves the folder still match.
+			foreach ( array( '/wp-content/uploads/2026/11/missing.jpg', '/wp-content/uploads/2026/11/', '/wp-content/uploads/../index.php' ) as $path ) {
+				$this->assertFalse( Redirector::is_upload_file( $path ), $path );
+				$this->assertCount( 1, Health::trace( $path )['steps'], $path );
+			}
+			$this->assertSame( 301, Link_Scan::internal( home_url( '/wp-content/uploads/2026/11/missing.jpg' ), true )['status'] );
+		} finally {
+			wp_delete_file( $file );
 		}
 	}
 

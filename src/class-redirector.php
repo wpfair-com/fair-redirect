@@ -85,6 +85,23 @@ class Redirector {
 	}
 
 	/**
+	 * Whether a path names an existing file in the uploads folder. The web server sends such a file
+	 * itself, so the request never reaches WordPress and no redirect applies (#180); the URL tester and
+	 * the link scan stop there. Only the resolved real path counts, and only inside the uploads folder.
+	 *
+	 * @param string $path Clean (decoded) path relative to the home URL.
+	 */
+	public static function is_upload_file( string $path ): bool {
+		$uploads = self::uploads_path();
+		if ( str_contains( $path, "\0" ) || ! str_starts_with( $path, $uploads . '/' ) ) {
+			return false;
+		}
+		$dir  = realpath( (string) wp_upload_dir( null, false )['basedir'] );
+		$file = $dir ? realpath( $dir . substr( $path, strlen( $uploads ) ) ) : false;
+		return $file && str_starts_with( $file, $dir . DIRECTORY_SEPARATOR ) && is_file( $file );
+	}
+
+	/**
 	 * Whether a path lies in the uploads folder and that folder lies below the protected path `$key`.
 	 *
 	 * @param string $lower Path in lower case.
