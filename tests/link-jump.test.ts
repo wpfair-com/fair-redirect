@@ -250,9 +250,7 @@ test( 'Classic Editor, text tab: a > in a quoted attribute stays in the tag; a c
 	const area = document.getElementById( 'content' ) as HTMLTextAreaElement;
 	const tag = '<a title="Read > details" href="/lost-page/">';
 	area.value =
-		'<!-- old: <a href="/lost-page/">x</a> --><p>Hi ' +
-		tag +
-		'b</a></p>';
+		'<!-- old: <a href="/lost-page/">x</a> --><p>Hi ' + tag + 'b</a></p>';
 	window.scrollTo = vi.fn();
 	start( 'classic', 'http://example.org/lost-page/' );
 	vi.advanceTimersByTime( 200 );
