@@ -135,7 +135,7 @@ No IP addresses are stored. Nothing identifies a visitor.
 * Added: WP-CLI commands and REST API.
 * Added: system information for support on the Settings tab and in Site Health.
 * Added: Copy in the message after creating a short link.
-* Added: opening a post from Broken links shows the link in the block editor, the Classic Editor and Elementor.
+* Added: opening a post from Broken links shows the link in the block editor, the Classic Editor and Elementor; in the block editor it stays outlined until the next click and the message names it by its text.
 * Added: links to a Settings group jump to it on every screen width; the post search in the redirect drawer shows titles with special characters and offers a retry when it fails.
 * Added: links to the overview and the settings in the plugin's row on the Plugins screen.
 * Added: Broken links show the link text or image alt text of each link.
