@@ -41,6 +41,43 @@ class Test_Menu extends WP_UnitTestCase {
 		$this->assertSame( array(), $this->submenu_as( 'editor' ) );
 	}
 
+	/**
+	 * Plugin row action links as the given user, after the menu is built.
+	 *
+	 * @param string $role User role.
+	 * @return array<int|string,string> Action links, the core "Deactivate" kept as the last one.
+	 */
+	private function action_links_as( string $role ): array {
+		$this->submenu_as( $role );
+		return apply_filters( 'plugin_action_links_' . plugin_basename( FAIR_REDIRECT_FILE ), array( 'deactivate' => '<a href="#">Deactivate</a>' ) );
+	}
+
+	public function test_plugin_row_links_to_the_main_page_and_the_settings_before_deactivate(): void {
+		$links = array_values( $this->action_links_as( 'administrator' ) );
+		$this->assertCount( 3, $links );
+		$this->assertStringContainsString( 'admin.php?page=fair-redirect-wp-admin"', $links[0] );
+		$this->assertStringContainsString( '>Overview</a>', $links[0] );
+		$this->assertStringContainsString( 'admin.php?page=fair-redirect-wp-admin&#038;tab=settings"', $links[1] );
+		$this->assertStringContainsString( '>Settings</a>', $links[1] );
+		$this->assertSame( '<a href="#">Deactivate</a>', $links[2] );
+	}
+
+	public function test_plugin_row_has_no_links_without_the_plugin_capability(): void {
+		$this->assertSame( array( 'deactivate' ), array_keys( $this->action_links_as( 'editor' ) ) );
+	}
+
+	public function test_plugin_row_settings_link_needs_manage_options(): void {
+		get_role( 'editor' )->add_cap( 'fair_redirect_manage' );
+		try {
+			$links = array_values( $this->action_links_as( 'editor' ) );
+			$this->assertCount( 2, $links );
+			$this->assertStringContainsString( '>Overview</a>', $links[0] );
+			$this->assertStringNotContainsString( 'tab=settings', implode( '', $links ) );
+		} finally {
+			get_role( 'editor' )->remove_cap( 'fair_redirect_manage' );
+		}
+	}
+
 	public function test_the_tab_in_the_url_picks_the_highlighted_entry(): void {
 		$this->submenu_as( 'administrator' );
 		$_GET['page'] = 'fair-redirect-wp-admin';

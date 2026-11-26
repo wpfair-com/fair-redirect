@@ -18,6 +18,10 @@ class WP_CLI {
 		self::$out[] = $text;
 	}
 
+	public static function log( string $text ): void {
+		self::$out[] = $text;
+	}
+
 	public static function success( string $text ): void {
 		self::$out[] = "Success: $text";
 	}

@@ -118,7 +118,10 @@ function fair_redirect_migration_unlock( string $lock, string $token ): void {
 }
 
 /**
- * Names of the plugin's tables for the current site.
+ * Every table of the plugin, key => name with the site's prefix (boilerplate #158). Stores, migrations,
+ * uninstall.php, the test bootstrap, the demo seed and the system information read this list, so a new table
+ * is added here once and none is forgotten when the data goes. Call it after switch_to_blog(): the prefix
+ * belongs to the site.
  *
  * @return array{redirects: string, errors: string, stats: string, pages: string, trace: string, rotation: string, breakdown: string, links: string}
  */
