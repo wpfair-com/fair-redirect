@@ -112,4 +112,57 @@ class Test_Settings extends WP_UnitTestCase {
 		$this->assertTrue( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
 		$this->assertSame( array(), fair_redirect_get_settings()['roles'] );
 	}
+
+	/**
+	 * The rules Fair Redirect's own keys carry in the schema (#169), here and below through a write that skips REST.
+	 */
+	public function test_status_codes_stay_in_their_enum(): void {
+		update_option(
+			'fair_redirect_settings',
+			array(
+				'status_code' => '410',
+				'short_code'  => 410,
+			)
+		);
+		$this->assertSame( 410, fair_redirect_get_settings()['status_code'] );
+		// Short links only forward: 410 is no code for them.
+		$this->assertSame( 307, fair_redirect_get_settings()['short_code'] );
+	}
+
+	public function test_query_mode_stays_in_its_enum(): void {
+		update_option( 'fair_redirect_settings', array( 'query_mode' => 'exact' ) );
+		$this->assertSame( 'exact', fair_redirect_get_settings()['query_mode'] );
+		update_option( 'fair_redirect_settings', array( 'query_mode' => 'strict' ) );
+		$this->assertSame( 'pass', fair_redirect_get_settings()['query_mode'] );
+	}
+
+	public function test_numbers_stay_in_their_range(): void {
+		update_option(
+			'fair_redirect_settings',
+			array(
+				'log_max'    => 5,
+				'stats_days' => 99999,
+				'log_days'   => 'abc',
+			)
+		);
+		$settings = fair_redirect_get_settings();
+		$this->assertSame( 100, $settings['log_max'] );
+		$this->assertSame( 3650, $settings['stats_days'] );
+		$this->assertSame( 30, $settings['log_days'] );
+	}
+
+	public function test_paths_to_leave_out_keep_their_lines(): void {
+		update_option( 'fair_redirect_settings', array( 'log_ignore' => "/private\n<b>*.map</b>" ) );
+		$this->assertSame( "/private\n*.map", fair_redirect_get_settings()['log_ignore'] );
+		update_option( 'fair_redirect_settings', array( 'log_ignore' => str_repeat( 'a', 10001 ) ) );
+		$this->assertSame( 10000, strlen( fair_redirect_get_settings()['log_ignore'] ) );
+	}
+
+	public function test_the_short_link_prefix_becomes_a_slug(): void {
+		update_option( 'fair_redirect_settings', array( 'short_prefix' => 'Go Links' ) );
+		$this->assertSame( 'go-links', fair_redirect_get_settings()['short_prefix'] );
+		// Empty keeps the stored prefix.
+		update_option( 'fair_redirect_settings', array( 'short_prefix' => '' ) );
+		$this->assertSame( 'go-links', fair_redirect_get_settings()['short_prefix'] );
+	}
 }

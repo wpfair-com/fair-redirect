@@ -11,7 +11,7 @@ namespace Fair\Redirect;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Editor button and admin bar entry.
+ * Editor button, admin bar entry and the jump to a broken link.
  */
 class Editor_Links {
 
@@ -21,25 +21,31 @@ class Editor_Links {
 	public static function init(): void {
 		add_action( 'enqueue_block_editor_assets', array( self::class, 'script' ) );
 		add_action( 'enqueue_block_editor_assets', array( self::class, 'link_jump' ) );
+		add_action( 'admin_enqueue_scripts', array( self::class, 'link_jump_classic' ) );
+		add_action( 'load-post.php', array( self::class, 'to_elementor' ) );
+		add_action( 'elementor/editor/after_enqueue_scripts', array( self::class, 'link_jump_elementor' ) );
 		add_action( 'admin_bar_menu', array( self::class, 'admin_bar' ), 80 );
 	}
 
 	/**
-	 * Broken links (#120): the post opened from the list with `fair-redirect-link` gets a script that
-	 * selects the block holding that URL and marks the link for a moment. The block editor only: in the
-	 * classic editor, ACF fields and page builders the editor just opens. Reading a URL from the request
-	 * changes nothing, so there is no nonce; the script compares it, it never prints it as HTML.
+	 * Broken links (#120, #163): the post opened from the list with `fair-redirect-link` gets a script that
+	 * shows where that URL sits: in the block editor, the Classic Editor (`link_jump_classic()`) and
+	 * Elementor (`to_elementor()`, `link_jump_elementor()`). ACF fields and other page builders just open.
+	 * Reading a URL from the request changes nothing, so there is no nonce; the script compares it, it never
+	 * prints it as HTML.
+	 *
+	 * @param string $editor `block`, `classic` or `elementor`.
 	 */
-	public static function link_jump(): void {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only marks a link in the editor, see above.
-		$url = isset( $_GET['fair-redirect-link'] ) ? esc_url_raw( wp_unslash( (string) $_GET['fair-redirect-link'] ) ) : '';
+	public static function link_jump( string $editor = 'block' ): void {
+		$url = self::jump_url();
 		if ( '' === $url || ! current_user_can( 'fair_redirect_manage' ) ) {
 			return;
 		}
+		$post = self::jump_post();
 		wp_enqueue_script(
 			'fair-redirect-link-jump',
 			plugins_url( 'assets/link-jump.js', FAIR_REDIRECT_FILE ),
-			array( 'wp-data', 'wp-blocks', 'wp-block-editor', 'wp-editor', 'wp-notices' ),
+			'block' === $editor ? array( 'wp-data', 'wp-blocks', 'wp-block-editor', 'wp-editor', 'wp-notices' ) : array(),
 			(string) filemtime( dirname( FAIR_REDIRECT_FILE ) . '/assets/link-jump.js' ),
 			true
 		);
@@ -48,10 +54,67 @@ class Editor_Links {
 			'fairRedirectLinkJump',
 			array(
 				'url'     => $url,
+				'editor'  => $editor,
+				'post'    => $post,
+				'base'    => $post ? (string) get_permalink( $post ) : '',
 				'found'   => __( 'The broken link is in the selected block.', 'fair-redirect' ),
-				'missing' => __( 'The broken link is not in the blocks of this post. It may sit in a field, a reusable block or a block that loads its content itself.', 'fair-redirect' ),
+				'missing' => 'block' === $editor
+					? __( 'The broken link is not in the blocks of this post. It may sit in a field, a reusable block or a block that loads its content itself.', 'fair-redirect' )
+					: __( 'The broken link is not in the content of this post. It may sit in a field, a template or a shortcode that loads its content itself.', 'fair-redirect' ),
 			)
 		);
+	}
+
+	/**
+	 * The Classic Editor: the edit screen of a post that does not use the block editor.
+	 */
+	public static function link_jump_classic(): void {
+		$screen = get_current_screen();
+		if ( $screen && 'post' === $screen->base && ! $screen->is_block_editor() ) {
+			self::link_jump( 'classic' );
+		}
+	}
+
+	/**
+	 * Elementor's editor, which `to_elementor()` opened.
+	 */
+	public static function link_jump_elementor(): void {
+		self::link_jump( 'elementor' );
+	}
+
+	/**
+	 * A post built with Elementor shows only "Edit with Elementor" in the WordPress editor, so the link
+	 * from the list goes on to Elementor's editor, with the URL.
+	 */
+	public static function to_elementor(): void {
+		$url = self::jump_url();
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only opens the editor, see link_jump().
+		$action = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : '';
+		if ( '' === $url || 'edit' !== $action || ! current_user_can( 'fair_redirect_manage' ) || ! class_exists( '\Elementor\Plugin' ) ) {
+			return;
+		}
+		$document = \Elementor\Plugin::$instance->documents->get( self::jump_post() );
+		if ( ! $document || ! $document->is_built_with_elementor() || ! $document->is_editable_by_current_user() ) {
+			return;
+		}
+		wp_safe_redirect( add_query_arg( 'fair-redirect-link', rawurlencode( $url ), $document->get_edit_url() ) );
+		exit;
+	}
+
+	/**
+	 * The URL of the broken link from the request, or '' (also for a URL that is not one).
+	 */
+	private static function jump_url(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only marks a link in the editor, see link_jump().
+		return isset( $_GET['fair-redirect-link'] ) ? esc_url_raw( wp_unslash( (string) $_GET['fair-redirect-link'] ) ) : '';
+	}
+
+	/**
+	 * The ID of the post being edited, from the request.
+	 */
+	private static function jump_post(): int {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads which post is open.
+		return isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0;
 	}
 
 	/**
