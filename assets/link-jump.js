@@ -168,11 +168,16 @@
 		);
 	};
 
-	// Start and end of the opening tag of the link (or image) in the HTML of the text tab.
+	// Start and end of the opening tag of the link (or image) in the HTML of the text tab. A `>` inside a
+	// quoted attribute does not end the tag; comments (also one left open) are matched to be skipped.
 	const tagRange = function ( html, base ) {
-		const pattern = /<(a|img)\b[^>]*>/gi;
+		const pattern =
+			/<!--[\s\S]*?(?:-->|$)|<(a|img)\b(?:"[^"]*"|'[^']*'|[^'">])*>/gi;
 		let match;
 		while ( ( match = pattern.exec( html ) ) ) {
+			if ( ! match[ 1 ] ) {
+				continue;
+			}
 			const element = new window.DOMParser().parseFromString(
 				match[ 0 ],
 				'text/html'

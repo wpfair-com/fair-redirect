@@ -244,6 +244,24 @@ test( 'Classic Editor, text tab: selects the opening tag of the link; a missing 
 	).toBe( 'Not in the content.' );
 } );
 
+test( 'Classic Editor, text tab: a > in a quoted attribute stays in the tag; a commented-out link is skipped', () => {
+	document.body.innerHTML =
+		'<div id="wp-content-wrap" class="html-active"><textarea id="content"></textarea></div>';
+	const area = document.getElementById( 'content' ) as HTMLTextAreaElement;
+	const tag = '<a title="Read > details" href="/lost-page/">';
+	area.value =
+		'<!-- old: <a href="/lost-page/">x</a> --><p>Hi ' +
+		tag +
+		'b</a></p>';
+	window.scrollTo = vi.fn();
+	start( 'classic', 'http://example.org/lost-page/' );
+	vi.advanceTimersByTime( 200 );
+	expect( area.selectionStart ).toBe( area.value.indexOf( tag ) );
+	expect( area.value.slice( area.selectionStart, area.selectionEnd ) ).toBe(
+		tag
+	);
+} );
+
 test( 'Elementor: waits for the editor, selects the widget that holds the link and outlines it', () => {
 	document.body.innerHTML = '<iframe id="elementor-preview-iframe"></iframe>';
 	const preview = (
