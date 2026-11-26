@@ -18,7 +18,8 @@ class Test_Editor_Links extends WP_UnitTestCase {
 		wp_dequeue_style( 'fair-redirect-short-links' );
 		wp_dequeue_script( 'fair-redirect-link-jump' );
 		wp_deregister_script( 'fair-redirect-link-jump' );
-		unset( $_GET['fair-redirect-link'] );
+		unset( $_GET['fair-redirect-link'], $_GET['post'] );
+		set_current_screen( 'front' );
 		parent::tear_down();
 	}
 
@@ -53,6 +54,53 @@ class Test_Editor_Links extends WP_UnitTestCase {
 		$data = wp_scripts()->get_data( 'fair-redirect-link-jump', 'data' );
 		$this->assertStringContainsString( '"url":"http://example.org/lost-page/"', $data );
 		$this->assertStringContainsString( '"found":"The broken link is in the selected block."', $data );
+	}
+
+	public function test_the_classic_editor_gets_the_jump_with_the_post_and_its_permalink(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$post                       = self::factory()->post->create();
+		$_GET['fair-redirect-link'] = 'http://example.org/lost-page/';
+		$_GET['post']               = (string) $post;
+
+		set_current_screen( 'post' );
+		get_current_screen()->is_block_editor( true );
+		Editor_Links::link_jump_classic();
+		$this->assertFalse( wp_script_is( 'fair-redirect-link-jump', 'enqueued' ), 'Not on the block editor screen: link_jump() serves it.' );
+
+		get_current_screen()->is_block_editor( false );
+		Editor_Links::link_jump_classic();
+		$this->assertTrue( wp_script_is( 'fair-redirect-link-jump', 'enqueued' ) );
+		$this->assertSame( array(), wp_scripts()->registered['fair-redirect-link-jump']->deps, 'No block editor packages in the Classic Editor.' );
+		$data = wp_scripts()->get_data( 'fair-redirect-link-jump', 'data' );
+		$this->assertStringContainsString( '"editor":"classic"', $data );
+		$this->assertStringContainsString( '"post":"' . $post . '"', $data );
+		$this->assertStringContainsString( '"base":"' . get_permalink( $post ) . '"', $data );
+		$this->assertStringContainsString( 'not in the content of this post', $data );
+	}
+
+	public function test_the_classic_jump_stays_off_other_screens(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$_GET['fair-redirect-link'] = 'http://example.org/lost-page/';
+		set_current_screen( 'edit-post' );
+		Editor_Links::link_jump_classic();
+		$this->assertFalse( wp_script_is( 'fair-redirect-link-jump', 'enqueued' ) );
+	}
+
+	public function test_without_elementor_the_editor_opens_as_it_is(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$_GET['fair-redirect-link'] = 'http://example.org/lost-page/';
+		$_GET['post']               = (string) self::factory()->post->create();
+		$_GET['action']             = 'edit';
+		$redirected                 = false;
+		$catch                      = function () use ( &$redirected ) {
+			$redirected = true;
+			return false;
+		};
+		add_filter( 'wp_redirect', $catch );
+		Editor_Links::to_elementor();
+		remove_filter( 'wp_redirect', $catch );
+		unset( $_GET['action'] );
+		$this->assertFalse( $redirected );
 	}
 
 	public function test_the_jump_drops_a_url_that_is_not_one(): void {

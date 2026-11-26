@@ -188,3 +188,104 @@ test( 'an image counts by its src; a link the blocks do not hold gets a notice',
 		{ status: 'warning', message: 'Not in the blocks.' },
 	] );
 } );
+
+// The Classic Editor and Elementor (#163) get the URL, the editor, the post and its permalink from PHP.
+const start = ( editor: string, url: string ) => {
+	( window as any ).fairRedirectLinkJump = {
+		url,
+		editor,
+		post: '7',
+		base: 'http://example.org/hello/',
+		missing: 'Not in the content.',
+	};
+	new Function( SCRIPT )();
+};
+
+test( 'Classic Editor, visual tab: selects the link in TinyMCE and scrolls to it', () => {
+	const body = document.createElement( 'div' );
+	body.innerHTML =
+		'<p><a href="https://working.example/">ok</a> <a href="../lost-page/">here</a></p>';
+	const select = vi.fn();
+	( window as any ).tinymce = {
+		get: () => ( {
+			initialized: true,
+			isHidden: () => false,
+			getBody: () => body,
+			focus: vi.fn(),
+			selection: { select },
+		} ),
+	};
+	Element.prototype.scrollIntoView = vi.fn();
+	start( 'classic', 'http://example.org/lost-page/' );
+	vi.advanceTimersByTime( 200 );
+	expect( select ).toHaveBeenCalledWith( body.querySelectorAll( 'a' )[ 1 ] );
+	expect( window.location.search ).toBe( '?post=1&action=edit' );
+	delete ( window as any ).tinymce;
+} );
+
+test( 'Classic Editor, text tab: selects the opening tag of the link; a missing link gets a notice', () => {
+	document.body.innerHTML =
+		'<hr class="wp-header-end"><div id="wp-content-wrap" class="html-active">' +
+		'<textarea id="content"><p><a href="/other/">a</a> <a class="x" href="/lost-page/#top">b</a></p></textarea></div>';
+	window.scrollTo = vi.fn();
+	start( 'classic', 'http://example.org/lost-page/' );
+	vi.advanceTimersByTime( 200 );
+	const area = document.getElementById( 'content' ) as HTMLTextAreaElement;
+	expect( area.value.slice( area.selectionStart, area.selectionEnd ) ).toBe(
+		'<a class="x" href="/lost-page/#top">'
+	);
+	expect( area.ownerDocument.activeElement ).toBe( area );
+
+	start( 'classic', 'http://example.org/elsewhere/' );
+	vi.advanceTimersByTime( 200 );
+	expect(
+		document.querySelector( '.wp-header-end + .notice-warning' )!
+			.textContent
+	).toBe( 'Not in the content.' );
+} );
+
+test( 'Elementor: waits for the editor, selects the widget that holds the link and outlines it', () => {
+	document.body.innerHTML = '<iframe id="elementor-preview-iframe"></iframe>';
+	const preview = (
+		document.getElementById(
+			'elementor-preview-iframe'
+		) as HTMLIFrameElement
+	 ).contentDocument!;
+	// The header around the post links the URL too; only the post's own content counts.
+	preview.body.innerHTML =
+		'<header><a href="/lost/">menu</a></header>' +
+		'<div data-elementor-id="7"><div data-id="outer"><div data-id="widget"><p><a href="/lost/">x</a></p></div></div></div>';
+	const command = vi.fn();
+	const elementor = {
+		loaded: false,
+		getContainer: ( id: string ) => ( { id } ),
+		notifications: { showToast: vi.fn() },
+	};
+	( window as any ).elementor = elementor;
+	( window as any ).$e = { run: command };
+	// The preview is its own window with its own Element.
+	( preview.defaultView as any ).Element.prototype.scrollIntoView = vi.fn();
+	start( 'elementor', 'http://example.org/lost/' );
+	vi.advanceTimersByTime( 1000 );
+	expect( command ).not.toHaveBeenCalled();
+	elementor.loaded = true;
+	vi.advanceTimersByTime( 200 );
+	expect( command ).toHaveBeenCalledWith( 'document/elements/select', {
+		container: { id: 'widget' },
+	} );
+	vi.advanceTimersByTime( 300 );
+	expect(
+		( preview.querySelector( '[data-id="widget"] a' ) as HTMLElement ).style
+			.outline
+	).toContain( '2px solid' );
+
+	command.mockClear();
+	start( 'elementor', 'http://example.org/elsewhere/' );
+	vi.advanceTimersByTime( 200 );
+	expect( command ).not.toHaveBeenCalled();
+	expect( elementor.notifications.showToast ).toHaveBeenCalledWith( {
+		message: 'Not in the content.',
+	} );
+	delete ( window as any ).elementor;
+	delete ( window as any ).$e;
+} );
