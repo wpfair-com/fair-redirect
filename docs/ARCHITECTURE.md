@@ -13,7 +13,7 @@ This file describes the target of V1 (milestone V1, issues #1 to #40). A part th
 | `fair-redirect.php` | Plugin header, loads `build/build.php` and `src/`, admin menu, translations, activation; deactivation clears the cron events (`fair_redirect_deactivate()`), the next request after a reactivation plans them again |
 | `uninstall.php` | Removes cron events, caches, the trace and the found links every time; the other tables of `fair_redirect_tables()`, the settings and the capability only when "Delete data" is on (#97) |
 | `src/plugin.php` | Loads the classes and registers their hooks; runs without the build, so redirects work while the admin page is not built |
-| `src/settings.php` | The settings option: defaults, schema, sanitizing, roles and their repair on `init`, preload (#15) |
+| `src/settings.php` | The settings option: defaults, schema, sanitizing, roles and their repair on `init`, preload (#15). Sanitizing is the boilerplate's schema-driven code (`fair_redirect_sanitize_value()`, synced with boilerplate da2c94f, #169): every key's rule (type, enum, range, `maxLength`, format `textarea-field` for the paths to leave out) sits in the schema; only the short link prefix adds a rule after it (a slug, not hiding a page) |
 | `src/system-info.php` | System information for support on the Settings tab and in Site Health, and its route `system-info`, from the boilerplate (#115, #133 there) |
 | `src/schema.php` | Migration runner and migrations, ported from wpfair-com/boilerplate#62 (#4) |
 | `src/class-redirect-store.php`, `src/class-error-store.php`, `src/class-stats-store.php` | All SQL of the plugin's tables, `$wpdb->prepare()` only (#4, #11, #12) |
