@@ -323,4 +323,22 @@ class Test_Targets extends WP_UnitTestCase {
 		);
 		$this->assertStringContainsString( '/no-such-page does not exist', $short['target_warning'] );
 	}
+
+	public function test_feeds_search_author_and_date_archives_exist_without_loopback(): void {
+		$author = self::factory()->user->create( array( 'user_nicename' => 'jane' ) );
+		self::factory()->post->create(
+			array(
+				'post_author' => $author,
+				'post_date'   => '2026-11-20 10:00:00',
+				'post_name'   => 'dated',
+			)
+		);
+		foreach ( array( '/feed/', '/comments/feed/', '/search/cake/', '/author/jane/', '/2026/', '/2026/11/', '/2026/11/20/', '/category/uncategorized/feed/' ) as $path ) {
+			$this->assertSame( '', Fair\Redirect\Health::target_warning( $path ), $path );
+		}
+		// Like WordPress: no author, or no post on that date, is a 404.
+		foreach ( array( '/author/nobody/', '/1999/01/', '/2026/11/21/', '/missing-post/feed/' ) as $path ) {
+			$this->assertStringContainsString( 'does not exist', Fair\Redirect\Health::target_warning( $path ), $path );
+		}
+	}
 }

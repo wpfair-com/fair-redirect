@@ -207,6 +207,20 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		$this->assertSame( array( '/p1/', '/p1/child/' ), $sources, 'The first change stays.' );
 	}
 
+	public function test_remove_redirect_needs_the_right_to_edit_the_post(): void {
+		$post = self::factory()->post->create( array( 'post_name' => 'not-yours' ) );
+		$this->rename( $post, 'still-not-yours' );
+		$ids = Auto_Redirects::take_notices()[0]['ids'];
+		// An author with the plugin's capability may manage redirects, but not edit someone else's post.
+		$author = self::factory()->user->create( array( 'role' => 'author' ) );
+		get_user_by( 'id', $author )->add_cap( 'fair_redirect_manage' );
+		wp_set_current_user( $author );
+		$this->assertTrue( current_user_can( 'fair_redirect_manage' ) );
+		$this->assertSame( 0, Auto_Redirects::undo_for( $ids ) );
+		$this->assertSame( 1, Redirect_Store::count() );
+		$this->assertSame( array( 'not-yours' ), get_post_meta( $post, '_wp_old_slug', false ) );
+	}
+
 	public function test_trash_leaves_a_notice_with_redirect_and_gone(): void {
 		$post = self::factory()->post->create(
 			array(

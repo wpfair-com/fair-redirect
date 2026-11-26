@@ -1599,28 +1599,46 @@ test( 'the broken links tab scans the content', async () => {
 	expect( screen.getByText( 'Internal' ) ).toBeTruthy();
 	// Where on the page: the text the visitor sees (#166).
 	expect( screen.getByText( 'Link text: our price list' ) ).toBeTruthy();
-	// The link and the post it is in both open the editor in a new tab, at the link (#120).
-	const edits = screen
-		.getAllByRole( 'link' )
-		.filter( ( link ) =>
-			link.getAttribute( 'href' )?.includes( 'post.php?post=1' )
-		);
-	for ( const link of edits ) {
-		const href = new URL( link.getAttribute( 'href' )! );
+	// The link and the post it is in both open the editor in a new tab, at the link (#120): the post as a
+	// link, the link's title as the row's main action. Its icon opens the link itself (#183).
+	const editorUrl = ( url: string ) => {
+		const href = new URL( url );
 		expect( href.pathname ).toBe( '/wp-admin/post.php' );
 		expect( href.searchParams.get( 'action' ) ).toBe( 'edit' );
 		expect( href.searchParams.get( 'fair-redirect-link' ) ).toBe(
 			'http://example.org/lost-page/'
 		);
-	}
+	};
+	const edits = screen
+		.getAllByRole( 'link' )
+		.filter( ( link ) =>
+			link.getAttribute( 'href' )?.includes( 'post.php?post=1' )
+		);
 	expect( edits.map( ( link ) => link.textContent ) ).toEqual( [
-		expect.stringContaining( 'http://example.org/lost-page/' ),
 		expect.stringContaining( 'Hello world' ),
 	] );
-	expect( edits[ 0 ].textContent ).toContain( 'Edit Hello world' );
-	for ( const link of edits ) {
-		expect( link.getAttribute( 'target' ) ).toBe( '_blank' );
-	}
+	editorUrl( edits[ 0 ].getAttribute( 'href' )! );
+	expect( edits[ 0 ].getAttribute( 'target' ) ).toBe( '_blank' );
+	const opened = vi.spyOn( window, 'open' ).mockReturnValue( null );
+	fireEvent.click(
+		screen.getByRole( 'button', {
+			name: 'http://example.org/lost-page/ Edit Hello world',
+		} )
+	);
+	expect( opened ).toHaveBeenCalledWith(
+		expect.any( String ),
+		'_blank',
+		'noopener'
+	);
+	editorUrl( opened.mock.calls[ 0 ][ 0 ] as string );
+	opened.mockRestore();
+	const own = screen.getByRole( 'link', {
+		name: 'Open http://example.org/lost-page/ in a new tab',
+	} );
+	expect( own.getAttribute( 'href' ) ).toBe(
+		'http://example.org/lost-page/'
+	);
+	expect( own.getAttribute( 'target' ) ).toBe( '_blank' );
 	expect(
 		screen.getByText( /1 link to another site is not checked/ )
 	).toBeTruthy();

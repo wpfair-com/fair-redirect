@@ -305,20 +305,29 @@ export function GroupInput( {
 	value,
 	onChange,
 	groups,
+	short = false,
 }: {
 	value: string;
 	onChange: ( value: string ) => void;
 	groups: string[];
+	short?: boolean;
 } ) {
 	const others = groups.filter( ( g ) => g !== value );
 	return (
 		<Stack direction="column" gap="sm">
 			<InputControl
 				label={ __( 'Group', 'fair-redirect' ) }
-				description={ __(
-					'Optional. Groups sort redirects, for example by campaign or old site section.',
-					'fair-redirect'
-				) }
+				description={
+					short
+						? __(
+								'Optional. Groups sort short links, for example by campaign or channel.',
+								'fair-redirect'
+							)
+						: __(
+								'Optional. Groups sort redirects, for example by campaign or old site section.',
+								'fair-redirect'
+							)
+				}
 				value={ value }
 				onValueChange={ onChange }
 			/>
@@ -908,6 +917,7 @@ export function Editor( {
 						) }
 
 						<GroupInput
+							short={ isShort }
 							value={ draft.group_name ?? '' }
 							onChange={ ( name ) => set( { group_name: name } ) }
 							groups={ groups }

@@ -1781,9 +1781,6 @@ msgid_plural "Delete %d entries?"
 msgstr[0] "Supprimer %d entrée ?"
 msgstr[1] "Supprimer %d entrées ?"
 
-msgid "The entries leave the log. If the URLs fail again, they come back."
-msgstr "Les entrées quittent le journal. Si les URL échouent à nouveau, elles reviennent."
-
 msgid "Delete entry"
 msgid_plural "Delete entries"
 msgstr[0] "Supprimer l’entrée"
@@ -2797,9 +2794,6 @@ msgid_plural "Delete %d redirects?"
 msgstr[0] "Supprimer %d redirection ?"
 msgstr[1] "Supprimer %d redirections ?"
 
-msgid "The URLs stop redirecting and their statistics are deleted. Export first if you may need them again."
-msgstr "Les URL ne redirigent plus et leurs statistiques sont supprimées. Exportez d’abord si vous risquez d’en avoir à nouveau besoin."
-
 msgid "Delete short link"
 msgid_plural "Delete short links"
 msgstr[0] "Supprimer le lien court"
@@ -3644,3 +3638,16 @@ msgstr "Assistance"
 #, js-format
 msgid "Tracing redirects, %d min"
 msgstr "Traçage, %d min"
+
+msgid "The entry leaves the log. If the URL fails again, it comes back."
+msgid_plural "The entries leave the log. If the URLs fail again, they come back."
+msgstr[0] "L’entrée quitte le journal. Si l’URL échoue à nouveau, elle revient."
+msgstr[1] "Les entrées quittent le journal. Si les URL échouent à nouveau, elles reviennent."
+
+msgid "Optional. Groups sort short links, for example by campaign or channel."
+msgstr "Facultatif. Les groupes classent les liens courts, par exemple par campagne ou canal."
+
+msgid "The URL stops redirecting and its statistics are deleted. Export first if you may need them again."
+msgid_plural "The URLs stop redirecting and their statistics are deleted. Export first if you may need them again."
+msgstr[0] "L’URL ne redirige plus et ses statistiques sont supprimées. Exportez d’abord si vous risquez d’en avoir à nouveau besoin."
+msgstr[1] "Les URL ne redirigent plus et leurs statistiques sont supprimées. Exportez d’abord si vous risquez d’en avoir à nouveau besoin."

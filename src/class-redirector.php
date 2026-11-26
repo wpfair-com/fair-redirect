@@ -210,7 +210,24 @@ class Redirector {
 		 * @param array<string,mixed> $context  Request context.
 		 */
 		do_action( 'fair_redirect_hit', $match['redirect'], $context );
+		if ( self::cacheable_404( $match, $varies ) && ! headers_sent() ) {
+			foreach ( array_keys( wp_get_nocache_headers() ) as $name ) {
+				header_remove( $name );
+			}
+		}
 		self::send( $match );
+	}
+
+	/**
+	 * Whether a redirect drops the no-cache headers WordPress sent for the 404 before it (#183): a plain
+	 * redirect from a URL that does not exist is as cacheable as one from a page. Logged-in visitors get
+	 * no-cache on every page from WordPress and keep it.
+	 *
+	 * @param array{redirect: array<string,mixed>, code: int, url: string} $found  Match.
+	 * @param string[]|null                                                $varies Request headers the answer depends on, null when none.
+	 */
+	public static function cacheable_404( array $found, ?array $varies ): bool {
+		return null === $varies && '' !== $found['url'] && is_404() && ! is_user_logged_in();
 	}
 
 	/**
