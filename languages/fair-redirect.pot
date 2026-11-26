@@ -9,14 +9,14 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-26T14:32:25+00:00\n"
+"POT-Creation-Date: 2026-11-26T14:40:42+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: fair-redirect\n"
 
 #. Plugin Name of the plugin
 #: fair-redirect.php
-#: fair-redirect.php:152
+#: fair-redirect.php:170
 #: src/class-error-log.php:152
 #: build/routes/main/content.js:70599
 #: build/routes/main/content.js:78059
@@ -61,17 +61,17 @@ msgstr ""
 msgid "Fair Redirect is not built yet. Run %s in the plugin folder."
 msgstr ""
 
-#: fair-redirect.php:139
+#: fair-redirect.php:157
 #: build/routes/main/content.js:76089
 #: build/routes/main/content.js:77946
 msgid "Overview"
 msgstr ""
 
-#: fair-redirect.php:143
+#: fair-redirect.php:161
 msgid "Development"
 msgstr ""
 
-#: fair-redirect.php:156
+#: fair-redirect.php:174
 #: build/routes/main/content.js:74641
 #: build/routes/main/content.js:76097
 #: build/routes/main/content.js:76218
@@ -80,7 +80,7 @@ msgstr ""
 msgid "Redirects"
 msgstr ""
 
-#: fair-redirect.php:157
+#: fair-redirect.php:175
 #: src/import/sources/class-aioseo.php:120
 #: build/routes/main/content.js:70058
 #: build/routes/main/content.js:76105
@@ -88,14 +88,14 @@ msgstr ""
 msgid "404 errors"
 msgstr ""
 
-#: fair-redirect.php:158
+#: fair-redirect.php:176
 #: build/routes/main/content.js:70444
 #: build/routes/main/content.js:76244
 #: build/routes/main/content.js:77985
 msgid "Broken links"
 msgstr ""
 
-#: fair-redirect.php:159
+#: fair-redirect.php:177
 #: build/routes/main/content.js:74641
 #: build/routes/main/content.js:76113
 #: build/routes/main/content.js:76253
@@ -105,19 +105,19 @@ msgstr ""
 msgid "Short links"
 msgstr ""
 
-#: fair-redirect.php:160
+#: fair-redirect.php:178
 #: build/routes/main/content.js:77628
 #: build/routes/main/content.js:78011
 msgid "Statistics"
 msgstr ""
 
-#: fair-redirect.php:161
+#: fair-redirect.php:179
 #: build/routes/main/content.js:76121
 #: build/routes/main/content.js:78016
 msgid "Tools"
 msgstr ""
 
-#: fair-redirect.php:162
+#: fair-redirect.php:180
 #: build/routes/main/content.js:78031
 msgid "Settings"
 msgstr ""
@@ -1283,10 +1283,6 @@ msgstr ""
 
 #: src/rest/class-redirects-controller.php:524
 msgid "Last changed, UTC."
-msgstr ""
-
-#: src/rest/class-system-info-controller.php:31
-msgid "Only administrators can read the system information."
 msgstr ""
 
 #: src/rest/class-tools-controller.php:45

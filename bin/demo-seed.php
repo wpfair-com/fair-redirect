@@ -1,26 +1,37 @@
 <?php
 /**
- * Demo data for screenshots on the local site: `docker compose run --rm cli wp eval-file
- * wp-content/plugins/fair-redirect/bin/demo-seed.php`. Deletes every redirect, 404 entry, statistic
- * and trace entry of the site first. Local only; bin/ is not part of the release ZIP.
+ * Demo data for a fresh local install and for the listing screenshots: a handful of records per main
+ * function, covering its important variants, so every tab, filter and state shows something
+ * (.wpfair/.claude/rules/core.md, releases.md). Local only; bin/ is not part of the release ZIP. It replaces
+ * the plugin's data and the site's posts and pages, so every run gives the same state. A pull request that
+ * adds or changes a function extends this file.
+ *
+ * Run: `docker compose run --rm cli wp eval-file wp-content/plugins/fair-redirect/bin/demo-seed.php`.
  *
  * @package Fair\Redirect
  */
 
 use Fair\Redirect\Error_Store;
+use Fair\Redirect\Link_Scan;
 use Fair\Redirect\Redirect_Store;
 use Fair\Redirect\Trace;
 
 defined( 'ABSPATH' ) || exit;
 
-if ( 'local' !== wp_get_environment_type() ) {
-	WP_CLI::error( 'Demo data only on a local site.' );
+// WordPress caches the environment type for the whole request; tests/php/test-demo-seed.php sets this variable
+// before it includes the file. WP-CLI's eval-file runs the file in its own scope, where it is never set.
+if ( 'local' !== ( $fair_redirect_environment ?? wp_get_environment_type() ) ) {
+	WP_CLI::error( 'Demo data runs only on a local site: it replaces the plugin\'s data.' );
 }
 
 global $wpdb;
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- local demo data.
+// Every table of fair_redirect_tables(). TRUNCATE also resets the IDs, so a second run gives the same rows.
 foreach ( fair_redirect_tables() as $fair_redirect_table ) {
-	$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $fair_redirect_table ) );
+	if ( false === $wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $fair_redirect_table ) ) ) {
+		// Inserting anyway would append the rows below to the old ones.
+		WP_CLI::error( 'The old rows of ' . $fair_redirect_table . ' could not be deleted, so nothing was added: ' . $wpdb->last_error );
+	}
 }
 delete_transient( 'fair_redirect_health' );
 delete_option( 'fair_redirect_onboarding' );
@@ -129,6 +140,24 @@ foreach ( array(
 		)
 	);
 }
+// A redirect that came from the 404 log (that entry shows as fixed below) and one that is switched off.
+$fair_redirect_fixed = Redirect_Store::insert(
+	array(
+		'source'     => '/espresso-guide',
+		'target'     => '/espresso-grind-size/',
+		'group_name' => 'Content',
+		'note'       => 'From the 404 log.',
+	)
+);
+Redirect_Store::insert(
+	array(
+		'source'      => '/summer-sale',
+		'target'      => '/shop/',
+		'status_code' => 302,
+		'group_name'  => 'Campaigns',
+		'enabled'     => false,
+	)
+);
 Redirect_Store::resume();
 
 // Thirty days of clicks: weekdays busier, short links with a campaign peak, bots a small share.
@@ -164,6 +193,30 @@ foreach ( Redirect_Store::query() as $fair_redirect_index => $fair_redirect_redi
 	foreach ( $fair_redirect_hosts as $fair_redirect_host => $fair_redirect_share ) {
 		$wpdb->query( $wpdb->prepare( 'INSERT INTO %i (redirect_id, day, host, path, page_hash, hits) VALUES (%d, %s, %s, %s, %s, %d)', $fair_redirect_tables['pages'], $fair_redirect_redirect['id'], gmdate( 'Y-m-d' ), $fair_redirect_host, '/', md5( $fair_redirect_host . '/' ), max( 1, (int) round( $fair_redirect_total * $fair_redirect_share ) ) ) );
 	}
+	// Device type, browser and country of the clicks, as Stats::count() stores them.
+	foreach ( array(
+		'device'  => array(
+			'mobile'  => 0.52,
+			'desktop' => 0.4,
+			'tablet'  => 0.08,
+		),
+		'browser' => array(
+			'chrome'  => 0.48,
+			'safari'  => 0.34,
+			'firefox' => 0.1,
+			'edge'    => 0.08,
+		),
+		'country' => array(
+			'DE'      => 0.41,
+			'US'      => 0.27,
+			'AT'      => 0.12,
+			'unknown' => 0.2,
+		),
+	) as $fair_redirect_dimension => $fair_redirect_shares ) {
+		foreach ( $fair_redirect_shares as $fair_redirect_value => $fair_redirect_share ) {
+			$wpdb->query( $wpdb->prepare( 'INSERT INTO %i (redirect_id, day, dimension, value, hits) VALUES (%d, %s, %s, %s, %d)', $fair_redirect_tables['breakdown'], $fair_redirect_redirect['id'], gmdate( 'Y-m-d' ), $fair_redirect_dimension, $fair_redirect_value, max( 1, (int) round( $fair_redirect_total * $fair_redirect_share ) ) ) );
+		}
+	}
 }
 
 // 404 errors a real site collects.
@@ -186,6 +239,68 @@ foreach ( array(
 	);
 }
 $wpdb->query( $wpdb->prepare( 'UPDATE %i SET imported_hits = 0', $fair_redirect_tables['errors'] ) );
+// Every status of the log: one entry ignored, one fixed by the redirect above, the rest open.
+$fair_redirect_errors = array_column( Error_Store::query(), 'id', 'url' );
+Error_Store::set_status( array( $fair_redirect_errors['/wp-content/menu.pdf'] ), 'ignored' );
+if ( is_int( $fair_redirect_fixed ) ) {
+	Error_Store::set_status( array( $fair_redirect_errors['/espresso-guide'] ), 'fixed', $fair_redirect_fixed );
+}
+
+// Broken links: a post with links of every kind the Broken links tab tells apart, read by the scan and
+// answered as a check would (no request leaves the site): internal 404, internal link through a redirect,
+// external 404 and 503 after their failed checks, an ignored one and a working one.
+$fair_redirect_post = wp_insert_post(
+	array(
+		'post_status'  => 'publish',
+		'post_title'   => 'Where to buy our beans',
+		'post_name'    => 'where-to-buy',
+		'post_content' => implode(
+			"\n",
+			array(
+				'<p><a href="/brewing-guides/aeropress">AeroPress guide</a></p>',
+				'<p><a href="/store">Our store</a></p>',
+				'<p><a href="/about/">About us</a></p>',
+				'<p><a href="https://beans-supplier.example/catalog">Supplier catalog</a></p>',
+				'<p><a href="https://old-roaster.example/">Our old roaster</a></p>',
+				'<p><a href="https://partner.example/2023-offer">Partner offer 2023</a></p>',
+			)
+		),
+	)
+);
+Link_Scan::scan_post( $fair_redirect_post );
+foreach ( array(
+	home_url( '/brewing-guides/aeropress' )  => array( 404, '', 0, 0 ),
+	home_url( '/store' )                     => array( 301, home_url( '/shop/' ), 0, 0 ),
+	home_url( '/about/' )                    => array( 200, '', 0, 0 ),
+	'https://beans-supplier.example/catalog' => array( 404, '', 2, 0 ),
+	'https://old-roaster.example/'           => array( 503, '', 2, 0 ),
+	'https://partner.example/2023-offer'     => array( 410, '', 2, 1 ),
+) as $fair_redirect_url => $fair_redirect_answer ) {
+	$fair_redirect_checked = gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS );
+	$wpdb->query( $wpdb->prepare( 'UPDATE %i SET status = %d, location = %s, checked = %s, failures = %d, failed = IF(%d > 0, %s, NULL), ignored = %d WHERE url_hash = %s', $fair_redirect_tables['links'], $fair_redirect_answer[0], $fair_redirect_answer[1], $fair_redirect_checked, $fair_redirect_answer[2], $fair_redirect_answer[2], $fair_redirect_checked, $fair_redirect_answer[3], md5( $fair_redirect_url ) ) );
+}
+update_option(
+	Link_Scan::STATE,
+	array_merge(
+		Link_Scan::state(),
+		array(
+			'phase'    => 'done',
+			'started'  => gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS ),
+			'finished' => gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS + 40 ),
+			'scanned'  => count(
+				get_posts(
+					array(
+						'post_type'      => array( 'post', 'page' ),
+						'posts_per_page' => -1,
+						'fields'         => 'ids',
+					)
+				)
+			),
+			'checked'  => 6,
+		)
+	),
+	false
+);
 // phpcs:enable
 
 // Another plugin's redirects, so the import has something to offer.
@@ -206,4 +321,4 @@ update_option( '301_redirects_wildcard', 'true' );
 // Automatic redirects were off only while the demo content was created.
 update_option( 'fair_redirect_settings', array_merge( fair_redirect_get_settings(), array( 'auto_posts' => true ) ) );
 
-WP_CLI::success( sprintf( 'Demo data: %d redirects and short links, 6 URLs in the 404 log.', Redirect_Store::count() ) );
+WP_CLI::success( sprintf( 'Demo data replaced: %d redirects and short links, %d URLs in the 404 log, %d broken links.', Redirect_Store::count(), Error_Store::count(), Link_Scan::open_count() ) );

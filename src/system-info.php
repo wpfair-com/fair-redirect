@@ -2,14 +2,13 @@
 /**
  * System information for support (boilerplate #115): versions, environment, the plugin's settings and its
  * own numbers as plain text, shown on the Settings tab with a Copy button, so a forum post or ticket has the
- * facts in one paste. Store-the-minimum applies (`.wpfair/.claude/rules/core.md`): no site address, no user
+ * facts in one paste. The tab fetches it from `fair-redirect/v1/system-info` when it opens; no other admin
+ * view builds it. Store-the-minimum applies (`.wpfair/.claude/rules/core.md`): no site address, no user
  * data, no free text from the settings, no URLs from the tables.
  *
  * WordPress has Site Health → Info with its own copy button, but a casual user does not look there, it
  * needs `view_site_health_checks`, and it knows nothing about the plugin's schema or settings. So the
  * block lives in the plugin, and the plugin's own lines also go to Site Health (`debug_information`).
- * Unlike the boilerplate, the Settings tab fetches the text through REST when it opens instead of getting
- * it with every load of the admin page: the counts below read whole tables.
  *
  * @package Fair\Redirect
  */
@@ -18,11 +17,13 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * The lines, label => value. Labels and values stay English on purpose, like Site Health's copy: the
- * reader is support. Other code adds its own facts through the filter `fair_redirect_system_info`.
+ * reader is support. Row counts of the plugin's tables are in already; a plugin adds its own facts (counts by
+ * kind, a mode, an API status) through the filter `fair_redirect_system_info`.
  *
  * @return array<string,string>
  */
 function fair_redirect_system_info(): array {
+	global $wpdb;
 	if ( ! function_exists( 'get_plugins' ) ) {
 		require_once ABSPATH . 'wp-admin/includes/plugin.php';
 	}
@@ -39,9 +40,28 @@ function fair_redirect_system_info(): array {
 	}
 	$theme = wp_get_theme();
 
+	// Rows per table of fair_redirect_tables(); "missing" means no migration has created it on this site,
+	// "unavailable" that the database refused the lookup (its error stays out: support text, not a log).
+	$tables = array();
+	foreach ( fair_redirect_tables() as $name => $table ) {
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own tables, Settings tab and Site Health only.
+		$exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
+		if ( '' !== $wpdb->last_error ) {
+			$state = 'unavailable';
+		} elseif ( ! $exists ) {
+			$state = 'missing';
+		} else {
+			$count = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table ) );
+			$state = '' !== $wpdb->last_error || null === $count ? 'unavailable' : (string) (int) $count;
+		}
+		// phpcs:enable
+		$tables[] = $name . ': ' . $state;
+	}
+
 	$lines = array(
 		'Plugin'         => 'Fair Redirect ' . get_file_data( FAIR_REDIRECT_FILE, array( 'Version' => 'Version' ) )['Version'],
 		'Schema version' => (string) get_option( 'fair_redirect_db_version', 0 ),
+		'Table rows'     => $tables ? implode( ', ', $tables ) : 'no tables',
 		'WordPress'      => get_bloginfo( 'version' ),
 		'PHP'            => PHP_VERSION,
 		'Multisite'      => is_multisite() ? 'yes' : 'no',
@@ -77,7 +97,7 @@ function fair_redirect_settings_for_support( array $settings ): array {
 		if ( is_bool( $value ) || is_int( $value ) || is_float( $value ) || ( is_array( $choices ) && in_array( $value, $choices, true ) ) ) {
 			continue;
 		}
-		// A list of fixed choices is no free text either.
+		// A list of fixed choices (roles) is no free text either.
 		if ( is_array( $value ) && is_array( $items ) && ! array_diff( $value, $items ) ) {
 			continue;
 		}
@@ -90,24 +110,20 @@ function fair_redirect_settings_for_support( array $settings ): array {
  * Fair Redirect's own lines: how much data there is and what runs in the background.
  *
  * Runs only when someone opens the Settings tab (route `fair-redirect/v1/system-info`) or Site Health →
- * Info, never on other admin views. Each run reads every row of the plugin's three main tables once: a
- * `COUNT(*)` of the 404 log (up to `log_max` rows) and of the found links, and one `GROUP BY kind` over the
- * redirects (`kind` has no index, so one full pass gives both numbers instead of two). The scan state comes
- * from its option, the schedule from the autoloaded cron option. No URL, no referrer, no user.
+ * Info, never on other admin views. The rows per table are in the line `Table rows` already; this adds one
+ * `GROUP BY kind` over the redirects (`kind` has no index, so one full pass gives both numbers instead of
+ * two). The scan state comes from its option, the schedule from the autoloaded cron option. No URL, no
+ * referrer, no user.
  *
  * @param array<string,string> $lines Lines.
  * @return array<string,string>
  */
 function fair_redirect_system_info_own( array $lines ): array {
 	global $wpdb;
-	$tables = fair_redirect_tables();
-	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own tables, Settings tab and Site Health only.
-	$kinds  = array_column( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT kind, COUNT(*) AS n FROM %i GROUP BY kind', $tables['redirects'] ), ARRAY_A ), 'n', 'kind' );
-	$errors = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $tables['errors'] ) );
-	$links  = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $tables['links'] ) );
-	// phpcs:enable
-	$scan = Fair\Redirect\Link_Scan::state();
-	$next = static function ( string $hook ): string {
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, Settings tab and Site Health only.
+	$kinds = array_column( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT kind, COUNT(*) AS n FROM %i GROUP BY kind', fair_redirect_tables()['redirects'] ), ARRAY_A ), 'n', 'kind' );
+	$scan  = Fair\Redirect\Link_Scan::state();
+	$next  = static function ( string $hook ): string {
 		$time = wp_next_scheduled( $hook );
 		return $time ? 'next ' . gmdate( 'Y-m-d H:i', $time ) . ' UTC' : 'off';
 	};
@@ -115,8 +131,6 @@ function fair_redirect_system_info_own( array $lines ): array {
 	return $lines + array(
 		'Redirects'           => (string) (int) ( $kinds['redirect'] ?? 0 ),
 		'Short links'         => (string) (int) ( $kinds['short'] ?? 0 ),
-		'404 log entries'     => (string) $errors,
-		'Links found'         => (string) $links,
 		'Link scan'           => $scan['phase'] . ( $scan['finished'] ? ', finished ' . $scan['finished'] : '' ) . ', ' . $scan['scanned'] . ' scanned, ' . $scan['checked'] . ' checked',
 		'Trace'               => Fair\Redirect\Trace::active() ? 'on' : 'off',
 		'Weekly link scan'    => $next( Fair\Redirect\Link_Scan::EVENT ),
@@ -136,6 +150,24 @@ function fair_redirect_system_info_text(): string {
 	}
 	return $text;
 }
+
+// The text for the Settings tab, fetched when the tab opens (#133), not built into every admin page:
+// `get_plugins()` reads every plugin header from disk, and a plugin's own lines may count its tables.
+// Only for administrators, like the Settings tab: it lists other plugins and the settings.
+add_action(
+	'rest_api_init',
+	static function (): void {
+		register_rest_route(
+			'fair-redirect/v1',
+			'/system-info',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => static fn() => rest_ensure_response( array( 'text' => fair_redirect_system_info_text() ) ),
+				'permission_callback' => static fn() => current_user_can( 'manage_options' ),
+			)
+		);
+	}
+);
 
 // The plugin's own lines in Tools → Site Health → Info, where many support answers start; WordPress,
 // PHP, theme and plugins are in core's sections there already.
