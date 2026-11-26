@@ -2,16 +2,12 @@
 	"term": "redirect",
 	"replaces": [
 		"redirection",
-		"safe-redirect-manager",
-		"simple-301-redirects",
 		"eps-301-redirects",
-		"pretty-link"
-	],
-	"names": [
-		"Yoast SEO Premium",
-		"All in One SEO Pro",
-		"404 Solution",
-		"Pretty Links"
+		"404-to-301",
+		"broken-link-checker",
+		"broken-link-checker-seo",
+		"pretty-link",
+		"betterlinks"
 	],
 	"banner": {
 		"screenshot": 2,
@@ -62,5 +58,39 @@
 			"path": "admin.php?page=fair-redirect-wp-admin&tab=settings",
 			"kind": "settings"
 		}
-	]
+	],
+	"faq": {
+		"Is Fair Redirect free?": {
+			"cluster": "not really free",
+			"count": 6,
+			"reviews": [
+				"https://wordpress.org/support/topic/does-not-function-without-account-credit-card/",
+				"https://wordpress.org/support/topic/credit-card-required-to-try-free/"
+			]
+		},
+		"Why is a working link listed as broken?": {
+			"cluster": "false positives",
+			"count": 3,
+			"reviews": [
+				"https://wordpress.org/support/topic/false-positives-and-bad-ui/",
+				"https://wordpress.org/support/topic/many-reported-broken-links-are-not-broken/"
+			]
+		},
+		"What happens to the query string of a URL?": {
+			"cluster": "query string carried or breaking the match",
+			"count": 2,
+			"reviews": [
+				"https://wordpress.org/support/topic/attaches-old-url-to-new-url/",
+				"https://wordpress.org/support/topic/not-useable-for-social-media/"
+			]
+		},
+		"My redirect does not work.": {
+			"cluster": "redirects do not work or stop",
+			"count": 4,
+			"reviews": [
+				"https://wordpress.org/support/topic/updates-break-existing-redirects/",
+				"https://wordpress.org/support/topic/constantly-stops-working/"
+			]
+		}
+	}
 }
