@@ -7,6 +7,8 @@
 
 use Fair\Redirect\Editor_Links;
 
+require_once __DIR__ . '/elementor-stub.php';
+
 /**
  * Tests for src/class-editor-links.php.
  */
@@ -86,21 +88,57 @@ class Test_Editor_Links extends WP_UnitTestCase {
 		$this->assertFalse( wp_script_is( 'fair-redirect-link-jump', 'enqueued' ) );
 	}
 
-	public function test_without_elementor_the_editor_opens_as_it_is(): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$_GET['fair-redirect-link'] = 'http://example.org/lost-page/';
-		$_GET['post']               = (string) self::factory()->post->create();
+	/**
+	 * Runs to_elementor() for a post and returns where it redirected, or '' for no redirect.
+	 *
+	 * @param int $post Post ID.
+	 */
+	private function elementor_redirect( int $post ): string {
+		$_GET['fair-redirect-link'] = 'http://example.org/lost page/?a=1&b=2';
+		$_GET['post']               = (string) $post;
 		$_GET['action']             = 'edit';
-		$redirected                 = false;
-		$catch                      = function () use ( &$redirected ) {
-			$redirected = true;
-			return false;
+		// to_elementor() exits after the redirect, so the filter leaves it with the location.
+		$catch = static function ( $location ) {
+			throw new RuntimeException( $location ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- test only.
 		};
 		add_filter( 'wp_redirect', $catch );
-		Editor_Links::to_elementor();
-		remove_filter( 'wp_redirect', $catch );
-		unset( $_GET['action'] );
-		$this->assertFalse( $redirected );
+		try {
+			Editor_Links::to_elementor();
+			return '';
+		} catch ( RuntimeException $redirect ) {
+			return $redirect->getMessage();
+		} finally {
+			remove_filter( 'wp_redirect', $catch );
+			unset( $_GET['action'] );
+		}
+	}
+
+	public function test_a_post_not_built_with_elementor_opens_as_it_is(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertSame( '', $this->elementor_redirect( self::factory()->post->create() ) );
+	}
+
+	public function test_an_elementor_post_opens_in_elementor_with_the_broken_url(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$post = self::factory()->post->create();
+		update_post_meta( $post, '_elementor_edit_mode', 'builder' );
+		$location = $this->elementor_redirect( $post );
+		$this->assertStringStartsWith( admin_url( 'post.php' ), $location );
+		wp_parse_str( (string) wp_parse_url( $location, PHP_URL_QUERY ), $query );
+		$this->assertSame( (string) $post, $query['post'] );
+		$this->assertSame( 'elementor', $query['action'] );
+		$this->assertSame( esc_url_raw( 'http://example.org/lost page/?a=1&b=2' ), $query['fair-redirect-link'], 'The URL survives the redirect whole.' );
+	}
+
+	public function test_an_elementor_post_the_user_cannot_edit_opens_as_it_is(): void {
+		$author = self::factory()->user->create( array( 'role' => 'author' ) );
+		$post   = self::factory()->post->create( array( 'post_author' => self::factory()->user->create( array( 'role' => 'author' ) ) ) );
+		update_post_meta( $post, '_elementor_edit_mode', 'builder' );
+		get_userdata( $author )->add_cap( 'fair_redirect_manage' );
+		wp_set_current_user( $author );
+		$this->assertTrue( current_user_can( 'fair_redirect_manage' ) );
+		$this->assertFalse( current_user_can( 'edit_post', $post ) );
+		$this->assertSame( '', $this->elementor_redirect( $post ) );
 	}
 
 	public function test_the_jump_drops_a_url_that_is_not_one(): void {
