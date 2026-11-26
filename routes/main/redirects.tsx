@@ -7,7 +7,14 @@ import { useMemo, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { copy, external, pencil, seen, trash, unseen } from '@wordpress/icons';
 import { store as noticesStore } from '@wordpress/notices';
-import { Badge, Button, InputControl, Stack, Text } from '@wordpress/ui';
+import {
+	Badge,
+	Button,
+	InputControl,
+	Notice,
+	Stack,
+	Text,
+} from '@wordpress/ui';
 import {
 	ConfirmDialog,
 	errorMessage,
@@ -271,11 +278,18 @@ export function RedirectList( {
 		stripped: '',
 	};
 	const [ quick, setQuick ] = useState( EMPTY_QUICK );
+	// A refused quick add shows at its row, not as a snackbar (#181): the message, the row with the same
+	// source to edit, or the target with https:// in front.
+	const [ quickError, setQuickError ] = useState< {
+		message: string;
+		existing?: Redirect;
+		fix?: string;
+	} | null >( null );
 	const [ moving, setMoving ] = useState< Redirect[] >( [] );
 	const [ exporting, setExporting ] = useState< number[] >( [] );
 	const [ group, setGroup ] = useState( '' );
 	const [ adding, setAdding ] = useState( false );
-	// Short links created in this visit of the list, newest first (#114).
+	// Rows created in this visit of the list, newest first (#114, redirects too since #181).
 	const [ fresh, setFresh ] = useState< number[] >( [] );
 
 	// The row menu and the snackbar after creating a short link (#167) copy the same way.
@@ -302,9 +316,9 @@ export function RedirectList( {
 	};
 
 	const saved = ( row: Redirect, created: boolean ) => {
-		// A new short link stays on top with a badge until the user sorts or reloads (#114): sorted by clicks
-		// it would land at the bottom, often on a later page.
-		if ( created && isShort ) {
+		// A new row stays on top with a badge until the user sorts or reloads (#114, #181): sorted by clicks
+		// or source it would land out of sight, often on a later page.
+		if ( created ) {
 			setFresh( ( ids ) => [ row.id, ...ids ] );
 		}
 		setItems( ( list ) =>
@@ -384,6 +398,7 @@ export function RedirectList( {
 
 	const quickAdd = async () => {
 		setAdding( true );
+		setQuickError( null );
 		try {
 			const gone = quickGone;
 			const row = await api.create( {
@@ -403,31 +418,12 @@ export function RedirectList( {
 			saved( row, true );
 		} catch ( error ) {
 			const fix = targetFix( error );
-			createErrorNotice( errorMessage( error ), {
-				type: 'snackbar',
+			const id = ( error as { data?: { id?: number } } )?.data?.id;
+			setQuickError( {
+				message: errorMessage( error ),
+				existing: items.find( ( r ) => r.id === id ),
 				// "example.com/x" as target: one click puts https:// in front (#104).
-				actions:
-					fix?.field === 'target'
-						? [
-								{
-									label: __(
-										'Add https://',
-										'fair-redirect'
-									),
-									onClick: () =>
-										// Only while the field still holds what was refused.
-										setQuick( ( q ) =>
-											q.target.trim() ===
-											fix.value.replace(
-												/^https:\/\//,
-												''
-											)
-												? { ...q, target: fix.value }
-												: q
-										),
-								},
-							]
-						: [],
+				fix: fix?.field === 'target' ? fix.value : undefined,
 			} );
 		} finally {
 			setAdding( false );
@@ -939,7 +935,9 @@ export function RedirectList( {
 							}
 							placeholder={ isShort ? 'partner' : '/old-page' }
 							value={ quick.source }
+							aria-invalid={ !! quickError?.existing }
 							onValueChange={ ( value ) => {
+								setQuickError( null );
 								if ( isShort ) {
 									setQuick( { ...quick, source: value } );
 									return;
@@ -1003,12 +1001,14 @@ export function RedirectList( {
 							}
 							value={ quick.target }
 							disabled={ quickGone }
-							onValueChange={ ( target ) =>
+							aria-invalid={ !! quickError?.fix }
+							onValueChange={ ( target ) => {
+								setQuickError( null );
 								setQuick( {
 									...quick,
 									target: cleanTarget( target ),
-								} )
-							}
+								} );
+							} }
 						/>
 						<div className="fair-quick-add__choice">
 							<Select
@@ -1040,6 +1040,38 @@ export function RedirectList( {
 						</Button>
 					</Stack>
 				</form>
+				{ quickError && (
+					<Notice.Root intent="error" role="alert">
+						<Notice.Description>
+							{ quickError.message }
+						</Notice.Description>
+						{ ( quickError.existing || quickError.fix ) && (
+							<Notice.Actions>
+								<Notice.ActionButton
+									onClick={ () => {
+										const { existing, fix } = quickError;
+										setQuickError( null );
+										if ( existing ) {
+											setEditing( existing );
+										} else if ( fix ) {
+											setQuick( {
+												...quick,
+												target: fix,
+											} );
+										}
+									} }
+								>
+									{ quickError.existing
+										? __( 'Edit', 'fair-redirect' )
+										: __(
+												'Add https://',
+												'fair-redirect'
+											) }
+								</Notice.ActionButton>
+							</Notice.Actions>
+						) }
+					</Notice.Root>
+				) }
 				{ ! isShort && unanchored( quick.source, quick.match ) && (
 					<Text variant="body-sm" className="fair-muted">
 						{ UNANCHORED_HINT }

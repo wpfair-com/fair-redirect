@@ -500,7 +500,7 @@ class Test_Redirects extends WP_UnitTestCase {
 	}
 
 	public function test_same_source_with_different_conditions_is_allowed_but_a_duplicate_is_not(): void {
-		$this->add( array( 'source' => '/twice' ) );
+		$first = $this->add( array( 'source' => '/twice' ) );
 		$this->add(
 			array(
 				'source'     => '/twice',
@@ -521,6 +521,8 @@ class Test_Redirects extends WP_UnitTestCase {
 		);
 		$this->assertWPError( $duplicate );
 		$this->assertSame( 'fair_redirect_duplicate', $duplicate->get_error_code() );
+		// The quick-add row offers to edit the existing one (#181).
+		$this->assertSame( $first, $duplicate->get_error_data()['id'] );
 	}
 
 	public function test_validation_messages(): void {
@@ -542,6 +544,17 @@ class Test_Redirects extends WP_UnitTestCase {
 					'target' => home_url( '/same/' ),
 				)
 			)->get_error_code()
+		);
+		// "Post or page" with nothing picked says so, not that the post does not exist (#181).
+		$this->assertStringStartsWith(
+			'No post or page is chosen.',
+			Redirect_Store::insert(
+				array(
+					'source'      => '/b',
+					'target_type' => 'post',
+					'target_id'   => 0,
+				)
+			)->get_error_message()
 		);
 	}
 
