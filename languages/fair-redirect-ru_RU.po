@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-10T02:49:09+00:00\n"
+"POT-Creation-Date: 2026-11-26T14:47:30+00:00\n"
 "PO-Revision-Date: 2026-11-10 23:00+0100\n"
 "Language: ru_RU\n"
 "Plural-Forms: nplurals=3; plural=(n % 10 == 1 && n % 100 != 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 1 : 2);\n"
@@ -63,11 +63,27 @@ msgstr "Битые ссылки"
 msgid "Short links"
 msgstr "Короткие ссылки"
 
+msgid "Statistics"
+msgstr "Статистика"
+
 msgid "Tools"
 msgstr "Инструменты"
 
 msgid "Settings"
 msgstr "Настройки"
+
+#. translators: 1: old path, 2: new path
+#, php-format
+msgid "%1$s now redirects to %2$s."
+msgstr "%1$s теперь перенаправляет на %2$s."
+
+#. translators: 1: old path, 2: new path, 3: number of pages below it
+#, php-format
+msgid "%1$s now redirects to %2$s, and %3$d page below it too."
+msgid_plural "%1$s now redirects to %2$s, and %3$d pages below it too."
+msgstr[0] "%1$s теперь перенаправляет на %2$s, как и %3$d страница под ней."
+msgstr[1] "%1$s теперь перенаправляет на %2$s, как и %3$d страницы под ней."
+msgstr[2] "%1$s теперь перенаправляет на %2$s, как и %3$d страниц под ней."
 
 #. translators: %d: number of redirects
 #, php-format
@@ -77,8 +93,16 @@ msgstr[0] "URL изменился, поэтому Fair Redirect создал %d 
 msgstr[1] "URL изменился, поэтому Fair Redirect создал %d перенаправления со старых URL."
 msgstr[2] "URL изменился, поэтому Fair Redirect создал %d перенаправлений со старых URL."
 
-msgid "Undo"
-msgstr "Отменить"
+msgid "Remove redirect"
+msgid_plural "Remove redirects"
+msgstr[0] "Убрать перенаправление"
+msgstr[1] "Убрать перенаправления"
+msgstr[2] "Убрать перенаправления"
+
+#. translators: 1: old path, 2: path WordPress sends it to
+#, php-format
+msgid "The redirect is removed, but WordPress itself still sends %1$s to %2$s: for a missing URL it guesses a page with a similar one."
+msgstr "Перенаправление убрано, но WordPress сам по-прежнему отправляет %1$s на %2$s: для отсутствующего URL он угадывает страницу с похожим адресом."
 
 #. translators: 1: post title, 2: path
 #, php-format
@@ -178,6 +202,12 @@ msgstr "Только если страница не существует"
 msgid "Yes"
 msgstr "Да"
 
+msgid "The broken link is in the selected block."
+msgstr "Битая ссылка находится в выбранном блоке."
+
+msgid "The broken link is not in the blocks of this post. It may sit in a field, a reusable block or a block that loads its content itself."
+msgstr "Битой ссылки нет в блоках этой записи. Она может быть в поле, в повторно используемом блоке или в блоке, который сам загружает своё содержимое."
+
 msgid "Short link"
 msgstr "Короткая ссылка"
 
@@ -222,6 +252,19 @@ msgstr "Сервер не ответил."
 
 msgid "When a page of this site is not found, the plugin stores the requested address, the time and how often it was requested. Depending on the settings it also stores the page the visitor came from and the browser name. It does not store IP addresses and sets no cookies."
 msgstr "Если страница этого сайта не найдена, плагин сохраняет запрошенный адрес, время и число запросов. В зависимости от настроек он также сохраняет страницу, с которой пришёл посетитель, и название браузера. IP-адреса не сохраняются, файлы cookie не устанавливаются."
+
+msgid "When a visitor is redirected, the plugin counts the redirect per day and the address of the page the visitor came from, without its query string. Nothing that identifies a visitor is stored."
+msgstr "Когда посещение перенаправляется, плагин считает перенаправление по дням и адрес страницы, с которой пришло посещение, без параметров. Ничего, что идентифицирует посетителя, не сохраняется."
+
+#. translators: %s: path of this site, such as /new-page
+#, php-format
+msgid "Saved, but %s does not exist on this site, so visitors land on an error page. To send them to a post or page, choose Post or page as the target."
+msgstr "Сохранено, но %s нет на этом сайте, поэтому посетители попадают на страницу ошибки. Чтобы отправлять их на запись или страницу, выберите «Запись или страница» в качестве цели."
+
+#. translators: %s: a path WordPress uses itself, such as /wp-content
+#, php-format
+msgid "WordPress uses %s itself, so this redirect never applies. Delete it or change its source."
+msgstr "WordPress сам использует %s, поэтому это перенаправление никогда не срабатывает. Удалите его или измените источник."
 
 msgid "The hit limit is reached, so this redirect no longer runs. Delete it, raise the limit or add a URL for after the end."
 msgstr "Достигнут предел обращений, поэтому это перенаправление больше не работает. Удалите его, увеличьте предел или добавьте URL на время после окончания."
@@ -323,8 +366,24 @@ msgstr[2] "%s перенаправлений не импортировано. П
 msgid "Open the import to see each one"
 msgstr "Открыть импорт и посмотреть каждое"
 
+msgid "The target contains a space, which a URL never has. Use a hyphen, or %20 where the address really has a space."
+msgstr "Цель содержит пробел, а в URL его не бывает. Используйте дефис или %20 там, где в адресе действительно есть пробел."
+
+msgid "Fair Redirect can only send visitors to web addresses. Enter a URL that starts with https://, or a path like /new-page."
+msgstr "Fair Redirect может отправлять посетителей только на веб-адреса. Введите URL, начинающийся с https://, или путь вроде /new-page."
+
+#. translators: %s: the target with https:// in front, such as https://example.com/page
+#, php-format
+msgid "This looks like the address of a site. Did you mean %s? Enter it with https:// in front, or a path of this site that starts with /."
+msgstr "Похоже на адрес сайта. Вы имели в виду %s? Введите его с https:// в начале или путь этого сайта, начинающийся с /."
+
 msgid "The source is missing. Enter the path that should redirect, for example /old-page."
 msgstr "Источник не указан. Введите путь, с которого нужно перенаправлять, например /old-page."
+
+#. translators: %s: a path WordPress uses itself, such as /wp-content
+#, php-format
+msgid "WordPress uses %s itself, so Fair Redirect cannot redirect it. Choose another source."
+msgstr "WordPress сам использует %s, поэтому Fair Redirect не может перенаправлять с этого пути. Выберите другой источник."
 
 msgid "The source or the target contains a line break or another control character. Remove it; a URL never contains one."
 msgstr "Источник или цель содержит перевод строки или другой управляющий символ. Удалите его: в URL таких символов не бывает."
@@ -559,6 +618,9 @@ msgstr "Журналы кликов не импортируются; счётч�
 msgid "Pixel links only count a visit and send nobody to a target, so there is nothing to redirect. They are not imported."
 msgstr "Пиксельные ссылки только считают посещение и никуда не отправляют, поэтому перенаправлять нечего. Они не импортируются."
 
+msgid "All redirects are turned off in Quick Page/Post Redirect, so they are imported turned off."
+msgstr "В Quick Page/Post Redirect все перенаправления отключены, поэтому они импортируются отключёнными."
+
 msgid "Quick Page/Post Redirect sends every redirect to one URL. The import keeps the target of each redirect instead."
 msgstr "Quick Page/Post Redirect отправляет все перенаправления на один URL. Импорт вместо этого сохраняет цель каждого перенаправления."
 
@@ -720,14 +782,23 @@ msgstr "Термин «%1$s» (ID %2$d)"
 msgid "IDs of the rows to change."
 msgstr "ID изменяемых строк."
 
+msgid "Set to true to delete every entry. Without it or a status, nothing is deleted."
+msgstr "Укажите true, чтобы удалить все записи. Без этого значения или статуса ничего не удаляется."
+
 msgid "Target URL or path for the action redirect."
 msgstr "Целевой URL или путь для действия redirect."
 
 msgid "Target post ID for the action redirect."
 msgstr "ID целевой записи для действия redirect."
 
+msgid "Nothing was deleted. To clear the whole 404 log, send all=true."
+msgstr "Ничего не удалено. Чтобы очистить весь журнал 404, отправьте all=true."
+
 msgid "This entry does not exist. It may have been deleted already."
 msgstr "Эта запись не существует. Возможно, она уже удалена."
+
+msgid "The file import the rows belong to, as the first batch answered it."
+msgstr "Импорт из файла, к которому относятся строки, как его вернул первый пакет."
 
 msgid "Redirects with the columns of the CSV export."
 msgstr "Перенаправления со столбцами экспорта CSV."
@@ -831,6 +902,9 @@ msgstr "Куда попадают посетители после окончан
 msgid "Number of hits."
 msgstr "Число обращений."
 
+msgid "Hits per day of the last 30 days, oldest first; only in the list, empty without hits."
+msgstr "Обращения по дням за последние 30 дней, от старых к новым; только в списке, пусто без обращений."
+
 msgid "Last hit, UTC."
 msgstr "Последнее обращение, UTC."
 
@@ -858,9 +932,6 @@ msgstr "Создано, UTC."
 msgid "Last changed, UTC."
 msgstr "Последнее изменение, UTC."
 
-msgid "Only administrators can read the system information."
-msgstr "Только администраторы могут просматривать информацию о системе."
-
 msgid "URL or path of this site to test."
 msgstr "URL или путь этого сайта для проверки."
 
@@ -872,2044 +943,6 @@ msgstr "Выполнить проверку заново вместо возвр
 
 msgid "Start of this check as the first batch returned it, UTC; empty for a new check."
 msgstr "Начало этой проверки в том виде, как его вернул первый пакет, UTC; для новой проверки пусто."
-
-msgid "Only administrators can trace redirects."
-msgstr "Только администраторы могут отслеживать перенаправления."
-
-msgid "How long the trace runs."
-msgstr "Как долго идёт отслеживание."
-
-#. translators: %d: number of unsaved changes
-#, js-format
-msgid "%d unsaved change"
-msgid_plural "%d unsaved changes"
-msgstr[0] "%d несохранённое изменение"
-msgstr[1] "%d несохранённых изменения"
-msgstr[2] "%d несохранённых изменений"
-
-msgid "No unsaved changes."
-msgstr "Несохранённых изменений нет."
-
-msgid "Discard changes"
-msgstr "Отменить изменения"
-
-msgid "Saving…"
-msgstr "Сохранение…"
-
-msgid "Save changes"
-msgstr "Сохранить изменения"
-
-msgid "Sections"
-msgstr "Разделы"
-
-msgid "Locked"
-msgstr "Заблокировано"
-
-msgid "Copied."
-msgstr "Скопировано."
-
-msgid "Copying is not possible here. Select the text and copy it."
-msgstr "Здесь нельзя скопировать. Выделите текст и скопируйте его."
-
-msgid "Copy text"
-msgstr "Копировать текст"
-
-#. translators: %s: field label
-#, js-format
-msgid "Copy %s"
-msgstr "Копировать: %s"
-
-msgid "The data could not be loaded."
-msgstr "Не удалось загрузить данные."
-
-msgid "Hide details"
-msgstr "Скрыть подробности"
-
-msgid "Show details"
-msgstr "Показать подробности"
-
-msgid "Try again"
-msgstr "Повторить"
-
-msgid "No items yet"
-msgstr "Пока нет элементов"
-
-msgid "Items you create appear here."
-msgstr "Здесь появятся созданные вами элементы."
-
-msgid "Create item"
-msgstr "Создать элемент"
-
-msgid "Check your connection and try again. Your input is kept."
-msgstr "Проверьте подключение и попробуйте ещё раз. Введённые данные сохранены."
-
-msgid "Loading…"
-msgstr "Загрузка…"
-
-#. translators: %s: word to type
-#, js-format
-msgid "Type %s to confirm."
-msgstr "Для подтверждения введите %s."
-
-msgid "The action could not be completed. Try again."
-msgstr "Не удалось выполнить действие. Попробуйте ещё раз."
-
-msgid "Danger zone"
-msgstr "Опасная зона"
-
-#. translators: %s: action title
-#, js-format
-msgid "%s?"
-msgstr "%s?"
-
-msgid "This cannot be undone."
-msgstr "Это действие нельзя отменить."
-
-msgid "No items match"
-msgstr "Нет подходящих элементов"
-
-msgid "Change the search or the filters to see more."
-msgstr "Измените поиск или фильтры, чтобы увидеть больше."
-
-msgid "Clear search and filters"
-msgstr "Сбросить поиск и фильтры"
-
-msgid "Drop a file here"
-msgstr "Перетащите файл сюда"
-
-msgid "Choose file"
-msgstr "Выбрать файл"
-
-msgid "The list is too long to load at once. Filter it and try again."
-msgstr "Список слишком длинный, чтобы загрузить его сразу. Отфильтруйте его и попробуйте ещё раз."
-
-msgid "Redirect this URL"
-msgstr "Перенаправить этот URL"
-
-#. translators: %d: number of URLs
-#, js-format
-msgid "Redirect %d URLs"
-msgstr "Перенаправить URL: %d"
-
-#. translators: %d: number of further URLs
-#, js-format
-msgid "and %d more"
-msgstr "и ещё %d"
-
-msgid "(no title)"
-msgstr "(без заголовка)"
-
-#. translators: %d: how closely the URLs match, in percent
-#, js-format
-msgid "%d %% similar"
-msgstr "Сходство %d %%"
-
-msgid "Open"
-msgstr "Открыто"
-
-msgid "Ignored"
-msgstr "Игнорируется"
-
-msgid "Fixed"
-msgstr "Исправлено"
-
-#. translators: %d: number of redirects
-#, js-format
-msgid "%d redirect created."
-msgid_plural "%d redirects created."
-msgstr[0] "Создано %d перенаправление."
-msgstr[1] "Создано %d перенаправления."
-msgstr[2] "Создано %d перенаправлений."
-
-msgid "Delete"
-msgstr "Удалить"
-
-#. translators: %d: number of entries
-#, js-format
-msgid "Delete %d entry?"
-msgid_plural "Delete %d entries?"
-msgstr[0] "Удалить %d запись?"
-msgstr[1] "Удалить %d записи?"
-msgstr[2] "Удалить %d записей?"
-
-msgid "The entries leave the log. If the URLs fail again, they come back."
-msgstr "Записи исчезнут из журнала. Если URL снова не откроются, они вернутся."
-
-msgid "URL"
-msgstr "URL"
-
-msgid "Hits"
-msgstr "Обращения"
-
-msgid "Last seen"
-msgstr "Последний раз"
-
-msgid "First seen"
-msgstr "Первый раз"
-
-msgid "Last referrer"
-msgstr "Последний источник перехода"
-
-msgid "Status"
-msgstr "Статус"
-
-msgid "Redirect"
-msgstr "Перенаправление"
-
-msgid "Ignore"
-msgstr "Игнорировать"
-
-msgid "Mark as open"
-msgstr "Отметить как открытое"
-
-msgid "URLs of this site that visitors asked for and did not find. One row per URL; bots and scans are left out."
-msgstr "URL этого сайта, которые запрашивали посетители и которые не нашлись. Одна строка на URL; боты и сканеры не учитываются."
-
-msgid "The 404 log is off."
-msgstr "Журнал 404 выключен."
-
-msgid "New 404 errors are not recorded. Turn the log on in the settings."
-msgstr "Новые ошибки 404 не записываются. Включите журнал в настройках."
-
-msgid "Open settings"
-msgstr "Открыть настройки"
-
-msgid "No 404 errors"
-msgstr "Ошибок 404 нет"
-
-msgid "Every URL visitors asked for was found, or the log has just started. Check again in a few days."
-msgstr "Все запрошенные посетителями URL нашлись, или журнал только начал работу. Загляните снова через несколько дней."
-
-msgid "Reload"
-msgstr "Обновить"
-
-#. translators: %d: HTTP status code, such as 301
-#, js-format
-msgid "Redirects (%d)"
-msgstr "Перенаправляет (%d)"
-
-msgid "No answer"
-msgstr "Нет ответа"
-
-msgid "Not found (404)"
-msgstr "Не найдено (404)"
-
-msgid "Gone (410)"
-msgstr "Удалено (410)"
-
-msgid "Unavailable (451)"
-msgstr "Недоступно (451)"
-
-#. translators: %d: HTTP status code, such as 500
-#, js-format
-msgid "Server error (%d)"
-msgstr "Ошибка сервера (%d)"
-
-#. translators: 1: links checked, 2: links left
-#, js-format
-msgid "Checking links: %1$d done, %2$d left."
-msgstr "Проверка ссылок: готово %1$d, осталось %2$d."
-
-#. translators: %d: number of posts, pages and menu items
-#, js-format
-msgid "Reading the content: %d item read."
-msgid_plural "Reading the content: %d items read."
-msgstr[0] "Чтение содержимого: прочитан %d элемент."
-msgstr[1] "Чтение содержимого: прочитано %d элемента."
-msgstr[2] "Чтение содержимого: прочитано %d элементов."
-
-#. translators: %d: number of links checked
-#, js-format
-msgid "Scan done, %d link checked."
-msgid_plural "Scan done, %d links checked."
-msgstr[0] "Сканирование завершено, проверена %d ссылка."
-msgstr[1] "Сканирование завершено, проверено %d ссылки."
-msgstr[2] "Сканирование завершено, проверено %d ссылок."
-
-msgid "Link"
-msgstr "Ссылка"
-
-#. translators: %s: URL the link redirects to
-#, js-format
-msgid "Leads to %s"
-msgstr "Ведёт на %s"
-
-msgid "Answer"
-msgstr "Ответ"
-
-msgid "Found in"
-msgstr "Где найдена"
-
-msgid "Image"
-msgstr "Изображение"
-
-msgid "Leads to"
-msgstr "Ведёт на"
-
-msgid "Edit menu"
-msgstr "Изменить меню"
-
-msgid "Edit post"
-msgstr "Изменить запись"
-
-msgid "Check again"
-msgstr "Проверить снова"
-
-msgid "Links and images in posts, pages and menus that end in an error, and links within this site that pass a redirect. Found by a scan, before a visitor clicks them."
-msgstr "Ссылки и изображения в записях, страницах и меню, которые заканчиваются ошибкой, и ссылки внутри этого сайта, которые проходят через перенаправление. Сканирование находит их до того, как посетитель по ним нажмёт."
-
-msgid "Scan links"
-msgstr "Сканировать ссылки"
-
-msgid "The weekly scan is off."
-msgstr "Еженедельное сканирование выключено."
-
-msgid "The weekly scan is under way. The list fills in as it goes."
-msgstr "Идёт еженедельное сканирование. Список заполняется по ходу."
-
-#. translators: %s: number of links to other sites
-#, js-format
-msgid "%s link to another site is not checked."
-msgid_plural "%s links to other sites are not checked."
-msgstr[0] "%s ссылка на другой сайт не проверяется."
-msgstr[1] "%s ссылки на другие сайты не проверяются."
-msgstr[2] "%s ссылок на другие сайты не проверяются."
-
-msgid "No scan yet"
-msgstr "Сканирования ещё не было"
-
-msgid "No broken links"
-msgstr "Битых ссылок нет"
-
-msgid "Fair Redirect has not read your content yet. A scan finds links that end in an error before a visitor clicks them."
-msgstr "Fair Redirect ещё не прочитал ваше содержимое. Сканирование находит ссылки, которые заканчиваются ошибкой, до того как посетитель по ним нажмёт."
-
-msgid "Every link that was checked works. Links added later are checked by the next scan."
-msgstr "Все проверенные ссылки работают. Ссылки, добавленные позже, проверит следующее сканирование."
-
-msgid "WordPress canonical redirect: it corrects the URL, for example a missing slash, www or an old ?p= link."
-msgstr "Каноническое перенаправление WordPress: исправляет URL, например отсутствующую косую черту, www или старую ссылку ?p=."
-
-msgid "WordPress redirect from the old URL of a renamed post."
-msgstr "Перенаправление WordPress со старого URL переименованной записи."
-
-msgid "WordPress sends visitors who are not logged in to the login page."
-msgstr "WordPress отправляет посетителей, которые не вошли, на страницу входа."
-
-msgid "WordPress shortcut, for example /admin or /login."
-msgstr "Сокращение WordPress, например /admin или /login."
-
-msgid "Plugin"
-msgstr "Плагин"
-
-msgid "Must-use plugin"
-msgstr "Обязательный плагин"
-
-msgid "Theme"
-msgstr "Тема"
-
-msgid "WordPress"
-msgstr "WordPress"
-
-msgid "Unknown"
-msgstr "Неизвестно"
-
-msgid "Front end"
-msgstr "Сайт"
-
-msgid "Admin"
-msgstr "Админка"
-
-msgid "Login"
-msgstr "Вход"
-
-msgid "REST API"
-msgstr "REST API"
-
-msgid "AJAX"
-msgstr "AJAX"
-
-msgid "Cron"
-msgstr "Cron"
-
-msgid "Sent without wp_redirect()"
-msgstr "Отправлено без wp_redirect()"
-
-msgid "This redirect was sent with header() instead of wp_redirect(), so its code cannot be traced. Deactivate plugins one by one to find it."
-msgstr "Это перенаправление отправлено через header(), а не wp_redirect(), поэтому его код нельзя отследить. Деактивируйте плагины по одному, чтобы найти его."
-
-msgid "Time"
-msgstr "Время"
-
-msgid "Sent by"
-msgstr "Отправитель"
-
-msgid "Request"
-msgstr "Запрос"
-
-msgid "logged in"
-msgstr "вход выполнен"
-
-msgid "X-Redirect-By"
-msgstr "X-Redirect-By"
-
-msgid "File"
-msgstr "Файл"
-
-msgid "Function"
-msgstr "Функция"
-
-msgid "Fair Redirect rule"
-msgstr "Правило Fair Redirect"
-
-msgid "Call stack"
-msgstr "Стек вызовов"
-
-msgid "Copy details"
-msgstr "Копировать подробности"
-
-msgid "Where"
-msgstr "Область"
-
-msgid "Only administrators can trace redirects, because the trace sees the requests of every user."
-msgstr "Только администраторы могут отслеживать перенаправления, потому что отслеживание видит запросы всех пользователей."
-
-msgid "Records every redirect of this site for a while, from any plugin, theme or WordPress itself, with the code that sent it. Stored only in the database and visible only here; no IP addresses, and secrets in URLs are masked."
-msgstr "Некоторое время записывает каждое перенаправление этого сайта — от любого плагина, темы или самого WordPress — вместе с кодом, который его отправил. Хранится только в базе данных и видно только здесь; IP-адреса не записываются, секретные значения в URL скрываются."
-
-#. translators: %d: minutes
-#, js-format
-msgid "Tracing redirects, %d minute left."
-msgid_plural "Tracing redirects, %d minutes left."
-msgstr[0] "Идёт отслеживание перенаправлений, осталась %d минута."
-msgstr[1] "Идёт отслеживание перенаправлений, осталось %d минуты."
-msgstr[2] "Идёт отслеживание перенаправлений, осталось %d минут."
-
-msgid "Open the page that redirects in another tab or browser; new entries show up here. The trace ends by itself."
-msgstr "Откройте страницу, которая перенаправляет, в другой вкладке или браузере; новые записи появятся здесь. Отслеживание закончится само."
-
-msgid "Stop trace"
-msgstr "Остановить отслеживание"
-
-msgid "Run for"
-msgstr "Длительность"
-
-#. translators: %d: minutes
-#, js-format
-msgid "%d minutes"
-msgstr "%d мин."
-
-msgid "Start trace"
-msgstr "Начать отслеживание"
-
-msgid "No trace is running. These are the redirects of the last trace; they are removed after 7 days."
-msgstr "Отслеживание не запущено. Это перенаправления последнего отслеживания; они удаляются через 7 дней."
-
-msgid "Details"
-msgstr "Подробности"
-
-msgid "No redirect yet"
-msgstr "Перенаправлений пока нет"
-
-msgid "Open the page that redirects. Each redirect appears here within a few seconds."
-msgstr "Откройте страницу, которая перенаправляет. Каждое перенаправление появится здесь за несколько секунд."
-
-msgid "Refresh"
-msgstr "Обновить"
-
-msgid "Clear log"
-msgstr "Очистить журнал"
-
-msgid "Clear the trace log?"
-msgstr "Очистить журнал отслеживания?"
-
-#. translators: %d: number of entries
-#, js-format
-msgid "Deletes %d recorded redirects."
-msgstr "Удаляет записанные перенаправления: %d."
-
-msgid "Fair Redirect has no redirect for this URL. WordPress, the theme or another plugin can still redirect it; the redirect trace shows those."
-msgstr "В Fair Redirect нет перенаправления для этого URL. WordPress, тема или другой плагин всё равно могут его перенаправлять; это покажет отслеживание перенаправлений."
-
-msgid "The visitor arrives at the final URL."
-msgstr "Посетитель попадает на конечный URL."
-
-msgid "The URL answers that the page is gone."
-msgstr "URL сообщает, что страница удалена."
-
-msgid "The redirects lead back to a URL they already passed. Browsers stop with an error."
-msgstr "Перенаправления ведут обратно на URL, который уже пройден. Браузеры останавливаются с ошибкой."
-
-msgid "The visitor leaves this site."
-msgstr "Посетитель уходит с этого сайта."
-
-msgid "More than 10 redirects in a row. Browsers give up before the end."
-msgstr "Больше 10 перенаправлений подряд. Браузеры сдаются раньше конца."
-
-msgid "Shows which redirects of Fair Redirect apply and where they lead. Runs on this site, no external service."
-msgstr "Показывает, какие перенаправления Fair Redirect срабатывают и куда они ведут. Работает на этом сайте, без внешних сервисов."
-
-msgid "URL or path"
-msgstr "URL или путь"
-
-msgid "Test URL"
-msgstr "Проверить URL"
-
-msgid "The final URL does not show a page of this site; check it."
-msgstr "Конечный URL не показывает страницу этого сайта; проверьте его."
-
-msgid "The redirect now points to the final URL."
-msgstr "Теперь перенаправление указывает на конечный URL."
-
-#. translators: 1: targets checked, 2: targets left
-#, js-format
-msgid "Checking external targets: %1$d done, %2$d left."
-msgstr "Проверка внешних целей: готово %1$d, осталось %2$d."
-
-#. translators: %d: number of external targets
-#, js-format
-msgid "%d external target checked."
-msgid_plural "%d external targets checked."
-msgstr[0] "Проверена %d внешняя цель."
-msgstr[1] "Проверено %d внешние цели."
-msgstr[2] "Проверено %d внешних целей."
-
-msgid "External targets are checked only when you ask, or every week if you turn it on in the settings."
-msgstr "Внешние цели проверяются только по вашему запросу или раз в неделю, если включить это в настройках."
-
-msgid "Check external targets"
-msgstr "Проверить внешние цели"
-
-msgid "No loops, chains or broken targets found."
-msgstr "Циклов, цепочек и неработающих целей не найдено."
-
-msgid "Point to final URL"
-msgstr "Указать на конечный URL"
-
-#. translators: %d: number of problems
-#, js-format
-msgid "%d redirect needs attention."
-msgid_plural "%d redirects need attention."
-msgstr[0] "%d перенаправление требует внимания."
-msgstr[1] "%d перенаправления требуют внимания."
-msgstr[2] "%d перенаправлений требуют внимания."
-
-msgid "301 Moved permanently"
-msgstr "301 Перемещено навсегда"
-
-msgid "The page has a new URL for good. Search engines move the ranking."
-msgstr "У страницы навсегда новый URL. Поисковые системы переносят рейтинг."
-
-msgid "302 Found"
-msgstr "302 Найдено"
-
-msgid "Temporary. Search engines keep the old URL."
-msgstr "Временно. Поисковые системы сохраняют старый URL."
-
-msgid "303 See other"
-msgstr "303 Смотреть другое"
-
-msgid "Temporary, the browser always loads the target with GET."
-msgstr "Временно, браузер всегда загружает цель методом GET."
-
-msgid "307 Temporary redirect"
-msgstr "307 Временное перенаправление"
-
-msgid "Temporary and keeps the request method. Good for short links."
-msgstr "Временно и с сохранением метода запроса. Подходит для коротких ссылок."
-
-msgid "308 Permanent redirect"
-msgstr "308 Постоянное перенаправление"
-
-msgid "Permanent and keeps the request method."
-msgstr "Навсегда и с сохранением метода запроса."
-
-msgid "410 Gone"
-msgstr "410 Удалено"
-
-msgid "The page was removed on purpose. Search engines drop it faster than a 404."
-msgstr "Страница удалена намеренно. Поисковые системы убирают её быстрее, чем при 404."
-
-msgid "451 Unavailable for legal reasons"
-msgstr "451 Недоступно по юридическим причинам"
-
-msgid "The page was removed for legal reasons."
-msgstr "Страница удалена по юридическим причинам."
-
-msgid "Exact"
-msgstr "Точное"
-
-msgid "Only this URL, for example /old-page."
-msgstr "Только этот URL, например /old-page."
-
-msgid "Wildcard"
-msgstr "Маска (*)"
-
-msgid "A * stands for any text: /blog/* to /news/* keeps the rest of the URL."
-msgstr "* означает любой текст: /blog/* на /news/* сохраняет остаток URL."
-
-msgid "Regular expression"
-msgstr "Регулярное выражение"
-
-msgid "A pattern like ^/product/(\\d+)$ with $1 in the target."
-msgstr "Шаблон вроде ^/product/(\\d+)$ с $1 в цели."
-
-msgid "Pass on"
-msgstr "Передавать"
-
-msgid "Ignore the query string for matching and add it to the target."
-msgstr "Игнорировать строку запроса при сравнении и добавлять её к цели."
-
-msgid "Ignore the query string and drop it."
-msgstr "Игнорировать строку запроса и отбрасывать её."
-
-msgid "Match exactly"
-msgstr "Точное совпадение"
-
-msgid "Redirect only when the query string is exactly the one in the source."
-msgstr "Перенаправлять, только если строка запроса точно совпадает с указанной в источнике."
-
-msgid "Manual"
-msgstr "Вручную"
-
-msgid "Automatic"
-msgstr "Автоматически"
-
-msgid "File import"
-msgstr "Импорт из файла"
-
-#. translators: %s: plugin the redirect was imported from
-#, js-format
-msgid "Import: %s"
-msgstr "Импорт: %s"
-
-#. translators: 1: plugin name, 2: number of redirects
-#, js-format
-msgid "%1$s still redirects %2$s URL"
-msgid_plural "%1$s still redirects %2$s URLs"
-msgstr[0] "%1$s всё ещё перенаправляет %2$s URL"
-msgstr[1] "%1$s всё ещё перенаправляет %2$s URL"
-msgstr[2] "%1$s всё ещё перенаправляет %2$s URL"
-
-#. translators: %s: plugin name
-#, js-format
-msgid "While %s is on, it can answer these URLs before Fair Redirect, and the statistics here do not count them."
-msgstr "Пока %s включён, он может отвечать на эти URL раньше Fair Redirect, и здешняя статистика их не учитывает."
-
-#. translators: %s: plugin name
-#, js-format
-msgid "Open %s"
-msgstr "Открыть %s"
-
-msgid "Plugins"
-msgstr "Плагины"
-
-msgid "I turned these redirects off"
-msgstr "Я отключил эти перенаправления"
-
-#. translators: %d: line number
-#, js-format
-msgid "A quote on line %d is never closed. Fix the file and try again."
-msgstr "Кавычка в строке %d не закрыта. Исправьте файл и попробуйте ещё раз."
-
-msgid "The file is empty."
-msgstr "Файл пуст."
-
-msgid "Will be imported"
-msgstr "Будет импортировано"
-
-msgid "Imported"
-msgstr "Импортировано"
-
-msgid "Already present"
-msgstr "Уже есть"
-
-msgid "Skipped"
-msgstr "Пропущено"
-
-msgid "Left out by you"
-msgstr "Исключено вами"
-
-msgid "New"
-msgstr "Новое"
-
-msgid "Source"
-msgstr "Источник"
-
-msgid "Target"
-msgstr "Цель"
-
-msgid "Match"
-msgstr "Совпадение"
-
-#. translators: %s: number of new redirects
-#, js-format
-msgid "Choose all %s new"
-msgstr "Выбрать все новые: %s"
-
-msgid "Choose none"
-msgstr "Снять выбор"
-
-msgid "Import"
-msgstr "Импортировать"
-
-msgid "No redirects in this source"
-msgstr "В этом источнике нет перенаправлений"
-
-msgid "The other plugin has no redirects to import, only its 404 log."
-msgstr "У другого плагина нет перенаправлений для импорта, только журнал 404."
-
-#. translators: %s: plugin name
-#, js-format
-msgid "Import from %s"
-msgstr "Импорт из %s"
-
-msgid "Checking what can be imported. Nothing is changed yet."
-msgstr "Проверяем, что можно импортировать. Пока ничего не меняется."
-
-msgid "Importing. Keep this window open until it is done."
-msgstr "Идёт импорт. Не закрывайте это окно, пока он не закончится."
-
-#. translators: 1: processed, 2: total
-#, js-format
-msgid "%1$s of %2$s"
-msgstr "%1$s из %2$s"
-
-msgid "Starting…"
-msgstr "Запуск…"
-
-msgid "This is what the import will do. The data of the other plugin stays as it is."
-msgstr "Вот что сделает импорт. Данные другого плагина останутся без изменений."
-
-msgid "Nothing new to import: every redirect is already present or cannot be imported."
-msgstr "Нового для импорта нет: каждое перенаправление уже есть или не может быть импортировано."
-
-#. translators: %s: number of 404 URLs
-#, js-format
-msgid "%s logged 404 URL comes along. Importing it again does not count its hits twice."
-msgid_plural "%s logged 404 URLs come along. Importing them again does not count their hits twice."
-msgstr[0] "Также переносится %s записанный URL 404. Повторный импорт не учтёт его обращения дважды."
-msgstr[1] "Также переносятся %s записанных URL 404. Повторный импорт не учтёт их обращения дважды."
-msgstr[2] "Также переносятся %s записанных URL 404. Повторный импорт не учтёт их обращения дважды."
-
-msgid "Chosen"
-msgstr "Выбрано"
-
-#. translators: %s: number of redirects
-#, js-format
-msgid "%s redirect imported."
-msgid_plural "%s redirects imported."
-msgstr[0] "Импортировано %s перенаправление."
-msgstr[1] "Импортировано %s перенаправления."
-msgstr[2] "Импортировано %s перенаправлений."
-
-#. translators: %s: number of 404 URLs
-#, js-format
-msgid "%s URL added to the 404 log."
-msgid_plural "%s URLs added to the 404 log."
-msgstr[0] "%s URL добавлен в журнал 404."
-msgstr[1] "%s URL добавлены в журнал 404."
-msgstr[2] "%s URL добавлены в журнал 404."
-
-msgid "The import stopped."
-msgstr "Импорт прерван."
-
-msgid "Import the 404 log"
-msgstr "Импортировать журнал 404"
-
-#. translators: %s: number of chosen redirects
-#, js-format
-msgid "Import %s redirect"
-msgid_plural "Import %s redirects"
-msgstr[0] "Импортировать %s перенаправление"
-msgstr[1] "Импортировать %s перенаправления"
-msgstr[2] "Импортировать %s перенаправлений"
-
-msgid "Close"
-msgstr "Закрыть"
-
-msgid "Show redirects"
-msgstr "Показать перенаправления"
-
-#. translators: %s: number of redirects
-#, js-format
-msgid "%s redirect"
-msgid_plural "%s redirects"
-msgstr[0] "%s перенаправление"
-msgstr[1] "%s перенаправления"
-msgstr[2] "%s перенаправлений"
-
-#. translators: %s: number of logged 404 URLs
-#, js-format
-msgid "%s logged 404 URL"
-msgid_plural "%s logged 404 URLs"
-msgstr[0] "%s записанный URL 404"
-msgstr[1] "%s записанных URL 404"
-msgstr[2] "%s записанных URL 404"
-
-#. translators: %s: number of imported redirects
-#, js-format
-msgid "%s imported"
-msgstr "Импортировано: %s"
-
-msgid "Deletes its data when it is deleted. Import first."
-msgstr "Удаляет свои данные при удалении. Сначала выполните импорт."
-
-msgid "Import again"
-msgstr "Импортировать снова"
-
-msgid "Undo import"
-msgstr "Отменить импорт"
-
-#. translators: %s: plugin name
-#, js-format
-msgid "Undo the import from %s?"
-msgstr "Отменить импорт из %s?"
-
-#. translators: %s: number of redirects
-#, js-format
-msgid "Deletes the %s redirects this import created, with their statistics. The data of the other plugin stays as it is."
-msgstr "Удаляет перенаправления, созданные этим импортом (%s), вместе с их статистикой. Данные другого плагина останутся без изменений."
-
-msgid "The file is larger than 20 MB. Split it into smaller files."
-msgstr "Файл больше 20 МБ. Разделите его на файлы поменьше."
-
-msgid "The file is not valid JSON. Use a file exported by Fair Redirect."
-msgstr "Файл не является корректным JSON. Используйте файл, экспортированный из Fair Redirect."
-
-msgid "CSV with a header row (source, target, status_code and the other columns of the export) or a JSON export of Fair Redirect."
-msgstr "CSV со строкой заголовков (source, target, status_code и другие столбцы экспорта) или экспорт JSON из Fair Redirect."
-
-msgid "Drop a CSV or JSON file here"
-msgstr "Перетащите сюда файл CSV или JSON"
-
-msgid "Nothing is imported before you confirm."
-msgstr "Ничего не импортируется до вашего подтверждения."
-
-#. translators: %s: number of redirects
-#, js-format
-msgid "Import %s redirects"
-msgstr "Импортировать перенаправления: %s"
-
-msgid "CSV"
-msgstr "CSV"
-
-msgid "JSON"
-msgstr "JSON"
-
-msgid "Apache (.htaccess)"
-msgstr "Apache (.htaccess)"
-
-msgid "Nginx"
-msgstr "Nginx"
-
-#. translators: 1: exported, 2: left out
-#, js-format
-msgid "%1$s redirects exported. %2$s were left out; the top of the file says which and why."
-msgstr "Экспортировано перенаправлений: %1$s. Пропущено: %2$s; какие и почему, указано в начале файла."
-
-#. translators: %s: number of redirects
-#, js-format
-msgid "%s redirects exported."
-msgstr "Экспортировано перенаправлений: %s."
-
-msgid "Export"
-msgstr "Экспорт"
-
-msgid "CSV and JSON keep every field and import again on another site. The server formats run the redirects in the web server, before WordPress."
-msgstr "CSV и JSON сохраняют все поля и снова импортируются на другом сайте. В серверных форматах перенаправления выполняет веб-сервер, ещё до WordPress."
-
-msgid "No redirects of another plugin were found on this site. If you used one before, its data may already be deleted; import its export file below."
-msgstr "Перенаправлений другого плагина на этом сайте не найдено. Если вы раньше им пользовались, его данные, возможно, уже удалены; импортируйте ниже его файл экспорта."
-
-msgid "Fair Redirect reads the data of the other plugin and never changes it, so you can compare first. The other plugin may stay active until you are done."
-msgstr "Fair Redirect читает данные другого плагина и никогда их не меняет, поэтому сначала можно сравнить. Другой плагин может оставаться активным, пока вы не закончите."
-
-msgid "Hide supported plugins"
-msgstr "Скрыть поддерживаемые плагины"
-
-msgid "Show supported plugins"
-msgstr "Показать поддерживаемые плагины"
-
-#. translators: %s: number of clicks
-#, js-format
-msgid "%s click"
-msgid_plural "%s clicks"
-msgstr[0] "%s клик"
-msgstr[1] "%s клика"
-msgstr[2] "%s кликов"
-
-#. translators: %s: number of clicks
-#, js-format
-msgid "%s click in the last 30 days"
-msgid_plural "%s clicks in the last 30 days"
-msgstr[0] "%s клик за последние 30 дней"
-msgstr[1] "%s клика за последние 30 дней"
-msgstr[2] "%s кликов за последние 30 дней"
-
-#. translators: %s: number of hits
-#, js-format
-msgid "%s hit"
-msgid_plural "%s hits"
-msgstr[0] "%s обращение"
-msgstr[1] "%s обращения"
-msgstr[2] "%s обращений"
-
-#. translators: %s: number of hits
-#, js-format
-msgid "%s hit in the last 30 days"
-msgid_plural "%s hits in the last 30 days"
-msgstr[0] "%s обращение за последние 30 дней"
-msgstr[1] "%s обращения за последние 30 дней"
-msgstr[2] "%s обращений за последние 30 дней"
-
-#. translators: %s: number of bot clicks
-#, js-format
-msgid "%s by bots"
-msgstr "из них ботами: %s"
-
-msgid "of these by bots"
-msgstr "из них ботами"
-
-msgid "Clicks per day"
-msgstr "Клики по дням"
-
-msgid "Day"
-msgstr "День"
-
-msgid "Clicks"
-msgstr "Клики"
-
-msgid "Bots"
-msgstr "Боты"
-
-msgid "Tablet"
-msgstr "Планшет"
-
-msgid "Other"
-msgstr "Другое"
-
-msgid "Direct or unknown"
-msgstr "Напрямую или неизвестно"
-
-msgid "Statistics"
-msgstr "Статистика"
-
-msgid "Clicks in total"
-msgstr "Всего кликов"
-
-msgid "Hits in total"
-msgstr "Всего обращений"
-
-msgid "Last click"
-msgstr "Последний клик"
-
-msgid "Last hit"
-msgstr "Последнее обращение"
-
-msgid "Clicks per target"
-msgstr "Клики по целям"
-
-msgid "Devices"
-msgstr "Устройства"
-
-msgid "Browsers"
-msgstr "Браузеры"
-
-msgid "Countries"
-msgstr "Страны"
-
-msgid "Countries show once a country source is chosen under Settings, Conditions."
-msgstr "Страны появятся, когда в разделе «Настройки», «Условия» будет выбран источник страны."
-
-msgid "Where visitors came from"
-msgstr "Откуда пришли посетители"
-
-msgid "No other site has linked here yet, or visitors came directly."
-msgstr "Сюда ещё не ссылался ни один другой сайт, или посетители пришли напрямую."
-
-#. translators: %d: minutes left
-#, js-format
-msgid "Redirects are being traced, %d minute left."
-msgid_plural "Redirects are being traced, %d minutes left."
-msgstr[0] "Идёт отслеживание перенаправлений, осталась %d минута."
-msgstr[1] "Идёт отслеживание перенаправлений, осталось %d минуты."
-msgstr[2] "Идёт отслеживание перенаправлений, осталось %d минут."
-
-msgid "Every redirect of the site is recorded with the code that sent it. The trace ends by itself."
-msgstr "Каждое перенаправление сайта записывается вместе с кодом, который его отправил. Отслеживание закончится само."
-
-#. translators: %d: number of redirects
-#, js-format
-msgid "%d redirect needs attention: a loop, a chain, a missing target, an ended schedule or a hidden page."
-msgid_plural "%d redirects need attention: loops, chains, missing targets, ended schedules or hidden pages."
-msgstr[0] "%d перенаправление требует внимания: цикл, цепочка, отсутствующая цель, закончившееся расписание или скрытая страница."
-msgstr[1] "%d перенаправления требуют внимания: циклы, цепочки, отсутствующие цели, закончившиеся расписания или скрытые страницы."
-msgstr[2] "%d перенаправлений требуют внимания: циклы, цепочки, отсутствующие цели, закончившиеся расписания или скрытые страницы."
-
-msgid "No redirects yet."
-msgstr "Перенаправлений пока нет."
-
-msgid "Create the first redirect, or import the redirects of the plugin you used before."
-msgstr "Создайте первое перенаправление или импортируйте перенаправления плагина, которым пользовались раньше."
-
-#. translators: %s: number of redirects that are off
-#, js-format
-msgid "%s turned off"
-msgstr "Отключено: %s"
-
-msgid "All active"
-msgstr "Все активны"
-
-#. translators: %s: number of clicks
-#, js-format
-msgid "%s click in 30 days"
-msgid_plural "%s clicks in 30 days"
-msgstr[0] "%s клик за 30 дней"
-msgstr[1] "%s клика за 30 дней"
-msgstr[2] "%s кликов за 30 дней"
-
-msgid "Open 404 errors"
-msgstr "Открытые ошибки 404"
-
-#. translators: %s: number of fixed 404 errors
-#, js-format
-msgid "%s fixed"
-msgstr "Исправлено: %s"
-
-msgid "The log is off"
-msgstr "Журнал выключен"
-
-msgid "Hits per day"
-msgstr "Обращения по дням"
-
-msgid "Most used in 30 days"
-msgstr "Самые используемые за 30 дней"
-
-#. translators: 1: minimum, 2: maximum
-#, js-format
-msgid "Enter a whole number from %1$d to %2$d."
-msgstr "Введите целое число от %1$d до %2$d."
-
-msgid "Use lowercase letters, digits, hyphens and underscores, starting with a letter or digit."
-msgstr "Используйте строчные латинские буквы, цифры, дефисы и подчёркивания; начинайте с буквы или цифры."
-
-msgid "is"
-msgstr "равно"
-
-msgid "is not"
-msgstr "не равно"
-
-msgid "contains"
-msgstr "содержит"
-
-msgid "does not contain"
-msgstr "не содержит"
-
-msgid "exists"
-msgstr "существует"
-
-msgid "does not exist"
-msgstr "не существует"
-
-msgid "Choose the target"
-msgstr "Выбор цели"
-
-msgid "At random, by weight"
-msgstr "Случайно, по весу"
-
-msgid "In turn"
-msgstr "По очереди"
-
-msgid "Each click goes to one of the targets; a target with weight 200 gets twice the clicks of one with 100. No cookie: a visitor who clicks again may land elsewhere."
-msgstr "Каждый клик ведёт на одну из целей; цель с весом 200 получает вдвое больше кликов, чем цель с весом 100. Без cookie: посетитель, нажавший снова, может попасть в другое место."
-
-msgid "Each click goes to the next target in the list, then it starts again."
-msgstr "Каждый клик ведёт на следующую цель в списке, затем всё начинается сначала."
-
-msgid "Weight of the target URL above"
-msgstr "Вес целевого URL выше"
-
-#. translators: %d: number of the further target, from 2
-#, js-format
-msgid "Target %d"
-msgstr "Цель %d"
-
-msgid "Weight"
-msgstr "Вес"
-
-msgid "Remove target"
-msgstr "Удалить цель"
-
-msgid "Add target"
-msgstr "Добавить цель"
-
-msgid "Active until"
-msgstr "Активно до"
-
-msgid "End after clicks"
-msgstr "Завершить после кликов"
-
-msgid "End after hits"
-msgstr "Завершить после обращений"
-
-msgid "Empty for no limit."
-msgstr "Пусто — без предела."
-
-msgid "After the end, send visitors to"
-msgstr "После окончания отправлять посетителей на"
-
-msgid "Optional. Without it, the URL shows the 404 page of the site after the end."
-msgstr "Необязательно. Без него после окончания URL показывает страницу 404 сайта."
-
-msgid "Group"
-msgstr "Группа"
-
-msgid "Optional. Groups sort redirects, for example by campaign or old site section."
-msgstr "Необязательно. Группы упорядочивают перенаправления, например по кампании или старому разделу сайта."
-
-msgid "Edit redirect"
-msgstr "Изменить перенаправление"
-
-msgid "Edit short link"
-msgstr "Изменить короткую ссылку"
-
-msgid "Create short link"
-msgstr "Создать короткую ссылку"
-
-#. translators: %s: example short link URL
-#, js-format
-msgid "Letters, digits and hyphens. The link becomes %s."
-msgstr "Буквы, цифры и дефисы. Ссылка будет такой: %s."
-
-#. translators: %s: domain of the old site
-#, js-format
-msgid "Only the path is used. The redirect works once %s points to this site."
-msgstr "Используется только путь. Перенаправление заработает, когда %s будет указывать на этот сайт."
-
-msgid "Post or page"
-msgstr "Запись или страница"
-
-#. translators: %s: post title
-#, js-format
-msgid "Redirects to: %s"
-msgstr "Перенаправляет на: %s"
-
-msgid "Search posts and pages"
-msgstr "Искать записи и страницы"
-
-msgid "The redirect follows the post when its URL changes later."
-msgstr "Если URL записи позже изменится, перенаправление последует за ней."
-
-msgid "A path of this site like /new-page, or a full URL."
-msgstr "Путь этого сайта, например /new-page, или полный URL."
-
-msgid "Status code"
-msgstr "Код состояния"
-
-msgid "Note"
-msgstr "Примечание"
-
-msgid "Active"
-msgstr "Активно"
-
-msgid "End after a date or a number of clicks"
-msgstr "Завершить после даты или числа кликов"
-
-msgid "Rotate between several targets"
-msgstr "Чередовать несколько целей"
-
-msgid "Show advanced options"
-msgstr "Показать дополнительные параметры"
-
-msgid "Query string"
-msgstr "Строка запроса"
-
-msgid "Ignore upper and lower case"
-msgstr "Не учитывать регистр"
-
-msgid "Ignore a trailing slash"
-msgstr "Игнорировать завершающую косую черту"
-
-msgid "Active from"
-msgstr "Активно с"
-
-msgid "Conditions"
-msgstr "Условия"
-
-msgid "All conditions must apply. Without conditions the redirect always runs."
-msgstr "Должны выполняться все условия. Без условий перенаправление срабатывает всегда."
-
-msgid "Condition"
-msgstr "Условие"
-
-msgid "Operator"
-msgstr "Оператор"
-
-msgid "Value"
-msgstr "Значение"
-
-msgid "Remove condition"
-msgstr "Удалить условие"
-
-msgid "Add condition"
-msgstr "Добавить условие"
-
-msgid "QR code"
-msgstr "QR-код"
-
-msgid "This short link is too long for a QR code. Choose a shorter name for it."
-msgstr "Эта короткая ссылка слишком длинная для QR-кода. Выберите для неё название покороче."
-
-#. translators: %s: short link URL
-#, js-format
-msgid "QR code for %s"
-msgstr "QR-код для %s"
-
-msgid "Scanning it opens the short link, so every scan counts as a click. SVG stays sharp at any print size."
-msgstr "Сканирование открывает короткую ссылку, поэтому каждое сканирование считается кликом. SVG остаётся чётким при любом размере печати."
-
-msgid "Rules copied."
-msgstr "Правила скопированы."
-
-msgid "The browser did not allow copying. Select the rules and copy them by hand."
-msgstr "Браузер не разрешил копирование. Выделите правила и скопируйте их вручную."
-
-msgid "Export for the web server"
-msgstr "Экспорт для веб-сервера"
-
-msgid "The web server answers these redirects before WordPress starts. Each rule answers like Fair Redirect; what a web server cannot answer the same way is left out."
-msgstr "Веб-сервер отвечает на эти перенаправления до запуска WordPress. Каждое правило отвечает так же, как Fair Redirect; то, на что веб-сервер не может ответить так же, пропускается."
-
-msgid "Web server"
-msgstr "Веб-сервер"
-
-#. translators: %s: number of rules
-#, js-format
-msgid "%s rule."
-msgid_plural "%s rules."
-msgstr[0] "%s правило."
-msgstr[1] "%s правила."
-msgstr[2] "%s правил."
-
-msgid "Paste them into the server block of the site, above its location blocks, and reload Nginx."
-msgstr "Вставьте их в блок server сайта выше блоков location и перезагрузите Nginx."
-
-msgid "Paste them into the .htaccess file in the folder of the site, above \"# BEGIN WordPress\"."
-msgstr "Вставьте их в файл .htaccess в папке сайта выше «# BEGIN WordPress»."
-
-#. translators: %s: number of redirects
-#, js-format
-msgid "%s redirect is left out"
-msgid_plural "%s redirects are left out"
-msgstr[0] "%s перенаправление пропускается"
-msgstr[1] "%s перенаправления пропускаются"
-msgstr[2] "%s перенаправлений пропускаются"
-
-msgid "Rules"
-msgstr "Правила"
-
-msgid "Download file"
-msgstr "Скачать файл"
-
-msgid "Copy rules"
-msgstr "Копировать правила"
-
-msgid "Target does not answer"
-msgstr "Цель не отвечает"
-
-#. translators: %d: HTTP status code, such as 404
-#, js-format
-msgid "Target fails (%d)"
-msgstr "Ошибка цели (%d)"
-
-msgid "Target fails"
-msgstr "Ошибка цели"
-
-msgid "Ended"
-msgstr "Завершено"
-
-msgid "Off"
-msgstr "Выкл."
-
-msgid "Ended, to fallback"
-msgstr "Завершено, на запасной URL"
-
-msgid "Origin"
-msgstr "Происхождение"
-
-#. translators: %d: number of redirects
-#, js-format
-msgid "Delete %d redirect?"
-msgid_plural "Delete %d redirects?"
-msgstr[0] "Удалить %d перенаправление?"
-msgstr[1] "Удалить %d перенаправления?"
-msgstr[2] "Удалить %d перенаправлений?"
-
-msgid "The URLs stop redirecting and their statistics are deleted. Export first if you may need them again."
-msgstr "URL перестанут перенаправлять, а их статистика будет удалена. Если она может понадобиться, сначала выполните экспорт."
-
-msgid "Edit and statistics"
-msgstr "Изменить и статистика"
-
-msgid "Edit"
-msgstr "Изменить"
-
-msgid "Copy link"
-msgstr "Копировать ссылку"
-
-msgid "Link copied."
-msgstr "Ссылка скопирована."
-
-msgid "Duplicate"
-msgstr "Дублировать"
-
-msgid "Move to group"
-msgstr "Переместить в группу"
-
-msgid "Turn on"
-msgstr "Включить"
-
-msgid "Turn off"
-msgstr "Отключить"
-
-#. translators: %s: example short link
-#, js-format
-msgid "Short, memorable links like %s that send visitors on and count every click."
-msgstr "Короткие, запоминающиеся ссылки вроде %s, которые перенаправляют посетителей и считают каждый клик."
-
-msgid "Old URLs that send visitors and search engines to a new address."
-msgstr "Старые URL, которые отправляют посетителей и поисковые системы на новый адрес."
-
-msgid "Default"
-msgstr "По умолчанию"
-
-msgid "No short links yet"
-msgstr "Коротких ссылок пока нет"
-
-msgid "No redirects yet"
-msgstr "Перенаправлений пока нет"
-
-msgid "Short links make long or affiliate URLs easy to share, and show how often they were clicked."
-msgstr "Короткие ссылки позволяют легко делиться длинными или партнёрскими URL и показывают, сколько раз по ним нажимали."
-
-msgid "Redirects send visitors from an old URL to a new one. Create one, or import them from another plugin."
-msgstr "Перенаправления отправляют посетителей со старого URL на новый. Создайте перенаправление или импортируйте их из другого плагина."
-
-#. translators: %d: number of redirects
-#, js-format
-msgid "Move %d redirect to a group"
-msgid_plural "Move %d redirects to a group"
-msgstr[0] "Переместить %d перенаправление в группу"
-msgstr[1] "Переместить %d перенаправления в группу"
-msgstr[2] "Переместить %d перенаправлений в группу"
-
-msgid "Choose a group or type a new name. Leave it empty to take them out of their group."
-msgstr "Выберите группу или введите новое название. Оставьте поле пустым, чтобы убрать их из группы."
-
-#. translators: %s: prefix
-#, js-format
-msgid "The prefix /%s/ is the URL of a page of this site, so short links would hide it. The other settings were saved; choose another prefix."
-msgstr "Префикс /%s/ — это URL страницы этого сайта, и короткие ссылки скрыли бы её. Остальные настройки сохранены; выберите другой префикс."
-
-msgid "Settings saved."
-msgstr "Настройки сохранены."
-
-msgid "None, the country condition never applies"
-msgstr "Нет, условие страны никогда не срабатывает"
-
-msgid "GeoIP module of the web server"
-msgstr "Модуль GeoIP веб-сервера"
-
-msgid "The settings could not be loaded. Check your connection and try again."
-msgstr "Не удалось загрузить настройки. Проверьте подключение и попробуйте ещё раз."
-
-msgid "Not everything was saved."
-msgstr "Сохранено не всё."
-
-msgid "New redirects"
-msgstr "Новые перенаправления"
-
-msgid "Defaults for redirects you create. Each redirect can change them."
-msgstr "Значения по умолчанию для создаваемых перенаправлений. В каждом перенаправлении их можно изменить."
-
-msgid "301 tells search engines the move is permanent."
-msgstr "301 сообщает поисковым системам, что перемещение постоянное."
-
-msgid "/Old-Page and /old-page find the same redirect."
-msgstr "/Old-Page и /old-page находят одно и то же перенаправление."
-
-msgid "/old-page and /old-page/ find the same redirect."
-msgstr "/old-page и /old-page/ находят одно и то же перенаправление."
-
-msgid "Weekly checks"
-msgstr "Еженедельные проверки"
-
-msgid "Whether the URLs your redirects, short links and content lead to still answer."
-msgstr "Отвечают ли ещё URL, на которые ведут ваши перенаправления, короткие ссылки и содержимое."
-
-msgid "Check external targets every week"
-msgstr "Проверять внешние цели каждую неделю"
-
-msgid "Scan links every week"
-msgstr "Сканировать ссылки каждую неделю"
-
-msgid "What the conditions of redirects may read."
-msgstr "Что могут считывать условия перенаправлений."
-
-msgid "Country source"
-msgstr "Источник страны"
-
-msgid "Where the country condition reads the visitor’s country. Choose only what your host or CDN sets on every request: a visitor can send any other header."
-msgstr "Откуда условие страны берёт страну посетителя. Выбирайте только то, что ваш хостинг или CDN устанавливает в каждом запросе: любой другой заголовок посетитель может отправить сам."
-
-#. translators: %s: names of hosts or CDNs, separated by commas
-#, js-format
-msgid "Found on this request: %s."
-msgstr "Найдено в этом запросе: %s."
-
-msgid "This request carries no country from a host or CDN."
-msgstr "В этом запросе нет страны от хостинга или CDN."
-
-msgid "Automatic redirects"
-msgstr "Автоматические перенаправления"
-
-msgid "When the URL of published content changes, the old URL keeps working."
-msgstr "Когда меняется URL опубликованного содержимого, старый URL продолжает работать."
-
-msgid "Posts and pages"
-msgstr "Записи и страницы"
-
-msgid "Creates a redirect when the URL of a post, page or child page changes."
-msgstr "Создаёт перенаправление, когда меняется URL записи, страницы или дочерней страницы."
-
-msgid "Categories and tags"
-msgstr "Рубрики и метки"
-
-msgid "Creates a redirect when the URL of a category, tag or other term changes."
-msgstr "Создаёт перенаправление, когда меняется URL рубрики, метки или другого термина."
-
-msgid "Notice when content is removed"
-msgstr "Уведомление при удалении содержимого"
-
-msgid "Offers to redirect the URL of published content that goes to the trash."
-msgstr "Предлагает перенаправить URL опубликованного содержимого, которое перемещается в корзину."
-
-msgid "404 log"
-msgstr "Журнал 404"
-
-msgid "One entry per URL with a counter. IP addresses are never stored."
-msgstr "Одна запись на URL со счётчиком. IP-адреса никогда не сохраняются."
-
-msgid "Log 404 errors"
-msgstr "Записывать ошибки 404"
-
-msgid "Records URLs of this site that visitors did not find."
-msgstr "Записывает URL этого сайта, которые посетители не нашли."
-
-msgid "Keep the referring page"
-msgstr "Сохранять ссылающуюся страницу"
-
-msgid "Shows which page links to the missing URL."
-msgstr "Показывает, какая страница ссылается на отсутствующий URL."
-
-msgid "Keep the browser name"
-msgstr "Сохранять название браузера"
-
-msgid "Stores the user agent of the last visit. Off keeps less data."
-msgstr "Сохраняет user agent последнего посещения. В выключенном состоянии хранится меньше данных."
-
-msgid "Log bots too"
-msgstr "Записывать и ботов"
-
-msgid "Search engines and scripts also cause 404s; most sites leave them out."
-msgstr "Поисковые системы и скрипты тоже вызывают ошибки 404; большинство сайтов их не учитывает."
-
-msgid "Keep entries for (days)"
-msgstr "Хранить записи (дней)"
-
-msgid "Entries not seen for this long are removed every day."
-msgstr "Записи, которые не появлялись так долго, удаляются ежедневно."
-
-msgid "Entries at most"
-msgstr "Максимум записей"
-
-msgid "The oldest entries above this number are removed every day."
-msgstr "Самые старые записи сверх этого числа удаляются ежедневно."
-
-msgid "Paths to leave out"
-msgstr "Исключаемые пути"
-
-msgid "One path per line. A path also covers everything below it; * stands for any text."
-msgstr "Один путь в строке. Путь охватывает и всё, что ниже него; * означает любой текст."
-
-msgid "Links like example.com/go/partner that count every click."
-msgstr "Ссылки вроде example.com/go/partner, которые считают каждый клик."
-
-msgid "Prefix"
-msgstr "Префикс"
-
-#. translators: %s: example URL
-#, js-format
-msgid "Short links start with %s. Changing it moves every short link."
-msgstr "Короткие ссылки начинаются с %s. Изменение переносит все короткие ссылки."
-
-msgid "307 lets you change the target later without search engines keeping the old one."
-msgstr "С 307 цель можно позже изменить, и поисковые системы не сохранят старую."
-
-msgid "Status code of short links"
-msgstr "Код состояния коротких ссылок"
-
-msgid "Hide from search engines"
-msgstr "Скрыть от поисковых систем"
-
-msgid "Sends noindex, nofollow, as search engines expect for sponsored links."
-msgstr "Отправляет noindex, nofollow, как ожидают поисковые системы для спонсорских ссылок."
-
-msgid "Mark inserted links as sponsored"
-msgstr "Отмечать вставленные ссылки как спонсорские"
-
-msgid "Short links you insert with the Short link button of the block editor get rel=\"sponsored\", as search engines ask for paid and affiliate links. You can change it per link there."
-msgstr "Короткие ссылки, вставленные кнопкой «Короткая ссылка» в редакторе блоков, получают rel=\"sponsored\", как требуют поисковые системы для платных и партнёрских ссылок. Там же это можно изменить для каждой ссылки."
-
-msgid "Counted per day without IP addresses or cookies, so no consent banner is needed."
-msgstr "Подсчёт по дням без IP-адресов и cookie, поэтому баннер согласия не нужен."
-
-msgid "Count hits"
-msgstr "Считать обращения"
-
-msgid "Counts how often each redirect and short link is used."
-msgstr "Считает, как часто используется каждое перенаправление и каждая короткая ссылка."
-
-msgid "Keep statistics for (days)"
-msgstr "Хранить статистику (дней)"
-
-msgid "Older days are removed every day. The total per redirect stays."
-msgstr "Более старые дни удаляются ежедневно. Итог по каждому перенаправлению сохраняется."
-
-msgid "Access"
-msgstr "Доступ"
-
-msgid "Administrators can always manage redirects. The settings stay with administrators."
-msgstr "Администраторы всегда могут управлять перенаправлениями. Настройки остаются за администраторами."
-
-msgid "Roles that may manage redirects"
-msgstr "Роли, которым можно управлять перенаправлениями"
-
-msgid "System information"
-msgstr "Информация о системе"
-
-msgid "Copy it into a support request. It holds no passwords and no personal data."
-msgstr "Скопируйте её в запрос в поддержку. В ней нет паролей и персональных данных."
-
-msgid "Clear the 404 log"
-msgstr "Очистить журнал 404"
-
-msgid "Deletes every entry of the 404 log. Redirects stay."
-msgstr "Удаляет все записи журнала 404. Перенаправления сохраняются."
-
-msgid "Every 404 entry is deleted, including ignored and fixed ones."
-msgstr "Удаляются все записи 404, включая игнорируемые и исправленные."
-
-#. translators: a short word the user types to confirm; in the same case as the English source (lowercase)
-msgid "clear"
-msgstr "очистить"
-
-msgid "Delete all statistics"
-msgstr "Удалить всю статистику"
-
-msgid "Resets the counters of every redirect and short link."
-msgstr "Сбрасывает счётчики всех перенаправлений и коротких ссылок."
-
-msgid "Delete statistics"
-msgstr "Удалить статистику"
-
-msgid "Clicks per day, referring domains and every counter are deleted."
-msgstr "Клики по дням, ссылающиеся домены и все счётчики будут удалены."
-
-#. translators: a short word the user types to confirm; in the same case as the English source (lowercase)
-msgid "delete"
-msgstr "удалить"
-
-msgid "Delete all data with the plugin?"
-msgstr "Удалить все данные вместе с плагином?"
-
-msgid "Turn on deletion"
-msgstr "Включить удаление"
-
-msgid "Redirects old URLs to new ones, shortens links and shows which URLs end in a 404 error."
-msgstr "Перенаправляет старые URL на новые, сокращает ссылки и показывает, какие URL заканчиваются ошибкой 404."
-
-msgid "Documentation"
-msgstr "Документация"
-
-msgid "Support"
-msgstr "Поддержка"
-
-#. translators: %d: minutes left
-#, js-format
-msgid "Tracing redirects, %d min"
-msgstr "Отслеживание перенаправлений, %d мин."
-
-#. translators: %d: status code from the settings, such as 301
-#, js-format
-msgid "Default (%d)"
-msgstr "По умолчанию (%d)"
-
-msgid "Scanned every week"
-msgstr "Сканируется каждую неделю"
-
-msgid "The weekly scan is off"
-msgstr "Еженедельное сканирование выключено"
-
-msgid "The redirects and short links with the most hits."
-msgstr "Перенаправления и короткие ссылки с наибольшим числом обращений."
-
-#. translators: %s: title of the row, or its URL
-#, js-format
-msgid "Open %s in a new tab"
-msgstr "Открыть %s в новой вкладке"
-
-msgid "Quick add"
-msgstr "Быстро добавить"
-
-msgid "Counting is off"
-msgstr "Подсчёт выключен"
-
-#. translators: 1: number of hits, 2: percent mobile, 3: percent bots
-#, js-format
-msgid "%1$s hit in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
-msgid_plural "%1$s hits in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
-msgstr[0] "%1$s обращение за 30 дней, %2$s %% мобильные, %3$s %% боты. Перенаправления и короткие ссылки вместе, подсчёт без IP-адресов и cookie."
-msgstr[1] "%1$s обращения за 30 дней, %2$s %% мобильные, %3$s %% боты. Перенаправления и короткие ссылки вместе, подсчёт без IP-адресов и cookie."
-msgstr[2] "%1$s обращений за 30 дней, %2$s %% мобильные, %3$s %% боты. Перенаправления и короткие ссылки вместе, подсчёт без IP-адресов и cookie."
-
-msgid "No post or page matches the search."
-msgstr "Ни одна запись или страница не подходит под поиск."
-
-msgid "No post has a similar URL. Search for one or enter a target URL."
-msgstr "Ни у одной записи нет похожего URL. Найдите её через поиск или введите целевой URL."
-
-msgid "Without a search, posts with a similar URL are listed."
-msgstr "Без поиска здесь показаны записи с похожим URL."
-
-msgid "All redirects are turned off in Quick Page/Post Redirect, so they are imported turned off."
-msgstr "В Quick Page/Post Redirect все перенаправления отключены, поэтому они импортируются отключёнными."
-
-msgid "Delete entry"
-msgid_plural "Delete entries"
-msgstr[0] "Удалить запись"
-msgstr[1] "Удалить записи"
-msgstr[2] "Удалить записи"
-
-#. translators: %d: number of short links
-#, js-format
-msgid "Delete %d short link?"
-msgid_plural "Delete %d short links?"
-msgstr[0] "Удалить %d короткую ссылку?"
-msgstr[1] "Удалить %d короткие ссылки?"
-msgstr[2] "Удалить %d коротких ссылок?"
-
-msgid "Delete short link"
-msgid_plural "Delete short links"
-msgstr[0] "Удалить короткую ссылку"
-msgstr[1] "Удалить короткие ссылки"
-msgstr[2] "Удалить короткие ссылки"
-
-msgid "Delete redirect"
-msgid_plural "Delete redirects"
-msgstr[0] "Удалить перенаправление"
-msgstr[1] "Удалить перенаправления"
-msgstr[2] "Удалить перенаправления"
-
-#. translators: %d: number of short links
-#, js-format
-msgid "Move %d short link to a group"
-msgid_plural "Move %d short links to a group"
-msgstr[0] "Переместить %d короткую ссылку в группу"
-msgstr[1] "Переместить %d короткие ссылки в группу"
-msgstr[2] "Переместить %d коротких ссылок в группу"
-
-#. translators: %d: number of posts and pages found
-#, js-format
-msgid "%d post or page found."
-msgid_plural "%d posts and pages found."
-msgstr[0] "Найдена %d запись или страница."
-msgstr[1] "Найдено %d записи и страницы."
-msgstr[2] "Найдено %d записей и страниц."
-
-msgid "Trace redirects"
-msgstr "Отследить перенаправления"
-
-msgid "Health check"
-msgstr "Проверка состояния"
-
-msgid "Checks every redirect for loops, chains, missing or failing targets, ended schedules and pages it hides."
-msgstr "Проверяет каждое перенаправление на циклы, цепочки, отсутствующие или неработающие цели, закончившиеся расписания и скрытые им страницы."
-
-msgid "Import from file"
-msgstr "Импорт из файла"
-
-msgid "Import from plugins"
-msgstr "Импорт из плагинов"
-
-msgid "Your server sends one request to each external target URL, without any visitor data. Targets that answer with an error show up in Tools, Health check. Off sends nothing; you can still check by hand there."
-msgstr "Ваш сервер отправляет по одному запросу на каждый внешний целевой URL, без данных посетителей. Цели, которые отвечают ошибкой, появляются в разделе «Инструменты», «Проверка состояния». В выключенном состоянии ничего не отправляется; проверить вручную там всё равно можно."
-
-msgid "Open health check"
-msgstr "Открыть проверку состояния"
-
-msgid "Internal"
-msgstr "Внутренние"
-
-msgid "External"
-msgstr "Внешние"
-
-msgid "Broken"
-msgstr "Битая"
-
-msgid "Passes a redirect"
-msgstr "Проходит через перенаправление"
-
-#. translators: %s: title of the post or menu the link is in
-#, js-format
-msgid "Edit %s"
-msgstr "Изменить %s"
-
-msgid "Problem"
-msgstr "Проблема"
-
-msgid "Your site could not open its own pages."
-msgstr "Ваш сайт не смог открыть свои собственные страницы."
-
-msgid "This is common on local test sites and usually works on a live site. Fair Redirect checked the links within this site from its own data instead. Redirects of other plugins are not seen, and some links may show as not found."
-msgstr "Это часто бывает на локальных тестовых сайтах и обычно работает на рабочем сайте. Fair Redirect проверил ссылки внутри этого сайта по своим данным. Перенаправления других плагинов не видны, и некоторые ссылки могут отображаться как не найденные."
-
-msgid "Also check links to other sites"
-msgstr "Проверять и ссылки на другие сайты"
-
-msgid "Links are checked only when you click Scan links. Turn the weekly scan on in the settings."
-msgstr "Ссылки проверяются, только когда вы нажимаете «Сканировать ссылки». Включите еженедельное сканирование в настройках."
-
-msgid "Change in settings"
-msgstr "Изменить в настройках"
-
-msgid "Reads posts, pages and menus for links and images and checks where they lead. Broken links show up on the Broken links tab. Off, you can still scan by hand there."
-msgstr "Ищет ссылки и изображения в записях, страницах и меню и проверяет, куда они ведут. Битые ссылки появляются на вкладке «Битые ссылки». В выключенном состоянии сканировать вручную там всё равно можно."
-
-msgid "Slower: on every scan, weekly or by hand, your server sends one request to each linked site, without any visitor data."
-msgstr "Медленнее: при каждом сканировании, еженедельном или ручном, ваш сервер отправляет по одному запросу на каждый сайт из ссылок, без данных посетителей."
-
-msgid "Set to true to delete every entry. Without it or a status, nothing is deleted."
-msgstr "Укажите true, чтобы удалить все записи. Без этого значения или статуса ничего не удаляется."
-
-msgid "Nothing was deleted. To clear the whole 404 log, send all=true."
-msgstr "Ничего не удалено. Чтобы очистить весь журнал 404, отправьте all=true."
-
-msgid "Nothing was deleted. To delete every statistic, send all=true."
-msgstr "Ничего не удалено. Чтобы удалить всю статистику, отправьте all=true."
-
-msgid "Set to true to delete every statistic. Without it, nothing is deleted."
-msgstr "Укажите true, чтобы удалить всю статистику. Без этого значения ничего не удаляется."
-
-#. translators: %s: a path WordPress uses itself, such as /wp-content
-#, php-format
-msgid "WordPress uses %s itself, so Fair Redirect cannot redirect it. Choose another source."
-msgstr "WordPress сам использует %s, поэтому Fair Redirect не может перенаправлять с этого пути. Выберите другой источник."
-
-msgid "WordPress uses this URL itself, so Fair Redirect never redirects it."
-msgstr "WordPress сам использует этот URL, поэтому Fair Redirect никогда его не перенаправляет."
-
-#. translators: %s: a path WordPress uses itself, such as /wp-content
-#, php-format
-msgid "WordPress uses %s itself, so this redirect never applies. Delete it or change its source."
-msgstr "WordPress сам использует %s, поэтому это перенаправление никогда не срабатывает. Удалите его или измените источник."
-
-msgid "This redirect changes with conditions, dates or a hit limit, so 302 or 307 fit better: they tell search engines it is temporary."
-msgstr "Это перенаправление зависит от условий, дат или предела обращений, поэтому лучше подходят 302 или 307: они сообщают поисковым системам, что оно временное."
-
-#. translators: %s: path of this site, such as /new-page
-#, php-format
-msgid "Saved, but %s does not exist on this site, so visitors land on an error page. To send them to a post or page, choose Post or page as the target."
-msgstr "Сохранено, но %s нет на этом сайте, поэтому посетители попадают на страницу ошибки. Чтобы отправлять их на запись или страницу, выберите «Запись или страница» в качестве цели."
-
-msgid "Fair Redirect can only send visitors to web addresses. Enter a URL that starts with https://, or a path like /new-page."
-msgstr "Fair Redirect может отправлять посетителей только на веб-адреса. Введите URL, начинающийся с https://, или путь вроде /new-page."
-
-#. translators: %s: the target with https:// in front, such as https://example.com/page
-#, php-format
-msgid "This looks like the address of a site. Did you mean %s? Enter it with https:// in front, or a path of this site that starts with /."
-msgstr "Похоже на адрес сайта. Вы имели в виду %s? Введите его с https:// в начале или путь этого сайта, начинающийся с /."
-
-msgid "The target contains a space, which a URL never has. Use a hyphen, or %20 where the address really has a space."
-msgstr "Цель содержит пробел, а в URL его не бывает. Используйте дефис или %20 там, где в адресе действительно есть пробел."
-
-msgid "Add https://"
-msgstr "Добавить https://"
-
-msgid "Administrator"
-msgstr "Администратор"
-
-#. translators: 1: old prefix, 2: new prefix
-#, js-format
-msgid "Short links moved from /%1$s/ to /%2$s/ in the settings."
-msgstr "Короткие ссылки перенесены в настройках из /%1$s/ в /%2$s/."
-
-#. translators: 1: old prefix, 2: new prefix
-#, js-format
-msgid "Settings saved. Links with /%1$s/ now redirect to /%2$s/."
-msgstr "Настройки сохранены. Ссылки с /%1$s/ теперь перенаправляются на /%2$s/."
-
-#. translators: %s: error message
-#, js-format
-msgid "The short links moved, but the redirect for the old links was not created: %s"
-msgstr "Короткие ссылки перенесены, но перенаправление для старых ссылок не создано: %s"
-
-#. translators: %s: new prefix
-#, js-format
-msgid "Move short links to /%s/?"
-msgstr "Перенести короткие ссылки в /%s/?"
-
-#. translators: 1: number of short links, 2: old prefix, 3: new prefix
-#, js-format
-msgid "%1$d short link moves from /%2$s/ to /%3$s/. Printed QR codes, posts and shared links still use /%2$s/."
-msgid_plural "%1$d short links move from /%2$s/ to /%3$s/. Printed QR codes, posts and shared links still use /%2$s/."
-msgstr[0] "%1$d короткая ссылка переходит из /%2$s/ в /%3$s/. Напечатанные QR-коды, записи и отправленные ссылки по-прежнему используют /%2$s/."
-msgstr[1] "%1$d короткие ссылки переходят из /%2$s/ в /%3$s/. Напечатанные QR-коды, записи и отправленные ссылки по-прежнему используют /%2$s/."
-msgstr[2] "%1$d коротких ссылок переходят из /%2$s/ в /%3$s/. Напечатанные QR-коды, записи и отправленные ссылки по-прежнему используют /%2$s/."
-
-#. translators: 1: old prefix, 2: new prefix
-#, js-format
-msgid "Every short link moves from /%1$s/ to /%2$s/. Printed QR codes, posts and shared links still use /%1$s/."
-msgstr "Все короткие ссылки переходят из /%1$s/ в /%2$s/. Напечатанные QR-коды, записи и отправленные ссылки по-прежнему используют /%1$s/."
-
-msgid "Move short links"
-msgstr "Перенести короткие ссылки"
-
-#. translators: 1: old prefix, 2: new prefix
-#, js-format
-msgid "Redirect links with /%1$s/ to /%2$s/"
-msgstr "Перенаправлять ссылки с /%1$s/ на /%2$s/"
-
-msgid "One redirect in the Redirects list keeps the old links working."
-msgstr "Одно перенаправление в списке перенаправлений сохраняет работу старых ссылок."
-
-#. translators: %s: old prefix
-#, js-format
-msgid "Links with /%s/ stop working and end on a 404 page."
-msgstr "Ссылки с /%s/ перестают работать и ведут на страницу 404."
-
-msgid "On, deleting Fair Redirect removes its redirects, short links, 404 log, statistics and settings; off keeps them for a reinstall."
-msgstr "Если включено, удаление Fair Redirect удаляет его перенаправления, короткие ссылки, журнал 404, статистику и настройки; если выключено, они сохраняются для повторной установки."
-
-msgid "When you delete Fair Redirect on the Plugins screen, its redirects, short links, 404 log, statistics and settings are removed for good. This takes effect when you save the settings."
-msgstr "Когда вы удалите Fair Redirect на экране «Плагины», его перенаправления, короткие ссылки, журнал 404, статистика и настройки будут удалены безвозвратно. Это вступит в силу, когда вы сохраните настройки."
-
-msgid "While Fair Redirect is deactivated, its redirects and short links do not work. To keep them without the plugin, export them for your web server under Tools, Export."
-msgstr "Пока Fair Redirect деактивирован, его перенаправления и короткие ссылки не работают. Чтобы сохранить их без плагина, экспортируйте их для веб-сервера в разделе «Инструменты», «Экспорт»."
-
-#. translators: 1: old path, 2: new path
-#, php-format
-msgid "%1$s now redirects to %2$s."
-msgstr "%1$s теперь перенаправляет на %2$s."
-
-#. translators: 1: old path, 2: new path, 3: number of pages below it
-#, php-format
-msgid "%1$s now redirects to %2$s, and %3$d page below it too."
-msgid_plural "%1$s now redirects to %2$s, and %3$d pages below it too."
-msgstr[0] "%1$s теперь перенаправляет на %2$s, как и %3$d страница под ней."
-msgstr[1] "%1$s теперь перенаправляет на %2$s, как и %3$d страницы под ней."
-msgstr[2] "%1$s теперь перенаправляет на %2$s, как и %3$d страниц под ней."
-
-msgid "Remove redirect"
-msgid_plural "Remove redirects"
-msgstr[0] "Убрать перенаправление"
-msgstr[1] "Убрать перенаправления"
-msgstr[2] "Убрать перенаправления"
-
-#. translators: 1: old path, 2: path WordPress sends it to
-#, php-format
-msgid "The redirect is removed, but WordPress itself still sends %1$s to %2$s: for a missing URL it guesses a page with a similar one."
-msgstr "Перенаправление убрано, но WordPress сам по-прежнему отправляет %1$s на %2$s: для отсутствующего URL он угадывает страницу с похожим адресом."
-
-msgid "The file import the rows belong to, as the first batch answered it."
-msgstr "Импорт из файла, к которому относятся строки, как его вернул первый пакет."
-
-#. translators: %s: date and time of the import
-#, js-format
-msgid "File import, %s"
-msgstr "Импорт из файла, %s"
-
-#. translators: %s: file name
-#, js-format
-msgid "Undo the import of %s?"
-msgstr "Отменить импорт %s?"
-
-#. translators: %s: number of redirects
-#, js-format
-msgid "Deletes the %s redirect this import created, with its statistics. Earlier imports stay."
-msgid_plural "Deletes the %s redirects this import created, with their statistics. Earlier imports stay."
-msgstr[0] "Удаляет перенаправления, созданные этим импортом (%s), вместе с их статистикой. Предыдущие импорты остаются."
-msgstr[1] "Удаляет перенаправления, созданные этим импортом (%s), вместе с их статистикой. Предыдущие импорты остаются."
-msgstr[2] "Удаляет перенаправления, созданные этим импортом (%s), вместе с их статистикой. Предыдущие импорты остаются."
-
-#. translators: %s: number of redirects
-#, js-format
-msgid "%s imported redirect deleted."
-msgid_plural "%s imported redirects deleted."
-msgstr[0] "Удалено %s импортированное перенаправление."
-msgstr[1] "Удалено %s импортированных перенаправления."
-msgstr[2] "Удалено %s импортированных перенаправлений."
-
-msgid "Show short links"
-msgstr "Показать короткие ссылки"
-
-#. translators: example path in an empty field; translate the words, keep the slash and the hyphens
-msgid "/new-page"
-msgstr "/novaya-stranitsa"
-
-msgid "Details copied."
-msgstr "Подробности скопированы."
-
-#. translators: example path in an empty field; translate the words, keep the slash and the hyphens
-msgid "/old-page"
-msgstr "/staraya-stranitsa"
-
-msgid "This pattern does not start with ^/, so it can match anywhere in a path, such as every path that ends the same way. Start it with ^/ to match from the beginning."
-msgstr "Этот шаблон не начинается с ^/, поэтому он может совпасть в любом месте пути, например с каждым путём, который заканчивается так же. Начните его с ^/, чтобы сравнение шло с начала."
-
-msgid "No clicks in the last 30 days."
-msgstr "За последние 30 дней кликов нет."
-
-msgid "No hits in the last 30 days."
-msgstr "За последние 30 дней обращений нет."
-
-#. translators: example path in an empty field; translate the words, keep the slash and the hyphens
-msgid "/offer-ended"
-msgstr "/aktsiya-zavershena"
-
-#. translators: %d: number of short links
-#, js-format
-msgid "%d short link turned on."
-msgid_plural "%d short links turned on."
-msgstr[0] "Включена %d короткая ссылка."
-msgstr[1] "Включено %d короткие ссылки."
-msgstr[2] "Включено %d коротких ссылок."
-
-#. translators: %d: number of short links
-#, js-format
-msgid "%d short link turned off."
-msgid_plural "%d short links turned off."
-msgstr[0] "Отключена %d короткая ссылка."
-msgstr[1] "Отключено %d короткие ссылки."
-msgstr[2] "Отключено %d коротких ссылок."
-
-#. translators: %d: number of redirects
-#, js-format
-msgid "%d redirect turned on."
-msgid_plural "%d redirects turned on."
-msgstr[0] "Включено %d перенаправление."
-msgstr[1] "Включено %d перенаправления."
-msgstr[2] "Включено %d перенаправлений."
-
-#. translators: %d: number of redirects
-#, js-format
-msgid "%d redirect turned off."
-msgid_plural "%d redirects turned off."
-msgstr[0] "Отключено %d перенаправление."
-msgstr[1] "Отключено %d перенаправления."
-msgstr[2] "Отключено %d перенаправлений."
-
-#. translators: 1: number of short links, 2: group name
-#, js-format
-msgid "%1$d short link moved to %2$s."
-msgid_plural "%1$d short links moved to %2$s."
-msgstr[0] "Перемещена %1$d короткая ссылка в %2$s."
-msgstr[1] "Перемещено %1$d короткие ссылки в %2$s."
-msgstr[2] "Перемещено %1$d коротких ссылок в %2$s."
-
-#. translators: 1: number of redirects, 2: group name
-#, js-format
-msgid "%1$d redirect moved to %2$s."
-msgid_plural "%1$d redirects moved to %2$s."
-msgstr[0] "Перемещено %1$d перенаправление в %2$s."
-msgstr[1] "Перемещено %1$d перенаправления в %2$s."
-msgstr[2] "Перемещено %1$d перенаправлений в %2$s."
-
-#. translators: %d: number of short links
-#, js-format
-msgid "%d short link taken out of its group."
-msgid_plural "%d short links taken out of their groups."
-msgstr[0] "Убрана из группы %d короткая ссылка."
-msgstr[1] "Убрано из групп %d короткие ссылки."
-msgstr[2] "Убрано из групп %d коротких ссылок."
-
-#. translators: %d: number of redirects
-#, js-format
-msgid "%d redirect taken out of its group."
-msgid_plural "%d redirects taken out of their groups."
-msgstr[0] "Убрано из группы %d перенаправление."
-msgstr[1] "Убрано из групп %d перенаправления."
-msgstr[2] "Убрано из групп %d перенаправлений."
-
-msgid "Short link saved."
-msgstr "Короткая ссылка сохранена."
-
-msgid "Redirect saved."
-msgstr "Перенаправление сохранено."
-
-#. translators: %d: number of short links
-#, js-format
-msgid "%d short link created."
-msgid_plural "%d short links created."
-msgstr[0] "Создана %d короткая ссылка."
-msgstr[1] "Создано %d короткие ссылки."
-msgstr[2] "Создано %d коротких ссылок."
-
-#. translators: %d: number of short links
-#, js-format
-msgid "%d short link deleted."
-msgid_plural "%d short links deleted."
-msgstr[0] "Удалена %d короткая ссылка."
-msgstr[1] "Удалено %d короткие ссылки."
-msgstr[2] "Удалено %d коротких ссылок."
-
-#. translators: %d: number of redirects
-#, js-format
-msgid "%d redirect deleted."
-msgid_plural "%d redirects deleted."
-msgstr[0] "Удалено %d перенаправление."
-msgstr[1] "Удалено %d перенаправления."
-msgstr[2] "Удалено %d перенаправлений."
-
-msgid "The broken link is in the selected block."
-msgstr "Битая ссылка находится в выбранном блоке."
-
-msgid "The broken link is not in the blocks of this post. It may sit in a field, a reusable block or a block that loads its content itself."
-msgstr "Битой ссылки нет в блоках этой записи. Она может быть в поле, в повторно используемом блоке или в блоке, который сам загружает своё содержимое."
-
-msgid "Delete data when the plugin is deleted"
-msgstr "Удалять данные при удалении плагина"
-
-msgid "The browser could not create the image. Download the SVG instead."
-msgstr "Браузеру не удалось создать изображение. Скачайте вместо него SVG."
-
-msgid "File format"
-msgstr "Формат файла"
-
-msgid "Download QR code"
-msgstr "Скачать QR-код"
-
-#. translators: %s: number of links to other sites
-#, js-format
-msgid "%s link to another site did not work in a check. Sites sometimes refuse checks for a while, so it is listed only if it still fails on another day."
-msgid_plural "%s links to other sites did not work in a check. Sites sometimes refuse checks for a while, so they are listed only if they still fail on another day."
-msgstr[0] "%s ссылка на другой сайт не сработала при проверке. Сайты иногда временно отклоняют проверки, поэтому она появится в списке, только если не сработает и в другой день."
-msgstr[1] "%s ссылки на другие сайты не сработали при проверке. Сайты иногда временно отклоняют проверки, поэтому они появятся в списке, только если не сработают и в другой день."
-msgstr[2] "%s ссылок на другие сайты не сработали при проверке. Сайты иногда временно отклоняют проверки, поэтому они появятся в списке, только если не сработают и в другой день."
-
-msgid "Hits per day of the last 30 days, oldest first; only in the list, empty without hits."
-msgstr "Обращения по дням за последние 30 дней, от старых к новым; только в списке, пусто без обращений."
 
 msgid "redirect or short: the two parts of the statistics page."
 msgstr "redirect или short: две части страницы статистики."
@@ -2926,191 +959,20 @@ msgstr "Только эти перенаправления или коротки
 msgid "Only this group."
 msgstr "Только эта группа."
 
+msgid "Nothing was deleted. To delete every statistic, send all=true."
+msgstr "Ничего не удалено. Чтобы удалить всю статистику, отправьте all=true."
+
+msgid "Set to true to delete every statistic. Without it, nothing is deleted."
+msgstr "Укажите true, чтобы удалить всю статистику. Без этого значения ничего не удаляется."
+
 msgid "The date range is not valid. Choose a start day before the end day."
 msgstr "Период указан неверно. Выберите начальный день раньше конечного."
 
-msgid "No clicks in this period."
-msgstr "За этот период кликов нет."
+msgid "Only administrators can trace redirects."
+msgstr "Только администраторы могут отслеживать перенаправления."
 
-#. translators: %s: number of clicks
-#, js-format
-msgid "%s click in this period"
-msgid_plural "%s clicks in this period"
-msgstr[0] "%s клик за этот период"
-msgstr[1] "%s клика за этот период"
-msgstr[2] "%s кликов за этот период"
-
-msgid "No hits in this period."
-msgstr "За этот период обращений нет."
-
-#. translators: %s: number of hits
-#, js-format
-msgid "%s hit in this period"
-msgid_plural "%s hits in this period"
-msgstr[0] "%s обращение за этот период"
-msgstr[1] "%s обращения за этот период"
-msgstr[2] "%s обращений за этот период"
-
-#. translators: 1: number of clicks, 2: short link
-#, js-format
-msgid "%1$s clicks of %2$s, open statistics"
-msgstr "Клики %2$s: %1$s, открыть статистику"
-
-#. translators: 1: number of hits, 2: redirect source
-#, js-format
-msgid "%1$s hits of %2$s, open statistics"
-msgstr "Обращения %2$s: %1$s, открыть статистику"
-
-msgid "Open statistics"
-msgstr "Открыть статистику"
-
-msgid "The statistics could not be loaded."
-msgstr "Не удалось загрузить статистику."
-
-msgid "Last 7 days"
-msgstr "Последние 7 дней"
-
-msgid "Last 30 days"
-msgstr "Последние 30 дней"
-
-msgid "Last 90 days"
-msgstr "Последние 90 дней"
-
-msgid "Last month"
-msgstr "Прошлый месяц"
-
-msgid "Custom range"
-msgstr "Свой период"
-
-msgid "Period"
-msgstr "Период"
-
-msgid "From"
-msgstr "С"
-
-msgid "To"
-msgstr "По"
-
-msgid "All groups"
-msgstr "Все группы"
-
-#. translators: %s: short link or redirect source
-#, js-format
-msgid "Showing only %s."
-msgstr "Только %s."
-
-msgid "Show all short links"
-msgstr "Показать все короткие ссылки"
-
-msgid "Show all redirects"
-msgstr "Показать все перенаправления"
-
-msgid "Statistics are turned off, so nothing new is counted. Turn them on under Settings, Statistics."
-msgstr "Статистика выключена, поэтому ничего нового не считается. Включите её в разделе Настройки, Статистика."
-
-msgid "Short links used"
-msgstr "Использованные короткие ссылки"
-
-msgid "Redirects used"
-msgstr "Использованные перенаправления"
-
-#. translators: %s: number of links
-#, js-format
-msgid "of %s"
-msgstr "из %s"
-
-#. translators: %d: days the statistics are kept
-#, js-format
-msgid "Statistics are kept for %d day; earlier days show no numbers."
-msgid_plural "Statistics are kept for %d days; earlier days show no numbers."
-msgstr[0] "Статистика хранится %d день; более ранние дни не показывают чисел."
-msgstr[1] "Статистика хранится %d дня; более ранние дни не показывают чисел."
-msgstr[2] "Статистика хранится %d дней; более ранние дни не показывают чисел."
-
-msgid "Their clicks show here once you create one."
-msgstr "Их клики появятся здесь, когда вы создадите первую."
-
-msgid "Their hits show here once you create one."
-msgstr "Их обращения появятся здесь, когда вы создадите первое."
-
-msgid "Counted since the short link rotates, not per day."
-msgstr "Считается с начала ротации короткой ссылки, не по дням."
-
-msgid "Nothing counted in this period."
-msgstr "За этот период ничего не посчитано."
-
-msgid "When a visitor is redirected, the plugin counts the redirect per day and the address of the page the visitor came from, without its query string. Nothing that identifies a visitor is stored."
-msgstr "Когда посещение перенаправляется, плагин считает перенаправление по дням и адрес страницы, с которой пришло посещение, без параметров. Ничего, что идентифицирует посетителя, не сохраняется."
-
-msgid "Other pages"
-msgstr "Другие страницы"
-
-msgid "Referring pages"
-msgstr "Ссылающиеся страницы"
-
-msgid "No page has linked here in this period, or visitors came directly."
-msgstr "За этот период ни одна страница не ссылалась сюда, или посетители пришли напрямую."
-
-msgid "Page"
-msgstr "Страница"
-
-msgid "Site"
-msgstr "Сайт"
-
-msgid "The pages visitors came from, without their query string. For other sites browsers often send only the domain. At most 200 pages per link are kept; more count as other pages."
-msgstr "Страницы, с которых пришли посетители, без параметров. Для других сайтов браузеры часто передают только домен. На ссылку хранится не более 200 страниц; остальные считаются другими страницами."
-
-#. translators: %s: word to type; keep the quotation marks of your language around it
-#, js-format
-msgid "Type “%s” to confirm"
-msgstr "Введите «%s» для подтверждения"
-
-msgid "Discard changes?"
-msgstr "Отменить изменения?"
-
-msgid "Your changes are not saved and will be lost."
-msgstr "Изменения не сохранены и будут потеряны."
-
-msgid "Keep editing"
-msgstr "Продолжить редактирование"
-
-#. translators: 1: number of this step, 2: number of steps
-#, js-format
-msgid "Step %1$d of %2$d"
-msgstr "Шаг %1$d из %2$d"
-
-msgid "Skip tour"
-msgstr "Пропустить тур"
-
-msgid "Back"
-msgstr "Назад"
-
-msgid "Finish tour"
-msgstr "Завершить тур"
-
-msgid "Next"
-msgstr "Далее"
-
-msgid "What Fair Redirect watches on this site: redirects, 404 errors, broken links and short links. Each number opens its tab."
-msgstr "Что Fair Redirect отслеживает на этом сайте: перенаправления, ошибки 404, битые ссылки и короткие ссылки. Каждое число открывает свою вкладку."
-
-msgid "Send an old URL to a new one. When the URL of a post or page changes, Fair Redirect adds the redirect itself."
-msgstr "Перенаправьте старый URL на новый. Когда меняется URL записи или страницы, Fair Redirect сам добавляет перенаправление."
-
-msgid "URLs visitors did not find. Turn one into a redirect with one click."
-msgstr "URL, которые посетители не нашли. Превратите любой из них в перенаправление одним щелчком."
-
-msgid "Short links that count every click. The statistics show which pages the clicks come from."
-msgstr "Короткие ссылки, которые считают каждый щелчок. Статистика показывает, с каких страниц приходят щелчки."
-
-msgid "Import redirects from another plugin, export them for the web server, or find out why a URL redirects."
-msgstr "Импортируйте перенаправления из другого плагина, экспортируйте их для веб-сервера или выясните, почему URL перенаправляет."
-
-msgid "Show"
-msgstr "Показать"
-
-msgid "Posts and pages could not be searched."
-msgstr "Не удалось выполнить поиск записей и страниц."
+msgid "How long the trace runs."
+msgstr "Как долго идёт отслеживание."
 
 msgid "Loading"
 msgstr "Загрузка"
@@ -3162,6 +1024,9 @@ msgstr "%s, выбрано"
 msgid "OK"
 msgstr "OK"
 
+msgid "Close"
+msgstr "Закрыть"
+
 msgid "Required"
 msgstr "Обязательное"
 
@@ -3183,11 +1048,114 @@ msgstr "Закрыть"
 msgid "In progress"
 msgstr "Выполняется"
 
+msgid "Sections"
+msgstr "Разделы"
+
+#. translators: %s: word to type
+#, js-format
+msgid "Type %s to confirm."
+msgstr "Для подтверждения введите %s."
+
+msgid "The action could not be completed. Try again."
+msgstr "Не удалось выполнить действие. Попробуйте ещё раз."
+
+#. translators: %s: word to type; keep the quotation marks of your language around it
+#, js-format
+msgid "Type “%s” to confirm"
+msgstr "Введите «%s» для подтверждения"
+
+msgid "Danger zone"
+msgstr "Опасная зона"
+
+#. translators: %s: action title
+#, js-format
+msgid "%s?"
+msgstr "%s?"
+
+msgid "This cannot be undone."
+msgstr "Это действие нельзя отменить."
+
+msgid "Discard changes?"
+msgstr "Отменить изменения?"
+
+msgid "Your changes are not saved and will be lost."
+msgstr "Изменения не сохранены и будут потеряны."
+
+msgid "Discard changes"
+msgstr "Отменить изменения"
+
+msgid "Keep editing"
+msgstr "Продолжить редактирование"
+
+#. translators: %d: number of unsaved changes
+#, js-format
+msgid "%d unsaved change"
+msgid_plural "%d unsaved changes"
+msgstr[0] "%d несохранённое изменение"
+msgstr[1] "%d несохранённых изменения"
+msgstr[2] "%d несохранённых изменений"
+
+msgid "No unsaved changes."
+msgstr "Несохранённых изменений нет."
+
+msgid "Saving…"
+msgstr "Сохранение…"
+
+msgid "Save changes"
+msgstr "Сохранить изменения"
+
+msgid "Locked"
+msgstr "Заблокировано"
+
+msgid "Copied."
+msgstr "Скопировано."
+
+msgid "Copying is not possible here. Select the text and copy it."
+msgstr "Здесь нельзя скопировать. Выделите текст и скопируйте его."
+
+msgid "Copy text"
+msgstr "Копировать текст"
+
+#. translators: %s: field label
+#, js-format
+msgid "Copy %s"
+msgstr "Копировать: %s"
+
+msgid "The data could not be loaded."
+msgstr "Не удалось загрузить данные."
+
+msgid "Hide details"
+msgstr "Скрыть подробности"
+
+msgid "Show details"
+msgstr "Показать подробности"
+
+msgid "Try again"
+msgstr "Повторить"
+
+msgid "No items yet"
+msgstr "Пока нет элементов"
+
+msgid "Items you create appear here."
+msgstr "Здесь появятся созданные вами элементы."
+
+msgid "Create item"
+msgstr "Создать элемент"
+
+msgid "Check your connection and try again. Your input is kept."
+msgstr "Проверьте подключение и попробуйте ещё раз. Введённые данные сохранены."
+
+msgid "Loading…"
+msgstr "Загрузка…"
+
 msgid "Sort ascending"
 msgstr "Сортировать по возрастанию"
 
 msgid "Sort descending"
 msgstr "Сортировать по убыванию"
+
+msgid "(no title)"
+msgstr "(без заголовка)"
 
 msgid "Actions"
 msgstr "Действия"
@@ -3517,6 +1485,9 @@ msgstr "Не в дату"
 msgid "Unknown status for %1$s"
 msgstr "Неизвестный статус для %1$s"
 
+msgid "Conditions"
+msgstr "Условия"
+
 msgid "Reset"
 msgstr "Сбросить"
 
@@ -3607,6 +1578,12 @@ msgstr "Прошлая неделя"
 msgid "Past month"
 msgstr "Прошлый месяц"
 
+msgid "Last 7 days"
+msgstr "Последние 7 дней"
+
+msgid "Last 30 days"
+msgstr "Последние 30 дней"
+
 msgid "Month to date"
 msgstr "За месяц"
 
@@ -3621,6 +1598,12 @@ msgstr "Произвольно"
 
 msgid "Date"
 msgstr "Дата"
+
+msgid "From"
+msgstr "С"
+
+msgid "To"
+msgstr "По"
 
 msgid "The max. value must be greater than the min. value."
 msgstr "Макс. значение должно быть больше, чем мин. Значение."
@@ -3669,3 +1652,2020 @@ msgstr "Каждое значение должно быть строкой."
 
 msgid "Value must be a valid color."
 msgstr "Значение должно быть допустимым цветом."
+
+msgid "No items match"
+msgstr "Нет подходящих элементов"
+
+msgid "Change the search or the filters to see more."
+msgstr "Измените поиск или фильтры, чтобы увидеть больше."
+
+msgid "Clear search and filters"
+msgstr "Сбросить поиск и фильтры"
+
+#. translators: %s: title of the row, or its URL
+#, js-format
+msgid "Open %s in a new tab"
+msgstr "Открыть %s в новой вкладке"
+
+msgid "Drop a file here"
+msgstr "Перетащите файл сюда"
+
+msgid "Choose file"
+msgstr "Выбрать файл"
+
+#. translators: 1: number of this step, 2: number of steps
+#, js-format
+msgid "Step %1$d of %2$d"
+msgstr "Шаг %1$d из %2$d"
+
+msgid "Skip tour"
+msgstr "Пропустить тур"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Finish tour"
+msgstr "Завершить тур"
+
+msgid "Next"
+msgstr "Далее"
+
+msgid "The list is too long to load at once. Filter it and try again."
+msgstr "Список слишком длинный, чтобы загрузить его сразу. Отфильтруйте его и попробуйте ещё раз."
+
+msgid "No post or page matches the search."
+msgstr "Ни одна запись или страница не подходит под поиск."
+
+msgid "Search posts and pages"
+msgstr "Искать записи и страницы"
+
+msgid "Posts and pages could not be searched."
+msgstr "Не удалось выполнить поиск записей и страниц."
+
+#. translators: %d: number of posts and pages found
+#, js-format
+msgid "%d post or page found."
+msgid_plural "%d posts and pages found."
+msgstr[0] "Найдена %d запись или страница."
+msgstr[1] "Найдено %d записи и страницы."
+msgstr[2] "Найдено %d записей и страниц."
+
+msgid "Redirect this URL"
+msgstr "Перенаправить этот URL"
+
+#. translators: %d: number of URLs
+#, js-format
+msgid "Redirect %d URLs"
+msgstr "Перенаправить URL: %d"
+
+msgid "Add https://"
+msgstr "Добавить https://"
+
+#. translators: %d: number of further URLs
+#, js-format
+msgid "and %d more"
+msgstr "и ещё %d"
+
+#. translators: %d: how closely the URLs match, in percent
+#, js-format
+msgid "%d %% similar"
+msgstr "Сходство %d %%"
+
+msgid "No post has a similar URL. Search for one or enter a target URL."
+msgstr "Ни у одной записи нет похожего URL. Найдите её через поиск или введите целевой URL."
+
+msgid "Without a search, posts with a similar URL are listed."
+msgstr "Без поиска здесь показаны записи с похожим URL."
+
+#. translators: example path in an empty field; translate the words, keep the slash and the hyphens
+msgid "/new-page"
+msgstr "/novaya-stranitsa"
+
+msgid "Open"
+msgstr "Открыто"
+
+msgid "Ignored"
+msgstr "Игнорируется"
+
+msgid "Fixed"
+msgstr "Исправлено"
+
+#. translators: %d: number of redirects
+#, js-format
+msgid "%d redirect created."
+msgid_plural "%d redirects created."
+msgstr[0] "Создано %d перенаправление."
+msgstr[1] "Создано %d перенаправления."
+msgstr[2] "Создано %d перенаправлений."
+
+msgid "Undo"
+msgstr "Отменить"
+
+msgid "Delete"
+msgstr "Удалить"
+
+#. translators: %d: number of entries
+#, js-format
+msgid "Delete %d entry?"
+msgid_plural "Delete %d entries?"
+msgstr[0] "Удалить %d запись?"
+msgstr[1] "Удалить %d записи?"
+msgstr[2] "Удалить %d записей?"
+
+msgid "The entries leave the log. If the URLs fail again, they come back."
+msgstr "Записи исчезнут из журнала. Если URL снова не откроются, они вернутся."
+
+msgid "Delete entry"
+msgid_plural "Delete entries"
+msgstr[0] "Удалить запись"
+msgstr[1] "Удалить записи"
+msgstr[2] "Удалить записи"
+
+msgid "URL"
+msgstr "URL"
+
+msgid "Hits"
+msgstr "Обращения"
+
+msgid "Last seen"
+msgstr "Последний раз"
+
+msgid "First seen"
+msgstr "Первый раз"
+
+msgid "Last referrer"
+msgstr "Последний источник перехода"
+
+msgid "Status"
+msgstr "Статус"
+
+msgid "Redirect"
+msgstr "Перенаправление"
+
+msgid "Ignore"
+msgstr "Игнорировать"
+
+msgid "Mark as open"
+msgstr "Отметить как открытое"
+
+msgid "URLs of this site that visitors asked for and did not find. One row per URL; bots and scans are left out."
+msgstr "URL этого сайта, которые запрашивали посетители и которые не нашлись. Одна строка на URL; боты и сканеры не учитываются."
+
+msgid "The 404 log is off."
+msgstr "Журнал 404 выключен."
+
+msgid "New 404 errors are not recorded. Turn the log on in the settings."
+msgstr "Новые ошибки 404 не записываются. Включите журнал в настройках."
+
+msgid "Open settings"
+msgstr "Открыть настройки"
+
+msgid "No 404 errors"
+msgstr "Ошибок 404 нет"
+
+msgid "Every URL visitors asked for was found, or the log has just started. Check again in a few days."
+msgstr "Все запрошенные посетителями URL нашлись, или журнал только начал работу. Загляните снова через несколько дней."
+
+msgid "Reload"
+msgstr "Обновить"
+
+msgid "Internal"
+msgstr "Внутренние"
+
+msgid "External"
+msgstr "Внешние"
+
+msgid "Broken"
+msgstr "Битая"
+
+msgid "Passes a redirect"
+msgstr "Проходит через перенаправление"
+
+#. translators: %d: HTTP status code, such as 301
+#, js-format
+msgid "Redirects (%d)"
+msgstr "Перенаправляет (%d)"
+
+msgid "No answer"
+msgstr "Нет ответа"
+
+msgid "Not found (404)"
+msgstr "Не найдено (404)"
+
+msgid "Gone (410)"
+msgstr "Удалено (410)"
+
+msgid "Unavailable (451)"
+msgstr "Недоступно (451)"
+
+#. translators: %d: HTTP status code, such as 500
+#, js-format
+msgid "Server error (%d)"
+msgstr "Ошибка сервера (%d)"
+
+#. translators: 1: links checked, 2: links left
+#, js-format
+msgid "Checking links: %1$d done, %2$d left."
+msgstr "Проверка ссылок: готово %1$d, осталось %2$d."
+
+#. translators: %d: number of posts, pages and menu items
+#, js-format
+msgid "Reading the content: %d item read."
+msgid_plural "Reading the content: %d items read."
+msgstr[0] "Чтение содержимого: прочитан %d элемент."
+msgstr[1] "Чтение содержимого: прочитано %d элемента."
+msgstr[2] "Чтение содержимого: прочитано %d элементов."
+
+#. translators: %d: number of links checked
+#, js-format
+msgid "Scan done, %d link checked."
+msgid_plural "Scan done, %d links checked."
+msgstr[0] "Сканирование завершено, проверена %d ссылка."
+msgstr[1] "Сканирование завершено, проверено %d ссылки."
+msgstr[2] "Сканирование завершено, проверено %d ссылок."
+
+msgid "Link"
+msgstr "Ссылка"
+
+#. translators: %s: title of the post or menu the link is in
+#, js-format
+msgid "Edit %s"
+msgstr "Изменить %s"
+
+#. translators: %s: URL the link redirects to
+#, js-format
+msgid "Leads to %s"
+msgstr "Ведёт на %s"
+
+msgid "Answer"
+msgstr "Ответ"
+
+msgid "Found in"
+msgstr "Где найдена"
+
+msgid "Image"
+msgstr "Изображение"
+
+msgid "Leads to"
+msgstr "Ведёт на"
+
+msgid "Problem"
+msgstr "Проблема"
+
+msgid "Edit menu"
+msgstr "Изменить меню"
+
+msgid "Edit post"
+msgstr "Изменить запись"
+
+msgid "Check again"
+msgstr "Проверить снова"
+
+msgid "Links and images in posts, pages and menus that end in an error, and links within this site that pass a redirect. Found by a scan, before a visitor clicks them."
+msgstr "Ссылки и изображения в записях, страницах и меню, которые заканчиваются ошибкой, и ссылки внутри этого сайта, которые проходят через перенаправление. Сканирование находит их до того, как посетитель по ним нажмёт."
+
+msgid "Scan links"
+msgstr "Сканировать ссылки"
+
+msgid "The weekly scan is off."
+msgstr "Еженедельное сканирование выключено."
+
+msgid "Links are checked only when you click Scan links. Turn the weekly scan on in the settings."
+msgstr "Ссылки проверяются, только когда вы нажимаете «Сканировать ссылки». Включите еженедельное сканирование в настройках."
+
+msgid "The weekly scan is under way. The list fills in as it goes."
+msgstr "Идёт еженедельное сканирование. Список заполняется по ходу."
+
+msgid "Your site could not open its own pages."
+msgstr "Ваш сайт не смог открыть свои собственные страницы."
+
+msgid "This is common on local test sites and usually works on a live site. Fair Redirect checked the links within this site from its own data instead. Redirects of other plugins are not seen, and some links may show as not found."
+msgstr "Это часто бывает на локальных тестовых сайтах и обычно работает на рабочем сайте. Fair Redirect проверил ссылки внутри этого сайта по своим данным. Перенаправления других плагинов не видны, и некоторые ссылки могут отображаться как не найденные."
+
+#. translators: %s: number of links to other sites
+#, js-format
+msgid "%s link to another site is not checked."
+msgid_plural "%s links to other sites are not checked."
+msgstr[0] "%s ссылка на другой сайт не проверяется."
+msgstr[1] "%s ссылки на другие сайты не проверяются."
+msgstr[2] "%s ссылок на другие сайты не проверяются."
+
+msgid "Change in settings"
+msgstr "Изменить в настройках"
+
+#. translators: %s: number of links to other sites
+#, js-format
+msgid "%s link to another site did not work in a check. Sites sometimes refuse checks for a while, so it is listed only if it still fails on another day."
+msgid_plural "%s links to other sites did not work in a check. Sites sometimes refuse checks for a while, so they are listed only if they still fail on another day."
+msgstr[0] "%s ссылка на другой сайт не сработала при проверке. Сайты иногда временно отклоняют проверки, поэтому она появится в списке, только если не сработает и в другой день."
+msgstr[1] "%s ссылки на другие сайты не сработали при проверке. Сайты иногда временно отклоняют проверки, поэтому они появятся в списке, только если не сработают и в другой день."
+msgstr[2] "%s ссылок на другие сайты не сработали при проверке. Сайты иногда временно отклоняют проверки, поэтому они появятся в списке, только если не сработают и в другой день."
+
+msgid "No scan yet"
+msgstr "Сканирования ещё не было"
+
+msgid "No broken links"
+msgstr "Битых ссылок нет"
+
+msgid "Fair Redirect has not read your content yet. A scan finds links that end in an error before a visitor clicks them."
+msgstr "Fair Redirect ещё не прочитал ваше содержимое. Сканирование находит ссылки, которые заканчиваются ошибкой, до того как посетитель по ним нажмёт."
+
+msgid "Every link that was checked works. Links added later are checked by the next scan."
+msgstr "Все проверенные ссылки работают. Ссылки, добавленные позже, проверит следующее сканирование."
+
+msgid "WordPress canonical redirect: it corrects the URL, for example a missing slash, www or an old ?p= link."
+msgstr "Каноническое перенаправление WordPress: исправляет URL, например отсутствующую косую черту, www или старую ссылку ?p=."
+
+msgid "WordPress redirect from the old URL of a renamed post."
+msgstr "Перенаправление WordPress со старого URL переименованной записи."
+
+msgid "WordPress sends visitors who are not logged in to the login page."
+msgstr "WordPress отправляет посетителей, которые не вошли, на страницу входа."
+
+msgid "WordPress shortcut, for example /admin or /login."
+msgstr "Сокращение WordPress, например /admin или /login."
+
+msgid "Plugin"
+msgstr "Плагин"
+
+msgid "Must-use plugin"
+msgstr "Обязательный плагин"
+
+msgid "Theme"
+msgstr "Тема"
+
+msgid "WordPress"
+msgstr "WordPress"
+
+msgid "Unknown"
+msgstr "Неизвестно"
+
+msgid "Front end"
+msgstr "Сайт"
+
+msgid "Admin"
+msgstr "Админка"
+
+msgid "Login"
+msgstr "Вход"
+
+msgid "REST API"
+msgstr "REST API"
+
+msgid "AJAX"
+msgstr "AJAX"
+
+msgid "Cron"
+msgstr "Cron"
+
+msgid "Sent without wp_redirect()"
+msgstr "Отправлено без wp_redirect()"
+
+msgid "This redirect was sent with header() instead of wp_redirect(), so its code cannot be traced. Deactivate plugins one by one to find it."
+msgstr "Это перенаправление отправлено через header(), а не wp_redirect(), поэтому его код нельзя отследить. Деактивируйте плагины по одному, чтобы найти его."
+
+msgid "Time"
+msgstr "Время"
+
+msgid "Sent by"
+msgstr "Отправитель"
+
+msgid "Request"
+msgstr "Запрос"
+
+msgid "logged in"
+msgstr "вход выполнен"
+
+msgid "X-Redirect-By"
+msgstr "X-Redirect-By"
+
+msgid "File"
+msgstr "Файл"
+
+msgid "Function"
+msgstr "Функция"
+
+msgid "Fair Redirect rule"
+msgstr "Правило Fair Redirect"
+
+msgid "Call stack"
+msgstr "Стек вызовов"
+
+msgid "Details copied."
+msgstr "Подробности скопированы."
+
+msgid "Copy details"
+msgstr "Копировать подробности"
+
+msgid "Status code"
+msgstr "Код состояния"
+
+msgid "Where"
+msgstr "Область"
+
+msgid "Trace redirects"
+msgstr "Отследить перенаправления"
+
+msgid "Only administrators can trace redirects, because the trace sees the requests of every user."
+msgstr "Только администраторы могут отслеживать перенаправления, потому что отслеживание видит запросы всех пользователей."
+
+msgid "Records every redirect of this site for a while, from any plugin, theme or WordPress itself, with the code that sent it. Stored only in the database and visible only here; no IP addresses, and secrets in URLs are masked."
+msgstr "Некоторое время записывает каждое перенаправление этого сайта — от любого плагина, темы или самого WordPress — вместе с кодом, который его отправил. Хранится только в базе данных и видно только здесь; IP-адреса не записываются, секретные значения в URL скрываются."
+
+#. translators: %d: minutes
+#, js-format
+msgid "Tracing redirects, %d minute left."
+msgid_plural "Tracing redirects, %d minutes left."
+msgstr[0] "Идёт отслеживание перенаправлений, осталась %d минута."
+msgstr[1] "Идёт отслеживание перенаправлений, осталось %d минуты."
+msgstr[2] "Идёт отслеживание перенаправлений, осталось %d минут."
+
+msgid "Open the page that redirects in another tab or browser; new entries show up here. The trace ends by itself."
+msgstr "Откройте страницу, которая перенаправляет, в другой вкладке или браузере; новые записи появятся здесь. Отслеживание закончится само."
+
+msgid "Stop trace"
+msgstr "Остановить отслеживание"
+
+msgid "Run for"
+msgstr "Длительность"
+
+#. translators: %d: minutes
+#, js-format
+msgid "%d minutes"
+msgstr "%d мин."
+
+msgid "Start trace"
+msgstr "Начать отслеживание"
+
+msgid "No trace is running. These are the redirects of the last trace; they are removed after 7 days."
+msgstr "Отслеживание не запущено. Это перенаправления последнего отслеживания; они удаляются через 7 дней."
+
+msgid "Details"
+msgstr "Подробности"
+
+msgid "No redirect yet"
+msgstr "Перенаправлений пока нет"
+
+msgid "Open the page that redirects. Each redirect appears here within a few seconds."
+msgstr "Откройте страницу, которая перенаправляет. Каждое перенаправление появится здесь за несколько секунд."
+
+msgid "Refresh"
+msgstr "Обновить"
+
+msgid "Clear log"
+msgstr "Очистить журнал"
+
+msgid "Clear the trace log?"
+msgstr "Очистить журнал отслеживания?"
+
+#. translators: %d: number of entries
+#, js-format
+msgid "Deletes %d recorded redirects."
+msgstr "Удаляет записанные перенаправления: %d."
+
+msgid "Fair Redirect has no redirect for this URL. WordPress, the theme or another plugin can still redirect it; the redirect trace shows those."
+msgstr "В Fair Redirect нет перенаправления для этого URL. WordPress, тема или другой плагин всё равно могут его перенаправлять; это покажет отслеживание перенаправлений."
+
+msgid "WordPress uses this URL itself, so Fair Redirect never redirects it."
+msgstr "WordPress сам использует этот URL, поэтому Fair Redirect никогда его не перенаправляет."
+
+msgid "The visitor arrives at the final URL."
+msgstr "Посетитель попадает на конечный URL."
+
+msgid "The URL answers that the page is gone."
+msgstr "URL сообщает, что страница удалена."
+
+msgid "The redirects lead back to a URL they already passed. Browsers stop with an error."
+msgstr "Перенаправления ведут обратно на URL, который уже пройден. Браузеры останавливаются с ошибкой."
+
+msgid "The visitor leaves this site."
+msgstr "Посетитель уходит с этого сайта."
+
+msgid "More than 10 redirects in a row. Browsers give up before the end."
+msgstr "Больше 10 перенаправлений подряд. Браузеры сдаются раньше конца."
+
+msgid "Test URL"
+msgstr "Проверить URL"
+
+msgid "Shows which redirects of Fair Redirect apply and where they lead. Runs on this site, no external service."
+msgstr "Показывает, какие перенаправления Fair Redirect срабатывают и куда они ведут. Работает на этом сайте, без внешних сервисов."
+
+msgid "URL or path"
+msgstr "URL или путь"
+
+#. translators: example path in an empty field; translate the words, keep the slash and the hyphens
+msgid "/old-page"
+msgstr "/staraya-stranitsa"
+
+msgid "The final URL does not show a page of this site; check it."
+msgstr "Конечный URL не показывает страницу этого сайта; проверьте его."
+
+msgid "The redirect now points to the final URL."
+msgstr "Теперь перенаправление указывает на конечный URL."
+
+#. translators: 1: targets checked, 2: targets left
+#, js-format
+msgid "Checking external targets: %1$d done, %2$d left."
+msgstr "Проверка внешних целей: готово %1$d, осталось %2$d."
+
+#. translators: %d: number of external targets
+#, js-format
+msgid "%d external target checked."
+msgid_plural "%d external targets checked."
+msgstr[0] "Проверена %d внешняя цель."
+msgstr[1] "Проверено %d внешние цели."
+msgstr[2] "Проверено %d внешних целей."
+
+msgid "External targets are checked only when you ask, or every week if you turn it on in the settings."
+msgstr "Внешние цели проверяются только по вашему запросу или раз в неделю, если включить это в настройках."
+
+msgid "Check external targets"
+msgstr "Проверить внешние цели"
+
+msgid "No loops, chains or broken targets found."
+msgstr "Циклов, цепочек и неработающих целей не найдено."
+
+#. translators: %d: number of problems
+#, js-format
+msgid "%d redirect needs attention."
+msgid_plural "%d redirects need attention."
+msgstr[0] "%d перенаправление требует внимания."
+msgstr[1] "%d перенаправления требуют внимания."
+msgstr[2] "%d перенаправлений требуют внимания."
+
+msgid "Point to final URL"
+msgstr "Указать на конечный URL"
+
+msgid "Health check"
+msgstr "Проверка состояния"
+
+msgid "Checks every redirect for loops, chains, missing or failing targets, ended schedules and pages it hides."
+msgstr "Проверяет каждое перенаправление на циклы, цепочки, отсутствующие или неработающие цели, закончившиеся расписания и скрытые им страницы."
+
+msgid "301 Moved permanently"
+msgstr "301 Перемещено навсегда"
+
+msgid "The page has a new URL for good. Search engines move the ranking."
+msgstr "У страницы навсегда новый URL. Поисковые системы переносят рейтинг."
+
+msgid "302 Found"
+msgstr "302 Найдено"
+
+msgid "Temporary. Search engines keep the old URL."
+msgstr "Временно. Поисковые системы сохраняют старый URL."
+
+msgid "303 See other"
+msgstr "303 Смотреть другое"
+
+msgid "Temporary, the browser always loads the target with GET."
+msgstr "Временно, браузер всегда загружает цель методом GET."
+
+msgid "307 Temporary redirect"
+msgstr "307 Временное перенаправление"
+
+msgid "Temporary and keeps the request method. Good for short links."
+msgstr "Временно и с сохранением метода запроса. Подходит для коротких ссылок."
+
+msgid "308 Permanent redirect"
+msgstr "308 Постоянное перенаправление"
+
+msgid "Permanent and keeps the request method."
+msgstr "Навсегда и с сохранением метода запроса."
+
+msgid "410 Gone"
+msgstr "410 Удалено"
+
+msgid "The page was removed on purpose. Search engines drop it faster than a 404."
+msgstr "Страница удалена намеренно. Поисковые системы убирают её быстрее, чем при 404."
+
+msgid "451 Unavailable for legal reasons"
+msgstr "451 Недоступно по юридическим причинам"
+
+msgid "The page was removed for legal reasons."
+msgstr "Страница удалена по юридическим причинам."
+
+#. translators: %d: status code from the settings, such as 301
+#, js-format
+msgid "Default (%d)"
+msgstr "По умолчанию (%d)"
+
+msgid "Default"
+msgstr "По умолчанию"
+
+msgid "Exact"
+msgstr "Точное"
+
+msgid "Only this URL, for example /old-page."
+msgstr "Только этот URL, например /old-page."
+
+msgid "Wildcard"
+msgstr "Маска (*)"
+
+msgid "A * stands for any text: /blog/* to /news/* keeps the rest of the URL."
+msgstr "* означает любой текст: /blog/* на /news/* сохраняет остаток URL."
+
+msgid "Regular expression"
+msgstr "Регулярное выражение"
+
+msgid "A pattern like ^/product/(\\d+)$ with $1 in the target."
+msgstr "Шаблон вроде ^/product/(\\d+)$ с $1 в цели."
+
+msgid "Pass on"
+msgstr "Передавать"
+
+msgid "Ignore the query string for matching and add it to the target."
+msgstr "Игнорировать строку запроса при сравнении и добавлять её к цели."
+
+msgid "Ignore the query string and drop it."
+msgstr "Игнорировать строку запроса и отбрасывать её."
+
+msgid "Match exactly"
+msgstr "Точное совпадение"
+
+msgid "Redirect only when the query string is exactly the one in the source."
+msgstr "Перенаправлять, только если строка запроса точно совпадает с указанной в источнике."
+
+msgid "Manual"
+msgstr "Вручную"
+
+msgid "Automatic"
+msgstr "Автоматически"
+
+msgid "File import"
+msgstr "Импорт из файла"
+
+#. translators: %s: date and time of the import
+#, js-format
+msgid "File import, %s"
+msgstr "Импорт из файла, %s"
+
+#. translators: %s: plugin the redirect was imported from
+#, js-format
+msgid "Import: %s"
+msgstr "Импорт: %s"
+
+msgid "This pattern does not start with ^/, so it can match anywhere in a path, such as every path that ends the same way. Start it with ^/ to match from the beginning."
+msgstr "Этот шаблон не начинается с ^/, поэтому он может совпасть в любом месте пути, например с каждым путём, который заканчивается так же. Начните его с ^/, чтобы сравнение шло с начала."
+
+msgid "No clicks in the last 30 days."
+msgstr "За последние 30 дней кликов нет."
+
+msgid "No clicks in this period."
+msgstr "За этот период кликов нет."
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "%s click in this period"
+msgid_plural "%s clicks in this period"
+msgstr[0] "%s клик за этот период"
+msgstr[1] "%s клика за этот период"
+msgstr[2] "%s кликов за этот период"
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "%s click"
+msgid_plural "%s clicks"
+msgstr[0] "%s клик"
+msgstr[1] "%s клика"
+msgstr[2] "%s кликов"
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "%s click in the last 30 days"
+msgid_plural "%s clicks in the last 30 days"
+msgstr[0] "%s клик за последние 30 дней"
+msgstr[1] "%s клика за последние 30 дней"
+msgstr[2] "%s кликов за последние 30 дней"
+
+msgid "No hits in the last 30 days."
+msgstr "За последние 30 дней обращений нет."
+
+msgid "No hits in this period."
+msgstr "За этот период обращений нет."
+
+#. translators: %s: number of hits
+#, js-format
+msgid "%s hit in this period"
+msgid_plural "%s hits in this period"
+msgstr[0] "%s обращение за этот период"
+msgstr[1] "%s обращения за этот период"
+msgstr[2] "%s обращений за этот период"
+
+#. translators: %s: number of hits
+#, js-format
+msgid "%s hit"
+msgid_plural "%s hits"
+msgstr[0] "%s обращение"
+msgstr[1] "%s обращения"
+msgstr[2] "%s обращений"
+
+#. translators: %s: number of hits
+#, js-format
+msgid "%s hit in the last 30 days"
+msgid_plural "%s hits in the last 30 days"
+msgstr[0] "%s обращение за последние 30 дней"
+msgstr[1] "%s обращения за последние 30 дней"
+msgstr[2] "%s обращений за последние 30 дней"
+
+#. translators: %s: number of bot clicks
+#, js-format
+msgid "%s by bots"
+msgstr "из них ботами: %s"
+
+msgid "of these by bots"
+msgstr "из них ботами"
+
+msgid "Hits per day"
+msgstr "Обращения по дням"
+
+msgid "Clicks per day"
+msgstr "Клики по дням"
+
+msgid "Day"
+msgstr "День"
+
+msgid "Clicks"
+msgstr "Клики"
+
+msgid "Bots"
+msgstr "Боты"
+
+msgid "Tablet"
+msgstr "Планшет"
+
+msgid "Other"
+msgstr "Другое"
+
+#. translators: 1: number of clicks, 2: short link
+#, js-format
+msgid "%1$s clicks of %2$s, open statistics"
+msgstr "Клики %2$s: %1$s, открыть статистику"
+
+#. translators: 1: number of hits, 2: redirect source
+#, js-format
+msgid "%1$s hits of %2$s, open statistics"
+msgstr "Обращения %2$s: %1$s, открыть статистику"
+
+#. translators: 1: minimum, 2: maximum
+#, js-format
+msgid "Enter a whole number from %1$d to %2$d."
+msgstr "Введите целое число от %1$d до %2$d."
+
+msgid "Use lowercase letters, digits, hyphens and underscores, starting with a letter or digit."
+msgstr "Используйте строчные латинские буквы, цифры, дефисы и подчёркивания; начинайте с буквы или цифры."
+
+msgid "is"
+msgstr "равно"
+
+msgid "is not"
+msgstr "не равно"
+
+msgid "contains"
+msgstr "содержит"
+
+msgid "does not contain"
+msgstr "не содержит"
+
+msgid "exists"
+msgstr "существует"
+
+msgid "does not exist"
+msgstr "не существует"
+
+msgid "Choose the target"
+msgstr "Выбор цели"
+
+msgid "At random, by weight"
+msgstr "Случайно, по весу"
+
+msgid "In turn"
+msgstr "По очереди"
+
+msgid "Each click goes to one of the targets; a target with weight 200 gets twice the clicks of one with 100. No cookie: a visitor who clicks again may land elsewhere."
+msgstr "Каждый клик ведёт на одну из целей; цель с весом 200 получает вдвое больше кликов, чем цель с весом 100. Без cookie: посетитель, нажавший снова, может попасть в другое место."
+
+msgid "Each click goes to the next target in the list, then it starts again."
+msgstr "Каждый клик ведёт на следующую цель в списке, затем всё начинается сначала."
+
+msgid "Weight of the target URL above"
+msgstr "Вес целевого URL выше"
+
+#. translators: %d: number of the further target, from 2
+#, js-format
+msgid "Target %d"
+msgstr "Цель %d"
+
+msgid "Weight"
+msgstr "Вес"
+
+msgid "Remove target"
+msgstr "Удалить цель"
+
+msgid "Add target"
+msgstr "Добавить цель"
+
+msgid "Active until"
+msgstr "Активно до"
+
+msgid "End after clicks"
+msgstr "Завершить после кликов"
+
+msgid "End after hits"
+msgstr "Завершить после обращений"
+
+msgid "Empty for no limit."
+msgstr "Пусто — без предела."
+
+msgid "After the end, send visitors to"
+msgstr "После окончания отправлять посетителей на"
+
+#. translators: example path in an empty field; translate the words, keep the slash and the hyphens
+msgid "/offer-ended"
+msgstr "/aktsiya-zavershena"
+
+msgid "Optional. Without it, the URL shows the 404 page of the site after the end."
+msgstr "Необязательно. Без него после окончания URL показывает страницу 404 сайта."
+
+msgid "Group"
+msgstr "Группа"
+
+msgid "Optional. Groups sort redirects, for example by campaign or old site section."
+msgstr "Необязательно. Группы упорядочивают перенаправления, например по кампании или старому разделу сайта."
+
+msgid "This redirect changes with conditions, dates or a hit limit, so 302 or 307 fit better: they tell search engines it is temporary."
+msgstr "Это перенаправление зависит от условий, дат или предела обращений, поэтому лучше подходят 302 или 307: они сообщают поисковым системам, что оно временное."
+
+msgid "Edit redirect"
+msgstr "Изменить перенаправление"
+
+msgid "Edit short link"
+msgstr "Изменить короткую ссылку"
+
+msgid "Create short link"
+msgstr "Создать короткую ссылку"
+
+#. translators: %s: example short link URL
+#, js-format
+msgid "Letters, digits and hyphens. The link becomes %s."
+msgstr "Буквы, цифры и дефисы. Ссылка будет такой: %s."
+
+msgid "Open statistics"
+msgstr "Открыть статистику"
+
+msgid "Source"
+msgstr "Источник"
+
+#. translators: %s: domain of the old site
+#, js-format
+msgid "Only the path is used. The redirect works once %s points to this site."
+msgstr "Используется только путь. Перенаправление заработает, когда %s будет указывать на этот сайт."
+
+msgid "Match"
+msgstr "Совпадение"
+
+msgid "Target"
+msgstr "Цель"
+
+msgid "Post or page"
+msgstr "Запись или страница"
+
+#. translators: %s: post title
+#, js-format
+msgid "Redirects to: %s"
+msgstr "Перенаправляет на: %s"
+
+msgid "The redirect follows the post when its URL changes later."
+msgstr "Если URL записи позже изменится, перенаправление последует за ней."
+
+msgid "A path of this site like /new-page, or a full URL."
+msgstr "Путь этого сайта, например /new-page, или полный URL."
+
+msgid "Hide from search engines"
+msgstr "Скрыть от поисковых систем"
+
+msgid "Sends noindex, nofollow, as search engines expect for sponsored links."
+msgstr "Отправляет noindex, nofollow, как ожидают поисковые системы для спонсорских ссылок."
+
+msgid "Note"
+msgstr "Примечание"
+
+msgid "Active"
+msgstr "Активно"
+
+msgid "End after a date or a number of clicks"
+msgstr "Завершить после даты или числа кликов"
+
+msgid "Rotate between several targets"
+msgstr "Чередовать несколько целей"
+
+msgid "Show advanced options"
+msgstr "Показать дополнительные параметры"
+
+msgid "Query string"
+msgstr "Строка запроса"
+
+msgid "Ignore upper and lower case"
+msgstr "Не учитывать регистр"
+
+msgid "Ignore a trailing slash"
+msgstr "Игнорировать завершающую косую черту"
+
+msgid "Active from"
+msgstr "Активно с"
+
+msgid "All conditions must apply. Without conditions the redirect always runs."
+msgstr "Должны выполняться все условия. Без условий перенаправление срабатывает всегда."
+
+msgid "Condition"
+msgstr "Условие"
+
+msgid "Operator"
+msgstr "Оператор"
+
+msgid "Value"
+msgstr "Значение"
+
+msgid "Remove condition"
+msgstr "Удалить условие"
+
+msgid "Add condition"
+msgstr "Добавить условие"
+
+msgid "The browser could not create the image. Download the SVG instead."
+msgstr "Браузеру не удалось создать изображение. Скачайте вместо него SVG."
+
+msgid "QR code"
+msgstr "QR-код"
+
+msgid "This short link is too long for a QR code. Choose a shorter name for it."
+msgstr "Эта короткая ссылка слишком длинная для QR-кода. Выберите для неё название покороче."
+
+#. translators: %s: short link URL
+#, js-format
+msgid "QR code for %s"
+msgstr "QR-код для %s"
+
+msgid "Scanning it opens the short link, so every scan counts as a click. SVG stays sharp at any print size."
+msgstr "Сканирование открывает короткую ссылку, поэтому каждое сканирование считается кликом. SVG остаётся чётким при любом размере печати."
+
+msgid "File format"
+msgstr "Формат файла"
+
+msgid "Download QR code"
+msgstr "Скачать QR-код"
+
+msgid "Apache (.htaccess)"
+msgstr "Apache (.htaccess)"
+
+msgid "Nginx"
+msgstr "Nginx"
+
+msgid "Rules copied."
+msgstr "Правила скопированы."
+
+msgid "The browser did not allow copying. Select the rules and copy them by hand."
+msgstr "Браузер не разрешил копирование. Выделите правила и скопируйте их вручную."
+
+msgid "Export for the web server"
+msgstr "Экспорт для веб-сервера"
+
+msgid "The web server answers these redirects before WordPress starts. Each rule answers like Fair Redirect; what a web server cannot answer the same way is left out."
+msgstr "Веб-сервер отвечает на эти перенаправления до запуска WordPress. Каждое правило отвечает так же, как Fair Redirect; то, на что веб-сервер не может ответить так же, пропускается."
+
+msgid "Web server"
+msgstr "Веб-сервер"
+
+#. translators: %s: number of rules
+#, js-format
+msgid "%s rule."
+msgid_plural "%s rules."
+msgstr[0] "%s правило."
+msgstr[1] "%s правила."
+msgstr[2] "%s правил."
+
+msgid "Paste them into the server block of the site, above its location blocks, and reload Nginx."
+msgstr "Вставьте их в блок server сайта выше блоков location и перезагрузите Nginx."
+
+msgid "Paste them into the .htaccess file in the folder of the site, above \"# BEGIN WordPress\"."
+msgstr "Вставьте их в файл .htaccess в папке сайта выше «# BEGIN WordPress»."
+
+#. translators: %s: number of redirects
+#, js-format
+msgid "%s redirect is left out"
+msgid_plural "%s redirects are left out"
+msgstr[0] "%s перенаправление пропускается"
+msgstr[1] "%s перенаправления пропускаются"
+msgstr[2] "%s перенаправлений пропускаются"
+
+msgid "Rules"
+msgstr "Правила"
+
+msgid "Download file"
+msgstr "Скачать файл"
+
+msgid "Copy rules"
+msgstr "Копировать правила"
+
+msgid "Target does not answer"
+msgstr "Цель не отвечает"
+
+#. translators: %d: HTTP status code, such as 404
+#, js-format
+msgid "Target fails (%d)"
+msgstr "Ошибка цели (%d)"
+
+#. translators: %d: number of short links
+#, js-format
+msgid "%d short link turned on."
+msgid_plural "%d short links turned on."
+msgstr[0] "Включена %d короткая ссылка."
+msgstr[1] "Включено %d короткие ссылки."
+msgstr[2] "Включено %d коротких ссылок."
+
+#. translators: %d: number of short links
+#, js-format
+msgid "%d short link turned off."
+msgid_plural "%d short links turned off."
+msgstr[0] "Отключена %d короткая ссылка."
+msgstr[1] "Отключено %d короткие ссылки."
+msgstr[2] "Отключено %d коротких ссылок."
+
+#. translators: %d: number of redirects
+#, js-format
+msgid "%d redirect turned on."
+msgid_plural "%d redirects turned on."
+msgstr[0] "Включено %d перенаправление."
+msgstr[1] "Включено %d перенаправления."
+msgstr[2] "Включено %d перенаправлений."
+
+#. translators: %d: number of redirects
+#, js-format
+msgid "%d redirect turned off."
+msgid_plural "%d redirects turned off."
+msgstr[0] "Отключено %d перенаправление."
+msgstr[1] "Отключено %d перенаправления."
+msgstr[2] "Отключено %d перенаправлений."
+
+#. translators: 1: number of short links, 2: group name
+#, js-format
+msgid "%1$d short link moved to %2$s."
+msgid_plural "%1$d short links moved to %2$s."
+msgstr[0] "Перемещена %1$d короткая ссылка в %2$s."
+msgstr[1] "Перемещено %1$d короткие ссылки в %2$s."
+msgstr[2] "Перемещено %1$d коротких ссылок в %2$s."
+
+#. translators: 1: number of redirects, 2: group name
+#, js-format
+msgid "%1$d redirect moved to %2$s."
+msgid_plural "%1$d redirects moved to %2$s."
+msgstr[0] "Перемещено %1$d перенаправление в %2$s."
+msgstr[1] "Перемещено %1$d перенаправления в %2$s."
+msgstr[2] "Перемещено %1$d перенаправлений в %2$s."
+
+#. translators: %d: number of short links
+#, js-format
+msgid "%d short link taken out of its group."
+msgid_plural "%d short links taken out of their groups."
+msgstr[0] "Убрана из группы %d короткая ссылка."
+msgstr[1] "Убрано из групп %d короткие ссылки."
+msgstr[2] "Убрано из групп %d коротких ссылок."
+
+#. translators: %d: number of redirects
+#, js-format
+msgid "%d redirect taken out of its group."
+msgid_plural "%d redirects taken out of their groups."
+msgstr[0] "Убрано из группы %d перенаправление."
+msgstr[1] "Убрано из групп %d перенаправления."
+msgstr[2] "Убрано из групп %d перенаправлений."
+
+msgid "Link copied."
+msgstr "Ссылка скопирована."
+
+#. translators: %s: the full short link URL
+#, js-format
+msgid "Copying is not possible here. Select the link and copy it: %s"
+msgstr "Здесь нельзя скопировать. Выделите ссылку и скопируйте её: %s"
+
+msgid "Short link saved."
+msgstr "Короткая ссылка сохранена."
+
+msgid "Redirect saved."
+msgstr "Перенаправление сохранено."
+
+msgid "Short link created."
+msgstr "Короткая ссылка создана."
+
+msgid "Copy"
+msgstr "Копировать"
+
+msgid "New"
+msgstr "Новое"
+
+msgid "Clicks in total"
+msgstr "Всего кликов"
+
+msgid "Hits in total"
+msgstr "Всего обращений"
+
+msgid "Last click"
+msgstr "Последний клик"
+
+msgid "Last hit"
+msgstr "Последнее обращение"
+
+msgid "Target fails"
+msgstr "Ошибка цели"
+
+msgid "Ended"
+msgstr "Завершено"
+
+msgid "Off"
+msgstr "Выкл."
+
+msgid "Ended, to fallback"
+msgstr "Завершено, на запасной URL"
+
+msgid "Origin"
+msgstr "Происхождение"
+
+#. translators: %d: number of short links
+#, js-format
+msgid "Delete %d short link?"
+msgid_plural "Delete %d short links?"
+msgstr[0] "Удалить %d короткую ссылку?"
+msgstr[1] "Удалить %d короткие ссылки?"
+msgstr[2] "Удалить %d коротких ссылок?"
+
+#. translators: %d: number of redirects
+#, js-format
+msgid "Delete %d redirect?"
+msgid_plural "Delete %d redirects?"
+msgstr[0] "Удалить %d перенаправление?"
+msgstr[1] "Удалить %d перенаправления?"
+msgstr[2] "Удалить %d перенаправлений?"
+
+msgid "The URLs stop redirecting and their statistics are deleted. Export first if you may need them again."
+msgstr "URL перестанут перенаправлять, а их статистика будет удалена. Если она может понадобиться, сначала выполните экспорт."
+
+msgid "Delete short link"
+msgid_plural "Delete short links"
+msgstr[0] "Удалить короткую ссылку"
+msgstr[1] "Удалить короткие ссылки"
+msgstr[2] "Удалить короткие ссылки"
+
+msgid "Delete redirect"
+msgid_plural "Delete redirects"
+msgstr[0] "Удалить перенаправление"
+msgstr[1] "Удалить перенаправления"
+msgstr[2] "Удалить перенаправления"
+
+#. translators: %d: number of short links
+#, js-format
+msgid "%d short link deleted."
+msgid_plural "%d short links deleted."
+msgstr[0] "Удалена %d короткая ссылка."
+msgstr[1] "Удалено %d короткие ссылки."
+msgstr[2] "Удалено %d коротких ссылок."
+
+#. translators: %d: number of redirects
+#, js-format
+msgid "%d redirect deleted."
+msgid_plural "%d redirects deleted."
+msgstr[0] "Удалено %d перенаправление."
+msgstr[1] "Удалено %d перенаправления."
+msgstr[2] "Удалено %d перенаправлений."
+
+msgid "Edit and statistics"
+msgstr "Изменить и статистика"
+
+msgid "Edit"
+msgstr "Изменить"
+
+msgid "Copy link"
+msgstr "Копировать ссылку"
+
+msgid "Duplicate"
+msgstr "Дублировать"
+
+msgid "Move to group"
+msgstr "Переместить в группу"
+
+msgid "Turn on"
+msgstr "Включить"
+
+msgid "Turn off"
+msgstr "Отключить"
+
+#. translators: %s: example short link
+#, js-format
+msgid "Short, memorable links like %s that send visitors on and count every click."
+msgstr "Короткие, запоминающиеся ссылки вроде %s, которые перенаправляют посетителей и считают каждый клик."
+
+msgid "Old URLs that send visitors and search engines to a new address."
+msgstr "Старые URL, которые отправляют посетителей и поисковые системы на новый адрес."
+
+msgid "Quick add"
+msgstr "Быстро добавить"
+
+msgid "No short links yet"
+msgstr "Коротких ссылок пока нет"
+
+msgid "No redirects yet"
+msgstr "Перенаправлений пока нет"
+
+msgid "Short links make long or affiliate URLs easy to share, and show how often they were clicked."
+msgstr "Короткие ссылки позволяют легко делиться длинными или партнёрскими URL и показывают, сколько раз по ним нажимали."
+
+msgid "Redirects send visitors from an old URL to a new one. Create one, or import them from another plugin."
+msgstr "Перенаправления отправляют посетителей со старого URL на новый. Создайте перенаправление или импортируйте их из другого плагина."
+
+#. translators: %d: number of short links
+#, js-format
+msgid "Move %d short link to a group"
+msgid_plural "Move %d short links to a group"
+msgstr[0] "Переместить %d короткую ссылку в группу"
+msgstr[1] "Переместить %d короткие ссылки в группу"
+msgstr[2] "Переместить %d коротких ссылок в группу"
+
+#. translators: %d: number of redirects
+#, js-format
+msgid "Move %d redirect to a group"
+msgid_plural "Move %d redirects to a group"
+msgstr[0] "Переместить %d перенаправление в группу"
+msgstr[1] "Переместить %d перенаправления в группу"
+msgstr[2] "Переместить %d перенаправлений в группу"
+
+msgid "Choose a group or type a new name. Leave it empty to take them out of their group."
+msgstr "Выберите группу или введите новое название. Оставьте поле пустым, чтобы убрать их из группы."
+
+#. translators: 1: plugin name, 2: number of redirects
+#, js-format
+msgid "%1$s still redirects %2$s URL"
+msgid_plural "%1$s still redirects %2$s URLs"
+msgstr[0] "%1$s всё ещё перенаправляет %2$s URL"
+msgstr[1] "%1$s всё ещё перенаправляет %2$s URL"
+msgstr[2] "%1$s всё ещё перенаправляет %2$s URL"
+
+#. translators: %s: plugin name
+#, js-format
+msgid "While %s is on, it can answer these URLs before Fair Redirect, and the statistics here do not count them."
+msgstr "Пока %s включён, он может отвечать на эти URL раньше Fair Redirect, и здешняя статистика их не учитывает."
+
+#. translators: %s: plugin name
+#, js-format
+msgid "Open %s"
+msgstr "Открыть %s"
+
+msgid "Plugins"
+msgstr "Плагины"
+
+msgid "I turned these redirects off"
+msgstr "Я отключил эти перенаправления"
+
+#. translators: %d: line number
+#, js-format
+msgid "A quote on line %d is never closed. Fix the file and try again."
+msgstr "Кавычка в строке %d не закрыта. Исправьте файл и попробуйте ещё раз."
+
+msgid "The file is empty."
+msgstr "Файл пуст."
+
+msgid "Will be imported"
+msgstr "Будет импортировано"
+
+msgid "Imported"
+msgstr "Импортировано"
+
+msgid "Already present"
+msgstr "Уже есть"
+
+msgid "Skipped"
+msgstr "Пропущено"
+
+msgid "Left out by you"
+msgstr "Исключено вами"
+
+#. translators: %s: number of new redirects
+#, js-format
+msgid "Choose all %s new"
+msgstr "Выбрать все новые: %s"
+
+msgid "Choose none"
+msgstr "Снять выбор"
+
+msgid "Import"
+msgstr "Импортировать"
+
+msgid "No redirects in this source"
+msgstr "В этом источнике нет перенаправлений"
+
+msgid "The other plugin has no redirects to import, only its 404 log."
+msgstr "У другого плагина нет перенаправлений для импорта, только журнал 404."
+
+#. translators: %s: plugin name
+#, js-format
+msgid "Import from %s"
+msgstr "Импорт из %s"
+
+msgid "Checking what can be imported. Nothing is changed yet."
+msgstr "Проверяем, что можно импортировать. Пока ничего не меняется."
+
+msgid "Importing. Keep this window open until it is done."
+msgstr "Идёт импорт. Не закрывайте это окно, пока он не закончится."
+
+#. translators: 1: processed, 2: total
+#, js-format
+msgid "%1$s of %2$s"
+msgstr "%1$s из %2$s"
+
+msgid "Starting…"
+msgstr "Запуск…"
+
+msgid "This is what the import will do. The data of the other plugin stays as it is."
+msgstr "Вот что сделает импорт. Данные другого плагина останутся без изменений."
+
+msgid "Nothing new to import: every redirect is already present or cannot be imported."
+msgstr "Нового для импорта нет: каждое перенаправление уже есть или не может быть импортировано."
+
+#. translators: %s: number of 404 URLs
+#, js-format
+msgid "%s logged 404 URL comes along. Importing it again does not count its hits twice."
+msgid_plural "%s logged 404 URLs come along. Importing them again does not count their hits twice."
+msgstr[0] "Также переносится %s записанный URL 404. Повторный импорт не учтёт его обращения дважды."
+msgstr[1] "Также переносятся %s записанных URL 404. Повторный импорт не учтёт их обращения дважды."
+msgstr[2] "Также переносятся %s записанных URL 404. Повторный импорт не учтёт их обращения дважды."
+
+msgid "Chosen"
+msgstr "Выбрано"
+
+#. translators: %s: number of redirects
+#, js-format
+msgid "%s redirect imported."
+msgid_plural "%s redirects imported."
+msgstr[0] "Импортировано %s перенаправление."
+msgstr[1] "Импортировано %s перенаправления."
+msgstr[2] "Импортировано %s перенаправлений."
+
+#. translators: %s: number of 404 URLs
+#, js-format
+msgid "%s URL added to the 404 log."
+msgid_plural "%s URLs added to the 404 log."
+msgstr[0] "%s URL добавлен в журнал 404."
+msgstr[1] "%s URL добавлены в журнал 404."
+msgstr[2] "%s URL добавлены в журнал 404."
+
+msgid "The import stopped."
+msgstr "Импорт прерван."
+
+msgid "Import the 404 log"
+msgstr "Импортировать журнал 404"
+
+#. translators: %s: number of chosen redirects
+#, js-format
+msgid "Import %s redirect"
+msgid_plural "Import %s redirects"
+msgstr[0] "Импортировать %s перенаправление"
+msgstr[1] "Импортировать %s перенаправления"
+msgstr[2] "Импортировать %s перенаправлений"
+
+msgid "Show redirects"
+msgstr "Показать перенаправления"
+
+#. translators: %s: number of redirects
+#, js-format
+msgid "%s redirect"
+msgid_plural "%s redirects"
+msgstr[0] "%s перенаправление"
+msgstr[1] "%s перенаправления"
+msgstr[2] "%s перенаправлений"
+
+#. translators: %s: number of logged 404 URLs
+#, js-format
+msgid "%s logged 404 URL"
+msgid_plural "%s logged 404 URLs"
+msgstr[0] "%s записанный URL 404"
+msgstr[1] "%s записанных URL 404"
+msgstr[2] "%s записанных URL 404"
+
+#. translators: %s: number of imported redirects
+#, js-format
+msgid "%s imported"
+msgstr "Импортировано: %s"
+
+msgid "Deletes its data when it is deleted. Import first."
+msgstr "Удаляет свои данные при удалении. Сначала выполните импорт."
+
+msgid "Import again"
+msgstr "Импортировать снова"
+
+msgid "Undo import"
+msgstr "Отменить импорт"
+
+#. translators: %s: plugin name
+#, js-format
+msgid "Undo the import from %s?"
+msgstr "Отменить импорт из %s?"
+
+#. translators: %s: number of redirects
+#, js-format
+msgid "Deletes the %s redirects this import created, with their statistics. The data of the other plugin stays as it is."
+msgstr "Удаляет перенаправления, созданные этим импортом (%s), вместе с их статистикой. Данные другого плагина останутся без изменений."
+
+msgid "The file is larger than 20 MB. Split it into smaller files."
+msgstr "Файл больше 20 МБ. Разделите его на файлы поменьше."
+
+msgid "The file is not valid JSON. Use a file exported by Fair Redirect."
+msgstr "Файл не является корректным JSON. Используйте файл, экспортированный из Fair Redirect."
+
+msgid "Import from file"
+msgstr "Импорт из файла"
+
+msgid "CSV with a header row (source, target, status_code and the other columns of the export) or a JSON export of Fair Redirect."
+msgstr "CSV со строкой заголовков (source, target, status_code и другие столбцы экспорта) или экспорт JSON из Fair Redirect."
+
+msgid "Drop a CSV or JSON file here"
+msgstr "Перетащите сюда файл CSV или JSON"
+
+msgid "Nothing is imported before you confirm."
+msgstr "Ничего не импортируется до вашего подтверждения."
+
+msgid "Show short links"
+msgstr "Показать короткие ссылки"
+
+#. translators: %s: file name
+#, js-format
+msgid "Undo the import of %s?"
+msgstr "Отменить импорт %s?"
+
+#. translators: %s: number of redirects
+#, js-format
+msgid "Deletes the %s redirect this import created, with its statistics. Earlier imports stay."
+msgid_plural "Deletes the %s redirects this import created, with their statistics. Earlier imports stay."
+msgstr[0] "Удаляет перенаправления, созданные этим импортом (%s), вместе с их статистикой. Предыдущие импорты остаются."
+msgstr[1] "Удаляет перенаправления, созданные этим импортом (%s), вместе с их статистикой. Предыдущие импорты остаются."
+msgstr[2] "Удаляет перенаправления, созданные этим импортом (%s), вместе с их статистикой. Предыдущие импорты остаются."
+
+#. translators: %s: number of redirects
+#, js-format
+msgid "%s imported redirect deleted."
+msgid_plural "%s imported redirects deleted."
+msgstr[0] "Удалено %s импортированное перенаправление."
+msgstr[1] "Удалено %s импортированных перенаправления."
+msgstr[2] "Удалено %s импортированных перенаправлений."
+
+#. translators: %s: number of redirects
+#, js-format
+msgid "Import %s redirects"
+msgstr "Импортировать перенаправления: %s"
+
+msgid "CSV"
+msgstr "CSV"
+
+msgid "JSON"
+msgstr "JSON"
+
+#. translators: 1: exported, 2: left out
+#, js-format
+msgid "%1$s redirects exported. %2$s were left out; the top of the file says which and why."
+msgstr "Экспортировано перенаправлений: %1$s. Пропущено: %2$s; какие и почему, указано в начале файла."
+
+#. translators: %s: number of redirects
+#, js-format
+msgid "%s redirects exported."
+msgstr "Экспортировано перенаправлений: %s."
+
+msgid "Export"
+msgstr "Экспорт"
+
+msgid "CSV and JSON keep every field and import again on another site. The server formats run the redirects in the web server, before WordPress."
+msgstr "CSV и JSON сохраняют все поля и снова импортируются на другом сайте. В серверных форматах перенаправления выполняет веб-сервер, ещё до WordPress."
+
+msgid "No redirects of another plugin were found on this site. If you used one before, its data may already be deleted; import its export file below."
+msgstr "Перенаправлений другого плагина на этом сайте не найдено. Если вы раньше им пользовались, его данные, возможно, уже удалены; импортируйте ниже его файл экспорта."
+
+msgid "Import from plugins"
+msgstr "Импорт из плагинов"
+
+msgid "Fair Redirect reads the data of the other plugin and never changes it, so you can compare first. The other plugin may stay active until you are done."
+msgstr "Fair Redirect читает данные другого плагина и никогда их не меняет, поэтому сначала можно сравнить. Другой плагин может оставаться активным, пока вы не закончите."
+
+msgid "Hide supported plugins"
+msgstr "Скрыть поддерживаемые плагины"
+
+msgid "Show supported plugins"
+msgstr "Показать поддерживаемые плагины"
+
+msgid "Scanned every week"
+msgstr "Сканируется каждую неделю"
+
+msgid "The weekly scan is off"
+msgstr "Еженедельное сканирование выключено"
+
+msgid "What Fair Redirect watches on this site: redirects, 404 errors, broken links and short links. Each number opens its tab."
+msgstr "Что Fair Redirect отслеживает на этом сайте: перенаправления, ошибки 404, битые ссылки и короткие ссылки. Каждое число открывает свою вкладку."
+
+msgid "Send an old URL to a new one. When the URL of a post or page changes, Fair Redirect adds the redirect itself."
+msgstr "Перенаправьте старый URL на новый. Когда меняется URL записи или страницы, Fair Redirect сам добавляет перенаправление."
+
+msgid "URLs visitors did not find. Turn one into a redirect with one click."
+msgstr "URL, которые посетители не нашли. Превратите любой из них в перенаправление одним щелчком."
+
+msgid "Short links that count every click. The statistics show which pages the clicks come from."
+msgstr "Короткие ссылки, которые считают каждый щелчок. Статистика показывает, с каких страниц приходят щелчки."
+
+msgid "Import redirects from another plugin, export them for the web server, or find out why a URL redirects."
+msgstr "Импортируйте перенаправления из другого плагина, экспортируйте их для веб-сервера или выясните, почему URL перенаправляет."
+
+#. translators: %d: minutes left
+#, js-format
+msgid "Redirects are being traced, %d minute left."
+msgid_plural "Redirects are being traced, %d minutes left."
+msgstr[0] "Идёт отслеживание перенаправлений, осталась %d минута."
+msgstr[1] "Идёт отслеживание перенаправлений, осталось %d минуты."
+msgstr[2] "Идёт отслеживание перенаправлений, осталось %d минут."
+
+msgid "Every redirect of the site is recorded with the code that sent it. The trace ends by itself."
+msgstr "Каждое перенаправление сайта записывается вместе с кодом, который его отправил. Отслеживание закончится само."
+
+#. translators: %d: number of redirects
+#, js-format
+msgid "%d redirect needs attention: a loop, a chain, a missing target, an ended schedule or a hidden page."
+msgid_plural "%d redirects need attention: loops, chains, missing targets, ended schedules or hidden pages."
+msgstr[0] "%d перенаправление требует внимания: цикл, цепочка, отсутствующая цель, закончившееся расписание или скрытая страница."
+msgstr[1] "%d перенаправления требуют внимания: циклы, цепочки, отсутствующие цели, закончившиеся расписания или скрытые страницы."
+msgstr[2] "%d перенаправлений требуют внимания: циклы, цепочки, отсутствующие цели, закончившиеся расписания или скрытые страницы."
+
+msgid "Open health check"
+msgstr "Открыть проверку состояния"
+
+msgid "No redirects yet."
+msgstr "Перенаправлений пока нет."
+
+msgid "Create the first redirect, or import the redirects of the plugin you used before."
+msgstr "Создайте первое перенаправление или импортируйте перенаправления плагина, которым пользовались раньше."
+
+#. translators: %s: number of redirects that are off
+#, js-format
+msgid "%s turned off"
+msgstr "Отключено: %s"
+
+msgid "All active"
+msgstr "Все активны"
+
+msgid "Open 404 errors"
+msgstr "Открытые ошибки 404"
+
+#. translators: %s: number of fixed 404 errors
+#, js-format
+msgid "%s fixed"
+msgstr "Исправлено: %s"
+
+msgid "The log is off"
+msgstr "Журнал выключен"
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "%s click in 30 days"
+msgid_plural "%s clicks in 30 days"
+msgstr[0] "%s клик за 30 дней"
+msgstr[1] "%s клика за 30 дней"
+msgstr[2] "%s кликов за 30 дней"
+
+msgid "Counting is off"
+msgstr "Подсчёт выключен"
+
+#. translators: 1: number of hits, 2: percent mobile, 3: percent bots
+#, js-format
+msgid "%1$s hit in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
+msgid_plural "%1$s hits in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
+msgstr[0] "%1$s обращение за 30 дней, %2$s %% мобильные, %3$s %% боты. Перенаправления и короткие ссылки вместе, подсчёт без IP-адресов и cookie."
+msgstr[1] "%1$s обращения за 30 дней, %2$s %% мобильные, %3$s %% боты. Перенаправления и короткие ссылки вместе, подсчёт без IP-адресов и cookie."
+msgstr[2] "%1$s обращений за 30 дней, %2$s %% мобильные, %3$s %% боты. Перенаправления и короткие ссылки вместе, подсчёт без IP-адресов и cookie."
+
+msgid "Most used in 30 days"
+msgstr "Самые используемые за 30 дней"
+
+msgid "The redirects and short links with the most hits."
+msgstr "Перенаправления и короткие ссылки с наибольшим числом обращений."
+
+msgid "The statistics could not be loaded."
+msgstr "Не удалось загрузить статистику."
+
+msgid "Last 90 days"
+msgstr "Последние 90 дней"
+
+msgid "Last month"
+msgstr "Прошлый месяц"
+
+msgid "Custom range"
+msgstr "Свой период"
+
+msgid "Period"
+msgstr "Период"
+
+msgid "All groups"
+msgstr "Все группы"
+
+#. translators: %s: short link or redirect source
+#, js-format
+msgid "Showing only %s."
+msgstr "Только %s."
+
+msgid "Show all short links"
+msgstr "Показать все короткие ссылки"
+
+msgid "Show all redirects"
+msgstr "Показать все перенаправления"
+
+msgid "Statistics are turned off, so nothing new is counted. Turn them on under Settings, Statistics."
+msgstr "Статистика выключена, поэтому ничего нового не считается. Включите её в разделе Настройки, Статистика."
+
+msgid "Short links used"
+msgstr "Использованные короткие ссылки"
+
+msgid "Redirects used"
+msgstr "Использованные перенаправления"
+
+#. translators: %s: number of links
+#, js-format
+msgid "of %s"
+msgstr "из %s"
+
+#. translators: %d: days the statistics are kept
+#, js-format
+msgid "Statistics are kept for %d day; earlier days show no numbers."
+msgid_plural "Statistics are kept for %d days; earlier days show no numbers."
+msgstr[0] "Статистика хранится %d день; более ранние дни не показывают чисел."
+msgstr[1] "Статистика хранится %d дня; более ранние дни не показывают чисел."
+msgstr[2] "Статистика хранится %d дней; более ранние дни не показывают чисел."
+
+msgid "Their clicks show here once you create one."
+msgstr "Их клики появятся здесь, когда вы создадите первую."
+
+msgid "Their hits show here once you create one."
+msgstr "Их обращения появятся здесь, когда вы создадите первое."
+
+msgid "Clicks per target"
+msgstr "Клики по целям"
+
+msgid "Counted since the short link rotates, not per day."
+msgstr "Считается с начала ротации короткой ссылки, не по дням."
+
+msgid "Devices"
+msgstr "Устройства"
+
+msgid "Browsers"
+msgstr "Браузеры"
+
+msgid "Countries"
+msgstr "Страны"
+
+msgid "Countries show once a country source is chosen under Settings, Conditions."
+msgstr "Страны появятся, когда в разделе «Настройки», «Условия» будет выбран источник страны."
+
+msgid "Where visitors came from"
+msgstr "Откуда пришли посетители"
+
+msgid "Other pages"
+msgstr "Другие страницы"
+
+msgid "Direct or unknown"
+msgstr "Напрямую или неизвестно"
+
+msgid "No other site has linked here yet, or visitors came directly."
+msgstr "Сюда ещё не ссылался ни один другой сайт, или посетители пришли напрямую."
+
+msgid "Referring pages"
+msgstr "Ссылающиеся страницы"
+
+msgid "The pages visitors came from, without their query string. For other sites browsers often send only the domain. At most 200 pages per link are kept; more count as other pages."
+msgstr "Страницы, с которых пришли посетители, без параметров. Для других сайтов браузеры часто передают только домен. На ссылку хранится не более 200 страниц; остальные считаются другими страницами."
+
+msgid "No page has linked here in this period, or visitors came directly."
+msgstr "За этот период ни одна страница не ссылалась сюда, или посетители пришли напрямую."
+
+msgid "Page"
+msgstr "Страница"
+
+msgid "Site"
+msgstr "Сайт"
+
+msgid "Nothing counted in this period."
+msgstr "За этот период ничего не посчитано."
+
+msgid "Show"
+msgstr "Показать"
+
+msgid "Settings saved."
+msgstr "Настройки сохранены."
+
+#. translators: %s: prefix
+#, js-format
+msgid "The prefix /%s/ is the URL of a page of this site, so short links would hide it. The other settings were saved; choose another prefix."
+msgstr "Префикс /%s/ — это URL страницы этого сайта, и короткие ссылки скрыли бы её. Остальные настройки сохранены; выберите другой префикс."
+
+#. translators: 1: old prefix, 2: new prefix
+#, js-format
+msgid "Short links moved from /%1$s/ to /%2$s/ in the settings."
+msgstr "Короткие ссылки перенесены в настройках из /%1$s/ в /%2$s/."
+
+#. translators: 1: old prefix, 2: new prefix
+#, js-format
+msgid "Settings saved. Links with /%1$s/ now redirect to /%2$s/."
+msgstr "Настройки сохранены. Ссылки с /%1$s/ теперь перенаправляются на /%2$s/."
+
+#. translators: %s: error message
+#, js-format
+msgid "The short links moved, but the redirect for the old links was not created: %s"
+msgstr "Короткие ссылки перенесены, но перенаправление для старых ссылок не создано: %s"
+
+msgid "None, the country condition never applies"
+msgstr "Нет, условие страны никогда не срабатывает"
+
+msgid "GeoIP module of the web server"
+msgstr "Модуль GeoIP веб-сервера"
+
+msgid "The settings could not be loaded. Check your connection and try again."
+msgstr "Не удалось загрузить настройки. Проверьте подключение и попробуйте ещё раз."
+
+msgid "Not everything was saved."
+msgstr "Сохранено не всё."
+
+msgid "New redirects"
+msgstr "Новые перенаправления"
+
+msgid "Defaults for redirects you create. Each redirect can change them."
+msgstr "Значения по умолчанию для создаваемых перенаправлений. В каждом перенаправлении их можно изменить."
+
+msgid "301 tells search engines the move is permanent."
+msgstr "301 сообщает поисковым системам, что перемещение постоянное."
+
+msgid "/Old-Page and /old-page find the same redirect."
+msgstr "/Old-Page и /old-page находят одно и то же перенаправление."
+
+msgid "/old-page and /old-page/ find the same redirect."
+msgstr "/old-page и /old-page/ находят одно и то же перенаправление."
+
+msgid "Weekly checks"
+msgstr "Еженедельные проверки"
+
+msgid "Whether the URLs your redirects, short links and content lead to still answer."
+msgstr "Отвечают ли ещё URL, на которые ведут ваши перенаправления, короткие ссылки и содержимое."
+
+msgid "Check external targets every week"
+msgstr "Проверять внешние цели каждую неделю"
+
+msgid "Your server sends one request to each external target URL, without any visitor data. Targets that answer with an error show up in Tools, Health check. Off sends nothing; you can still check by hand there."
+msgstr "Ваш сервер отправляет по одному запросу на каждый внешний целевой URL, без данных посетителей. Цели, которые отвечают ошибкой, появляются в разделе «Инструменты», «Проверка состояния». В выключенном состоянии ничего не отправляется; проверить вручную там всё равно можно."
+
+msgid "Scan links every week"
+msgstr "Сканировать ссылки каждую неделю"
+
+msgid "Reads posts, pages and menus for links and images and checks where they lead. Broken links show up on the Broken links tab. Off, you can still scan by hand there."
+msgstr "Ищет ссылки и изображения в записях, страницах и меню и проверяет, куда они ведут. Битые ссылки появляются на вкладке «Битые ссылки». В выключенном состоянии сканировать вручную там всё равно можно."
+
+msgid "Also check links to other sites"
+msgstr "Проверять и ссылки на другие сайты"
+
+msgid "Slower: on every scan, weekly or by hand, your server sends one request to each linked site, without any visitor data."
+msgstr "Медленнее: при каждом сканировании, еженедельном или ручном, ваш сервер отправляет по одному запросу на каждый сайт из ссылок, без данных посетителей."
+
+msgid "What the conditions of redirects may read."
+msgstr "Что могут считывать условия перенаправлений."
+
+msgid "Country source"
+msgstr "Источник страны"
+
+msgid "Where the country condition reads the visitor’s country. Choose only what your host or CDN sets on every request: a visitor can send any other header."
+msgstr "Откуда условие страны берёт страну посетителя. Выбирайте только то, что ваш хостинг или CDN устанавливает в каждом запросе: любой другой заголовок посетитель может отправить сам."
+
+#. translators: %s: names of hosts or CDNs, separated by commas
+#, js-format
+msgid "Found on this request: %s."
+msgstr "Найдено в этом запросе: %s."
+
+msgid "This request carries no country from a host or CDN."
+msgstr "В этом запросе нет страны от хостинга или CDN."
+
+msgid "Automatic redirects"
+msgstr "Автоматические перенаправления"
+
+msgid "When the URL of published content changes, the old URL keeps working."
+msgstr "Когда меняется URL опубликованного содержимого, старый URL продолжает работать."
+
+msgid "Posts and pages"
+msgstr "Записи и страницы"
+
+msgid "Creates a redirect when the URL of a post, page or child page changes."
+msgstr "Создаёт перенаправление, когда меняется URL записи, страницы или дочерней страницы."
+
+msgid "Categories and tags"
+msgstr "Рубрики и метки"
+
+msgid "Creates a redirect when the URL of a category, tag or other term changes."
+msgstr "Создаёт перенаправление, когда меняется URL рубрики, метки или другого термина."
+
+msgid "Notice when content is removed"
+msgstr "Уведомление при удалении содержимого"
+
+msgid "Offers to redirect the URL of published content that goes to the trash."
+msgstr "Предлагает перенаправить URL опубликованного содержимого, которое перемещается в корзину."
+
+msgid "404 log"
+msgstr "Журнал 404"
+
+msgid "One entry per URL with a counter. IP addresses are never stored."
+msgstr "Одна запись на URL со счётчиком. IP-адреса никогда не сохраняются."
+
+msgid "Log 404 errors"
+msgstr "Записывать ошибки 404"
+
+msgid "Records URLs of this site that visitors did not find."
+msgstr "Записывает URL этого сайта, которые посетители не нашли."
+
+msgid "Keep the referring page"
+msgstr "Сохранять ссылающуюся страницу"
+
+msgid "Shows which page links to the missing URL."
+msgstr "Показывает, какая страница ссылается на отсутствующий URL."
+
+msgid "Keep the browser name"
+msgstr "Сохранять название браузера"
+
+msgid "Stores the user agent of the last visit. Off keeps less data."
+msgstr "Сохраняет user agent последнего посещения. В выключенном состоянии хранится меньше данных."
+
+msgid "Log bots too"
+msgstr "Записывать и ботов"
+
+msgid "Search engines and scripts also cause 404s; most sites leave them out."
+msgstr "Поисковые системы и скрипты тоже вызывают ошибки 404; большинство сайтов их не учитывает."
+
+msgid "Keep entries for (days)"
+msgstr "Хранить записи (дней)"
+
+msgid "Entries not seen for this long are removed every day."
+msgstr "Записи, которые не появлялись так долго, удаляются ежедневно."
+
+msgid "Entries at most"
+msgstr "Максимум записей"
+
+msgid "The oldest entries above this number are removed every day."
+msgstr "Самые старые записи сверх этого числа удаляются ежедневно."
+
+msgid "Paths to leave out"
+msgstr "Исключаемые пути"
+
+msgid "One path per line. A path also covers everything below it; * stands for any text."
+msgstr "Один путь в строке. Путь охватывает и всё, что ниже него; * означает любой текст."
+
+msgid "Links like example.com/go/partner that count every click."
+msgstr "Ссылки вроде example.com/go/partner, которые считают каждый клик."
+
+msgid "Prefix"
+msgstr "Префикс"
+
+#. translators: %s: example URL
+#, js-format
+msgid "Short links start with %s. Changing it moves every short link."
+msgstr "Короткие ссылки начинаются с %s. Изменение переносит все короткие ссылки."
+
+msgid "307 lets you change the target later without search engines keeping the old one."
+msgstr "С 307 цель можно позже изменить, и поисковые системы не сохранят старую."
+
+msgid "Status code of short links"
+msgstr "Код состояния коротких ссылок"
+
+msgid "Mark inserted links as sponsored"
+msgstr "Отмечать вставленные ссылки как спонсорские"
+
+msgid "Short links you insert with the Short link button of the block editor get rel=\"sponsored\", as search engines ask for paid and affiliate links. You can change it per link there."
+msgstr "Короткие ссылки, вставленные кнопкой «Короткая ссылка» в редакторе блоков, получают rel=\"sponsored\", как требуют поисковые системы для платных и партнёрских ссылок. Там же это можно изменить для каждой ссылки."
+
+msgid "Counted per day without IP addresses or cookies, so no consent banner is needed."
+msgstr "Подсчёт по дням без IP-адресов и cookie, поэтому баннер согласия не нужен."
+
+msgid "Count hits"
+msgstr "Считать обращения"
+
+msgid "Counts how often each redirect and short link is used."
+msgstr "Считает, как часто используется каждое перенаправление и каждая короткая ссылка."
+
+msgid "Keep statistics for (days)"
+msgstr "Хранить статистику (дней)"
+
+msgid "Older days are removed every day. The total per redirect stays."
+msgstr "Более старые дни удаляются ежедневно. Итог по каждому перенаправлению сохраняется."
+
+msgid "Access"
+msgstr "Доступ"
+
+msgid "Administrators can always manage redirects. The settings stay with administrators."
+msgstr "Администраторы всегда могут управлять перенаправлениями. Настройки остаются за администраторами."
+
+msgid "Roles that may manage redirects"
+msgstr "Роли, которым можно управлять перенаправлениями"
+
+msgid "Administrator"
+msgstr "Администратор"
+
+msgid "System information"
+msgstr "Информация о системе"
+
+msgid "Copy it into a support request. It holds no passwords and no personal data."
+msgstr "Скопируйте её в запрос в поддержку. В ней нет паролей и персональных данных."
+
+msgid "While Fair Redirect is deactivated, its redirects and short links do not work. To keep them without the plugin, export them for your web server under Tools, Export."
+msgstr "Пока Fair Redirect деактивирован, его перенаправления и короткие ссылки не работают. Чтобы сохранить их без плагина, экспортируйте их для веб-сервера в разделе «Инструменты», «Экспорт»."
+
+msgid "Delete data when the plugin is deleted"
+msgstr "Удалять данные при удалении плагина"
+
+msgid "On, deleting Fair Redirect removes its redirects, short links, 404 log, statistics and settings; off keeps them for a reinstall."
+msgstr "Если включено, удаление Fair Redirect удаляет его перенаправления, короткие ссылки, журнал 404, статистику и настройки; если выключено, они сохраняются для повторной установки."
+
+msgid "Clear the 404 log"
+msgstr "Очистить журнал 404"
+
+msgid "Deletes every entry of the 404 log. Redirects stay."
+msgstr "Удаляет все записи журнала 404. Перенаправления сохраняются."
+
+msgid "Every 404 entry is deleted, including ignored and fixed ones."
+msgstr "Удаляются все записи 404, включая игнорируемые и исправленные."
+
+#. translators: a short word the user types to confirm; in the same case as the English source (lowercase)
+msgid "clear"
+msgstr "очистить"
+
+msgid "Delete all statistics"
+msgstr "Удалить всю статистику"
+
+msgid "Resets the counters of every redirect and short link."
+msgstr "Сбрасывает счётчики всех перенаправлений и коротких ссылок."
+
+msgid "Delete statistics"
+msgstr "Удалить статистику"
+
+msgid "Clicks per day, referring domains and every counter are deleted."
+msgstr "Клики по дням, ссылающиеся домены и все счётчики будут удалены."
+
+#. translators: a short word the user types to confirm; in the same case as the English source (lowercase)
+msgid "delete"
+msgstr "удалить"
+
+#. translators: %s: new prefix
+#, js-format
+msgid "Move short links to /%s/?"
+msgstr "Перенести короткие ссылки в /%s/?"
+
+#. translators: 1: number of short links, 2: old prefix, 3: new prefix
+#, js-format
+msgid "%1$d short link moves from /%2$s/ to /%3$s/. Printed QR codes, posts and shared links still use /%2$s/."
+msgid_plural "%1$d short links move from /%2$s/ to /%3$s/. Printed QR codes, posts and shared links still use /%2$s/."
+msgstr[0] "%1$d короткая ссылка переходит из /%2$s/ в /%3$s/. Напечатанные QR-коды, записи и отправленные ссылки по-прежнему используют /%2$s/."
+msgstr[1] "%1$d короткие ссылки переходят из /%2$s/ в /%3$s/. Напечатанные QR-коды, записи и отправленные ссылки по-прежнему используют /%2$s/."
+msgstr[2] "%1$d коротких ссылок переходят из /%2$s/ в /%3$s/. Напечатанные QR-коды, записи и отправленные ссылки по-прежнему используют /%2$s/."
+
+#. translators: 1: old prefix, 2: new prefix
+#, js-format
+msgid "Every short link moves from /%1$s/ to /%2$s/. Printed QR codes, posts and shared links still use /%1$s/."
+msgstr "Все короткие ссылки переходят из /%1$s/ в /%2$s/. Напечатанные QR-коды, записи и отправленные ссылки по-прежнему используют /%1$s/."
+
+msgid "Move short links"
+msgstr "Перенести короткие ссылки"
+
+#. translators: 1: old prefix, 2: new prefix
+#, js-format
+msgid "Redirect links with /%1$s/ to /%2$s/"
+msgstr "Перенаправлять ссылки с /%1$s/ на /%2$s/"
+
+msgid "One redirect in the Redirects list keeps the old links working."
+msgstr "Одно перенаправление в списке перенаправлений сохраняет работу старых ссылок."
+
+#. translators: %s: old prefix
+#, js-format
+msgid "Links with /%s/ stop working and end on a 404 page."
+msgstr "Ссылки с /%s/ перестают работать и ведут на страницу 404."
+
+msgid "Delete all data with the plugin?"
+msgstr "Удалить все данные вместе с плагином?"
+
+msgid "When you delete Fair Redirect on the Plugins screen, its redirects, short links, 404 log, statistics and settings are removed for good. This takes effect when you save the settings."
+msgstr "Когда вы удалите Fair Redirect на экране «Плагины», его перенаправления, короткие ссылки, журнал 404, статистика и настройки будут удалены безвозвратно. Это вступит в силу, когда вы сохраните настройки."
+
+msgid "Turn on deletion"
+msgstr "Включить удаление"
+
+msgid "Redirects old URLs to new ones, shortens links and shows which URLs end in a 404 error."
+msgstr "Перенаправляет старые URL на новые, сокращает ссылки и показывает, какие URL заканчиваются ошибкой 404."
+
+msgid "Documentation"
+msgstr "Документация"
+
+msgid "Support"
+msgstr "Поддержка"
+
+#. translators: %d: minutes left
+#, js-format
+msgid "Tracing redirects, %d min"
+msgstr "Отслеживание перенаправлений, %d мин."

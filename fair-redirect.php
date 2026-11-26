@@ -144,6 +144,24 @@ function fair_redirect_register_menu( string $menu_title, string $icon, array $p
 			return $parent === $page && isset( $tabs[ $tab ] ) ? "$parent&tab=$tab" : $submenu_file;
 		}
 	);
+
+	// Plugins screen: the main page and the settings before "Deactivate", with the titles and capabilities of
+	// their menu entries (design.md). menu_page_url() is empty for a page missing from the build.
+	add_filter(
+		'plugin_action_links_' . plugin_basename( FAIR_REDIRECT_FILE ),
+		static function ( array $links ) use ( $parent, $pages, $tabs ): array {
+			$url = menu_page_url( $parent, false );
+			if ( '' === $url || ! current_user_can( 'fair_redirect_manage' ) ) {
+				return $links;
+			}
+			$own   = array();
+			$own[] = sprintf( '<a href="%s">%s</a>', esc_url( $url ), esc_html( reset( $pages ) ) );
+			if ( isset( $tabs['settings'] ) && current_user_can( 'manage_options' ) ) {
+				$own[] = sprintf( '<a href="%s">%s</a>', esc_url( menu_page_url( "$parent&tab=settings", false ) ), esc_html( $tabs['settings'] ) );
+			}
+			return array_merge( $own, $links );
+		}
+	);
 }
 
 /**

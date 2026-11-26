@@ -284,6 +284,28 @@ function fair_redirect_sync_roles( array $roles ): void {
 }
 
 /**
+ * Puts the capability back in line with the setting when roles changed without a save: a role editor took
+ * or gave the capability, cloned a role, re-created a role or took `edit_posts` from a chosen role (then the
+ * role is no longer offered and loses the capability). Compares in memory and writes only on a difference,
+ * so a normal request writes nothing. Administrators are never touched; deleted roles are skipped, their
+ * slugs leave the stored option on the next changed save.
+ */
+function fair_redirect_reconcile_roles(): void {
+	// The roles the sync would grant: a chosen role that lost edit_posts counts as settled once its capability is gone.
+	$chosen = array_intersect( fair_redirect_get_settings()['roles'], array_keys( fair_redirect_assignable_roles() ) );
+	foreach ( wp_roles()->role_objects as $slug => $role ) {
+		if ( 'administrator' !== $slug && (bool) $role->has_cap( 'fair_redirect_manage' ) !== in_array( $slug, $chosen, true ) ) {
+			fair_redirect_sync_roles( $chosen );
+			// The current user's capabilities were read before init: refresh them so this request already follows.
+			wp_get_current_user()->get_role_caps();
+			return;
+		}
+	}
+}
+// Late, after plugins and code have registered their roles.
+add_action( 'init', 'fair_redirect_reconcile_roles', 99 );
+
+/**
  * Follow-ups of a settings change: roles, and the sources of short links when the prefix changed.
  *
  * @param mixed $old_value Previous value.
