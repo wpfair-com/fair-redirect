@@ -16,7 +16,7 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: fair-redirect.php
-#: fair-redirect.php:152
+#: fair-redirect.php:170
 #: src/class-error-log.php:152
 #: build/routes/main/content.js:70599
 #: build/routes/main/content.js:78059
@@ -39,17 +39,17 @@ msgstr "https://wpfair.com"
 msgid "Fair Redirect is not built yet. Run %s in the plugin folder."
 msgstr "Fair Redirect ist noch nicht gebaut. Führen Sie %s im Plugin-Ordner aus."
 
-#: fair-redirect.php:139
+#: fair-redirect.php:157
 #: build/routes/main/content.js:76089
 #: build/routes/main/content.js:77946
 msgid "Overview"
 msgstr "Übersicht"
 
-#: fair-redirect.php:143
+#: fair-redirect.php:161
 msgid "Development"
 msgstr "Entwicklung"
 
-#: fair-redirect.php:162
+#: fair-redirect.php:180
 #: build/routes/main/content.js:78031
 msgid "Settings"
 msgstr "Einstellungen"
@@ -166,7 +166,7 @@ msgstr "https://wpfair.com/plugins/fair-redirect/"
 msgid "Redirects old URLs to new ones and shows which URLs end in a 404 error. Imports the redirects of other plugins."
 msgstr "Leitet alte URLs auf neue weiter und zeigt, welche URLs in einem 404-Fehler enden. Importiert die Weiterleitungen anderer Plugins."
 
-#: fair-redirect.php:156
+#: fair-redirect.php:174
 #: build/routes/main/content.js:74641
 #: build/routes/main/content.js:76097
 #: build/routes/main/content.js:76218
@@ -175,7 +175,7 @@ msgstr "Leitet alte URLs auf neue weiter und zeigt, welche URLs in einem 404-Feh
 msgid "Redirects"
 msgstr "Weiterleitungen"
 
-#: fair-redirect.php:159
+#: fair-redirect.php:177
 #: build/routes/main/content.js:74641
 #: build/routes/main/content.js:76113
 #: build/routes/main/content.js:76253
@@ -185,7 +185,7 @@ msgstr "Weiterleitungen"
 msgid "Short links"
 msgstr "Kurzlinks"
 
-#: fair-redirect.php:157
+#: fair-redirect.php:175
 #: src/import/sources/class-aioseo.php:120
 #: build/routes/main/content.js:70058
 #: build/routes/main/content.js:76105
@@ -879,7 +879,7 @@ msgstr "Zuletzt geändert, UTC."
 msgid "URL or path of this site to test."
 msgstr "Zu testende URL oder Pfad dieser Website."
 
-#: fair-redirect.php:161
+#: fair-redirect.php:179
 #: build/routes/main/content.js:76121
 #: build/routes/main/content.js:78016
 msgid "Tools"
@@ -1905,7 +1905,7 @@ msgstr "Klicks"
 msgid "Bots"
 msgstr "Bots"
 
-#: fair-redirect.php:160
+#: fair-redirect.php:178
 #: build/routes/main/content.js:77628
 #: build/routes/main/content.js:78011
 msgid "Statistics"
@@ -3225,7 +3225,7 @@ msgstr "Menü bearbeiten"
 msgid "Edit post"
 msgstr "Beitrag bearbeiten"
 
-#: fair-redirect.php:158
+#: fair-redirect.php:176
 #: build/routes/main/content.js:70444
 #: build/routes/main/content.js:76244
 #: build/routes/main/content.js:77985
@@ -3330,10 +3330,6 @@ msgstr "Alle Daten mit dem Plugin löschen?"
 #: build/routes/main/content.js:77907
 msgid "Turn on deletion"
 msgstr "Löschen einschalten"
-
-#: src/rest/class-system-info-controller.php:31
-msgid "Only administrators can read the system information."
-msgstr "Nur Administratoren können die Systeminformationen lesen."
 
 #. translators: %d: status code from the settings, such as 301
 #: build/routes/main/content.js:71319
