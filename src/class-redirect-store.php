@@ -739,7 +739,7 @@ class Redirect_Store {
 	/**
 	 * Redirects for a list.
 	 *
-	 * @param array<string,mixed> $args search, kind, origin, enabled, match_type, status_code, group, orderby, order, page, per_page (0 = all).
+	 * @param array<string,mixed> $args search, kind, origin, enabled, match_type, status_code, group, ids, after (ID), orderby, order, page, per_page (0 = all).
 	 * @return array<int,array<string,mixed>>
 	 */
 	public static function query( array $args = array() ): array {
@@ -792,6 +792,16 @@ class Redirect_Store {
 		if ( isset( $args['enabled'] ) && null !== $args['enabled'] && '' !== $args['enabled'] ) {
 			$where[]  = 'enabled = %d';
 			$values[] = (int) rest_sanitize_boolean( $args['enabled'] );
+		}
+		if ( ! empty( $args['ids'] ) ) {
+			$ids     = array_map( 'intval', (array) $args['ids'] );
+			$where[] = 'id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')';
+			$values  = array_merge( $values, $ids );
+		}
+		// Keyset paging for reading a whole table in blocks: rows after this ID.
+		if ( ! empty( $args['after'] ) ) {
+			$where[]  = 'id > %d';
+			$values[] = (int) $args['after'];
 		}
 		if ( isset( $args['origin_prefix'] ) && '' !== $args['origin_prefix'] ) {
 			$where[]  = 'origin LIKE %s';
