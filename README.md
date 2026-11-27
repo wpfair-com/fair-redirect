@@ -1,57 +1,122 @@
+<!-- Generated from readme.txt (skill plugin-listing-build, scripts/readme.mjs). Edit readme.txt and run the script again; only the part below "GitHub only" is edited here. -->
+
 # Fair Redirect
 
-Fair Redirect is a WordPress plugin that redirects old URLs to new ones, shows which URLs of your site end in a 404 error, finds broken links in your content and shortens links. It is free, has no Pro version and no limits, and stores nothing that identifies a visitor.
+Redirects old URLs to new ones, logs 404 errors, finds broken links in your content and makes short links with click counts.
 
-![The Redirects tab with every redirect, its target, status code and hits](.wordpress-org/screenshot-1.png)
+![The Redirects tab lists every redirect with target, status code and hits, and adds one in a row](.wordpress-org/screenshot-1.png)
 
-## Get started
+**Fair Redirect redirects old URLs to new ones, logs the URLs that end in a 404 error, finds broken links in your content and makes short links. It is for site owners and agencies who move, rename or clean up content.**
 
-1. Install Fair Redirect: in WordPress under Plugins › Add New, or upload the ZIP of a [release](https://github.com/wpfair-com/fair-redirect/releases).
-2. Activate it. If another redirect plugin has data on your site, the Plugins screen offers to import it.
-3. Open Fair Redirect in the admin menu and add a redirect: the old URL, the new URL, done.
-4. After a few days, open the 404 errors tab and redirect what visitors did not find.
+## Redirects
+
+* Exact, wildcard (`/blog/*` to `/news/*`) and regular expressions with `$1`.
+* 301, 302, 303, 307, 308, and 410 or 451 for pages that are gone.
+* A URL, or a post or page that keeps working when its URL changes, as the target.
+* Conditions: login, role, device, browser language, country (from your host or CDN, no IP lookup), time of day, weekday, referrer, cookie, user agent, and "only when the page does not exist".
+* Start and end date, an end after a number of hits, a URL for visitors after the end, groups and notes.
+* When the URL of a published post, page or term changes, the old URL leads to the content.
+
+## 404 errors
+
+One entry per URL with a counter, so a scan cannot fill your database. Bots and typical attack scans are left out. Suggested targets from your posts, a redirect in one click, many URLs handled at once.
+
+## Broken links
+
+A scan reads your posts, pages and menus, including ACF fields, ACF blocks and options pages, now or every week. It lists the links and images that end in an error with their link text or alt text, and the links within your site that pass a redirect. Fix a link with a redirect, or open the post: the block editor, the Classic Editor and Elementor mark the link. Links to other sites are checked only if you turn that on.
+
+## Short links and statistics
+
+Links like `example.com/go/partner` with a prefix of your choice, nofollow and rel="sponsored". Copy a new link right after creating it, download its QR code as PNG, JPEG or SVG, or let it rotate between up to 10 targets. The Short link button in the block editor finds or creates one. The Statistics tab shows hits and clicks per day with devices, browsers, countries, referring sites and pages, as counts.
+
+## Tools
+
+* Trace redirects: for 15 to 60 minutes, records every redirect of the site with the plugin, theme or WordPress function that sent it.
+* Test URL: which rule applies and where a visitor ends up.
+* Check: loops, chains (fixed with one click), missing targets, ended schedules, rules that hide a page, and on request external targets that fail.
+* Import from 28 redirect, SEO and link plugins, CSV and JSON: read only, every entry shown first; imported redirects can be undone in one step (imported 404 entries stay).
+* Export as CSV, JSON, Apache (.htaccess) or Nginx rules that answer like the plugin.
+* WP-CLI `wp fair-redirect`, a REST API under `fair-redirect/v1` and hooks.
+
+## Limits
+
+No email alerts. Fair Redirect does not change links in your content; you fix them in the editor or with a redirect. Requests a web server or page cache answers never reach WordPress, so Fair Redirect cannot count them.
+
+Free. No paid version. No ads. No tracking. No account needed. No review requests.
+
+## Installation
 
 Requires WordPress 7.0 and PHP 8.2 or later.
 
-## What it does
+### Automatic installation
 
-- **Redirects:** exact, wildcard (`/blog/*` to `/news/*`) and regular expressions with `$1`. Status codes 301, 302, 303, 307 and 308, or 410 and 451 for pages that are gone. The target can be a URL or a post, page or term, which keeps working when its URL changes.
-- **Matching:** ignore upper and lower case, a trailing slash or the query string, or pass the query string on.
-- **Conditions and schedules:** logged in or out, user role, device, browser language, country (from your host or CDN, chosen in the settings; no IP lookup), time of day, weekday, referrer, cookie, user agent, and "only when the page does not exist". Start and end date per redirect, an end after a number of hits, and a URL for visitors after the end. Groups and notes.
-- **Automatic redirects:** when the URL of a published post, page or term changes, the old URL redirects to the content. Changing it back removes the redirect. Trashing published content offers to redirect its URL or mark it as gone.
-- **Short links:** links like `example.com/go/partner` with a prefix of your choice, nofollow for sponsored links, clicks per day and the referring domains, a QR code to download as SVG or PNG, several targets chosen at random by weight or in turn with the clicks of each, and a Short link button in the block editor that searches or creates a short link and inserts it with `rel="sponsored"`.
-- **404 log:** one entry per URL with a counter, so a scan cannot fill the database. Bots and typical attack scans are left out. Suggested targets from your posts, and many URLs redirected at once.
-- **Broken links:** on its own tab, a scan of posts, pages, custom menu links and ACF fields (Flexible Content and Repeater included, ACF blocks, options pages) lists the links and images that end in an error and the links within the site that pass a redirect, with the post they sit in. Fix one with a redirect (the same drawer as the 404 log) or in the editor. Links within the site are checked on the site; links to other sites only when you ask, or once a week if you turn it on.
-- **Troubleshooting:** a redirect trace that records, for 15 to 60 minutes, every redirect of the site with the plugin, theme or WordPress function that sent it. A URL tester, and a check for loops, chains, missing targets, ended schedules and redirects that hide a page; on request or once a week it also asks external targets whether they still answer.
-- **Import and export:** from 28 redirect, SEO and link plugins (list below), and as CSV or JSON. Export as CSV or JSON, or all or chosen redirects as Apache (`.htaccess`) or Nginx rules that answer exactly like the plugin; what a web server cannot do the same way is left out with the reason.
-- **For developers:** WP-CLI commands, a REST API and hooks (see below).
-- **Languages:** English, German (informal and formal), Spanish, French, Italian, Dutch, Brazilian Portuguese, Japanese, Polish and Russian, inside the plugin.
+Go to Plugins, Add New Plugin, search for "Fair Redirect", click Install Now, then Activate.
 
-| Overview | Short links | 404 errors |
-|---|---|---|
-| ![Overview with hits per day](.wordpress-org/screenshot-2.png) | ![Short links with their clicks](.wordpress-org/screenshot-3.png) | ![404 log with counters](.wordpress-org/screenshot-4.png) |
+### First steps
+
+1. Open Fair Redirect in the admin menu. On the first visit, a short tour shows the main tabs.
+2. If another redirect plugin has data on your site, the Plugins screen offers to import it.
+3. Under Redirects, add the old URL and the new one.
+4. Under Broken links, start a scan.
+5. After a few days, open 404 errors and redirect what visitors did not find.
+
+## Frequently asked questions
+
+### Is Fair Redirect free?
+
+Yes. Every feature is in this plugin; there is no paid version, no account, no credit card and no limit on redirects or short links.
+
+### Does it slow down my site?
+
+No. Exact redirects are checked against a cached filter first: with up to 10,000 of them, a page view that matches none usually costs no redirect query, and one indexed query above. Wildcard and regex redirects come from a compiled cache. A 404 is written to its log. Nothing is loaded on the front end.
+
+### Which plugins can it import from?
+
+28 redirect, SEO and link plugins, among them Redirection, 404 to 301 and Pretty Links, plus CSV and JSON files. Import before you delete the old plugin: some, Redirection and 404 to 301 among them, delete their data with it. The full list: https://github.com/wpfair-com/fair-redirect/blob/main/docs/IMPORT-SOURCES.md
+
+### Why is a working link listed as broken?
+
+A link to another site counts as broken only after 3 failed checks 24 hours apart (2 for 404, 410 and 451). Each host is asked at most every 10 seconds, because hosts that are asked too often answer with errors. Under Broken links you can check a link again or ignore it.
+
+### What happens to the query string of a URL?
+
+By default the visitor's arguments, such as `utm_source` or `fbclid`, go on to the target, and a redirect still matches with them. Arguments in the redirect's own source are not passed on. Per redirect, you can drop the visitor's arguments instead, or match only the exact arguments of the source.
+
+### What happens when I deactivate or delete the plugin?
+
+Deactivating stops the redirects and keeps everything. Deleting keeps them too, so a reinstall finds them. To remove redirects, the 404 log and the statistics with the plugin, turn on "Delete data when the plugin is deleted" in the settings first.
+
+### Which data does it store?
+
+No IP addresses and no cookies. Clicks are counted per day, with the referring page without its query string. The 404 log keeps one row per URL, cut back daily to its limit (10,000 by default), with the last referring page and, if you turn it on, the user agent. All of it stays in your database; the statistics for 365 days, the 404 log for 30, both adjustable.
+
+### My redirect does not work.
+
+Open the Tools tab and test the URL. If the tester shows the redirect but the browser does not, a page cache or the web server answers first; clear the cache. If the browser goes somewhere else, start a redirect trace: it shows which plugin, theme or WordPress function sent the redirect.
+
+### Does it work on multisite?
+
+Yes. Each site has its own redirects, 404 log and settings. Network activation sets up every site, and new sites get their tables when they are created.
+
+### Where do I report a bug or a security issue?
+
+Bugs in the support forum or as an issue on GitHub. Security issues only by email to security@wpfair.com, as described in SECURITY.md on GitHub.
 
 ## Privacy
 
-Fair Redirect sends no data anywhere, loads nothing from other servers and sets no cookies. The exceptions are the target check and the check of links to other sites, only when you start them or turn on the weekly check: your server then sends one request to each external URL, without any data about visitors. It stores:
+Fair Redirect sends no data anywhere, loads nothing from other servers and sets no cookies. Only the target check and the check of links to other sites, when you start or turn them on, send one request to each external URL, without data about visitors. It stores:
 
-- per redirect: hits per day (with the share of mobile and bot visits), counts per day by device type, browser family and, when you choose a country source, country, and the domains of referring pages, never the full page or the visitor;
-- per URL that ended in a 404 error: a counter, first and last visit, the last referring page without its query string, and the browser name only if you turn that on;
-- while a redirect trace runs: the redirects of the site with the code that sent them, with secrets in URLs masked, removed after 7 days.
+* per redirect and day: hits, the share of mobile and bot visits, counts by device type, browser family and (with a country source) country, and up to 200 referring pages without query string;
+* per 404 URL: a counter, first and last visit, the last referring page without query string, the user agent string (up to 255 characters) only if you turn that on;
+* during a redirect trace: the redirects with the code that sent them, secrets in URLs masked, removed after 7 days.
 
-No IP addresses are stored. The privacy policy guide of WordPress gets a text you can use.
+No IP addresses are stored. Nothing identifies a visitor.
 
-## Speed
+## Changelog
 
-A page view without a redirect costs no database query (up to 10,000 exact redirects; above that one indexed query) and a few microseconds. A redirect costs one or two queries, plus the statistics writes. Wildcard and regex redirects come from a compiled cache, indexed by the first path segment. Numbers for 0 to 100,000 redirects: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#speed).
+Full history: https://github.com/wpfair-com/fair-redirect/releases
 
-## Import from other plugins
-
-Redirection, Rank Math, Yoast SEO Premium, All in One SEO Pro, SEOPress, SiteSEO, Slim SEO, Safe Redirect Manager, Simple 301 Redirects, 301 Redirects – Redirect Manager, 301 Redirects & 404 Error Log, Quick Page/Post Redirect, Pretty Links, BetterLinks, ThirstyAffiliates, URL Shortify, Permalink Manager, 404 to 301, Redirect Redirection, SEO Redirection, The SEO Framework, Page Links To, Simple Post Redirect, SmartCrawl, 404 Solution, Squirrly SEO, All 404 Redirect to Homepage and Link Juice Keeper.
-
-The import only reads: the other plugin's data stays as it is, you see every redirect before it comes in, and an import can be undone as a whole. Where each plugin stores its data: [docs/IMPORT-SOURCES.md](docs/IMPORT-SOURCES.md).
-
-The All in One SEO Pro importer is checked against the admin code of version 4.4.5.1. Its 404 log is stored by a separate addon whose format is not public, so it is read only when it has the columns Fair Redirect expects ([#21](https://github.com/wpfair-com/fair-redirect/issues/21)). If you use it, an export of that table helps.
+<!-- GitHub only: written by hand, kept as it is when this file is generated. -->
 
 ## For developers
 
@@ -79,6 +144,12 @@ wp fair-redirect import redirection --dry-run --user=admin
 | `fair_redirect_country_header` | filter | the server variable that holds the visitor's country, for hosts with their own header |
 | `fair_redirect_import_sources` | filter | add an import source |
 | `fair_redirect_migration_failed` | action | a database migration failed |
+
+**Speed:** lookup times measured for 0 to 100,000 redirects: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#speed).
+
+**Import sources:** where each of the 28 plugins stores its data, what the importer reads and what is still unverified (All in One SEO Pro): [docs/IMPORT-SOURCES.md](docs/IMPORT-SOURCES.md).
+
+**Translations:** ten languages ship inside the plugin in `languages/`; how to add or fix one: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#translations).
 
 How the plugin works inside, what it stores and why: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
