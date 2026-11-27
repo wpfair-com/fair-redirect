@@ -37,7 +37,7 @@ delete_transient( 'fair_redirect_health' );
 delete_option( 'fair_redirect_onboarding' );
 Trace::stop();
 update_option( 'permalink_structure', '/%postname%/' );
-update_option( 'blogname', 'Northwind Coffee' );
+update_option( 'blogname', 'wpfair.com' );
 update_option( 'fair_redirect_settings', array_merge( fair_redirect_get_settings(), array( 'auto_posts' => false ) ) );
 flush_rewrite_rules();
 
@@ -330,6 +330,15 @@ update_option(
 	)
 );
 update_option( '301_redirects_wildcard', 'true' );
+
+// The first-visit tour counts as seen for every user, so screenshots show the screens (the Tour pattern keeps
+// the flag in @wordpress/preferences, which WordPress stores in this user option).
+foreach ( get_users( array( 'fields' => 'ID' ) ) as $fair_redirect_user ) {
+	$fair_redirect_prefs                               = get_user_option( 'persisted_preferences', (int) $fair_redirect_user );
+	$fair_redirect_prefs                               = is_array( $fair_redirect_prefs ) ? $fair_redirect_prefs : array();
+	$fair_redirect_prefs['fair-redirect']['tour-main'] = true;
+	update_user_option( (int) $fair_redirect_user, 'persisted_preferences', $fair_redirect_prefs );
+}
 
 // Automatic redirects were off only while the demo content was created.
 update_option( 'fair_redirect_settings', array_merge( fair_redirect_get_settings(), array( 'auto_posts' => true ) ) );

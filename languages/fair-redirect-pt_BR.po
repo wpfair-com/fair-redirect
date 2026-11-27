@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-26T16:41:11+00:00\n"
+"POT-Creation-Date: 2026-11-27T11:04:07+00:00\n"
 "PO-Revision-Date: 2026-11-10 23:00+0100\n"
 "Language: pt_BR\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
@@ -23,8 +23,8 @@ msgid "https://wpfair.com/plugins/fair-redirect/"
 msgstr "https://wpfair.com/plugins/fair-redirect/"
 
 #. Description of the plugin
-msgid "Redirects old URLs to new ones and shows which URLs end in a 404 error. Imports the redirects of other plugins."
-msgstr "Redireciona URLs antigas para novas e mostra quais URLs terminam em um erro 404. Importa os redirecionamentos de outros plugins."
+msgid "Redirects old URLs to new ones, logs 404 errors, finds broken links and makes short links with click statistics. Imports the redirects of other plugins."
+msgstr "Redireciona URLs antigas para novas, registra erros 404, encontra links quebrados e cria links curtos com estatísticas de cliques. Importa os redirecionamentos de outros plugins."
 
 #. Author of the plugin
 msgid "wpfair"
@@ -399,6 +399,9 @@ msgstr "Este código de status não é suportado. Escolha 301, 302, 303, 307, 30
 
 msgid "The target is missing. Enter a URL or a path like /new-page."
 msgstr "O destino está faltando. Digite uma URL ou um caminho como /pagina-nova."
+
+msgid "No post or page is chosen. Search for one and pick it in the list, or enter a URL."
+msgstr "Nenhum post ou página foi escolhido. Pesquise um e escolha-o na lista, ou digite uma URL."
 
 msgid "The target post does not exist. Choose another post or enter a URL."
 msgstr "O post de destino não existe. Escolha outro post ou digite uma URL."
@@ -784,6 +787,14 @@ msgstr "Termo \"%1$s\" (ID %2$d)"
 
 msgid "IDs of the rows to change."
 msgstr "IDs das linhas a alterar."
+
+msgid "Create the redirects even when the target is a path of this site that does not exist."
+msgstr "Criar os redirecionamentos mesmo quando o destino é um caminho deste site que não existe."
+
+#. translators: %s: path of this site, such as /new-page
+#, php-format
+msgid "%s does not exist on this site, so visitors would land on an error page. Pick a post or page in the list, or create the redirect anyway."
+msgstr "%s não existe neste site, então os visitantes chegariam a uma página de erro. Escolha um post ou página na lista, ou crie o redirecionamento mesmo assim."
 
 msgid "Set to true to delete every entry. Without it or a status, nothing is deleted."
 msgstr "Defina como true para excluir todas as entradas. Sem esse valor ou um status, nada é excluído."
@@ -1729,6 +1740,9 @@ msgstr "Redirecionar esta URL"
 msgid "Redirect %d URLs"
 msgstr "Redirecionar %d URLs"
 
+msgid "Create anyway"
+msgstr "Criar mesmo assim"
+
 msgid "Add https://"
 msgstr "Adicionar https://"
 
@@ -1771,6 +1785,20 @@ msgstr[1] "%d redirecionamentos criados."
 msgid "Undo"
 msgstr "Desfazer"
 
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry ignored."
+msgid_plural "%d entries ignored."
+msgstr[0] "%d entrada ignorada."
+msgstr[1] "%d entradas ignoradas."
+
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry marked as open."
+msgid_plural "%d entries marked as open."
+msgstr[0] "%d entrada marcada como aberta."
+msgstr[1] "%d entradas marcadas como abertas."
+
 msgid "Delete"
 msgstr "Excluir"
 
@@ -1780,6 +1808,11 @@ msgid "Delete %d entry?"
 msgid_plural "Delete %d entries?"
 msgstr[0] "Excluir %d entrada?"
 msgstr[1] "Excluir %d entradas?"
+
+msgid "The entry leaves the log. If the URL fails again, it comes back."
+msgid_plural "The entries leave the log. If the URLs fail again, they come back."
+msgstr[0] "A entrada sai do registro. Se a URL falhar de novo, ela volta."
+msgstr[1] "As entradas saem do registro. Se as URLs falharem de novo, elas voltam."
 
 msgid "Delete entry"
 msgid_plural "Delete entries"
@@ -2491,6 +2524,9 @@ msgstr "Opcional. Sem ela, a URL mostra a página 404 do site depois do fim."
 msgid "Group"
 msgstr "Grupo"
 
+msgid "Optional. Groups sort short links, for example by campaign or channel."
+msgstr "Opcional. Grupos organizam os links curtos, por exemplo por campanha ou canal."
+
 msgid "Optional. Groups sort redirects, for example by campaign or old site section."
 msgstr "Opcional. Grupos organizam os redirecionamentos, por exemplo por campanha ou seção antiga do site."
 
@@ -2593,6 +2629,11 @@ msgstr "Remover condição"
 msgid "Add condition"
 msgstr "Adicionar condição"
 
+#. translators: %s: short link URL
+#, js-format
+msgid "QR code for %s"
+msgstr "Código QR de %s"
+
 msgid "The browser could not create the image. Download the SVG instead."
 msgstr "O navegador não conseguiu criar a imagem. Baixe o SVG no lugar."
 
@@ -2601,11 +2642,6 @@ msgstr "Código QR"
 
 msgid "This short link is too long for a QR code. Choose a shorter name for it."
 msgstr "Este link curto é longo demais para um código QR. Escolha um nome mais curto para ele."
-
-#. translators: %s: short link URL
-#, js-format
-msgid "QR code for %s"
-msgstr "Código QR de %s"
 
 msgid "Scanning it opens the short link, so every scan counts as a click. SVG stays sharp at any print size."
 msgstr "Escaneá-lo abre o link curto, então cada leitura conta como um clique. O SVG fica nítido em qualquer tamanho de impressão."
@@ -2793,6 +2829,11 @@ msgid "Delete %d redirect?"
 msgid_plural "Delete %d redirects?"
 msgstr[0] "Excluir %d redirecionamento?"
 msgstr[1] "Excluir %d redirecionamentos?"
+
+msgid "The URL stops redirecting and its statistics are deleted. Export first if you may need them again."
+msgid_plural "The URLs stop redirecting and their statistics are deleted. Export first if you may need them again."
+msgstr[0] "A URL deixa de redirecionar e as estatísticas dela são excluídas. Exporte antes se você puder precisar delas de novo."
+msgstr[1] "As URLs deixam de redirecionar e as estatísticas delas são excluídas. Exporte antes se você puder precisar delas de novo."
 
 msgid "Delete short link"
 msgid_plural "Delete short links"
@@ -3136,8 +3177,8 @@ msgstr "A varredura semanal está desativada"
 msgid "Send an old URL to a new one. When a post or page gets a new URL, Fair Redirect adds the redirect itself."
 msgstr "Envie uma URL antiga para uma nova. Quando um post ou página ganha uma nova URL, o Fair Redirect adiciona o redirecionamento sozinho."
 
-msgid "Addresses visitors asked for but did not find, counted per URL. Turn one into a redirect with a single click."
-msgstr "Endereços que os visitantes pediram mas não encontraram, contados por URL. Transforme um deles em redirecionamento com um único clique."
+msgid "Addresses visitors asked for but did not find, counted per URL. Send each one to the right page in its row."
+msgstr "Endereços que os visitantes pediram mas não encontraram, contados por URL. Envie cada um para a página certa na sua linha."
 
 msgid "Links in your posts and pages that lead nowhere. Scan now or weekly. Each entry opens the post with the link."
 msgstr "Links nos seus posts e páginas que não levam a lugar nenhum. Verifique agora ou toda semana. Cada item abre o post com o link."
@@ -3625,8 +3666,8 @@ msgstr "Quando você exclui o Fair Redirect na tela de plugins, os redirecioname
 msgid "Turn on deletion"
 msgstr "Ativar exclusão"
 
-msgid "Redirects old URLs to new ones, shortens links and shows which URLs end in a 404 error."
-msgstr "Redireciona URLs antigas para novas, encurta links e mostra quais URLs terminam em um erro 404."
+msgid "Redirects old URLs to new ones, shows 404 errors and broken links, and shortens links."
+msgstr "Redireciona URLs antigas para novas, mostra erros 404 e links quebrados, e encurta links."
 
 msgid "Documentation"
 msgstr "Documentação"
@@ -3638,44 +3679,3 @@ msgstr "Suporte"
 #, js-format
 msgid "Tracing redirects, %d min"
 msgstr "Rastreando redirecionamentos, %d min"
-
-msgid "No post or page is chosen. Search for one and pick it in the list, or enter a URL."
-msgstr "Nenhum post ou página foi escolhido. Pesquise um e escolha-o na lista, ou digite uma URL."
-
-msgid "Create the redirects even when the target is a path of this site that does not exist."
-msgstr "Criar os redirecionamentos mesmo quando o destino é um caminho deste site que não existe."
-
-#. translators: %s: path of this site, such as /new-page
-#, php-format
-msgid "%s does not exist on this site, so visitors would land on an error page. Pick a post or page in the list, or create the redirect anyway."
-msgstr "%s não existe neste site, então os visitantes chegariam a uma página de erro. Escolha um post ou página na lista, ou crie o redirecionamento mesmo assim."
-
-msgid "Create anyway"
-msgstr "Criar mesmo assim"
-
-#. translators: %d: number of 404 log entries
-#, js-format
-msgid "%d entry ignored."
-msgid_plural "%d entries ignored."
-msgstr[0] "%d entrada ignorada."
-msgstr[1] "%d entradas ignoradas."
-
-#. translators: %d: number of 404 log entries
-#, js-format
-msgid "%d entry marked as open."
-msgid_plural "%d entries marked as open."
-msgstr[0] "%d entrada marcada como aberta."
-msgstr[1] "%d entradas marcadas como abertas."
-
-msgid "The entry leaves the log. If the URL fails again, it comes back."
-msgid_plural "The entries leave the log. If the URLs fail again, they come back."
-msgstr[0] "A entrada sai do registro. Se a URL falhar de novo, ela volta."
-msgstr[1] "As entradas saem do registro. Se as URLs falharem de novo, elas voltam."
-
-msgid "Optional. Groups sort short links, for example by campaign or channel."
-msgstr "Opcional. Grupos organizam os links curtos, por exemplo por campanha ou canal."
-
-msgid "The URL stops redirecting and its statistics are deleted. Export first if you may need them again."
-msgid_plural "The URLs stop redirecting and their statistics are deleted. Export first if you may need them again."
-msgstr[0] "A URL deixa de redirecionar e as estatísticas dela são excluídas. Exporte antes se você puder precisar delas de novo."
-msgstr[1] "As URLs deixam de redirecionar e as estatísticas delas são excluídas. Exporte antes se você puder precisar delas de novo."

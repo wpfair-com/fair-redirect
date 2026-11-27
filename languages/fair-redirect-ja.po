@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-26T16:41:11+00:00\n"
+"POT-Creation-Date: 2026-11-27T11:04:07+00:00\n"
 "PO-Revision-Date: 2026-11-10 23:00+0100\n"
 "Language: ja\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -23,8 +23,8 @@ msgid "https://wpfair.com/plugins/fair-redirect/"
 msgstr "https://wpfair.com/plugins/fair-redirect/"
 
 #. Description of the plugin
-msgid "Redirects old URLs to new ones and shows which URLs end in a 404 error. Imports the redirects of other plugins."
-msgstr "古い URL を新しい URL へリダイレクトし、404 エラーになる URL を表示します。他のプラグインのリダイレクトもインポートできます。"
+msgid "Redirects old URLs to new ones, logs 404 errors, finds broken links and makes short links with click statistics. Imports the redirects of other plugins."
+msgstr "古い URL を新しい URL へリダイレクトし、404 エラーを記録し、リンク切れを見つけ、クリック統計付きの短縮リンクを作成します。他のプラグインのリダイレクトもインポートできます。"
 
 #. Author of the plugin
 msgid "wpfair"
@@ -394,6 +394,9 @@ msgstr "このステータスコードには対応していません。301、302
 
 msgid "The target is missing. Enter a URL or a path like /new-page."
 msgstr "リダイレクト先がありません。URL または /new-page のようなパスを入力してください。"
+
+msgid "No post or page is chosen. Search for one and pick it in the list, or enter a URL."
+msgstr "投稿または固定ページが選ばれていません。検索して一覧から選ぶか、URL を入力してください。"
 
 msgid "The target post does not exist. Choose another post or enter a URL."
 msgstr "リダイレクト先の投稿が存在しません。別の投稿を選ぶか、URL を入力してください。"
@@ -779,6 +782,14 @@ msgstr "ターム「%1$s」(ID %2$d)"
 
 msgid "IDs of the rows to change."
 msgstr "変更する行の ID。"
+
+msgid "Create the redirects even when the target is a path of this site that does not exist."
+msgstr "リダイレクト先がこのサイトに存在しないパスでも、リダイレクトを作成します。"
+
+#. translators: %s: path of this site, such as /new-page
+#, php-format
+msgid "%s does not exist on this site, so visitors would land on an error page. Pick a post or page in the list, or create the redirect anyway."
+msgstr "%s はこのサイトに存在しないため、訪問者はエラーページに着きます。一覧から投稿または固定ページを選ぶか、このままリダイレクトを作成してください。"
 
 msgid "Set to true to delete every entry. Without it or a status, nothing is deleted."
 msgstr "すべての項目を削除するには true にします。これもステータスも指定しない場合、何も削除されません。"
@@ -1719,6 +1730,9 @@ msgstr "この URL をリダイレクト"
 msgid "Redirect %d URLs"
 msgstr "%d 件の URL をリダイレクト"
 
+msgid "Create anyway"
+msgstr "このまま作成"
+
 msgid "Add https://"
 msgstr "https:// を追加"
 
@@ -1760,6 +1774,18 @@ msgstr[0] "%d 件のリダイレクトを作成しました。"
 msgid "Undo"
 msgstr "元に戻す"
 
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry ignored."
+msgid_plural "%d entries ignored."
+msgstr[0] "%d 件の項目を無視しました。"
+
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry marked as open."
+msgid_plural "%d entries marked as open."
+msgstr[0] "%d 件の項目を未対応にしました。"
+
 msgid "Delete"
 msgstr "削除"
 
@@ -1768,6 +1794,10 @@ msgstr "削除"
 msgid "Delete %d entry?"
 msgid_plural "Delete %d entries?"
 msgstr[0] "%d 件の項目を削除しますか?"
+
+msgid "The entry leaves the log. If the URL fails again, it comes back."
+msgid_plural "The entries leave the log. If the URLs fail again, they come back."
+msgstr[0] "項目はログから削除されます。URL で再びエラーが発生すると、また表示されます。"
 
 msgid "Delete entry"
 msgid_plural "Delete entries"
@@ -2465,6 +2495,9 @@ msgstr "任意。指定しない場合、終了後はサイトの 404 ページ�
 msgid "Group"
 msgstr "グループ"
 
+msgid "Optional. Groups sort short links, for example by campaign or channel."
+msgstr "任意。グループで短縮リンクを整理できます (例: キャンペーン別、チャネル別)。"
+
 msgid "Optional. Groups sort redirects, for example by campaign or old site section."
 msgstr "任意。グループでリダイレクトを整理できます (例: キャンペーン別、旧サイトのセクション別)。"
 
@@ -2567,6 +2600,11 @@ msgstr "条件を削除"
 msgid "Add condition"
 msgstr "条件を追加"
 
+#. translators: %s: short link URL
+#, js-format
+msgid "QR code for %s"
+msgstr "%s の QR コード"
+
 msgid "The browser could not create the image. Download the SVG instead."
 msgstr "ブラウザーで画像を作成できませんでした。代わりに SVG をダウンロードしてください。"
 
@@ -2575,11 +2613,6 @@ msgstr "QR コード"
 
 msgid "This short link is too long for a QR code. Choose a shorter name for it."
 msgstr "この短縮リンクは QR コードには長すぎます。短い名前を選んでください。"
-
-#. translators: %s: short link URL
-#, js-format
-msgid "QR code for %s"
-msgstr "%s の QR コード"
 
 msgid "Scanning it opens the short link, so every scan counts as a click. SVG stays sharp at any print size."
 msgstr "スキャンすると短縮リンクが開くため、スキャンはすべて 1 クリックとして数えられます。SVG はどの印刷サイズでも鮮明です。"
@@ -2755,6 +2788,10 @@ msgstr[0] "%d 件の短縮リンクを削除しますか?"
 msgid "Delete %d redirect?"
 msgid_plural "Delete %d redirects?"
 msgstr[0] "%d 件のリダイレクトを削除しますか?"
+
+msgid "The URL stops redirecting and its statistics are deleted. Export first if you may need them again."
+msgid_plural "The URLs stop redirecting and their statistics are deleted. Export first if you may need them again."
+msgstr[0] "URL はリダイレクトしなくなり、統計も削除されます。再び必要になる可能性がある場合は、先にエクスポートしてください。"
 
 msgid "Delete short link"
 msgid_plural "Delete short links"
@@ -3083,8 +3120,8 @@ msgstr "毎週のスキャンはオフです"
 msgid "Send an old URL to a new one. When a post or page gets a new URL, Fair Redirect adds the redirect itself."
 msgstr "古い URL を新しい URL に転送します。投稿や固定ページに新しい URL が付くと、Fair Redirect が自動でリダイレクトを追加します。"
 
-msgid "Addresses visitors asked for but did not find, counted per URL. Turn one into a redirect with a single click."
-msgstr "訪問者がアクセスしたものの見つからなかったアドレスを、URL ごとに数えます。1 クリックでリダイレクトにできます。"
+msgid "Addresses visitors asked for but did not find, counted per URL. Send each one to the right page in its row."
+msgstr "訪問者がアクセスしたものの見つからなかったアドレスを、URL ごとに数えます。各行からそれぞれを正しいページへ送れます。"
 
 msgid "Links in your posts and pages that lead nowhere. Scan now or weekly. Each entry opens the post with the link."
 msgstr "投稿や固定ページ内の、どこにもつながらないリンクです。今すぐ、または毎週スキャンできます。各項目から、そのリンクを含む投稿を開けます。"
@@ -3566,8 +3603,8 @@ msgstr "「プラグイン」画面で Fair Redirect を削除すると、その
 msgid "Turn on deletion"
 msgstr "削除をオンにする"
 
-msgid "Redirects old URLs to new ones, shortens links and shows which URLs end in a 404 error."
-msgstr "古い URL を新しい URL へリダイレクトし、リンクを短縮し、404 エラーになる URL を表示します。"
+msgid "Redirects old URLs to new ones, shows 404 errors and broken links, and shortens links."
+msgstr "古い URL を新しい URL へリダイレクトし、404 エラーとリンク切れを表示し、リンクを短縮します。"
 
 msgid "Documentation"
 msgstr "ドキュメント"
@@ -3579,40 +3616,3 @@ msgstr "サポート"
 #, js-format
 msgid "Tracing redirects, %d min"
 msgstr "リダイレクトを追跡中、%d 分"
-
-msgid "No post or page is chosen. Search for one and pick it in the list, or enter a URL."
-msgstr "投稿または固定ページが選ばれていません。検索して一覧から選ぶか、URL を入力してください。"
-
-msgid "Create the redirects even when the target is a path of this site that does not exist."
-msgstr "リダイレクト先がこのサイトに存在しないパスでも、リダイレクトを作成します。"
-
-#. translators: %s: path of this site, such as /new-page
-#, php-format
-msgid "%s does not exist on this site, so visitors would land on an error page. Pick a post or page in the list, or create the redirect anyway."
-msgstr "%s はこのサイトに存在しないため、訪問者はエラーページに着きます。一覧から投稿または固定ページを選ぶか、このままリダイレクトを作成してください。"
-
-msgid "Create anyway"
-msgstr "このまま作成"
-
-#. translators: %d: number of 404 log entries
-#, js-format
-msgid "%d entry ignored."
-msgid_plural "%d entries ignored."
-msgstr[0] "%d 件の項目を無視しました。"
-
-#. translators: %d: number of 404 log entries
-#, js-format
-msgid "%d entry marked as open."
-msgid_plural "%d entries marked as open."
-msgstr[0] "%d 件の項目を未対応にしました。"
-
-msgid "The entry leaves the log. If the URL fails again, it comes back."
-msgid_plural "The entries leave the log. If the URLs fail again, they come back."
-msgstr[0] "項目はログから削除されます。URL で再びエラーが発生すると、また表示されます。"
-
-msgid "Optional. Groups sort short links, for example by campaign or channel."
-msgstr "任意。グループで短縮リンクを整理できます (例: キャンペーン別、チャネル別)。"
-
-msgid "The URL stops redirecting and its statistics are deleted. Export first if you may need them again."
-msgid_plural "The URLs stop redirecting and their statistics are deleted. Export first if you may need them again."
-msgstr[0] "URL はリダイレクトしなくなり、統計も削除されます。再び必要になる可能性がある場合は、先にエクスポートしてください。"
