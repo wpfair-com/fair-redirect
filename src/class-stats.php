@@ -426,17 +426,23 @@ class Stats {
 	}
 
 	/**
-	 * Hits per day of the last days for every redirect with hits in them, for the small chart in the lists
-	 * (#141). One query over the daily rows; redirects without hits are left out.
+	 * Hits per day of the last days for the given redirects, for the small chart in the lists (#141). One
+	 * query over the daily rows of the redirects of one page of the list (#195); redirects without hits are
+	 * left out.
 	 *
-	 * @param int $days Days back from today, today included.
+	 * @param int[] $ids  Redirect IDs.
+	 * @param int   $days Days back from today, today included.
 	 * @return array<int,int[]> Redirect ID => hits per day, oldest first.
 	 */
-	public static function sparks( int $days = 30 ): array {
+	public static function sparks( array $ids, int $days = 30 ): array {
 		global $wpdb;
+		$ids = array_map( 'intval', $ids );
+		if ( ! $ids ) {
+			return array();
+		}
 		$first = time() - ( $days - 1 ) * DAY_IN_SECONDS;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, admin only.
-		$rows   = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT redirect_id, day, hits FROM %i WHERE day >= %s AND hits > 0', fair_redirect_tables()['stats'], gmdate( 'Y-m-d', $first ) ), ARRAY_A );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own table, admin only; the IN list holds placeholders only.
+		$rows   = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT redirect_id, day, hits FROM %i WHERE redirect_id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ') AND day >= %s AND hits > 0', array_merge( array( fair_redirect_tables()['stats'] ), $ids, array( gmdate( 'Y-m-d', $first ) ) ) ), ARRAY_A );
 		$index  = array();
 		$sparks = array();
 		for ( $i = 0; $i < $days; $i++ ) {
