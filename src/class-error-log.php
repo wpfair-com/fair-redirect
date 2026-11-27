@@ -68,14 +68,19 @@ class Error_Log {
 		if ( preg_match( self::PROBES, $path ) ) {
 			return true;
 		}
+		$lower = strtolower( $path );
 		foreach ( preg_split( '/\R/', (string) $settings['log_ignore'] ) as $line ) {
 			$line = trim( $line );
 			if ( '' === $line ) {
 				continue;
 			}
-			// A line is a path prefix; `*` stands for anything.
-			$pattern = '#^' . str_replace( '\*', '.*', preg_quote( '/' . ltrim( $line, '/' ), '#' ) ) . '#i';
-			if ( preg_match( $pattern, $path ) ) {
+			// A line is a path prefix, compared without case; `*` stands for anything. Only a line with `*`
+			// needs a regex, so a long list costs no regex per line and 404 (#195).
+			$prefix = '/' . ltrim( $line, '/' );
+			$found  = str_contains( $prefix, '*' )
+				? preg_match( '#^' . str_replace( '\*', '.*', preg_quote( $prefix, '#' ) ) . '#i', $path )
+				: str_starts_with( $lower, strtolower( $prefix ) );
+			if ( $found ) {
 				return true;
 			}
 		}

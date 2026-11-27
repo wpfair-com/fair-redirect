@@ -22,6 +22,9 @@ class Exporter {
 
 	const FORMATS = array( 'csv', 'json', 'htaccess', 'nginx' );
 
+	/** Rows read per query. */
+	const BLOCK = 1000;
+
 	/** Columns of the CSV export and the CSV import. */
 	const COLUMNS = array( 'source', 'target', 'status_code', 'match_type', 'ignore_case', 'ignore_slash', 'query_mode', 'group_name', 'note', 'enabled', 'kind', 'nofollow', 'starts_at', 'ends_at', 'max_hits', 'fallback', 'rotation', 'conditions', 'hits' );
 
@@ -33,19 +36,14 @@ class Exporter {
 	 * @return array{filename: string, type: string, content: string, count: int, skipped: int, left_out: array<int,array{id: int, source: string, reason: string}>}
 	 */
 	public static function export( string $format, array $ids = array() ): array {
-		$rows = Redirect_Store::query(
-			array(
-				'orderby' => 'id',
-				'order'   => 'asc',
-			)
-		);
-		if ( $ids ) {
-			$ids  = array_map( 'intval', $ids );
-			$rows = array_values( array_filter( $rows, static fn( $row ) => in_array( $row['id'], $ids, true ) ) );
-		}
+		$rows = self::rows( $ids );
 		$date = gmdate( 'Y-m-d' );
 		switch ( $format ) {
 			case 'json':
+				$redirects = array();
+				foreach ( $rows as $row ) {
+					$redirects[] = self::portable( $row );
+				}
 				return array(
 					'filename' => "fair-redirect-$date.json",
 					'type'     => 'application/json',
@@ -54,11 +52,11 @@ class Exporter {
 							'plugin'    => 'fair-redirect',
 							'version'   => 1,
 							'site'      => home_url(),
-							'redirects' => array_map( array( self::class, 'portable' ), $rows ),
+							'redirects' => $redirects,
 						),
 						JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
 					),
-					'count'    => count( $rows ),
+					'count'    => count( $redirects ),
 					'skipped'  => 0,
 					'left_out' => array(),
 				);
@@ -66,15 +64,44 @@ class Exporter {
 			case 'nginx':
 				return self::server( $rows, $format, $date );
 			default:
+				$count   = 0;
+				$content = self::csv( $rows, $count );
 				return array(
 					'filename' => "fair-redirect-$date.csv",
 					'type'     => 'text/csv',
-					'content'  => self::csv( $rows ),
-					'count'    => count( $rows ),
+					'content'  => $content,
+					'count'    => $count,
 					'skipped'  => 0,
 					'left_out' => array(),
 				);
 		}
+	}
+
+	/**
+	 * The redirects to export, oldest first, read in blocks of BLOCK rows (#195): a large table never sits in
+	 * memory as a whole, and selected IDs are asked for, not filtered from every row.
+	 *
+	 * @param int[] $ids Redirect IDs; empty for all.
+	 * @return \Generator<int,array<string,mixed>>
+	 */
+	private static function rows( array $ids ): \Generator {
+		$after = 0;
+		do {
+			$block = Redirect_Store::query(
+				array(
+					'ids'      => $ids,
+					'after'    => $after,
+					'orderby'  => 'id',
+					'order'    => 'asc',
+					'per_page' => self::BLOCK,
+				)
+			);
+			foreach ( $block as $row ) {
+				yield $row;
+			}
+			$after = $block ? (int) end( $block )['id'] : 0;
+			$full  = count( $block ) === self::BLOCK;
+		} while ( $full );
 	}
 
 	/**
@@ -98,11 +125,14 @@ class Exporter {
 	/**
 	 * CSV with a header row. Cells that a spreadsheet would run as a formula get a leading apostrophe.
 	 *
-	 * @param array<int,array<string,mixed>> $rows Redirects.
+	 * @param iterable $rows  Redirects.
+	 * @param int      $count Set to the number of rows written.
 	 */
-	public static function csv( array $rows ): string {
+	public static function csv( iterable $rows, int &$count = 0 ): string {
 		$lines = array( self::csv_line( self::COLUMNS ) );
+		$count = 0;
 		foreach ( $rows as $row ) {
+			++$count;
 			$data = self::portable( $row );
 			if ( isset( $data['target_url'] ) ) {
 				$data['target'] = $data['target_url'];
@@ -144,28 +174,32 @@ class Exporter {
 	 * target with the same query string. A redirect a web server cannot answer exactly that way is left out,
 	 * with the reason and, where there is one, the setting that makes it exportable.
 	 *
-	 * @param array<int,array<string,mixed>> $rows   Redirects.
-	 * @param string                         $format htaccess or nginx.
-	 * @param string                         $date   Date for the file name.
+	 * @param iterable $rows   Redirects.
+	 * @param string   $format htaccess or nginx.
+	 * @param string   $date   Date for the file name.
 	 * @return array{filename: string, type: string, content: string, count: int, skipped: int, left_out: array<int,array{id: int, source: string, reason: string}>}
 	 */
-	private static function server( array $rows, string $format, string $date ): array {
+	private static function server( iterable $rows, string $format, string $date ): array {
 		$base = untrailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) );
-		// The matcher tries exact redirects first, then the patterns; both in their order.
-		usort( $rows, static fn( $a, $b ) => array( 'exact' !== $a['match_type'], $a['position'], $a['id'] ) <=> array( 'exact' !== $b['match_type'], $b['position'], $b['id'] ) );
+		// Rules, not rows, are kept until the end, in the order the matcher tries them: exact redirects first,
+		// then the patterns; both in their order.
+		$entries = array();
+		foreach ( $rows as $row ) {
+			$entries[] = array( array( 'exact' !== $row['match_type'], $row['position'], $row['id'] ), (string) $row['source'], self::rule( $row, $format, $base ) );
+		}
+		usort( $entries, static fn( $a, $b ) => $a[0] <=> $b[0] );
 		$rules    = array();
 		$left_out = array();
 		$combined = false;
-		foreach ( $rows as $row ) {
-			$rule = self::rule( $row, $format, $base );
+		foreach ( $entries as list( $order, $source, $rule ) ) {
 			if ( is_string( $rule ) ) {
 				$rules[]  = $rule;
 				$combined = $combined || str_contains( $rule, '$fair_redirect_uri' );
 				continue;
 			}
 			$left_out[] = array(
-				'id'     => (int) $row['id'],
-				'source' => (string) $row['source'],
+				'id'     => (int) $order[2],
+				'source' => $source,
 				'reason' => $rule['reason'],
 			);
 		}

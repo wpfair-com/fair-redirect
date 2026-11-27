@@ -299,4 +299,45 @@ class Test_Export extends WP_UnitTestCase {
 		);
 		$this->assertStringContainsString( 'list argument', $this->rule( $id, 'nginx' )['reason'] );
 	}
+
+	public function test_a_large_export_reads_in_blocks_and_selected_ids_by_id(): void {
+		global $wpdb;
+		$table = fair_redirect_tables()['redirects'];
+		$total = 2 * Exporter::BLOCK + 100;
+		$now   = current_time( 'mysql', true );
+		$rows  = array();
+		for ( $i = 0; $i < $total; $i++ ) {
+			$rows[] = $wpdb->prepare( '(%s, %s, %s, %s, %s)', "/bulk-$i", md5( "/bulk-$i" ), '/new', $now, $now );
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- test data in one statement; every row is prepared above.
+		$wpdb->query( $wpdb->prepare( 'INSERT INTO %i (source, source_hash, target, created_at, updated_at) VALUES ', $table ) . implode( ',', $rows ) );
+		$reads = array();
+		add_filter(
+			'query',
+			static function ( $sql ) use ( &$reads, $table ) {
+				if ( str_starts_with( $sql, "SELECT * FROM `$table`" ) ) {
+					$reads[] = $sql;
+				}
+				return $sql;
+			}
+		);
+
+		$csv = Exporter::export( 'csv' );
+		$this->assertSame( $total, $csv['count'] );
+		$this->assertSame( $total + 1, substr_count( $csv['content'], "\r\n" ), 'Header and one line per redirect.' );
+		$this->assertStringContainsString( '"/bulk-' . ( $total - 1 ) . '"', $csv['content'] );
+		$this->assertCount( 3, $reads, 'Blocks of Exporter::BLOCK rows, never the whole table (#195).' );
+		foreach ( $reads as $sql ) {
+			$this->assertStringContainsString( 'LIMIT ' . Exporter::BLOCK, $sql );
+		}
+		$this->assertSame( $total, Exporter::export( 'json' )['count'] );
+		$this->assertSame( $total, Exporter::export( 'htaccess' )['count'] );
+
+		$reads = array();
+		$ids   = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i ORDER BY id DESC LIMIT 2', $table ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test.
+		$file  = Exporter::export( 'json', $ids );
+		$this->assertSame( 2, $file['count'] );
+		$this->assertCount( 1, $reads );
+		$this->assertStringContainsString( 'id IN (', $reads[0], 'Selected redirects are asked for by ID.' );
+	}
 }

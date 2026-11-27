@@ -115,7 +115,15 @@ class Trace {
 	 * Stops the trace; the entries stay until they are cleared or expire.
 	 */
 	public static function stop(): void {
-		delete_option( self::OPTION );
+		self::off();
+	}
+
+	/**
+	 * Stores the state "off". The option stays and stays autoloaded: a missing option would cost a query on
+	 * every request (#195).
+	 */
+	public static function off(): void {
+		update_option( self::OPTION, array( 'until' => 0 ), true );
 	}
 
 	/**
@@ -152,7 +160,7 @@ class Trace {
 	public static function prune(): void {
 		global $wpdb;
 		if ( ! self::active() ) {
-			delete_option( self::OPTION );
+			self::off();
 		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, daily cron.
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE created < %s', self::table(), gmdate( 'Y-m-d H:i:s', time() - self::KEEP_DAYS * DAY_IN_SECONDS ) ) );

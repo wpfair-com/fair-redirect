@@ -155,7 +155,11 @@ class Redirector {
 			return;
 		}
 
-		$context = Conditions::context();
+		// Built on first use: most page views have no redirect, or none with conditions (#195).
+		$built   = null;
+		$context = static function () use ( &$built ): array {
+			return $built ??= Conditions::context();
+		};
 		$varies  = null;
 		$match   = Matcher::find( $uri, $context, array(), $varies );
 		// A redirect that depends on the visitor or the time must not stick in a browser or a CDN, and neither
@@ -198,7 +202,7 @@ class Redirector {
 			if ( is_404() ) {
 				// Last on template_redirect: WordPress redirects some 404s itself afterwards (old slugs, guessed
 				// permalinks, /admin and /login), and so may other plugins. Those requests exit before this runs.
-				add_action( 'template_redirect', static fn() => self::not_found( $uri, $context ), PHP_INT_MAX );
+				add_action( 'template_redirect', static fn() => self::not_found( $uri, $context() ), PHP_INT_MAX );
 			}
 			return;
 		}
@@ -209,7 +213,7 @@ class Redirector {
 		 * @param array<string,mixed> $redirect Redirect.
 		 * @param array<string,mixed> $context  Request context.
 		 */
-		do_action( 'fair_redirect_hit', $match['redirect'], $context );
+		do_action( 'fair_redirect_hit', $match['redirect'], $context() );
 		if ( self::cacheable_404( $match, $varies ) && ! headers_sent() ) {
 			foreach ( array_keys( wp_get_nocache_headers() ) as $name ) {
 				header_remove( $name );

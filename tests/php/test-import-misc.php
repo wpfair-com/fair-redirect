@@ -9,7 +9,6 @@
 
 use Fair\Redirect\Error_Store;
 use Fair\Redirect\Import\Importer;
-use Fair\Redirect\Import\Source;
 use Fair\Redirect\Redirect_Store;
 
 /**
@@ -60,7 +59,7 @@ class Test_Import_Misc extends WP_UnitTestCase {
 		parent::set_up();
 		$this->set_permalink_structure( '/%postname%/' );
 		Redirect_Store::rebuild();
-		Source::forget_tables();
+		fair_redirect_forget_import_tables();
 	}
 
 	/**

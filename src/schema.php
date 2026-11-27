@@ -374,7 +374,20 @@ function fair_redirect_migrations(): array {
 		},
 		// The link text or image alt of a found link (#166); the next scan fills it.
 		11 => 'fair_redirect_create_tables',
+		// The options every request reads exist and are autoloaded, so reading them costs no query (#195).
+		12 => 'fair_redirect_add_options',
 	);
+}
+
+/**
+ * Adds the options every request reads, autoloaded: get_option() asks the database for a missing option on
+ * every request. Leaves existing values alone.
+ */
+function fair_redirect_add_options(): void {
+	add_option( 'fair_redirect_settings', fair_redirect_settings_defaults(), '', true );
+	if ( false === get_option( Fair\Redirect\Trace::OPTION ) ) {
+		Fair\Redirect\Trace::off();
+	}
 }
 
 /**
@@ -403,6 +416,8 @@ function fair_redirect_activate( bool $network_wide = false ): void {
 			switch_to_blog( (int) $site_id );
 		}
 		fair_redirect_maybe_migrate();
+		// Uninstall removes the trace state even when the data and the schema version are kept.
+		fair_redirect_add_options();
 		// Uninstall drops the trace table even when the data is kept; a reinstall creates it again
 		// (dbDelta leaves existing tables as they are).
 		fair_redirect_create_tables();

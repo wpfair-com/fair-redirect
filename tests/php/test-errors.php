@@ -64,6 +64,16 @@ class Test_Errors extends WP_UnitTestCase {
 		$this->assertSame( 0, Error_Store::count() );
 	}
 
+	public function test_paths_to_leave_out_are_prefixes_without_case(): void {
+		$settings = array( 'log_ignore' => "a.b(c)\n/Private\n/img/*/thumb" ) + fair_redirect_settings_defaults();
+		$this->assertTrue( Error_Log::ignored( '/a.b(c)/d', 'Mozilla/5.0', $settings ) );
+		$this->assertFalse( Error_Log::ignored( '/axb(c)/d', 'Mozilla/5.0', $settings ), 'A plain line is no regex.' );
+		$this->assertTrue( Error_Log::ignored( '/PRIVATE/file', 'Mozilla/5.0', $settings ) );
+		$this->assertFalse( Error_Log::ignored( '/priv', 'Mozilla/5.0', $settings ) );
+		$this->assertTrue( Error_Log::ignored( '/IMG/2026/thumb.png', 'Mozilla/5.0', $settings ) );
+		$this->assertFalse( Error_Log::ignored( '/img/thumb', 'Mozilla/5.0', $settings ) );
+	}
+
 	public function test_logging_can_be_turned_off(): void {
 		update_option( 'fair_redirect_settings', array( 'log_404' => false ) );
 		Error_Log::log( '/missing', $this->context() );
@@ -352,6 +362,35 @@ class Test_Errors extends WP_UnitTestCase {
 		Error_Store::record( '/known' );
 		$rows = array_column( Error_Store::query( array( 'per_page' => 0 ) ), 'hits', 'url' );
 		$this->assertSame( 2, $rows['/known'], 'Known URLs still count up.' );
+	}
+
+	public function test_a_full_log_turns_new_urls_away_without_counting_its_rows(): void {
+		update_option( 'fair_redirect_settings', array( 'log_max' => 100 ) );
+		for ( $i = 0; $i < 110; $i++ ) {
+			Error_Store::record( "/scan-$i" );
+		}
+		$counts = 0;
+		add_filter(
+			'query',
+			static function ( $sql ) use ( &$counts ) {
+				$counts += substr_count( $sql, 'SELECT COUNT(*)' );
+				return $sql;
+			}
+		);
+		for ( $i = 110; $i < 140; $i++ ) {
+			Error_Store::record( "/scan-$i" );
+		}
+		$this->assertSame( 1, $counts, 'The first new URL finds the log full; the next ones are turned away for a minute (#195).' );
+		$this->assertSame( 110, Error_Store::count() );
+		// A refused insert is no full log (#195, Codex): a valid URL after an invalid one is still logged.
+		Error_Store::clear();
+		Error_Store::record( "/bad-\xFF" );
+		Error_Store::record( '/good' );
+		$this->assertSame( array( '/good' ), array_column( Error_Store::query(), 'url' ) );
+		// Emptying the log takes new URLs again at once.
+		Error_Store::clear();
+		Error_Store::record( '/after-clear' );
+		$this->assertSame( 1, Error_Store::count() );
 	}
 
 	public function test_redirecting_an_encoded_404_url_matches_it(): void {

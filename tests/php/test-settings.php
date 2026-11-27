@@ -78,7 +78,7 @@ class Test_Settings extends WP_UnitTestCase {
 			$response = $this->request( $role, 'POST', array( 'log_days' => 99 ) );
 			$this->assertSame( 403, $response->get_status(), $role );
 		}
-		$this->assertSame( 'not stored', get_option( 'fair_redirect_settings', 'not stored' ) );
+		$this->assertSame( fair_redirect_settings_defaults(), get_option( 'fair_redirect_settings' ), 'The defaults from the activation stay.' );
 	}
 
 	public function test_invalid_values_are_rejected_with_400(): void {
@@ -86,7 +86,7 @@ class Test_Settings extends WP_UnitTestCase {
 			$response = $this->request( 'administrator', 'POST', $settings );
 			$this->assertSame( 400, $response->get_status(), wp_json_encode( $settings ) );
 		}
-		$this->assertSame( 'not stored', get_option( 'fair_redirect_settings', 'not stored' ) );
+		$this->assertSame( fair_redirect_settings_defaults(), get_option( 'fair_redirect_settings' ), 'The defaults from the activation stay.' );
 	}
 
 	public function test_direct_writes_are_sanitized(): void {

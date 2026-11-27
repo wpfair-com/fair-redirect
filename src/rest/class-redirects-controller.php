@@ -152,12 +152,13 @@ class Redirects_Controller extends Controller {
 			'per_page'    => (int) $request['per_page'],
 		);
 		$total = Redirect_Store::count( $args );
-		// The small 30-day chart of the lists (#141): one query for all rows, only while statistics are on.
-		$sparks   = fair_redirect_get_settings()['stats'] ? Stats::sparks() : array();
+		$rows  = Redirect_Store::query( $args );
+		// The small 30-day chart of the lists (#141): one query for the rows of this page, only while statistics are on.
+		$sparks   = fair_redirect_get_settings()['stats'] ? Stats::sparks( array_column( $rows, 'id' ) ) : array();
 		$response = rest_ensure_response(
 			array_map(
 				fn( array $row ) => $this->prepare_response_for_collection( $this->prepare_item_for_response( $row + array( 'spark' => $sparks[ (int) $row['id'] ] ?? array() ), $request ) ),
-				Redirect_Store::query( $args )
+				$rows
 			)
 		);
 		$response->header( 'X-WP-Total', (string) $total );

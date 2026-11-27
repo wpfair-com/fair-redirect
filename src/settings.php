@@ -213,9 +213,9 @@ function fair_redirect_sanitize_value( $raw, array $rule, $fallback ) {
 function fair_redirect_get_settings(): array {
 	static $cache = null;
 	$stored       = get_option( 'fair_redirect_settings', array() );
-	$key          = md5( (string) wp_json_encode( $stored ) );
-	if ( null === $cache || $cache[0] !== $key ) {
-		$cache = array( $key, array_merge( fair_redirect_settings_defaults(), is_array( $stored ) ? $stored : array() ) );
+	// Compared as they are: cheaper than hashing them on every call, and a changed option still shows.
+	if ( null === $cache || $cache[0] !== $stored ) {
+		$cache = array( $stored, array_merge( fair_redirect_settings_defaults(), is_array( $stored ) ? $stored : array() ) );
 	}
 	return $cache[1];
 }

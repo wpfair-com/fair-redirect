@@ -190,7 +190,9 @@ class Test_Stats_Page extends WP_UnitTestCase {
 	}
 
 	public function test_the_list_carries_30_days_for_rows_with_hits(): void {
-		$sparks = Stats::sparks();
+		$sparks = Stats::sparks( array( $this->ids['partner'], $this->ids['newsletter'] ) );
+		$this->assertEqualsCanonicalizing( array( $this->ids['partner'], $this->ids['newsletter'] ), array_keys( $sparks ), 'Only the redirects asked for (#195).' );
+		$this->assertSame( array(), Stats::sparks( array() ) );
 		$this->assertCount( 30, $sparks[ $this->ids['partner'] ] );
 		$this->assertSame( 10, $sparks[ $this->ids['partner'] ][29], 'Today is last.' );
 		$this->assertSame( 5, $sparks[ $this->ids['partner'] ][19] );
@@ -199,6 +201,27 @@ class Test_Stats_Page extends WP_UnitTestCase {
 		$request->set_query_params( array( 'kind' => 'short' ) );
 		$rows = array_column( rest_do_request( $request )->get_data(), null, 'id' );
 		$this->assertSame( 10, $rows[ $this->ids['partner'] ]['spark'][29] );
+		// A page of the list reads the daily rows of its own redirects only.
+		$read = array();
+		add_filter(
+			'query',
+			static function ( $sql ) use ( &$read ) {
+				if ( str_contains( $sql, 'SELECT redirect_id, day, hits' ) ) {
+					$read[] = $sql;
+				}
+				return $sql;
+			}
+		);
+		$request->set_query_params(
+			array(
+				'kind'     => 'redirect',
+				'per_page' => 1,
+			)
+		);
+		rest_do_request( $request );
+		$this->assertCount( 1, $read );
+		$this->assertStringContainsString( 'redirect_id IN (' . $this->ids['old'] . ')', $read[0] );
+		$request->set_query_params( array( 'kind' => 'short' ) );
 		update_option( 'fair_redirect_settings', array( 'stats' => false ) );
 		$rows = array_column( rest_do_request( $request )->get_data(), null, 'id' );
 		$this->assertSame( array(), $rows[ $this->ids['partner'] ]['spark'], 'Statistics off: no chart.' );
