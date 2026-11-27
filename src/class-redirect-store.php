@@ -478,7 +478,7 @@ class Redirect_Store {
 	 */
 	public static function pattern_fast( string $regex ): bool {
 		$limit = (string) ini_get( 'pcre.backtrack_limit' );
-		ini_set( 'pcre.backtrack_limit', '1000000' ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- the same limit for every host, restored below.
+		ini_set( 'pcre.backtrack_limit', '1000000' ); // phpcs:ignore WordPress.PHP.IniSet.Risky, Squiz.PHP.DiscouragedFunctions.Discouraged -- pcre.backtrack_limit only, the same limit for every host, restored below.
 		try {
 			foreach ( array( 'a', '1' ) as $char ) {
 				if ( false === preg_match( $regex, '/' . str_repeat( $char, 2000 ) . '!/' ) ) {
@@ -487,7 +487,7 @@ class Redirect_Store {
 			}
 			return true;
 		} finally {
-			ini_set( 'pcre.backtrack_limit', $limit ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- restores the host's value.
+			ini_set( 'pcre.backtrack_limit', $limit ); // phpcs:ignore WordPress.PHP.IniSet.Risky, Squiz.PHP.DiscouragedFunctions.Discouraged -- restores the host's value.
 		}
 	}
 
