@@ -140,7 +140,7 @@ No IP addresses are stored. Nothing identifies a visitor.
 
 == Changelog ==
 
-= 0.1.0 – 2026-11-04 =
+= 0.1.0 – 2026-11-27 =
 * Added: redirects with wildcards, regular expressions, conditions, schedules and hit limits; a post or page as target is chosen from a list.
 * Added: automatic redirects when a permalink changes.
 * Added: short links with click statistics, QR codes, rotation, a checked prefix and a button in the block editor.
