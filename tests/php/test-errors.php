@@ -382,6 +382,11 @@ class Test_Errors extends WP_UnitTestCase {
 		}
 		$this->assertSame( 1, $counts, 'The first new URL finds the log full; the next ones are turned away for a minute (#195).' );
 		$this->assertSame( 110, Error_Store::count() );
+		// A refused insert is no full log (#195, Codex): a valid URL after an invalid one is still logged.
+		Error_Store::clear();
+		Error_Store::record( "/bad-\xFF" );
+		Error_Store::record( '/good' );
+		$this->assertSame( array( '/good' ), array_column( Error_Store::query(), 'url' ) );
 		// Emptying the log takes new URLs again at once.
 		Error_Store::clear();
 		Error_Store::record( '/after-clear' );

@@ -62,7 +62,7 @@ class Error_Store {
 		}
 		// A new URL only while the log is below its limit (with 10 % room until the daily cleanup), checked
 		// in the same statement, so a scan of new URLs cannot grow the table.
-		$added = (int) $wpdb->query(
+		$added = $wpdb->query(
 			$wpdb->prepare(
 				"INSERT IGNORE INTO %i (url, url_hash, hits, first_seen, last_seen, referrer, agent, status)
 				SELECT %s, %s, 1, %s, %s, %s, %s, 'open' FROM DUAL WHERE (SELECT COUNT(*) FROM %i AS t) < %d",
@@ -77,6 +77,10 @@ class Error_Store {
 				(int) ( fair_redirect_get_settings()['log_max'] * 1.1 )
 			)
 		);
+		// A refused statement (a URL that is no valid text for the table) says nothing about the limit.
+		if ( false === $added ) {
+			return;
+		}
 		// IGNORE skipped the row because a parallel request added the same URL a moment ago: count this request
 		// there. With a full log nothing matches, and nothing is written.
 		if ( ! $added && ! $count_up() ) {
