@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-26T16:41:11+00:00\n"
+"POT-Creation-Date: 2026-11-27T11:04:07+00:00\n"
 "PO-Revision-Date: 2026-11-10 23:00+0100\n"
 "Language: nl_NL\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -23,8 +23,8 @@ msgid "https://wpfair.com/plugins/fair-redirect/"
 msgstr "https://wpfair.com/plugins/fair-redirect/"
 
 #. Description of the plugin
-msgid "Redirects old URLs to new ones and shows which URLs end in a 404 error. Imports the redirects of other plugins."
-msgstr "Verwijst oude URL's door naar nieuwe en toont welke URL's op een 404-fout uitkomen. Importeert de doorverwijzingen van andere plugins."
+msgid "Redirects old URLs to new ones, logs 404 errors, finds broken links and makes short links with click statistics. Imports the redirects of other plugins."
+msgstr "Verwijst oude URL's door naar nieuwe, registreert 404-fouten, vindt gebroken links en maakt korte links met klikstatistieken. Importeert de doorverwijzingen van andere plugins."
 
 #. Author of the plugin
 msgid "wpfair"
@@ -399,6 +399,9 @@ msgstr "Deze statuscode wordt niet ondersteund. Kies 301, 302, 303, 307, 308, 41
 
 msgid "The target is missing. Enter a URL or a path like /new-page."
 msgstr "Het doel ontbreekt. Voer een URL in of een pad zoals /new-page."
+
+msgid "No post or page is chosen. Search for one and pick it in the list, or enter a URL."
+msgstr "Er is geen bericht of pagina gekozen. Zoek er een en kies die in de lijst, of voer een URL in."
 
 msgid "The target post does not exist. Choose another post or enter a URL."
 msgstr "Het doelbericht bestaat niet. Kies een ander bericht of voer een URL in."
@@ -784,6 +787,14 @@ msgstr "Term “%1$s” (ID %2$d)"
 
 msgid "IDs of the rows to change."
 msgstr "ID's van de rijen die moeten worden gewijzigd."
+
+msgid "Create the redirects even when the target is a path of this site that does not exist."
+msgstr "Maak de doorverwijzingen ook als het doel een pad van deze site is dat niet bestaat."
+
+#. translators: %s: path of this site, such as /new-page
+#, php-format
+msgid "%s does not exist on this site, so visitors would land on an error page. Pick a post or page in the list, or create the redirect anyway."
+msgstr "%s bestaat niet op deze site, dus bezoekers zouden op een foutpagina komen. Kies een bericht of pagina in de lijst, of maak de doorverwijzing toch."
 
 msgid "Set to true to delete every entry. Without it or a status, nothing is deleted."
 msgstr "Zet op true om alle items te verwijderen. Zonder deze waarde of een status wordt niets verwijderd."
@@ -1729,6 +1740,9 @@ msgstr "Deze URL doorverwijzen"
 msgid "Redirect %d URLs"
 msgstr "%d URL's doorverwijzen"
 
+msgid "Create anyway"
+msgstr "Toch maken"
+
 msgid "Add https://"
 msgstr "https:// toevoegen"
 
@@ -1771,6 +1785,20 @@ msgstr[1] "%d doorverwijzingen gemaakt."
 msgid "Undo"
 msgstr "Ongedaan maken"
 
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry ignored."
+msgid_plural "%d entries ignored."
+msgstr[0] "%d item genegeerd."
+msgstr[1] "%d items genegeerd."
+
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry marked as open."
+msgid_plural "%d entries marked as open."
+msgstr[0] "%d item gemarkeerd als open."
+msgstr[1] "%d items gemarkeerd als open."
+
 msgid "Delete"
 msgstr "Verwijderen"
 
@@ -1780,6 +1808,11 @@ msgid "Delete %d entry?"
 msgid_plural "Delete %d entries?"
 msgstr[0] "%d item verwijderen?"
 msgstr[1] "%d items verwijderen?"
+
+msgid "The entry leaves the log. If the URL fails again, it comes back."
+msgid_plural "The entries leave the log. If the URLs fail again, they come back."
+msgstr[0] "Het item verdwijnt uit het logboek. Als de URL opnieuw mislukt, komt het terug."
+msgstr[1] "De items verdwijnen uit het logboek. Als de URL's opnieuw mislukken, komen ze terug."
 
 msgid "Delete entry"
 msgid_plural "Delete entries"
@@ -2491,6 +2524,9 @@ msgstr "Optioneel. Zonder deze URL toont de URL na het einde de 404-pagina van d
 msgid "Group"
 msgstr "Groep"
 
+msgid "Optional. Groups sort short links, for example by campaign or channel."
+msgstr "Optioneel. Groepen ordenen korte links, bijvoorbeeld per campagne of kanaal."
+
 msgid "Optional. Groups sort redirects, for example by campaign or old site section."
 msgstr "Optioneel. Groepen ordenen doorverwijzingen, bijvoorbeeld per campagne of oud deel van de site."
 
@@ -2593,6 +2629,11 @@ msgstr "Voorwaarde verwijderen"
 msgid "Add condition"
 msgstr "Voorwaarde toevoegen"
 
+#. translators: %s: short link URL
+#, js-format
+msgid "QR code for %s"
+msgstr "QR-code voor %s"
+
 msgid "The browser could not create the image. Download the SVG instead."
 msgstr "De browser kon de afbeelding niet maken. Download in plaats daarvan de SVG."
 
@@ -2601,11 +2642,6 @@ msgstr "QR-code"
 
 msgid "This short link is too long for a QR code. Choose a shorter name for it."
 msgstr "Deze korte link is te lang voor een QR-code. Kies er een kortere naam voor."
-
-#. translators: %s: short link URL
-#, js-format
-msgid "QR code for %s"
-msgstr "QR-code voor %s"
 
 msgid "Scanning it opens the short link, so every scan counts as a click. SVG stays sharp at any print size."
 msgstr "Scannen opent de korte link, dus elke scan telt als klik. SVG blijft scherp op elk drukformaat."
@@ -2793,6 +2829,11 @@ msgid "Delete %d redirect?"
 msgid_plural "Delete %d redirects?"
 msgstr[0] "%d doorverwijzing verwijderen?"
 msgstr[1] "%d doorverwijzingen verwijderen?"
+
+msgid "The URL stops redirecting and its statistics are deleted. Export first if you may need them again."
+msgid_plural "The URLs stop redirecting and their statistics are deleted. Export first if you may need them again."
+msgstr[0] "De URL verwijst niet meer door en de statistieken ervan worden verwijderd. Exporteer eerst als je ze misschien nog nodig hebt."
+msgstr[1] "De URL's verwijzen niet meer door en hun statistieken worden verwijderd. Exporteer eerst als je ze misschien nog nodig hebt."
 
 msgid "Delete short link"
 msgid_plural "Delete short links"
@@ -3135,6 +3176,9 @@ msgstr "De wekelijkse scan staat uit"
 
 msgid "Send an old URL to a new one. When a post or page gets a new URL, Fair Redirect adds the redirect itself."
 msgstr "Stuur een oude URL door naar een nieuwe. Als een bericht of pagina een nieuwe URL krijgt, voegt Fair Redirect de redirect zelf toe."
+
+msgid "Addresses visitors asked for but did not find, counted per URL. Send each one to the right page in its row."
+msgstr "Adressen die bezoekers opvroegen maar niet vonden, geteld per URL. Stuur elk adres vanuit zijn rij naar de juiste pagina."
 
 msgid "Links in your posts and pages that lead nowhere. Scan now or weekly. Each entry opens the post with the link."
 msgstr "Links in je berichten en pagina's die nergens heen leiden. Scan nu of wekelijks. Elk item opent het bericht met de link."
@@ -3622,6 +3666,9 @@ msgstr "Als je Fair Redirect verwijdert op het scherm Plugins, worden de doorver
 msgid "Turn on deletion"
 msgstr "Verwijderen inschakelen"
 
+msgid "Redirects old URLs to new ones, shows 404 errors and broken links, and shortens links."
+msgstr "Verwijst oude URL's door naar nieuwe, toont 404-fouten en gebroken links en maakt links korter."
+
 msgid "Documentation"
 msgstr "Documentatie"
 
@@ -3632,50 +3679,3 @@ msgstr "Ondersteuning"
 #, js-format
 msgid "Tracing redirects, %d min"
 msgstr "Doorverwijzingen traceren, %d min"
-
-msgid "No post or page is chosen. Search for one and pick it in the list, or enter a URL."
-msgstr "Er is geen bericht of pagina gekozen. Zoek er een en kies die in de lijst, of voer een URL in."
-
-msgid "Create the redirects even when the target is a path of this site that does not exist."
-msgstr "Maak de doorverwijzingen ook als het doel een pad van deze site is dat niet bestaat."
-
-#. translators: %s: path of this site, such as /new-page
-#, php-format
-msgid "%s does not exist on this site, so visitors would land on an error page. Pick a post or page in the list, or create the redirect anyway."
-msgstr "%s bestaat niet op deze site, dus bezoekers zouden op een foutpagina komen. Kies een bericht of pagina in de lijst, of maak de doorverwijzing toch."
-
-msgid "Create anyway"
-msgstr "Toch maken"
-
-#. translators: %d: number of 404 log entries
-#, js-format
-msgid "%d entry ignored."
-msgid_plural "%d entries ignored."
-msgstr[0] "%d item genegeerd."
-msgstr[1] "%d items genegeerd."
-
-#. translators: %d: number of 404 log entries
-#, js-format
-msgid "%d entry marked as open."
-msgid_plural "%d entries marked as open."
-msgstr[0] "%d item gemarkeerd als open."
-msgstr[1] "%d items gemarkeerd als open."
-
-msgid "The entry leaves the log. If the URL fails again, it comes back."
-msgid_plural "The entries leave the log. If the URLs fail again, they come back."
-msgstr[0] "Het item verdwijnt uit het logboek. Als de URL opnieuw mislukt, komt het terug."
-msgstr[1] "De items verdwijnen uit het logboek. Als de URL's opnieuw mislukken, komen ze terug."
-
-msgid "Optional. Groups sort short links, for example by campaign or channel."
-msgstr "Optioneel. Groepen ordenen korte links, bijvoorbeeld per campagne of kanaal."
-
-msgid "The URL stops redirecting and its statistics are deleted. Export first if you may need them again."
-msgid_plural "The URLs stop redirecting and their statistics are deleted. Export first if you may need them again."
-msgstr[0] "De URL verwijst niet meer door en de statistieken ervan worden verwijderd. Exporteer eerst als je ze misschien nog nodig hebt."
-msgstr[1] "De URL's verwijzen niet meer door en hun statistieken worden verwijderd. Exporteer eerst als je ze misschien nog nodig hebt."
-
-msgid "Addresses visitors asked for but did not find, counted per URL. Send each one to the right page in its row."
-msgstr "Adressen die bezoekers opvroegen maar niet vonden, geteld per URL. Stuur elk adres vanuit zijn rij naar de juiste pagina."
-
-msgid "Redirects old URLs to new ones, shows 404 errors and broken links, and shortens links."
-msgstr "Verwijst oude URL's door naar nieuwe, toont 404-fouten en gebroken links en maakt links korter."

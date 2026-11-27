@@ -1,6 +1,6 @@
 # Fair Redirect
 
-Fair Redirect is a WordPress plugin that redirects old URLs to new ones, shortens links and shows which URLs of your site end in a 404 error. It is free, has no Pro version and no limits, and stores nothing that identifies a visitor.
+Fair Redirect is a WordPress plugin that redirects old URLs to new ones, shows which URLs of your site end in a 404 error, finds broken links in your content and shortens links. It is free, has no Pro version and no limits, and stores nothing that identifies a visitor.
 
 ![The Redirects tab with every redirect, its target, status code and hits](.wordpress-org/screenshot-1.png)
 
@@ -23,7 +23,7 @@ Requires WordPress 7.0 and PHP 8.2 or later.
 - **404 log:** one entry per URL with a counter, so a scan cannot fill the database. Bots and typical attack scans are left out. Suggested targets from your posts, and many URLs redirected at once.
 - **Broken links:** on its own tab, a scan of posts, pages, custom menu links and ACF fields (Flexible Content and Repeater included, ACF blocks, options pages) lists the links and images that end in an error and the links within the site that pass a redirect, with the post they sit in. Fix one with a redirect (the same drawer as the 404 log) or in the editor. Links within the site are checked on the site; links to other sites only when you ask, or once a week if you turn it on.
 - **Troubleshooting:** a redirect trace that records, for 15 to 60 minutes, every redirect of the site with the plugin, theme or WordPress function that sent it. A URL tester, and a check for loops, chains, missing targets, ended schedules and redirects that hide a page; on request or once a week it also asks external targets whether they still answer.
-- **Import and export:** from 27 redirect, SEO and link plugins (list below), and as CSV or JSON. Export as CSV or JSON, or all or chosen redirects as Apache (`.htaccess`) or Nginx rules that answer exactly like the plugin; what a web server cannot do the same way is left out with the reason.
+- **Import and export:** from 28 redirect, SEO and link plugins (list below), and as CSV or JSON. Export as CSV or JSON, or all or chosen redirects as Apache (`.htaccess`) or Nginx rules that answer exactly like the plugin; what a web server cannot do the same way is left out with the reason.
 - **For developers:** WP-CLI commands, a REST API and hooks (see below).
 - **Languages:** English, German (informal and formal), Spanish, French, Italian, Dutch, Brazilian Portuguese, Japanese, Polish and Russian, inside the plugin.
 
@@ -47,7 +47,7 @@ A page view without a redirect costs no database query (up to 10,000 exact redir
 
 ## Import from other plugins
 
-Redirection, Rank Math, Yoast SEO Premium, All in One SEO Pro, SEOPress, SiteSEO, Slim SEO, Safe Redirect Manager, Simple 301 Redirects, 301 Redirects (WebFactory), Quick Page/Post Redirect, Pretty Links, BetterLinks, ThirstyAffiliates, URL Shortify, Permalink Manager, 404 to 301, Redirect Redirection, SEO Redirection, The SEO Framework, Page Links To, Simple Post Redirect, SmartCrawl, 404 Solution, Squirrly SEO, All 404 Redirect to Homepage and Link Juice Keeper.
+Redirection, Rank Math, Yoast SEO Premium, All in One SEO Pro, SEOPress, SiteSEO, Slim SEO, Safe Redirect Manager, Simple 301 Redirects, 301 Redirects – Redirect Manager, 301 Redirects & 404 Error Log, Quick Page/Post Redirect, Pretty Links, BetterLinks, ThirstyAffiliates, URL Shortify, Permalink Manager, 404 to 301, Redirect Redirection, SEO Redirection, The SEO Framework, Page Links To, Simple Post Redirect, SmartCrawl, 404 Solution, Squirrly SEO, All 404 Redirect to Homepage and Link Juice Keeper.
 
 The import only reads: the other plugin's data stays as it is, you see every redirect before it comes in, and an import can be undone as a whole. Where each plugin stores its data: [docs/IMPORT-SOURCES.md](docs/IMPORT-SOURCES.md).
 
