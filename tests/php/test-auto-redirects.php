@@ -139,6 +139,29 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'source=%2Fparent%2F%2A&target=%2Frenamed%2F%2A', $text['actions'][0]['url'] );
 	}
 
+	public function test_children_of_a_renamed_front_page_beyond_the_limit_get_the_notice_too(): void {
+		Auto_Redirects::$max_children = 1;
+		$home                         = self::factory()->post->create(
+			array(
+				'post_type' => 'page',
+				'post_name' => 'home',
+			)
+		);
+		self::factory()->post->create_many(
+			2,
+			array(
+				'post_type'   => 'page',
+				'post_parent' => $home,
+			)
+		);
+		update_option( 'show_on_front', 'page' );
+		update_option( 'page_on_front', $home );
+
+		$this->rename( $home, 'start' );
+		$notices = wp_list_pluck( Auto_Redirects::take_notices(), 'to', 'type' );
+		$this->assertSame( '/start/', $notices['skipped'] ?? null, 'The front page stays at /, its children move.' );
+	}
+
 	public function test_a_content_only_save_does_not_rebuild_the_cache(): void {
 		$post     = self::factory()->post->create( array( 'post_name' => 'same' ) );
 		$rebuilds = 0;

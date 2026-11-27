@@ -159,10 +159,12 @@ class Auto_Redirects {
 		if ( 'publish' !== $after->post_status || 'publish' !== $before->post_status ) {
 			return;
 		}
-		$created  = array();
-		$moved    = array();
-		$slugs    = array();
-		$moved_to = '';
+		$created = array();
+		$moved   = array();
+		$slugs   = array();
+		// A direct child, the first descendant: its folder is the old and new path of the pages below.
+		$child    = array_keys( $old_paths )[1] ?? 0;
+		$child_to = '';
 		// One cache rebuild and one pass over the 404 log for a parent with many children (#194).
 		Redirect_Store::defer();
 		foreach ( $old_paths as $id => $old ) {
@@ -179,8 +181,8 @@ class Auto_Redirects {
 				// The edited post first: the notice names its old and new URL (#109).
 				$moved[ $id === $post_id ? 0 : count( $moved ) + 1 ] = array( $old, $path );
 			}
-			if ( $id === $post_id ) {
-				$moved_to = $path;
+			if ( $id === $child ) {
+				$child_to = $path;
 			}
 		}
 		Redirect_Store::resume();
@@ -200,16 +202,20 @@ class Auto_Redirects {
 				)
 			);
 		}
-		// Pages beyond the limit keep their old URLs without a redirect: one wildcard covers them (#195).
-		$moved_on = '' !== $moved_to && Path::key( $old_paths[ $post_id ], true, true ) !== Path::key( $moved_to, true, true );
-		$skipped  = $more && $moved_on ? count( self::descendants( $after, 0 ) ) - ( count( $old_paths ) - 1 ) : 0;
+		// Pages beyond the limit keep their old URLs without a redirect: one wildcard covers them (#195). Taken
+		// from a child, not the page: a static front page stays at / while the paths below it change.
+		$folder  = static fn( string $path ): string => substr( $path, 0, (int) strrpos( rtrim( $path, '/' ), '/' ) + 1 );
+		$from    = $child ? $folder( $old_paths[ $child ] ) : '';
+		$to      = $folder( $child_to );
+		$skipped = $more && '' !== $to && Path::key( $from, true, true ) !== Path::key( $to, true, true )
+			? count( self::descendants( $after, 0 ) ) - ( count( $old_paths ) - 1 ) : 0;
 		if ( $skipped > 0 ) {
 			self::remember_notice(
 				array(
 					'type'  => 'skipped',
 					'count' => $skipped,
-					'from'  => $old_paths[ $post_id ],
-					'to'    => $moved_to,
+					'from'  => $from,
+					'to'    => $to,
 				)
 			);
 		}
