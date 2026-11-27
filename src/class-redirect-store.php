@@ -50,6 +50,13 @@ class Redirect_Store {
 	private static bool $deferred = false;
 
 	/**
+	 * Whether a write happened while deferred, so resume() has something to rebuild.
+	 *
+	 * @var bool
+	 */
+	private static bool $dirty = false;
+
+	/**
 	 * Name of the table.
 	 */
 	public static function table(): string {
@@ -903,14 +910,18 @@ class Redirect_Store {
 	 */
 	public static function defer(): void {
 		self::$deferred = true;
+		self::$dirty    = false;
 	}
 
 	/**
-	 * Ends defer() and rebuilds the cache once.
+	 * Ends defer() and rebuilds the cache once, if anything was written meanwhile.
 	 */
 	public static function resume(): void {
 		self::$deferred = false;
-		self::changed();
+		if ( self::$dirty ) {
+			self::$dirty = false;
+			self::changed();
+		}
 	}
 
 	/**
@@ -918,6 +929,7 @@ class Redirect_Store {
 	 */
 	private static function changed(): void {
 		if ( self::$deferred ) {
+			self::$dirty = true;
 			return;
 		}
 		self::rebuild();

@@ -149,7 +149,7 @@ class Links_Controller extends Controller {
 
 	/**
 	 * Changes many links: ignore or open their URLs, check them again, or redirect their internal URLs to
-	 * one target. A redirect also closes the 404 log entries of those URLs (Error_Log::resolve()).
+	 * one target. A redirect also closes the 404 log entries of those URLs (Error_Log::resolve_open()).
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response|WP_Error
@@ -180,6 +180,8 @@ class Links_Controller extends Controller {
 		$errors    = array();
 		$failed    = null;
 		$sources   = array();
+		// One cache rebuild and one pass over the 404 log for the whole batch, not one per link (#194).
+		Redirect_Store::defer();
 		foreach ( Link_Scan::get_many( $ids ) as $link ) {
 			if ( ! (int) $link['internal'] ) {
 				continue;
@@ -210,6 +212,10 @@ class Links_Controller extends Controller {
 			$sources[ $source ] = true;
 			$created[]          = $result;
 			$redirect[]         = (int) $link['id'];
+		}
+		Redirect_Store::resume();
+		if ( $created ) {
+			Error_Log::resolve_open();
 		}
 		if ( ! $created && $failed ) {
 			// The field and the corrected target of a refused target (#104) go along, for the one-click fix.
