@@ -136,6 +136,8 @@ class Redirect_Store {
 		// type or kind needs the cleaning: a regex "old" that becomes exact is the path /old.
 		$unchanged = '' !== (string) $row['source'] && (string) ( $base['source'] ?? '' ) === (string) $row['source']
 			&& ( $base['match_type'] ?? '' ) === $row['match_type'] && ( $base['kind'] ?? '' ) === $row['kind'];
+		// A stored pattern is not probed again (#195), so editing an old row never fails on a source nobody touched.
+		$row['probe'] = ! $unchanged || (bool) $base['ignore_case'] !== $row['ignore_case'] || (bool) $base['ignore_slash'] !== $row['ignore_slash'];
 		// Exact and wildcard sources are paths; a regular expression is kept as written.
 		$source = trim( (string) $row['source'] );
 		if ( 'short' === $row['kind'] && ! $unchanged ) {
@@ -341,6 +343,9 @@ class Redirect_Store {
 		if ( 'regex' === $row['match_type'] && ! self::regex_valid( $row['source'], $row['ignore_case'] ) ) {
 			return self::error( 'fair_redirect_regex_invalid', __( 'The regular expression is not valid. Check brackets and special characters, or use the match type Exact.', 'fair-redirect' ) );
 		}
+		if ( 'exact' !== $row['match_type'] && ! empty( $row['probe'] ) && ! self::pattern_fast( Matcher::compile( $row )['regex'] ) ) {
+			return self::error( 'fair_redirect_pattern_slow', __( 'This pattern needs too many steps to test a long URL, so it would slow down the site. Make it simpler: use fewer * or avoid a repeat inside a repeat, such as (a+)+.', 'fair-redirect' ) );
+		}
 		if ( ! in_array( $row['status_code'], self::CODES, true ) ) {
 			return self::error( 'fair_redirect_code_invalid', __( 'This status code is not supported. Choose 301, 302, 303, 307, 308, 410 or 451.', 'fair-redirect' ) );
 		}
@@ -460,6 +465,30 @@ class Redirect_Store {
 		$result = preg_match( self::regex( $pattern, $ignore_case ), '' );
 		restore_error_handler();
 		return false !== $result;
+	}
+
+	/**
+	 * Whether a compiled pattern tests a long path within PCRE's backtrack limit (#195). A repeat inside a
+	 * repeat (`(a+)+$`) takes exponential steps on a path that almost matches; PCRE then gives up, the
+	 * redirect never applies, and every request pays for the steps. The probe runs with PHP's default
+	 * limit, whatever the host set, and puts the host's value back. Two paths of about 2,000 characters,
+	 * letters and digits; a pattern that only backtracks on other characters passes, as it did before.
+	 *
+	 * @param string $regex Pattern with delimiters, from Matcher::compile().
+	 */
+	public static function pattern_fast( string $regex ): bool {
+		$limit = (string) ini_get( 'pcre.backtrack_limit' );
+		ini_set( 'pcre.backtrack_limit', '1000000' ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- the same limit for every host, restored below.
+		try {
+			foreach ( array( 'a', '1' ) as $char ) {
+				if ( false === preg_match( $regex, '/' . str_repeat( $char, 2000 ) . '!/' ) ) {
+					return false;
+				}
+			}
+			return true;
+		} finally {
+			ini_set( 'pcre.backtrack_limit', $limit ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- restores the host's value.
+		}
 	}
 
 	/**
