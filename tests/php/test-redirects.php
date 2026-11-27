@@ -87,6 +87,13 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertSame( 'x=1', Path::split( '/a?x=1' )['query'] );
 	}
 
+	public function test_source_hashes_stay_as_stored(): void {
+		// Stored rows were hashed with mb_strtolower(); the fallback without mbstring must not change them (#195).
+		$this->assertSame( md5( '/über/seite' ), Path::hash( '/Über/SEITE/', true, true ) );
+		$this->assertSame( md5( '/old-page' ), Path::hash( '/Old-Page', true, false ) );
+		$this->assertSame( md5( '/Old-Page/' ), Path::hash( '/Old-Page/', false, false ) );
+	}
+
 	public function test_exact_redirect_with_case_and_slash_flags(): void {
 		$this->add( array( 'source' => '/Old-Page/' ) );
 		$this->assertSame( home_url( '/new' ), $this->target( '/old-page' ) );

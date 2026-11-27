@@ -123,7 +123,12 @@ class Path {
 		if ( $ignore_slash && '/' !== $path ) {
 			$path = rtrim( $path, '/' );
 		}
-		return $ignore_case ? mb_strtolower( $path ) : $path;
+		if ( ! $ignore_case ) {
+			return $path;
+		}
+		// WordPress has no polyfill for mb_strtolower(); without mbstring only ASCII letters fold. The hashes
+		// stored on a host with mbstring stay the same, because there the same function runs.
+		return function_exists( 'mb_strtolower' ) ? mb_strtolower( $path ) : strtolower( $path );
 	}
 
 	/**
