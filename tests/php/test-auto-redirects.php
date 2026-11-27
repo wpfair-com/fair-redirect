@@ -94,6 +94,24 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		$this->assertSame( 'fixed', Error_Store::query()[0]['status'], 'The 404 entry of the old child URL is fixed.' );
 	}
 
+	public function test_a_content_only_save_does_not_rebuild_the_cache(): void {
+		$post     = self::factory()->post->create( array( 'post_name' => 'same' ) );
+		$rebuilds = 0;
+		add_action(
+			'fair_redirect_redirects_changed',
+			static function () use ( &$rebuilds ) {
+				++$rebuilds;
+			}
+		);
+		wp_update_post(
+			array(
+				'ID'           => $post,
+				'post_content' => 'New text, same URL.',
+			)
+		);
+		$this->assertSame( 0, $rebuilds, 'Saving without a new permalink writes no redirect, so no rebuild (#194).' );
+	}
+
 	public function test_renaming_back_removes_the_redirect(): void {
 		$post = self::factory()->post->create( array( 'post_name' => 'first' ) );
 		$this->rename( $post, 'second' );
