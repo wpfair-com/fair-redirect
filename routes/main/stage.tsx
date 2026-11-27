@@ -154,7 +154,7 @@ function Main() {
 		<PluginPage
 			title={ __( 'Fair Redirect', 'fair-redirect' ) }
 			subTitle={ __(
-				'Redirects old URLs to new ones, shortens links and shows which URLs end in a 404 error.',
+				'Redirects old URLs to new ones, shows 404 errors and broken links, and shortens links.',
 				'fair-redirect'
 			) }
 			// shortcut: placeholder URLs; set the real ones once wpfair.com docs and the WordPress.org listing exist.

@@ -47,7 +47,7 @@ export const tourSteps = (): TourStep[] => [
 		target: '.fair-plugin__tab--errors',
 		title: __( '404 errors', 'fair-redirect' ),
 		description: __(
-			'Addresses visitors asked for but did not find, counted per URL. Turn one into a redirect with a single click.',
+			'Addresses visitors asked for but did not find, counted per URL. Send each one to the right page in its row.',
 			'fair-redirect'
 		),
 	},
