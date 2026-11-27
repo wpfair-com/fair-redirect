@@ -17,6 +17,12 @@ class Error_Store {
 	const STATUSES = array( 'open', 'ignored', 'fixed' );
 
 	/**
+	 * Transient set for a minute when the log is full (#195): new URLs are then turned away without counting
+	 * the rows. Rows go only through delete(), clear() and cleanup(), which remove it.
+	 */
+	const FULL = 'fair_redirect_404_full';
+
+	/**
 	 * Name of the table.
 	 */
 	public static function table(): string {
@@ -51,7 +57,7 @@ class Error_Store {
 				md5( $url )
 			)
 		);
-		if ( $count_up() ) {
+		if ( $count_up() || get_transient( self::FULL ) ) {
 			return;
 		}
 		// A new URL only while the log is below its limit (with 10 % room until the daily cleanup), checked
@@ -71,10 +77,10 @@ class Error_Store {
 				(int) ( fair_redirect_get_settings()['log_max'] * 1.1 )
 			)
 		);
-		if ( ! $added ) {
-			// IGNORE skipped the row because a parallel request added the same URL a moment ago: count this
-			// request there. With a full log nothing matches, and nothing is written.
-			$count_up();
+		// IGNORE skipped the row because a parallel request added the same URL a moment ago: count this request
+		// there. With a full log nothing matches, and nothing is written.
+		if ( ! $added && ! $count_up() ) {
+			set_transient( self::FULL, 1, MINUTE_IN_SECONDS );
 		}
 		// phpcs:enable
 	}
@@ -222,6 +228,7 @@ class Error_Store {
 		if ( ! $ids ) {
 			return 0;
 		}
+		delete_transient( self::FULL );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- own table; the IN list is one %d per ID.
 		return (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')', array_merge( array( self::table() ), $ids ) ) );
 	}
@@ -234,6 +241,7 @@ class Error_Store {
 	 */
 	public static function clear( string $status = '' ): int {
 		global $wpdb;
+		delete_transient( self::FULL );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, on request.
 		if ( in_array( $status, self::STATUSES, true ) ) {
 			return (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE status = %s', self::table(), $status ) );
@@ -252,6 +260,7 @@ class Error_Store {
 	public static function cleanup( int $days, int $max_rows ): int {
 		global $wpdb;
 		$table = self::table();
+		delete_transient( self::FULL );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, daily cron.
 		$removed = (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE last_seen < %s', $table, gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS ) ) );
 		$cutoff  = $wpdb->get_row( $wpdb->prepare( 'SELECT id, last_seen FROM %i ORDER BY last_seen DESC, id DESC LIMIT 1 OFFSET %d', $table, $max_rows ), ARRAY_A );

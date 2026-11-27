@@ -364,6 +364,30 @@ class Test_Errors extends WP_UnitTestCase {
 		$entry = Error_Store::query()[0];
 		$this->assertSame( '/literal%20space?x=%2F', $entry['url'] );
 		$request = new WP_REST_Request( 'POST', '/fair-redirect/v1/404s/batch' );
+	public function test_a_full_log_turns_new_urls_away_without_counting_its_rows(): void {
+		update_option( 'fair_redirect_settings', array( 'log_max' => 100 ) );
+		for ( $i = 0; $i < 110; $i++ ) {
+			Error_Store::record( "/scan-$i" );
+		}
+		$counts = 0;
+		add_filter(
+			'query',
+			static function ( $sql ) use ( &$counts ) {
+				$counts += substr_count( $sql, 'SELECT COUNT(*)' );
+				return $sql;
+			}
+		);
+		for ( $i = 110; $i < 140; $i++ ) {
+			Error_Store::record( "/scan-$i" );
+		}
+		$this->assertSame( 1, $counts, 'The first new URL finds the log full; the next ones are turned away for a minute (#195).' );
+		$this->assertSame( 110, Error_Store::count() );
+		// Emptying the log takes new URLs again at once.
+		Error_Store::clear();
+		Error_Store::record( '/after-clear' );
+		$this->assertSame( 1, Error_Store::count() );
+	}
+
 		$request->set_header( 'Content-Type', 'application/json' );
 		$request->set_body(
 			(string) wp_json_encode(
