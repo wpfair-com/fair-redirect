@@ -242,7 +242,7 @@ The scan of #89 runs in steps through REST (15 seconds each) or the weekly event
 
 ## Known limits
 
-- Plugin Check reports 9 warnings in the PHP that `@wordpress/build` generates and one for `load_plugin_textdomain()`; see the boilerplate README.
+- Plugin Check reports 9 warnings in the PHP that `@wordpress/build` generates and one for `load_plugin_textdomain()`; see [DEVELOPMENT.md](DEVELOPMENT.md), Translations, and Known limits in the boilerplate's `docs/ARCHITECTURE.md`.
 - Plugin Check reports 15 more warnings (`UnescapedDBParameter`): 9 where a WHERE clause is built from filters, one where the link scan writes the links of a post in one multi-row INSERT, and 5 where the Statistics tab filters the redirects by kind, links and group (`Stats::range()`, #141): the SQL holds placeholders only and every value goes through `$wpdb->prepare()`. They are warnings, not errors; the directory does not reject them.
 - Plugin Check warns once with `mismatched_plugin_name`: the readme title is the directory title "Fair Redirect – 404 Errors, Broken Link Checker, URL Shortener", the plugin header name stays "Fair Redirect". By design (skill `plugin-listing-build`, rule N2; wpfair-com/conventions#112). With the two items above: 26 warnings, 0 errors.
 - The server export leaves out what a web server cannot answer like Fair Redirect, each with its reason (Server export).

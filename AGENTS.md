@@ -14,4 +14,4 @@ Commands, all from the repository root:
 - New or changed UI strings: `pnpm i18n`, then translate every PO file in `languages/`.
 - Release ZIP and Plugin Check locally: `pnpm dist` (Docker); only release pull requests run `pnpm version:set` and `pnpm changelog`.
 
-Issue and pull request templates come from the organisation repository `wpfair-com/.github` and apply here automatically.
+Issue and pull request templates live in the organisation repository `wpfair-com/.github`. GitHub applies them only while that repository is public; it is private today, so take the text with `gh api repos/wpfair-com/.github/contents/.github/PULL_REQUEST_TEMPLATE.md --jq .content | base64 -d` (`.wpfair/.claude/rules/branches-prs.md`).
