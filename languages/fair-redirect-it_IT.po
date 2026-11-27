@@ -3679,3 +3679,13 @@ msgstr "Supporto"
 #, js-format
 msgid "Tracing redirects, %d min"
 msgstr "Traccia, %d min"
+
+#. translators: 1: number of pages, 2: old path of their parent, 3: maximum number of redirects, 4: old path ending in a wildcard, 5: new path ending in a wildcard
+#, php-format
+msgid "%1$d page below %2$s got no redirect, because Fair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for it."
+msgid_plural "%1$d pages below %2$s got no redirect, because Fair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for them."
+msgstr[0] "%1$d pagina sotto %2$s non ha ricevuto un reindirizzamento, perché Fair Redirect ne crea al massimo %3$d alla volta. Crea un reindirizzamento da %4$s a %5$s per essa."
+msgstr[1] "%1$d pagine sotto %2$s non hanno ricevuto un reindirizzamento, perché Fair Redirect ne crea al massimo %3$d alla volta. Crea un reindirizzamento da %4$s a %5$s per esse."
+
+msgid "This pattern needs too many steps to test a long URL, so it would slow down the site. Make it simpler: use fewer * or avoid a repeat inside a repeat, such as (a+)+."
+msgstr "Questo modello richiede troppi passaggi per verificare un URL lungo e rallenterebbe il sito. Semplificalo: usa meno * o evita una ripetizione dentro una ripetizione, come (a+)+."

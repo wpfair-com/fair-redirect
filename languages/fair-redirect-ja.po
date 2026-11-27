@@ -3616,3 +3616,12 @@ msgstr "サポート"
 #, js-format
 msgid "Tracing redirects, %d min"
 msgstr "リダイレクトを追跡中、%d 分"
+
+#. translators: 1: number of pages, 2: old path of their parent, 3: maximum number of redirects, 4: old path ending in a wildcard, 5: new path ending in a wildcard
+#, php-format
+msgid "%1$d page below %2$s got no redirect, because Fair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for it."
+msgid_plural "%1$d pages below %2$s got no redirect, because Fair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for them."
+msgstr[0] "%2$s の下の %1$d ページにはリダイレクトが作成されていません。Fair Redirect が一度に作成するのは最大 %3$d 件です。%4$s から %5$s へのリダイレクトを 1 つ作成してください。"
+
+msgid "This pattern needs too many steps to test a long URL, so it would slow down the site. Make it simpler: use fewer * or avoid a repeat inside a repeat, such as (a+)+."
+msgstr "このパターンは長い URL の判定に手順がかかりすぎるため、サイトが遅くなります。単純にしてください。* を減らすか、(a+)+ のような繰り返しの中の繰り返しを避けてください。"
