@@ -134,6 +134,8 @@ class Auto_Redirects {
 		$created = array();
 		$moved   = array();
 		$slugs   = array();
+		// One cache rebuild and one pass over the 404 log for a parent with many children (#194).
+		Redirect_Store::defer();
 		foreach ( $old_paths as $id => $old ) {
 			clean_post_cache( $id );
 			$path     = self::path( (string) get_permalink( $id ) );
@@ -149,7 +151,9 @@ class Auto_Redirects {
 				$moved[ $id === $post_id ? 0 : count( $moved ) + 1 ] = array( $old, $path );
 			}
 		}
+		Redirect_Store::resume();
 		if ( $created ) {
+			Error_Log::resolve_open();
 			ksort( $moved );
 			$first = reset( $moved );
 			// The notice remembers exactly these redirects, so Undo removes this change and nothing else.
