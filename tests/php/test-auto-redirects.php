@@ -7,6 +7,7 @@
  */
 
 use Fair\Redirect\Auto_Redirects;
+use Fair\Redirect\Error_Store;
 use Fair\Redirect\Health;
 use Fair\Redirect\Matcher;
 use Fair\Redirect\Redirect_Store;
@@ -79,8 +80,18 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 				'post_parent' => $parent,
 			)
 		);
+		Error_Store::record( '/parent/child/' );
+		$rebuilds = 0;
+		add_action(
+			'fair_redirect_redirects_changed',
+			static function () use ( &$rebuilds ) {
+				++$rebuilds;
+			}
+		);
 		$this->rename( $parent, 'renamed' );
 		$this->assertSame( get_permalink( $child ), $this->target( '/parent/child/' ) );
+		$this->assertSame( 1, $rebuilds, 'One cache rebuild for the parent and its children (#194).' );
+		$this->assertSame( 'fixed', Error_Store::query()[0]['status'], 'The 404 entry of the old child URL is fixed.' );
 	}
 
 	public function test_renaming_back_removes_the_redirect(): void {

@@ -380,6 +380,52 @@ class Test_Errors extends WP_UnitTestCase {
 		$this->assertNotNull( Fair\Redirect\Matcher::find( '/literal%2520space?x=%2F', $this->context() ), 'The same request finds the new redirect.' );
 	}
 
+	public function test_redirecting_hundreds_of_404s_rebuilds_the_cache_once(): void {
+		global $wp_rest_server;
+		$wp_rest_server = new WP_REST_Server(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the REST test pattern of WordPress core.
+		do_action( 'rest_api_init', $wp_rest_server );
+		fair_redirect_grant_capability();
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		for ( $i = 0; $i < 300; $i++ ) {
+			Error_Store::record( "/gone-$i" );
+		}
+		$ids = array_column( Error_Store::query( array( 'per_page' => 500 ) ), 'id' );
+		// Not selected, but covered by the redirect of /gone-1 (case and trailing slash are ignored).
+		Error_Store::record( '/GONE-1/' );
+		Error_Store::record( '/unrelated' );
+		$rebuilds = 0;
+		add_action(
+			'fair_redirect_redirects_changed',
+			static function () use ( &$rebuilds ) {
+				++$rebuilds;
+			}
+		);
+		$request = new WP_REST_Request( 'POST', '/fair-redirect/v1/404s/batch' );
+		$request->set_header( 'Content-Type', 'application/json' );
+		$request->set_body(
+			(string) wp_json_encode(
+				array(
+					'action' => 'redirect',
+					'ids'    => $ids,
+					'target' => '/new',
+					'anyway' => true,
+				)
+			)
+		);
+		$data = rest_do_request( $request )->get_data();
+		$this->assertSame( 300, $data['changed'] );
+		$this->assertSame( 1, $rebuilds, 'One cache rebuild for the whole batch (#194).' );
+		$this->assertEqualsCanonicalizing( array_map( 'intval', $ids ), $data['fixed'], 'The response names every fixed entry.' );
+		$rows = array_column( Error_Store::query( array( 'per_page' => 500 ) ), null, 'url' );
+		for ( $i = 0; $i < 300; $i++ ) {
+			$this->assertSame( 'fixed', $rows[ "/gone-$i" ]['status'] );
+		}
+		$this->assertSame( 'fixed', $rows['/GONE-1/']['status'], 'Entries the new redirects cover are fixed too.' );
+		$this->assertSame( $rows['/gone-1']['redirect_id'], $rows['/GONE-1/']['redirect_id'] );
+		$this->assertSame( 'open', $rows['/unrelated']['status'] );
+		$this->assertNotNull( Fair\Redirect\Matcher::find( '/gone-299', $this->context() ), 'The rebuilt cache knows the new redirects.' );
+	}
+
 	public function test_made_up_referrers_count_as_other_beyond_the_limit(): void {
 		global $wpdb;
 		$id = Redirect_Store::insert(

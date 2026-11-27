@@ -201,6 +201,8 @@ class Errors_Controller extends Controller {
 		$fixed     = array();
 		$errors    = array();
 		$failed    = null;
+		// One cache rebuild and one pass over the 404 log for the whole batch, not one per entry (#194).
+		Redirect_Store::defer();
 		foreach ( Error_Store::get_many( $ids ) as $entry ) {
 			$result = Redirect_Store::insert(
 				array_filter(
@@ -226,6 +228,10 @@ class Errors_Controller extends Controller {
 			Error_Store::set_status( array( $entry['id'] ), 'fixed', $result );
 			$created[] = $result;
 			$fixed[]   = $entry['id'];
+		}
+		Redirect_Store::resume();
+		if ( $created ) {
+			Error_Log::resolve_open();
 		}
 		if ( ! $created && $failed ) {
 			// The field and the corrected target of a refused target (#104) go along, for the one-click fix.
