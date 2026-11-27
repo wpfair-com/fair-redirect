@@ -613,6 +613,70 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertSame( 2, $wpdb->num_queries - $before );
 	}
 
+	public function test_the_options_a_page_view_reads_cost_no_query(): void {
+		global $wpdb;
+		// A site from before schema version 12: neither option was stored.
+		delete_option( 'fair_redirect_settings' );
+		delete_option( Fair\Redirect\Trace::OPTION );
+		fair_redirect_migrations()[12]();
+		$this->go_to( '/no-redirect-here' );
+		$_SERVER['REQUEST_URI']    = '/no-redirect-here';
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		// A new request loads the autoloaded options once; reading the plugin's options costs nothing more (#195).
+		wp_cache_delete( 'alloptions', 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
+		wp_load_alloptions();
+		$before = $wpdb->num_queries;
+		Fair\Redirect\Trace::active();
+		fair_redirect_get_settings();
+		Redirector::handle();
+		$this->assertSame( 0, $wpdb->num_queries - $before );
+
+		// A stopped trace keeps its option, autoloaded.
+		Fair\Redirect\Trace::start( 15 );
+		Fair\Redirect\Trace::stop();
+		$this->assertFalse( Fair\Redirect\Trace::active() );
+		$this->assertArrayHasKey( Fair\Redirect\Trace::OPTION, wp_load_alloptions() );
+	}
+
+	public function test_the_request_context_is_built_only_when_a_redirect_needs_it(): void {
+		$dates = 0;
+		add_filter(
+			'wp_date',
+			static function ( $date ) use ( &$dates ) {
+				++$dates;
+				return $date;
+			}
+		);
+		$this->go_to( '/no-redirect-here' );
+		$_SERVER['REQUEST_URI']    = '/no-redirect-here';
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		Redirector::handle();
+		$this->assertSame( 0, $dates, 'A page view without a redirect builds no context (#195).' );
+
+		$this->add( array( 'source' => '/plain' ) );
+		$this->add(
+			array(
+				'source'     => '/mobile-only',
+				'conditions' => array(
+					array(
+						'type'  => 'device',
+						'value' => 'mobile',
+					),
+				),
+			)
+		);
+		$calls   = 0;
+		$context = function () use ( &$calls ): array {
+			++$calls;
+			return $this->context();
+		};
+		$this->assertNotNull( Matcher::find( '/plain', $context ) );
+		$this->assertSame( 0, $calls, 'A redirect without conditions needs no context.' );
+		$this->assertNull( Matcher::find( '/mobile-only', $context ) );
+		$this->assertSame( 1, $calls );
+	}
+
 	public function test_the_filter_never_hides_an_exact_redirect(): void {
 		for ( $i = 0; $i < 50; $i++ ) {
 			$this->add(

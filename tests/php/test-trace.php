@@ -137,7 +137,7 @@ class Test_Trace extends WP_UnitTestCase {
 		Trace::prune();
 		$this->assertCount( 1, Trace::entries() );
 		$this->assertSame( '/new', Trace::entries()[0]['target'] );
-		$this->assertFalse( get_option( Trace::OPTION ) );
+		$this->assertSame( array( 'until' => 0 ), get_option( Trace::OPTION ), 'The state of the ended trace is "off", the option stays (#195).' );
 	}
 
 	public function test_only_users_with_the_capability_reach_the_trace(): void {

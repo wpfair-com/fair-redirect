@@ -19,15 +19,16 @@ class Matcher {
 	/**
 	 * The first redirect that applies to a URL.
 	 *
-	 * @param string              $uri     Request URI or URL of this site.
-	 * @param array<string,mixed> $context Request context for the conditions (Conditions::context()).
-	 * @param int[]               $skip    Redirect IDs to leave out (the tester follows chains with it).
-	 * @param string[]|null       $varies  Set by reference when the answer for this URL can change with the
-	 *                                     visitor or the time (#103): the request headers it read, for Vary,
-	 *                                     an empty list when only time matters; left null otherwise.
+	 * @param string                       $uri     Request URI or URL of this site.
+	 * @param array<string,mixed>|\Closure $context Request context for the conditions (Conditions::context()), or a
+	 *                                     closure that returns it, called only when a redirect has conditions.
+	 * @param int[]                        $skip    Redirect IDs to leave out (the tester follows chains with it).
+	 * @param string[]|null                $varies  Set by reference when the answer for this URL can change with the
+	 *                                              visitor or the time (#103): the request headers it read, for Vary,
+	 *                                              an empty list when only time matters; left null otherwise.
 	 * @return array{redirect: array<string,mixed>, code: int, url: string}|null
 	 */
-	public static function find( string $uri, array $context, array $skip = array(), ?array &$varies = null ): ?array {
+	public static function find( string $uri, array|\Closure $context, array $skip = array(), ?array &$varies = null ): ?array {
 		$request = Path::split( $uri );
 		$cache   = Redirect_Store::cache();
 		$now     = gmdate( 'Y-m-d H:i:s' );
@@ -254,12 +255,12 @@ class Matcher {
 	 * @param string                             $source_query Query part of the source.
 	 * @param string[]                           $captures     Pattern captures.
 	 * @param array{path: string, query: string} $request      Request.
-	 * @param array<string,mixed>                $context      Request context.
+	 * @param array<string,mixed>|\Closure       $context      Request context, see find().
 	 * @param string                             $now          Current UTC time.
 	 * @param string[]|null                      $varies       See find().
 	 * @return array{redirect: array<string,mixed>, code: int, url: string}|null
 	 */
-	private static function evaluate( array $row, string $source_query, array $captures, array $request, array $context, string $now, ?array &$varies ): ?array {
+	private static function evaluate( array $row, string $source_query, array $captures, array $request, array|\Closure $context, string $now, ?array &$varies ): ?array {
 		if ( ! self::query_matches( $row['query_mode'], $source_query, $request['query'] ) ) {
 			return null;
 		}
@@ -271,7 +272,7 @@ class Matcher {
 		if ( $row['starts_at'] && $now < $row['starts_at'] ) {
 			return null;
 		}
-		if ( $row['conditions'] && ! Conditions::pass( $row['conditions'], $context ) ) {
+		if ( $row['conditions'] && ! Conditions::pass( $row['conditions'], is_array( $context ) ? $context : $context() ) ) {
 			return null;
 		}
 		$code = (int) $row['status_code'];
