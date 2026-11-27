@@ -40,7 +40,7 @@ Links like `example.com/go/partner` with a prefix of your choice, nofollow and r
 * Trace redirects: for 15 to 60 minutes, records every redirect of the site with the plugin, theme or WordPress function that sent it.
 * Test URL: which rule applies and where a visitor ends up.
 * Check: loops, chains (fixed with one click), missing targets, ended schedules, rules that hide a page, and on request external targets that fail.
-* Import from 28 redirect, SEO and link plugins, CSV and JSON: read only, every entry shown first, undone as a whole.
+* Import from 28 redirect, SEO and link plugins, CSV and JSON: read only, every entry shown first; imported redirects can be undone in one step (imported 404 entries stay).
 * Export as CSV, JSON, Apache (.htaccess) or Nginx rules that answer like the plugin.
 * WP-CLI `wp fair-redirect`, a REST API under `fair-redirect/v1` and hooks.
 
@@ -84,7 +84,7 @@ Yes. Every feature is in this plugin; there is no paid version, no account, no c
 
 = Does it slow down my site? =
 
-No. A page view without a redirect costs no database query on sites with up to 10,000 exact redirects, and one indexed query above. Wildcard and regex redirects come from a compiled cache. Nothing is loaded on the front end.
+No. Exact redirects are checked against a cached filter first: with up to 10,000 of them, a page view that matches none usually costs no redirect query, and one indexed query above. Wildcard and regex redirects come from a compiled cache. A 404 is written to its log. Nothing is loaded on the front end.
 
 = Which plugins can it import from? =
 
@@ -104,7 +104,7 @@ Deactivating stops the redirects and keeps everything. Deleting keeps them too, 
 
 = Which data does it store? =
 
-No IP addresses and no cookies. Clicks are counted per day, with the referring page without its query string. The 404 log keeps one row per URL, by default at most 10,000, with the last referring page and, if you turn it on, the browser name. All of it stays in your database; the statistics for 365 days, the 404 log for 30, both adjustable.
+No IP addresses and no cookies. Clicks are counted per day, with the referring page without its query string. The 404 log keeps one row per URL, cut back daily to its limit (10,000 by default), with the last referring page and, if you turn it on, the user agent. All of it stays in your database; the statistics for 365 days, the 404 log for 30, both adjustable.
 
 = My redirect does not work. =
 
@@ -123,7 +123,7 @@ Bugs in the support forum or as an issue on GitHub. Security issues only by emai
 Fair Redirect sends no data anywhere, loads nothing from other servers and sets no cookies. Only the target check and the check of links to other sites, when you start or turn them on, send one request to each external URL, without data about visitors. It stores:
 
 * per redirect and day: hits, the share of mobile and bot visits, counts by device type, browser family and (with a country source) country, and up to 200 referring pages without query string;
-* per 404 URL: a counter, first and last visit, the last referring page without query string, the browser name only if you turn that on;
+* per 404 URL: a counter, first and last visit, the last referring page without query string, the user agent string (up to 255 characters) only if you turn that on;
 * during a redirect trace: the redirects with the code that sent them, secrets in URLs masked, removed after 7 days.
 
 No IP addresses are stored. Nothing identifies a visitor.
