@@ -32,3 +32,11 @@ foreach ( fair_redirect_tables() as $fair_redirect_table ) {
 	$GLOBALS['wpdb']->query( $GLOBALS['wpdb']->prepare( 'TRUNCATE TABLE %i', $fair_redirect_table ) );
 }
 delete_option( 'fair_redirect_patterns' );
+
+/**
+ * Forgets which tables of other plugins the importers found, for tests that create such tables. A test
+ * helper, so the release ZIP carries no method only tests call (#195).
+ */
+function fair_redirect_forget_import_tables(): void {
+	( new ReflectionProperty( Fair\Redirect\Import\Source::class, 'tables' ) )->setValue( null, array() );
+}

@@ -347,13 +347,4 @@ class Conditions {
 		}
 		return $not ? ! $result : $result;
 	}
-
-	/**
-	 * Whether a redirect waits for WordPress to decide the request is a 404.
-	 *
-	 * @param array<int,array<string,string>> $conditions Conditions.
-	 */
-	public static function needs_404( array $conditions ): bool {
-		return in_array( 'not_found', array_column( $conditions, 'type' ), true );
-	}
 }

@@ -194,13 +194,6 @@ abstract class Source {
 	}
 
 	/**
-	 * Forgets the table cache; for tests that create tables.
-	 */
-	public static function forget_tables(): void {
-		self::$tables = array();
-	}
-
-	/**
 	 * Rows of another plugin's table in a stable order.
 	 *
 	 * @param string           $table  Full table name.
