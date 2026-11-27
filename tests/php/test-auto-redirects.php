@@ -162,6 +162,31 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		$this->assertSame( '/start/', $notices['skipped'] ?? null, 'The front page stays at /, its children move.' );
 	}
 
+	public function test_a_front_page_among_the_children_does_not_hide_the_notice(): void {
+		Auto_Redirects::$max_children = 1;
+		$parent                       = self::factory()->post->create(
+			array(
+				'post_type' => 'page',
+				'post_name' => 'parent',
+			)
+		);
+		$children                     = self::factory()->post->create_many(
+			2,
+			array(
+				'post_type'   => 'page',
+				'post_parent' => $parent,
+			)
+		);
+		update_option( 'show_on_front', 'page' );
+		// Whichever child comes first, the one at / is among them.
+		foreach ( $children as $child ) {
+			update_option( 'page_on_front', $child );
+			$this->rename( $parent, 'renamed-' . $child );
+			$notices = wp_list_pluck( Auto_Redirects::take_notices(), 'to', 'type' );
+			$this->assertSame( '/renamed-' . $child . '/', $notices['skipped'] ?? null );
+		}
+	}
+
 	public function test_a_content_only_save_does_not_rebuild_the_cache(): void {
 		$post     = self::factory()->post->create( array( 'post_name' => 'same' ) );
 		$rebuilds = 0;

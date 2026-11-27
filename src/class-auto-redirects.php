@@ -162,8 +162,9 @@ class Auto_Redirects {
 		$created = array();
 		$moved   = array();
 		$slugs   = array();
-		// A direct child, the first descendant: its folder is the old and new path of the pages below.
+		// A direct child, the first descendant, for the folder of the pages below when the page keeps its URL.
 		$child    = array_keys( $old_paths )[1] ?? 0;
+		$moved_to = '';
 		$child_to = '';
 		// One cache rebuild and one pass over the 404 log for a parent with many children (#194).
 		Redirect_Store::defer();
@@ -181,7 +182,9 @@ class Auto_Redirects {
 				// The edited post first: the notice names its old and new URL (#109).
 				$moved[ $id === $post_id ? 0 : count( $moved ) + 1 ] = array( $old, $path );
 			}
-			if ( $id === $child ) {
+			if ( $id === $post_id ) {
+				$moved_to = $path;
+			} elseif ( $id === $child ) {
 				$child_to = $path;
 			}
 		}
@@ -202,11 +205,15 @@ class Auto_Redirects {
 				)
 			);
 		}
-		// Pages beyond the limit keep their old URLs without a redirect: one wildcard covers them (#195). Taken
-		// from a child, not the page: a static front page stays at / while the paths below it change.
-		$folder  = static fn( string $path ): string => substr( $path, 0, (int) strrpos( rtrim( $path, '/' ), '/' ) + 1 );
-		$from    = $child ? $folder( $old_paths[ $child ] ) : '';
-		$to      = $folder( $child_to );
+		// Pages beyond the limit keep their old URLs without a redirect: one wildcard covers them (#195). A
+		// static front page stays at / while the paths below it change; then a child's folder says where.
+		$from = $old_paths[ $post_id ];
+		$to   = $moved_to;
+		if ( $child && Path::key( $from, true, true ) === Path::key( $to, true, true ) ) {
+			$folder = static fn( string $path ): string => substr( $path, 0, (int) strrpos( rtrim( $path, '/' ), '/' ) + 1 );
+			$from   = $folder( $old_paths[ $child ] );
+			$to     = $folder( $child_to );
+		}
 		$skipped = $more && '' !== $to && Path::key( $from, true, true ) !== Path::key( $to, true, true )
 			? count( self::descendants( $after, 0 ) ) - ( count( $old_paths ) - 1 ) : 0;
 		if ( $skipped > 0 ) {
