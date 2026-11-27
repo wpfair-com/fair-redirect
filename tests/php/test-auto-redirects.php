@@ -27,6 +27,11 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		fair_redirect_grant_capability();
 	}
 
+	public function tear_down(): void {
+		Auto_Redirects::$max_children = 500;
+		parent::tear_down();
+	}
+
 	/**
 	 * Target of a path for a visitor on a 404.
 	 *
@@ -92,6 +97,46 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		$this->assertSame( get_permalink( $child ), $this->target( '/parent/child/' ) );
 		$this->assertSame( 1, $rebuilds, 'One cache rebuild for the parent and its children (#194).' );
 		$this->assertSame( 'fixed', Error_Store::query()[0]['status'], 'The 404 entry of the old child URL is fixed.' );
+	}
+
+	public function test_children_beyond_the_limit_get_a_notice_instead_of_a_redirect(): void {
+		Auto_Redirects::$max_children = 2;
+		$parent                       = self::factory()->post->create(
+			array(
+				'post_type' => 'page',
+				'post_name' => 'parent',
+			)
+		);
+		$children                     = self::factory()->post->create_many(
+			3,
+			array(
+				'post_type'   => 'page',
+				'post_parent' => $parent,
+			)
+		);
+		self::factory()->post->create(
+			array(
+				'post_type'   => 'page',
+				'post_parent' => $children[0],
+			)
+		);
+		wp_update_post(
+			array(
+				'ID'           => $parent,
+				'post_content' => 'Same URL.',
+			)
+		);
+		$this->assertSame( array(), Auto_Redirects::take_notices(), 'No notice while the URL stays.' );
+
+		$this->rename( $parent, 'renamed' );
+		$notices = Auto_Redirects::take_notices();
+		$this->assertSame( 3, $notices[0]['count'], 'The page and 2 of its 4 descendants.' );
+		$this->assertSame( 'skipped', $notices[1]['type'] );
+		$this->assertSame( 2, $notices[1]['count'] );
+		$text = Auto_Redirects::describe( $notices[1] );
+		$this->assertStringContainsString( '2 pages below /parent/ got no redirect', $text['message'] );
+		$this->assertStringContainsString( 'from /parent/* to /renamed/*', $text['message'] );
+		$this->assertStringContainsString( 'source=%2Fparent%2F%2A&target=%2Frenamed%2F%2A', $text['actions'][0]['url'] );
 	}
 
 	public function test_a_content_only_save_does_not_rebuild_the_cache(): void {

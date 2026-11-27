@@ -64,9 +64,14 @@ const codeIntent = ( code: number ) => {
 	return code === 301 || code === 308 ? 'stable' : 'informational';
 };
 
-/** Initial source from the URL, set by the notice after trashing a post. */
-const sourceFromUrl = () =>
-	new URLSearchParams( window.location.search ).get( 'source' ) ?? '';
+/**
+ * Initial source or target from the URL, set by the notices after trashing a post and after renaming a page
+ * with more children than get a redirect (`/old/*` to `/new/*`, #195).
+ *
+ * @param key Query argument.
+ */
+const fromUrl = ( key: 'source' | 'target' ) =>
+	new URLSearchParams( window.location.search ).get( key ) ?? '';
 
 /**
  * An origin the Redirects list opens filtered to, set by "Show redirects" after a file import (#112) right
@@ -261,12 +266,18 @@ export function RedirectList( {
 		isShort
 			? new URLSearchParams( window.location.search ).get( 'create' ) ===
 				'1'
-			: !! sourceFromUrl()
+			: !! fromUrl( 'source' )
 	);
 	// Opened from "Show redirects" or "Show short links" after a file import: only the rows of that file (#112).
 	const [ origin ] = useState( takeOrigin );
 	const [ initial, setInitial ] = useState( () =>
-		blank( kind, isShort ? '' : sourceFromUrl() )
+		isShort
+			? blank( kind )
+			: {
+					...blank( kind, fromUrl( 'source' ) ),
+					target: fromUrl( 'target' ),
+					match_type: detectMatchType( fromUrl( 'source' ) ),
+				}
 	);
 	const EMPTY_QUICK = {
 		source: '',
