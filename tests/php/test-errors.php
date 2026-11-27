@@ -64,6 +64,16 @@ class Test_Errors extends WP_UnitTestCase {
 		$this->assertSame( 0, Error_Store::count() );
 	}
 
+	public function test_paths_to_leave_out_are_prefixes_without_case(): void {
+		$settings = array( 'log_ignore' => "a.b(c)\n/Private\n/img/*/thumb" ) + fair_redirect_settings_defaults();
+		$this->assertTrue( Error_Log::ignored( '/a.b(c)/d', 'Mozilla/5.0', $settings ) );
+		$this->assertFalse( Error_Log::ignored( '/axb(c)/d', 'Mozilla/5.0', $settings ), 'A plain line is no regex.' );
+		$this->assertTrue( Error_Log::ignored( '/PRIVATE/file', 'Mozilla/5.0', $settings ) );
+		$this->assertFalse( Error_Log::ignored( '/priv', 'Mozilla/5.0', $settings ) );
+		$this->assertTrue( Error_Log::ignored( '/IMG/2026/thumb.png', 'Mozilla/5.0', $settings ) );
+		$this->assertFalse( Error_Log::ignored( '/img/thumb', 'Mozilla/5.0', $settings ) );
+	}
+
 	public function test_logging_can_be_turned_off(): void {
 		update_option( 'fair_redirect_settings', array( 'log_404' => false ) );
 		Error_Log::log( '/missing', $this->context() );
@@ -354,16 +364,6 @@ class Test_Errors extends WP_UnitTestCase {
 		$this->assertSame( 2, $rows['/known'], 'Known URLs still count up.' );
 	}
 
-	public function test_redirecting_an_encoded_404_url_matches_it(): void {
-		global $wp_rest_server;
-		$wp_rest_server = new WP_REST_Server(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the REST test pattern of WordPress core.
-		do_action( 'rest_api_init', $wp_rest_server );
-		fair_redirect_grant_capability();
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		Error_Log::log( '/literal%2520space?x=%2F', $this->context() );
-		$entry = Error_Store::query()[0];
-		$this->assertSame( '/literal%20space?x=%2F', $entry['url'] );
-		$request = new WP_REST_Request( 'POST', '/fair-redirect/v1/404s/batch' );
 	public function test_a_full_log_turns_new_urls_away_without_counting_its_rows(): void {
 		update_option( 'fair_redirect_settings', array( 'log_max' => 100 ) );
 		for ( $i = 0; $i < 110; $i++ ) {
@@ -388,6 +388,16 @@ class Test_Errors extends WP_UnitTestCase {
 		$this->assertSame( 1, Error_Store::count() );
 	}
 
+	public function test_redirecting_an_encoded_404_url_matches_it(): void {
+		global $wp_rest_server;
+		$wp_rest_server = new WP_REST_Server(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the REST test pattern of WordPress core.
+		do_action( 'rest_api_init', $wp_rest_server );
+		fair_redirect_grant_capability();
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		Error_Log::log( '/literal%2520space?x=%2F', $this->context() );
+		$entry = Error_Store::query()[0];
+		$this->assertSame( '/literal%20space?x=%2F', $entry['url'] );
+		$request = new WP_REST_Request( 'POST', '/fair-redirect/v1/404s/batch' );
 		$request->set_header( 'Content-Type', 'application/json' );
 		$request->set_body(
 			(string) wp_json_encode(
