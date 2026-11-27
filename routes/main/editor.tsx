@@ -24,8 +24,8 @@ import {
 	errorMessage,
 	Select,
 	useDiscardGuard,
+	PickList,
 	useLeaveWarning,
-	usePostSearch,
 } from '../../src/patterns';
 import { api, NS, targetFix } from './api';
 import type { Condition, Redirect, RedirectInput, Rotation } from './api';
@@ -305,20 +305,29 @@ export function GroupInput( {
 	value,
 	onChange,
 	groups,
+	short = false,
 }: {
 	value: string;
 	onChange: ( value: string ) => void;
 	groups: string[];
+	short?: boolean;
 } ) {
 	const others = groups.filter( ( g ) => g !== value );
 	return (
 		<Stack direction="column" gap="sm">
 			<InputControl
 				label={ __( 'Group', 'fair-redirect' ) }
-				description={ __(
-					'Optional. Groups sort redirects, for example by campaign or old site section.',
-					'fair-redirect'
-				) }
+				description={
+					short
+						? __(
+								'Optional. Groups sort short links, for example by campaign or channel.',
+								'fair-redirect'
+							)
+						: __(
+								'Optional. Groups sort redirects, for example by campaign or old site section.',
+								'fair-redirect'
+							)
+				}
 				value={ value }
 				onValueChange={ onChange }
 			/>
@@ -380,8 +389,8 @@ export function Editor( {
 	const [ nofollowDefault, setNofollowDefault ] = useState(
 		DEFAULTS.short_nofollow
 	);
-	const [ search, setSearch ] = useState( '' );
-	const { results } = usePostSearch( search );
+	// Title of the post picked in this visit of the drawer; a stored one comes with the row.
+	const [ pickedTitle, setPickedTitle ] = useState( '' );
 	const [ advanced, setAdvanced ] = useState( false );
 	// Short links: the end fields show once an end is set or asked for.
 	const [ ending, setEnding ] = useState( false );
@@ -411,6 +420,16 @@ export function Editor( {
 	const guard = useDiscardGuard( dirty, onClose );
 	useLeaveWarning( dirty );
 
+	// A failed save as in the pattern EditDrawer (#184): the message scrolls into view and takes focus, since
+	// the advanced options push it out of sight, and the next change of the form clears it.
+	const notice = useRef< HTMLDivElement >( null );
+	useEffect( () => notice.current?.focus(), [ error ] );
+	const signature = JSON.stringify( draft );
+	useEffect( () => {
+		setError( '' );
+		setFix( null );
+	}, [ signature ] );
+
 	const set = ( patch: RedirectInput ) =>
 		setDraft( ( current ) => ( { ...current, ...patch } ) );
 
@@ -421,7 +440,7 @@ export function Editor( {
 		setDraft( item ? { ...item } : initial );
 		setStart( item ? { ...item } : initial );
 		setError( '' );
-		setSearch( '' );
+		setPickedTitle( '' );
 		setMatchTouched( !! item );
 		setStripped( '' );
 		setEnding(
@@ -592,23 +611,25 @@ export function Editor( {
 				<Drawer.Content>
 					<Stack direction="column" gap="lg">
 						{ error && (
-							<Notice.Root intent="error" role="alert">
-								<Notice.Description>
-									{ error }
-								</Notice.Description>
-								{ fix && (
-									<Notice.Actions>
-										<Notice.ActionButton
-											onClick={ applyFix }
-										>
-											{ __(
-												'Add https://',
-												'fair-redirect'
-											) }
-										</Notice.ActionButton>
-									</Notice.Actions>
-								) }
-							</Notice.Root>
+							<div ref={ notice } tabIndex={ -1 }>
+								<Notice.Root intent="error" role="alert">
+									<Notice.Description>
+										{ error }
+									</Notice.Description>
+									{ fix && (
+										<Notice.Actions>
+											<Notice.ActionButton
+												onClick={ applyFix }
+											>
+												{ __(
+													'Add https://',
+													'fair-redirect'
+												) }
+											</Notice.ActionButton>
+										</Notice.Actions>
+									) }
+								</Notice.Root>
+							</div>
 						) }
 
 						{ isShort ? (
@@ -788,46 +809,26 @@ export function Editor( {
 													'Redirects to: %s',
 													'fair-redirect'
 												),
-												results.find(
-													( r ) =>
-														r.id === draft.target_id
-												)?.title ||
+												pickedTitle ||
 													item?.target_title ||
 													`#${ draft.target_id }`
 											) }
 										</Text>
 									) : null }
-									<InputControl
-										label={ __(
-											'Search posts and pages',
-											'fair-redirect'
-										) }
+									{ /* One field with one list, the chosen row marked (#181): one outlined button per
+									hit did not read as a choice. */ }
+									<PickList
+										key={ String( open ) }
+										picked={ draft.target_id ?? 0 }
+										onPick={ ( post ) => {
+											setPickedTitle( post.title );
+											set( { target_id: post.id } );
+										} }
 										description={ __(
 											'The redirect follows the post when its URL changes later.',
 											'fair-redirect'
 										) }
-										value={ search }
-										onValueChange={ setSearch }
 									/>
-									{ results.map( ( result ) => (
-										<Button
-											key={ result.id }
-											variant={
-												result.id === draft.target_id
-													? 'solid'
-													: 'outline'
-											}
-											onClick={ () =>
-												set( { target_id: result.id } )
-											}
-										>
-											{ result.title ||
-												__(
-													'(no title)',
-													'fair-redirect'
-												) }
-										</Button>
-									) ) }
 								</Stack>
 							) : (
 								<InputControl
@@ -896,6 +897,7 @@ export function Editor( {
 						) }
 
 						<GroupInput
+							short={ isShort }
 							value={ draft.group_name ?? '' }
 							onChange={ ( name ) => set( { group_name: name } ) }
 							groups={ groups }

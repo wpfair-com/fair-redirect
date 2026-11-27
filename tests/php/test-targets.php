@@ -177,7 +177,7 @@ class Test_Targets extends WP_UnitTestCase {
 		);
 	}
 
-	public function test_the_404_drawer_gets_the_fix_and_the_warning_too(): void {
+	public function test_the_404_drawer_gets_the_fix_and_is_warned_before_saving(): void {
 		global $wp_rest_server;
 		$wp_rest_server = new WP_REST_Server(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the REST test pattern of WordPress core.
 		do_action( 'rest_api_init', $wp_rest_server );
@@ -185,7 +185,7 @@ class Test_Targets extends WP_UnitTestCase {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		Fair\Redirect\Error_Log::log( '/lost', array_merge( Fair\Redirect\Health::visitor(), array( 'agent' => 'Mozilla/5.0 (Macintosh)' ) ) );
 		$id      = (int) Fair\Redirect\Error_Store::query()[0]['id'];
-		$send    = static function ( string $target ) use ( $id ): WP_REST_Response {
+		$send    = static function ( string $target, bool $anyway = false ) use ( $id ): WP_REST_Response {
 			$request = new WP_REST_Request( 'POST', '/fair-redirect/v1/404s/batch' );
 			$request->set_header( 'Content-Type', 'application/json' );
 			$request->set_body(
@@ -194,6 +194,7 @@ class Test_Targets extends WP_UnitTestCase {
 						'action' => 'redirect',
 						'ids'    => array( $id ),
 						'target' => $target,
+						'anyway' => $anyway,
 					)
 				)
 			);
@@ -204,9 +205,18 @@ class Test_Targets extends WP_UnitTestCase {
 		$this->assertSame( 'https://example.com/x', $refused->get_data()['data']['suggestion'] );
 		$this->assertSame( 'target', $refused->get_data()['data']['field'] );
 
-		$created = $send( '/nowhere' );
+		// A path of this site that does not exist is named before anything is saved (#181).
+		$warned = $send( '/nowhere' );
+		$this->assertSame( 409, $warned->get_status() );
+		$this->assertSame( 'fair_redirect_target_not_found', $warned->get_data()['code'] );
+		$this->assertStringContainsString( '/nowhere does not exist', $warned->get_data()['message'] );
+		$this->assertSame( array(), Fair\Redirect\Redirect_Store::query() );
+		$this->assertSame( 'open', Fair\Redirect\Error_Store::get( $id )['status'] );
+
+		$created = $send( '/nowhere', true );
 		$this->assertSame( 1, $created->get_data()['changed'] );
-		$this->assertStringContainsString( '/nowhere does not exist', $created->get_data()['target_warning'] );
+		$this->assertArrayNotHasKey( 'target_warning', $created->get_data() );
+		$this->assertSame( 'fixed', Fair\Redirect\Error_Store::get( $id )['status'] );
 	}
 
 	public function test_review_cases_schemes_ports_and_spaces_anywhere(): void {
@@ -322,5 +332,47 @@ class Test_Targets extends WP_UnitTestCase {
 			)
 		);
 		$this->assertStringContainsString( '/no-such-page does not exist', $short['target_warning'] );
+	}
+
+	public function test_feeds_search_author_and_date_archives_exist_without_loopback(): void {
+		$author = self::factory()->user->create( array( 'user_nicename' => 'jane' ) );
+		self::factory()->post->create(
+			array(
+				'post_author' => $author,
+				'post_date'   => '2026-11-20 10:00:00',
+				'post_name'   => 'dated',
+			)
+		);
+		foreach ( array( '/feed/', '/comments/feed/', '/search/cake/', '/author/jane/', '/2026/', '/2026/11/', '/2026/11/20/', '/category/uncategorized/feed/' ) as $path ) {
+			$this->assertSame( '', Fair\Redirect\Health::target_warning( $path ), $path );
+		}
+		// Like WordPress: no author, or no post on that date, is a 404.
+		foreach ( array( '/author/nobody/', '/1999/01/', '/2026/11/21/', '/missing-post/feed/' ) as $path ) {
+			$this->assertStringContainsString( 'does not exist', Fair\Redirect\Health::target_warning( $path ), $path );
+		}
+	}
+
+	/**
+	 * A later page of a search, author or date archive exists only with posts on it, as WordPress answers 404.
+	 */
+	public function test_archive_pages_beyond_the_posts_do_not_exist(): void {
+		update_option( 'posts_per_page', 1 );
+		$author = self::factory()->user->create( array( 'user_nicename' => 'jane' ) );
+		foreach ( array( 'cake-one', 'cake-two' ) as $slug ) {
+			self::factory()->post->create(
+				array(
+					'post_author' => $author,
+					'post_date'   => '2026-11-20 10:00:00',
+					'post_name'   => $slug,
+					'post_title'  => 'Cake',
+				)
+			);
+		}
+		foreach ( array( '/author/jane/page/2/', '/search/cake/page/2/', '/2026/11/page/2/', '/2026/11/20/page/2/' ) as $path ) {
+			$this->assertSame( '', Fair\Redirect\Health::target_warning( $path ), $path );
+		}
+		foreach ( array( '/author/jane/page/3/', '/search/cake/page/3/', '/search/pie/page/2/', '/2026/11/page/3/', '/2026/page/999/' ) as $path ) {
+			$this->assertStringContainsString( 'does not exist', Fair\Redirect\Health::target_warning( $path ), $path );
+		}
 	}
 }

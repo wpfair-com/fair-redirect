@@ -371,6 +371,8 @@ class Test_Errors extends WP_UnitTestCase {
 					'action' => 'redirect',
 					'ids'    => array( $entry['id'] ),
 					'target' => '/new',
+					// The target is made up; this test is about the encoded source (#181 checks targets).
+					'anyway' => true,
 				)
 			)
 		);

@@ -1,9 +1,10 @@
 /**
  * Drawer for creating or editing one item next to a list (backport from Fair Redirect's redirect drawer,
  * #104): the form as children, Cancel and Save in the footer, a failed save stays in the drawer with its
- * message, the input is kept. Below 1280 px drawers are the side panels of design.md.
+ * message, the input is kept. The message scrolls into view and takes focus, since a long form may hide the top
+ * of the drawer (#193), and goes away with the next change. Below 1280 px drawers are the side panels of design.md.
  */
-import { useEffect, useId, useState } from '@wordpress/element';
+import { useEffect, useId, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Button, Drawer, Notice, Stack } from '@wordpress/ui';
 import type { ReactNode } from 'react';
@@ -16,6 +17,7 @@ export function EditDrawer( {
 	saveLabel,
 	saveDisabled,
 	dirty = false,
+	values,
 	onClose,
 	onSave,
 	children,
@@ -28,6 +30,11 @@ export function EditDrawer( {
 	saveDisabled?: boolean;
 	/** The form differs from what it opened with: closing asks first, leaving the page warns (#136). */
 	dirty?: boolean;
+	/**
+	 * The form's state (plain data): a change clears a failed save's message. Needed for selects, radios
+	 * and checkboxes of `@wordpress/ui`, which fire no change event; text fields clear it without (#193).
+	 */
+	values?: unknown;
 	onClose: () => void;
 	/** Saves; a thrown error stays in the drawer, success closes it. */
 	onSave: () => Promise< void >;
@@ -38,6 +45,12 @@ export function EditDrawer( {
 	useLeaveWarning( open && dirty );
 	const [ error, setError ] = useState( '' );
 	const formId = useId();
+	const notice = useRef< HTMLDivElement >( null );
+	// focus() also scrolls the message into view when the form is scrolled down.
+	useEffect( () => notice.current?.focus(), [ error ] );
+	// Compared as text, so a caller may pass a new object on every render.
+	const signature = JSON.stringify( values );
+	useEffect( () => setError( '' ), [ signature ] );
 	useEffect( () => {
 		if ( open ) {
 			setError( '' );
@@ -74,6 +87,8 @@ export function EditDrawer( {
 					{ /* A form, so Enter in a field saves instead of reloading the admin page. */ }
 					<form
 						id={ formId }
+						// A typed change clears a failed save's message; `values` covers the other controls.
+						onChange={ () => setError( '' ) }
 						onSubmit={ ( event ) => {
 							event.preventDefault();
 							// The drawer is a portal: without this, a form around it would submit too.
@@ -85,11 +100,13 @@ export function EditDrawer( {
 					>
 						<Stack direction="column" gap="lg">
 							{ error && (
-								<Notice.Root intent="error" role="alert">
-									<Notice.Description>
-										{ error }
-									</Notice.Description>
-								</Notice.Root>
+								<div ref={ notice } tabIndex={ -1 }>
+									<Notice.Root intent="error" role="alert">
+										<Notice.Description>
+											{ error }
+										</Notice.Description>
+									</Notice.Root>
+								</div>
 							) }
 							{ children }
 						</Stack>

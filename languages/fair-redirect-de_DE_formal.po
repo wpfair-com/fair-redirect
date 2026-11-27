@@ -7,7 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-26T15:05:13+00:00\n"
+"POT-Creation-Date: 2026-11-27T08:32:42+00:00\n"
 "PO-Revision-Date: 2026-11-03 00:00+0100\n"
 "Language: de_DE_formal\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -202,6 +202,11 @@ msgstr "Ja"
 msgid "The broken link is in the selected block."
 msgstr "Der defekte Link steht im ausgewählten Block."
 
+#. translators: %s: the text of the broken link, as it reads in the post.
+#, php-format
+msgid "The broken link \"%s\" is in the selected block."
+msgstr "Der defekte Link „%s“ steht im ausgewählten Block."
+
 msgid "The broken link is not in the blocks of this post. It may sit in a field, a reusable block or a block that loads its content itself."
 msgstr "Der defekte Link steht nicht in den Blöcken dieses Beitrags. Er kann in einem Feld, einem wiederverwendbaren Block oder einem Block stehen, der seinen Inhalt selbst lädt."
 
@@ -394,6 +399,9 @@ msgstr "Dieser Statuscode wird nicht unterstützt. Wählen Sie 301, 302, 303, 30
 
 msgid "The target is missing. Enter a URL or a path like /new-page."
 msgstr "Das Ziel fehlt. Geben Sie eine URL oder einen Pfad wie /new-page ein."
+
+msgid "No post or page is chosen. Search for one and pick it in the list, or enter a URL."
+msgstr "Es ist kein Beitrag und keine Seite gewählt. Suchen Sie einen und wählen Sie ihn in der Liste aus, oder geben Sie eine URL ein."
 
 msgid "The target post does not exist. Choose another post or enter a URL."
 msgstr "Der Zielbeitrag existiert nicht. Wählen Sie einen anderen Beitrag oder geben Sie eine URL ein."
@@ -780,6 +788,14 @@ msgstr "Begriff „%1$s“ (ID %2$d)"
 msgid "IDs of the rows to change."
 msgstr "IDs der zu ändernden Zeilen."
 
+msgid "Create the redirects even when the target is a path of this site that does not exist."
+msgstr "Die Weiterleitungen auch dann erstellen, wenn das Ziel ein Pfad dieser Website ist, den es nicht gibt."
+
+#. translators: %s: path of this site, such as /new-page
+#, php-format
+msgid "%s does not exist on this site, so visitors would land on an error page. Pick a post or page in the list, or create the redirect anyway."
+msgstr "%s gibt es auf dieser Website nicht, deshalb würden Besucher auf einer Fehlerseite landen. Wählen Sie einen Beitrag oder eine Seite in der Liste, oder erstellen Sie die Weiterleitung trotzdem."
+
 msgid "Set to true to delete every entry. Without it or a status, nothing is deleted."
 msgstr "Auf true setzen, um alle Einträge zu löschen. Ohne diesen Wert oder einen Status wird nichts gelöscht."
 
@@ -971,6 +987,19 @@ msgstr "Nur Administratoren können Weiterleitungen aufzeichnen."
 
 msgid "How long the trace runs."
 msgstr "Wie lange die Aufzeichnung läuft."
+
+#. translators: %s: a path WordPress uses itself, such as /wp-content
+#, php-format
+msgid "WordPress uses %s itself, so Fair Redirect cannot redirect it. Choose another prefix."
+msgstr "WordPress nutzt %s selbst, deshalb kann Fair Redirect davon nicht weiterleiten. Wählen Sie ein anderes Präfix."
+
+#. translators: %s: prefix
+#, php-format
+msgid "The prefix /%s/ is the URL of a page of this site, so short links would hide it. Choose another prefix."
+msgstr "Das Präfix /%s/ ist die URL einer Seite dieser Website, Kurzlinks würden sie verdecken. Wählen Sie ein anderes Präfix."
+
+msgid "Short link prefix to check, without slashes."
+msgstr "Zu prüfendes Präfix für Kurzlinks, ohne Schrägstriche."
 
 msgid "Loading"
 msgstr "Wird geladen"
@@ -1711,6 +1740,9 @@ msgstr "Diese URL weiterleiten"
 msgid "Redirect %d URLs"
 msgstr "%d URLs weiterleiten"
 
+msgid "Create anyway"
+msgstr "Trotzdem erstellen"
+
 msgid "Add https://"
 msgstr "https:// ergänzen"
 
@@ -1753,6 +1785,20 @@ msgstr[1] "%d Weiterleitungen erstellt."
 msgid "Undo"
 msgstr "Rückgängig"
 
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry ignored."
+msgid_plural "%d entries ignored."
+msgstr[0] "%d Eintrag ignoriert."
+msgstr[1] "%d Einträge ignoriert."
+
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry marked as open."
+msgid_plural "%d entries marked as open."
+msgstr[0] "%d Eintrag als offen markiert."
+msgstr[1] "%d Einträge als offen markiert."
+
 msgid "Delete"
 msgstr "Löschen"
 
@@ -1763,8 +1809,10 @@ msgid_plural "Delete %d entries?"
 msgstr[0] "%d Eintrag löschen?"
 msgstr[1] "%d Einträge löschen?"
 
-msgid "The entries leave the log. If the URLs fail again, they come back."
-msgstr "Die Einträge verschwinden aus dem Protokoll. Wenn die URLs wieder fehlschlagen, kommen sie zurück."
+msgid "The entry leaves the log. If the URL fails again, it comes back."
+msgid_plural "The entries leave the log. If the URLs fail again, they come back."
+msgstr[0] "Der Eintrag verschwindet aus dem Protokoll. Wenn die URL wieder fehlschlägt, kommt er zurück."
+msgstr[1] "Die Einträge verschwinden aus dem Protokoll. Wenn die URLs wieder fehlschlagen, kommen sie zurück."
 
 msgid "Delete entry"
 msgid_plural "Delete entries"
@@ -2476,6 +2524,9 @@ msgstr "Optional. Ohne sie zeigt die URL nach dem Ende die 404-Seite der Website
 msgid "Group"
 msgstr "Gruppe"
 
+msgid "Optional. Groups sort short links, for example by campaign or channel."
+msgstr "Optional. Gruppen ordnen Kurzlinks, zum Beispiel nach Kampagne oder Kanal."
+
 msgid "Optional. Groups sort redirects, for example by campaign or old site section."
 msgstr "Optional. Gruppen ordnen Weiterleitungen, zum Beispiel nach Kampagne oder altem Bereich der Website."
 
@@ -2578,6 +2629,11 @@ msgstr "Bedingung entfernen"
 msgid "Add condition"
 msgstr "Bedingung hinzufügen"
 
+#. translators: %s: short link URL
+#, js-format
+msgid "QR code for %s"
+msgstr "QR-Code für %s"
+
 msgid "The browser could not create the image. Download the SVG instead."
 msgstr "Der Browser konnte das Bild nicht erstellen. Laden Sie stattdessen das SVG herunter."
 
@@ -2586,11 +2642,6 @@ msgstr "QR-Code"
 
 msgid "This short link is too long for a QR code. Choose a shorter name for it."
 msgstr "Dieser Kurzlink ist zu lang für einen QR-Code. Wählen Sie einen kürzeren Namen."
-
-#. translators: %s: short link URL
-#, js-format
-msgid "QR code for %s"
-msgstr "QR-Code für %s"
 
 msgid "Scanning it opens the short link, so every scan counts as a click. SVG stays sharp at any print size."
 msgstr "Wer ihn scannt, öffnet den Kurzlink, also zählt jeder Scan als Klick. SVG bleibt in jeder Druckgröße scharf."
@@ -2779,8 +2830,10 @@ msgid_plural "Delete %d redirects?"
 msgstr[0] "%d Weiterleitung löschen?"
 msgstr[1] "%d Weiterleitungen löschen?"
 
-msgid "The URLs stop redirecting and their statistics are deleted. Export first if you may need them again."
-msgstr "Die URLs leiten nicht mehr weiter und ihre Statistiken werden gelöscht. Exportieren Sie vorher, falls Sie sie wieder brauchen."
+msgid "The URL stops redirecting and its statistics are deleted. Export first if you may need them again."
+msgid_plural "The URLs stop redirecting and their statistics are deleted. Export first if you may need them again."
+msgstr[0] "Die URL leitet nicht mehr weiter und ihre Statistiken werden gelöscht. Exportieren Sie vorher, falls Sie sie wieder brauchen."
+msgstr[1] "Die URLs leiten nicht mehr weiter und ihre Statistiken werden gelöscht. Exportieren Sie vorher, falls Sie sie wieder brauchen."
 
 msgid "Delete short link"
 msgid_plural "Delete short links"
@@ -3345,6 +3398,9 @@ msgstr "Die Einstellungen konnten nicht geladen werden. Prüfen Sie Ihre Verbind
 
 msgid "Not everything was saved."
 msgstr "Nicht alles wurde gespeichert."
+
+msgid "The new prefix could not be checked, so nothing was saved."
+msgstr "Das neue Präfix konnte nicht geprüft werden, daher wurde nichts gespeichert."
 
 msgid "New redirects"
 msgstr "Neue Weiterleitungen"

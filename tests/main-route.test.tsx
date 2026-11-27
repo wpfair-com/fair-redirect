@@ -85,10 +85,14 @@ const idsOf = ( query: URLSearchParams ) =>
 		.filter( ( [ key ] ) => key.startsWith( 'ids[' ) )
 		.map( ( [ , value ] ) => value );
 let keepPrefix: boolean;
+/** Prefixes the prefix check refuses, with the reason (#179); null: the check fails. */
+let prefixRefusals: Record< string, string > | null;
 /** The list of redirects answers with an error (#141). */
 let listFails = false;
 /** While set, the list of redirects answers only once it resolves (#141). */
 let listGate: Promise< void > | null = null;
+/** While set, creating a redirect answers only once it resolves (#181). */
+let createGate: Promise< void > | null = null;
 let tracing: boolean;
 let slowApache = false;
 let stillActive = false;
@@ -107,6 +111,9 @@ let settingsDenied = false;
 let systemInfoFails = false;
 // Every path the page asked for.
 let requested: string[] = [];
+// The 404 log (#181), and whether its next batch fails.
+let errorEntries: Record< string, unknown >[] = [];
+let errorBatchFails = false;
 
 const handler = async ( options: APIFetchOptions ) => {
 	// apiFetch sends DELETE and PUT as POST with an override header.
@@ -173,6 +180,15 @@ const handler = async ( options: APIFetchOptions ) => {
 					]
 				: [],
 		};
+	}
+	if ( path.startsWith( '/fair-redirect/v1/settings/prefix' ) ) {
+		const prefix = new URLSearchParams( path.split( '?' )[ 1 ] ).get(
+			'prefix'
+		);
+		if ( ! prefixRefusals ) {
+			throw { code: 'internal_server_error', message: 'Check failed.' };
+		}
+		return { message: prefixRefusals[ prefix ?? '' ] ?? '' };
 	}
 	if ( path === '/fair-redirect/v1/system-info' ) {
 		if ( systemInfoFails ) {
@@ -508,6 +524,9 @@ const handler = async ( options: APIFetchOptions ) => {
 		if ( method === 'POST' ) {
 			const data = options.data as Partial< Redirect >;
 			lastUpdate = data;
+			if ( createGate ) {
+				await createGate;
+			}
 			// The server refuses an address without https:// and offers the fix (#104).
 			if ( data.target === 'example.com/x' ) {
 				throw {
@@ -519,6 +538,17 @@ const handler = async ( options: APIFetchOptions ) => {
 						field: 'target',
 						suggestion: 'https://example.com/x',
 					},
+				};
+			}
+			// One redirect per source: the server names the existing one and sends its ID (#181).
+			const same = redirects.find(
+				( r ) => r.kind === data.kind && r.source === data.source
+			);
+			if ( same && data.source === '/old' ) {
+				throw {
+					code: 'fair_redirect_duplicate',
+					message: `A redirect for this source already exists (ID ${ same.id }). Edit that one or change the source.`,
+					data: { status: 409, id: same.id },
 				};
 			}
 			const created = row( {
@@ -548,6 +578,21 @@ const handler = async ( options: APIFetchOptions ) => {
 			'kind'
 		);
 		return redirects.filter( ( r ) => r.kind === kind );
+	}
+	if ( path.startsWith( '/wp/v2/search' ) ) {
+		return [
+			{ id: 42, title: 'Contact', url: 'http://example.org/contact/' },
+		];
+	}
+	if ( path === '/fair-redirect/v1/404s/batch' ) {
+		if ( errorBatchFails ) {
+			errorBatchFails = false;
+			throw { code: 'error', message: 'The log could not be changed.' };
+		}
+		return { changed: ( options.data as { ids: number[] } ).ids.length };
+	}
+	if ( path.startsWith( '/fair-redirect/v1/404s?' ) ) {
+		return errorEntries;
 	}
 	if ( path === '/fair-redirect/v1/links/scan' ) {
 		linkSteps++;
@@ -660,6 +705,8 @@ beforeEach( () => {
 	stored = toStored( DEFAULTS );
 	settingsDenied = false;
 	lastUpdate = undefined;
+	errorEntries = [];
+	errorBatchFails = false;
 	redirects = [
 		row( {} ),
 		row( {
@@ -675,8 +722,14 @@ beforeEach( () => {
 	posts = [];
 	statsQueries = [];
 	keepPrefix = false;
+	prefixRefusals = {
+		shop: 'The prefix /shop/ is the URL of a page of this site, so short links would hide it. Choose another prefix.',
+		'wp-admin':
+			'WordPress uses /wp-admin itself, so Fair Redirect cannot redirect it. Choose another prefix.',
+	};
 	listFails = false;
 	listGate = null;
+	createGate = null;
 	tracing = false;
 	linkSteps = 0;
 	onlyRedirectLinks = false;
@@ -1071,11 +1124,79 @@ test( 'settings: an invalid number blocks saving, a valid one is stored as a num
 	expect( snackbars() ).toContain( 'Settings saved.' );
 } );
 
-test( 'settings: a prefix that hides a page is reported', async () => {
+test( 'settings: a prefix that hides a page or WordPress uses is refused before the move is asked (#179)', async () => {
+	open( 'settings' );
+	const prefix = await screen.findByRole( 'textbox', { name: 'Prefix' } );
+	const save = screen.getByRole( 'button', { name: 'Save changes' } );
+	for ( const [ value, message ] of [
+		[ 'shop', /The prefix \/shop\/ is the URL of a page/ ],
+		[ 'wp-admin', /WordPress uses \/wp-admin itself/ ],
+	] as const ) {
+		fireEvent.change( prefix, { target: { value } } );
+		fireEvent.click( save );
+		expect( await screen.findByText( message ) ).toBeTruthy();
+		expect( prefix.getAttribute( 'aria-invalid' ) ).toBe( 'true' );
+		expect( screen.queryByRole( 'alertdialog' ) ).toBeNull();
+	}
+	expect( posts ).toEqual( [] );
+	// Another prefix clears the message.
+	fireEvent.change( prefix, { target: { value: 'links' } } );
+	expect( screen.queryByText( /WordPress uses/ ) ).toBeNull();
+} );
+
+test( 'settings: a refused prefix is checked again once the conflict is gone (#179)', async () => {
+	open( 'settings' );
+	const prefix = await screen.findByRole( 'textbox', { name: 'Prefix' } );
+	const save = screen.getByRole( 'button', { name: 'Save changes' } );
+	fireEvent.change( prefix, { target: { value: 'shop' } } );
+	fireEvent.click( save );
+	expect( await screen.findByText( /is the URL of a page/ ) ).toBeTruthy();
+	// The page is renamed in another tab; the user types the prefix again and saves.
+	delete prefixRefusals!.shop;
+	fireEvent.change( prefix, { target: { value: 'sho' } } );
+	fireEvent.change( prefix, { target: { value: 'shop' } } );
+	expect( screen.queryByText( /is the URL of a page/ ) ).toBeNull();
+	expect( prefix.getAttribute( 'aria-invalid' ) ).not.toBe( 'true' );
+	fireEvent.click( save );
+	expect( await screen.findByRole( 'alertdialog' ) ).toBeTruthy();
+} );
+
+test( 'settings: a failed prefix check saves nothing and offers a retry (#179)', async () => {
+	prefixRefusals = null;
+	open( 'settings' );
+	const prefix = await screen.findByRole( 'textbox', { name: 'Prefix' } );
+	fireEvent.change( prefix, { target: { value: 'wp-admin' } } );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
+	expect(
+		await screen.findByText(
+			'The new prefix could not be checked, so nothing was saved.'
+		)
+	).toBeTruthy();
+	expect( screen.queryByRole( 'alertdialog' ) ).toBeNull();
+	expect( screen.queryByText( /is the URL of a page/ ) ).toBeNull();
+	expect( stored.short_prefix ).toBe( 'go' );
+	expect( posts ).toEqual( [] );
+	// The retry asks again; now the check answers with the real reason.
+	prefixRefusals = {
+		'wp-admin':
+			'WordPress uses /wp-admin itself, so Fair Redirect cannot redirect it. Choose another prefix.',
+	};
+	fireEvent.click( screen.getByRole( 'button', { name: 'Try again' } ) );
+	expect(
+		await screen.findByText( /WordPress uses \/wp-admin itself/ )
+	).toBeTruthy();
+	expect(
+		screen.queryByText(
+			'The new prefix could not be checked, so nothing was saved.'
+		)
+	).toBeNull();
+} );
+
+test( 'settings: a prefix the save still refuses is reported', async () => {
 	keepPrefix = true;
 	open( 'settings' );
 	const prefix = await screen.findByRole( 'textbox', { name: 'Prefix' } );
-	fireEvent.change( prefix, { target: { value: 'shop' } } );
+	fireEvent.change( prefix, { target: { value: 'taken' } } );
 	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
 	// Asked first (#106); refused afterwards, so no redirect for the old links is made.
 	const dialog = await screen.findByRole( 'alertdialog' );
@@ -1083,7 +1204,7 @@ test( 'settings: a prefix that hides a page is reported', async () => {
 		within( dialog ).getByRole( 'button', { name: 'Move short links' } )
 	);
 	expect(
-		await screen.findByText( /The prefix \/shop\/ is the URL of a page/ )
+		await screen.findByText( /The prefix \/taken\/ is the URL of a page/ )
 	).toBeTruthy();
 	expect(
 		posts.some( ( p ) => p.path === '/fair-redirect/v1/redirects' )
@@ -1454,6 +1575,63 @@ test( 'the 404 tab shows only the 404 log, broken links have their own tab', asy
 	] );
 } );
 
+test( 'Ignore says what happened and offers Undo; a failure keeps the row and says why (#181)', async () => {
+	errorEntries = [
+		{
+			id: 31,
+			url: '/menu',
+			full_url: 'http://example.org/menu',
+			hits: 4,
+			first_seen: '2026-11-20T10:00:00Z',
+			last_seen: '2026-11-25T10:00:00Z',
+			referrer: '',
+			agent: '',
+			status: 'open',
+			redirect_id: 0,
+			redirectable: true,
+		},
+	];
+	open( 'errors' );
+	const menu = async ( name: string ) => {
+		const line = ( await screen.findByText( '/menu' ) ).closest( 'tr' )!;
+		fireEvent.click(
+			within( line ).getByRole( 'button', { name: 'Actions' } )
+		);
+		fireEvent.click( await screen.findByRole( 'menuitem', { name } ) );
+	};
+	const batches = () =>
+		posts
+			.filter( ( p ) => p.path === '/fair-redirect/v1/404s/batch' )
+			.map( ( p ) => p.data );
+
+	// A failure says why, and the row stays.
+	errorBatchFails = true;
+	await menu( 'Ignore' );
+	await waitFor( () =>
+		expect( snackbars() ).toContain( 'The log could not be changed.' )
+	);
+	expect( screen.getByText( '/menu' ) ).toBeTruthy();
+
+	await menu( 'Ignore' );
+	await waitFor( () =>
+		expect( snackbars() ).toContain( '1 entry ignored.' )
+	);
+	const notice = select( noticesStore )
+		.getNotices()
+		.filter( ( n ) => n.content === '1 entry ignored.' )
+		.pop()!;
+	expect( notice.actions[ 0 ].label ).toBe( 'Undo' );
+	await act( () =>
+		( notice.actions[ 0 ].onClick as () => Promise< void > )()
+	);
+	expect( await screen.findByText( '/menu' ) ).toBeTruthy();
+	expect( batches() ).toEqual( [
+		{ action: 'ignore', ids: [ 31 ] },
+		{ action: 'ignore', ids: [ 31 ] },
+		{ action: 'open', ids: [ 31 ] },
+	] );
+} );
+
 test( 'the broken links tab sends to the weekly scan setting while it is off, and marks it', async () => {
 	open( 'broken-links' );
 	expect( await screen.findByText( 'The weekly scan is off.' ) ).toBeTruthy();
@@ -1515,28 +1693,46 @@ test( 'the broken links tab scans the content', async () => {
 	expect( screen.getByText( 'Internal' ) ).toBeTruthy();
 	// Where on the page: the text the visitor sees (#166).
 	expect( screen.getByText( 'Link text: our price list' ) ).toBeTruthy();
-	// The link and the post it is in both open the editor in a new tab, at the link (#120).
-	const edits = screen
-		.getAllByRole( 'link' )
-		.filter( ( link ) =>
-			link.getAttribute( 'href' )?.includes( 'post.php?post=1' )
-		);
-	for ( const link of edits ) {
-		const href = new URL( link.getAttribute( 'href' )! );
+	// The link and the post it is in both open the editor in a new tab, at the link (#120): the post as a
+	// link, the link's title as the row's main action. Its icon opens the link itself (#183).
+	const editorUrl = ( url: string ) => {
+		const href = new URL( url );
 		expect( href.pathname ).toBe( '/wp-admin/post.php' );
 		expect( href.searchParams.get( 'action' ) ).toBe( 'edit' );
 		expect( href.searchParams.get( 'fair-redirect-link' ) ).toBe(
 			'http://example.org/lost-page/'
 		);
-	}
+	};
+	const edits = screen
+		.getAllByRole( 'link' )
+		.filter( ( link ) =>
+			link.getAttribute( 'href' )?.includes( 'post.php?post=1' )
+		);
 	expect( edits.map( ( link ) => link.textContent ) ).toEqual( [
-		expect.stringContaining( 'http://example.org/lost-page/' ),
 		expect.stringContaining( 'Hello world' ),
 	] );
-	expect( edits[ 0 ].textContent ).toContain( 'Edit Hello world' );
-	for ( const link of edits ) {
-		expect( link.getAttribute( 'target' ) ).toBe( '_blank' );
-	}
+	editorUrl( edits[ 0 ].getAttribute( 'href' )! );
+	expect( edits[ 0 ].getAttribute( 'target' ) ).toBe( '_blank' );
+	const opened = vi.spyOn( window, 'open' ).mockReturnValue( null );
+	fireEvent.click(
+		screen.getByRole( 'button', {
+			name: 'http://example.org/lost-page/ Edit Hello world',
+		} )
+	);
+	expect( opened ).toHaveBeenCalledWith(
+		expect.any( String ),
+		'_blank',
+		'noopener'
+	);
+	editorUrl( opened.mock.calls[ 0 ][ 0 ] as string );
+	opened.mockRestore();
+	const own = screen.getByRole( 'link', {
+		name: 'Open http://example.org/lost-page/ in a new tab',
+	} );
+	expect( own.getAttribute( 'href' ) ).toBe(
+		'http://example.org/lost-page/'
+	);
+	expect( own.getAttribute( 'target' ) ).toBe( '_blank' );
 	expect(
 		screen.getByText( /1 link to another site is not checked/ )
 	).toBeTruthy();
@@ -1648,7 +1844,7 @@ test( 'a 301 with only "the page does not exist" shows no such hint (#103)', asy
 	expect( screen.queryByText( CHANGES_HINT ) ).toBeNull();
 } );
 
-test( 'quick add offers https:// for a site address and warns about a target that does not exist (#104)', async () => {
+test( 'quick add offers https:// for a site address at its row and warns about a target that does not exist (#104, #181)', async () => {
 	open( 'redirects' );
 	await screen.findByText( '/old' );
 	const form = screen
@@ -1662,18 +1858,17 @@ test( 'quick add offers https:// for a site address and warns about a target tha
 		{ target: { value: '/issue-a' } }
 	);
 	fireEvent.change( target, { target: { value: 'example.com/x' } } );
+	const before = snackbars().length;
 	fireEvent.submit( form );
-	await waitFor( () =>
-		expect( snackbars() ).toContain(
-			'This looks like the address of a site. Did you mean https://example.com/x?'
-		)
+	// At the row, not as a snackbar (#181).
+	expect( ( await screen.findByRole( 'alert' ) ).textContent ).toContain(
+		'This looks like the address of a site. Did you mean https://example.com/x?'
 	);
-	const notice = select( noticesStore )
-		.getNotices()
-		.find( ( n ) => n.content.startsWith( 'This looks like' ) )!;
-	expect( notice.actions[ 0 ].label ).toBe( 'Add https://' );
-	act( () => ( notice.actions[ 0 ].onClick as () => void )() );
+	expect( snackbars() ).toHaveLength( before );
+	expect( target.getAttribute( 'aria-invalid' ) ).toBe( 'true' );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Add https://' } ) );
 	expect( target.value ).toBe( 'https://example.com/x' );
+	expect( screen.queryByRole( 'alert' ) ).toBeNull();
 
 	fireEvent.change( target, { target: { value: 'Bananenbrot' } } );
 	fireEvent.submit( form );
@@ -1685,6 +1880,128 @@ test( 'quick add offers https:// for a site address and warns about a target tha
 	// The warning is the result of this save, not "Created." (the store keeps notices of earlier tests).
 	expect( snackbars().at( -1 ) ).toBe(
 		'Saved, but /Bananenbrot does not exist on this site.'
+	);
+} );
+
+test( 'a late quick-add error never overwrites a target edited meanwhile (#181)', async () => {
+	open( 'redirects' );
+	await screen.findByText( '/old' );
+	const form = screen
+		.getByRole( 'button', { name: 'Quick add' } )
+		.closest( 'form' ) as HTMLFormElement;
+	const target = within( form ).getByRole( 'textbox', {
+		name: 'Target URL',
+	} ) as HTMLInputElement;
+	fireEvent.change(
+		within( form ).getByRole( 'textbox', { name: 'Source' } ),
+		{ target: { value: '/issue-b' } }
+	);
+	fireEvent.change( target, { target: { value: 'example.com/x' } } );
+	let release = () => {};
+	createGate = new Promise( ( resolve ) => ( release = resolve ) );
+	fireEvent.submit( form );
+	fireEvent.change( target, { target: { value: '/edited' } } );
+	release();
+	fireEvent.click(
+		await screen.findByRole( 'button', { name: 'Add https://' } )
+	);
+	expect( target.value ).toBe( '/edited' );
+} );
+
+test( 'quick add of an existing source offers to edit that row, and a change clears the error (#181)', async () => {
+	open( 'redirects' );
+	await screen.findByText( '/old' );
+	const form = screen
+		.getByRole( 'button', { name: 'Quick add' } )
+		.closest( 'form' ) as HTMLFormElement;
+	const source = within( form ).getByRole( 'textbox', { name: 'Source' } );
+	fireEvent.change( source, { target: { value: '/old' } } );
+	fireEvent.change(
+		within( form ).getByRole( 'textbox', { name: 'Target URL' } ),
+		{ target: { value: '/elsewhere' } }
+	);
+	fireEvent.submit( form );
+	expect( ( await screen.findByRole( 'alert' ) ).textContent ).toContain(
+		'already exists'
+	);
+	expect( source.getAttribute( 'aria-invalid' ) ).toBe( 'true' );
+	fireEvent.change( source, { target: { value: '/old-2' } } );
+	expect( screen.queryByRole( 'alert' ) ).toBeNull();
+	fireEvent.change( source, { target: { value: '/old' } } );
+	fireEvent.submit( form );
+	fireEvent.click( await screen.findByRole( 'button', { name: 'Edit' } ) );
+	expect( await screen.findByText( 'Edit redirect' ) ).toBeTruthy();
+	expect(
+		(
+			within( screen.getByRole( 'dialog' ) ).getByRole( 'textbox', {
+				name: 'Source',
+			} ) as HTMLInputElement
+		 ).value
+	).toBe( '/old' );
+} );
+
+test( 'a redirect from quick add shows on top with a badge (#181)', async () => {
+	open( 'redirects' );
+	await screen.findByText( '/old' );
+	const form = screen
+		.getByRole( 'button', { name: 'Quick add' } )
+		.closest( 'form' ) as HTMLFormElement;
+	fireEvent.change(
+		within( form ).getByRole( 'textbox', { name: 'Source' } ),
+		{ target: { value: '/zzz-last' } }
+	);
+	fireEvent.change(
+		within( form ).getByRole( 'textbox', { name: 'Target URL' } ),
+		{ target: { value: '/new' } }
+	);
+	fireEvent.submit( form );
+	// Sorted by source it would be last; it is first, marked New.
+	const rows = () => [ ...document.querySelectorAll( 'tbody tr' ) ];
+	await waitFor( () =>
+		expect( rows()[ 0 ].textContent ).toContain( '/zzz-last' )
+	);
+	expect( rows()[ 0 ].textContent ).toContain( 'New' );
+	expect( rows()[ 1 ].textContent ).not.toContain( 'New' );
+} );
+
+test( 'Post or page: the hits are one list to choose from, the chosen one is marked and saved (#181)', async () => {
+	open( 'redirects' );
+	await screen.findByText( '/old' );
+	fireEvent.click(
+		screen.getAllByRole( 'button', { name: 'Create redirect' } )[ 0 ]
+	);
+	const drawer = await screen.findByRole( 'dialog' );
+	fireEvent.change(
+		within( drawer ).getByRole( 'textbox', { name: 'Source' } ),
+		{ target: { value: '/opening-hours' } }
+	);
+	fireEvent.click(
+		within( drawer ).getByRole( 'radio', { name: 'Post or page' } )
+	);
+	fireEvent.change(
+		within( drawer ).getByRole( 'textbox', {
+			name: 'Search posts and pages',
+		} ),
+		{ target: { value: 'contact' } }
+	);
+	const hit = await within( drawer ).findByRole( 'button', {
+		name: /Contact/,
+	} );
+	// A row with title and path, not an outlined button.
+	expect( hit.textContent ).toContain( '/contact/' );
+	expect( hit.getAttribute( 'aria-pressed' ) ).toBe( 'false' );
+	fireEvent.click( hit );
+	expect( hit.getAttribute( 'aria-pressed' ) ).toBe( 'true' );
+	expect( drawer.textContent ).toContain( 'Redirects to: Contact' );
+	const save = within( drawer ).getAllByRole( 'button', {
+		name: 'Create redirect',
+	} );
+	fireEvent.click( save[ save.length - 1 ] );
+	await waitFor( () =>
+		expect(
+			posts.find( ( p ) => p.path === '/fair-redirect/v1/redirects' )
+				?.data
+		).toMatchObject( { target_type: 'post', target_id: 42 } )
 	);
 } );
 
@@ -1712,6 +2029,41 @@ test( 'the drawer puts https:// in front of a site address with one click (#104)
 	);
 	expect( target.value ).toBe( 'https://example.com/x' );
 	expect( within( drawer ).queryByRole( 'alert' ) ).toBeNull();
+} );
+
+test( "the drawer focuses a failed save's message and a changed select clears it (#184)", async () => {
+	open( 'redirects' );
+	await screen.findByText( '/old' );
+	fireEvent.click(
+		screen.getAllByRole( 'button', { name: 'Create redirect' } )[ 0 ]
+	);
+	const drawer = await screen.findByRole( 'dialog' );
+	fireEvent.change(
+		within( drawer ).getByRole( 'textbox', { name: 'Source' } ),
+		{ target: { value: '/issue-c' } }
+	);
+	fireEvent.change(
+		within( drawer ).getByRole( 'textbox', { name: 'Target URL' } ),
+		{ target: { value: 'example.com/x' } }
+	);
+	const buttons = within( drawer ).getAllByRole( 'button', {
+		name: 'Create redirect',
+	} );
+	fireEvent.click( buttons[ buttons.length - 1 ] );
+	const alert = await within( drawer ).findByRole( 'alert' );
+	await waitFor( () =>
+		expect( alert.ownerDocument.activeElement?.contains( alert ) ).toBe(
+			true
+		)
+	);
+	const code = within( drawer ).getByRole( 'combobox', {
+		name: 'Status code',
+	} );
+	fireEvent.click( code );
+	pick( await screen.findByRole( 'option', { name: /^302/ } ) );
+	await waitFor( () =>
+		expect( within( drawer ).queryByRole( 'alert' ) ).toBeNull()
+	);
 } );
 
 test( 'a further target of a rotation gets https:// with one click too (#104)', async () => {

@@ -10,7 +10,6 @@ namespace Fair\Redirect\Rest;
 
 use Fair\Redirect\Error_Log;
 use Fair\Redirect\Error_Store;
-use Fair\Redirect\Health;
 use Fair\Redirect\Path;
 use Fair\Redirect\Redirect_Store;
 use Fair\Redirect\Redirector;
@@ -95,6 +94,7 @@ class Errors_Controller extends Controller {
 						'type' => 'integer',
 						'enum' => Redirect_Store::CODES,
 					),
+					'anyway'      => $this->anyway_arg(),
 				),
 			)
 		);
@@ -192,6 +192,10 @@ class Errors_Controller extends Controller {
 			case 'delete':
 				return rest_ensure_response( array( 'changed' => Error_Store::delete( $ids ) ) );
 		}
+		$missing = $this->target_not_found( $request );
+		if ( $missing ) {
+			return $missing;
+		}
 		$target_id = (int) $request['target_id'];
 		$created   = array();
 		$fixed     = array();
@@ -229,12 +233,10 @@ class Errors_Controller extends Controller {
 		}
 		return rest_ensure_response(
 			array(
-				'changed'        => count( $created ),
-				'created'        => $created,
-				'fixed'          => $fixed,
-				'errors'         => $errors,
-				// A target of this site that does not exist: created anyway, with a warning (#104).
-				'target_warning' => $created && ! $target_id ? Health::target_warning( Redirect_Store::get( $created[0] )['target'] ?? '' ) : '',
+				'changed' => count( $created ),
+				'created' => $created,
+				'fixed'   => $fixed,
+				'errors'  => $errors,
 			)
 		);
 	}

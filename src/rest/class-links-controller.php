@@ -9,7 +9,6 @@
 namespace Fair\Redirect\Rest;
 
 use Fair\Redirect\Error_Log;
-use Fair\Redirect\Health;
 use Fair\Redirect\Link_Scan;
 use Fair\Redirect\Path;
 use Fair\Redirect\Redirect_Store;
@@ -88,6 +87,7 @@ class Links_Controller extends Controller {
 						'type'        => 'integer',
 						'minimum'     => 0,
 					),
+					'anyway'    => $this->anyway_arg(),
 				),
 			)
 		);
@@ -170,6 +170,10 @@ class Links_Controller extends Controller {
 					)
 				);
 		}
+		$missing = $this->target_not_found( $request );
+		if ( $missing ) {
+			return $missing;
+		}
 		$target_id = (int) $request['target_id'];
 		$created   = array();
 		$redirect  = array();
@@ -215,11 +219,9 @@ class Links_Controller extends Controller {
 		Link_Scan::recheck( $redirect );
 		return rest_ensure_response(
 			array(
-				'changed'        => count( $created ),
-				'created'        => $created,
-				'errors'         => $errors,
-				// A target of this site that does not exist: created anyway, with a warning (#104).
-				'target_warning' => $created && ! $target_id ? Health::target_warning( Redirect_Store::get( $created[0] )['target'] ?? '' ) : '',
+				'changed' => count( $created ),
+				'created' => $created,
+				'errors'  => $errors,
 			)
 		);
 	}

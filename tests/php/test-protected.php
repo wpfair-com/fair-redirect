@@ -1,7 +1,8 @@
 <?php
 /**
  * Paths the Redirector never redirects (/wp-content, /wp-admin, …): no redirect from them is saved,
- * and the URL tester, the Check and the lists agree with the front end (#105).
+ * and the URL tester, the Check and the lists agree with the front end (#105). The uploads folder is
+ * free (#180).
  *
  * @package Fair\Redirect
  */
@@ -9,6 +10,7 @@
 use Fair\Redirect\Error_Log;
 use Fair\Redirect\Health;
 use Fair\Redirect\Import\Importer;
+use Fair\Redirect\Link_Scan;
 use Fair\Redirect\Redirect_Store;
 use Fair\Redirect\Redirector;
 
@@ -41,10 +43,13 @@ class Test_Protected extends WP_UnitTestCase {
 
 	public function test_a_source_under_a_protected_path_is_refused_with_its_path(): void {
 		$refused = array(
-			array( '/wp-content/uploads/old.jpg', 'exact', '/wp-content' ),
+			array( '/wp-content/plugins/old.php', 'exact', '/wp-content' ),
 			array( '/WP-ADMIN/', 'exact', '/wp-admin' ),
 			array( '/wp-login.php?action=register', 'exact', '/wp-login.php' ),
-			array( '/wp-content/uploads/*', 'wildcard', '/wp-content' ),
+			array( '/wp-content/themes/*', 'wildcard', '/wp-content' ),
+			// Starts like the uploads folder, but is not in it.
+			array( '/wp-content/uploads-old/file.pdf', 'exact', '/wp-content' ),
+			array( '/wp-content/uploads*', 'wildcard', '/wp-content' ),
 			array( '/wp-includes', 'wildcard', '/wp-includes' ),
 			array( '^/wp-json/(.*)$', 'regex', '/wp-json' ),
 		);
@@ -66,6 +71,11 @@ class Test_Protected extends WP_UnitTestCase {
 			// A catch-all must stay possible; the Redirector still skips the protected paths it matches.
 			array( '^/(.*)$', 'regex' ),
 			array( '^/wp-con(tent)?/(.*)$', 'regex' ),
+			// The uploads folder is free (#180).
+			array( '/wp-content/uploads/2026/11/old.pdf', 'exact' ),
+			array( '/WP-CONTENT/UPLOADS/old.jpg', 'exact' ),
+			array( '/wp-content/uploads/2025/*', 'wildcard' ),
+			array( '^/wp-content/uploads/(.*)\\.pdf$', 'regex' ),
 		);
 		foreach ( $saved as list( $source, $type ) ) {
 			$result = $this->save( $source, $type );
@@ -77,7 +87,7 @@ class Test_Protected extends WP_UnitTestCase {
 		$result = Importer::items(
 			array(
 				array(
-					'source' => '/wp-content/uploads/old.pdf',
+					'source' => '/wp-content/plugins/old.pdf',
 					'target' => '/new',
 				),
 				array(
@@ -93,7 +103,7 @@ class Test_Protected extends WP_UnitTestCase {
 		);
 		$this->assertSame( 1, $result['created'] );
 		$this->assertSame( 1, $result['skipped'] );
-		$this->assertSame( '/wp-content/uploads/old.pdf', $result['examples'][0]['source'] );
+		$this->assertSame( '/wp-content/plugins/old.pdf', $result['examples'][0]['source'] );
 		$this->assertStringContainsString( '/wp-content', $result['examples'][0]['reason'] );
 	}
 
@@ -109,7 +119,7 @@ class Test_Protected extends WP_UnitTestCase {
 		$this->assertIsInt( $id );
 		$row = Redirect_Store::prepare(
 			array(
-				'source' => '/wp-content/uploads/old.jpg',
+				'source' => '/wp-content/themes/old.jpg',
 				'target' => '/new',
 			),
 			Redirect_Store::defaults()
@@ -124,7 +134,7 @@ class Test_Protected extends WP_UnitTestCase {
 			array( 'id' => $id )
 		);
 		Redirect_Store::rebuild();
-		$trace = Health::trace( '/wp-content/uploads/old.jpg' );
+		$trace = Health::trace( '/wp-content/themes/old.jpg' );
 		$this->assertSame( 'protected', $trace['result'] );
 		$this->assertSame( array(), $trace['steps'] );
 		// The Check names it, so it can be deleted.
@@ -144,6 +154,12 @@ class Test_Protected extends WP_UnitTestCase {
 		$trace = Health::trace( '/price-list' );
 		$this->assertSame( 'ok', $trace['result'] );
 		$this->assertCount( 1, $trace['steps'] );
+
+		// A redirect from a missing upload applies (#180).
+		$this->assertIsInt( $this->save( '/wp-content/uploads/2026/11/old.pdf' ) );
+		$trace = Health::trace( '/wp-content/uploads/2026/11/old.pdf' );
+		$this->assertSame( 'ok', $trace['result'] );
+		$this->assertCount( 1, $trace['steps'] );
 	}
 
 	public function test_the_404_list_offers_no_redirect_for_a_protected_url(): void {
@@ -154,13 +170,15 @@ class Test_Protected extends WP_UnitTestCase {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		// Imported 404 logs of other plugins can hold such URLs; the Redirector itself never logs them.
 		$context = array_merge( Health::visitor(), array( 'agent' => 'Mozilla/5.0 (Macintosh)' ) );
+		Error_Log::log( '/wp-content/themes/old.jpg', $context );
 		Error_Log::log( '/wp-content/uploads/old.jpg', $context );
 		Error_Log::log( '/old-page', $context );
 		$rows = rest_do_request( new WP_REST_Request( 'GET', '/fair-redirect/v1/404s' ) )->get_data();
 		$this->assertSame(
 			array(
 				'/old-page'                   => true,
-				'/wp-content/uploads/old.jpg' => false,
+				'/wp-content/themes/old.jpg'  => false,
+				'/wp-content/uploads/old.jpg' => true,
 			),
 			array_column( wp_list_sort( $rows, 'url' ), 'redirectable', 'url' )
 		);
@@ -176,5 +194,86 @@ class Test_Protected extends WP_UnitTestCase {
 		} finally {
 			remove_filter( 'fair_redirect_protected_paths', $filter );
 		}
+	}
+
+	public function test_the_uploads_folder_is_free_and_the_rest_stays_protected(): void {
+		$this->assertSame( '/wp-content/uploads', Redirector::uploads_path() );
+		foreach ( array( '/wp-content/uploads', '/wp-content/uploads/', '/wp-content/uploads/2026/11/old.pdf', '/Wp-Content/Uploads/a.jpg' ) as $path ) {
+			$this->assertFalse( Redirector::is_protected( $path ), $path );
+		}
+		foreach ( array( '/wp-content', '/wp-content/plugins/x/x.php', '/wp-content/themes/t/style.css', '/wp-content/uploads-old/a.pdf', '/wp-admin/', '/wp-includes/js/x.js', '/wp-json/wp/v2/posts' ) as $path ) {
+			$this->assertTrue( Redirector::is_protected( $path ), $path );
+		}
+		// A pattern start counts only once it reached the slash after the uploads folder.
+		$this->assertSame( '', Redirector::protected_root( '/wp-content/uploads/', true ) );
+		$this->assertSame( '/wp-content', Redirector::protected_root( '/wp-content/uploads', true ) );
+	}
+
+	public function test_a_filter_can_protect_the_uploads_folder_again(): void {
+		foreach ( array( '/wp-content/uploads', '/wp-content/uploads/private', '/' ) as $extra ) {
+			$filter = static fn( array $paths ) => array_merge( $paths, array( $extra ) );
+			add_filter( 'fair_redirect_protected_paths', $filter );
+			try {
+				$this->assertSame( $extra, Redirector::protected_root( '/wp-content/uploads/private/a.pdf' ), $extra );
+			} finally {
+				remove_filter( 'fair_redirect_protected_paths', $filter );
+			}
+		}
+	}
+
+	public function test_an_existing_upload_is_never_reported_as_a_redirect(): void {
+		$this->assertIsInt( $this->save( '/wp-content/uploads/*', 'wildcard' ) );
+		$file = wp_upload_dir()['basedir'] . '/2026/11/exists.jpg';
+		wp_mkdir_p( dirname( $file ) );
+		file_put_contents( $file, 'x' ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- test fixture.
+		try {
+			// The web server sends the file itself: no redirect, and the link scan sees a working image.
+			$this->assertTrue( Redirector::is_upload_file( '/wp-content/uploads/2026/11/exists.jpg' ) );
+			$trace = Health::trace( '/wp-content/uploads/2026/11/exists.jpg' );
+			$this->assertSame( 'none', $trace['result'] );
+			$this->assertSame( array(), $trace['steps'] );
+			$this->assertSame( 200, Link_Scan::internal( home_url( '/wp-content/uploads/2026/11/exists.jpg' ), true )['status'] );
+
+			// A missing file, the folder itself and a path that leaves the folder still match.
+			foreach ( array( '/wp-content/uploads/2026/11/missing.jpg', '/wp-content/uploads/2026/11/', '/wp-content/uploads/../index.php' ) as $path ) {
+				$this->assertFalse( Redirector::is_upload_file( $path ), $path );
+				$this->assertCount( 1, Health::trace( $path )['steps'], $path );
+			}
+			$this->assertSame( 301, Link_Scan::internal( home_url( '/wp-content/uploads/2026/11/missing.jpg' ), true )['status'] );
+		} finally {
+			wp_delete_file( $file );
+		}
+	}
+
+	public function test_a_missing_upload_redirects_and_reaches_the_404_log(): void {
+		$sent = array();
+		$send = static function ( $location, $status ) use ( &$sent ) {
+			$sent[] = array( $location, $status );
+			return false;
+		};
+		add_filter( 'fair_redirect_exit', '__return_false' );
+		add_filter( 'wp_redirect', $send, 10, 2 );
+		$logged = array();
+		$log    = static function ( $uri ) use ( &$logged ) {
+			$logged[] = $uri;
+		};
+		add_action( 'fair_redirect_404', $log );
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		try {
+			$this->assertIsInt( $this->save( '/wp-content/uploads/2025/01/moved.pdf' ) );
+			foreach ( array( '/wp-content/uploads/2025/01/moved.pdf', '/wp-content/uploads/2026/11/old.pdf' ) as $path ) {
+				$this->go_to( $path );
+				$this->assertTrue( is_404(), $path );
+				$_SERVER['REQUEST_URI'] = $path;
+				do_action( 'template_redirect' );
+			}
+		} finally {
+			remove_filter( 'wp_redirect', $send );
+			remove_action( 'fair_redirect_404', $log );
+			remove_all_actions( 'template_redirect', PHP_INT_MAX );
+		}
+		// WordPress' own redirect_canonical() may try a guess after it; Fair Redirect's comes first.
+		$this->assertSame( array( home_url( '/new' ), 301 ), $sent[0] ?? null );
+		$this->assertSame( array( '/wp-content/uploads/2026/11/old.pdf' ), $logged );
 	}
 }

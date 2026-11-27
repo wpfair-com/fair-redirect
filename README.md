@@ -1,6 +1,6 @@
 # Fair Redirect
 
-Fair Redirect is a WordPress plugin that redirects old URLs to new ones, shortens links and shows which URLs of your site end in a 404 error. It is free, has no Pro version and no limits, and stores nothing that identifies a visitor.
+Fair Redirect is a WordPress plugin that redirects old URLs to new ones, shows which URLs of your site end in a 404 error, finds broken links in your content and shortens links. It is free, has no Pro version and no limits, and stores nothing that identifies a visitor.
 
 ![The Redirects tab with every redirect, its target, status code and hits](.wordpress-org/screenshot-1.png)
 

@@ -47,7 +47,8 @@ class Health {
 	}
 
 	/**
-	 * Whether a path of this site shows content (front page, a post or a term archive) rather than a 404.
+	 * Whether a path of this site shows content (front page, a post, a term archive, or a feed, search,
+	 * author or date archive of WordPress) rather than a 404.
 	 *
 	 * @param string $path Clean path.
 	 */
@@ -66,29 +67,84 @@ class Health {
 				return true;
 			}
 		}
+		return self::archive( $path );
+	}
+
+	/**
+	 * Whether a path is a feed, search, author or date archive by WordPress' rewrite rules (#183). Like
+	 * WordPress, an author archive needs the author, a date archive a published post on that date, and a
+	 * page beyond the first posts on that page.
+	 *
+	 * @param string $path Clean path.
+	 */
+	private static function archive( string $path ): bool {
+		global $wp_rewrite;
+		$request = trim( $path, '/' );
+		foreach ( (array) $wp_rewrite->wp_rewrite_rules() as $match => $query ) {
+			if ( ! preg_match( "#^$match#", $request, $matches ) ) {
+				continue;
+			}
+			// The first rule that matches decides, as in WP::parse_request().
+			parse_str( \WP_MatchesMapRegex::apply( (string) preg_replace( '!^.+\?!', '', $query ), $matches ), $vars );
+			// A post or page that url_to_postid() did not find, such as /2026/11/missing-post/.
+			if ( array_intersect_key( $vars, array_flip( array( 'name', 'pagename', 'p', 'page_id', 'attachment' ) ) ) ) {
+				return false;
+			}
+			if ( isset( $vars['feed'] ) ) {
+				return true;
+			}
+			if ( isset( $vars['author_name'] ) && ! get_user_by( 'slug', $vars['author_name'] ) ) {
+				return false;
+			}
+			// Page 1 of a search or of an author shows without posts; a later page or a date archive needs
+			// posts on that page, as in WP::handle_404().
+			$paged = (int) ( $vars['paged'] ?? 1 );
+			if ( $paged < 2 && ( isset( $vars['s'] ) || isset( $vars['author_name'] ) ) ) {
+				return true;
+			}
+			if ( isset( $vars['s'] ) || isset( $vars['author_name'] ) || isset( $vars['year'] ) ) {
+				$keys = array( 's', 'author_name', 'year', 'monthnum', 'day', 'paged' );
+				return (bool) get_posts(
+					array_intersect_key( $vars, array_flip( $keys ) ) + array(
+						'post_type'      => isset( $vars['s'] ) ? 'any' : 'post',
+						'fields'         => 'ids',
+						'posts_per_page' => (int) get_option( 'posts_per_page' ),
+					)
+				);
+			}
+			return false;
+		}
 		return false;
+	}
+
+	/**
+	 * The path of a target of this site that does not exist (#104), '' otherwise. Asked like the link scan
+	 * does (Link_Scan::internal()); external targets, patterns with placeholders and protocol-relative URLs
+	 * are left alone.
+	 *
+	 * @param string $target Stored target.
+	 */
+	public static function missing_path( string $target ): string {
+		if ( '' === $target || ! Path::is_local( $target ) || str_starts_with( $target, '//' ) || preg_match( '/[$*]/', $target ) ) {
+			return '';
+		}
+		$answer = Link_Scan::internal( Path::absolute( $target ) );
+		return in_array( $answer['status'], array( 404, 410 ), true ) ? Path::split( $target )['path'] : '';
 	}
 
 	/**
 	 * A warning for a target that is a path of this site that does not exist (#104), '' otherwise. The
 	 * redirect is saved anyway, because the page may come later; the warning points to the target type
-	 * "Post or page". Asked like the link scan does (Link_Scan::internal()); external targets, patterns
-	 * with placeholders and protocol-relative URLs are left alone.
+	 * "Post or page" of the editor.
 	 *
 	 * @param string $target Stored target.
 	 */
 	public static function target_warning( string $target ): string {
-		if ( '' === $target || ! Path::is_local( $target ) || str_starts_with( $target, '//' ) || preg_match( '/[$*]/', $target ) ) {
-			return '';
-		}
-		$answer = Link_Scan::internal( Path::absolute( $target ) );
-		if ( ! in_array( $answer['status'], array( 404, 410 ), true ) ) {
-			return '';
-		}
-		return sprintf(
+		$path = self::missing_path( $target );
+		return '' === $path ? '' : sprintf(
 			/* translators: %s: path of this site, such as /new-page */
 			__( 'Saved, but %s does not exist on this site, so visitors land on an error page. To send them to a post or page, choose Post or page as the target.', 'fair-redirect' ),
-			Path::split( $target )['path']
+			$path
 		);
 	}
 
@@ -121,6 +177,11 @@ class Health {
 			// The Redirector leaves these paths to WordPress, whatever is stored; the trace agrees with it.
 			if ( Redirector::is_protected( $path ) ) {
 				$result = $steps ? 'ok' : 'protected';
+				break;
+			}
+			// The web server sends an existing upload itself; only a missing one reaches the Redirector.
+			if ( Redirector::is_upload_file( $path ) ) {
+				$result = $steps ? 'ok' : 'none';
 				break;
 			}
 			$match = Matcher::find( $current, self::visitor( $context + array( 'not_found' => ! self::exists( $path ) ) ) );

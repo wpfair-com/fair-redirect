@@ -24,6 +24,7 @@ import {
 	formatNumber,
 	ListView,
 	Panel,
+	RowTitle,
 	useCached,
 	useGoToTab,
 } from '../../src/patterns';
@@ -169,7 +170,7 @@ export function BrokenLinks( {
 	onChanged?: () => void;
 } ) {
 	const goTo = useGoToTab();
-	const { createSuccessNotice, createErrorNotice, createWarningNotice } =
+	const { createSuccessNotice, createErrorNotice } =
 		useDispatch( noticesStore );
 	const cached = useCached( 'links', () => api.links() );
 	const data = cached.data;
@@ -239,11 +240,15 @@ export function BrokenLinks( {
 		}
 	};
 
-	const redirect = async ( target: string, postId: number ) => {
+	const redirect = async (
+		target: string,
+		postId: number,
+		anyway: boolean
+	) => {
 		const result = await api.linkBatch(
 			'redirect',
 			fixing.map( ( link ) => link.id ),
-			{ target, target_id: postId }
+			{ target, target_id: postId, anyway }
 		);
 		setFixing( [] );
 		await cached.reload();
@@ -267,9 +272,6 @@ export function BrokenLinks( {
 				type: 'snackbar',
 			} );
 		}
-		if ( result.target_warning ) {
-			createWarningNotice( result.target_warning, { type: 'snackbar' } );
-		}
 	};
 
 	const fields: Field< BrokenLink >[] = [
@@ -281,7 +283,20 @@ export function BrokenLinks( {
 			enableGlobalSearch: true,
 			render: ( { item } ) => (
 				<Stack direction="column" gap="xs">
-					<EditLink item={ item }>
+					{ /* The title opens the post with the link, the icon the link itself (#183). */ }
+					<RowTitle
+						onOpen={
+							item.found_in.edit_url
+								? () =>
+										window.open(
+											editUrl( item ),
+											'_blank',
+											'noopener'
+										)
+								: undefined
+						}
+						href={ item.url }
+					>
 						<span className="fair-code">{ item.url }</span>
 						{ /* Only a real link says which post it edits. */ }
 						{ item.found_in.edit_url && (
@@ -295,7 +310,7 @@ export function BrokenLinks( {
 									) }
 							</VisuallyHidden>
 						) }
-					</EditLink>
+					</RowTitle>
 					{ item.text && (
 						<Text variant="body-sm" className="fair-muted">
 							{ item.kind === 'image'

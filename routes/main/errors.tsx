@@ -57,7 +57,7 @@ export function ErrorList( {
 	refresh?: number;
 } ) {
 	const goTo = useGoToTab();
-	const { createSuccessNotice, createErrorNotice, createWarningNotice } =
+	const { createSuccessNotice, createErrorNotice } =
 		useDispatch( noticesStore );
 	const cached = useCached( 'errors', () => api.errors() );
 	const seen = useRef( refresh );
@@ -80,13 +80,14 @@ export function ErrorList( {
 			list.map( ( e ) => ( ids.includes( e.id ) ? { ...e, status } : e ) )
 		);
 
-	const redirect = async ( url: string, postId = 0 ) => {
+	const redirect = async ( url: string, postId: number, anyway: boolean ) => {
 		const result = await api.errorBatch(
 			'redirect',
 			fixing.map( ( e ) => e.id ),
 			{
 				target: url,
 				target_id: postId,
+				anyway,
 			}
 		);
 		// Only the entries the server fixed; the others keep their status and show why.
@@ -134,9 +135,79 @@ export function ErrorList( {
 				type: 'snackbar',
 			} );
 		}
-		if ( result.target_warning ) {
-			createWarningNotice( result.target_warning, { type: 'snackbar' } );
+	};
+
+	// Ignore and Mark as open take the row out of the filtered list, so a snackbar says what happened and
+	// offers Undo; a failure keeps the rows and says why (#181). Undo of Mark as open restores only the
+	// ignored entries: a fixed one has its redirect and becomes fixed again only through it.
+	const changeStatus = async (
+		selected: ErrorEntry[],
+		action: 'ignore' | 'open'
+	) => {
+		const ids = selected.map( ( e ) => e.id );
+		const back = selected
+			.filter( ( e ) => e.status === 'ignored' )
+			.map( ( e ) => e.id );
+		const undo = action === 'ignore' ? ids : back;
+		try {
+			await api.errorBatch( action, ids );
+		} catch ( e ) {
+			createErrorNotice( errorMessage( e ), { type: 'snackbar' } );
+			return;
 		}
+		setStatus( ids, action === 'ignore' ? 'ignored' : 'open' );
+		onChanged?.();
+		createSuccessNotice(
+			action === 'ignore'
+				? sprintf(
+						/* translators: %d: number of 404 log entries */
+						_n(
+							'%d entry ignored.',
+							'%d entries ignored.',
+							ids.length,
+							'fair-redirect'
+						),
+						ids.length
+					)
+				: sprintf(
+						/* translators: %d: number of 404 log entries */
+						_n(
+							'%d entry marked as open.',
+							'%d entries marked as open.',
+							ids.length,
+							'fair-redirect'
+						),
+						ids.length
+					),
+			{
+				type: 'snackbar',
+				actions: undo.length
+					? [
+							{
+								label: __( 'Undo', 'fair-redirect' ),
+								onClick: async () => {
+									const previous =
+										action === 'ignore' ? 'open' : 'ignore';
+									try {
+										await api.errorBatch( previous, undo );
+										setStatus(
+											undo,
+											action === 'ignore'
+												? 'open'
+												: 'ignored'
+										);
+										onChanged?.();
+									} catch ( e ) {
+										createErrorNotice( errorMessage( e ), {
+											type: 'snackbar',
+										} );
+									}
+								},
+							},
+						]
+					: [],
+			}
+		);
 	};
 
 	const del = useConfirmAction< ErrorEntry >(
@@ -158,8 +229,10 @@ export function ErrorList( {
 				),
 				selected.length
 			),
-			description: __(
+			description: _n(
+				'The entry leaves the log. If the URL fails again, it comes back.',
 				'The entries leave the log. If the URLs fail again, they come back.',
+				selected.length,
 				'fair-redirect'
 			),
 			confirmLabel: _n(
@@ -266,24 +339,14 @@ export function ErrorList( {
 			icon: unseen,
 			supportsBulk: true,
 			isEligible: ( item ) => item.status === 'open',
-			callback: async ( selected ) => {
-				const ids = selected.map( ( e ) => e.id );
-				await api.errorBatch( 'ignore', ids );
-				setStatus( ids, 'ignored' );
-				onChanged?.();
-			},
+			callback: ( selected ) => changeStatus( selected, 'ignore' ),
 		},
 		{
 			id: 'reopen',
 			label: __( 'Mark as open', 'fair-redirect' ),
 			supportsBulk: true,
 			isEligible: ( item ) => item.status !== 'open',
-			callback: async ( selected ) => {
-				const ids = selected.map( ( e ) => e.id );
-				await api.errorBatch( 'open', ids );
-				setStatus( ids, 'open' );
-				onChanged?.();
-			},
+			callback: ( selected ) => changeStatus( selected, 'open' ),
 		},
 		del.action as Action< ErrorEntry >,
 	];
