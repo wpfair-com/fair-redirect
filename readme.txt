@@ -140,17 +140,17 @@ No IP addresses are stored. Nothing identifies a visitor.
 
 == Changelog ==
 
-= 0.1.0 – 2026-11-27 =
-* Added: redirects with wildcards, regular expressions, conditions, schedules and hit limits; a post or page as target is chosen from a list.
+= 0.1.0 – 2026-12-01 =
+* Added: redirects with wildcards, regular expressions, conditions, schedules and hit limits; a post or page can be the target.
 * Added: automatic redirects when a permalink changes.
 * Added: short links with click statistics, QR codes, rotation, a checked prefix and a button in the block editor.
 * Added: 404 log with suggested targets, also for missing files in the uploads folder.
-* Added: a scan for broken links and images in posts, pages, menus and ACF fields, with the link text; opening a post shows the link in the block editor, the Classic Editor and Elementor.
+* Added: a scan for broken links and images in posts, pages, menus and ACF fields, with the link text; the block editor, Classic Editor and Elementor mark the link.
 * Added: a warning before saving when a target does not exist.
-* Added: URL tester, a check for loops, chains and failing targets, and a redirect trace.
-* Added: import from 28 plugins, CSV and JSON; export to CSV, JSON, Apache and Nginx.
+* Added: URL tester that says why a redirect did not answer, a check for loops, chains and failing targets, and a redirect trace.
+* Added: import from 28 plugins (Pretty Links with its click history), CSV and JSON; export to CSV, JSON, Apache and Nginx.
 * Added: WP-CLI commands and REST API.
-* Added: a short tour of the main tabs on the first visit; system information for support on the Settings tab and in Site Health.
+* Added: a short tour on the first visit; lists and forms that fit on phones; system information for support in Settings and Site Health.
 * Added: the admin screens in German (informal and formal), Spanish, French, Italian, Dutch, Brazilian Portuguese, Japanese, Polish and Russian.
 
 Full history: https://github.com/wpfair-com/fair-redirect/releases
