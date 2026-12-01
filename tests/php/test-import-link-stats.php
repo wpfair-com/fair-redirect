@@ -53,6 +53,7 @@ class Test_Import_Link_Stats extends WP_UnitTestCase {
 		parent::set_up();
 		Redirect_Store::rebuild();
 		fair_redirect_forget_import_tables();
+		Importer::$transactional = null;
 	}
 
 	/**
@@ -466,7 +467,7 @@ class Test_Import_Link_Stats extends WP_UnitTestCase {
 	 */
 	private function failing( string $start, callable $run ) {
 		global $wpdb;
-		add_filter( 'query', static fn( string $sql ): string => str_starts_with( $sql, $start ) ? 'SELECT * FROM no_such_table' : $sql );
+		add_filter( 'query', static fn( string $sql ): string => str_starts_with( $sql, $start ) ? ( 'ROLLBACK' === $start ? 'SELECT 1' : 'SELECT * FROM no_such_table' ) : $sql );
 		$quiet  = $wpdb->suppress_errors( true );
 		$result = $run();
 		$wpdb->suppress_errors( $quiet );
@@ -499,6 +500,66 @@ class Test_Import_Link_Stats extends WP_UnitTestCase {
 		$this->assertSame( array(), $this->imported() );
 		$this->assertWPError( $this->failing( 'SELECT link_id, COUNT(*)', fn() => Importer::run( Importer::source( 'pretty-link' ), 'redirects', 0, 500, true ) ), 'A failed read in the dry run is an error too.' );
 		$this->assertSame( 2, $this->import_items()['created'] );
+		$this->assertSame( 6, $this->imported()['/go/deal']['hits'] );
+	}
+
+	/**
+	 * The items of a dry run of the two live links, as the dialog sends them back.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function dry_items(): array {
+		$dry = Importer::run( Importer::source( 'pretty-link' ), 'redirects', 0, 500, true );
+		return array_values( array_filter( array_column( $dry['items'], 'item' ) ) );
+	}
+
+	public function test_an_overlapping_import_of_the_same_source_waits_for_the_lock_and_then_refuses(): void {
+		global $wpdb;
+		$this->clicks( $this->links() );
+		$items = $this->dry_items();
+		$other = new wpdb( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
+		$name  = substr( $wpdb->prefix . 'fair_redirect_import_' . get_current_blog_id() . '_pretty-link', 0, 64 );
+		$this->assertSame( '1', $other->get_var( $other->prepare( 'SELECT GET_LOCK(%s, 0)', $name ) ), 'A second connection holds the lock.' );
+		$refused = Importer::items( $items, 'import:pretty-link', 0, 2, false, 2 );
+		$this->assertWPError( $refused );
+		$this->assertSame( 'fair_redirect_import_running', $refused->get_error_code() );
+		$this->assertStringContainsString( 'Pretty Links', $refused->get_error_message() );
+		$this->assertSame( array(), $this->imported() );
+		$other->query( $other->prepare( 'SELECT RELEASE_LOCK(%s)', $name ) );
+		$other->close();
+
+		$this->assertSame( 2, Importer::items( $items, 'import:pretty-link', 0, 2, false, 2 )['created'] );
+		$this->assertSame( 0, Importer::items( $items, 'import:pretty-link', 0, 2, false, 2 )['created'], 'In turn, the second import finds both present.' );
+		$this->assertSame( '1', $wpdb->get_var( $wpdb->prepare( 'SELECT IS_FREE_LOCK(%s)', $name ) ), 'The lock is released after each request.' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test.
+	}
+
+	public function test_a_failed_check_of_the_click_log_table_is_an_error_and_not_remembered(): void {
+		$this->clicks( $this->links() );
+		$items = $this->dry_items();
+		fair_redirect_forget_import_tables();
+		$failed = $this->failing( 'SHOW TABLES LIKE', fn() => Importer::items( $items, 'import:pretty-link', 0, 2, false, 2 ) );
+		$this->assertWPError( $failed );
+		$this->assertSame( 'fair_redirect_source_read', $failed->get_error_code() );
+		$this->assertSame( array(), $this->imported(), 'No link is created without its history.' );
+		$this->assertSame( 2, Importer::items( $items, 'import:pretty-link', 0, 2, false, 2 )['created'] );
+		$this->assertSame( 6, $this->imported()['/go/deal']['hits'] );
+	}
+
+	public function test_without_transactional_tables_a_failed_history_deletes_its_redirect(): void {
+		$this->clicks( $this->links() );
+		$items                   = $this->dry_items();
+		Importer::$transactional = false;
+		$table                   = fair_redirect_tables()['breakdown'];
+		// Like MyISAM: the rollback does nothing, and the breakdown cannot be written.
+		$failed = $this->failing(
+			'ROLLBACK',
+			fn() => $this->failing( "INSERT INTO `$table`", fn() => Importer::items( $items, 'import:pretty-link', 0, 2, false, 2 ) )
+		);
+		$this->assertWPError( $failed );
+		$this->assertSame( array(), $this->imported(), 'The redirect is deleted, as the rollback did nothing.' );
+		global $wpdb;
+		$this->assertSame( '0', $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', fair_redirect_tables()['stats'] ) ), 'Its daily rows go with it.' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test.
+		$this->assertSame( 2, Importer::items( $items, 'import:pretty-link', 0, 2, false, 2 )['created'] );
 		$this->assertSame( 6, $this->imported()['/go/deal']['hits'] );
 	}
 }

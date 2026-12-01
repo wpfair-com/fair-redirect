@@ -107,9 +107,11 @@ class Pretty_Link extends Source {
 
 	/**
 	 * Whether the click log comes along: statistics on and `prli_clicks` there.
+	 *
+	 * @return bool|\WP_Error A failed check of the table.
 	 */
-	public function keeps_history(): bool {
-		return (bool) fair_redirect_get_settings()['stats'] && $this->table_exists( $this->table( 'prli_clicks' ) );
+	public function keeps_history() {
+		return fair_redirect_get_settings()['stats'] ? $this->table_check( $this->table( 'prli_clicks' ) ) : false;
 	}
 
 	/**
@@ -173,8 +175,9 @@ class Pretty_Link extends Source {
 	 */
 	private function links( array $items ) {
 		global $wpdb;
-		if ( ! $this->keeps_history() ) {
-			return array();
+		$keeps = $this->keeps_history();
+		if ( true !== $keeps ) {
+			return is_wp_error( $keeps ) ? $keeps : array();
 		}
 		$wanted = array();
 		foreach ( $items as $key => $item ) {

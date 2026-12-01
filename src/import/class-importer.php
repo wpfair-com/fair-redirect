@@ -238,6 +238,93 @@ class Importer {
 	 *                                    created before it in the batch stay, with their history.
 	 */
 	public static function items( array $items, string $origin, int $offset, int $limit, bool $dry_run, int $total ) {
+		$source = str_starts_with( $origin, 'import:' ) ? self::source( substr( $origin, 7 ) ) : null;
+		if ( $dry_run || ! $source ) {
+			return self::import_items( $items, $origin, $offset, $limit, $dry_run, $total );
+		}
+		// One import of a source at a time (#207): two overlapping requests would both pass the duplicate
+		// check and create the same redirect, with its history, twice.
+		$lock = self::lock( $source );
+		if ( is_wp_error( $lock ) ) {
+			return $lock;
+		}
+		try {
+			return self::import_items( $items, $origin, $offset, $limit, $dry_run, $total );
+		} finally {
+			self::unlock( $lock );
+		}
+	}
+
+	/**
+	 * Takes the database lock of a source's import; waits up to 5 seconds for another request to finish.
+	 *
+	 * @param Source $source Source.
+	 * @return string|\WP_Error The lock's name; the error when another import holds it.
+	 */
+	private static function lock( Source $source ) {
+		global $wpdb;
+		// One name per site and source, at most the 64 characters MySQL allows.
+		$name = substr( $wpdb->prefix . 'fair_redirect_import_' . get_current_blog_id() . '_' . $source->id(), 0, 64 );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a lock, no data.
+		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $name, 5 ) ) ) {
+			return new \WP_Error(
+				'fair_redirect_import_running',
+				sprintf(
+					/* translators: %s: plugin name */
+					__( 'Another import from %s is running. Try again in a moment.', 'fair-redirect' ),
+					$source->label()
+				),
+				array( 'status' => 409 )
+			);
+		}
+		return $name;
+	}
+
+	/**
+	 * Releases the lock of an import.
+	 *
+	 * @param string $name The lock's name.
+	 */
+	private static function unlock( string $name ): void {
+		global $wpdb;
+		$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $name ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a lock, no data.
+	}
+
+	/**
+	 * Whether the tables an import writes roll back (InnoDB). Read once per request; tests set it.
+	 *
+	 * @var bool|null
+	 */
+	public static ?bool $transactional = null;
+
+	/**
+	 * Whether a failed history can be rolled back with its redirect: every table it writes is InnoDB. Where
+	 * it is not (MyISAM), a failed history deletes the redirect it was written for instead (#207).
+	 */
+	private static function transactional(): bool {
+		global $wpdb;
+		if ( null === self::$transactional ) {
+			$tables = fair_redirect_tables();
+			$names  = array( $tables['redirects'], $tables['stats'], $tables['pages'], $tables['breakdown'] );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- once per request, before an import with history.
+			$engines             = $wpdb->get_col( $wpdb->prepare( 'SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN (%s, %s, %s, %s)', $names[0], $names[1], $names[2], $names[3] ) );
+			self::$transactional = '' === $wpdb->last_error && 4 === count( $engines ) && 4 === count( array_filter( $engines, static fn( $engine ) => 'innodb' === strtolower( (string) $engine ) ) );
+		}
+		return self::$transactional;
+	}
+
+	/**
+	 * Imports or checks a list of items; items() takes the lock first.
+	 *
+	 * @param array<int,array<string,mixed>> $items   Items.
+	 * @param string                         $origin  Origin of the new rows.
+	 * @param int                            $offset  Offset of the batch.
+	 * @param int                            $limit   Size of the batch.
+	 * @param bool                           $dry_run Count only.
+	 * @param int                            $total   Items in the whole source.
+	 * @return array<string,mixed>|\WP_Error
+	 */
+	private static function import_items( array $items, string $origin, int $offset, int $limit, bool $dry_run, int $total ) {
 		if ( ! $dry_run && str_starts_with( $origin, 'import:' ) ) {
 			// A new import of a source brings its warning back, if the plugin still redirects.
 			self::undismiss( substr( $origin, 7 ) );
@@ -259,8 +346,11 @@ class Importer {
 		$new_items = array();
 		// The statistics of the other plugin come along with the redirects created here (#207).
 		$source  = str_starts_with( $origin, 'import:' ) ? self::source( substr( $origin, 7 ) ) : null;
-		$history = ! $dry_run && $source && $source->keeps_history();
-		$hits    = 0;
+		$history = ! $dry_run && $source ? $source->keeps_history() : false;
+		if ( is_wp_error( $history ) ) {
+			return $history;
+		}
+		$hits = 0;
 		if ( ! $dry_run ) {
 			Redirect_Store::defer();
 		}
@@ -314,6 +404,11 @@ class Importer {
 				$added = self::history( $source, $id, $item );
 				if ( is_wp_error( $added ) ) {
 					self::transaction( 'ROLLBACK' );
+					if ( ! self::transactional() ) {
+						// Nothing rolls back on these tables: the redirect goes with what was written of its history,
+						// so it is really not imported and the next import brings both.
+						Redirect_Store::delete( array( $id ) );
+					}
 					Redirect_Store::resume();
 					return $added;
 				}
