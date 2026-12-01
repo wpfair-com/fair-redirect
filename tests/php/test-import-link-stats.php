@@ -1,0 +1,393 @@
+<?php
+/**
+ * The click log of Pretty Links comes along as statistics of the imported short links (#207).
+ *
+ * @package Fair\Redirect
+ */
+
+use Fair\Redirect\Import\Importer;
+use Fair\Redirect\Redirect_Store;
+
+/**
+ * Tests for Pretty_Link::hits(), Pretty_Link::import_stats() and Stats::import().
+ */
+class Test_Import_Link_Stats extends WP_UnitTestCase {
+
+	/** Fixture tables in the format of Pretty Links 4.0.18 (src/Database/Migrator.php), without the columns the import does not read. */
+	const TABLES = array(
+		'prli_links'      => "CREATE TABLE {table} (id int NOT NULL AUTO_INCREMENT, name varchar(255), description text, url text, slug varchar(255), nofollow tinyint(1) DEFAULT 0, track_me tinyint(1) DEFAULT 1, param_forwarding varchar(255), redirect_type varchar(255) DEFAULT '307', created_at datetime NOT NULL, prettypay_link tinyint(1) DEFAULT 0, clicks bigint unsigned NOT NULL DEFAULT 0, uniques bigint unsigned NOT NULL DEFAULT 0, deleted_at datetime DEFAULT NULL, PRIMARY KEY (id))",
+		'prli_clicks'     => "CREATE TABLE {table} (id int NOT NULL AUTO_INCREMENT, ip varchar(255) DEFAULT NULL, browser varchar(255) DEFAULT NULL, btype varchar(255) DEFAULT NULL, bversion varchar(255) DEFAULT NULL, os varchar(255) DEFAULT NULL, referer varchar(255) DEFAULT NULL, host varchar(255) DEFAULT NULL, uri varchar(255) DEFAULT NULL, robot tinyint DEFAULT 0, first_click tinyint DEFAULT 0, created_at datetime NOT NULL, link_id int DEFAULT NULL, vuid varchar(25) DEFAULT NULL, country char(2) NOT NULL DEFAULT '', device_type varchar(32) NOT NULL DEFAULT '', user_id bigint unsigned DEFAULT NULL, PRIMARY KEY (id), KEY link_id_created_at (link_id, created_at))",
+		'prli_link_metas' => 'CREATE TABLE {table} (id int NOT NULL AUTO_INCREMENT, meta_key varchar(255), meta_value longtext, link_id int NOT NULL, PRIMARY KEY (id))',
+	);
+
+	const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
+	const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+	const BOT    = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
+
+	/**
+	 * Creates the fixture tables once, outside the per-test transaction: CREATE TABLE would commit it.
+	 */
+	public static function wpSetUpBeforeClass(): void {
+		global $wpdb;
+		foreach ( self::TABLES as $name => $sql ) {
+			$table = $wpdb->prefix . $name;
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.NotPrepared -- test fixture.
+			$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table ) );
+			$wpdb->query( str_replace( '{table}', $table, $sql ) );
+			// phpcs:enable
+		}
+	}
+
+	/**
+	 * Drops the fixture tables.
+	 */
+	public static function wpTearDownAfterClass(): void {
+		global $wpdb;
+		foreach ( array_keys( self::TABLES ) as $name ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- test fixture.
+			$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . $name ) );
+		}
+	}
+
+	public function set_up(): void {
+		parent::set_up();
+		Redirect_Store::rebuild();
+		fair_redirect_forget_import_tables();
+	}
+
+	/**
+	 * Inserts rows into a fixture table.
+	 *
+	 * @param string                         $name Table name without prefix.
+	 * @param array<int,array<string,mixed>> $rows Rows.
+	 * @return int[] IDs of the rows.
+	 */
+	private function insert( string $name, array $rows ): array {
+		global $wpdb;
+		$ids = array();
+		foreach ( $rows as $row ) {
+			$wpdb->insert( $wpdb->prefix . $name, $row ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- test fixture.
+			$ids[] = (int) $wpdb->insert_id;
+		}
+		return $ids;
+	}
+
+	/**
+	 * One click row as Pretty Links writes it (ClickWriter::writeRow): the full user agent in `browser`.
+	 *
+	 * @param int                 $link Link ID.
+	 * @param string              $when UTC time.
+	 * @param array<string,mixed> $more Further columns.
+	 * @return array<string,mixed>
+	 */
+	private function click( int $link, string $when, array $more = array() ): array {
+		return $more + array(
+			'link_id'     => $link,
+			'created_at'  => $when,
+			'ip'          => '203.0.113.7',
+			'vuid'        => 'abc123',
+			'browser'     => self::CHROME,
+			'referer'     => '',
+			'uri'         => '/go/deal?token=secret',
+			'country'     => '',
+			'robot'       => 0,
+			'first_click' => 1,
+			'user_id'     => 3,
+		);
+	}
+
+	/**
+	 * Three live links, a trashed one, a pixel link and a pay link, each with clicks.
+	 *
+	 * @return array<string,int> Slug => link ID.
+	 */
+	private function links(): array {
+		$base = array( 'created_at' => '2025-01-01 10:00:00' );
+		$ids  = $this->insert(
+			'prli_links',
+			array(
+				array(
+					'slug' => 'go/deal',
+					'url'  => 'https://partner.example/',
+				) + $base,
+				array(
+					'slug' => 'quiet',
+					'url'  => 'https://quiet.example/',
+				) + $base,
+				array(
+					'slug'       => 'trashed',
+					'url'        => 'https://trashed.example/',
+					'deleted_at' => '2026-01-01 10:00:00',
+				) + $base,
+				array(
+					'slug'          => 'pixel',
+					'redirect_type' => 'pixel',
+				) + $base,
+				array(
+					'slug'           => 'pay',
+					'url'            => 'https://pay.example/',
+					'prettypay_link' => 1,
+				) + $base,
+			)
+		);
+		return array_combine( array( 'deal', 'quiet', 'trashed', 'pixel', 'pay' ), $ids );
+	}
+
+	/**
+	 * Clicks of every link: for `deal` two days within the retention and one far older.
+	 *
+	 * @param array<string,int> $links Slug => link ID.
+	 * @return array{today: string, yesterday: string, old: string}
+	 */
+	private function clicks( array $links ): array {
+		$today     = gmdate( 'Y-m-d' );
+		$yesterday = gmdate( 'Y-m-d', time() - DAY_IN_SECONDS );
+		$old       = gmdate( 'Y-m-d', time() - 400 * DAY_IN_SECONDS );
+		$rows      = array(
+			$this->click(
+				$links['deal'],
+				"$yesterday 08:00:00",
+				array(
+					'referer' => 'https://news.example/post/a?utm=x&key=secret',
+					'country' => 'de',
+				)
+			),
+			$this->click(
+				$links['deal'],
+				"$yesterday 09:00:00",
+				array(
+					'referer' => 'https://news.example/post/a',
+					'country' => 'DE',
+				)
+			),
+			$this->click(
+				$links['deal'],
+				"$yesterday 10:00:00",
+				array(
+					'browser' => self::IPHONE,
+					'referer' => 'https://shop.example/reset/aB3dE5fG7hJ9kL2m',
+				)
+			),
+			$this->click(
+				$links['deal'],
+				"$today 06:30:00",
+				array(
+					'browser' => self::BOT,
+					'robot'   => 1,
+				)
+			),
+			$this->click( $links['deal'], "$today 07:45:00", array( 'robot' => 1 ) ),
+			$this->click( $links['deal'], "$old 12:00:00" ),
+			$this->click( $links['trashed'], "$today 07:00:00" ),
+			$this->click( $links['pixel'], "$today 07:00:00" ),
+			$this->click( $links['pay'], "$today 07:00:00" ),
+		);
+		$this->insert( 'prli_clicks', $rows );
+		return compact( 'today', 'yesterday', 'old' );
+	}
+
+	/**
+	 * Rows of one of our statistics tables for a redirect.
+	 *
+	 * @param string $table Key of fair_redirect_tables().
+	 * @param int    $id    Redirect ID.
+	 * @param string $order ORDER BY columns.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function stats( string $table, int $id, string $order ): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- test, fixed ORDER BY.
+		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE redirect_id = %d ORDER BY $order", fair_redirect_tables()[ $table ], $id ), ARRAY_A );
+	}
+
+	/**
+	 * Imported rows keyed by source.
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
+	private function imported(): array {
+		return array_column( Redirect_Store::query(), null, 'source' );
+	}
+
+	public function test_click_log_becomes_daily_statistics_of_the_imported_link(): void {
+		$days   = $this->clicks( $this->links() );
+		$totals = Importer::run_all( Importer::source( 'pretty-link' ) );
+		$this->assertSame( 2, $totals['created'] );
+		$this->assertSame( 5, $totals['hits'], 'The clicks of the days the statistics keep.' );
+
+		$rows = $this->imported();
+		$deal = $rows['/go/deal'];
+		$this->assertSame( 6, $deal['hits'], 'The counter takes every logged click, older days included.' );
+		$this->assertSame( $days['today'] . ' 07:45:00', $deal['last_hit'] );
+		$this->assertSame( 0, $rows['/quiet']['hits'] );
+		$this->assertNull( $rows['/quiet']['last_hit'] );
+
+		$daily = $this->stats( 'stats', $deal['id'], 'day' );
+		$this->assertSame(
+			array(
+				array( $days['yesterday'], '3', '1', '0' ),
+				array( $days['today'], '2', '0', '2' ),
+			),
+			array_map( static fn( $row ) => array( $row['day'], $row['hits'], $row['mobile'], $row['bots'] ), $daily ),
+			'Per day: hits, mobile (iPhone) and bots (robot flag or a bot agent); the day older than the retention stays out.'
+		);
+
+		$breakdown = array();
+		foreach ( $this->stats( 'breakdown', $deal['id'], 'day, dimension, value' ) as $row ) {
+			$breakdown[ $row['day'] ][ $row['dimension'] ][ $row['value'] ] = (int) $row['hits'];
+		}
+		$this->assertSame(
+			array(
+				'browser' => array(
+					'chrome' => 2,
+					'safari' => 1,
+				),
+				'country' => array(
+					'DE'      => 2,
+					'unknown' => 1,
+				),
+				'device'  => array(
+					'desktop' => 2,
+					'mobile'  => 1,
+				),
+			),
+			$breakdown[ $days['yesterday'] ]
+		);
+		$this->assertSame( array( 'bot' => 2 ), $breakdown[ $days['today'] ]['device'] );
+		$this->assertSame( array( 'bot' => 2 ), $breakdown[ $days['today'] ]['browser'] );
+		$this->assertSame( array( 'unknown' => 2 ), $breakdown[ $days['today'] ]['country'] );
+
+		$pages = array_map( static fn( $row ) => array( $row['host'], $row['path'], (int) $row['hits'] ), $this->stats( 'pages', $deal['id'], 'host, path' ) );
+		$this->assertSame(
+			array(
+				array( 'news.example', '/post/a', 2 ),
+				array( 'shop.example', '/reset/***', 1 ),
+			),
+			$pages,
+			'Referrers without their query string, a token in the path masked.'
+		);
+
+		global $wpdb;
+		$stored = '';
+		foreach ( array( 'stats', 'breakdown', 'pages' ) as $table ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test.
+			$stored .= wp_json_encode( $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i', fair_redirect_tables()[ $table ] ) ) );
+		}
+		foreach ( array( '203.0.113.7', 'abc123', 'secret', 'utm' ) as $private ) {
+			$this->assertStringNotContainsString( $private, $stored, 'No IP address, visitor ID or query value is stored.' );
+		}
+	}
+
+	public function test_dry_run_counts_the_clicks_each_new_link_brings(): void {
+		$links = $this->links();
+		$this->clicks( $links );
+		$batch = Importer::run( Importer::source( 'pretty-link' ), 'redirects', 0, 500, true );
+		$this->assertSame( 5, $batch['hits'] );
+		$items = array_column( $batch['items'], null, 'source' );
+		$this->assertSame( 5, $items['/go/deal']['hits'] );
+		$this->assertArrayNotHasKey( 'hits', $items['/quiet'], 'A link without clicks has no count.' );
+		$this->assertArrayNotHasKey( 'hits', $items['/pixel'], 'A skipped link brings nothing.' );
+		$this->assertSame( array(), $this->imported(), 'The dry run writes nothing.' );
+	}
+
+	public function test_a_second_import_counts_nothing_twice_and_undo_removes_the_statistics(): void {
+		$this->clicks( $this->links() );
+		$source = Importer::source( 'pretty-link' );
+		Importer::run_all( $source );
+		$again = Importer::run_all( $source );
+		$this->assertSame( 0, $again['created'] );
+		$this->assertSame( 0, $again['hits'] );
+		$deal = $this->imported()['/go/deal'];
+		$this->assertSame( 6, $deal['hits'] );
+		$this->assertSame( 5, array_sum( array_map( 'intval', array_column( $this->stats( 'stats', $deal['id'], 'day' ), 'hits' ) ) ) );
+
+		$this->assertSame( 2, Importer::undo( 'import:pretty-link' ) );
+		foreach ( array( 'stats', 'breakdown', 'pages' ) as $table ) {
+			$this->assertSame( array(), $this->stats( $table, $deal['id'], 'day' ), "Undo removes the rows of $table." );
+		}
+	}
+
+	public function test_chosen_items_bring_their_clicks_but_not_those_of_another_or_a_trashed_link(): void {
+		$links = $this->links();
+		$this->clicks( $links );
+		$source = Importer::source( 'pretty-link' );
+		$items  = array(
+			// Sent back from the browser with the ID of a trashed link.
+			array(
+				'source'  => '/go/deal',
+				'target'  => 'https://partner.example/',
+				'kind'    => 'short',
+				'link_id' => $links['trashed'],
+			),
+			// The ID of a live link, but not this item's source.
+			array(
+				'source'  => '/other',
+				'target'  => 'https://other.example/',
+				'kind'    => 'short',
+				'link_id' => $links['deal'],
+			),
+		);
+		$result = Importer::items( $items, 'import:pretty-link', 0, 2, false, 2 );
+		$this->assertSame( 2, $result['created'] );
+		$this->assertSame( 0, $result['hits'] );
+		foreach ( $this->imported() as $row ) {
+			$this->assertSame( 0, $row['hits'] );
+			$this->assertSame( array(), $this->stats( 'stats', $row['id'], 'day' ) );
+		}
+	}
+
+	public function test_nothing_comes_along_while_statistics_are_off(): void {
+		$this->clicks( $this->links() );
+		update_option( 'fair_redirect_settings', array( 'stats' => false ) + fair_redirect_get_settings() );
+		$source = Importer::source( 'pretty-link' );
+		$this->assertSame( 0, Importer::run( $source, 'redirects', 0, 500, true )['hits'] );
+		$totals = Importer::run_all( $source );
+		$this->assertSame( 0, $totals['hits'] );
+		$this->assertSame( 0, $this->imported()['/go/deal']['hits'] );
+	}
+
+	public function test_a_click_limit_keeps_the_clicks_it_had_left(): void {
+		$links = $this->links();
+		$this->clicks( $links );
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test fixture.
+		$wpdb->update( $wpdb->prefix . 'prli_links', array( 'uniques' => 4 ), array( 'id' => $links['deal'] ) );
+		foreach ( array(
+			'enable_expire' => '1',
+			'expire_type'   => 'clicks',
+			'expire_clicks' => '10',
+		) as $key => $value ) {
+			$this->insert(
+				'prli_link_metas',
+				array(
+					array(
+						'link_id'    => $links['deal'],
+						'meta_key'   => $key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- fixture row.
+						'meta_value' => $value, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- fixture row.
+					),
+				)
+			);
+		}
+		Importer::run_all( Importer::source( 'pretty-link' ) );
+		$deal = $this->imported()['/go/deal'];
+		$this->assertSame( 6, $deal['hits'] );
+		$this->assertSame( 12, $deal['max_hits'], '6 clicks left of 10 unique visitors, on top of the 6 imported hits.' );
+	}
+
+	public function test_referring_pages_beyond_the_limit_count_as_other(): void {
+		$links = $this->links();
+		$day   = gmdate( 'Y-m-d' );
+		$rows  = array();
+		for ( $i = 0; $i < 205; $i++ ) {
+			$rows[] = $this->click( $links['quiet'], "$day 08:00:00", array( 'referer' => "https://site$i.example/" ) );
+		}
+		// The page with most clicks is kept, whatever its place.
+		$rows[] = $this->click( $links['quiet'], "$day 09:00:00", array( 'referer' => 'https://site204.example/' ) );
+		$this->insert( 'prli_clicks', $rows );
+		Importer::run_all( Importer::source( 'pretty-link' ) );
+		$pages = array_column( $this->stats( 'pages', $this->imported()['/quiet']['id'], 'host' ), 'hits', 'host' );
+		$this->assertCount( 201, $pages );
+		$this->assertSame( '2', $pages['site204.example'] );
+		$this->assertSame( '5', $pages['other'] );
+	}
+}

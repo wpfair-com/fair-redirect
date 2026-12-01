@@ -197,12 +197,14 @@ class Importer {
 				$flat[] = $one;
 			}
 		}
-		$items   = $flat;
-		$preview = array();
-		$created = 0;
-		$exists  = 0;
-		$skipped = array();
-		$seen    = array();
+		$items         = $flat;
+		$preview       = array();
+		$created       = 0;
+		$exists        = 0;
+		$skipped       = array();
+		$seen          = array();
+		$created_items = array();
+		$new_items     = array();
 		if ( ! $dry_run ) {
 			Redirect_Store::defer();
 		}
@@ -241,26 +243,37 @@ class Importer {
 			$seen[ $key ] = true;
 			if ( $dry_run ) {
 				++$created;
-				$preview[] = self::preview( $item, $row, 'new', '' );
+				$new_items[ count( $preview ) ] = $item;
+				$preview[]                      = self::preview( $item, $row, 'new', '' );
 				continue;
 			}
 			$id = Redirect_Store::insert( $item );
 			if ( is_int( $id ) ) {
 				++$created;
+				$created_items[ $id ] = $item;
 			} else {
 				$skipped[] = self::skipped( $item, $id->get_error_message() );
 			}
 		}
+		// The statistics of the other plugin come along with the redirects created here (#207).
+		$source = str_starts_with( $origin, 'import:' ) ? self::source( substr( $origin, 7 ) ) : null;
 		if ( ! $dry_run ) {
 			Redirect_Store::resume();
 			if ( $created ) {
 				Error_Log::resolve_open();
 			}
 		}
-		$result = self::result( $rows, $created, $exists, $skipped, $offset, $limit, $total );
+		$result         = self::result( $rows, $created, $exists, $skipped, $offset, $limit, $total );
+		$result['hits'] = $source && $created_items ? $source->import_stats( $created_items ) : 0;
 		if ( $dry_run ) {
+			// Hits each new item brings along, so the dialog can count them for the items the user chooses.
+			$hits = $source && $new_items ? $source->hits( $new_items ) : array();
+			foreach ( $hits as $index => $count ) {
+				$preview[ $index ]['hits'] = $count;
+			}
 			// The dry run lists every item, so users can see and choose what comes in.
 			$result['items'] = $preview;
+			$result['hits']  = array_sum( $hits );
 		}
 		return $result;
 	}
@@ -349,7 +362,7 @@ class Importer {
 	 *
 	 * @param Source $source  Source.
 	 * @param bool   $dry_run Count only.
-	 * @return array{created: int, exists: int, skipped: int, errors: int, reasons: array<string,int>}
+	 * @return array{created: int, exists: int, skipped: int, errors: int, hits: int, reasons: array<string,int>}
 	 */
 	public static function run_all( Source $source, bool $dry_run = false ): array {
 		$totals = array(
@@ -357,6 +370,7 @@ class Importer {
 			'exists'  => 0,
 			'skipped' => 0,
 			'errors'  => 0,
+			'hits'    => 0,
 			'reasons' => array(),
 		);
 		foreach ( array( 'redirects', '404s' ) as $phase ) {
@@ -371,6 +385,7 @@ class Importer {
 				$totals['created'] += $batch['created'];
 				$totals['exists']  += $batch['exists'];
 				$totals['skipped'] += $batch['skipped'];
+				$totals['hits']    += $batch['hits'] ?? 0;
 				foreach ( $batch['reasons'] as $reason => $count ) {
 					$totals['reasons'][ $reason ] = ( $totals['reasons'][ $reason ] ?? 0 ) + $count;
 				}

@@ -1,8 +1,8 @@
 <?php
 /**
  * Import from Pretty Links (#27): table `prli_links`, one short link per row; trashed links
- * (`deleted_at`) and pay links (`prettypay_link`) are left out. See docs/IMPORT-SOURCES.md, section
- * pretty-link.
+ * (`deleted_at`) and pay links (`prettypay_link`) are left out. The click log `prli_clicks` comes along as
+ * daily statistics of the imported links (#207). See docs/IMPORT-SOURCES.md, section pretty-link.
  *
  * @package Fair\Redirect
  */
@@ -10,6 +10,7 @@
 namespace Fair\Redirect\Import\Sources;
 
 use Fair\Redirect\Import\Source;
+use Fair\Redirect\Stats;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -42,7 +43,7 @@ class Pretty_Link extends Source {
 	 * What is not imported.
 	 */
 	public function notes(): string {
-		return __( 'Click logs are not imported; the counters of the imported links start at 0. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, Fair Redirect counts hits.', 'fair-redirect' );
+		return __( 'The clicks Pretty Links logged come along as statistics, for as many days as Fair Redirect keeps statistics. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, Fair Redirect counts hits.', 'fair-redirect' );
 	}
 
 	/**
@@ -72,6 +73,132 @@ class Pretty_Link extends Source {
 			},
 			$rows
 		);
+	}
+
+	/**
+	 * Clicks of the click log each new item brings along: the days the statistics keep, while they are on.
+	 *
+	 * @param array<int,array<string,mixed>> $items Items as read() returned them.
+	 * @return array<int,int> Item key => clicks.
+	 */
+	public function hits( array $items ): array {
+		$links = $this->links( $items );
+		if ( ! $links ) {
+			return array();
+		}
+		$counts = array();
+		foreach ( $this->clicks( 'COUNT(*) AS hits', 'link_id', array_keys( $links ), true ) as $row ) {
+			foreach ( $links[ (int) $row['link_id'] ] as $key ) {
+				$counts[ $key ] = (int) $row['hits'];
+			}
+		}
+		return $counts;
+	}
+
+	/**
+	 * Takes the click log of the created links over into the statistics: per day the clicks by user agent,
+	 * bot flag and country, and by referrer, both counted in SQL, so not every click row is read into PHP;
+	 * only days the retention keeps. The counter becomes every logged click, like Fair Redirect's own
+	 * counter, which keeps counting after the daily rows are gone. IP address, visitor ID, user and the
+	 * requested URL are never read.
+	 *
+	 * @param array<int,array<string,mixed>> $created Redirect ID => item.
+	 * @return int Clicks taken over into the daily statistics.
+	 */
+	public function import_stats( array $created ): int {
+		$links = $this->links( $created );
+		if ( ! $links ) {
+			return 0;
+		}
+		$ids       = array_keys( $links );
+		$visits    = array();
+		$referrers = array();
+		$totals    = array();
+		foreach ( $this->clicks( 'DATE(created_at) AS day, browser, robot, country, COUNT(*) AS hits', 'link_id, day, browser, robot, country', $ids, true ) as $row ) {
+			$visits[ (int) $row['link_id'] ][] = array(
+				'day'     => (string) $row['day'],
+				'agent'   => (string) $row['browser'],
+				'bot'     => (bool) (int) $row['robot'],
+				'country' => (string) $row['country'],
+				'hits'    => (int) $row['hits'],
+			);
+		}
+		foreach ( $this->clicks( 'DATE(created_at) AS day, referer, COUNT(*) AS hits', 'link_id, day, referer', $ids, true, "AND referer <> ''" ) as $row ) {
+			$referrers[ (int) $row['link_id'] ][] = array(
+				'day'      => (string) $row['day'],
+				'referrer' => (string) $row['referer'],
+				'hits'     => (int) $row['hits'],
+			);
+		}
+		foreach ( $this->clicks( 'COUNT(*) AS hits, MAX(created_at) AS last', 'link_id', $ids, false ) as $row ) {
+			$totals[ (int) $row['link_id'] ] = $row;
+		}
+		$imported = 0;
+		foreach ( $links as $link => $redirects ) {
+			if ( ! isset( $totals[ $link ] ) ) {
+				continue;
+			}
+			foreach ( $redirects as $id ) {
+				$imported += Stats::import( $id, $visits[ $link ] ?? array(), $referrers[ $link ] ?? array(), (int) $totals[ $link ]['hits'], (string) $totals[ $link ]['last'] );
+			}
+		}
+		return $imported;
+	}
+
+	/**
+	 * The Pretty Links links of items, checked against `prli_links`: still live, no pay link, and the slug
+	 * still the item's source, so an item sent back from the browser cannot bring the clicks of another or
+	 * a trashed link. Empty while the statistics are off or there is no click log.
+	 *
+	 * @param array<int,array<string,mixed>> $items Key => item with `link_id`.
+	 * @return array<int,int[]> Link ID => keys of its items.
+	 */
+	private function links( array $items ): array {
+		global $wpdb;
+		if ( ! fair_redirect_get_settings()['stats'] || ! $this->table_exists( $this->table( 'prli_clicks' ) ) ) {
+			return array();
+		}
+		$wanted = array();
+		foreach ( $items as $key => $item ) {
+			$link = absint( $item['link_id'] ?? 0 );
+			if ( $link && ! isset( $item['skip'] ) ) {
+				$wanted[ $link ][ $key ] = (string) ( $item['source'] ?? '' );
+			}
+		}
+		if ( ! $wanted ) {
+			return array();
+		}
+		$in = implode( ',', array_fill( 0, count( $wanted ), '%d' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- reads another plugin's table for one batch; $in holds placeholders only.
+		$rows  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, slug FROM %i WHERE id IN ($in) AND deleted_at IS NULL AND prettypay_link = %d", array_merge( array( $this->table( 'prli_links' ) ), array_keys( $wanted ), array( 0 ) ) ), ARRAY_A );
+		$links = array();
+		foreach ( $rows as $row ) {
+			$slug = '/' . trim( $this->text( $row['slug'] ?? '' ), '/' );
+			foreach ( $wanted[ (int) $row['id'] ] ?? array() as $key => $source ) {
+				if ( $source === $slug ) {
+					$links[ (int) $row['id'] ][] = $key;
+				}
+			}
+		}
+		return $links;
+	}
+
+	/**
+	 * Counts of the click log of some links, grouped in SQL; the index (link_id, created_at) finds the rows.
+	 *
+	 * @param string $select Columns besides link_id; fixed strings of this class.
+	 * @param string $group  GROUP BY list; a fixed string of this class.
+	 * @param int[]  $ids    Link IDs.
+	 * @param bool   $kept   Only the days the statistics keep.
+	 * @param string $extra  A further fixed condition.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function clicks( string $select, string $group, array $ids, bool $kept, string $extra = '' ): array {
+		global $wpdb;
+		$in    = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$since = $kept ? Stats::since() . ' 00:00:00' : '1000-01-01 00:00:00';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- reads another plugin's table for one batch; $select, $group and $extra are fixed strings of this class, $in holds placeholders only.
+		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT link_id, $select FROM %i WHERE link_id IN ($in) AND created_at >= %s $extra GROUP BY $group", array_merge( array( $this->table( 'prli_clicks' ) ), $ids, array( $since ) ) ), ARRAY_A );
 	}
 
 	/**
@@ -168,6 +295,8 @@ class Pretty_Link extends Source {
 		$forwarding = (string) ( $row['param_forwarding'] ?? '' );
 		return array(
 			'source'       => $source,
+			// The link whose click log comes along (#207); Redirect_Store ignores the key.
+			'link_id'      => (int) ( $row['id'] ?? 0 ),
 			'target'       => $this->text( $row['url'] ?? '' ),
 			'kind'         => 'short',
 			'status_code'  => $this->code( $type ),
