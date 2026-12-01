@@ -47,7 +47,7 @@ import {
 	UNANCHORED_HINT,
 	MATCH_TYPES,
 	REDIRECT_CODES,
-	codeWord,
+	codeLabel,
 	originLabel,
 	withDefault,
 } from './labels';
@@ -394,6 +394,11 @@ export function RedirectList( {
 		existing?: Redirect;
 		fix?: string;
 	} | null >( null );
+	// A new row whose target is a path that does not exist (#104, #223): the warning stays at the row with Edit.
+	const [ quickWarning, setQuickWarning ] = useState< {
+		message: string;
+		row: Redirect;
+	} | null >( null );
 	const [ moving, setMoving ] = useState< Redirect[] >( [] );
 	const [ exporting, setExporting ] = useState< number[] >( [] );
 	const [ group, setGroup ] = useState( '' );
@@ -438,11 +443,16 @@ export function RedirectList( {
 		setEditing( null );
 		setCreating( false );
 		onChanged?.();
-		// Saved, but the target is a path that does not exist (#104): that is the result to read.
-		if ( row.target_warning ) {
+		// Saved, but the target is a path that does not exist (#104). A new row keeps its snackbar with Undo
+		// and shows the warning at the quick add row, with Edit, which opens the drawer that has "Post or
+		// page" (#223); a changed row answers with the warning alone, as before.
+		if ( row.target_warning && ! created ) {
 			createWarningNotice( row.target_warning, { type: 'snackbar' } );
 			return;
 		}
+		setQuickWarning(
+			row.target_warning ? { message: row.target_warning, row } : null
+		);
 		if ( ! created ) {
 			createSuccessNotice(
 				isShort
@@ -454,15 +464,27 @@ export function RedirectList( {
 		}
 		// The one thing to do with a new short link is to share it, so Copy takes the place of Undo (#167).
 		if ( isShort ) {
-			createSuccessNotice( __( 'Short link created.', 'fair-redirect' ), {
-				type: 'snackbar',
-				actions: [
-					{
-						label: __( 'Copy', 'fair-redirect' ),
-						onClick: () => copyLink( row.source_url ),
-					},
-				],
-			} );
+			createSuccessNotice(
+				sprintf(
+					/* translators: %d: number of short links */
+					_n(
+						'%d short link created.',
+						'%d short links created.',
+						1,
+						'fair-redirect'
+					),
+					1
+				),
+				{
+					type: 'snackbar',
+					actions: [
+						{
+							label: __( 'Copy', 'fair-redirect' ),
+							onClick: () => copyLink( row.source_url ),
+						},
+					],
+				}
+			);
 			return;
 		}
 		createSuccessNotice(
@@ -487,6 +509,9 @@ export function RedirectList( {
 								setItems( ( list ) =>
 									list.filter( ( r ) => r.id !== row.id )
 								);
+								setQuickWarning( ( w ) =>
+									w?.row.id === row.id ? null : w
+								);
 								onChanged?.();
 							} catch ( e ) {
 								createErrorNotice( errorMessage( e ), {
@@ -508,6 +533,7 @@ export function RedirectList( {
 	const quickAdd = async () => {
 		setAdding( true );
 		setQuickError( null );
+		setQuickWarning( null );
 		try {
 			const gone = quickGone;
 			const row = await api.create( {
@@ -659,7 +685,7 @@ export function RedirectList( {
 					className="fair-nowrap"
 					intent={ codeIntent( item.status_code ) }
 				>
-					{ `${ item.status_code } ${ codeWord( item.status_code ) }` }
+					{ codeLabel( item.status_code ) }
 				</Badge>
 			),
 		},
@@ -882,6 +908,9 @@ export function RedirectList( {
 				await api.batch( 'delete', ids );
 				setItems( ( list ) =>
 					list.filter( ( r ) => ! ids.includes( r.id ) )
+				);
+				setQuickWarning( ( w ) =>
+					w && ids.includes( w.row.id ) ? null : w
 				);
 				onChanged?.();
 				// No Undo: deleting also deletes the statistics (the dialog says so).
@@ -1184,6 +1213,28 @@ export function RedirectList( {
 								</Notice.ActionButton>
 							</Notice.Actions>
 						) }
+					</Notice.Root>
+				) }
+				{ quickWarning && ! quickError && (
+					<Notice.Root intent="warning">
+						<Notice.Description>
+							{ quickWarning.message }
+						</Notice.Description>
+						<Notice.Actions>
+							<Notice.ActionButton
+								onClick={ () => {
+									const { row } = quickWarning;
+									setQuickWarning( null );
+									setEditing(
+										items.find(
+											( r ) => r.id === row.id
+										) ?? row
+									);
+								} }
+							>
+								{ __( 'Edit', 'fair-redirect' ) }
+							</Notice.ActionButton>
+						</Notice.Actions>
 					</Notice.Root>
 				) }
 				{ ! isShort && unanchored( quick.source, quick.match ) && (

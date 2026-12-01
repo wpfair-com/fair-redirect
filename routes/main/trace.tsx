@@ -22,6 +22,7 @@ import {
 import type { Field } from '../../src/patterns';
 import { api } from './api';
 import type { TraceEntry, TraceState } from './api';
+import { codeLabel } from './labels';
 
 /** What WordPress's own redirects do, by the function that sent them. */
 const CORE: Record< string, string > = {
@@ -329,7 +330,9 @@ export function TracePanel( {
 			label: __( 'Status code', 'fair-redirect' ),
 			type: 'integer',
 			render: ( { item } ) => (
-				<Badge intent="informational">{ String( item.code ) }</Badge>
+				<Badge intent="informational" className="fair-nowrap">
+					{ codeLabel( item.code ) }
+				</Badge>
 			),
 		},
 		{

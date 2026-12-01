@@ -249,6 +249,22 @@ export type Trace = {
 	result:
 		'none' | 'protected' | 'ok' | 'gone' | 'loop' | 'external' | 'too_long';
 	exists: boolean;
+	/** With `none`: redirects whose source fits but that did not answer, and why (#223). */
+	skipped?: {
+		id: number;
+		source: string;
+		kind: 'redirect' | 'short';
+		reason:
+			| 'off'
+			| 'starts'
+			| 'condition'
+			| 'page_exists'
+			| 'ended'
+			| 'limit'
+			| 'target';
+		date: string;
+		max_hits: number;
+	}[];
 };
 
 export type ImportSource = {
@@ -460,6 +476,8 @@ export const api = {
 		apiFetch< {
 			changed: number;
 			created?: number[];
+			/** 404 log entries the new redirects closed. */
+			fixed?: number[];
 			/** Links a recheck did not reach in time. */
 			remaining?: number[];
 			errors?: { url: string; message: string }[];

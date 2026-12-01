@@ -2,8 +2,8 @@
  * Finding problems (#14): Test URL and the Health check of all redirects. Shown on the Tools tab.
  */
 import { useDispatch } from '@wordpress/data';
-import { useState } from '@wordpress/element';
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { Fragment, useState } from '@wordpress/element';
+import { __, _n, _x, sprintf } from '@wordpress/i18n';
 import { store as noticesStore } from '@wordpress/notices';
 import {
 	Badge,
@@ -16,11 +16,14 @@ import {
 import {
 	errorMessage,
 	ErrorNotice,
+	formatNumber,
+	formatShortDate,
 	SettingsGroup,
 	SkeletonBlock,
 	useCached,
 } from '../../src/patterns';
 import { api } from './api';
+import { codeLabel } from './labels';
 import type { Problem, Trace } from './api';
 
 const RESULTS: Record< Trace[ 'result' ], string > = {
@@ -45,6 +48,121 @@ const RESULTS: Record< Trace[ 'result' ], string > = {
 	),
 };
 
+type Skipped = NonNullable< Trace[ 'skipped' ] >[ number ];
+
+/**
+ * Why a redirect whose source fits did not answer (#223), in two sentences: which one exists, then why.
+ *
+ * @param item Redirect from the trace.
+ */
+export const skippedText = ( item: Skipped ): string => {
+	const short = item.kind === 'short';
+	const lead = short
+		? sprintf(
+				/* translators: %s: short link path, such as /go/sale */
+				__(
+					'The short link %s exists but did not answer.',
+					'fair-redirect'
+				),
+				item.source
+			)
+		: sprintf(
+				/* translators: %s: source of the redirect, such as /old-page */
+				__(
+					'A redirect from %s exists but did not answer.',
+					'fair-redirect'
+				),
+				item.source
+			);
+	// A short link gets its own context, so languages with grammatical gender can refer to it correctly.
+	const reasons: Record< Skipped[ 'reason' ], () => string > = {
+		off: () =>
+			short
+				? _x( 'It is turned off.', 'short link', 'fair-redirect' )
+				: __( 'It is turned off.', 'fair-redirect' ),
+		starts: () =>
+			short
+				? sprintf(
+						/* translators: %s: date */
+						_x( 'It starts on %s.', 'short link', 'fair-redirect' ),
+						formatShortDate( item.date, true )
+					)
+				: sprintf(
+						/* translators: %s: date */
+						__( 'It starts on %s.', 'fair-redirect' ),
+						formatShortDate( item.date, true )
+					),
+		condition: () =>
+			short
+				? _x(
+						'Its conditions do not apply to this test, which acts as a visitor who is not logged in, on a computer, at the current time.',
+						'short link',
+						'fair-redirect'
+					)
+				: __(
+						'Its conditions do not apply to this test, which acts as a visitor who is not logged in, on a computer, at the current time.',
+						'fair-redirect'
+					),
+		page_exists: () =>
+			short
+				? _x(
+						'It applies only when the page does not exist, and this page exists.',
+						'short link',
+						'fair-redirect'
+					)
+				: __(
+						'It applies only when the page does not exist, and this page exists.',
+						'fair-redirect'
+					),
+		ended: () =>
+			short
+				? sprintf(
+						/* translators: %s: date */
+						_x( 'It ended on %s.', 'short link', 'fair-redirect' ),
+						formatShortDate( item.date, true )
+					)
+				: sprintf(
+						/* translators: %s: date */
+						__( 'It ended on %s.', 'fair-redirect' ),
+						formatShortDate( item.date, true )
+					),
+		limit: () =>
+			short
+				? sprintf(
+						/* translators: %s: number of clicks */
+						_n(
+							'It ended after %s click.',
+							'It ended after %s clicks.',
+							item.max_hits,
+							'fair-redirect'
+						),
+						formatNumber( item.max_hits )
+					)
+				: sprintf(
+						/* translators: %s: number of hits */
+						_n(
+							'It ended after %s hit.',
+							'It ended after %s hits.',
+							item.max_hits,
+							'fair-redirect'
+						),
+						formatNumber( item.max_hits )
+					),
+		target: () =>
+			short
+				? _x(
+						'The post or page it leads to does not exist any more.',
+						'short link',
+						'fair-redirect'
+					)
+				: __(
+						'The post or page it leads to does not exist any more.',
+						'fair-redirect'
+					),
+	};
+	return `${ lead } ${ reasons[ item.reason ]?.() ?? '' }`.trim();
+};
+
 export function Tester() {
 	const [ url, setUrl ] = useState( '' );
 	const [ trace, setTrace ] = useState< Trace | null >( null );
@@ -62,6 +180,8 @@ export function Tester() {
 		}
 	};
 	const bad = trace && [ 'loop', 'too_long' ].includes( trace.result );
+	// A redirect that exists but did not answer is named, not "no redirect" (#223).
+	const skipped = ( trace?.result === 'none' && trace.skipped ) || [];
 	return (
 		<SettingsGroup
 			id="test-url"
@@ -109,7 +229,7 @@ export function Tester() {
 											{ step.url }
 										</span>
 										<Badge intent="informational">
-											{ String( step.code ) }
+											{ codeLabel( step.code ) }
 										</Badge>
 										<span aria-hidden="true">→</span>
 										<span className="fair-code">
@@ -119,9 +239,25 @@ export function Tester() {
 								) ) }
 							</ol>
 						) }
-						<Notice.Root intent={ bad ? 'error' : 'info' }>
+						<Notice.Root
+							intent={
+								// eslint-disable-next-line no-nested-ternary
+								bad
+									? 'error'
+									: skipped.length
+										? 'warning'
+										: 'info'
+							}
+						>
 							<Notice.Description>
-								{ RESULTS[ trace.result ] }
+								{ skipped.length > 0
+									? skipped.map( ( item, index ) => (
+											<Fragment key={ item.id }>
+												{ index > 0 && <br /> }
+												{ skippedText( item ) }
+											</Fragment>
+										) )
+									: RESULTS[ trace.result ] }
 								{ trace.steps.length > 0 &&
 									! trace.exists &&
 									trace.result === 'ok' &&

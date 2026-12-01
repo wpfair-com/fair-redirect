@@ -21,7 +21,8 @@ import { ServerExport } from '../routes/main/server-export';
 import type { BrokenLink, Redirect } from '../routes/main/api';
 import { editUrl } from '../routes/main/links';
 import { csvRows, exampleLabel } from '../routes/main/import';
-import { codeWord, originLabel, queryHelp } from '../routes/main/labels';
+import { codeLabel, originLabel, queryHelp } from '../routes/main/labels';
+import { skippedText } from '../routes/main/diagnose';
 import { DayChart, fillDays } from '../routes/main/stats';
 import { filterNextList, limitsNote } from '../routes/main/redirects';
 import { DEFAULTS, toStored } from '../routes/main/settings';
@@ -648,6 +649,43 @@ const handler = async ( options: APIFetchOptions ) => {
 	}
 	if ( path.startsWith( '/fair-redirect/v1/404s?' ) ) {
 		return errorEntries;
+	}
+	if ( path === '/fair-redirect/v1/links/batch' ) {
+		const { action, ids } = options.data as {
+			action: string;
+			ids: number[];
+		};
+		// Redirect creates one redirect and closes one 404 log entry (#223).
+		return action === 'redirect'
+			? { changed: 1, created: [ 77 ], fixed: [ 31 ], errors: [] }
+			: { changed: ids.length, remaining: [] };
+	}
+	if ( path.startsWith( '/fair-redirect/v1/test' ) ) {
+		// A redirect that exists but is turned off, and a short link that ended (#223).
+		return {
+			steps: [],
+			final: 'http://example.org/summer-sale',
+			result: 'none',
+			exists: false,
+			skipped: [
+				{
+					id: 4,
+					source: '/summer-sale',
+					kind: 'redirect',
+					reason: 'off',
+					date: '',
+					max_hits: 0,
+				},
+				{
+					id: 5,
+					source: '/go/sale',
+					kind: 'short',
+					reason: 'limit',
+					date: '',
+					max_hits: 100,
+				},
+			],
+		};
 	}
 	if ( path === '/fair-redirect/v1/links/scan' ) {
 		linkSteps++;
@@ -2058,6 +2096,172 @@ test( 'a broken link under /wp-content offers no Redirect, only the editor (#105
 	expect( screen.queryByRole( 'menuitem', { name: 'Redirect' } ) ).toBeNull();
 } );
 
+test( 'broken links: every action answers like the 404 log, Redirect and Ignore with Undo (#223)', async () => {
+	open( 'broken-links' );
+	await screen.findByText( 'No scan yet' );
+	fireEvent.click(
+		( await screen.findAllByRole( 'button', { name: 'Scan links' } ) )[ 0 ]
+	);
+	const menu = async ( name: string ) => {
+		const line = (
+			await screen.findByText( 'http://example.org/lost-page/' )
+		).closest( 'tr' )!;
+		fireEvent.click(
+			within( line ).getByRole( 'button', { name: 'Actions' } )
+		);
+		fireEvent.click( await screen.findByRole( 'menuitem', { name } ) );
+	};
+	const last = ( content: string ) =>
+		select( noticesStore )
+			.getNotices()
+			.filter( ( n ) => n.content === content )
+			.pop()!;
+	const batches = () =>
+		posts
+			.filter( ( p ) => p.path.startsWith( '/fair-redirect/v1/' ) )
+			.filter( ( p ) =>
+				[ 'links/batch', 'batch', '404s/batch' ].some(
+					( end ) =>
+						p.path === `/fair-redirect/v1/${ end }` ||
+						p.path === `/fair-redirect/v1/redirects/${ end }`
+				)
+			)
+			.map( ( p ) => ( { path: p.path, data: p.data } ) );
+
+	await menu( 'Check again' );
+	await waitFor( () =>
+		expect( snackbars() ).toContain( '1 link checked again.' )
+	);
+	// Nothing to undo after a check.
+	expect( last( '1 link checked again.' ).actions ).toEqual( [] );
+
+	await menu( 'Ignore' );
+	await waitFor( () => expect( snackbars() ).toContain( '1 link ignored.' ) );
+	const ignored = last( '1 link ignored.' );
+	expect( ignored.actions.map( ( a ) => a.label ) ).toEqual( [ 'Undo' ] );
+	await act( () =>
+		( ignored.actions[ 0 ].onClick as () => Promise< void > )()
+	);
+
+	await menu( 'Redirect' );
+	const drawer = await screen.findByRole( 'dialog' );
+	fireEvent.change(
+		within( drawer ).getByRole( 'textbox', { name: 'Target URL' } ),
+		{ target: { value: '/new-page' } }
+	);
+	fireEvent.click(
+		within( drawer ).getByRole( 'button', { name: 'Create redirect' } )
+	);
+	await waitFor( () =>
+		expect( snackbars() ).toContain( '1 redirect created.' )
+	);
+	const created = last( '1 redirect created.' );
+	expect( created.actions.map( ( a ) => a.label ) ).toEqual( [ 'Undo' ] );
+	await act( () =>
+		( created.actions[ 0 ].onClick as () => Promise< void > )()
+	);
+	// Undo deletes the redirect, opens the 404 entry it closed and checks the link again.
+	expect( batches().map( ( b ) => b.data ) ).toEqual( [
+		{ action: 'recheck', ids: [ 5 ] },
+		{ action: 'ignore', ids: [ 5 ] },
+		{ action: 'open', ids: [ 5 ] },
+		{
+			action: 'redirect',
+			ids: [ 5 ],
+			target: '/new-page',
+			target_id: 0,
+			anyway: false,
+		},
+		{ action: 'delete', ids: [ 77 ] },
+		{ action: 'open', ids: [ 31 ] },
+		{ action: 'recheck', ids: [ 5 ] },
+	] );
+} );
+
+test( 'deleting a 404 log entry says so (#223)', async () => {
+	errorEntries = [
+		{
+			id: 31,
+			url: '/menu',
+			full_url: 'http://example.org/menu',
+			hits: 4,
+			first_seen: '2026-11-20T10:00:00Z',
+			last_seen: '2026-11-25T10:00:00Z',
+			referrer: '',
+			agent: '',
+			status: 'open',
+			redirect_id: 0,
+			redirectable: true,
+		},
+	];
+	open( 'errors' );
+	const line = ( await screen.findByText( '/menu' ) ).closest( 'tr' )!;
+	fireEvent.click(
+		within( line ).getByRole( 'button', { name: 'Actions' } )
+	);
+	fireEvent.click(
+		await screen.findByRole( 'menuitem', { name: 'Delete' } )
+	);
+	fireEvent.click(
+		await screen.findByRole( 'button', { name: 'Delete entry' } )
+	);
+	await waitFor( () =>
+		expect( snackbars() ).toContain( '1 entry deleted.' )
+	);
+} );
+
+test( 'Test URL names a redirect that exists but did not answer, and why (#223)', async () => {
+	open( 'tools' );
+	fireEvent.change(
+		await screen.findByRole( 'textbox', { name: 'URL or path' } ),
+		{ target: { value: '/summer-sale' } }
+	);
+	fireEvent.click( screen.getByRole( 'button', { name: 'Test URL' } ) );
+	expect(
+		await screen.findByText(
+			/A redirect from \/summer-sale exists but did not answer\. It is turned off\./
+		)
+	).toBeTruthy();
+	expect(
+		screen.getByText(
+			/The short link \/go\/sale exists but did not answer\. It ended after 100 clicks\./
+		)
+	).toBeTruthy();
+	expect( screen.queryByText( /has no redirect for this URL/ ) ).toBeNull();
+} );
+
+test( 'the tester says why for every reason, in words of the kind (#223)', () => {
+	const item = {
+		id: 1,
+		source: '/menu',
+		kind: 'redirect' as const,
+		reason: 'off' as const,
+		date: '',
+		max_hits: 0,
+	};
+	expect( skippedText( { ...item, reason: 'page_exists' } ) ).toBe(
+		'A redirect from /menu exists but did not answer. It applies only when the page does not exist, and this page exists.'
+	);
+	expect( skippedText( { ...item, reason: 'condition' } ) ).toContain(
+		'Its conditions do not apply to this test'
+	);
+	expect( skippedText( { ...item, reason: 'limit', max_hits: 1 } ) ).toBe(
+		'A redirect from /menu exists but did not answer. It ended after 1 hit.'
+	);
+	expect(
+		skippedText( {
+			...item,
+			reason: 'ended',
+			date: '2026-11-30 10:00:00',
+		} )
+	).toMatch(
+		/^A redirect from \/menu exists but did not answer\. It ended on .*2026|26.*\.$/
+	);
+	expect( skippedText( { ...item, reason: 'target' } ) ).toContain(
+		'The post or page it leads to does not exist any more.'
+	);
+} );
+
 const CHANGES_HINT = /302 or 307 fit better/;
 
 test( 'a 301 with an end date suggests 302 or 307 in the drawer (#103)', async () => {
@@ -2111,16 +2315,27 @@ test( 'quick add offers https:// for a site address at its row and warns about a
 	expect( screen.queryByRole( 'alert' ) ).toBeNull();
 
 	fireEvent.change( target, { target: { value: 'Bananenbrot' } } );
+	const count = snackbars().length;
 	fireEvent.submit( form );
-	await waitFor( () =>
-		expect( snackbars() ).toContain(
-			'Saved, but /Bananenbrot does not exist on this site.'
-		)
-	);
-	// The warning is the result of this save, not "Created." (the store keeps notices of earlier tests).
-	expect( snackbars().at( -1 ) ).toBe(
+	// Created with Undo like every new redirect; the warning stays at the row with Edit (#223), since quick
+	// add has no "Post or page".
+	const warning = await screen.findByText(
 		'Saved, but /Bananenbrot does not exist on this site.'
 	);
+	expect( snackbars().slice( count ) ).toEqual( [ '1 redirect created.' ] );
+	const notice = select( noticesStore ).getNotices().at( -1 )!;
+	expect( notice.actions.map( ( a ) => a.label ) ).toEqual( [ 'Undo' ] );
+	fireEvent.click(
+		within(
+			warning.closest( '[class*="notice"], div' )!.parentElement!
+		).getAllByRole( 'button', { name: 'Edit' } )[ 0 ]
+	);
+	expect( await screen.findByText( 'Edit redirect' ) ).toBeTruthy();
+	expect(
+		screen.queryByText(
+			'Saved, but /Bananenbrot does not exist on this site.'
+		)
+	).toBeNull();
 } );
 
 test( 'a late quick-add error never overwrites a target edited meanwhile (#181)', async () => {
@@ -2765,11 +2980,11 @@ test( 'a new short link offers Copy in its snackbar, copied like from the row me
 	} );
 	fireEvent.click( save[ save.length - 1 ] );
 	await waitFor( () =>
-		expect( snackbars() ).toContain( 'Short link created.' )
+		expect( snackbars() ).toContain( '1 short link created.' )
 	);
 	const notice = select( noticesStore )
 		.getNotices()
-		.filter( ( n ) => n.content === 'Short link created.' )
+		.filter( ( n ) => n.content === '1 short link created.' )
 		.pop()!;
 	// One action, Copy (design.md: one action per notice); it copies the full short URL.
 	expect( notice.actions.map( ( a ) => a.label ) ).toEqual( [ 'Copy' ] );
@@ -3321,9 +3536,14 @@ test( 'a row names its conditions and schedule under the source (#183)', () => {
 } );
 
 test( 'status codes and the query string are explained in plain words (#183)', async () => {
-	expect( codeWord( 307 ) ).toBe( 'Temporary' );
-	expect( codeWord( 308 ) ).toBe( 'Permanent' );
-	expect( codeWord( 410 ) ).toBe( 'Gone' );
+	// One name per code, the same in the list, the dropdowns, the filter and the tester (#223).
+	expect( codeLabel( 301 ) ).toBe( '301 Permanent' );
+	expect( codeLabel( 302 ) ).toBe( '302 Temporary' );
+	expect( codeLabel( 307 ) ).toBe( '307 Temporary' );
+	expect( codeLabel( 308 ) ).toBe( '308 Permanent' );
+	expect( codeLabel( 410 ) ).toBe( '410 Gone' );
+	// A code Fair Redirect does not send, such as another plugin's in the trace, stays a number.
+	expect( codeLabel( 300 ) ).toBe( '300' );
 	expect( queryHelp( 'ignore' ) ).toBe(
 		'The query string is the part of a URL after the ?, such as ?ref=news. Ignore the query string and drop it.'
 	);

@@ -9,6 +9,7 @@
 namespace Fair\Redirect\Rest;
 
 use Fair\Redirect\Error_Log;
+use Fair\Redirect\Error_Store;
 use Fair\Redirect\Link_Scan;
 use Fair\Redirect\Path;
 use Fair\Redirect\Redirect_Store;
@@ -227,6 +228,8 @@ class Links_Controller extends Controller {
 			array(
 				'changed' => count( $created ),
 				'created' => $created,
+				// The 404 log entries the new redirects closed, so Undo can open them again (#223).
+				'fixed'   => Error_Store::fixed_by( $created ),
 				'errors'  => $errors,
 			)
 		);

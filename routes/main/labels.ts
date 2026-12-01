@@ -4,10 +4,14 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { formatShortDate } from '../../src/patterns';
 
+// One name per status code everywhere: dropdowns, list badges, filters, the URL tester and the trace
+// (#223). The label is short, so the badge keeps the list's columns as they are; the number tells 302,
+// 303 and 307 apart, and the description says what each one does.
 export const CODES = [
 	{
 		value: '301',
-		label: __( '301 Moved permanently', 'fair-redirect' ),
+		/* translators: short name of an HTTP status code; keep the number */
+		label: __( '301 Permanent', 'fair-redirect' ),
 		description: __(
 			'The page has a new URL for good. Search engines move the ranking.',
 			'fair-redirect'
@@ -15,7 +19,8 @@ export const CODES = [
 	},
 	{
 		value: '302',
-		label: __( '302 Found', 'fair-redirect' ),
+		/* translators: short name of an HTTP status code; keep the number */
+		label: __( '302 Temporary', 'fair-redirect' ),
 		description: __(
 			'Temporary. Search engines keep the old URL.',
 			'fair-redirect'
@@ -23,7 +28,8 @@ export const CODES = [
 	},
 	{
 		value: '303',
-		label: __( '303 See other', 'fair-redirect' ),
+		/* translators: short name of an HTTP status code; keep the number */
+		label: __( '303 Temporary', 'fair-redirect' ),
 		description: __(
 			'Temporary, the browser always loads the target with GET.',
 			'fair-redirect'
@@ -31,7 +37,8 @@ export const CODES = [
 	},
 	{
 		value: '307',
-		label: __( '307 Temporary redirect', 'fair-redirect' ),
+		/* translators: short name of an HTTP status code; keep the number */
+		label: __( '307 Temporary', 'fair-redirect' ),
 		description: __(
 			'Temporary and keeps the request method. Good for short links.',
 			'fair-redirect'
@@ -39,7 +46,8 @@ export const CODES = [
 	},
 	{
 		value: '308',
-		label: __( '308 Permanent redirect', 'fair-redirect' ),
+		/* translators: short name of an HTTP status code; keep the number */
+		label: __( '308 Permanent', 'fair-redirect' ),
 		description: __(
 			'Permanent and keeps the request method.',
 			'fair-redirect'
@@ -47,6 +55,7 @@ export const CODES = [
 	},
 	{
 		value: '410',
+		/* translators: short name of an HTTP status code; keep the number */
 		label: __( '410 Gone', 'fair-redirect' ),
 		description: __(
 			'The page was removed on purpose. Search engines drop it faster than a 404.',
@@ -55,7 +64,8 @@ export const CODES = [
 	},
 	{
 		value: '451',
-		label: __( '451 Unavailable for legal reasons', 'fair-redirect' ),
+		/* translators: short name of an HTTP status code; keep the number */
+		label: __( '451 Legal reasons', 'fair-redirect' ),
 		description: __(
 			'The page was removed for legal reasons.',
 			'fair-redirect'
@@ -159,19 +169,14 @@ export const queryHelp = ( mode: string ): string =>
 		.filter( Boolean )
 		.join( ' ' );
 
-/** A plain word for each status code, after the number in the lists: "307" alone says little (#183). */
-export const codeWord = ( code: number ): string => {
-	if ( code === 301 || code === 308 ) {
-		return __( 'Permanent', 'fair-redirect' );
-	}
-	if ( code === 410 ) {
-		return __( 'Gone', 'fair-redirect' );
-	}
-	if ( code === 451 ) {
-		return __( 'Legal reasons', 'fair-redirect' );
-	}
-	return __( 'Temporary', 'fair-redirect' );
-};
+/**
+ * Name of a status code as the dropdowns show it ("307 Temporary"), or the number alone
+ * for a code Fair Redirect does not send, such as another plugin's in the trace.
+ *
+ * @param code Status code.
+ */
+export const codeLabel = ( code: number ): string =>
+	CODES.find( ( c ) => Number( c.value ) === code )?.label ?? String( code );
 
 export const ORIGINS: Record< string, string > = {
 	manual: __( 'Manual', 'fair-redirect' ),

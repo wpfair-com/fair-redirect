@@ -308,6 +308,9 @@ class CLI {
 		foreach ( $trace['steps'] as $step ) {
 			WP_CLI::log( sprintf( '%s  --%d-->  %s  (redirect %d)', $step['url'], $step['code'], $step['target'] ? $step['target'] : '-', $step['id'] ) );
 		}
+		foreach ( $trace['skipped'] as $skipped ) {
+			WP_CLI::log( sprintf( 'Did not answer: redirect %d (%s), reason %s', $skipped['id'], $skipped['source'], $skipped['reason'] ) );
+		}
 		WP_CLI::log( sprintf( 'Result: %s, final URL %s', $trace['result'], $trace['final'] ) );
 	}
 

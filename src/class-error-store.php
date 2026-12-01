@@ -209,6 +209,22 @@ class Error_Store {
 	}
 
 	/**
+	 * Fixed rows whose fix is one of the given redirects; Undo of Broken links › Redirect opens them again (#223).
+	 *
+	 * @param int[] $redirect_ids Redirect IDs.
+	 * @return int[] Row IDs.
+	 */
+	public static function fixed_by( array $redirect_ids ): array {
+		global $wpdb;
+		$redirect_ids = array_values( array_filter( array_map( 'absint', $redirect_ids ) ) );
+		if ( ! $redirect_ids ) {
+			return array();
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- own table; the IN list is one %d per ID.
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE status = 'fixed' AND redirect_id IN (" . implode( ',', array_fill( 0, count( $redirect_ids ), '%d' ) ) . ')', array_merge( array( self::table() ), $redirect_ids ) ) ) );
+	}
+
+	/**
 	 * Deletes rows.
 	 *
 	 * @param int[] $ids Row IDs.

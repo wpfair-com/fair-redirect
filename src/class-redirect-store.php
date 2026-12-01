@@ -894,17 +894,32 @@ class Redirect_Store {
 	/**
 	 * Enabled exact redirects whose source hash is one of the given; the one query per page view.
 	 *
-	 * @param string[] $hashes Candidate hashes from Path::candidates().
+	 * @param string[] $hashes       Candidate hashes from Path::candidates().
+	 * @param bool     $enabled_only False also returns redirects that are turned off (the URL tester, #223).
 	 * @return array<int,array<string,mixed>>
 	 */
-	public static function find_exact( array $hashes ): array {
+	public static function find_exact( array $hashes, bool $enabled_only = true ): array {
 		global $wpdb;
 		if ( ! $hashes ) {
 			return array();
 		}
-		$in = implode( ',', array_fill( 0, count( $hashes ), '%s' ) );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- own table, read on every page view, the IN list is one %s per hash. Object cache would go stale across requests that change redirects.
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE source_hash IN ($in) AND match_type = 'exact' AND enabled = 1 ORDER BY position ASC, id ASC", array_merge( array( self::table() ), $hashes ) ), ARRAY_A );
+		$in      = implode( ',', array_fill( 0, count( $hashes ), '%s' ) );
+		$enabled = $enabled_only ? ' AND enabled = 1' : '';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- own table, read on every page view, the IN list is one %s per hash, $enabled a fixed clause. Object cache would go stale across requests that change redirects.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE source_hash IN ($in) AND match_type = 'exact'$enabled ORDER BY position ASC, id ASC", array_merge( array( self::table() ), $hashes ) ), ARRAY_A );
+		return array_map( array( self::class, 'from_db' ), (array) $rows );
+	}
+
+	/**
+	 * Every wildcard and regex redirect, turned off ones included, in the order the Matcher tries them;
+	 * for the URL tester only (#223), the front end reads the cache.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function find_patterns(): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, read on request in the admin.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE match_type IN ('wildcard','regex') ORDER BY position ASC, id ASC", self::table() ), ARRAY_A );
 		return array_map( array( self::class, 'from_db' ), (array) $rows );
 	}
 
