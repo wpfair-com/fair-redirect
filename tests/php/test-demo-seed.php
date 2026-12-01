@@ -134,6 +134,7 @@ class Test_Demo_Seed extends WP_UnitTestCase {
 		$field = $texts[ home_url( '/wholesale/price-list.pdf' ) ];
 		$this->assertSame( array( 'cta', 'Download the wholesale price list' ), array( $field['place'], $field['text'] ) );
 		$this->assertSame( 'done', Link_Scan::state()['phase'] );
+		$this->assertSame( array( 'pending' => true ), get_option( 'fair_redirect_onboarding' ), 'The import notice shows on the next visit of the Plugins screen.' );
 		$this->assertStringStartsWith( 'Success: Demo data replaced: ', end( WP_CLI::$out ) );
 	}
 

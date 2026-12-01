@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T12:30:47+00:00\n"
+"POT-Creation-Date: 2026-12-01T12:53:20+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 
@@ -333,9 +333,14 @@ msgstr ""
 msgid "Block %1$s, field %2$s"
 msgstr ""
 
-#. translators: %s: name of an ACF field
+#. translators: 1: label of an ACF field, such as Body text, 2: its stored name, such as sections_0_body
 #, php-format
-msgid "Custom field %s"
+msgid "Field \"%1$s\" (%2$s)"
+msgstr ""
+
+#. translators: %s: name of an ACF field, such as cta
+#, php-format
+msgid "Field \"%s\""
 msgstr ""
 
 #. translators: 1: plugin name, 2: number of redirects
@@ -1809,9 +1814,9 @@ msgstr ""
 msgid "and %d more"
 msgstr ""
 
-#. translators: %d: how closely the URLs match, in percent
+#. translators: %d: how closely the URLs match, in percent; use the percent format of your language
 #, js-format
-msgid "%d %% similar"
+msgid "%d%% similar"
 msgstr ""
 
 msgid "No post has a similar URL. Search for one or enter a target URL."
@@ -1932,10 +1937,10 @@ msgstr ""
 msgid "Reload"
 msgstr ""
 
-msgid "Internal"
+msgid "This site"
 msgstr ""
 
-msgid "External"
+msgid "Other sites"
 msgstr ""
 
 msgid "Broken"
@@ -2038,7 +2043,7 @@ msgstr ""
 msgid "Image"
 msgstr ""
 
-msgid "Leads to"
+msgid "Links to"
 msgstr ""
 
 msgid "Problem"
@@ -2121,21 +2126,21 @@ msgstr ""
 msgid "303 Temporary"
 msgstr ""
 
-msgid "Temporary, the browser always loads the target with GET."
+msgid "Temporary. A form sent to the old URL is not sent again; the browser opens the target as a page."
 msgstr ""
 
 #. translators: short name of an HTTP status code; keep the number
 msgid "307 Temporary"
 msgstr ""
 
-msgid "Temporary and keeps the request method. Good for short links."
+msgid "Temporary, like 302, and a form sent to the old URL goes on to the target. Good for short links."
 msgstr ""
 
 #. translators: short name of an HTTP status code; keep the number
 msgid "308 Permanent"
 msgstr ""
 
-msgid "Permanent and keeps the request method."
+msgid "Permanent, like 301, and a form sent to the old URL goes on to the target."
 msgstr ""
 
 #. translators: short name of an HTTP status code; keep the number
@@ -2770,9 +2775,6 @@ msgstr ""
 msgid "Only the path is used. The redirect works once %s points to this site."
 msgstr ""
 
-msgid "Match"
-msgstr ""
-
 msgid "Target"
 msgstr ""
 
@@ -2815,6 +2817,9 @@ msgid "Hide more options"
 msgstr ""
 
 msgid "Show more options"
+msgstr ""
+
+msgid "Match"
 msgstr ""
 
 msgid "Query string"
@@ -3693,9 +3698,6 @@ msgid "New redirects"
 msgstr ""
 
 msgid "Defaults for redirects you create. Each redirect can change them."
-msgstr ""
-
-msgid "301 tells search engines the move is permanent."
 msgstr ""
 
 msgid "/Old-Page and /old-page find the same redirect."

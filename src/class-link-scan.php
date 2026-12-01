@@ -1347,8 +1347,12 @@ class Link_Scan {
 		}
 		$key   = 'option' === $type ? (string) get_option( '_' . $place ) : (string) get_post_meta( $id, '_' . $place, true );
 		$field = function_exists( 'acf_get_field' ) && '' !== $key ? acf_get_field( $key ) : null;
-		$name  = is_array( $field ) && ! empty( $field['label'] ) && $field['label'] !== $place ? $field['label'] . ' (' . $place . ')' : $place;
-		/* translators: %s: name of an ACF field */
-		return sprintf( __( 'Custom field %s', 'fair-redirect' ), $name );
+		// "Field" and the name in quotes: "Custom field cta" read like one technical term (#224).
+		if ( is_array( $field ) && ! empty( $field['label'] ) && $field['label'] !== $place ) {
+			/* translators: 1: label of an ACF field, such as Body text, 2: its stored name, such as sections_0_body */
+			return sprintf( __( 'Field "%1$s" (%2$s)', 'fair-redirect' ), $field['label'], $place );
+		}
+		/* translators: %s: name of an ACF field, such as cta */
+		return sprintf( __( 'Field "%s"', 'fair-redirect' ), $place );
 	}
 }

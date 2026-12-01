@@ -443,10 +443,11 @@ export function SettingsTab( {
 				>
 					<SettingRow
 						label={ __( 'Status code', 'fair-redirect' ) }
-						description={ __(
-							'301 tells search engines the move is permanent.',
-							'fair-redirect'
-						) }
+						description={
+							CODES.find(
+								( c ) => c.value === String( draft.status_code )
+							)?.description
+						}
 						control={
 							<Select
 								label={ __( 'Status code', 'fair-redirect' ) }

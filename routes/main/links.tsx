@@ -42,9 +42,10 @@ const STATE = [
 	{ value: 'ignored', label: __( 'Ignored', 'fair-redirect' ) },
 ];
 
+// Plain words, as the setting "Also check links to other sites" says (#224).
 const PLACE = [
-	{ value: 'internal', label: __( 'Internal', 'fair-redirect' ) },
-	{ value: 'external', label: __( 'External', 'fair-redirect' ) },
+	{ value: 'internal', label: __( 'This site', 'fair-redirect' ) },
+	{ value: 'external', label: __( 'Other sites', 'fair-redirect' ) },
 ];
 
 const PROBLEM = [
@@ -495,7 +496,7 @@ export function BrokenLinks( {
 		},
 		{
 			id: 'place',
-			label: __( 'Leads to', 'fair-redirect' ),
+			label: __( 'Links to', 'fair-redirect' ),
 			type: 'text',
 			elements: PLACE,
 			filterBy: { operators: [ 'isAny' ] },

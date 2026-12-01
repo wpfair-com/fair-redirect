@@ -246,7 +246,9 @@ class Links_Controller extends Controller {
 		if ( ! $link ) {
 			return new WP_Error( 'rest_not_found', __( 'This link was not found. Scan the links again.', 'fair-redirect' ), array( 'status' => 404 ) );
 		}
-		return rest_ensure_response( (int) $link['internal'] ? Error_Log::suggest( Path::split( (string) $link['url'] )['path'] ) : array() );
+		// The post that holds the broken link is no target for it (#224).
+		$exclude = 'post' === $link['object_type'] ? (int) $link['object_id'] : 0;
+		return rest_ensure_response( (int) $link['internal'] ? Error_Log::suggest( Path::split( (string) $link['url'] )['path'], 3, $exclude ) : array() );
 	}
 
 	/**

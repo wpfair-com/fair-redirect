@@ -168,11 +168,12 @@ class Error_Log {
 	 * URL's words the post's slug contains (#113). A word most candidates contain, like a category prefix,
 	 * does not count, and posts below the minimum score are left out: one shared word is no suggestion.
 	 *
-	 * @param string $url   Path with query.
-	 * @param int    $limit Suggestions at most.
+	 * @param string $url     Path with query.
+	 * @param int    $limit   Suggestions at most.
+	 * @param int    $exclude Post never suggested: the one a broken link is in (#224).
 	 * @return array<int,array{id: int, title: string, url: string, type: string, score: int}>
 	 */
-	public static function suggest( string $url, int $limit = 3 ): array {
+	public static function suggest( string $url, int $limit = 3, int $exclude = 0 ): array {
 		global $wpdb;
 		$path     = trim( Path::stored( $url )['path'], '/' );
 		$segments = array_values( array_filter( explode( '/', $path ) ) );
@@ -217,7 +218,7 @@ class Error_Log {
 			if ( $row['post_name'] === $slug ) {
 				$score = 100;
 			}
-			if ( $score < self::MIN_SCORE ) {
+			if ( $score < self::MIN_SCORE || (int) $row['ID'] === $exclude ) {
 				continue;
 			}
 			$ranked[] = array(

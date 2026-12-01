@@ -1723,11 +1723,6 @@ msgstr "https:// を追加"
 msgid "and %d more"
 msgstr "他 %d 件"
 
-#. translators: %d: how closely the URLs match, in percent
-#, js-format
-msgid "%d %% similar"
-msgstr "%d %% 類似"
-
 msgid "No post has a similar URL. Search for one or enter a target URL."
 msgstr "似た URL の投稿はありません。投稿を検索するか、リダイレクト先 URL を入力してください。"
 
@@ -1830,12 +1825,6 @@ msgstr "訪問者がリクエストした URL はすべて見つかったか、�
 msgid "Reload"
 msgstr "再読み込み"
 
-msgid "Internal"
-msgstr "内部"
-
-msgid "External"
-msgstr "外部"
-
 msgid "Broken"
 msgstr "リンク切れ"
 
@@ -1909,9 +1898,6 @@ msgstr "検出場所"
 
 msgid "Image"
 msgstr "画像"
-
-msgid "Leads to"
-msgstr "移動先"
 
 msgid "Problem"
 msgstr "問題"
@@ -2201,15 +2187,6 @@ msgstr "ページの URL が恒久的に変わりました。検索エンジン�
 
 msgid "Temporary. Search engines keep the old URL."
 msgstr "一時的です。検索エンジンは古い URL を維持します。"
-
-msgid "Temporary, the browser always loads the target with GET."
-msgstr "一時的で、ブラウザーは常に GET でリダイレクト先を読み込みます。"
-
-msgid "Temporary and keeps the request method. Good for short links."
-msgstr "一時的で、リクエストメソッドを維持します。短縮リンクに適しています。"
-
-msgid "Permanent and keeps the request method."
-msgstr "恒久的で、リクエストメソッドを維持します。"
 
 #. translators: short name of an HTTP status code; keep the number
 msgid "410 Gone"
@@ -3275,9 +3252,6 @@ msgstr "新しいリダイレクト"
 msgid "Defaults for redirects you create. Each redirect can change them."
 msgstr "作成するリダイレクトのデフォルト値です。各リダイレクトで変更できます。"
 
-msgid "301 tells search engines the move is permanent."
-msgstr "301 は、移動が恒久的であることを検索エンジンに伝えます。"
-
 msgid "/Old-Page and /old-page find the same redirect."
 msgstr "/Old-Page と /old-page は同じリダイレクトに一致します。"
 
@@ -3556,11 +3530,6 @@ msgstr "訪問者がアクセスしてきたページのアドレスです。そ
 
 msgid "The name the browser or bot sends with each visit. Enter a part of it, for example Firefox or Googlebot."
 msgstr "ブラウザーやボットがアクセスのたびに送信する名前です。その一部を入力してください (例: Firefox、Googlebot)。"
-
-#. translators: %s: name of an ACF field
-#, php-format
-msgid "Custom field %s"
-msgstr "カスタムフィールド %s"
 
 msgid "Last referring page"
 msgstr "最後の参照元ページ"
@@ -3873,3 +3842,36 @@ msgstr "%s に終了しました。"
 msgctxt "short link"
 msgid "The post or page it leads to does not exist any more."
 msgstr "リダイレクト先の投稿または固定ページはもう存在しません。"
+
+#. translators: 1: label of an ACF field, such as Body text, 2: its stored name, such as sections_0_body
+#, php-format
+msgid "Field \"%1$s\" (%2$s)"
+msgstr "フィールド「%1$s」(%2$s)"
+
+#. translators: %s: name of an ACF field, such as cta
+#, php-format
+msgid "Field \"%s\""
+msgstr "フィールド「%s」"
+
+#. translators: %d: how closely the URLs match, in percent; use the percent format of your language
+#, js-format
+msgid "%d%% similar"
+msgstr "%d%% 類似"
+
+msgid "This site"
+msgstr "このサイト"
+
+msgid "Other sites"
+msgstr "他のサイト"
+
+msgid "Links to"
+msgstr "リンク先"
+
+msgid "Temporary. A form sent to the old URL is not sent again; the browser opens the target as a page."
+msgstr "一時的です。古い URL に送信されたフォームは再送信されず、ブラウザーは移動先をページとして開きます。"
+
+msgid "Temporary, like 302, and a form sent to the old URL goes on to the target. Good for short links."
+msgstr "302 と同じく一時的で、古い URL に送信されたフォームはそのまま移動先に送られます。短縮リンクに適しています。"
+
+msgid "Permanent, like 301, and a form sent to the old URL goes on to the target."
+msgstr "301 と同じく恒久的で、古い URL に送信されたフォームはそのまま移動先に送られます。"

@@ -386,3 +386,31 @@
 	max-width: min(40rem, 50vw);
 	vertical-align: bottom;
 }
+
+// The head of a tab panel puts the main action next to the title; on a phone the button got a third
+// of the width and broke inside words ("Kurzli-nk erstell-en", #224). The action keeps its label on one
+// line, and goes under the text once the text would get narrower than 16rem. Belongs into the
+// boilerplate's Panel (issue in the pull request).
+.fair-panel__head > * {
+	flex-wrap: wrap;
+
+	> :first-child {
+		flex: 1 1 16rem;
+	}
+}
+
+.fair-panel__head button {
+	white-space: nowrap;
+}
+
+// Date fields the drawer marks as wrong (end before start, #224): the input of @wordpress/ui shows the
+// error border only for native :invalid, so the border and the message under the field are set here.
+.fair-dates > :has(input[aria-invalid="true"]) {
+	> :has(> input) {
+		border-color: var(--wpds-color-stroke-interactive-error);
+	}
+
+	> :last-child:not(:has(input)) {
+		color: var(--wpds-color-foreground-content-error);
+	}
+}
