@@ -203,7 +203,19 @@ class Importer {
 	 */
 	private static function transaction( string $statement ): bool {
 		global $wpdb;
-		return false !== $wpdb->query( $statement ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- a fixed transaction statement of this class, no data.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- transaction control, no data.
+		switch ( $statement ) {
+			case 'START TRANSACTION':
+				$done = $wpdb->query( 'START TRANSACTION' );
+				break;
+			case 'COMMIT':
+				$done = $wpdb->query( 'COMMIT' );
+				break;
+			default:
+				$done = $wpdb->query( 'ROLLBACK' );
+		}
+		// phpcs:enable
+		return false !== $done;
 	}
 
 	/**
