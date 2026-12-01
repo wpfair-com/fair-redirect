@@ -28,9 +28,12 @@ class Test_View_Transitions extends WP_UnitTestCase {
 		if ( ! function_exists( 'wp_enqueue_view_transitions_admin_css' ) ) {
 			$this->markTestSkipped( 'This WordPress has no admin view transitions.' );
 		}
+		// As on the page: WordPress enqueues the style first, then the page's init hook runs inside the same
+		// admin_enqueue_scripts call.
+		wp_enqueue_view_transitions_admin_css();
+		$this->assertTrue( wp_style_is( 'wp-view-transitions-admin', 'enqueued' ) );
 		do_action( 'fair-redirect-wp-admin_init' ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- named by @wordpress/build.
-		$this->assertFalse( has_action( 'admin_enqueue_scripts', 'wp_enqueue_view_transitions_admin_css' ) );
-		do_action( 'admin_enqueue_scripts', 'toplevel_page_fair-redirect-wp-admin' );
 		$this->assertFalse( wp_style_is( 'wp-view-transitions-admin', 'enqueued' ) );
+		$this->assertFalse( has_action( 'admin_enqueue_scripts', 'wp_enqueue_view_transitions_admin_css' ) );
 	}
 }
