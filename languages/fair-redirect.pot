@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T08:35:35+00:00\n"
+"POT-Creation-Date: 2026-12-01T08:47:54+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 
@@ -2384,6 +2384,12 @@ msgstr ""
 msgid "This pattern does not start with ^/, so it can match anywhere in a path, such as every path that ends the same way. Start it with ^/ to match from the beginning."
 msgstr ""
 
+msgid "Clicks per day"
+msgstr ""
+
+msgid "Clicks"
+msgstr ""
+
 msgid "No clicks in the last 30 days."
 msgstr ""
 
@@ -2410,6 +2416,9 @@ msgid "%s click in the last 30 days"
 msgid_plural "%s clicks in the last 30 days"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Hits per day"
+msgstr ""
 
 msgid "No hits in the last 30 days."
 msgstr ""
@@ -2438,6 +2447,39 @@ msgid_plural "%s hits in the last 30 days"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Hits and clicks per day"
+msgstr ""
+
+msgid "Hits and clicks"
+msgstr ""
+
+msgid "No hits or clicks in the last 30 days."
+msgstr ""
+
+msgid "No hits or clicks in this period."
+msgstr ""
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click in this period"
+msgid_plural "%s hits and clicks in this period"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click"
+msgid_plural "%s hits and clicks"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click in the last 30 days"
+msgid_plural "%s hits and clicks in the last 30 days"
+msgstr[0] ""
+msgstr[1] ""
+
 #. translators: %s: number of bot clicks
 #, js-format
 msgid "%s by bots"
@@ -2446,16 +2488,7 @@ msgstr ""
 msgid "of these by bots"
 msgstr ""
 
-msgid "Hits per day"
-msgstr ""
-
-msgid "Clicks per day"
-msgstr ""
-
 msgid "Day"
-msgstr ""
-
-msgid "Clicks"
 msgstr ""
 
 msgid "Bots"
@@ -3320,7 +3353,7 @@ msgstr ""
 msgid "No redirects yet."
 msgstr ""
 
-msgid "Create the first redirect, or import the redirects of the plugin you used before."
+msgid "Create the first redirect."
 msgstr ""
 
 #. translators: %s: number of redirects that are off
@@ -3352,17 +3385,17 @@ msgstr[1] ""
 msgid "Counting is off"
 msgstr ""
 
-#. translators: 1: number of hits, 2: percent mobile, 3: percent bots
+#. translators: 1: number of hits and clicks, 2: percent mobile, 3: percent bots
 #, js-format
-msgid "%1$s hit in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
-msgid_plural "%1$s hits in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
+msgid "%1$s hit or click in 30 days, %2$s%% mobile, %3$s%% bots. Redirects and short links together, counted without IP addresses or cookies."
+msgid_plural "%1$s hits and clicks in 30 days, %2$s%% mobile, %3$s%% bots. Redirects and short links together, counted without IP addresses or cookies."
 msgstr[0] ""
 msgstr[1] ""
 
 msgid "Most used in 30 days"
 msgstr ""
 
-msgid "The redirects and short links with the most hits."
+msgid "The redirects and short links with the most hits and clicks."
 msgstr ""
 
 msgid "The statistics could not be loaded."

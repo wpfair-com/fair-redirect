@@ -58,9 +58,11 @@ const linePath = ( points: [ number, number ][] ) =>
 		)
 		.join( ' ' );
 
-/** Words of the chart: clicks of a short link, or hits of every redirect. */
+/** Words of the chart: clicks of a short link, hits of every redirect, or both together (the Overview, #206). */
 const NOUNS = {
 	clicks: {
+		caption: () => __( 'Clicks per day', 'fair-redirect' ),
+		column: () => __( 'Clicks', 'fair-redirect' ),
 		none: () => __( 'No clicks in the last 30 days.', 'fair-redirect' ),
 		noneInRange: () => __( 'No clicks in this period.', 'fair-redirect' ),
 		inRange: ( n: number ) =>
@@ -84,6 +86,8 @@ const NOUNS = {
 			),
 	},
 	hits: {
+		caption: () => __( 'Hits per day', 'fair-redirect' ),
+		column: () => __( 'Hits', 'fair-redirect' ),
 		none: () => __( 'No hits in the last 30 days.', 'fair-redirect' ),
 		noneInRange: () => __( 'No hits in this period.', 'fair-redirect' ),
 		inRange: ( n: number ) =>
@@ -102,6 +106,33 @@ const NOUNS = {
 			_n(
 				'%s hit in the last 30 days',
 				'%s hits in the last 30 days',
+				n,
+				'fair-redirect'
+			),
+	},
+	both: {
+		caption: () => __( 'Hits and clicks per day', 'fair-redirect' ),
+		column: () => __( 'Hits and clicks', 'fair-redirect' ),
+		none: () =>
+			__( 'No hits or clicks in the last 30 days.', 'fair-redirect' ),
+		noneInRange: () =>
+			__( 'No hits or clicks in this period.', 'fair-redirect' ),
+		inRange: ( n: number ) =>
+			/* translators: %s: number of hits and clicks */
+			_n(
+				'%s hit or click in this period',
+				'%s hits and clicks in this period',
+				n,
+				'fair-redirect'
+			),
+		day: ( n: number ) =>
+			/* translators: %s: number of hits and clicks */
+			_n( '%s hit or click', '%s hits and clicks', n, 'fair-redirect' ),
+		total: ( n: number ) =>
+			/* translators: %s: number of hits and clicks */
+			_n(
+				'%s hit or click in the last 30 days',
+				'%s hits and clicks in the last 30 days',
 				n,
 				'fair-redirect'
 			),
@@ -231,19 +262,11 @@ export function DayChart( {
 				</span>
 			</figcaption>
 			<table className="screen-reader-text">
-				<caption>
-					{ noun === 'hits'
-						? __( 'Hits per day', 'fair-redirect' )
-						: __( 'Clicks per day', 'fair-redirect' ) }
-				</caption>
+				<caption>{ NOUNS[ noun ].caption() }</caption>
 				<thead>
 					<tr>
 						<th>{ __( 'Day', 'fair-redirect' ) }</th>
-						<th>
-							{ noun === 'hits'
-								? __( 'Hits', 'fair-redirect' )
-								: __( 'Clicks', 'fair-redirect' ) }
-						</th>
+						<th>{ NOUNS[ noun ].column() }</th>
 						<th>{ __( 'Bots', 'fair-redirect' ) }</th>
 					</tr>
 				</thead>

@@ -329,6 +329,10 @@ export function RedirectList( {
 	onChanged?: () => void;
 } ) {
 	const isShort = kind === 'short';
+	// The Overview's empty state opens the tab with `#quick-add` (#206): the quick add opens with its first field focused.
+	const [ focusQuickAdd ] = useState(
+		() => window.location.hash === '#quick-add'
+	);
 	const { createSuccessNotice, createErrorNotice, createWarningNotice } =
 		useDispatch( noticesStore );
 	const cached = useCached(
@@ -1020,6 +1024,7 @@ export function RedirectList( {
 				<QuickAdd
 					label={ __( 'Quick add', 'fair-redirect' ) }
 					onSubmit={ quickAdd }
+					focus={ focusQuickAdd }
 				>
 					<InputControl
 						className="fair-quick-add__text"

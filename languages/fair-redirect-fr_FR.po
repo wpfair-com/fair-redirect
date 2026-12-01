@@ -3190,9 +3190,6 @@ msgstr "Ouvrir la vérification de l’état"
 msgid "No redirects yet."
 msgstr "Aucune redirection pour l’instant."
 
-msgid "Create the first redirect, or import the redirects of the plugin you used before."
-msgstr "Créez la première redirection, ou importez les redirections de l’extension que vous utilisiez auparavant."
-
 #. translators: %s: number of redirects that are off
 #, js-format
 msgid "%s turned off"
@@ -3222,18 +3219,8 @@ msgstr[1] "%s clics en 30 jours"
 msgid "Counting is off"
 msgstr "Le comptage est désactivé"
 
-#. translators: 1: number of hits, 2: percent mobile, 3: percent bots
-#, js-format
-msgid "%1$s hit in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
-msgid_plural "%1$s hits in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
-msgstr[0] "%1$s accès en 30 jours, %2$s %% mobile, %3$s %% robots. Redirections et liens courts ensemble, comptés sans adresse IP ni cookie."
-msgstr[1] "%1$s accès en 30 jours, %2$s %% mobile, %3$s %% robots. Redirections et liens courts ensemble, comptés sans adresse IP ni cookie."
-
 msgid "Most used in 30 days"
 msgstr "Les plus utilisés en 30 jours"
-
-msgid "The redirects and short links with the most hits."
-msgstr "Les redirections et liens courts avec le plus d’accès."
 
 msgid "The statistics could not be loaded."
 msgstr "Les statistiques n’ont pas pu être chargées."
@@ -3776,3 +3763,49 @@ msgstr "Joker (*)"
 
 msgid "The earlier file imports could not be loaded."
 msgstr "Les imports de fichiers précédents n’ont pas pu être chargés."
+
+msgid "Hits and clicks per day"
+msgstr "Accès et clics par jour"
+
+msgid "Hits and clicks"
+msgstr "Accès et clics"
+
+msgid "No hits or clicks in the last 30 days."
+msgstr "Aucun accès ni clic ces 30 derniers jours."
+
+msgid "No hits or clicks in this period."
+msgstr "Aucun accès ni clic sur cette période."
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click in this period"
+msgid_plural "%s hits and clicks in this period"
+msgstr[0] "%s accès ou clic sur cette période"
+msgstr[1] "%s accès et clics sur cette période"
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click"
+msgid_plural "%s hits and clicks"
+msgstr[0] "%s accès ou clic"
+msgstr[1] "%s accès et clics"
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click in the last 30 days"
+msgid_plural "%s hits and clicks in the last 30 days"
+msgstr[0] "%s accès ou clic ces 30 derniers jours"
+msgstr[1] "%s accès et clics ces 30 derniers jours"
+
+msgid "Create the first redirect."
+msgstr "Créez la première redirection."
+
+#. translators: 1: number of hits and clicks, 2: percent mobile, 3: percent bots
+#, js-format
+msgid "%1$s hit or click in 30 days, %2$s%% mobile, %3$s%% bots. Redirects and short links together, counted without IP addresses or cookies."
+msgid_plural "%1$s hits and clicks in 30 days, %2$s%% mobile, %3$s%% bots. Redirects and short links together, counted without IP addresses or cookies."
+msgstr[0] "%1$s accès ou clic en 30 jours, %2$s %% mobile, %3$s %% robots. Redirections et liens courts ensemble, comptés sans adresse IP ni cookie."
+msgstr[1] "%1$s accès et clics en 30 jours, %2$s %% mobile, %3$s %% robots. Redirections et liens courts ensemble, comptés sans adresse IP ni cookie."
+
+msgid "The redirects and short links with the most hits and clicks."
+msgstr "Les redirections et liens courts avec le plus d’accès et de clics."

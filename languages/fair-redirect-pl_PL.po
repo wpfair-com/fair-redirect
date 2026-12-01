@@ -3249,9 +3249,6 @@ msgstr "Otwórz kontrolę stanu"
 msgid "No redirects yet."
 msgstr "Brak przekierowań."
 
-msgid "Create the first redirect, or import the redirects of the plugin you used before."
-msgstr "Utwórz pierwsze przekierowanie lub zaimportuj przekierowania z wtyczki używanej wcześniej."
-
 #. translators: %s: number of redirects that are off
 #, js-format
 msgid "%s turned off"
@@ -3282,19 +3279,8 @@ msgstr[2] "%s kliknięć w 30 dni"
 msgid "Counting is off"
 msgstr "Liczenie jest wyłączone"
 
-#. translators: 1: number of hits, 2: percent mobile, 3: percent bots
-#, js-format
-msgid "%1$s hit in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
-msgid_plural "%1$s hits in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
-msgstr[0] "%1$s trafienie w 30 dni, %2$s %% mobilne, %3$s %% boty. Przekierowania i krótkie linki razem, liczone bez adresów IP i ciasteczek."
-msgstr[1] "%1$s trafienia w 30 dni, %2$s %% mobilne, %3$s %% boty. Przekierowania i krótkie linki razem, liczone bez adresów IP i ciasteczek."
-msgstr[2] "%1$s trafień w 30 dni, %2$s %% mobilne, %3$s %% boty. Przekierowania i krótkie linki razem, liczone bez adresów IP i ciasteczek."
-
 msgid "Most used in 30 days"
 msgstr "Najczęściej używane w 30 dni"
-
-msgid "The redirects and short links with the most hits."
-msgstr "Przekierowania i krótkie linki z największą liczbą trafień."
 
 msgid "The statistics could not be loaded."
 msgstr "Nie udało się wczytać statystyk."
@@ -3844,3 +3830,53 @@ msgstr "Wieloznacznik (*)"
 
 msgid "The earlier file imports could not be loaded."
 msgstr "Nie udało się wczytać wcześniejszych importów z pliku."
+
+msgid "Hits and clicks per day"
+msgstr "Trafienia i kliknięcia dziennie"
+
+msgid "Hits and clicks"
+msgstr "Trafienia i kliknięcia"
+
+msgid "No hits or clicks in the last 30 days."
+msgstr "Brak trafień i kliknięć w ostatnich 30 dniach."
+
+msgid "No hits or clicks in this period."
+msgstr "Brak trafień i kliknięć w tym okresie."
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click in this period"
+msgid_plural "%s hits and clicks in this period"
+msgstr[0] "%s trafienie lub kliknięcie w tym okresie"
+msgstr[1] "%s trafienia i kliknięcia w tym okresie"
+msgstr[2] "%s trafień i kliknięć w tym okresie"
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click"
+msgid_plural "%s hits and clicks"
+msgstr[0] "%s trafienie lub kliknięcie"
+msgstr[1] "%s trafienia i kliknięcia"
+msgstr[2] "%s trafień i kliknięć"
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click in the last 30 days"
+msgid_plural "%s hits and clicks in the last 30 days"
+msgstr[0] "%s trafienie lub kliknięcie w ostatnich 30 dniach"
+msgstr[1] "%s trafienia i kliknięcia w ostatnich 30 dniach"
+msgstr[2] "%s trafień i kliknięć w ostatnich 30 dniach"
+
+msgid "Create the first redirect."
+msgstr "Utwórz pierwsze przekierowanie."
+
+#. translators: 1: number of hits and clicks, 2: percent mobile, 3: percent bots
+#, js-format
+msgid "%1$s hit or click in 30 days, %2$s%% mobile, %3$s%% bots. Redirects and short links together, counted without IP addresses or cookies."
+msgid_plural "%1$s hits and clicks in 30 days, %2$s%% mobile, %3$s%% bots. Redirects and short links together, counted without IP addresses or cookies."
+msgstr[0] "%1$s trafienie lub kliknięcie w 30 dni, %2$s %% mobilne, %3$s %% boty. Przekierowania i krótkie linki razem, liczone bez adresów IP i ciasteczek."
+msgstr[1] "%1$s trafienia i kliknięcia w 30 dni, %2$s %% mobilne, %3$s %% boty. Przekierowania i krótkie linki razem, liczone bez adresów IP i ciasteczek."
+msgstr[2] "%1$s trafień i kliknięć w 30 dni, %2$s %% mobilne, %3$s %% boty. Przekierowania i krótkie linki razem, liczone bez adresów IP i ciasteczek."
+
+msgid "The redirects and short links with the most hits and clicks."
+msgstr "Przekierowania i krótkie linki z największą liczbą trafień i kliknięć."
