@@ -3816,3 +3816,29 @@ msgid "%s logged click comes along as statistics."
 msgid_plural "%s logged clicks come along as statistics."
 msgstr[0] "También se importa %s clic registrado como estadística."
 msgstr[1] "También se importan %s clics registrados como estadísticas."
+
+msgid "The statistics of the imported links could not be saved. Start the import again; it goes on where it stopped and counts nothing twice."
+msgstr "No se pudieron guardar las estadísticas de los enlaces importados. Vuelve a iniciar la importación; continúa donde se detuvo y no cuenta nada dos veces."
+
+msgid "The imported links could not be saved. Start the import again."
+msgstr "No se pudieron guardar los enlaces importados. Vuelve a iniciar la importación."
+
+msgid "The job did not move on. Try again."
+msgstr "La tarea no avanza. Inténtalo de nuevo."
+
+msgid "Complete the statistics"
+msgstr "Completar las estadísticas"
+
+#. translators: %s: number of imported links
+#, js-format
+msgid "The statistics of %s imported link are not complete yet. The import completes them."
+msgid_plural "The statistics of %s imported links are not complete yet. The import completes them."
+msgstr[0] "Las estadísticas de %s enlace importado aún no están completas. La importación las completa."
+msgstr[1] "Las estadísticas de %s enlaces importados aún no están completas. La importación las completa."
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "%s logged click added to the statistics."
+msgid_plural "%s logged clicks added to the statistics."
+msgstr[0] "%s clic registrado añadido a las estadísticas."
+msgstr[1] "%s clics registrados añadidos a las estadísticas."

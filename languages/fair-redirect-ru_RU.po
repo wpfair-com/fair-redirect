@@ -3888,3 +3888,31 @@ msgid_plural "%s logged clicks come along as statistics."
 msgstr[0] "В статистику переносится %s записанный клик."
 msgstr[1] "В статистику переносятся %s записанных клика."
 msgstr[2] "В статистику переносятся %s записанных кликов."
+
+msgid "The statistics of the imported links could not be saved. Start the import again; it goes on where it stopped and counts nothing twice."
+msgstr "Не удалось сохранить статистику импортированных ссылок. Запустите импорт снова: он продолжится с места остановки и ничего не посчитает дважды."
+
+msgid "The imported links could not be saved. Start the import again."
+msgstr "Не удалось сохранить импортированные ссылки. Запустите импорт снова."
+
+msgid "The job did not move on. Try again."
+msgstr "Задача не продвигается. Попробуйте ещё раз."
+
+msgid "Complete the statistics"
+msgstr "Дополнить статистику"
+
+#. translators: %s: number of imported links
+#, js-format
+msgid "The statistics of %s imported link are not complete yet. The import completes them."
+msgid_plural "The statistics of %s imported links are not complete yet. The import completes them."
+msgstr[0] "Статистика %s импортированной ссылки ещё не полная. Импорт её дополнит."
+msgstr[1] "Статистика %s импортированных ссылок ещё не полная. Импорт её дополнит."
+msgstr[2] "Статистика %s импортированных ссылок ещё не полная. Импорт её дополнит."
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "%s logged click added to the statistics."
+msgid_plural "%s logged clicks added to the statistics."
+msgstr[0] "В статистику добавлен %s записанный клик."
+msgstr[1] "В статистику добавлено %s записанных клика."
+msgstr[2] "В статистику добавлено %s записанных кликов."

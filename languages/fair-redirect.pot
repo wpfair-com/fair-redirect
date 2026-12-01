@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T09:10:57+00:00\n"
+"POT-Creation-Date: 2026-12-01T09:36:04+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 
@@ -523,6 +523,12 @@ msgid "Nginx cannot combine a regular expression with the query string setting E
 msgstr ""
 
 msgid "On a site in a subfolder, only a regular expression that starts with ^/ can get the folder added."
+msgstr ""
+
+msgid "The statistics of the imported links could not be saved. Start the import again; it goes on where it stopped and counts nothing twice."
+msgstr ""
+
+msgid "The imported links could not be saved. Start the import again."
 msgstr ""
 
 #. translators: %s: plugin name
@@ -1752,6 +1758,9 @@ msgid "%d post or page found."
 msgid_plural "%d posts and pages found."
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "The job did not move on. Try again."
+msgstr ""
 
 msgid "Redirect this URL"
 msgstr ""
@@ -3089,6 +3098,19 @@ msgstr ""
 msgid "Left out by you"
 msgstr ""
 
+#. translators: %s: number of chosen redirects
+#, js-format
+msgid "Import %s redirect"
+msgid_plural "Import %s redirects"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Import the 404 log"
+msgstr ""
+
+msgid "Complete the statistics"
+msgstr ""
+
 #. translators: %s: number of new redirects
 #, js-format
 msgid "Choose all %s new"
@@ -3131,6 +3153,13 @@ msgstr ""
 msgid "Nothing new to import: every redirect is already present or cannot be imported."
 msgstr ""
 
+#. translators: %s: number of imported links
+#, js-format
+msgid "The statistics of %s imported link are not complete yet. The import completes them."
+msgid_plural "The statistics of %s imported links are not complete yet. The import completes them."
+msgstr[0] ""
+msgstr[1] ""
+
 #. translators: %s: number of clicks
 #, js-format
 msgid "%s logged click comes along as statistics."
@@ -3155,6 +3184,13 @@ msgid_plural "%s redirects imported."
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: %s: number of clicks
+#, js-format
+msgid "%s logged click added to the statistics."
+msgid_plural "%s logged clicks added to the statistics."
+msgstr[0] ""
+msgstr[1] ""
+
 #. translators: %s: number of 404 URLs
 #, js-format
 msgid "%s URL added to the 404 log."
@@ -3164,16 +3200,6 @@ msgstr[1] ""
 
 msgid "The import stopped."
 msgstr ""
-
-msgid "Import the 404 log"
-msgstr ""
-
-#. translators: %s: number of chosen redirects
-#, js-format
-msgid "Import %s redirect"
-msgid_plural "Import %s redirects"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "Show redirects"
 msgstr ""
