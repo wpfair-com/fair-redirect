@@ -74,6 +74,11 @@ foreach ( require __DIR__ . '/build/routes/registry.php' as $fair_redirect_route
 				}
 			}
 			add_action( 'admin_print_footer_scripts', 'fair_redirect_share_translations', 12 );
+			// WordPress 7 animates every admin page change (cross-document view transitions). The boot module
+			// that renders this page zooms its stage in and out when only one side has it, which reads as a
+			// glitch next to classic admin pages. Not opting in here keeps page changes to and from this page
+			// plain; the rest of the admin keeps its crossfade (#229).
+			remove_action( 'admin_enqueue_scripts', 'wp_enqueue_view_transitions_admin_css' );
 		},
 		20
 	);
