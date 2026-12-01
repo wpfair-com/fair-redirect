@@ -194,7 +194,9 @@ function PreviewList( {
 			enableHiding: false,
 			enableGlobalSearch: true,
 			render: ( { item } ) => (
-				<span className="fair-code">{ item.source }</span>
+				<span className="fair-code" title={ item.source }>
+					{ item.source }
+				</span>
 			),
 		},
 		{
@@ -203,7 +205,9 @@ function PreviewList( {
 			type: 'text',
 			enableGlobalSearch: true,
 			render: ( { item } ) => (
-				<span className="fair-code">{ item.target || '–' }</span>
+				<span className="fair-code" title={ item.target }>
+					{ item.target || '–' }
+				</span>
 			),
 		},
 		{
@@ -285,6 +289,8 @@ function PreviewList( {
 					filters: [],
 					layout: { density: 'compact' },
 				} }
+				// Source, target and status always stay.
+				hideWhenNarrow={ [ 'code' ] }
 				getItemId={ ( item ) => item.key }
 				selection={ selection }
 				onChangeSelection={ onChangeSelection }

@@ -298,7 +298,9 @@ function StatsView( {
 			enableGlobalSearch: true,
 			render: ( { item } ) => (
 				<RowTitle onOpen={ () => update( { link: item.id } ) }>
-					<span className="fair-code">{ item.source }</span>
+					<span className="fair-code" title={ item.source }>
+						{ item.source }
+					</span>
 				</RowTitle>
 			),
 		},
@@ -559,6 +561,12 @@ function StatsView( {
 								titleField: 'source',
 								layout: { density: 'balanced' },
 							} }
+							// The link and its hits in the period always stay.
+							hideWhenNarrow={ [
+								'botShare',
+								'mobileShare',
+								'group_name',
+							] }
 							emptyTitle={
 								isShort
 									? __(

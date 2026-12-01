@@ -297,7 +297,9 @@ export function BrokenLinks( {
 						}
 						href={ item.url }
 					>
-						<span className="fair-code">{ item.url }</span>
+						<span className="fair-code" title={ item.url }>
+							{ item.url }
+						</span>
 						{ /* Only a real link says which post it edits. */ }
 						{ item.found_in.edit_url && (
 							<VisuallyHidden>
@@ -591,6 +593,8 @@ export function BrokenLinks( {
 						fields={ fields }
 						actions={ actions }
 						defaultView={ VIEW }
+						// Link, answer and where it was found always stay.
+						hideWhenNarrow={ [ 'place' ] }
 						getItemId={ ( item ) => String( item.id ) }
 						emptyTitle={
 							never

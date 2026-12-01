@@ -307,8 +307,14 @@ export function TracePanel( {
 			enableGlobalSearch: true,
 			render: ( { item } ) => (
 				<Stack direction="column" gap="xs">
-					<span className="fair-code">{ shortUrl( item.url ) }</span>
-					<Text variant="body-sm" className="fair-muted fair-code">
+					<span className="fair-code" title={ item.url }>
+						{ shortUrl( item.url ) }
+					</span>
+					<Text
+						variant="body-sm"
+						className="fair-muted fair-code"
+						title={ item.target }
+					>
 						{ `→ ${ shortUrl( item.target ) }` }
 					</Text>
 				</Stack>
@@ -481,6 +487,8 @@ export function TracePanel( {
 							filters: [],
 							layout: { density: 'balanced' },
 						} }
+						// Request, status code and who sent it always stay.
+						hideWhenNarrow={ [ 'context', 'time' ] }
 						getItemId={ ( item ) => item.id }
 						onClickItem={ setOpen }
 						actions={ [

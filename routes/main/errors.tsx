@@ -266,7 +266,9 @@ export function ErrorList( {
 						canRedirect( item ) ? () => open( [ item ] ) : undefined
 					}
 				>
-					<span className="fair-code">{ item.url }</span>
+					<span className="fair-code" title={ item.url }>
+						{ item.url }
+					</span>
 				</RowTitle>
 			),
 		},
@@ -297,7 +299,9 @@ export function ErrorList( {
 			enableGlobalSearch: true,
 			render: ( { item } ) =>
 				item.referrer ? (
-					<span className="fair-code">{ item.referrer }</span>
+					<span className="fair-code" title={ item.referrer }>
+						{ item.referrer }
+					</span>
 				) : (
 					<span className="fair-muted">–</span>
 				),
@@ -393,6 +397,8 @@ export function ErrorList( {
 						fields={ fields }
 						actions={ actions }
 						defaultView={ VIEW }
+						// URL, hits and status always stay.
+						hideWhenNarrow={ [ 'referrer', 'last_seen' ] }
 						getItemId={ ( item ) => String( item.id ) }
 						emptyTitle={ __( 'No 404 errors', 'fair-redirect' ) }
 						emptyDescription={ __(

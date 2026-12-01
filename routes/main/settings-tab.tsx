@@ -36,6 +36,7 @@ import {
 	assignableRoles,
 	checkPrefix,
 	countChanges,
+	errorLabels,
 	formErrors,
 	isForbidden,
 	loadSettings,
@@ -94,6 +95,12 @@ export function useSettingsForm( onChanged: () => void ) {
 		errors.short_prefix ??= refused.message;
 	}
 	const invalid = Object.keys( errors ).length > 0;
+	// The save bar names the first setting with an error, as the tab shows it.
+	const labels = errorLabels();
+	const invalidLabel =
+		( Object.keys( labels ) as ( keyof typeof labels )[] )
+			.filter( ( key ) => errors[ key ] )
+			.map( ( key ) => labels[ key ] )[ 0 ] ?? '';
 
 	// A new short link prefix moves every short link (#106): asked first, with the number of links and
 	// whether the old URLs keep working through a redirect.
@@ -279,6 +286,7 @@ export function useSettingsForm( onChanged: () => void ) {
 		checkError,
 		errors,
 		invalid,
+		invalidLabel,
 		changes: countChanges( saved, draft ),
 		discard: () => {
 			setDraft( saved );
@@ -658,7 +666,7 @@ export function SettingsTab( {
 					) }
 					{ number(
 						'log_days',
-						__( 'Keep entries for (days)', 'fair-redirect' ),
+						errorLabels().log_days,
 						__(
 							'Entries not seen for this long are removed every day.',
 							'fair-redirect'
@@ -666,7 +674,7 @@ export function SettingsTab( {
 					) }
 					{ number(
 						'log_max',
-						__( 'Entries at most', 'fair-redirect' ),
+						errorLabels().log_max,
 						__(
 							'The oldest entries above this number are removed every day.',
 							'fair-redirect'
@@ -706,7 +714,7 @@ export function SettingsTab( {
 					) }
 				>
 					<SettingRow
-						label={ __( 'Prefix', 'fair-redirect' ) }
+						label={ errorLabels().short_prefix }
 						description={ sprintf(
 							/* translators: %s: example URL */
 							__(
@@ -718,7 +726,7 @@ export function SettingsTab( {
 						error={ errors.short_prefix }
 						control={
 							<InputControl
-								label={ __( 'Prefix', 'fair-redirect' ) }
+								label={ errorLabels().short_prefix }
 								hideLabelFromVision
 								aria-invalid={ !! errors.short_prefix }
 								value={ draft.short_prefix }
@@ -788,7 +796,7 @@ export function SettingsTab( {
 					) }
 					{ number(
 						'stats_days',
-						__( 'Keep statistics for (days)', 'fair-redirect' ),
+						errorLabels().stats_days,
 						__(
 							'Older days are removed every day. The total per redirect stays.',
 							'fair-redirect'

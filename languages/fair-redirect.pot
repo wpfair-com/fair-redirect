@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-27T12:50:01+00:00\n"
+"POT-Creation-Date: 2026-12-01T07:19:07+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 
@@ -1131,6 +1131,11 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "No unsaved changes."
+msgstr ""
+
+#. translators: %s: label of the setting with an error, such as "Items per page"
+#, js-format
+msgid "Fix “%s” to save your changes."
 msgstr ""
 
 msgid "Saving…"
@@ -2458,6 +2463,18 @@ msgstr ""
 msgid "Use lowercase letters, digits, hyphens and underscores, starting with a letter or digit."
 msgstr ""
 
+msgid "Keep entries for (days)"
+msgstr ""
+
+msgid "Entries at most"
+msgstr ""
+
+msgid "Prefix"
+msgstr ""
+
+msgid "Keep statistics for (days)"
+msgstr ""
+
 msgid "is"
 msgstr ""
 
@@ -3521,13 +3538,7 @@ msgstr ""
 msgid "Search engines and scripts also cause 404s; most sites leave them out."
 msgstr ""
 
-msgid "Keep entries for (days)"
-msgstr ""
-
 msgid "Entries not seen for this long are removed every day."
-msgstr ""
-
-msgid "Entries at most"
 msgstr ""
 
 msgid "The oldest entries above this number are removed every day."
@@ -3540,9 +3551,6 @@ msgid "One path per line. A path also covers everything below it; * stands for a
 msgstr ""
 
 msgid "Links like example.com/go/partner that count every click."
-msgstr ""
-
-msgid "Prefix"
 msgstr ""
 
 #. translators: %s: example URL
@@ -3569,9 +3577,6 @@ msgid "Count hits"
 msgstr ""
 
 msgid "Counts how often each redirect and short link is used."
-msgstr ""
-
-msgid "Keep statistics for (days)"
 msgstr ""
 
 msgid "Older days are removed every day. The total per redirect stays."

@@ -66,6 +66,12 @@ body:has(.fair-plugin),
 	> p {
 		color: var(--fair-head-muted);
 	}
+
+	// Title row as high as a default button, so a tab with header actions does not make the header taller
+	// than one without (#196); the package gives it only --wpds-dimension-size-md.
+	> :first-child {
+		min-block-size: var(--wpds-dimension-size-lg);
+	}
 }
 
 // The rounded boot panel is white; keep its top strip dark so no light seam shows at the header corners.
@@ -105,15 +111,14 @@ body:has(.fair-plugin),
 		}
 	}
 
-	// The bold active tab changes the list width; without this the overflow mask would stay on.
 	// The moving indicator briefly overflows the list on a tab change; with classic scrollbars
 	// (macOS with a mouse) Chrome then shows a scrollbar that makes the band taller until the next
-	// repaint. The list still scrolls on narrow screens, just without a visible scrollbar.
+	// repaint. The list still scrolls on narrow screens, without a visible scrollbar; the fade of
+	// @wordpress/ui at the cut edge says that more tabs follow (#194).
 	[role="tablist"] {
 		min-width: 0;
 		overflow-y: hidden;
 		scrollbar-width: none;
-		mask-image: none;
 	}
 
 	// Tab indicator: a 3 px accent line instead of the thin neutral one.

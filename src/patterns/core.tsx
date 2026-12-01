@@ -248,24 +248,28 @@ export function PluginPage( {
 }
 
 /**
- * Footer for settings tabs. Counts unsaved changes; both buttons are inactive at 0.
+ * Footer for settings tabs. Counts unsaved changes; both buttons are inactive at 0. While a setting has an
+ * error, the bar names it instead of the count and Save waits, so a greyed button is never left unexplained.
  */
 export function SaveBar( {
 	changes,
 	onSave,
 	onDiscard,
 	saveDisabled = false,
+	invalid = '',
 	saving = false,
 }: {
 	changes: number;
 	onSave: () => void;
 	onDiscard: () => void;
-	/** For example while a setting has an error. */
+	/** Save waits for a reason the tab already shows, such as a running import. */
 	saveDisabled?: boolean;
+	/** Label of the first setting with an error, as the form shows it; blocks Save. */
+	invalid?: string;
 	/** While the request runs: Save shows progress, both buttons wait. */
 	saving?: boolean;
 } ) {
-	const text = changes
+	let text: string = changes
 		? sprintf(
 				/* translators: %d: number of unsaved changes */
 				_n(
@@ -277,6 +281,13 @@ export function SaveBar( {
 				changes
 			)
 		: __( 'No unsaved changes.', 'fair-redirect' );
+	if ( invalid ) {
+		text = sprintf(
+			/* translators: %s: label of the setting with an error, such as "Items per page" */
+			__( 'Fix “%s” to save your changes.', 'fair-redirect' ),
+			invalid
+		);
+	}
 	return (
 		<Stack
 			direction="row"
@@ -288,7 +299,9 @@ export function SaveBar( {
 			<Text
 				render={ <span role="status" /> }
 				variant="body-sm"
-				className={ changes ? 'fair-savebar__dirty' : 'fair-muted' }
+				className={
+					changes || invalid ? 'fair-savebar__dirty' : 'fair-muted'
+				}
 			>
 				{ text }
 			</Text>
@@ -302,7 +315,9 @@ export function SaveBar( {
 					{ __( 'Discard changes', 'fair-redirect' ) }
 				</Button>
 				<Button
-					disabled={ ! changes || saveDisabled || saving }
+					disabled={
+						! changes || saveDisabled || !! invalid || saving
+					}
 					loading={ saving }
 					loadingAnnouncement={ __( 'Saving…', 'fair-redirect' ) }
 					onClick={ onSave }
@@ -558,7 +573,7 @@ export function SettingsGroup( {
 }
 
 /** From this many SettingsGroups on one tab, PluginPage shows a contents list next to them. */
-export const SETTINGS_NAV_MIN = 5;
+const SETTINGS_NAV_MIN = 5;
 
 type Group = { id: string; title: string };
 
