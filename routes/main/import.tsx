@@ -37,6 +37,59 @@ import { MATCH_TYPES, runDate } from './labels';
 import { filterNextList } from './redirects';
 import { StillActiveNotice } from './still-active';
 
+/**
+ * The spreadsheet row of every record `parseCsv()` keeps (#183): records counted from 1 like the rows of Excel or
+ * Numbers, blank lines included, which `parseCsv()` drops; a quoted cell with line breaks is one record, one row.
+ * Follows the rules of `parseCsv()` (byte order mark, CRLF, LF or CR, doubled quotes), which has no positions.
+ *
+ * @param input CSV text.
+ */
+export function recordRows( input: string ): number[] {
+	const text = input.replace( /^\uFEFF/, '' );
+	const kept: number[] = [];
+	let record = 1;
+	let cells = 0;
+	let cell = '';
+	let quoted = false;
+	let hadQuote = false;
+	const end = () => {
+		if ( cells > 0 || hadQuote || cell.trim() !== '' ) {
+			kept.push( record );
+		}
+		record++;
+		cells = 0;
+		cell = '';
+		hadQuote = false;
+	};
+	for ( let i = 0; i < text.length; i++ ) {
+		const char = text[ i ];
+		if ( quoted ) {
+			if ( char === '"' && text[ i + 1 ] === '"' ) {
+				i++;
+			} else if ( char === '"' ) {
+				quoted = false;
+			}
+		} else if ( char === '"' ) {
+			quoted = true;
+			hadQuote = true;
+		} else if ( char === ',' ) {
+			cells++;
+			cell = '';
+		} else if ( char === '\n' || char === '\r' ) {
+			if ( char === '\r' && text[ i + 1 ] === '\n' ) {
+				i++;
+			}
+			end();
+		} else {
+			cell += char;
+		}
+	}
+	if ( cell !== '' || cells > 0 || hadQuote ) {
+		end();
+	}
+	return kept;
+}
+
 /** CSV text to rows keyed by the column names of our export; a file without them maps source, target, code. */
 export function csvRows(
 	text: string
@@ -67,6 +120,7 @@ export function csvRows(
 	const named = header.includes( 'source' );
 	const columns = named ? header : [ 'source', 'target', 'status_code' ];
 	const body = named ? parsed.rows.slice( 1 ) : parsed.rows;
+	const rows = recordRows( text ).slice( named ? 1 : 0 );
 	return {
 		ok: true,
 		rows: body.map( ( cells, index ) => ( {
@@ -78,7 +132,7 @@ export function csvRows(
 				] )
 			),
 			// The row in a spreadsheet (the header is row 1), so a skipped row can be found (#183).
-			_row: String( index + ( named ? 2 : 1 ) ),
+			_row: String( rows[ index ] ?? index + ( named ? 2 : 1 ) ),
 		} ) ),
 	};
 }
@@ -878,9 +932,14 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 	const [ undo, setUndo ] = useState( false );
 	// Earlier file imports that still have rows, so Undo import is there after a reload too (#183).
 	const [ runs, setRuns ] = useState< FileRun[] >( [] );
+	// A failed request is not an empty history: it says so, with Retry, instead of hiding Undo.
+	const [ runsError, setRunsError ] = useState( '' );
 	const [ undoRun, setUndoRun ] = useState< FileRun | null >( null );
 	const loadRuns = () => {
-		api.fileRuns().then( setRuns, () => {} );
+		setRunsError( '' );
+		api.fileRuns().then( setRuns, ( e ) =>
+			setRunsError( errorMessage( e ) )
+		);
 	};
 	useEffect( loadRuns, [] );
 	const earlier = runs.filter( ( r ) => r.run !== done?.run );
@@ -1199,6 +1258,16 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 							</Button>
 						</Stack>
 					</Stack>
+				) }
+				{ runsError && ! check && (
+					<ErrorNotice
+						title={ __(
+							'The earlier file imports could not be loaded.',
+							'fair-redirect'
+						) }
+						message={ runsError }
+						onRetry={ loadRuns }
+					/>
 				) }
 				{ earlier.length > 0 && ! check && (
 					// lg between the runs, so the buttons of one do not run into the date of the next on phones.

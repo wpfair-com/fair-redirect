@@ -105,6 +105,8 @@ let onlyRedirectLinks = false;
 let protectedLink = false;
 // File import (#112): the second batch fails once; the runs the import batches sent.
 let failSecondBatch = false;
+// The list of earlier file imports fails once, as on a dropped connection (#183).
+let failRuns = false;
 let runsSent: string[] = [];
 // /wp/v2/settings answers 403, as for a user without manage_options.
 let settingsDenied = false;
@@ -266,6 +268,13 @@ const handler = async ( options: APIFetchOptions ) => {
 	if ( path.startsWith( '/fair-redirect/v1/import/file' ) ) {
 		// The latest file imports that still have rows (#183).
 		if ( ! method || method === 'GET' ) {
+			if ( failRuns ) {
+				failRuns = false;
+				throw {
+					code: 'fetch_error',
+					message: 'You are probably offline.',
+				};
+			}
 			const runs = [
 				...new Set(
 					redirects
@@ -762,6 +771,7 @@ beforeEach( () => {
 	linkSteps = 0;
 	onlyRedirectLinks = false;
 	failSecondBatch = false;
+	failRuns = false;
 	runsSent = [];
 	protectedLink = false;
 	systemInfoFails = false;
@@ -3231,6 +3241,38 @@ test( 'status codes and the query string are explained in plain words (#183)', a
 	expect( drawer.textContent ).toContain( 'Exact URL' );
 } );
 
+test( 'earlier file imports that cannot be loaded say so with Retry (#183)', async () => {
+	redirects = [
+		row( {
+			id: 62,
+			source: '/from-before',
+			origin: 'import-file:20261111102000-ab12',
+		} ),
+	];
+	failRuns = true;
+	try {
+		open( 'tools' );
+		expect(
+			await screen.findByText(
+				'The earlier file imports could not be loaded.'
+			)
+		).toBeTruthy();
+		expect( screen.getByText( 'You are probably offline.' ) ).toBeTruthy();
+		expect( screen.queryByText( 'Earlier file imports' ) ).toBeNull();
+		fireEvent.click( screen.getByRole( 'button', { name: 'Try again' } ) );
+		expect(
+			await screen.findByText( 'Earlier file imports' )
+		).toBeTruthy();
+		expect(
+			screen.queryByText(
+				'The earlier file imports could not be loaded.'
+			)
+		).toBeNull();
+	} finally {
+		failRuns = false;
+	}
+} );
+
 test( 'an earlier file import keeps Undo import after a reload (#183)', async () => {
 	redirects = [
 		row( {} ),
@@ -3275,6 +3317,17 @@ test( 'skipped CSV rows name their row in the spreadsheet (#183)', () => {
 	// Without a header the first line is row 1.
 	const plain = csvRows( '/a,/b,301\n' );
 	expect( plain.ok && plain.rows[ 0 ]._row ).toBe( '1' );
+	// Blank lines are rows in a spreadsheet too, leading and between records; a quoted cell with line breaks
+	// is one row (Codex pass 1).
+	const gaps = csvRows(
+		'\nsource,target,note\r\n/a,/b,x\n\n   \n,/c,"two\nlines"\n/d,/e,\n'
+	);
+	expect( gaps.ok && gaps.rows.map( ( r ) => r._row ) ).toEqual( [
+		'3',
+		'6',
+		'7',
+	] );
+	expect( gaps.ok && gaps.rows[ 1 ].note ).toBe( 'two\nlines' );
 	expect( exampleLabel( { source: '/x', reason: 'r', row: 4 } ) ).toBe(
 		'Row 4: /x'
 	);
