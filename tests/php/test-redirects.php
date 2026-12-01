@@ -41,6 +41,12 @@ class Test_Redirects extends WP_UnitTestCase {
 		Redirect_Store::rebuild();
 	}
 
+	public function tear_down(): void {
+		// A test that failed inside a deferred run must not leave the next one deferred.
+		Redirect_Store::resume();
+		parent::tear_down();
+	}
+
 	/**
 	 * Adds a redirect or fails the test.
 	 *
@@ -691,6 +697,83 @@ class Test_Redirects extends WP_UnitTestCase {
 		$before = $wpdb->num_queries;
 		Matcher::find( '/pattern/x', $this->context() );
 		$this->assertSame( 2, $wpdb->num_queries - $before );
+	}
+
+	public function test_a_deferred_run_that_ends_before_resume_leaves_no_redirect_outside_the_cache(): void {
+		global $wpdb;
+		$this->add( array( 'source' => '/before' ) );
+		// An import batch that writes and then dies before resume() (#220).
+		Redirect_Store::defer();
+		$id = $this->add( array( 'source' => '/imported' ) );
+		$this->add(
+			array(
+				'source'     => '/imp/*',
+				'match_type' => 'wildcard',
+			)
+		);
+		$cache = get_option( Redirect_Store::CACHE );
+		$this->assertArrayHasKey( 'stale', $cache, 'The first deferred write marks the cache stale.' );
+		$this->assertStringNotContainsString( substr( Redirect_Store::source_hash( Redirect_Store::get( $id ) ), 0, 8 ), (string) $cache['filter'] );
+		// The next request: the exact redirect is found in the table, although the filter lacks it.
+		$this->assertSame( home_url( '/new' ), Matcher::find( '/imported', $this->context() )['url'] ?? null );
+		$before = $wpdb->num_queries;
+		Matcher::find( '/nothing', $this->context() );
+		$this->assertSame( 1, $wpdb->num_queries - $before, 'While marked, a page view asks the table once.' );
+
+		// A retry finds only existing items and writes nothing; its resume() still rebuilds.
+		Redirect_Store::defer();
+		$this->assertInstanceOf(
+			WP_Error::class,
+			Redirect_Store::insert(
+				array(
+					'source' => '/imported',
+					'target' => '/new',
+				)
+			)
+		);
+		Redirect_Store::resume();
+		$this->assertArrayNotHasKey( 'stale', get_option( Redirect_Store::CACHE ) );
+		$this->assertNotNull( Matcher::find( '/imp/x', $this->context() ) );
+		$this->assertNotNull( Matcher::find( '/imported', $this->context() ) );
+		$before = $wpdb->num_queries;
+		Matcher::find( '/nothing', $this->context() );
+		$this->assertSame( 0, $wpdb->num_queries - $before, 'The rebuilt cache costs no query again.' );
+	}
+
+	public function test_a_stale_mark_left_behind_is_rebuilt_after_a_minute(): void {
+		Redirect_Store::defer();
+		$this->add(
+			array(
+				'source'     => '/imp/*',
+				'match_type' => 'wildcard',
+			)
+		);
+		// A fresh mark: the run may still be writing, so the front end does not rebuild yet.
+		$this->assertNull( Matcher::find( '/imp/x', $this->context() ) );
+		// The run died a minute ago, without a shutdown handler (a killed process).
+		$cache          = get_option( Redirect_Store::CACHE );
+		$cache['stale'] = time() - Redirect_Store::STALE_AFTER - 1;
+		update_option( Redirect_Store::CACHE, $cache );
+		$this->assertNotNull( Matcher::find( '/imp/x', $this->context() ) );
+		$this->assertArrayNotHasKey( 'stale', get_option( Redirect_Store::CACHE ) );
+		Redirect_Store::resume();
+	}
+
+	public function test_the_shutdown_handler_finishes_a_deferred_run(): void {
+		Redirect_Store::defer();
+		$this->add(
+			array(
+				'source'     => '/imp/*',
+				'match_type' => 'wildcard',
+			)
+		);
+		// A fatal error or the time limit ends the request before resume().
+		Redirect_Store::shutdown();
+		$this->assertArrayNotHasKey( 'stale', get_option( Redirect_Store::CACHE ) );
+		$this->assertNotNull( Matcher::find( '/imp/x', $this->context() ) );
+		// The run is over: the next write rebuilds right away.
+		$this->add( array( 'source' => '/after' ) );
+		$this->assertSame( 1, get_option( Redirect_Store::CACHE )['exact'] );
 	}
 
 	public function test_the_options_a_page_view_reads_cost_no_query(): void {

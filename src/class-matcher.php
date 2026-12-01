@@ -33,10 +33,12 @@ class Matcher {
 		$cache   = Redirect_Store::cache();
 		$now     = gmdate( 'Y-m-d H:i:s' );
 
-		if ( $cache['exact'] > 0 ) {
+		// A cache marked stale may miss redirects a deferred run wrote (#220); the table answers for them.
+		$stale = isset( $cache['stale'] );
+		if ( $cache['exact'] > 0 || $stale ) {
 			$hashes = Path::candidates( $request['path'] );
 			// Most page views have no redirect; the filter answers that without a query.
-			$rows = null === $cache['filter'] || self::in_filter( $cache['filter'], $hashes ) ? Redirect_Store::find_exact( $hashes ) : array();
+			$rows = $stale || null === $cache['filter'] || self::in_filter( $cache['filter'], $hashes ) ? Redirect_Store::find_exact( $hashes ) : array();
 			foreach ( $rows as $row ) {
 				if ( in_array( $row['id'], $skip, true ) ) {
 					continue;

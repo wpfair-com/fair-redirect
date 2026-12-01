@@ -39,6 +39,12 @@ class Redirect_Store {
 	 */
 	const FILTER_MAX = 10000;
 
+	/**
+	 * Seconds after which a cache marked stale by a deferred write is rebuilt on read (#220): a run that
+	 * still writes marks it again every half of this, so only a run that ended before resume() leaves it.
+	 */
+	const STALE_AFTER = 60;
+
 	/** Cache size up to which it is autoloaded; a larger cache is read only where the matcher runs. */
 	const AUTOLOAD_MAX = 102400;
 
@@ -55,6 +61,20 @@ class Redirect_Store {
 	 * @var bool
 	 */
 	private static bool $dirty = false;
+
+	/**
+	 * When this request last marked the cache stale (#220); 0 before its first deferred write.
+	 *
+	 * @var int
+	 */
+	private static int $marked = 0;
+
+	/**
+	 * Whether the shutdown handler that finishes a deferred run is registered.
+	 *
+	 * @var bool
+	 */
+	private static bool $shutdown = false;
 
 	/**
 	 * Name of the table.
@@ -906,7 +926,8 @@ class Redirect_Store {
 	 */
 	public static function cache(): array {
 		$cache = get_option( self::CACHE, null );
-		if ( ! is_array( $cache ) || self::CACHE_VERSION !== ( $cache['v'] ?? 0 ) ) {
+		// A stale mark older than STALE_AFTER was left by a run that ended before resume() (#220).
+		if ( ! is_array( $cache ) || self::CACHE_VERSION !== ( $cache['v'] ?? 0 ) || ( $cache['stale'] ?? PHP_INT_MAX ) < time() - self::STALE_AFTER ) {
 			$cache = self::rebuild();
 		}
 		return $cache;
@@ -967,16 +988,47 @@ class Redirect_Store {
 	public static function defer(): void {
 		self::$deferred = true;
 		self::$dirty    = false;
+		self::$marked   = 0;
 	}
 
 	/**
-	 * Ends defer() and rebuilds the cache once, if anything was written meanwhile.
+	 * Ends defer() and rebuilds the cache once, if anything was written meanwhile or an earlier run that
+	 * ended before its resume() left the cache marked stale (a retry that finds only existing items, #220).
 	 */
 	public static function resume(): void {
 		self::$deferred = false;
-		if ( self::$dirty ) {
+		$cache          = get_option( self::CACHE, null );
+		if ( self::$dirty || ( is_array( $cache ) && isset( $cache['stale'] ) ) ) {
 			self::$dirty = false;
 			self::changed();
+		}
+	}
+
+	/**
+	 * Finishes a deferred run when the request ends before resume(): a fatal error or the time limit (#220).
+	 * A killed process runs no shutdown handler; for it the stale mark remains.
+	 */
+	public static function shutdown(): void {
+		if ( self::$deferred && self::$dirty ) {
+			self::resume();
+		}
+	}
+
+	/**
+	 * Marks the cache stale before a deferred run relies on resume() (#220). While marked, Matcher::find()
+	 * asks the table for exact redirects, and cache() rebuilds a mark older than STALE_AFTER. A missing cache
+	 * needs no mark: the next read builds it.
+	 */
+	private static function mark_stale(): void {
+		self::$marked = time();
+		$cache        = get_option( self::CACHE, null );
+		if ( is_array( $cache ) ) {
+			$cache['stale'] = self::$marked;
+			update_option( self::CACHE, $cache );
+		}
+		if ( ! self::$shutdown ) {
+			self::$shutdown = true;
+			register_shutdown_function( array( self::class, 'shutdown' ) );
 		}
 	}
 
@@ -986,6 +1038,10 @@ class Redirect_Store {
 	private static function changed(): void {
 		if ( self::$deferred ) {
 			self::$dirty = true;
+			// The first write of the run, and again while it runs, so a rebuild elsewhere cannot clear it for good.
+			if ( time() - self::$marked >= self::STALE_AFTER / 2 ) {
+				self::mark_stale();
+			}
 			return;
 		}
 		self::rebuild();
