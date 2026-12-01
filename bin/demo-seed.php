@@ -124,6 +124,17 @@ Redirect_Store::insert(
 		),
 	)
 );
+// A campaign with an end date: the list names it under the source (#183), like the condition of /menu.
+Redirect_Store::insert(
+	array(
+		'source'      => '/advent-calendar',
+		'target'      => '/shop/',
+		'status_code' => 302,
+		'group_name'  => 'Campaigns',
+		'starts_at'   => gmdate( 'Y-m-d H:i:s', time() - 3 * DAY_IN_SECONDS ),
+		'ends_at'     => gmdate( 'Y-m-d 23:59:00', time() + 24 * DAY_IN_SECONDS ),
+	)
+);
 foreach ( array(
 	array( 'beans', 'https://shop.northwind.example/beans?utm_source=go', 'Shop' ),
 	array( 'newsletter', 'https://northwind.example/newsletter/', 'Marketing' ),

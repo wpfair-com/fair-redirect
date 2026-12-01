@@ -33,10 +33,14 @@ const linksHint = ( data: OverviewData ) => {
 		: __( 'The weekly scan is off', 'fair-redirect' );
 };
 
-/** The first-visit tour (#139, #160; design.md: 3 to 5 steps, once per user): the four main functions and Statistics. */
+/**
+ * The first-visit tour (#139, #160; design.md: 3 to 5 steps, once per user): the four main functions and Statistics.
+ * The four functions point at their card, so the step sits below the cards instead of over them, as it did from the
+ * tabs (#183); each card links to its tab. Statistics has no card and points at its tab, after the cards are known.
+ */
 export const tourSteps = (): TourStep[] => [
 	{
-		target: '.fair-plugin__tab--redirects',
+		target: '.fair-stat-link[href*="tab=redirects"]',
 		title: __( 'Redirects', 'fair-redirect' ),
 		description: __(
 			'Send an old URL to a new one. When a post or page gets a new URL, Fair Redirect adds the redirect itself.',
@@ -44,7 +48,7 @@ export const tourSteps = (): TourStep[] => [
 		),
 	},
 	{
-		target: '.fair-plugin__tab--errors',
+		target: '.fair-stat-link[href*="tab=errors"]',
 		title: __( '404 errors', 'fair-redirect' ),
 		description: __(
 			'Addresses visitors asked for but did not find, counted per URL. Send each one to the right page in its row.',
@@ -52,7 +56,7 @@ export const tourSteps = (): TourStep[] => [
 		),
 	},
 	{
-		target: '.fair-plugin__tab--broken-links',
+		target: '.fair-stat-link[href*="tab=broken-links"]',
 		title: __( 'Broken links', 'fair-redirect' ),
 		description: __(
 			'Links in your posts and pages that lead nowhere. Scan now or weekly. Each entry opens the post with the link.',
@@ -60,7 +64,7 @@ export const tourSteps = (): TourStep[] => [
 		),
 	},
 	{
-		target: '.fair-plugin__tab--links',
+		target: '.fair-stat-link[href*="tab=links"]',
 		title: __( 'Short links', 'fair-redirect' ),
 		description: __(
 			'Short links like example.com/go/offer that are easy to share. Fair Redirect counts every click on them.',

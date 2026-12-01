@@ -6,7 +6,7 @@
  * that takes over the old URL. Changing the URL back removes it.
  *
  * Trashing or deleting published content leaves a notice with one action each: redirect the URL, or
- * answer 410 Gone.
+ * answer 410 Gone. Its old URLs then answer 404 too, not a redirect to the hidden post.
  *
  * @package Fair\Redirect
  */
@@ -65,6 +65,7 @@ class Auto_Redirects {
 		add_action( 'edited_term', array( self::class, 'after_term' ), 10, 3 );
 		add_action( 'wp_trash_post', array( self::class, 'removed_post' ) );
 		add_action( 'before_delete_post', array( self::class, 'removed_post' ) );
+		add_filter( 'old_slug_redirect_post_id', array( self::class, 'old_slug_target' ) );
 		add_action( 'admin_notices', array( self::class, 'notices' ) );
 		add_action( 'admin_post_fair_redirect_gone', array( self::class, 'mark_gone' ) );
 		add_action( 'admin_post_fair_redirect_undo', array( self::class, 'undo' ) );
@@ -361,6 +362,28 @@ class Auto_Redirects {
 			)
 		);
 		return is_int( $result ) ? $result : 0;
+	}
+
+	/**
+	 * Keeps WordPress from redirecting an old slug to a post nobody can see (#183). WordPress keeps the old slug
+	 * of a renamed post in `_wp_old_slug` and redirects from it (wp_old_slug_redirect()) whatever the post's
+	 * status; for a post in the trash, or a draft for a visitor, that leads to `/?p=123`, which ends in a 404
+	 * itself. The old URL answers 404 at once instead, like the post's last URL. The slug stays, so the
+	 * redirect works again when the post is restored or published again.
+	 *
+	 * @param int $post_id Post WordPress found by the old slug.
+	 */
+	public static function old_slug_target( $post_id ): int {
+		$post_id = (int) $post_id;
+		$status  = $post_id ? get_post_status( $post_id ) : false;
+		if ( ! $status ) {
+			return $post_id;
+		}
+		// The trash is never shown, not even to its author; a draft or private post only to those who may read it.
+		if ( 'trash' === $status || ( ! is_post_status_viewable( $status ) && ! current_user_can( 'read_post', $post_id ) ) ) {
+			return 0;
+		}
+		return $post_id;
 	}
 
 	/**

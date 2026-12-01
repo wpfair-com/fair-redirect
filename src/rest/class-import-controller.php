@@ -10,6 +10,7 @@ namespace Fair\Redirect\Rest;
 
 use Fair\Redirect\Import\Exporter;
 use Fair\Redirect\Import\Importer;
+use Fair\Redirect\Redirect_Store;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -69,6 +70,12 @@ class Import_Controller extends Controller {
 			$this->namespace,
 			'/import/file',
 			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					// The latest file imports that still have rows, for Undo after a reload (#183).
+					'callback'            => static fn() => rest_ensure_response( array( 'runs' => Redirect_Store::file_runs( 5 ) ) ),
+					'permission_callback' => $permission,
+				),
 				array(
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'file' ),

@@ -324,11 +324,6 @@ msgstr "%1$s (меню %2$s)"
 msgid "Block %1$s, field %2$s"
 msgstr "Блок %1$s, поле %2$s"
 
-#. translators: %s: name of an ACF field
-#, php-format
-msgid "Field %s"
-msgstr "Поле %s"
-
 #. translators: 1: plugin name, 2: number of redirects
 #, php-format
 msgid "%1$s: %2$s redirect"
@@ -1252,6 +1247,7 @@ msgid "Navigate to item"
 msgstr "Перейти к элементу"
 
 #. translators: %d: The row number in the grid
+#. translators: %d: row of the CSV file
 #, js-format
 msgid "Row %d"
 msgstr "Ряд %d"
@@ -1847,9 +1843,6 @@ msgstr "Последний раз"
 msgid "First seen"
 msgstr "Первый раз"
 
-msgid "Last referrer"
-msgstr "Последний источник перехода"
-
 msgid "Status"
 msgstr "Статус"
 
@@ -1960,9 +1953,6 @@ msgstr "Текст ссылки: %s"
 #, js-format
 msgid "Leads to %s"
 msgstr "Ведёт на %s"
-
-msgid "Answer"
-msgstr "Ответ"
 
 msgid "Found in"
 msgstr "Где найдена"
@@ -2316,14 +2306,8 @@ msgstr "По умолчанию (%d)"
 msgid "Default"
 msgstr "По умолчанию"
 
-msgid "Exact"
-msgstr "Точное"
-
 msgid "Only this URL, for example /old-page."
 msgstr "Только этот URL, например /old-page."
-
-msgid "Wildcard"
-msgstr "Маска (*)"
 
 msgid "A * stands for any text: /blog/* to /news/* keeps the rest of the URL."
 msgstr "* означает любой текст: /blog/* на /news/* сохраняет остаток URL."
@@ -2610,9 +2594,6 @@ msgstr "Путь этого сайта, например /new-page, или по�
 msgid "Hide from search engines"
 msgstr "Скрыть от поисковых систем"
 
-msgid "Sends noindex, nofollow, as search engines expect for sponsored links."
-msgstr "Отправляет noindex, nofollow, как ожидают поисковые системы для спонсорских ссылок."
-
 msgid "Note"
 msgstr "Примечание"
 
@@ -2624,9 +2605,6 @@ msgstr "Завершить после даты или числа кликов"
 
 msgid "Rotate between several targets"
 msgstr "Чередовать несколько целей"
-
-msgid "Show advanced options"
-msgstr "Показать дополнительные параметры"
 
 msgid "Query string"
 msgstr "Строка запроса"
@@ -3390,9 +3368,6 @@ msgstr "Браузеры"
 msgid "Countries"
 msgstr "Страны"
 
-msgid "Countries show once a country source is chosen under Settings, Conditions."
-msgstr "Страны появятся, когда в разделе «Настройки», «Условия» будет выбран источник страны."
-
 msgid "Where visitors came from"
 msgstr "Откуда пришли посетители"
 
@@ -3509,9 +3484,6 @@ msgstr "Что могут считывать условия перенаправ
 msgid "Country source"
 msgstr "Источник страны"
 
-msgid "Where the country condition reads the visitor’s country. Choose only what your host or CDN sets on every request: a visitor can send any other header."
-msgstr "Откуда условие страны берёт страну посетителя. Выбирайте только то, что ваш хостинг или CDN устанавливает в каждом запросе: любой другой заголовок посетитель может отправить сам."
-
 #. translators: %s: names of hosts or CDNs, separated by commas
 #, js-format
 msgid "Found on this request: %s."
@@ -3565,9 +3537,6 @@ msgstr "Показывает, какая страница ссылается н�
 msgid "Keep the browser name"
 msgstr "Сохранять название браузера"
 
-msgid "Stores the user agent of the last visit. Off keeps less data."
-msgstr "Сохраняет user agent последнего посещения. В выключенном состоянии хранится меньше данных."
-
 msgid "Log bots too"
 msgstr "Записывать и ботов"
 
@@ -3602,9 +3571,6 @@ msgstr "Префикс"
 #, js-format
 msgid "Short links start with %s. Changing it moves every short link."
 msgstr "Короткие ссылки начинаются с %s. Изменение переносит все короткие ссылки."
-
-msgid "307 lets you change the target later without search engines keeping the old one."
-msgstr "С 307 цель можно позже изменить, и поисковые системы не сохранят старую."
 
 msgid "Status code of short links"
 msgstr "Код состояния коротких ссылок"
@@ -3758,3 +3724,123 @@ msgstr "Этому шаблону нужно слишком много шаго�
 #, js-format
 msgid "Fix “%s” to save your changes."
 msgstr "Исправьте «%s», чтобы сохранить изменения."
+
+msgid "The address of the page the visitor came from. Enter a part of it, for example facebook.com."
+msgstr "Адрес страницы, с которой пришёл посетитель. Введите его часть, например facebook.com."
+
+msgid "The name the browser or bot sends with each visit. Enter a part of it, for example Firefox or Googlebot."
+msgstr "Имя, которое браузер или бот отправляет при каждом посещении. Введите его часть, например Firefox или Googlebot."
+
+#. translators: %s: name of an ACF field
+#, php-format
+msgid "Custom field %s"
+msgstr "Произвольное поле %s"
+
+msgid "Last referring page"
+msgstr "Последняя ссылающаяся страница"
+
+msgid "Check result"
+msgstr "Результат проверки"
+
+msgid "The query string is the part of a URL after the ?, such as ?ref=news."
+msgstr "Строка запроса — это часть URL после ?, например ?ref=news."
+
+msgid "Permanent"
+msgstr "Постоянное"
+
+msgid "Gone"
+msgstr "Удалено"
+
+msgid "Legal reasons"
+msgstr "Юридические причины"
+
+msgid "Temporary"
+msgstr "Временное"
+
+msgid "Asks search engines not to list the short link or follow it (noindex, nofollow), as they expect for sponsored links."
+msgstr "Просит поисковые системы не показывать короткую ссылку и не переходить по ней (noindex, nofollow), как они ожидают для спонсорских ссылок."
+
+msgid "Each click goes to one of several targets, by share or in turn, for example to compare 2 offers."
+msgstr "Каждый клик ведёт на одну из нескольких целей, по доле или по очереди, например чтобы сравнить 2 предложения."
+
+msgid "Hide more options"
+msgstr "Скрыть дополнительные параметры"
+
+msgid "Show more options"
+msgstr "Показать дополнительные параметры"
+
+#. translators: %d: number of conditions of a redirect
+#, js-format
+msgid "%d condition"
+msgid_plural "%d conditions"
+msgstr[0] "%d условие"
+msgstr[1] "%d условия"
+msgstr[2] "%d условий"
+
+#. translators: %s: short date
+#, js-format
+msgid "Starts %s"
+msgstr "Начало %s"
+
+#. translators: %s: short date
+#, js-format
+msgid "Ends %s"
+msgstr "Окончание %s"
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "Ends after %s click"
+msgid_plural "Ends after %s clicks"
+msgstr[0] "Закончится после %s клика"
+msgstr[1] "Закончится после %s кликов"
+msgstr[2] "Закончится после %s кликов"
+
+#. translators: %s: number of hits
+#, js-format
+msgid "Ends after %s hit"
+msgid_plural "Ends after %s hits"
+msgstr[0] "Закончится после %s обращения"
+msgstr[1] "Закончится после %s обращений"
+msgstr[2] "Закончится после %s обращений"
+
+#. translators: 1: row of the CSV file, 2: source of the skipped redirect
+#, js-format
+msgid "Row %1$d: %2$s"
+msgstr "Ряд %1$d: %2$s"
+
+msgid "Earlier file imports"
+msgstr "Предыдущие импорты из файла"
+
+#. translators: %s: date and time of the import
+#, js-format
+msgid "Undo the file import from %s?"
+msgstr "Отменить импорт из файла от %s?"
+
+#. translators: %s: number of short links
+#, js-format
+msgid "%s short link"
+msgid_plural "%s short links"
+msgstr[0] "%s короткая ссылка"
+msgstr[1] "%s короткие ссылки"
+msgstr[2] "%s коротких ссылок"
+
+msgid "Countries show once you choose where the country comes from under Settings, Conditions."
+msgstr "Страны появятся, когда вы выберете источник страны в разделе «Настройки», «Условия»."
+
+msgid "Where Fair Redirect learns the visitor’s country, for the country condition and the statistics. Choose only what your host or CDN sets on every request: a visitor can send any other header."
+msgstr "Откуда Fair Redirect узнаёт страну посетителя для условия по стране и для статистики. Выбирайте только то, что ваш хостинг или CDN устанавливает в каждом запросе: любой другой заголовок посетитель может отправить сам."
+
+msgid "Stores the browser name and version the last visitor sent (the user agent). Off keeps less data."
+msgstr "Сохраняет название и версию браузера, которые отправил последний посетитель (user agent). Если выключено, хранится меньше данных."
+
+msgid "307 is a temporary redirect: you can change the target later without search engines keeping the old one."
+msgstr "307 — временное перенаправление: цель можно изменить позже, и поисковые системы не сохранят старую."
+
+msgid "Exact URL"
+msgstr "Точный URL"
+
+msgid "Wildcard (*)"
+msgstr "Маска (*)"
+
+msgid "The earlier file imports could not be loaded."
+msgstr "Не удалось загрузить предыдущие импорты из файла."

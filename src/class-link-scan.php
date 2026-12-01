@@ -1349,6 +1349,6 @@ class Link_Scan {
 		$field = function_exists( 'acf_get_field' ) && '' !== $key ? acf_get_field( $key ) : null;
 		$name  = is_array( $field ) && ! empty( $field['label'] ) && $field['label'] !== $place ? $field['label'] . ' (' . $place . ')' : $place;
 		/* translators: %s: name of an ACF field */
-		return sprintf( __( 'Field %s', 'fair-redirect' ), $name );
+		return sprintf( __( 'Custom field %s', 'fair-redirect' ), $name );
 	}
 }

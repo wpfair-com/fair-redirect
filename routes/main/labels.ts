@@ -91,7 +91,8 @@ export const REDIRECT_CODES = CODES.filter(
 export const MATCH_TYPES = [
 	{
 		value: 'exact',
-		label: __( 'Exact', 'fair-redirect' ),
+		// Not "Exact" alone, which said little in quick add and the list (#183).
+		label: __( 'Exact URL', 'fair-redirect' ),
 		description: __(
 			'Only this URL, for example /old-page.',
 			'fair-redirect'
@@ -99,7 +100,7 @@ export const MATCH_TYPES = [
 	},
 	{
 		value: 'wildcard',
-		label: __( 'Wildcard', 'fair-redirect' ),
+		label: __( 'Wildcard (*)', 'fair-redirect' ),
 		description: __(
 			'A * stands for any text: /blog/* to /news/* keeps the rest of the URL.',
 			'fair-redirect'
@@ -142,26 +143,64 @@ export const QUERY_MODES = [
 	},
 ];
 
+/**
+ * Help of a query string choice: what a query string is, then what the choice does (#183).
+ *
+ * @param mode pass, ignore or exact.
+ */
+export const queryHelp = ( mode: string ): string =>
+	[
+		__(
+			'The query string is the part of a URL after the ?, such as ?ref=news.',
+			'fair-redirect'
+		),
+		QUERY_MODES.find( ( q ) => q.value === mode )?.description ?? '',
+	]
+		.filter( Boolean )
+		.join( ' ' );
+
+/** A plain word for each status code, after the number in the lists: "307" alone says little (#183). */
+export const codeWord = ( code: number ): string => {
+	if ( code === 301 || code === 308 ) {
+		return __( 'Permanent', 'fair-redirect' );
+	}
+	if ( code === 410 ) {
+		return __( 'Gone', 'fair-redirect' );
+	}
+	if ( code === 451 ) {
+		return __( 'Legal reasons', 'fair-redirect' );
+	}
+	return __( 'Temporary', 'fair-redirect' );
+};
+
 export const ORIGINS: Record< string, string > = {
 	manual: __( 'Manual', 'fair-redirect' ),
 	auto: __( 'Automatic', 'fair-redirect' ),
 	'import-file': __( 'File import', 'fair-redirect' ),
 };
 
+/** Date and time of a file import from its run, which starts with the UTC time (20261111102000-ab12); '' for another value. */
+export const runDate = ( run: string ): string => {
+	const time = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)-/.exec( run );
+	return time
+		? formatShortDate(
+				`${ time[ 1 ] }-${ time[ 2 ] }-${ time[ 3 ] } ${ time[ 4 ] }:${ time[ 5 ] }:${ time[ 6 ] }`,
+				true
+			)
+		: '';
+};
+
 /** Label of an origin: manual, auto, import-file, import-file:<run> or import:<source>. */
 export const originLabel = ( origin: string ): string => {
-	// One file import (#112): its run starts with the UTC time, 20261111102000-ab12.
-	const run = /^import-file:(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)-/.exec(
-		origin
-	);
-	if ( run ) {
+	// One file import (#112).
+	const date = origin.startsWith( 'import-file:' )
+		? runDate( origin.slice( 12 ) )
+		: '';
+	if ( date ) {
 		return sprintf(
 			/* translators: %s: date and time of the import */
 			__( 'File import, %s', 'fair-redirect' ),
-			formatShortDate(
-				`${ run[ 1 ] }-${ run[ 2 ] }-${ run[ 3 ] } ${ run[ 4 ] }:${ run[ 5 ] }:${ run[ 6 ] }`,
-				true
-			)
+			date
 		);
 	}
 	return (

@@ -649,7 +649,7 @@ function StatsView( {
 							) : (
 								<Text variant="body-sm" className="fair-muted">
 									{ __(
-										'Countries show once a country source is chosen under Settings, Conditions.',
+										'Countries show once you choose where the country comes from under Settings, Conditions.',
 										'fair-redirect'
 									) }
 								</Text>
