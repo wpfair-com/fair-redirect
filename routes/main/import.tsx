@@ -223,6 +223,33 @@ function Result( {
 	);
 }
 
+/** Clicks of the other plugin's statistics per import request at most (#207): about 3 seconds of work. */
+const CHUNK_HITS = 50000;
+
+/**
+ * The items of the next import request: up to 500, and only as many as bring at most CHUNK_HITS clicks
+ * along, so a large click log is taken over in several requests instead of one that runs into a timeout.
+ * An item with more clicks than that goes alone.
+ *
+ * @param items  The chosen items.
+ * @param offset Items already sent.
+ */
+export function importChunk< T extends { hits?: number } >(
+	items: T[],
+	offset: number
+): T[] {
+	let hits = 0;
+	let end = offset;
+	while ( end < items.length && end - offset < 500 ) {
+		hits += items[ end ].hits ?? 0;
+		if ( end > offset && hits > CHUNK_HITS ) {
+			break;
+		}
+		end++;
+	}
+	return items.slice( offset, end );
+}
+
 type Step = 'checking' | 'checked' | 'importing' | 'done' | 'error';
 
 /**
@@ -420,6 +447,7 @@ function ImportDialog( {
 	const [ check, setCheck ] = useState< BatchResult | null >( null );
 	const [ result, setResult ] = useState< BatchResult | null >( null );
 	const [ errors, setErrors ] = useState( 0 );
+	const [ clicks, setClicks ] = useState( 0 );
 	const [ leftOut, setLeftOut ] = useState( 0 );
 	const [ error, setError ] = useState( '' );
 
@@ -458,6 +486,7 @@ function ImportDialog( {
 			setCheck( null );
 			setResult( null );
 			setErrors( 0 );
+			setClicks( 0 );
 			runCheck();
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the dialog opens.
@@ -471,7 +500,7 @@ function ImportDialog( {
 				( p ) => p.item && keys.includes( p.key )
 			);
 			const totals = await runBatches( async ( offset ) => {
-				const chunk = chosen.slice( offset, offset + 500 );
+				const chunk = importChunk( chosen, offset );
 				const batch = chunk.length
 					? await api.importItems(
 							source.id,
@@ -487,6 +516,8 @@ function ImportDialog( {
 					total: chosen.length,
 				};
 			}, setProgress );
+			// Logged clicks of the other plugin that came along with the redirects (#207).
+			setClicks( totals.hits ?? 0 );
 			let logged = 0;
 			if ( source.errors ) {
 				const log = await runBatches(
@@ -521,6 +552,13 @@ function ImportDialog( {
 			setStep( 'error' );
 		}
 	};
+
+	// Clicks of the other plugin's statistics that the chosen items bring along (#207).
+	const chosenKeys = new Set( selection );
+	const chosenHits = preview.reduce(
+		( sum, p ) => sum + ( chosenKeys.has( p.key ) ? ( p.hits ?? 0 ) : 0 ),
+		0
+	);
 
 	const busy = step === 'checking' || step === 'importing';
 	const percent =
@@ -600,6 +638,20 @@ function ImportDialog( {
 												'fair-redirect'
 											) }
 								</Text>
+								{ chosenHits > 0 && (
+									<Text variant="body-md">
+										{ sprintf(
+											/* translators: %s: number of clicks */
+											_n(
+												'%s logged click comes along as statistics.',
+												'%s logged clicks come along as statistics.',
+												chosenHits,
+												'fair-redirect'
+											),
+											formatNumber( chosenHits )
+										) }
+									</Text>
+								) }
 								{ source.errors > 0 && (
 									<Text variant="body-md">
 										{ sprintf(
@@ -676,6 +728,18 @@ function ImportDialog( {
 											),
 											formatNumber( result.created )
 										) }
+										{ clicks > 0 &&
+											' ' +
+												sprintf(
+													/* translators: %s: number of clicks */
+													_n(
+														'%s logged click added to the statistics.',
+														'%s logged clicks added to the statistics.',
+														clicks,
+														'fair-redirect'
+													),
+													formatNumber( clicks )
+												) }
 										{ errors > 0 &&
 											' ' +
 												sprintf(

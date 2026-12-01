@@ -1,8 +1,8 @@
 <?php
 /**
  * Import from Pretty Links (#27): table `prli_links`, one short link per row; trashed links
- * (`deleted_at`) and pay links (`prettypay_link`) are left out. See docs/IMPORT-SOURCES.md, section
- * pretty-link.
+ * (`deleted_at`) and pay links (`prettypay_link`) are left out. The click log `prli_clicks` comes along as
+ * daily statistics of the imported links (#207). See docs/IMPORT-SOURCES.md, section pretty-link.
  *
  * @package Fair\Redirect
  */
@@ -10,6 +10,7 @@
 namespace Fair\Redirect\Import\Sources;
 
 use Fair\Redirect\Import\Source;
+use Fair\Redirect\Stats;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -42,7 +43,7 @@ class Pretty_Link extends Source {
 	 * What is not imported.
 	 */
 	public function notes(): string {
-		return __( 'Click logs are not imported; the counters of the imported links start at 0. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, Fair Redirect counts hits.', 'fair-redirect' );
+		return __( 'The clicks Pretty Links logged come along as statistics, for as many days as Fair Redirect keeps statistics. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, Fair Redirect counts hits.', 'fair-redirect' );
 	}
 
 	/**
@@ -72,6 +73,170 @@ class Pretty_Link extends Source {
 			},
 			$rows
 		);
+	}
+
+	/** User agents read per link, the busiest first; the clicks of the others count as an unknown device. */
+	const AGENTS = 1000;
+
+	/** Referrers read per link, the busiest first; the clicks of the others count as an "other" page. */
+	const REFERRERS = 1000;
+
+	/**
+	 * Clicks of the click log each new item brings along: the days the statistics keep, while they are on.
+	 *
+	 * @param array<int,array<string,mixed>> $items Items as read() returned them.
+	 * @return array<int,int>|\WP_Error Item key => clicks; a failed read.
+	 */
+	public function hits( array $items ) {
+		$links = $this->links( $items );
+		if ( is_wp_error( $links ) || ! $links ) {
+			return $links;
+		}
+		$rows = $this->clicks( 'link_id, COUNT(*) AS hits', 'link_id', 'link_id', array_keys( $links ) );
+		if ( is_wp_error( $rows ) ) {
+			return $rows;
+		}
+		$counts = array();
+		foreach ( $rows as $row ) {
+			foreach ( $links[ (int) $row['link_id'] ] as $key ) {
+				$counts[ $key ] = (int) $row['hits'];
+			}
+		}
+		return $counts;
+	}
+
+	/**
+	 * Whether the click log comes along: statistics on and `prli_clicks` there.
+	 *
+	 * @return bool|\WP_Error A failed check of the table.
+	 */
+	public function keeps_history() {
+		return fair_redirect_get_settings()['stats'] ? $this->table_check( $this->table( 'prli_clicks' ) ) : false;
+	}
+
+	/**
+	 * The link whose click log comes along with a created redirect.
+	 *
+	 * @param array<int,array<string,mixed>> $created Redirect ID => item.
+	 * @return array<int,int>|\WP_Error Redirect ID => link ID; a failed read.
+	 */
+	public function history_links( array $created ) {
+		$links = $this->links( $created );
+		if ( is_wp_error( $links ) ) {
+			return $links;
+		}
+		$found = array();
+		foreach ( $links as $link => $ids ) {
+			foreach ( $ids as $id ) {
+				$found[ (int) $id ] = (int) $link;
+			}
+		}
+		return $found;
+	}
+
+	/**
+	 * The click log of one link, counted in SQL over the index (link_id, created_at), each query bounded: per
+	 * day (at most the days the statistics keep), per day and country (two letters), the AGENTS busiest user
+	 * agents and the REFERRERS busiest referrers per day, and the total. IP address, visitor ID, user and
+	 * the requested URL are never read.
+	 *
+	 * @param int $link Link ID.
+	 * @return array<string,mixed>|\WP_Error
+	 */
+	public function history( int $link ) {
+		$days = $this->clicks( "DATE(created_at) AS day, COUNT(*) AS hits, SUM(robot > 0) AS robots, SUM(referer <> '') AS referred", 'day', 'day', array( $link ) );
+		if ( is_wp_error( $days ) ) {
+			return $days;
+		}
+		$agents    = $this->clicks( 'DATE(created_at) AS day, browser AS agent, robot > 0 AS robot, COUNT(*) AS hits', 'day, browser, robot > 0', 'hits DESC, day, agent', array( $link ), true, '', self::AGENTS );
+		$countries = is_wp_error( $agents ) ? $agents : $this->clicks( 'DATE(created_at) AS day, country, COUNT(*) AS hits', 'day, country', 'day, country', array( $link ) );
+		$referrers = is_wp_error( $countries ) ? $countries : $this->clicks( 'DATE(created_at) AS day, referer AS referrer, COUNT(*) AS hits', 'day, referer', 'hits DESC, day, referrer', array( $link ), true, "AND referer <> ''", self::REFERRERS );
+		$total     = is_wp_error( $referrers ) ? $referrers : $this->clicks( 'COUNT(*) AS hits, MAX(created_at) AS last', 'link_id', 'link_id', array( $link ), false );
+		if ( is_wp_error( $total ) ) {
+			return $total;
+		}
+		return array(
+			'days'      => array_column( $days, null, 'day' ),
+			'agents'    => $agents,
+			'countries' => $countries,
+			'referrers' => $referrers,
+			'total'     => (int) ( $total[0]['hits'] ?? 0 ),
+			'last'      => (string) ( $total[0]['last'] ?? '' ),
+		);
+	}
+
+	/**
+	 * The Pretty Links links of items, checked against `prli_links`: still live, no pay link, and the slug
+	 * still the item's source, so an item sent back from the browser cannot bring the clicks of another or
+	 * a trashed link. Empty while the statistics are off or there is no click log.
+	 *
+	 * @param array<int,array<string,mixed>> $items Key => item with `link_id`.
+	 * @return array<int,int[]>|\WP_Error Link ID => keys of its items; a failed read.
+	 */
+	private function links( array $items ) {
+		global $wpdb;
+		$keeps = $this->keeps_history();
+		if ( true !== $keeps ) {
+			return is_wp_error( $keeps ) ? $keeps : array();
+		}
+		$wanted = array();
+		foreach ( $items as $key => $item ) {
+			$link = absint( $item['link_id'] ?? 0 );
+			if ( $link && ! isset( $item['skip'] ) ) {
+				$wanted[ $link ][ $key ] = (string) ( $item['source'] ?? '' );
+			}
+		}
+		if ( ! $wanted ) {
+			return array();
+		}
+		$in = implode( ',', array_fill( 0, count( $wanted ), '%d' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- reads another plugin's table for one batch; $in holds placeholders only.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, slug FROM %i WHERE id IN ($in) AND deleted_at IS NULL AND prettypay_link = %d", array_merge( array( $this->table( 'prli_links' ) ), array_keys( $wanted ), array( 0 ) ) ), ARRAY_A );
+		if ( '' !== $wpdb->last_error || ! is_array( $rows ) ) {
+			return $this->read_failed();
+		}
+		$links = array();
+		foreach ( $rows as $row ) {
+			$slug = '/' . trim( $this->text( $row['slug'] ?? '' ), '/' );
+			foreach ( $wanted[ (int) $row['id'] ] ?? array() as $key => $source ) {
+				if ( $source === $slug ) {
+					$links[ (int) $row['id'] ][] = $key;
+				}
+			}
+		}
+		return $links;
+	}
+
+	/**
+	 * Counts of the click log of some links, grouped in SQL; the index (link_id, created_at) finds the rows.
+	 *
+	 * @param string $select Columns; fixed strings of this class.
+	 * @param string $group  GROUP BY list; a fixed string of this class.
+	 * @param string $order  ORDER BY list; a fixed string of this class.
+	 * @param int[]  $ids    Link IDs.
+	 * @param bool   $kept   Only the days the statistics keep.
+	 * @param string $extra  A further fixed condition.
+	 * @param int    $limit  Grouped rows at most; 0 for all.
+	 * @return array<int,array<string,mixed>>|\WP_Error
+	 */
+	private function clicks( string $select, string $group, string $order, array $ids, bool $kept = true, string $extra = '', int $limit = 0 ) {
+		global $wpdb;
+		$in    = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$since = $kept ? Stats::since() . ' 00:00:00' : '1000-01-01 00:00:00';
+		$sql   = $wpdb->prepare( "SELECT $select FROM %i WHERE link_id IN ($in) AND created_at >= %s $extra GROUP BY $group ORDER BY $order", array_merge( array( $this->table( 'prli_clicks' ) ), $ids, array( $since ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $select, $group, $order and $extra are fixed strings of this class, $in holds placeholders only.
+		if ( $limit ) {
+			$sql .= $wpdb->prepare( ' LIMIT %d', $limit );
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- reads another plugin's table; $sql is prepared above.
+		$rows = $wpdb->get_results( $sql, ARRAY_A );
+		return '' !== $wpdb->last_error || ! is_array( $rows ) ? $this->read_failed() : $rows;
+	}
+
+	/**
+	 * The error of a failed read of the click log.
+	 */
+	private function read_failed(): \WP_Error {
+		return new \WP_Error( 'fair_redirect_history', __( 'The click log of Pretty Links could not be read, so the link was not imported. Start the import again; links imported before stay.', 'fair-redirect' ), array( 'status' => 500 ) );
 	}
 
 	/**
@@ -168,6 +333,8 @@ class Pretty_Link extends Source {
 		$forwarding = (string) ( $row['param_forwarding'] ?? '' );
 		return array(
 			'source'       => $source,
+			// The link whose click log comes along (#207); Redirect_Store ignores the key.
+			'link_id'      => (int) ( $row['id'] ?? 0 ),
 			'target'       => $this->text( $row['url'] ?? '' ),
 			'kind'         => 'short',
 			'status_code'  => $this->code( $type ),

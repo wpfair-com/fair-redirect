@@ -291,6 +291,8 @@ export const DEVICES: Record< string, string > = {
 	desktop: __( 'Desktop', 'fair-redirect' ),
 	mobile: __( 'Mobile', 'fair-redirect' ),
 	tablet: __( 'Tablet', 'fair-redirect' ),
+	// Imported clicks beyond the user agents an import reads (#207).
+	unknown: __( 'Unknown', 'fair-redirect' ),
 	bot: __( 'Bots', 'fair-redirect' ),
 };
 export const BROWSERS: Record< string, string > = {

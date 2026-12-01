@@ -613,9 +613,6 @@ msgstr "La URL externa no es válida, así que Permalink Manager nunca redirigi�
 msgid "The URL of the post or term could not be found. Create the redirect by hand if you still need it."
 msgstr "No se ha encontrado la URL de la entrada o el término. Crea la redirección a mano si aún la necesitas."
 
-msgid "Click logs are not imported; the counters of the imported links start at 0. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, Fair Redirect counts hits."
-msgstr "Los registros de clics no se importan; los contadores de los enlaces importados empiezan en 0. Un límite de clics se convierte en un límite de accesos para los clics que le quedaban al enlace; Pretty Links cuenta visitantes únicos, Fair Redirect cuenta accesos."
-
 msgid "Pixel links only count a visit and send nobody to a target, so there is nothing to redirect. They are not imported."
 msgstr "Los enlaces de píxel solo cuentan una visita y no envían a nadie a un destino, así que no hay nada que redirigir. No se importan."
 
@@ -3809,3 +3806,37 @@ msgid "%1$s hit or click in 30 days, %2$s%% mobile, %3$s%% bots, counted without
 msgid_plural "%1$s hits and clicks in 30 days, %2$s%% mobile, %3$s%% bots, counted without IP addresses or cookies."
 msgstr[0] "%1$s acceso o clic en 30 días, %2$s %% móvil, %3$s %% bots, contados sin direcciones IP ni cookies."
 msgstr[1] "%1$s accesos y clics en 30 días, %2$s %% móvil, %3$s %% bots, contados sin direcciones IP ni cookies."
+
+msgid "The clicks Pretty Links logged come along as statistics, for as many days as Fair Redirect keeps statistics. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, Fair Redirect counts hits."
+msgstr "Los clics que registró Pretty Links se importan como estadísticas, para tantos días como Fair Redirect guarda estadísticas. Un límite de clics se convierte en un límite de accesos para los clics que le quedaban al enlace; Pretty Links cuenta visitantes únicos, Fair Redirect cuenta accesos."
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "%s logged click comes along as statistics."
+msgid_plural "%s logged clicks come along as statistics."
+msgstr[0] "También se importa %s clic registrado como estadística."
+msgstr[1] "También se importan %s clics registrados como estadísticas."
+
+msgid "The job did not move on. Try again."
+msgstr "La tarea no avanza. Inténtalo de nuevo."
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "%s logged click added to the statistics."
+msgid_plural "%s logged clicks added to the statistics."
+msgstr[0] "%s clic registrado añadido a las estadísticas."
+msgstr[1] "%s clics registrados añadidos a las estadísticas."
+
+msgid "The click history of a link could not be saved, so the link was not imported. Start the import again; links imported before stay."
+msgstr "No se pudo guardar el historial de clics de un enlace, así que el enlace no se importó. Vuelve a iniciar la importación; los enlaces ya importados se mantienen."
+
+msgid "The click log of Pretty Links could not be read, so the link was not imported. Start the import again; links imported before stay."
+msgstr "No se pudo leer el registro de clics de Pretty Links, así que el enlace no se importó. Vuelve a iniciar la importación; los enlaces ya importados se mantienen."
+
+#. translators: %s: plugin name
+#, php-format
+msgid "Another import from %s is running. Try again in a moment."
+msgstr "Hay otra importación de %s en curso. Inténtalo de nuevo en un momento."
+
+msgid "The data of the other plugin could not be read. Try again in a moment."
+msgstr "No se pudieron leer los datos del otro plugin. Inténtalo de nuevo en un momento."

@@ -613,9 +613,6 @@ msgstr "De externe URL is ongeldig, dus Permalink Manager heeft er nooit naar do
 msgid "The URL of the post or term could not be found. Create the redirect by hand if you still need it."
 msgstr "De URL van het bericht of de term is niet gevonden. Maak de doorverwijzing handmatig als je hem nog nodig hebt."
 
-msgid "Click logs are not imported; the counters of the imported links start at 0. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, Fair Redirect counts hits."
-msgstr "Kliklogboeken worden niet geïmporteerd; de tellers van de geïmporteerde links beginnen bij 0. Een kliklimiet wordt een hitlimiet voor de klikken die de link nog over had; Pretty Links telt unieke bezoekers, Fair Redirect telt hits."
-
 msgid "Pixel links only count a visit and send nobody to a target, so there is nothing to redirect. They are not imported."
 msgstr "Pixellinks tellen alleen een bezoek en sturen niemand naar een doel, dus er is niets om door te verwijzen. Ze worden niet geïmporteerd."
 
@@ -3809,3 +3806,37 @@ msgid "%1$s hit or click in 30 days, %2$s%% mobile, %3$s%% bots, counted without
 msgid_plural "%1$s hits and clicks in 30 days, %2$s%% mobile, %3$s%% bots, counted without IP addresses or cookies."
 msgstr[0] "%1$s hit of klik in 30 dagen, %2$s%% mobiel, %3$s%% bots, geteld zonder IP-adressen of cookies."
 msgstr[1] "%1$s hits en klikken in 30 dagen, %2$s%% mobiel, %3$s%% bots, geteld zonder IP-adressen of cookies."
+
+msgid "The clicks Pretty Links logged come along as statistics, for as many days as Fair Redirect keeps statistics. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, Fair Redirect counts hits."
+msgstr "De klikken die Pretty Links heeft vastgelegd gaan mee als statistieken, voor zoveel dagen als Fair Redirect statistieken bewaart. Een kliklimiet wordt een hitlimiet voor de klikken die de link nog over had; Pretty Links telt unieke bezoekers, Fair Redirect telt hits."
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "%s logged click comes along as statistics."
+msgid_plural "%s logged clicks come along as statistics."
+msgstr[0] "%s vastgelegde klik gaat mee als statistiek."
+msgstr[1] "%s vastgelegde klikken gaan mee als statistieken."
+
+msgid "The job did not move on. Try again."
+msgstr "De taak komt niet verder. Probeer het opnieuw."
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "%s logged click added to the statistics."
+msgid_plural "%s logged clicks added to the statistics."
+msgstr[0] "%s vastgelegde klik toegevoegd aan de statistieken."
+msgstr[1] "%s vastgelegde klikken toegevoegd aan de statistieken."
+
+msgid "The click history of a link could not be saved, so the link was not imported. Start the import again; links imported before stay."
+msgstr "De klikgeschiedenis van een link kon niet worden opgeslagen, dus de link is niet geïmporteerd. Start de import opnieuw; al geïmporteerde links blijven."
+
+msgid "The click log of Pretty Links could not be read, so the link was not imported. Start the import again; links imported before stay."
+msgstr "Het kliklogboek van Pretty Links kon niet worden gelezen, dus de link is niet geïmporteerd. Start de import opnieuw; al geïmporteerde links blijven."
+
+#. translators: %s: plugin name
+#, php-format
+msgid "Another import from %s is running. Try again in a moment."
+msgstr "Er loopt al een andere import uit %s. Probeer het zo opnieuw."
+
+msgid "The data of the other plugin could not be read. Try again in a moment."
+msgstr "De gegevens van de andere plugin konden niet worden gelezen. Probeer het zo opnieuw."

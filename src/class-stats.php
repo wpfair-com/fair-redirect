@@ -460,6 +460,169 @@ class Stats {
 	}
 
 	/**
+	 * The first day the retention keeps; older daily rows are removed by cleanup().
+	 */
+	public static function since(): string {
+		return gmdate( 'Y-m-d', time() - (int) fair_redirect_get_settings()['stats_days'] * DAY_IN_SECONDS );
+	}
+
+	/**
+	 * Whether a user agent reads as mobile, as wp_is_mobile() decides it for the current request; for user
+	 * agents another plugin stored (#207).
+	 *
+	 * @param string $agent User agent.
+	 */
+	public static function is_mobile( string $agent ): bool {
+		foreach ( array( 'Mobile', 'Android', 'Silk/', 'Kindle', 'BlackBerry', 'Opera Mini', 'Opera Mobi' ) as $needle ) {
+			if ( str_contains( $agent, $needle ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Adds the click history another plugin kept to a redirect an import just created (#207), in the rows a
+	 * live hit fills: hits, mobile and bots per day, device type, browser and country, and the referring pages
+	 * with the same masking and limit. The source reads bounded, grouped counts: every day, every country,
+	 * the busiest user agents and referrers; clicks beyond those are counted per day as an unknown device
+	 * (bots by the other plugin's flag) and an "other" page. User agents and referrers are read and dropped.
+	 * The other plugin's total goes onto the counter, a hit limit grows by the same, so it keeps what it had
+	 * left, and the last hit is the later of both. Runs inside the import's transaction; false on a failed
+	 * write.
+	 *
+	 * @param int                 $id      Redirect ID.
+	 * @param array<string,mixed> $history days (day => hits, robots, referred), agents (day, agent, robot,
+	 *                                     hits), countries (day, country, hits), referrers (day, referrer,
+	 *                                     hits), total, last.
+	 * @return int|false Hits added to the daily rows.
+	 */
+	public static function import( int $id, array $history ) {
+		$tables    = fair_redirect_tables();
+		$daily     = array();
+		$breakdown = array();
+		$covered   = array();
+		$add       = static function ( string $day, string $dimension, string $value, int $hits ) use ( &$breakdown ): void {
+			$key               = $day . '|' . $dimension . '|' . $value;
+			$breakdown[ $key ] = ( $breakdown[ $key ] ?? 0 ) + $hits;
+		};
+		foreach ( $history['days'] as $day => $counts ) {
+			$daily[ $day ]   = array( (int) $counts['hits'], 0, (int) $counts['robots'] );
+			$covered[ $day ] = array( 0, 0, 0 );
+		}
+		foreach ( $history['agents'] as $row ) {
+			$day = (string) $row['day'];
+			if ( ! isset( $daily[ $day ] ) ) {
+				continue;
+			}
+			$hits              = (int) $row['hits'];
+			$agent             = (string) $row['agent'];
+			$robot             = (bool) $row['robot'];
+			$bot               = $robot || self::is_bot( $agent );
+			$mobile            = self::is_mobile( $agent );
+			$daily[ $day ][1] += $mobile ? $hits : 0;
+			// Bots of the other plugin's flag are in the daily count already; a bot by its user agent comes on top.
+			$daily[ $day ][2]   += $bot && ! $robot ? $hits : 0;
+			$covered[ $day ][0] += $hits;
+			$covered[ $day ][1] += $robot ? $hits : 0;
+			$add( $day, 'device', $bot ? 'bot' : self::device( $agent, $mobile ), $hits );
+			$add( $day, 'browser', $bot ? 'bot' : self::browser( $agent ), $hits );
+		}
+		// The tail beyond the busiest user agents: flagged bots as bots, the rest as unknown.
+		foreach ( $history['days'] as $day => $counts ) {
+			$rest  = max( 0, (int) $counts['hits'] - $covered[ $day ][0] );
+			$robot = min( $rest, max( 0, (int) $counts['robots'] - $covered[ $day ][1] ) );
+			if ( $robot ) {
+				$add( (string) $day, 'device', 'bot', $robot );
+				$add( (string) $day, 'browser', 'bot', $robot );
+			}
+			if ( $rest - $robot ) {
+				$add( (string) $day, 'device', 'unknown', $rest - $robot );
+				$add( (string) $day, 'browser', 'other', $rest - $robot );
+			}
+		}
+		foreach ( $history['countries'] as $row ) {
+			$country = strtoupper( (string) $row['country'] );
+			$add( (string) $row['day'], 'country', preg_match( '/^[A-Z]{2}$/', $country ) && 'XX' !== $country ? $country : 'unknown', (int) $row['hits'] );
+		}
+		// Referring pages, busiest first, masked like a live hit; MAX_PAGES pages per redirect, the rest and the
+		// tail beyond the referrers read count as "other".
+		$pages = array();
+		$kept  = array();
+		$other = md5( 'other' );
+		foreach ( $history['referrers'] as $row ) {
+			$day  = (string) $row['day'];
+			$page = self::referring_page( (string) $row['referrer'] );
+			if ( ! $page || ! isset( $daily[ $day ] ) ) {
+				continue;
+			}
+			$hash = md5( $page['host'] . $page['path'] );
+			if ( ! isset( $kept[ $hash ] ) && count( $kept ) >= self::MAX_PAGES ) {
+				$page = array(
+					'host' => 'other',
+					'path' => '',
+				);
+				$hash = $other;
+			} else {
+				$kept[ $hash ] = true;
+			}
+			$key                 = $day . '|' . $hash;
+			$pages[ $key ]     ??= array( $id, $day, $page['host'], $page['path'], $hash, 0 );
+			$pages[ $key ][5]   += (int) $row['hits'];
+			$covered[ $day ][2] += (int) $row['hits'];
+		}
+		foreach ( $history['days'] as $day => $counts ) {
+			$rest = (int) $counts['referred'] - $covered[ $day ][2];
+			if ( $rest > 0 ) {
+				$key               = $day . '|' . $other;
+				$pages[ $key ]   ??= array( $id, (string) $day, 'other', '', $other, 0 );
+				$pages[ $key ][5] += $rest;
+			}
+		}
+		$rows = array();
+		foreach ( $daily as $day => $counts ) {
+			$rows[] = array( $id, $day, $counts[0], $counts[1], min( $counts[0], $counts[2] ) );
+		}
+		$written = self::insert_rows( $tables['stats'], 'redirect_id, day, hits, mobile, bots', '(%d, %s, %d, %d, %d)', $rows, 'hits = hits + VALUES(hits), mobile = mobile + VALUES(mobile), bots = bots + VALUES(bots)' );
+		$rows    = array();
+		foreach ( $breakdown as $key => $hits ) {
+			$rows[] = array_merge( array( $id ), explode( '|', $key ), array( $hits ) );
+		}
+		$written = $written && self::insert_rows( $tables['breakdown'], 'redirect_id, day, dimension, value, hits', '(%d, %s, %s, %s, %d)', $rows, 'hits = hits + VALUES(hits)' );
+		$written = $written && self::insert_rows( $tables['pages'], 'redirect_id, day, host, path, page_hash, hits', '(%d, %s, %s, %s, %s, %d)', array_values( $pages ), 'hits = hits + VALUES(hits)' );
+		$total   = (int) $history['total'];
+		$last    = (string) $history['last'];
+		if ( $written && $total ) {
+			global $wpdb;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, once per imported redirect.
+			$written = false !== $wpdb->query( $wpdb->prepare( 'UPDATE %i SET hits = hits + %d, last_hit = IF(%s = \'\', last_hit, GREATEST(COALESCE(last_hit, %s), %s)), max_hits = IF(max_hits > 0, max_hits + %d, 0) WHERE id = %d', $tables['redirects'], $total, $last, $last, $last, $total, $id ) );
+		}
+		return $written ? (int) array_sum( array_column( $daily, 0 ) ) : false;
+	}
+
+	/**
+	 * Writes rows into one of the statistics tables, 500 per statement.
+	 *
+	 * @param string                      $table       Table.
+	 * @param string                      $columns     Column list.
+	 * @param string                      $placeholder Placeholders of one row.
+	 * @param array<int,array<int,mixed>> $rows        Rows, values in column order.
+	 * @param string                      $update      ON DUPLICATE KEY UPDATE clause.
+	 * @return bool Whether every statement worked.
+	 */
+	private static function insert_rows( string $table, string $columns, string $placeholder, array $rows, string $update ): bool {
+		global $wpdb;
+		foreach ( array_chunk( $rows, 500 ) as $chunk ) {
+			$values = implode( ', ', array_fill( 0, count( $chunk ), $placeholder ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- own tables; columns and update clause are fixed strings of this class, $values holds placeholders only.
+			if ( false === $wpdb->query( $wpdb->prepare( "INSERT INTO %i ($columns) VALUES $values ON DUPLICATE KEY UPDATE $update", array_merge( array( $table ), ...$chunk ) ) ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
 	 * Removes daily rows and referring pages older than the retention.
 	 *
 	 * @return int Rows removed.
@@ -467,8 +630,7 @@ class Stats {
 	public static function cleanup(): int {
 		global $wpdb;
 		$tables = fair_redirect_tables();
-		$days   = (int) fair_redirect_get_settings()['stats_days'];
-		$since  = gmdate( 'Y-m-d', time() - $days * DAY_IN_SECONDS );
+		$since  = self::since();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own tables, daily cron.
 		$removed  = (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE day < %s', $tables['stats'], $since ) );
 		$removed += (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE day < %s', $tables['pages'], $since ) );

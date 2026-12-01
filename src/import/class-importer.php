@@ -12,6 +12,7 @@ namespace Fair\Redirect\Import;
 use Fair\Redirect\Error_Log;
 use Fair\Redirect\Error_Store;
 use Fair\Redirect\Redirect_Store;
+use Fair\Redirect\Stats;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -157,9 +158,9 @@ class Importer {
 	 * @param int    $offset  Items already processed.
 	 * @param int    $limit   Items in this batch.
 	 * @param bool   $dry_run Count only, write nothing.
-	 * @return array{processed: int, created: int, exists: int, skipped: int, reasons: array<string,int>, examples: array<int,array<string,mixed>>, next: int, done: bool, total: int}
+	 * @return array<string,mixed>|\WP_Error A failed read or write of the click history (#207).
 	 */
-	public static function run( Source $source, string $phase, int $offset, int $limit = self::BATCH, bool $dry_run = false ): array {
+	public static function run( Source $source, string $phase, int $offset, int $limit = self::BATCH, bool $dry_run = false ) {
 		$limit = max( 1, min( 1000, $limit ) );
 		if ( '404s' === $phase ) {
 			$items = $source->read_404( $offset, $limit );
@@ -174,6 +175,57 @@ class Importer {
 	}
 
 	/**
+	 * Writes the click history of one redirect just created (#207), inside the transaction of its insert.
+	 *
+	 * @param Source              $source Source.
+	 * @param int                 $id     Redirect ID.
+	 * @param array<string,mixed> $item   The item it was created from.
+	 * @return int|\WP_Error Hits added to the daily statistics; a failed read or write.
+	 */
+	private static function history( Source $source, int $id, array $item ) {
+		$links = $source->history_links( array( $id => $item ) );
+		if ( is_wp_error( $links ) || ! isset( $links[ $id ] ) ) {
+			return is_wp_error( $links ) ? $links : 0;
+		}
+		$history = $source->history( $links[ $id ] );
+		if ( is_wp_error( $history ) ) {
+			return $history;
+		}
+		$hits = Stats::import( $id, $history );
+		return false === $hits ? self::history_failed() : $hits;
+	}
+
+	/**
+	 * Runs a transaction statement; WordPress has no API for transactions. On tables without them (MyISAM)
+	 * they do nothing, and a request lost in between can leave a redirect without its history.
+	 *
+	 * @param string $statement START TRANSACTION, COMMIT or ROLLBACK.
+	 */
+	private static function transaction( string $statement ): bool {
+		global $wpdb;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- transaction control, no data.
+		switch ( $statement ) {
+			case 'START TRANSACTION':
+				$done = $wpdb->query( 'START TRANSACTION' );
+				break;
+			case 'COMMIT':
+				$done = $wpdb->query( 'COMMIT' );
+				break;
+			default:
+				$done = $wpdb->query( 'ROLLBACK' );
+		}
+		// phpcs:enable
+		return false !== $done;
+	}
+
+	/**
+	 * The error of a click history that could not be saved.
+	 */
+	private static function history_failed(): \WP_Error {
+		return new \WP_Error( 'fair_redirect_history', __( 'The click history of a link could not be saved, so the link was not imported. Start the import again; links imported before stay.', 'fair-redirect' ), array( 'status' => 500 ) );
+	}
+
+	/**
 	 * Imports or checks a list of items.
 	 *
 	 * @param array<int,array<string,mixed>> $items   Items in the stored form, skip items, or `many` groups.
@@ -182,9 +234,97 @@ class Importer {
 	 * @param int                            $limit   Size of the batch.
 	 * @param bool                           $dry_run Count only.
 	 * @param int                            $total   Items in the whole source.
-	 * @return array<string,mixed>
+	 * @return array<string,mixed>|\WP_Error A failed read or write of the click history (#207); links
+	 *                                    created before it in the batch stay, with their history.
 	 */
-	public static function items( array $items, string $origin, int $offset, int $limit, bool $dry_run, int $total ): array {
+	public static function items( array $items, string $origin, int $offset, int $limit, bool $dry_run, int $total ) {
+		$source = str_starts_with( $origin, 'import:' ) ? self::source( substr( $origin, 7 ) ) : null;
+		if ( $dry_run || ! $source ) {
+			return self::import_items( $items, $origin, $offset, $limit, $dry_run, $total );
+		}
+		// One import of a source at a time (#207): two overlapping requests would both pass the duplicate
+		// check and create the same redirect, with its history, twice.
+		$lock = self::lock( $source );
+		if ( is_wp_error( $lock ) ) {
+			return $lock;
+		}
+		try {
+			return self::import_items( $items, $origin, $offset, $limit, $dry_run, $total );
+		} finally {
+			self::unlock( $lock );
+		}
+	}
+
+	/**
+	 * Takes the database lock of a source's import; waits up to 5 seconds for another request to finish.
+	 *
+	 * @param Source $source Source.
+	 * @return string|\WP_Error The lock's name; the error when another import holds it.
+	 */
+	private static function lock( Source $source ) {
+		global $wpdb;
+		// One name per site and source, at most the 64 characters MySQL allows.
+		$name = substr( $wpdb->prefix . 'fair_redirect_import_' . get_current_blog_id() . '_' . $source->id(), 0, 64 );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a lock, no data.
+		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $name, 5 ) ) ) {
+			return new \WP_Error(
+				'fair_redirect_import_running',
+				sprintf(
+					/* translators: %s: plugin name */
+					__( 'Another import from %s is running. Try again in a moment.', 'fair-redirect' ),
+					$source->label()
+				),
+				array( 'status' => 409 )
+			);
+		}
+		return $name;
+	}
+
+	/**
+	 * Releases the lock of an import.
+	 *
+	 * @param string $name The lock's name.
+	 */
+	private static function unlock( string $name ): void {
+		global $wpdb;
+		$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $name ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a lock, no data.
+	}
+
+	/**
+	 * Whether the tables an import writes roll back (InnoDB). Read once per request; tests set it.
+	 *
+	 * @var bool|null
+	 */
+	public static ?bool $transactional = null;
+
+	/**
+	 * Whether a failed history can be rolled back with its redirect: every table it writes is InnoDB. Where
+	 * it is not (MyISAM), a failed history deletes the redirect it was written for instead (#207).
+	 */
+	private static function transactional(): bool {
+		global $wpdb;
+		if ( null === self::$transactional ) {
+			$tables = fair_redirect_tables();
+			$names  = array( $tables['redirects'], $tables['stats'], $tables['pages'], $tables['breakdown'] );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- once per request, before an import with history.
+			$engines             = $wpdb->get_col( $wpdb->prepare( 'SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN (%s, %s, %s, %s)', $names[0], $names[1], $names[2], $names[3] ) );
+			self::$transactional = '' === $wpdb->last_error && 4 === count( $engines ) && 4 === count( array_filter( $engines, static fn( $engine ) => 'innodb' === strtolower( (string) $engine ) ) );
+		}
+		return self::$transactional;
+	}
+
+	/**
+	 * Imports or checks a list of items; items() takes the lock first.
+	 *
+	 * @param array<int,array<string,mixed>> $items   Items.
+	 * @param string                         $origin  Origin of the new rows.
+	 * @param int                            $offset  Offset of the batch.
+	 * @param int                            $limit   Size of the batch.
+	 * @param bool                           $dry_run Count only.
+	 * @param int                            $total   Items in the whole source.
+	 * @return array<string,mixed>|\WP_Error
+	 */
+	private static function import_items( array $items, string $origin, int $offset, int $limit, bool $dry_run, int $total ) {
 		if ( ! $dry_run && str_starts_with( $origin, 'import:' ) ) {
 			// A new import of a source brings its warning back, if the plugin still redirects.
 			self::undismiss( substr( $origin, 7 ) );
@@ -197,12 +337,20 @@ class Importer {
 				$flat[] = $one;
 			}
 		}
-		$items   = $flat;
-		$preview = array();
-		$created = 0;
-		$exists  = 0;
-		$skipped = array();
-		$seen    = array();
+		$items     = $flat;
+		$preview   = array();
+		$created   = 0;
+		$exists    = 0;
+		$skipped   = array();
+		$seen      = array();
+		$new_items = array();
+		// The statistics of the other plugin come along with the redirects created here (#207).
+		$source  = str_starts_with( $origin, 'import:' ) ? self::source( substr( $origin, 7 ) ) : null;
+		$history = ! $dry_run && $source ? $source->keeps_history() : false;
+		if ( is_wp_error( $history ) ) {
+			return $history;
+		}
+		$hits = 0;
 		if ( ! $dry_run ) {
 			Redirect_Store::defer();
 		}
@@ -241,10 +389,36 @@ class Importer {
 			$seen[ $key ] = true;
 			if ( $dry_run ) {
 				++$created;
-				$preview[] = self::preview( $item, $row, 'new', '' );
+				$new_items[ count( $preview ) ] = $item;
+				$preview[]                      = self::preview( $item, $row, 'new', '' );
 				continue;
 			}
+			// With a click log, each redirect and its history are stored in one transaction: a failed read or
+			// write, or a lost request, keeps neither, and the next import brings both (#207).
+			if ( $history && ! self::transaction( 'START TRANSACTION' ) ) {
+				Redirect_Store::resume();
+				return self::history_failed();
+			}
 			$id = Redirect_Store::insert( $item );
+			if ( $history && is_int( $id ) ) {
+				$added = self::history( $source, $id, $item );
+				if ( is_wp_error( $added ) ) {
+					self::transaction( 'ROLLBACK' );
+					if ( ! self::transactional() ) {
+						// Nothing rolls back on these tables: the redirect goes with what was written of its history,
+						// so it is really not imported and the next import brings both.
+						Redirect_Store::delete( array( $id ) );
+					}
+					Redirect_Store::resume();
+					return $added;
+				}
+				$hits += $added;
+			}
+			if ( $history && ! self::transaction( 'COMMIT' ) ) {
+				self::transaction( 'ROLLBACK' );
+				Redirect_Store::resume();
+				return self::history_failed();
+			}
 			if ( is_int( $id ) ) {
 				++$created;
 			} else {
@@ -257,10 +431,20 @@ class Importer {
 				Error_Log::resolve_open();
 			}
 		}
-		$result = self::result( $rows, $created, $exists, $skipped, $offset, $limit, $total );
+		$result         = self::result( $rows, $created, $exists, $skipped, $offset, $limit, $total );
+		$result['hits'] = $hits;
 		if ( $dry_run ) {
+			// Hits each new item brings along, so the dialog can count them for the items the user chooses.
+			$hits = $source && $new_items ? $source->hits( $new_items ) : array();
+			if ( is_wp_error( $hits ) ) {
+				return $hits;
+			}
+			foreach ( $hits as $index => $count ) {
+				$preview[ $index ]['hits'] = $count;
+			}
 			// The dry run lists every item, so users can see and choose what comes in.
 			$result['items'] = $preview;
+			$result['hits']  = array_sum( $hits );
 		}
 		return $result;
 	}
@@ -349,7 +533,7 @@ class Importer {
 	 *
 	 * @param Source $source  Source.
 	 * @param bool   $dry_run Count only.
-	 * @return array{created: int, exists: int, skipped: int, errors: int, reasons: array<string,int>}
+	 * @return array{created: int, exists: int, skipped: int, errors: int, hits: int, reasons: array<string,int>, error?: string}
 	 */
 	public static function run_all( Source $source, bool $dry_run = false ): array {
 		$totals = array(
@@ -357,12 +541,17 @@ class Importer {
 			'exists'  => 0,
 			'skipped' => 0,
 			'errors'  => 0,
+			'hits'    => 0,
 			'reasons' => array(),
 		);
 		foreach ( array( 'redirects', '404s' ) as $phase ) {
 			$offset = 0;
 			do {
-				$batch  = self::run( $source, $phase, $offset, self::BATCH, $dry_run );
+				$batch = self::run( $source, $phase, $offset, self::BATCH, $dry_run );
+				if ( is_wp_error( $batch ) ) {
+					$totals['error'] = $batch->get_error_message();
+					return $totals;
+				}
 				$offset = $batch['next'];
 				if ( '404s' === $phase ) {
 					$totals['errors'] += $batch['created'];
@@ -371,6 +560,7 @@ class Importer {
 				$totals['created'] += $batch['created'];
 				$totals['exists']  += $batch['exists'];
 				$totals['skipped'] += $batch['skipped'];
+				$totals['hits']    += $batch['hits'] ?? 0;
 				foreach ( $batch['reasons'] as $reason => $count ) {
 					$totals['reasons'][ $reason ] = ( $totals['reasons'][ $reason ] ?? 0 ) + $count;
 				}
