@@ -245,11 +245,13 @@ export function BrokenLinks( {
 				: selected
 						.filter( ( link ) => link.ignored )
 						.map( ( link ) => link.id );
+		// Ignore and Mark as open change every link to the same URL, in any post; the server counts them.
+		let count = ids.length;
 		try {
 			if ( action === 'recheck' ) {
 				await recheck( ids );
 			} else {
-				await api.linkBatch( action, ids );
+				count = ( await api.linkBatch( action, ids ) ).changed;
 			}
 			await cached.reload();
 		} catch ( e ) {
@@ -272,20 +274,20 @@ export function BrokenLinks( {
 				_n(
 					'%d link ignored.',
 					'%d links ignored.',
-					ids.length,
+					count,
 					'fair-redirect'
 				),
-				ids.length
+				count
 			),
 			open: sprintf(
 				/* translators: %d: number of links */
 				_n(
 					'%d link marked as open.',
 					'%d links marked as open.',
-					ids.length,
+					count,
 					'fair-redirect'
 				),
-				ids.length
+				count
 			),
 		};
 		createSuccessNotice( messages[ action ], {

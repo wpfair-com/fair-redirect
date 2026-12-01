@@ -37,7 +37,7 @@ class Test_Tester extends WP_UnitTestCase {
 	 * @return array<int,string>
 	 */
 	private function reasons( string $url ): array {
-		$trace = Health::trace( $url );
+		$trace = Health::trace( $url, array(), true );
 		$this->assertSame( 'none', $trace['result'], $url );
 		return array_column( $trace['skipped'], 'reason', 'id' );
 	}
@@ -58,7 +58,7 @@ class Test_Tester extends WP_UnitTestCase {
 		);
 		$this->assertSame( array( $exact => 'off' ), $this->reasons( '/summer-sale' ) );
 		$this->assertSame( array( $wildcard => 'off' ), $this->reasons( '/old/page' ) );
-		$skipped = Health::trace( '/summer-sale' )['skipped'][0];
+		$skipped = Health::trace( '/summer-sale', array(), true )['skipped'][0];
 		$this->assertSame( '/summer-sale', $skipped['source'] );
 		$this->assertSame( 'redirect', $skipped['kind'] );
 	}
@@ -78,7 +78,7 @@ class Test_Tester extends WP_UnitTestCase {
 		);
 		$this->assertSame( array( $id => 'condition' ), $this->reasons( '/menu' ) );
 		// The tester can act as a phone; then the redirect answers.
-		$trace = Health::trace( '/menu', array( 'mobile' => true ) );
+		$trace = Health::trace( '/menu', array( 'mobile' => true ), true );
 		$this->assertSame( 'ok', $trace['result'] );
 		$this->assertSame( array(), $trace['skipped'] );
 	}
@@ -133,11 +133,11 @@ class Test_Tester extends WP_UnitTestCase {
 		Redirect_Store::rebuild();
 
 		$this->assertSame( array( $later => 'starts' ), $this->reasons( '/later' ) );
-		$this->assertSame( Redirect_Store::get( $later )['starts_at'], Health::trace( '/later' )['skipped'][0]['date'] );
+		$this->assertSame( Redirect_Store::get( $later )['starts_at'], Health::trace( '/later', array(), true )['skipped'][0]['date'] );
 		$this->assertSame( array( $over => 'ended' ), $this->reasons( '/over' ) );
-		$this->assertNotSame( '', Health::trace( '/over' )['skipped'][0]['date'] );
+		$this->assertNotSame( '', Health::trace( '/over', array(), true )['skipped'][0]['date'] );
 		$this->assertSame( array( $used => 'limit' ), $this->reasons( '/used' ) );
-		$this->assertSame( 3, Health::trace( '/used' )['skipped'][0]['max_hits'] );
+		$this->assertSame( 3, Health::trace( '/used', array(), true )['skipped'][0]['max_hits'] );
 	}
 
 	public function test_a_target_post_that_is_gone_is_named(): void {
@@ -163,7 +163,7 @@ class Test_Tester extends WP_UnitTestCase {
 				'enabled' => false,
 			)
 		);
-		$trace = Health::trace( '/works' );
+		$trace = Health::trace( '/works', array(), true );
 		$this->assertSame( 'ok', $trace['result'] );
 		$this->assertSame( array(), $trace['skipped'] );
 		// Another URL with a similar source is not named.
@@ -178,8 +178,45 @@ class Test_Tester extends WP_UnitTestCase {
 				'fallback' => '/promo-ended',
 			)
 		);
-		$trace = Health::trace( '/promo' );
+		$trace = Health::trace( '/promo', array(), true );
 		$this->assertCount( 1, $trace['steps'] );
 		$this->assertSame( array(), $trace['skipped'] );
+	}
+
+	public function test_only_the_tester_explains_and_the_link_scan_runs_no_diagnostic_query(): void {
+		global $wpdb;
+		$this->add(
+			array(
+				'source'  => '/summer-sale',
+				'enabled' => false,
+			)
+		);
+		$this->add(
+			array(
+				'source'     => '/old/*',
+				'match_type' => 'wildcard',
+				'enabled'    => false,
+			)
+		);
+		// Without the flag (link scan, Check) nothing is explained.
+		$this->assertSame( array(), Health::trace( '/summer-sale' )['skipped'] );
+		// The link scan asks Health::trace() for an internal URL without a redirect: no query reads turned off
+		// redirects or every pattern.
+		$queries = array();
+		$watch   = static function ( $sql ) use ( &$queries ) {
+			$queries[] = $sql;
+			return $sql;
+		};
+		add_filter( 'query', $watch );
+		\Fair\Redirect\Link_Scan::internal( home_url( '/summer-sale' ), true );
+		\Fair\Redirect\Link_Scan::internal( home_url( '/old/page' ), true );
+		remove_filter( 'query', $watch );
+		$table = Redirect_Store::table();
+		foreach ( $queries as $sql ) {
+			$this->assertStringNotContainsString( "match_type IN ('wildcard','regex') ORDER BY", $sql );
+			if ( str_contains( $sql, $table ) && str_contains( $sql, 'source_hash IN' ) ) {
+				$this->assertStringContainsString( 'enabled = 1', $sql );
+			}
+		}
 	}
 }

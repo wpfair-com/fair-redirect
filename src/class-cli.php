@@ -304,7 +304,7 @@ class CLI {
 	 */
 	public function test( array $args ): void {
 		self::check_user();
-		$trace = Health::trace( $args[0] );
+		$trace = Health::trace( $args[0], array(), true );
 		foreach ( $trace['steps'] as $step ) {
 			WP_CLI::log( sprintf( '%s  --%d-->  %s  (redirect %d)', $step['url'], $step['code'], $step['target'] ? $step['target'] : '-', $step['id'] ) );
 		}

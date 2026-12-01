@@ -655,10 +655,12 @@ const handler = async ( options: APIFetchOptions ) => {
 			action: string;
 			ids: number[];
 		};
-		// Redirect creates one redirect and closes one 404 log entry (#223).
-		return action === 'redirect'
-			? { changed: 1, created: [ 77 ], fixed: [ 31 ], errors: [] }
-			: { changed: ids.length, remaining: [] };
+		// Redirect creates one redirect and closes one 404 log entry (#223). Ignore changes every link to the
+		// URL: it is in 3 posts.
+		if ( action === 'redirect' ) {
+			return { changed: 1, created: [ 77 ], fixed: [ 31 ], errors: [] };
+		}
+		return { changed: action === 'ignore' ? 3 : ids.length, remaining: [] };
 	}
 	if ( path.startsWith( '/fair-redirect/v1/test' ) ) {
 		// A redirect that exists but is turned off, and a short link that ended (#223).
@@ -2135,9 +2137,12 @@ test( 'broken links: every action answers like the 404 log, Redirect and Ignore 
 	// Nothing to undo after a check.
 	expect( last( '1 link checked again.' ).actions ).toEqual( [] );
 
+	// The selected link's URL is in 3 posts: the server ignores all 3 and the snackbar counts them.
 	await menu( 'Ignore' );
-	await waitFor( () => expect( snackbars() ).toContain( '1 link ignored.' ) );
-	const ignored = last( '1 link ignored.' );
+	await waitFor( () =>
+		expect( snackbars() ).toContain( '3 links ignored.' )
+	);
+	const ignored = last( '3 links ignored.' );
 	expect( ignored.actions.map( ( a ) => a.label ) ).toEqual( [ 'Undo' ] );
 	await act( () =>
 		( ignored.actions[ 0 ].onClick as () => Promise< void > )()

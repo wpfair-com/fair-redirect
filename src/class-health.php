@@ -153,12 +153,15 @@ class Health {
 	 *
 	 * @param string              $url     URL or path.
 	 * @param array<string,mixed> $context Context overrides for conditions.
+	 * @param bool                $explain Whether to name redirects that fit but did not answer (`skipped`, #223):
+	 *                                     the URL tester and WP-CLI only, since it reads every pattern redirect;
+	 *                                     the link scan and the Check trace many URLs and leave it off.
 	 * @return array{steps: array<int,array<string,mixed>>, final: string, result: string, exists: bool, skipped: array<int,array<string,mixed>>}
 	 *         result: none (no redirect), protected (a path the Redirector never redirects, #105), ok,
-	 *         gone, loop, external, too_long. skipped: with none, the redirects whose source fits but that
+	 *         gone, loop, external, too_long. skipped: with none and $explain, the redirects whose source fits but that
 	 *         did not answer, see Matcher::unanswered().
 	 */
-	public static function trace( string $url, array $context = array() ): array {
+	public static function trace( string $url, array $context = array(), bool $explain = false ): array {
 		$steps   = array();
 		$skipped = array();
 		$current = $url;
@@ -191,7 +194,7 @@ class Health {
 			if ( ! $match ) {
 				$result = $steps ? 'ok' : 'none';
 				// A redirect that exists but did not answer is named with its reason, not "no redirect" (#223).
-				$skipped = $steps ? array() : Matcher::unanswered( $current, $visitor );
+				$skipped = $steps || ! $explain ? array() : Matcher::unanswered( $current, $visitor );
 				break;
 			}
 			$steps[] = array(
