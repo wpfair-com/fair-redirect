@@ -166,9 +166,9 @@ Local WordPress in Docker, tests, translations and releases: [docs/DEVELOPMENT.m
 
 ## Contributing
 
-Bug reports and ideas are welcome as [issues](https://github.com/wpfair-com/fair-redirect/issues). For a pull request, open an issue first, so we can agree on the approach. Commits follow [Conventional Commits](https://www.conventionalcommits.org/); a pull request needs green CI (coding standards, tests, Plugin Check).
+Bug reports and ideas are welcome as [issues](https://github.com/wpfair-com/fair-redirect/issues). For a pull request, open an issue first, so we can agree on the approach. Commits follow [Conventional Commits](https://www.conventionalcommits.org/); a pull request needs green CI (coding standards, tests, Plugin Check). Details in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Ask questions about using the plugin in its support forum on WordPress.org.
+Ask questions about using the plugin in its [support forum on WordPress.org](https://wordpress.org/support/plugin/fair-redirect/).
 
 ## Security
 
