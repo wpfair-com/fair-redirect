@@ -166,7 +166,23 @@ const handler = async ( options: APIFetchOptions ) => {
 				mobile: fresh ? 0 : 600,
 				bots: fresh ? 0 : 100,
 				short: fresh ? 0 : 99,
-				days: [],
+				// One hit yesterday and the rest today, so the chart has a singular and a plural day (#206).
+				days: fresh
+					? []
+					: [
+							{
+								day: utcDay( -1 ),
+								hits: 1,
+								mobile: 0,
+								bots: 0,
+							},
+							{
+								day: utcDay( 0 ),
+								hits: 1233,
+								mobile: 600,
+								bots: 100,
+							},
+						],
 				top: fresh ? [] : [ { id: 1, source: '/old', hits: 1234 } ],
 			},
 			links: { open: 3, scanned: true },
@@ -732,6 +748,13 @@ const snackbars = () =>
 		.getNotices()
 		.map( ( notice ) => notice.content );
 
+/** Y-m-d of today plus `offset` days in UTC, as the statistics store days. */
+function utcDay( offset: number ) {
+	const date = new Date();
+	date.setUTCDate( date.getUTCDate() + offset );
+	return date.toISOString().slice( 0, 10 );
+}
+
 const open = ( tab: string ) => {
 	window.history.replaceState( null, '', `${ ADMIN_URL }&tab=${ tab }` );
 	render( <Main /> );
@@ -824,12 +847,28 @@ test( 'the overview shows the numbers of the site', async () => {
 
 test( 'the overview names hits and clicks together, without a space before the percent sign (#206)', async () => {
 	open( 'overview' );
-	expect( await screen.findByText( 'Hits and clicks per day' ) ).toBeTruthy();
+	expect(
+		( await screen.findAllByText( 'Hits and clicks per day' ) ).length
+	).toBeGreaterThan( 0 );
 	expect(
 		screen.getByText(
-			/^1[,.]234 hits and clicks in 30 days, 49% mobile, 8% bots\./
+			/^1[,.]234 hits and clicks in 30 days, 49% mobile, 8% bots, counted without IP addresses or cookies\.$/
 		)
 	).toBeTruthy();
+	// The chart under it says the same: legend, the tip of each day (singular and plural) and the table for screen readers.
+	expect(
+		screen.getByText( /^1[,.]234 hits and clicks in the last 30 days$/ )
+	).toBeTruthy();
+	expect( screen.getByText( '1 hit or click' ) ).toBeTruthy();
+	expect( screen.getByText( /^1[,.]233 hits and clicks$/ ) ).toBeTruthy();
+	const table = document.querySelector(
+		'.fair-chart table'
+	) as HTMLTableElement;
+	expect( table.caption?.textContent ).toBe( 'Hits and clicks per day' );
+	expect(
+		[ ...table.querySelectorAll( 'th' ) ].map( ( th ) => th.textContent )
+	).toEqual( [ 'Day', 'Hits and clicks', 'Bots' ] );
+	expect( screen.queryByText( /\bhits? in the last 30 days$/ ) ).toBeNull();
 	expect(
 		screen.getByText(
 			'The redirects and short links with the most hits and clicks.'

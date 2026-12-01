@@ -281,8 +281,8 @@ export function Overview( {
 						description={ sprintf(
 							/* translators: 1: number of hits and clicks, 2: percent mobile, 3: percent bots */
 							_n(
-								'%1$s hit or click in 30 days, %2$s%% mobile, %3$s%% bots. Redirects and short links together, counted without IP addresses or cookies.',
-								'%1$s hits and clicks in 30 days, %2$s%% mobile, %3$s%% bots. Redirects and short links together, counted without IP addresses or cookies.',
+								'%1$s hit or click in 30 days, %2$s%% mobile, %3$s%% bots, counted without IP addresses or cookies.',
+								'%1$s hits and clicks in 30 days, %2$s%% mobile, %3$s%% bots, counted without IP addresses or cookies.',
 								stats.hits,
 								'fair-redirect'
 							),
