@@ -44,7 +44,7 @@ class Test_View_Transitions extends WP_UnitTestCase {
 	 * @param string $page Page ID.
 	 */
 	private function open( string $page ): void {
-		do_action( $page . '-wp-admin_init' );
+		do_action( $page . '-wp-admin_init' ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- named by @wordpress/build.
 	}
 
 	public function test_other_admin_pages_keep_the_view_transitions(): void {
