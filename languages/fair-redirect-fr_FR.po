@@ -343,17 +343,6 @@ msgstr "%s supprime ses données quand l’extension est supprimée. Importez av
 msgid "Import redirects"
 msgstr "Importer les redirections"
 
-msgid "Check first"
-msgstr "Vérifier d’abord"
-
-msgid "Not now"
-msgstr "Pas maintenant"
-
-#. translators: 1: imported, 2: already present
-#, php-format
-msgid "Fair Redirect imported %1$s redirects; %2$s were already present. The other plugin's data was not changed."
-msgstr "Fair Redirect a importé %1$s redirections ; %2$s étaient déjà présentes. Les données de l’autre extension n’ont pas été modifiées."
-
 #. translators: %s: number of redirects
 #, php-format
 msgid "%s redirect was not imported. Check it before you delete the other plugin:"
@@ -2230,44 +2219,27 @@ msgstr "Vérification de l’état"
 msgid "Checks every redirect for loops, chains, missing or failing targets, ended schedules and pages it hides."
 msgstr "Vérifie chaque redirection : boucles, chaînes, cibles manquantes ou en erreur, périodes terminées et pages qu’elle masque."
 
-msgid "301 Moved permanently"
-msgstr "301 Déplacé de façon permanente"
-
 msgid "The page has a new URL for good. Search engines move the ranking."
 msgstr "La page a une nouvelle URL définitive. Les moteurs de recherche transfèrent le classement."
-
-msgid "302 Found"
-msgstr "302 Trouvé"
 
 msgid "Temporary. Search engines keep the old URL."
 msgstr "Temporaire. Les moteurs de recherche gardent l’ancienne URL."
 
-msgid "303 See other"
-msgstr "303 Voir ailleurs"
-
 msgid "Temporary, the browser always loads the target with GET."
 msgstr "Temporaire, le navigateur charge toujours la cible avec GET."
-
-msgid "307 Temporary redirect"
-msgstr "307 Redirection temporaire"
 
 msgid "Temporary and keeps the request method. Good for short links."
 msgstr "Temporaire et conserve la méthode de requête. Idéal pour les liens courts."
 
-msgid "308 Permanent redirect"
-msgstr "308 Redirection permanente"
-
 msgid "Permanent and keeps the request method."
 msgstr "Permanente et conserve la méthode de requête."
 
+#. translators: short name of an HTTP status code; keep the number
 msgid "410 Gone"
 msgstr "410 Supprimé"
 
 msgid "The page was removed on purpose. Search engines drop it faster than a 404."
 msgstr "La page a été retirée volontairement. Les moteurs de recherche la retirent plus vite qu’avec une 404."
-
-msgid "451 Unavailable for legal reasons"
-msgstr "451 Indisponible pour raisons légales"
 
 msgid "The page was removed for legal reasons."
 msgstr "La page a été retirée pour des raisons légales."
@@ -2754,9 +2726,6 @@ msgstr "Lien court enregistré."
 
 msgid "Redirect saved."
 msgstr "Redirection enregistrée."
-
-msgid "Short link created."
-msgstr "Lien court créé."
 
 msgid "Copy"
 msgstr "Copier"
@@ -3665,18 +3634,6 @@ msgstr "Résultat de la vérification"
 msgid "The query string is the part of a URL after the ?, such as ?ref=news."
 msgstr "La chaîne de requête est la partie d’une URL après le ?, comme ?ref=news."
 
-msgid "Permanent"
-msgstr "Permanente"
-
-msgid "Gone"
-msgstr "Supprimé"
-
-msgid "Legal reasons"
-msgstr "Raisons légales"
-
-msgid "Temporary"
-msgstr "Temporaire"
-
 msgid "Asks search engines not to list the short link or follow it (noindex, nofollow), as they expect for sponsored links."
 msgstr "Demande aux moteurs de recherche de ne pas indexer le lien court ni de le suivre (noindex, nofollow), comme ils l’attendent pour les liens sponsorisés."
 
@@ -3840,3 +3797,161 @@ msgstr "Un autre import depuis %s est en cours. Réessayez dans un instant."
 
 msgid "The data of the other plugin could not be read. Try again in a moment."
 msgstr "Les données de l’autre extension n’ont pas pu être lues. Réessayez dans un instant."
+
+#. translators: %s: link "Import from plugins"
+#, php-format
+msgid "To check each redirect first, open %s on the Tools tab."
+msgstr "Pour vérifier d’abord chaque redirection, ouvrez %s dans l’onglet Outils."
+
+msgid "Once closed, this notice does not come back."
+msgstr "Une fois fermée, cette notification ne réapparaît plus."
+
+msgid "Close this notice for good"
+msgstr "Fermer définitivement cette notification"
+
+#. translators: %s: number of redirects
+#, php-format
+msgid "Fair Redirect imported %s redirect."
+msgid_plural "Fair Redirect imported %s redirects."
+msgstr[0] "Fair Redirect a importé %s redirection."
+msgstr[1] "Fair Redirect a importé %s redirections."
+
+#. translators: %s: number of redirects
+#, php-format
+msgid "%s redirect already existed and was skipped."
+msgid_plural "%s redirects already existed and were skipped."
+msgstr[0] "%s redirection existait déjà et a été ignorée."
+msgstr[1] "%s redirections existaient déjà et ont été ignorées."
+
+msgid "The other plugin's data was not changed."
+msgstr "Les données de l’autre extension n’ont pas été modifiées."
+
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry deleted."
+msgid_plural "%d entries deleted."
+msgstr[0] "%d entrée supprimée."
+msgstr[1] "%d entrées supprimées."
+
+#. translators: %d: number of links
+#, js-format
+msgid "%d link checked again."
+msgid_plural "%d links checked again."
+msgstr[0] "%d lien vérifié à nouveau."
+msgstr[1] "%d liens vérifiés à nouveau."
+
+#. translators: %d: number of links
+#, js-format
+msgid "%d link ignored."
+msgid_plural "%d links ignored."
+msgstr[0] "%d lien ignoré."
+msgstr[1] "%d liens ignorés."
+
+#. translators: %d: number of links
+#, js-format
+msgid "%d link marked as open."
+msgid_plural "%d links marked as open."
+msgstr[0] "%d lien marqué comme ouvert."
+msgstr[1] "%d liens marqués comme ouverts."
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "301 Permanent"
+msgstr "301 Permanent"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "302 Temporary"
+msgstr "302 Temporaire"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "451 Legal reasons"
+msgstr "451 Raisons juridiques"
+
+#. translators: %s: short link path, such as /go/sale
+#, js-format
+msgid "The short link %s exists but did not answer."
+msgstr "Le lien court %s existe mais n’a pas répondu."
+
+#. translators: %s: source of the redirect, such as /old-page
+#, js-format
+msgid "A redirect from %s exists but did not answer."
+msgstr "Une redirection depuis %s existe mais n’a pas répondu."
+
+#. translators: %s: date
+#, js-format
+msgid "It starts on %s."
+msgstr "Sa date de début est le %s."
+
+msgid "Its conditions do not apply to this test, which acts as a visitor who is not logged in, on a computer, at the current time."
+msgstr "Ses conditions ne s’appliquent pas à ce test, qui agit comme un visiteur non connecté, sur un ordinateur, à l’heure actuelle."
+
+msgid "It applies only when the page does not exist, and this page exists."
+msgstr "Elle ne s’applique que si la page n’existe pas, or cette page existe."
+
+#. translators: %s: date
+#, js-format
+msgid "It ended on %s."
+msgstr "Sa date de fin était le %s."
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "It ended after %s click."
+msgid_plural "It ended after %s clicks."
+msgstr[0] "Il a pris fin après %s clic."
+msgstr[1] "Il a pris fin après %s clics."
+
+#. translators: %s: number of hits
+#, js-format
+msgid "It ended after %s hit."
+msgid_plural "It ended after %s hits."
+msgstr[0] "Elle a pris fin après %s accès."
+msgstr[1] "Elle a pris fin après %s accès."
+
+msgid "The post or page it leads to does not exist any more."
+msgstr "L’article ou la page cible n’existe plus."
+
+#. translators: %d: number of short links
+#, js-format
+msgid "%d short link created."
+msgid_plural "%d short links created."
+msgstr[0] "%d lien court créé."
+msgstr[1] "%d liens courts créés."
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "303 Temporary"
+msgstr "303 Temporaire"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "307 Temporary"
+msgstr "307 Temporaire"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "308 Permanent"
+msgstr "308 Permanent"
+
+msgctxt "short link"
+msgid "It is turned off."
+msgstr "Il est désactivé."
+
+#. translators: %s: date
+#, js-format
+msgctxt "short link"
+msgid "It starts on %s."
+msgstr "Sa date de début est le %s."
+
+msgctxt "short link"
+msgid "Its conditions do not apply to this test, which acts as a visitor who is not logged in, on a computer, at the current time."
+msgstr "Ses conditions ne s’appliquent pas à ce test, qui agit comme un visiteur non connecté, sur un ordinateur, à l’heure actuelle."
+
+msgctxt "short link"
+msgid "It applies only when the page does not exist, and this page exists."
+msgstr "Il ne s’applique que si la page n’existe pas, or cette page existe."
+
+#. translators: %s: date
+#, js-format
+msgctxt "short link"
+msgid "It ended on %s."
+msgstr "Sa date de fin était le %s."
+
+msgctxt "short link"
+msgid "The post or page it leads to does not exist any more."
+msgstr "L’article ou la page cible n’existe plus."
