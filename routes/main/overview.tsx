@@ -184,18 +184,14 @@ export function Overview( {
 						{ __( 'No redirects yet.', 'fair-redirect' ) }
 					</Notice.Title>
 					<Notice.Description>
-						{ __(
-							'Create the first redirect, or import the redirects of the plugin you used before.',
-							'fair-redirect'
-						) }
+						{ __( 'Create the first redirect.', 'fair-redirect' ) }
 					</Notice.Description>
 					<Notice.Actions>
+						{ /* One action (design.md, empty state); import stays in Tools (#206). */ }
 						<Button
-							onClick={ () =>
-								goTo( 'tools', 'import-from-plugins' )
-							}
+							onClick={ () => goTo( 'redirects', 'quick-add' ) }
 						>
-							{ __( 'Import redirects', 'fair-redirect' ) }
+							{ __( 'Create redirect', 'fair-redirect' ) }
 						</Button>
 					</Notice.Actions>
 				</Notice.Root>
@@ -205,6 +201,7 @@ export function Overview( {
 					tab="redirects"
 					label={ __( 'Redirects', 'fair-redirect' ) }
 					value={ formatNumber( data.redirects ) }
+					// A hint line only where it says something (#206): none for 0 redirects, 0 fixed or 0 short links.
 					hint={
 						data.disabled
 							? sprintf(
@@ -212,7 +209,8 @@ export function Overview( {
 									__( '%s turned off', 'fair-redirect' ),
 									formatNumber( data.disabled )
 								)
-							: __( 'All active', 'fair-redirect' )
+							: data.redirects > 0 &&
+								__( 'All active', 'fair-redirect' )
 					}
 				/>
 				<Stat
@@ -225,7 +223,8 @@ export function Overview( {
 					}
 					hint={
 						data.settings.log_404
-							? sprintf(
+							? data.errors.fixed > 0 &&
+								sprintf(
 									/* translators: %s: number of fixed 404 errors */
 									__( '%s fixed', 'fair-redirect' ),
 									formatNumber( data.errors.fixed )
@@ -249,7 +248,8 @@ export function Overview( {
 					value={ formatNumber( data.short ) }
 					hint={
 						data.settings.stats
-							? sprintf(
+							? data.short > 0 &&
+								sprintf(
 									/* translators: %s: number of clicks */
 									_n(
 										'%s click in 30 days',
@@ -266,7 +266,10 @@ export function Overview( {
 			<div className="fair-overview-pair">
 				{ data.settings.stats && stats.hits > 0 && (
 					<Panel
-						title={ __( 'Hits per day', 'fair-redirect' ) }
+						title={ __(
+							'Hits and clicks per day',
+							'fair-redirect'
+						) }
 						actions={
 							<Link
 								href={ statsUrl( 'short' ) }
@@ -276,10 +279,10 @@ export function Overview( {
 							</Link>
 						}
 						description={ sprintf(
-							/* translators: 1: number of hits, 2: percent mobile, 3: percent bots */
+							/* translators: 1: number of hits and clicks, 2: percent mobile, 3: percent bots */
 							_n(
-								'%1$s hit in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies.',
-								'%1$s hits in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies.',
+								'%1$s hit or click in 30 days, %2$s%% mobile, %3$s%% bots, counted without IP addresses or cookies.',
+								'%1$s hits and clicks in 30 days, %2$s%% mobile, %3$s%% bots, counted without IP addresses or cookies.',
 								stats.hits,
 								'fair-redirect'
 							),
@@ -288,14 +291,14 @@ export function Overview( {
 							String( share( stats.bots ) )
 						) }
 					>
-						<DayChart days={ fillDays( stats.days ) } noun="hits" />
+						<DayChart days={ fillDays( stats.days ) } noun="both" />
 					</Panel>
 				) }
 				{ stats.top.length > 0 && (
 					<Panel
 						title={ __( 'Most used in 30 days', 'fair-redirect' ) }
 						description={ __(
-							'The redirects and short links with the most hits.',
+							'The redirects and short links with the most hits and clicks.',
 							'fair-redirect'
 						) }
 					>

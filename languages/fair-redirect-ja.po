@@ -3131,9 +3131,6 @@ msgstr "ヘルスチェックを開く"
 msgid "No redirects yet."
 msgstr "リダイレクトはまだありません。"
 
-msgid "Create the first redirect, or import the redirects of the plugin you used before."
-msgstr "最初のリダイレクトを作成するか、以前に使っていたプラグインのリダイレクトをインポートしてください。"
-
 #. translators: %s: number of redirects that are off
 #, js-format
 msgid "%s turned off"
@@ -3162,17 +3159,8 @@ msgstr[0] "30 日間で %s クリック"
 msgid "Counting is off"
 msgstr "カウントはオフです"
 
-#. translators: 1: number of hits, 2: percent mobile, 3: percent bots
-#, js-format
-msgid "%1$s hit in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
-msgid_plural "%1$s hits in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
-msgstr[0] "30 日間で %1$s アクセス、モバイル %2$s %%、ボット %3$s %%。リダイレクトと短縮リンクの合計で、IP アドレスや Cookie を使わずに数えています。"
-
 msgid "Most used in 30 days"
 msgstr "30 日間で最も使われたもの"
-
-msgid "The redirects and short links with the most hits."
-msgstr "アクセス数が最も多いリダイレクトと短縮リンクです。"
 
 msgid "The statistics could not be loaded."
 msgstr "統計を読み込めませんでした。"
@@ -3708,3 +3696,45 @@ msgstr "ワイルドカード (*)"
 
 msgid "The earlier file imports could not be loaded."
 msgstr "以前のファイルからのインポートを読み込めませんでした。"
+
+msgid "Hits and clicks per day"
+msgstr "1 日あたりのアクセス数とクリック数"
+
+msgid "Hits and clicks"
+msgstr "アクセス数とクリック数"
+
+msgid "No hits or clicks in the last 30 days."
+msgstr "過去 30 日間のアクセスとクリックはありません。"
+
+msgid "No hits or clicks in this period."
+msgstr "この期間のアクセスとクリックはありません。"
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click in this period"
+msgid_plural "%s hits and clicks in this period"
+msgstr[0] "この期間のアクセス数とクリック数 %s"
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click"
+msgid_plural "%s hits and clicks"
+msgstr[0] "%s 回のアクセスとクリック"
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click in the last 30 days"
+msgid_plural "%s hits and clicks in the last 30 days"
+msgstr[0] "過去 30 日間で %s 回のアクセスとクリック"
+
+msgid "Create the first redirect."
+msgstr "最初のリダイレクトを作成してください。"
+
+msgid "The redirects and short links with the most hits and clicks."
+msgstr "アクセス数とクリック数が最も多いリダイレクトと短縮リンクです。"
+
+#. translators: 1: number of hits and clicks, 2: percent mobile, 3: percent bots
+#, js-format
+msgid "%1$s hit or click in 30 days, %2$s%% mobile, %3$s%% bots, counted without IP addresses or cookies."
+msgid_plural "%1$s hits and clicks in 30 days, %2$s%% mobile, %3$s%% bots, counted without IP addresses or cookies."
+msgstr[0] "30 日間で %1$s 回のアクセスとクリック、モバイル %2$s%%、ボット %3$s%%。IP アドレスや Cookie を使わずに数えています。"

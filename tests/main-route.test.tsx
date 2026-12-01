@@ -153,19 +153,37 @@ const handler = async ( options: APIFetchOptions ) => {
 		return { fair_redirect_settings: stored };
 	}
 	if ( path.startsWith( '/fair-redirect/v1/overview' ) ) {
+		// Without redirects the site is new: nothing fixed, nothing counted (#206).
+		const fresh = ! redirects.length;
 		return {
 			redirects: redirects.filter( ( r ) => r.kind === 'redirect' )
 				.length,
 			short: redirects.filter( ( r ) => r.kind === 'short' ).length,
 			disabled: 0,
-			errors: { open: 7, ignored: 0, fixed: 2 },
+			errors: { open: 7, ignored: 0, fixed: fresh ? 0 : 2 },
 			stats: {
-				hits: 1234,
-				mobile: 600,
-				bots: 100,
-				short: 99,
-				days: [],
-				top: [ { id: 1, source: '/old', hits: 1234 } ],
+				hits: fresh ? 0 : 1234,
+				mobile: fresh ? 0 : 600,
+				bots: fresh ? 0 : 100,
+				short: fresh ? 0 : 99,
+				// One hit yesterday and the rest today, so the chart has a singular and a plural day (#206).
+				days: fresh
+					? []
+					: [
+							{
+								day: utcDay( -1 ),
+								hits: 1,
+								mobile: 0,
+								bots: 0,
+							},
+							{
+								day: utcDay( 0 ),
+								hits: 1233,
+								mobile: 600,
+								bots: 100,
+							},
+						],
+				top: fresh ? [] : [ { id: 1, source: '/old', hits: 1234 } ],
 			},
 			links: { open: 3, scanned: true },
 			settings: { stats: true, log_404: true, check_links: false },
@@ -730,6 +748,13 @@ const snackbars = () =>
 		.getNotices()
 		.map( ( notice ) => notice.content );
 
+/** Y-m-d of today plus `offset` days in UTC, as the statistics store days. */
+function utcDay( offset: number ) {
+	const date = new Date();
+	date.setUTCDate( date.getUTCDate() + offset );
+	return date.toISOString().slice( 0, 10 );
+}
+
 const open = ( tab: string ) => {
 	window.history.replaceState( null, '', `${ ADMIN_URL }&tab=${ tab }` );
 	render( <Main /> );
@@ -818,6 +843,91 @@ test( 'the overview shows the numbers of the site', async () => {
 	expect( new URL( window.location.href ).searchParams.get( 'tab' ) ).toBe(
 		'errors'
 	);
+} );
+
+test( 'the overview names hits and clicks together, without a space before the percent sign (#206)', async () => {
+	open( 'overview' );
+	expect(
+		( await screen.findAllByText( 'Hits and clicks per day' ) ).length
+	).toBeGreaterThan( 0 );
+	expect(
+		screen.getByText(
+			/^1[,.]234 hits and clicks in 30 days, 49% mobile, 8% bots, counted without IP addresses or cookies\.$/
+		)
+	).toBeTruthy();
+	// The chart under it says the same: legend, the tip of each day (singular and plural) and the table for screen readers.
+	expect(
+		screen.getByText( /^1[,.]234 hits and clicks in the last 30 days$/ )
+	).toBeTruthy();
+	expect( screen.getByText( '1 hit or click' ) ).toBeTruthy();
+	expect( screen.getByText( /^1[,.]233 hits and clicks$/ ) ).toBeTruthy();
+	const table = document.querySelector(
+		'.fair-chart table'
+	) as HTMLTableElement;
+	expect( table.caption?.textContent ).toBe( 'Hits and clicks per day' );
+	expect(
+		[ ...table.querySelectorAll( 'th' ) ].map( ( th ) => th.textContent )
+	).toEqual( [ 'Day', 'Hits and clicks', 'Bots' ] );
+	expect( screen.queryByText( /\bhits? in the last 30 days$/ ) ).toBeNull();
+	expect(
+		screen.getByText(
+			'The redirects and short links with the most hits and clicks.'
+		)
+	).toBeTruthy();
+	// Cards with something to say keep their line; the Short links card keeps "clicks".
+	expect( screen.getByText( 'All active' ) ).toBeTruthy();
+	expect( screen.getByText( '2 fixed' ) ).toBeTruthy();
+	expect( screen.getByText( '99 clicks in 30 days' ) ).toBeTruthy();
+} );
+
+test( 'on a new site the overview has one action, Create redirect, and no empty hint lines (#206)', async () => {
+	redirects = [];
+	open( 'overview' );
+	expect( await screen.findByText( 'No redirects yet.' ) ).toBeTruthy();
+	expect( screen.getByText( 'Create the first redirect.' ) ).toBeTruthy();
+	expect(
+		screen.queryByRole( 'button', { name: 'Import redirects' } )
+	).toBeNull();
+	// The value stays, a line that would say "0" or "All active" of nothing goes.
+	expect( screen.queryByText( 'All active' ) ).toBeNull();
+	expect( screen.queryByText( /fixed$/ ) ).toBeNull();
+	expect( screen.queryByText( /clicks? in 30 days$/ ) ).toBeNull();
+	expect( screen.getByText( 'The weekly scan is off' ) ).toBeTruthy();
+	fireEvent.click(
+		screen.getByRole( 'button', { name: 'Create redirect' } )
+	);
+	const url = new URL( window.location.href );
+	expect( url.searchParams.get( 'tab' ) ).toBe( 'redirects' );
+	expect( url.hash ).toBe( '#quick-add' );
+	const source = await screen.findByRole( 'textbox', { name: 'Source' } );
+	await waitFor( () =>
+		expect( source.ownerDocument.activeElement ).toBe( source )
+	);
+} );
+
+test( 'on phones a link to the quick add opens its form and focuses the first field (#206)', async () => {
+	const own = window.matchMedia;
+	window.matchMedia = ( query: string ) =>
+		( {
+			matches: query === '(max-width: 599px)',
+			media: query,
+			addEventListener: () => {},
+			removeEventListener: () => {},
+		} ) as unknown as MediaQueryList;
+	try {
+		window.history.replaceState(
+			null,
+			'',
+			`${ ADMIN_URL }&tab=redirects#quick-add`
+		);
+		render( <Main /> );
+		const source = await screen.findByRole( 'textbox', { name: 'Source' } );
+		await waitFor( () =>
+			expect( source.ownerDocument.activeElement ).toBe( source )
+		);
+	} finally {
+		window.matchMedia = own;
+	}
 } );
 
 test( 'the tools tab has one group per tool in a fixed order and lists them on the left', async () => {

@@ -3249,9 +3249,6 @@ msgstr "Открыть проверку состояния"
 msgid "No redirects yet."
 msgstr "Перенаправлений пока нет."
 
-msgid "Create the first redirect, or import the redirects of the plugin you used before."
-msgstr "Создайте первое перенаправление или импортируйте перенаправления плагина, которым пользовались раньше."
-
 #. translators: %s: number of redirects that are off
 #, js-format
 msgid "%s turned off"
@@ -3282,19 +3279,8 @@ msgstr[2] "%s кликов за 30 дней"
 msgid "Counting is off"
 msgstr "Подсчёт выключен"
 
-#. translators: 1: number of hits, 2: percent mobile, 3: percent bots
-#, js-format
-msgid "%1$s hit in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
-msgid_plural "%1$s hits in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
-msgstr[0] "%1$s обращение за 30 дней, %2$s %% мобильные, %3$s %% боты. Перенаправления и короткие ссылки вместе, подсчёт без IP-адресов и cookie."
-msgstr[1] "%1$s обращения за 30 дней, %2$s %% мобильные, %3$s %% боты. Перенаправления и короткие ссылки вместе, подсчёт без IP-адресов и cookie."
-msgstr[2] "%1$s обращений за 30 дней, %2$s %% мобильные, %3$s %% боты. Перенаправления и короткие ссылки вместе, подсчёт без IP-адресов и cookie."
-
 msgid "Most used in 30 days"
 msgstr "Самые используемые за 30 дней"
-
-msgid "The redirects and short links with the most hits."
-msgstr "Перенаправления и короткие ссылки с наибольшим числом обращений."
 
 msgid "The statistics could not be loaded."
 msgstr "Не удалось загрузить статистику."
@@ -3844,3 +3830,53 @@ msgstr "Маска (*)"
 
 msgid "The earlier file imports could not be loaded."
 msgstr "Не удалось загрузить предыдущие импорты из файла."
+
+msgid "Hits and clicks per day"
+msgstr "Обращения и клики по дням"
+
+msgid "Hits and clicks"
+msgstr "Обращения и клики"
+
+msgid "No hits or clicks in the last 30 days."
+msgstr "За последние 30 дней обращений и кликов нет."
+
+msgid "No hits or clicks in this period."
+msgstr "За этот период обращений и кликов нет."
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click in this period"
+msgid_plural "%s hits and clicks in this period"
+msgstr[0] "%s обращение или клик за этот период"
+msgstr[1] "%s обращения и клика за этот период"
+msgstr[2] "%s обращений и кликов за этот период"
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click"
+msgid_plural "%s hits and clicks"
+msgstr[0] "%s обращение или клик"
+msgstr[1] "%s обращения и клика"
+msgstr[2] "%s обращений и кликов"
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click in the last 30 days"
+msgid_plural "%s hits and clicks in the last 30 days"
+msgstr[0] "%s обращение или клик за последние 30 дней"
+msgstr[1] "%s обращения и клика за последние 30 дней"
+msgstr[2] "%s обращений и кликов за последние 30 дней"
+
+msgid "Create the first redirect."
+msgstr "Создайте первое перенаправление."
+
+msgid "The redirects and short links with the most hits and clicks."
+msgstr "Перенаправления и короткие ссылки с наибольшим числом обращений и кликов."
+
+#. translators: 1: number of hits and clicks, 2: percent mobile, 3: percent bots
+#, js-format
+msgid "%1$s hit or click in 30 days, %2$s%% mobile, %3$s%% bots, counted without IP addresses or cookies."
+msgid_plural "%1$s hits and clicks in 30 days, %2$s%% mobile, %3$s%% bots, counted without IP addresses or cookies."
+msgstr[0] "%1$s обращение или клик за 30 дней, %2$s %% мобильные, %3$s %% боты, подсчёт без IP-адресов и cookie."
+msgstr[1] "%1$s обращения и клика за 30 дней, %2$s %% мобильные, %3$s %% боты, подсчёт без IP-адресов и cookie."
+msgstr[2] "%1$s обращений и кликов за 30 дней, %2$s %% мобильные, %3$s %% боты, подсчёт без IP-адресов и cookie."
