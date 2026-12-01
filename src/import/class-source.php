@@ -86,16 +86,52 @@ abstract class Source {
 	}
 
 	/**
-	 * Takes over the other plugin's statistics of the redirects this import just created (#207), through
-	 * Stats::import(). Called once per created redirect, so a second import of the same source, which
-	 * creates nothing new, counts nothing twice.
+	 * Whether the other plugin's click log comes along with an import now (#207): the source has one and the
+	 * statistics are on. The import then stores its redirects in a transaction with the history queue.
+	 */
+	public function keeps_history(): bool {
+		return false;
+	}
+
+	/**
+	 * The links of the other plugin whose click log comes along with the redirects an import just created
+	 * (#207); History works them off in steps. Sources without a click log return nothing.
 	 *
 	 * @param array<int,array<string,mixed>> $created Redirect ID => the item it was created from.
-	 * @return int Hits taken over into the daily statistics.
+	 * @return array<int,int> Redirect ID => the other plugin's ID of the link.
 	 */
-	public function import_stats( array $created ): int {
+	public function history_links( array $created ): array {
 		unset( $created );
-		return 0;
+		return array();
+	}
+
+	/**
+	 * One chunk of a link's click log, grouped: `visits` (day, agent, bot, country, hits) or `referrers`
+	 * (day, referrer, hits), in a stable order, only days the statistics keep.
+	 *
+	 * @param int    $link   The other plugin's ID of the link.
+	 * @param string $part   visits or referrers.
+	 * @param int    $offset Grouped rows to skip.
+	 * @param int    $limit  Grouped rows at most.
+	 * @return array<int,array<string,mixed>>
+	 */
+	public function history( int $link, string $part, int $offset, int $limit ): array {
+		unset( $link, $part, $offset, $limit );
+		return array();
+	}
+
+	/**
+	 * Every logged hit of a link, older days included, and the time of the last one (UTC).
+	 *
+	 * @param int $link The other plugin's ID of the link.
+	 * @return array{hits: int, last: string}
+	 */
+	public function history_total( int $link ): array {
+		unset( $link );
+		return array(
+			'hits' => 0,
+			'last' => '',
+		);
 	}
 
 	/**

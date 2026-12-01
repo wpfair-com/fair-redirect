@@ -78,6 +78,8 @@ class Importer {
 				'redirects'    => $redirects,
 				'errors'       => $errors,
 				'imported'     => Redirect_Store::count( array( 'origin' => 'import:' . $id ) ),
+				// Imported links whose click history is not complete yet (#207); the next import finishes it.
+				'pending'      => History::pending( $id ),
 				'drops_data'   => $source->drops_data(),
 				'notes'        => $source->notes(),
 				'active'       => $source->active(),
@@ -153,14 +155,17 @@ class Importer {
 	 * One batch of an import or a dry run.
 	 *
 	 * @param Source $source  Source.
-	 * @param string $phase   redirects or 404s.
+	 * @param string $phase   redirects, 404s or stats (the click history of the imported links, #207).
 	 * @param int    $offset  Items already processed.
 	 * @param int    $limit   Items in this batch.
 	 * @param bool   $dry_run Count only, write nothing.
-	 * @return array{processed: int, created: int, exists: int, skipped: int, reasons: array<string,int>, examples: array<int,array<string,mixed>>, next: int, done: bool, total: int}
+	 * @return array<string,mixed>|\WP_Error A failed write of the history.
 	 */
-	public static function run( Source $source, string $phase, int $offset, int $limit = self::BATCH, bool $dry_run = false ): array {
+	public static function run( Source $source, string $phase, int $offset, int $limit = self::BATCH, bool $dry_run = false ) {
 		$limit = max( 1, min( 1000, $limit ) );
+		if ( 'stats' === $phase ) {
+			return self::history( $source, $offset, $dry_run );
+		}
 		if ( '404s' === $phase ) {
 			$items = $source->read_404( $offset, $limit );
 			if ( ! $dry_run ) {
@@ -171,6 +176,41 @@ class Importer {
 			return self::result( count( $items ), count( $items ), 0, array(), $offset, $limit, $source->detect_404() );
 		}
 		return self::items( $source->read( $offset, $limit ), 'import:' . $source->id(), $offset, $limit, $dry_run, $source->detect() );
+	}
+
+	/**
+	 * One run of the history queue of a source (#207): steps for about 5 seconds. `processed` counts the
+	 * redirects whose history is complete, `next` the steps, so a run that only moved inside one large log
+	 * still shows progress.
+	 *
+	 * @param Source $source  Source.
+	 * @param int    $offset  Steps of earlier runs.
+	 * @param bool   $dry_run Count only: nothing to do.
+	 * @return array<string,mixed>|\WP_Error
+	 */
+	private static function history( Source $source, int $offset, bool $dry_run ) {
+		$run = $dry_run ? array(
+			'steps'     => 0,
+			'completed' => 0,
+			'pending'   => History::pending( $source->id() ),
+			'hits'      => 0,
+			'done'      => true,
+		) : History::run( $source );
+		if ( is_wp_error( $run ) ) {
+			return $run;
+		}
+		return array(
+			'processed' => $run['completed'],
+			'created'   => 0,
+			'exists'    => 0,
+			'skipped'   => 0,
+			'reasons'   => array(),
+			'examples'  => array(),
+			'next'      => $offset + $run['steps'],
+			'done'      => $run['done'],
+			'total'     => $run['completed'] + $run['pending'],
+			'hits'      => $run['hits'],
+		);
 	}
 
 	/**
@@ -205,8 +245,15 @@ class Importer {
 		$seen          = array();
 		$created_items = array();
 		$new_items     = array();
+		// The statistics of the other plugin come along with the redirects created here (#207).
+		$source  = str_starts_with( $origin, 'import:' ) ? self::source( substr( $origin, 7 ) ) : null;
+		$history = ! $dry_run && $source && $source->keeps_history();
 		if ( ! $dry_run ) {
 			Redirect_Store::defer();
+		}
+		if ( $history ) {
+			// The redirects and their place in the history queue are stored together, or not at all.
+			History::begin();
 		}
 		foreach ( $items as $item ) {
 			if ( isset( $item['skip'] ) ) {
@@ -255,8 +302,14 @@ class Importer {
 				$skipped[] = self::skipped( $item, $id->get_error_message() );
 			}
 		}
-		// The statistics of the other plugin come along with the redirects created here (#207).
-		$source = str_starts_with( $origin, 'import:' ) ? self::source( substr( $origin, 7 ) ) : null;
+		if ( $history ) {
+			if ( ! History::add( $source->id(), $source->history_links( $created_items ) ) ) {
+				History::rollback();
+				Redirect_Store::resume();
+				return new \WP_Error( 'fair_redirect_history', __( 'The imported links could not be saved. Start the import again.', 'fair-redirect' ), array( 'status' => 500 ) );
+			}
+			History::commit();
+		}
 		if ( ! $dry_run ) {
 			Redirect_Store::resume();
 			if ( $created ) {
@@ -264,7 +317,7 @@ class Importer {
 			}
 		}
 		$result         = self::result( $rows, $created, $exists, $skipped, $offset, $limit, $total );
-		$result['hits'] = $source && $created_items ? $source->import_stats( $created_items ) : 0;
+		$result['hits'] = 0;
 		if ( $dry_run ) {
 			// Hits each new item brings along, so the dialog can count them for the items the user chooses.
 			$hits = $source && $new_items ? $source->hits( $new_items ) : array();
@@ -362,7 +415,7 @@ class Importer {
 	 *
 	 * @param Source $source  Source.
 	 * @param bool   $dry_run Count only.
-	 * @return array{created: int, exists: int, skipped: int, errors: int, hits: int, reasons: array<string,int>}
+	 * @return array{created: int, exists: int, skipped: int, errors: int, hits: int, reasons: array<string,int>, error?: string}
 	 */
 	public static function run_all( Source $source, bool $dry_run = false ): array {
 		$totals = array(
@@ -373,11 +426,23 @@ class Importer {
 			'hits'    => 0,
 			'reasons' => array(),
 		);
-		foreach ( array( 'redirects', '404s' ) as $phase ) {
+		foreach ( array( 'redirects', '404s', 'stats' ) as $phase ) {
 			$offset = 0;
 			do {
-				$batch  = self::run( $source, $phase, $offset, self::BATCH, $dry_run );
+				$batch = self::run( $source, $phase, $offset, self::BATCH, $dry_run );
+				if ( is_wp_error( $batch ) ) {
+					$totals['error'] = $batch->get_error_message();
+					return $totals;
+				}
+				if ( $batch['next'] <= $offset && ! $batch['done'] ) {
+					// No progress: stop instead of looping; the queue keeps what is left for the next run.
+					return $totals;
+				}
 				$offset = $batch['next'];
+				if ( 'stats' === $phase ) {
+					$totals['hits'] += $batch['hits'];
+					continue;
+				}
 				if ( '404s' === $phase ) {
 					$totals['errors'] += $batch['created'];
 					continue;
@@ -424,6 +489,9 @@ class Importer {
 	 * @return int Rows deleted.
 	 */
 	public static function undo( string $origin ): int {
+		if ( str_starts_with( $origin, 'import:' ) ) {
+			History::forget( substr( $origin, 7 ) );
+		}
 		return Redirect_Store::delete_origin( $origin );
 	}
 

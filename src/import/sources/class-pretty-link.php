@@ -87,7 +87,7 @@ class Pretty_Link extends Source {
 			return array();
 		}
 		$counts = array();
-		foreach ( $this->clicks( 'COUNT(*) AS hits', 'link_id', array_keys( $links ), true ) as $row ) {
+		foreach ( $this->clicks( 'COUNT(*) AS hits', 'link_id', 'link_id', array_keys( $links ), true ) as $row ) {
 			foreach ( $links[ (int) $row['link_id'] ] as $key ) {
 				$counts[ $key ] = (int) $row['hits'];
 			}
@@ -96,53 +96,74 @@ class Pretty_Link extends Source {
 	}
 
 	/**
-	 * Takes the click log of the created links over into the statistics: per day the clicks by user agent,
-	 * bot flag and country, and by referrer, both counted in SQL, so not every click row is read into PHP;
-	 * only days the retention keeps. The counter becomes every logged click, like Fair Redirect's own
-	 * counter, which keeps counting after the daily rows are gone. IP address, visitor ID, user and the
-	 * requested URL are never read.
+	 * Whether the click log comes along: statistics on and `prli_clicks` there.
+	 */
+	public function keeps_history(): bool {
+		return (bool) fair_redirect_get_settings()['stats'] && $this->table_exists( $this->table( 'prli_clicks' ) );
+	}
+
+	/**
+	 * The links whose click log comes along with the created redirects; History reads it in steps.
 	 *
 	 * @param array<int,array<string,mixed>> $created Redirect ID => item.
-	 * @return int Clicks taken over into the daily statistics.
+	 * @return array<int,int> Redirect ID => link ID.
 	 */
-	public function import_stats( array $created ): int {
-		$links = $this->links( $created );
-		if ( ! $links ) {
-			return 0;
+	public function history_links( array $created ): array {
+		$found = array();
+		foreach ( $this->links( $created ) as $link => $ids ) {
+			foreach ( $ids as $id ) {
+				$found[ (int) $id ] = (int) $link;
+			}
 		}
-		$ids       = array_keys( $links );
-		$visits    = array();
-		$referrers = array();
-		$totals    = array();
-		foreach ( $this->clicks( 'DATE(created_at) AS day, browser, robot, country, COUNT(*) AS hits', 'link_id, day, browser, robot, country', $ids, true ) as $row ) {
-			$visits[ (int) $row['link_id'] ][] = array(
-				'day'     => (string) $row['day'],
-				'agent'   => (string) $row['browser'],
-				'bot'     => (bool) (int) $row['robot'],
-				'country' => (string) $row['country'],
-				'hits'    => (int) $row['hits'],
+		return $found;
+	}
+
+	/**
+	 * One chunk of the click log of a link, counted in SQL: per day, user agent, bot flag and country, or per
+	 * day and referrer (most clicks first, so the pages kept per link are the busiest). IP address, visitor
+	 * ID, user and the requested URL are never read.
+	 *
+	 * @param int    $link   Link ID.
+	 * @param string $part   visits or referrers.
+	 * @param int    $offset Grouped rows to skip.
+	 * @param int    $limit  Grouped rows at most.
+	 * @return array<int,array<string,mixed>>
+	 */
+	public function history( int $link, string $part, int $offset, int $limit ): array {
+		if ( 'visits' === $part ) {
+			return array_map(
+				static fn( array $row ): array => array(
+					'day'     => (string) $row['day'],
+					'agent'   => (string) $row['browser'],
+					'bot'     => (bool) (int) $row['robot'],
+					'country' => (string) $row['country'],
+					'hits'    => (int) $row['hits'],
+				),
+				$this->clicks( 'DATE(created_at) AS day, browser, robot, country, COUNT(*) AS hits', 'link_id, day, browser, robot, country', 'day, browser, robot, country', array( $link ), true, '', $offset, $limit )
 			);
 		}
-		foreach ( $this->clicks( 'DATE(created_at) AS day, referer, COUNT(*) AS hits', 'link_id, day, referer', $ids, true, "AND referer <> ''" ) as $row ) {
-			$referrers[ (int) $row['link_id'] ][] = array(
+		return array_map(
+			static fn( array $row ): array => array(
 				'day'      => (string) $row['day'],
 				'referrer' => (string) $row['referer'],
 				'hits'     => (int) $row['hits'],
-			);
-		}
-		foreach ( $this->clicks( 'COUNT(*) AS hits, MAX(created_at) AS last', 'link_id', $ids, false ) as $row ) {
-			$totals[ (int) $row['link_id'] ] = $row;
-		}
-		$imported = 0;
-		foreach ( $links as $link => $redirects ) {
-			if ( ! isset( $totals[ $link ] ) ) {
-				continue;
-			}
-			foreach ( $redirects as $id ) {
-				$imported += Stats::import( $id, $visits[ $link ] ?? array(), $referrers[ $link ] ?? array(), (int) $totals[ $link ]['hits'], (string) $totals[ $link ]['last'] );
-			}
-		}
-		return $imported;
+			),
+			$this->clicks( 'DATE(created_at) AS day, referer, COUNT(*) AS hits', 'link_id, day, referer', 'hits DESC, day, referer', array( $link ), true, "AND referer <> ''", $offset, $limit )
+		);
+	}
+
+	/**
+	 * Every logged click of a link and the last one.
+	 *
+	 * @param int $link Link ID.
+	 * @return array{hits: int, last: string}
+	 */
+	public function history_total( int $link ): array {
+		$row = $this->clicks( 'COUNT(*) AS hits, MAX(created_at) AS last', 'link_id', 'link_id', array( $link ), false )[0] ?? array();
+		return array(
+			'hits' => (int) ( $row['hits'] ?? 0 ),
+			'last' => (string) ( $row['last'] ?? '' ),
+		);
 	}
 
 	/**
@@ -155,7 +176,7 @@ class Pretty_Link extends Source {
 	 */
 	private function links( array $items ): array {
 		global $wpdb;
-		if ( ! fair_redirect_get_settings()['stats'] || ! $this->table_exists( $this->table( 'prli_clicks' ) ) ) {
+		if ( ! $this->keeps_history() ) {
 			return array();
 		}
 		$wanted = array();
@@ -188,17 +209,21 @@ class Pretty_Link extends Source {
 	 *
 	 * @param string $select Columns besides link_id; fixed strings of this class.
 	 * @param string $group  GROUP BY list; a fixed string of this class.
+	 * @param string $order  ORDER BY list; a fixed string of this class.
 	 * @param int[]  $ids    Link IDs.
 	 * @param bool   $kept   Only the days the statistics keep.
 	 * @param string $extra  A further fixed condition.
+	 * @param int    $offset Grouped rows to skip.
+	 * @param int    $limit  Grouped rows at most; 0 for all.
 	 * @return array<int,array<string,mixed>>
 	 */
-	private function clicks( string $select, string $group, array $ids, bool $kept, string $extra = '' ): array {
+	private function clicks( string $select, string $group, string $order, array $ids, bool $kept, string $extra = '', int $offset = 0, int $limit = 0 ): array {
 		global $wpdb;
 		$in    = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 		$since = $kept ? Stats::since() . ' 00:00:00' : '1000-01-01 00:00:00';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- reads another plugin's table for one batch; $select, $group and $extra are fixed strings of this class, $in holds placeholders only.
-		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT link_id, $select FROM %i WHERE link_id IN ($in) AND created_at >= %s $extra GROUP BY $group", array_merge( array( $this->table( 'prli_clicks' ) ), $ids, array( $since ) ) ), ARRAY_A );
+		$page  = $limit ? $wpdb->prepare( 'LIMIT %d OFFSET %d', $limit, $offset ) : '';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- reads another plugin's table; $select, $group, $order and $extra are fixed strings of this class, $in holds placeholders only, $page is prepared.
+		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT link_id, $select FROM %i WHERE link_id IN ($in) AND created_at >= %s $extra GROUP BY $group ORDER BY $order", array_merge( array( $this->table( 'prli_clicks' ) ), $ids, array( $since ) ) ) . ( $page ? " $page" : '' ), ARRAY_A );
 	}
 
 	/**

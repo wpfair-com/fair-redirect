@@ -223,31 +223,30 @@ function Result( {
 	);
 }
 
-/** Clicks of the other plugin's statistics per import request at most (#207): about 3 seconds of work. */
-const CHUNK_HITS = 50000;
-
 /**
- * The items of the next import request: up to 500, and only as many as bring at most CHUNK_HITS clicks
- * along, so a large click log is taken over in several requests instead of one that runs into a timeout.
- * An item with more clicks than that goes alone.
+ * The label of the import button: the chosen redirects, else the 404 log, else the statistics an earlier
+ * import left incomplete (#207).
  *
- * @param items  The chosen items.
- * @param offset Items already sent.
+ * @param chosen  Chosen redirects.
+ * @param errors  Logged 404 URLs of the source.
+ * @param pending Imported links whose statistics are not complete.
  */
-export function importChunk< T extends { hits?: number } >(
-	items: T[],
-	offset: number
-): T[] {
-	let hits = 0;
-	let end = offset;
-	while ( end < items.length && end - offset < 500 ) {
-		hits += items[ end ].hits ?? 0;
-		if ( end > offset && hits > CHUNK_HITS ) {
-			break;
-		}
-		end++;
+function importLabel( chosen: number, errors: number, pending: number ) {
+	if ( chosen || ( ! errors && ! pending ) ) {
+		return sprintf(
+			/* translators: %s: number of chosen redirects */
+			_n(
+				'Import %s redirect',
+				'Import %s redirects',
+				chosen,
+				'fair-redirect'
+			),
+			formatNumber( chosen )
+		);
 	}
-	return items.slice( offset, end );
+	return errors
+		? __( 'Import the 404 log', 'fair-redirect' )
+		: __( 'Complete the statistics', 'fair-redirect' );
 }
 
 type Step = 'checking' | 'checked' | 'importing' | 'done' | 'error';
@@ -447,6 +446,7 @@ function ImportDialog( {
 	const [ check, setCheck ] = useState< BatchResult | null >( null );
 	const [ result, setResult ] = useState< BatchResult | null >( null );
 	const [ errors, setErrors ] = useState( 0 );
+	const [ clicks, setClicks ] = useState( 0 );
 	const [ leftOut, setLeftOut ] = useState( 0 );
 	const [ error, setError ] = useState( '' );
 
@@ -485,6 +485,7 @@ function ImportDialog( {
 			setCheck( null );
 			setResult( null );
 			setErrors( 0 );
+			setClicks( 0 );
 			runCheck();
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the dialog opens.
@@ -498,7 +499,7 @@ function ImportDialog( {
 				( p ) => p.item && keys.includes( p.key )
 			);
 			const totals = await runBatches( async ( offset ) => {
-				const chunk = importChunk( chosen, offset );
+				const chunk = chosen.slice( offset, offset + 500 );
 				const batch = chunk.length
 					? await api.importItems(
 							source.id,
@@ -514,6 +515,14 @@ function ImportDialog( {
 					total: chosen.length,
 				};
 			}, setProgress );
+			// The click history of the imported links (#207), in steps until it is complete; also finishes
+			// one an earlier import left.
+			const history = await runBatches(
+				( offset ) =>
+					api.importBatch( source.id, 'stats', offset, false ),
+				setProgress
+			);
+			setClicks( history.hits ?? 0 );
 			let logged = 0;
 			if ( source.errors ) {
 				const log = await runBatches(
@@ -634,6 +643,20 @@ function ImportDialog( {
 												'fair-redirect'
 											) }
 								</Text>
+								{ source.pending > 0 && (
+									<Text variant="body-md">
+										{ sprintf(
+											/* translators: %s: number of imported links */
+											_n(
+												'The statistics of %s imported link are not complete yet. The import completes them.',
+												'The statistics of %s imported links are not complete yet. The import completes them.',
+												source.pending,
+												'fair-redirect'
+											),
+											formatNumber( source.pending )
+										) }
+									</Text>
+								) }
 								{ chosenHits > 0 && (
 									<Text variant="body-md">
 										{ sprintf(
@@ -714,16 +737,29 @@ function ImportDialog( {
 							<>
 								<Notice.Root intent="success">
 									<Notice.Description>
-										{ sprintf(
-											/* translators: %s: number of redirects */
-											_n(
-												'%s redirect imported.',
-												'%s redirects imported.',
-												result.created,
-												'fair-redirect'
-											),
-											formatNumber( result.created )
-										) }
+										{ ( result.created > 0 || ! clicks ) &&
+											sprintf(
+												/* translators: %s: number of redirects */
+												_n(
+													'%s redirect imported.',
+													'%s redirects imported.',
+													result.created,
+													'fair-redirect'
+												),
+												formatNumber( result.created )
+											) }
+										{ clicks > 0 &&
+											' ' +
+												sprintf(
+													/* translators: %s: number of clicks */
+													_n(
+														'%s logged click added to the statistics.',
+														'%s logged clicks added to the statistics.',
+														clicks,
+														'fair-redirect'
+													),
+													formatNumber( clicks )
+												) }
 										{ errors > 0 &&
 											' ' +
 												sprintf(
@@ -773,24 +809,16 @@ function ImportDialog( {
 							<Button
 								onClick={ () => runImport() }
 								disabled={
-									! selection.length && ! source.errors
+									! selection.length &&
+									! source.errors &&
+									! source.pending
 								}
 							>
-								{ ! selection.length && source.errors
-									? __(
-											'Import the 404 log',
-											'fair-redirect'
-										)
-									: sprintf(
-											/* translators: %s: number of chosen redirects */
-											_n(
-												'Import %s redirect',
-												'Import %s redirects',
-												selection.length,
-												'fair-redirect'
-											),
-											formatNumber( selection.length )
-										) }
+								{ importLabel(
+									selection.length,
+									source.errors,
+									source.pending
+								) }
 							</Button>
 						</>
 					) }

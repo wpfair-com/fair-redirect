@@ -26,6 +26,7 @@ $fair_redirect_uninstall_site = static function (): void {
 	delete_option( 'fair_redirect_patterns' );
 	delete_option( 'fair_redirect_onboarding' );
 	delete_option( 'fair_redirect_dismissed' );
+	delete_option( 'fair_redirect_import_history' );
 	delete_option( 'fair_redirect_db_version_lock' );
 	delete_transient( 'fair_redirect_health' );
 	delete_transient( 'fair_redirect_404_full' );

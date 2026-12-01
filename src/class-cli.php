@@ -394,6 +394,9 @@ class CLI {
 			return;
 		}
 		$totals = Importer::run_all( $source, $dry );
+		if ( isset( $totals['error'] ) ) {
+			WP_CLI::error( $totals['error'] );
+		}
 		$this->report( $totals['created'], $totals['exists'], $totals['skipped'], $totals['reasons'], $dry );
 		if ( ! $dry && $totals['errors'] ) {
 			WP_CLI::log( sprintf( '404 log entries imported: %d', $totals['errors'] ) );

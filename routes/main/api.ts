@@ -3,6 +3,7 @@
  * apiFetch, which sends the REST nonce.
  */
 import apiFetch from '@wordpress/api-fetch';
+import { __ } from '@wordpress/i18n';
 import { loadAll } from '../../src/patterns';
 
 export const NS = '/fair-redirect/v1';
@@ -263,6 +264,8 @@ export type ImportSource = {
 	/** How to turn its redirects off, and where. */
 	turn_off: string;
 	turn_off_url: string;
+	/** Imported links whose click history is not complete yet (#207). */
+	pending: number;
 };
 
 /** A plugin whose redirects were imported and that still redirects them. */
@@ -345,6 +348,8 @@ export type BatchResult = {
 	done: boolean;
 	total: number;
 	items?: Omit< PreviewItem, 'key' >[];
+	/** Logged clicks of the other plugin: to come along (dry run) or taken over (#207). */
+	hits?: number;
 };
 
 export const api = {
@@ -475,7 +480,7 @@ export const api = {
 		} ),
 	importBatch: (
 		source: string,
-		phase: 'redirects' | '404s',
+		phase: 'redirects' | '404s' | 'stats',
 		offset: number,
 		dryRun: boolean
 	) =>
@@ -548,7 +553,9 @@ export const api = {
 };
 
 /**
- * Imports every batch of a source or a dry run of it; reports progress after each batch.
+ * Imports every batch of a source or a dry run of it; reports progress after each batch. Runs until a batch
+ * says done, however many batches that takes (#207: a large click log needs many); a batch that does not
+ * move on is an error, so it cannot loop.
  *
  * @param run        One batch from an offset.
  * @param onProgress Called with the totals so far.
@@ -570,12 +577,13 @@ export async function runBatches(
 		total: 0,
 	};
 	let offset = 0;
-	for ( let i = 0; i < 1000; i++ ) {
+	for (;;) {
 		const batch = await run( offset );
 		totals.processed += batch.processed;
 		totals.created += batch.created;
 		totals.exists += batch.exists;
 		totals.skipped += batch.skipped;
+		totals.hits = ( totals.hits ?? 0 ) + ( batch.hits ?? 0 );
 		totals.total = batch.total;
 		for ( const [ reason, count ] of Object.entries( batch.reasons ) ) {
 			totals.reasons[ reason ] =
@@ -588,11 +596,16 @@ export async function runBatches(
 		( batch.items ?? [] ).forEach( ( item ) =>
 			preview.push( { ...item, key: String( preview.length ) } )
 		);
-		offset = batch.next;
 		onProgress( { ...totals } );
 		if ( batch.done ) {
 			break;
 		}
+		if ( batch.next <= offset ) {
+			throw new Error(
+				__( 'The job did not move on. Try again.', 'fair-redirect' )
+			);
+		}
+		offset = batch.next;
 	}
 	totals.done = true;
 	return { ...totals, preview };
