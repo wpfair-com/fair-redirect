@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/class-path.php';
 require_once __DIR__ . '/class-conditions.php';
+require_once __DIR__ . '/class-list-query.php';
 require_once __DIR__ . '/class-redirect-store.php';
 require_once __DIR__ . '/class-matcher.php';
 require_once __DIR__ . '/class-rotation.php';

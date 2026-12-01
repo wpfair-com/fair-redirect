@@ -772,18 +772,8 @@ class Redirect_Store {
 	 * @return array<int,array<string,mixed>>
 	 */
 	public static function query( array $args = array() ): array {
-		global $wpdb;
-		list( $where, $values ) = self::where( $args );
-		$orderby                = in_array( $args['orderby'] ?? '', array( 'id', 'source', 'hits', 'last_hit', 'created_at', 'updated_at', 'position', 'status_code' ), true ) ? $args['orderby'] : 'id';
-		$order                  = 'asc' === strtolower( (string) ( $args['order'] ?? 'desc' ) ) ? 'ASC' : 'DESC';
-		$per_page               = (int) ( $args['per_page'] ?? 0 );
-		$limit                  = '';
-		if ( $per_page > 0 ) {
-			$limit = $wpdb->prepare( ' LIMIT %d OFFSET %d', $per_page, max( 0, ( (int) ( $args['page'] ?? 1 ) - 1 ) * $per_page ) );
-		}
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- own table; $where holds placeholders only, $order is ASC or DESC, $limit is prepared.
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE $where ORDER BY %i $order, id $order", array_merge( array( self::table() ), $values, array( $orderby ) ) ) . $limit, ARRAY_A );
-		return array_map( array( self::class, 'from_db' ), (array) $rows );
+		$rows = List_Query::rows( self::table(), self::where( $args ), $args, array( 'id', 'source', 'hits', 'last_hit', 'created_at', 'updated_at', 'position', 'status_code' ), 'id' );
+		return array_map( array( self::class, 'from_db' ), $rows );
 	}
 
 	/**
@@ -792,10 +782,7 @@ class Redirect_Store {
 	 * @param array<string,mixed> $args As query().
 	 */
 	public static function count( array $args = array() ): int {
-		global $wpdb;
-		list( $where, $values ) = self::where( $args );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own table; $where holds placeholders only.
-		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE $where", array_merge( array( self::table() ), $values ) ) );
+		return List_Query::count( self::table(), self::where( $args ) );
 	}
 
 	/**
@@ -837,9 +824,9 @@ class Redirect_Store {
 			$values[] = $wpdb->esc_like( (string) $args['origin_prefix'] ) . '%';
 		}
 		if ( ! empty( $args['search'] ) ) {
-			$like    = '%' . $wpdb->esc_like( (string) $args['search'] ) . '%';
-			$where[] = '(source LIKE %s OR target LIKE %s OR note LIKE %s OR group_name LIKE %s)';
-			$values  = array_merge( $values, array( $like, $like, $like, $like ) );
+			list( $clause, $like ) = List_Query::search( array( 'source', 'target', 'note', 'group_name' ), (string) $args['search'] );
+			$where[]               = $clause;
+			$values                = array_merge( $values, $like );
 		}
 		return array( implode( ' AND ', $where ), $values );
 	}
