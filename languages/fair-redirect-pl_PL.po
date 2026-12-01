@@ -3889,25 +3889,8 @@ msgstr[0] "%s zarejestrowane kliknięcie zostanie przeniesione do statystyk."
 msgstr[1] "%s zarejestrowane kliknięcia zostaną przeniesione do statystyk."
 msgstr[2] "%s zarejestrowanych kliknięć zostanie przeniesionych do statystyk."
 
-msgid "The statistics of the imported links could not be saved. Start the import again; it goes on where it stopped and counts nothing twice."
-msgstr "Nie udało się zapisać statystyk zaimportowanych linków. Uruchom import ponownie; będzie kontynuowany od miejsca przerwania i niczego nie policzy podwójnie."
-
-msgid "The imported links could not be saved. Start the import again."
-msgstr "Nie udało się zapisać zaimportowanych linków. Uruchom import ponownie."
-
 msgid "The job did not move on. Try again."
 msgstr "Zadanie nie posuwa się naprzód. Spróbuj ponownie."
-
-msgid "Complete the statistics"
-msgstr "Uzupełnij statystyki"
-
-#. translators: %s: number of imported links
-#, js-format
-msgid "The statistics of %s imported link are not complete yet. The import completes them."
-msgid_plural "The statistics of %s imported links are not complete yet. The import completes them."
-msgstr[0] "Statystyki %s zaimportowanego linku nie są jeszcze kompletne. Import je uzupełni."
-msgstr[1] "Statystyki %s zaimportowanych linków nie są jeszcze kompletne. Import je uzupełni."
-msgstr[2] "Statystyki %s zaimportowanych linków nie są jeszcze kompletne. Import je uzupełni."
 
 #. translators: %s: number of clicks
 #, js-format
@@ -3916,3 +3899,9 @@ msgid_plural "%s logged clicks added to the statistics."
 msgstr[0] "%s zarejestrowane kliknięcie dodane do statystyk."
 msgstr[1] "%s zarejestrowane kliknięcia dodane do statystyk."
 msgstr[2] "%s zarejestrowanych kliknięć dodanych do statystyk."
+
+msgid "The click history of a link could not be saved, so the link was not imported. Start the import again; links imported before stay."
+msgstr "Nie udało się zapisać historii kliknięć linku, więc link nie został zaimportowany. Uruchom import ponownie; już zaimportowane linki zostaną."
+
+msgid "The click log of Pretty Links could not be read, so the link was not imported. Start the import again; links imported before stay."
+msgstr "Nie udało się odczytać dziennika kliknięć Pretty Links, więc link nie został zaimportowany. Uruchom import ponownie; już zaimportowane linki zostaną."

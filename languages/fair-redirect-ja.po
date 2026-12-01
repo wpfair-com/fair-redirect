@@ -3745,26 +3745,17 @@ msgid "%s logged click comes along as statistics."
 msgid_plural "%s logged clicks come along as statistics."
 msgstr[0] "記録済みのクリック %s 件も統計として取り込まれます。"
 
-msgid "The statistics of the imported links could not be saved. Start the import again; it goes on where it stopped and counts nothing twice."
-msgstr "インポートしたリンクの統計を保存できませんでした。インポートをもう一度開始してください。中断したところから再開し、二重に数えることはありません。"
-
-msgid "The imported links could not be saved. Start the import again."
-msgstr "インポートしたリンクを保存できませんでした。インポートをもう一度開始してください。"
-
 msgid "The job did not move on. Try again."
 msgstr "処理が進みません。もう一度お試しください。"
-
-msgid "Complete the statistics"
-msgstr "統計を完了"
-
-#. translators: %s: number of imported links
-#, js-format
-msgid "The statistics of %s imported link are not complete yet. The import completes them."
-msgid_plural "The statistics of %s imported links are not complete yet. The import completes them."
-msgstr[0] "インポートしたリンク %s 件の統計はまだ完了していません。インポートで完了します。"
 
 #. translators: %s: number of clicks
 #, js-format
 msgid "%s logged click added to the statistics."
 msgid_plural "%s logged clicks added to the statistics."
 msgstr[0] "記録済みのクリック %s 件を統計に追加しました。"
+
+msgid "The click history of a link could not be saved, so the link was not imported. Start the import again; links imported before stay."
+msgstr "リンクのクリック履歴を保存できなかったため、そのリンクはインポートされませんでした。インポートをもう一度開始してください。すでにインポートしたリンクは残ります。"
+
+msgid "The click log of Pretty Links could not be read, so the link was not imported. Start the import again; links imported before stay."
+msgstr "Pretty Links のクリックログを読み取れなかったため、そのリンクはインポートされませんでした。インポートをもう一度開始してください。すでにインポートしたリンクは残ります。"

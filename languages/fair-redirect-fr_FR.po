@@ -3817,24 +3817,8 @@ msgid_plural "%s logged clicks come along as statistics."
 msgstr[0] "%s clic enregistré est repris dans les statistiques."
 msgstr[1] "%s clics enregistrés sont repris dans les statistiques."
 
-msgid "The statistics of the imported links could not be saved. Start the import again; it goes on where it stopped and counts nothing twice."
-msgstr "Les statistiques des liens importés n’ont pas pu être enregistrées. Relancez l’import ; il reprend là où il s’est arrêté et ne compte rien deux fois."
-
-msgid "The imported links could not be saved. Start the import again."
-msgstr "Les liens importés n’ont pas pu être enregistrés. Relancez l’import."
-
 msgid "The job did not move on. Try again."
 msgstr "La tâche n’avance pas. Réessayez."
-
-msgid "Complete the statistics"
-msgstr "Compléter les statistiques"
-
-#. translators: %s: number of imported links
-#, js-format
-msgid "The statistics of %s imported link are not complete yet. The import completes them."
-msgid_plural "The statistics of %s imported links are not complete yet. The import completes them."
-msgstr[0] "Les statistiques de %s lien importé ne sont pas encore complètes. L’import les complète."
-msgstr[1] "Les statistiques de %s liens importés ne sont pas encore complètes. L’import les complète."
 
 #. translators: %s: number of clicks
 #, js-format
@@ -3842,3 +3826,9 @@ msgid "%s logged click added to the statistics."
 msgid_plural "%s logged clicks added to the statistics."
 msgstr[0] "%s clic enregistré ajouté aux statistiques."
 msgstr[1] "%s clics enregistrés ajoutés aux statistiques."
+
+msgid "The click history of a link could not be saved, so the link was not imported. Start the import again; links imported before stay."
+msgstr "L’historique des clics d’un lien n’a pas pu être enregistré, le lien n’a donc pas été importé. Relancez l’import ; les liens déjà importés restent."
+
+msgid "The click log of Pretty Links could not be read, so the link was not imported. Start the import again; links imported before stay."
+msgstr "Le journal de clics de Pretty Links n’a pas pu être lu, le lien n’a donc pas été importé. Relancez l’import ; les liens déjà importés restent."

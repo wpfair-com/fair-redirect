@@ -3817,24 +3817,8 @@ msgid_plural "%s logged clicks come along as statistics."
 msgstr[0] "%s vastgelegde klik gaat mee als statistiek."
 msgstr[1] "%s vastgelegde klikken gaan mee als statistieken."
 
-msgid "The statistics of the imported links could not be saved. Start the import again; it goes on where it stopped and counts nothing twice."
-msgstr "De statistieken van de geïmporteerde links konden niet worden opgeslagen. Start de import opnieuw; hij gaat verder waar hij stopte en telt niets dubbel."
-
-msgid "The imported links could not be saved. Start the import again."
-msgstr "De geïmporteerde links konden niet worden opgeslagen. Start de import opnieuw."
-
 msgid "The job did not move on. Try again."
 msgstr "De taak komt niet verder. Probeer het opnieuw."
-
-msgid "Complete the statistics"
-msgstr "Statistieken aanvullen"
-
-#. translators: %s: number of imported links
-#, js-format
-msgid "The statistics of %s imported link are not complete yet. The import completes them."
-msgid_plural "The statistics of %s imported links are not complete yet. The import completes them."
-msgstr[0] "De statistieken van %s geïmporteerde link zijn nog niet compleet. De import vult ze aan."
-msgstr[1] "De statistieken van %s geïmporteerde links zijn nog niet compleet. De import vult ze aan."
 
 #. translators: %s: number of clicks
 #, js-format
@@ -3842,3 +3826,9 @@ msgid "%s logged click added to the statistics."
 msgid_plural "%s logged clicks added to the statistics."
 msgstr[0] "%s vastgelegde klik toegevoegd aan de statistieken."
 msgstr[1] "%s vastgelegde klikken toegevoegd aan de statistieken."
+
+msgid "The click history of a link could not be saved, so the link was not imported. Start the import again; links imported before stay."
+msgstr "De klikgeschiedenis van een link kon niet worden opgeslagen, dus de link is niet geïmporteerd. Start de import opnieuw; al geïmporteerde links blijven."
+
+msgid "The click log of Pretty Links could not be read, so the link was not imported. Start the import again; links imported before stay."
+msgstr "Het kliklogboek van Pretty Links kon niet worden gelezen, dus de link is niet geïmporteerd. Start de import opnieuw; al geïmporteerde links blijven."

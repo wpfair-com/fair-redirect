@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T09:36:04+00:00\n"
+"POT-Creation-Date: 2026-12-01T09:53:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 
@@ -525,10 +525,7 @@ msgstr ""
 msgid "On a site in a subfolder, only a regular expression that starts with ^/ can get the folder added."
 msgstr ""
 
-msgid "The statistics of the imported links could not be saved. Start the import again; it goes on where it stopped and counts nothing twice."
-msgstr ""
-
-msgid "The imported links could not be saved. Start the import again."
+msgid "The click history of a link could not be saved, so the link was not imported. Start the import again; links imported before stay."
 msgstr ""
 
 #. translators: %s: plugin name
@@ -640,6 +637,9 @@ msgid "The URL of the post or term could not be found. Create the redirect by ha
 msgstr ""
 
 msgid "The clicks Pretty Links logged come along as statistics, for as many days as Fair Redirect keeps statistics. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, Fair Redirect counts hits."
+msgstr ""
+
+msgid "The click log of Pretty Links could not be read, so the link was not imported. Start the import again; links imported before stay."
 msgstr ""
 
 msgid "Pixel links only count a visit and send nobody to a target, so there is nothing to redirect. They are not imported."
@@ -3098,19 +3098,6 @@ msgstr ""
 msgid "Left out by you"
 msgstr ""
 
-#. translators: %s: number of chosen redirects
-#, js-format
-msgid "Import %s redirect"
-msgid_plural "Import %s redirects"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "Import the 404 log"
-msgstr ""
-
-msgid "Complete the statistics"
-msgstr ""
-
 #. translators: %s: number of new redirects
 #, js-format
 msgid "Choose all %s new"
@@ -3153,13 +3140,6 @@ msgstr ""
 msgid "Nothing new to import: every redirect is already present or cannot be imported."
 msgstr ""
 
-#. translators: %s: number of imported links
-#, js-format
-msgid "The statistics of %s imported link are not complete yet. The import completes them."
-msgid_plural "The statistics of %s imported links are not complete yet. The import completes them."
-msgstr[0] ""
-msgstr[1] ""
-
 #. translators: %s: number of clicks
 #, js-format
 msgid "%s logged click comes along as statistics."
@@ -3200,6 +3180,16 @@ msgstr[1] ""
 
 msgid "The import stopped."
 msgstr ""
+
+msgid "Import the 404 log"
+msgstr ""
+
+#. translators: %s: number of chosen redirects
+#, js-format
+msgid "Import %s redirect"
+msgid_plural "Import %s redirects"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Show redirects"
 msgstr ""
