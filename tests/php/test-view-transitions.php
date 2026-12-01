@@ -7,33 +7,57 @@
 
 /**
  * Tests that the boot stage does not zoom when switching between admin pages.
+ *
+ * WordPress enqueues the style either from `admin_enqueue_scripts` (7.0) or directly in
+ * `admin-header.php` (later versions); both happen before the page's init hook runs, so the tests
+ * enqueue it themselves and then run the hooks of each page.
  */
 class Test_View_Transitions extends WP_UnitTestCase {
 
+	/**
+	 * Priority of core's enqueue callback before the test, or false.
+	 *
+	 * @var int|false
+	 */
+	private $core_hook;
+
+	public function set_up(): void {
+		parent::set_up();
+		if ( ! wp_style_is( 'wp-view-transitions-admin', 'registered' ) ) {
+			$this->markTestSkipped( 'This WordPress has no admin view transitions.' );
+		}
+		$this->core_hook = has_action( 'admin_enqueue_scripts', 'wp_enqueue_view_transitions_admin_css' );
+		wp_enqueue_style( 'wp-view-transitions-admin' );
+	}
+
 	public function tear_down(): void {
-		if ( function_exists( 'wp_enqueue_view_transitions_admin_css' ) && ! has_action( 'admin_enqueue_scripts', 'wp_enqueue_view_transitions_admin_css' ) ) {
-			add_action( 'admin_enqueue_scripts', 'wp_enqueue_view_transitions_admin_css' );
+		wp_dequeue_style( 'wp-view-transitions-admin' );
+		if ( false !== $this->core_hook && ! has_action( 'admin_enqueue_scripts', 'wp_enqueue_view_transitions_admin_css' ) ) {
+			add_action( 'admin_enqueue_scripts', 'wp_enqueue_view_transitions_admin_css', $this->core_hook );
 		}
 		parent::tear_down();
 	}
 
+	/**
+	 * Runs the init hook @wordpress/build gives a page.
+	 *
+	 * @param string $page Page ID.
+	 */
+	private function open( string $page ): void {
+		do_action( $page . '-wp-admin_init' );
+	}
+
 	public function test_other_admin_pages_keep_the_view_transitions(): void {
-		if ( ! function_exists( 'wp_enqueue_view_transitions_admin_css' ) ) {
-			$this->markTestSkipped( 'This WordPress has no admin view transitions.' );
-		}
-		$this->assertSame( 10, has_action( 'admin_enqueue_scripts', 'wp_enqueue_view_transitions_admin_css' ) );
+		do_action( 'load-edit.php' ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- core hook.
+		$this->assertTrue( wp_style_is( 'wp-view-transitions-admin', 'enqueued' ) );
 	}
 
 	public function test_the_plugin_pages_do_not_opt_in(): void {
-		if ( ! function_exists( 'wp_enqueue_view_transitions_admin_css' ) ) {
-			$this->markTestSkipped( 'This WordPress has no admin view transitions.' );
+		foreach ( require dirname( FAIR_REDIRECT_FILE ) . '/build/routes/registry.php' as $route ) {
+			wp_enqueue_style( 'wp-view-transitions-admin' );
+			$this->open( $route['page'] );
+			$this->assertFalse( wp_style_is( 'wp-view-transitions-admin', 'enqueued' ), $route['page'] );
+			$this->assertFalse( has_action( 'admin_enqueue_scripts', 'wp_enqueue_view_transitions_admin_css' ), $route['page'] );
 		}
-		// As on the page: WordPress enqueues the style first, then the page's init hook runs inside the same
-		// admin_enqueue_scripts call.
-		wp_enqueue_view_transitions_admin_css();
-		$this->assertTrue( wp_style_is( 'wp-view-transitions-admin', 'enqueued' ) );
-		do_action( 'fair-redirect-wp-admin_init' ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- named by @wordpress/build.
-		$this->assertFalse( wp_style_is( 'wp-view-transitions-admin', 'enqueued' ) );
-		$this->assertFalse( has_action( 'admin_enqueue_scripts', 'wp_enqueue_view_transitions_admin_css' ) );
 	}
 }
