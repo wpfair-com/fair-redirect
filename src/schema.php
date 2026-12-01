@@ -415,6 +415,8 @@ function fair_redirect_migrations(): array {
 		11 => 'fair_redirect_create_tables',
 		// The options every request reads exist and are autoloaded, so reading them costs no query (#195).
 		12 => 'fair_redirect_add_options',
+		// The mark of deferred redirect writes, read on every page view (#220).
+		13 => 'fair_redirect_add_options',
 	);
 }
 
@@ -424,6 +426,7 @@ function fair_redirect_migrations(): array {
  */
 function fair_redirect_add_options(): void {
 	add_option( 'fair_redirect_settings', fair_redirect_settings_defaults(), '', true );
+	add_option( Fair\Redirect\Redirect_Store::STALE, 0, '', true );
 	if ( false === get_option( Fair\Redirect\Trace::OPTION ) ) {
 		Fair\Redirect\Trace::off();
 	}

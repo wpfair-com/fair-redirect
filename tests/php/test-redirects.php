@@ -38,7 +38,8 @@ class Test_Redirects extends WP_UnitTestCase {
 			10,
 			2
 		);
-		// Import tests with a click log COMMIT inside the test transaction, which keeps their runs' stale marks.
+		// Import tests with a click log COMMIT inside the test transaction, which keeps their runs' stale mark.
+		update_option( Redirect_Store::STALE, 0, true );
 		delete_option( Redirect_Store::CACHE );
 		Redirect_Store::rebuild();
 	}
@@ -701,8 +702,27 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertSame( 2, $wpdb->num_queries - $before );
 	}
 
-	public function test_a_deferred_run_that_ends_before_resume_leaves_no_redirect_outside_the_cache(): void {
+	/**
+	 * Moves the stale mark back by more than Redirect_Store::STALE_AFTER, as if that time had passed.
+	 */
+	private function expire_mark(): void {
+		$this->assertGreaterThan( 0, Redirect_Store::mark(), 'A deferred write set the mark.' );
+		update_option( Redirect_Store::STALE, time() - Redirect_Store::STALE_AFTER - 1 );
+	}
+
+	/**
+	 * Queries of one lookup.
+	 *
+	 * @param string $uri Request URI.
+	 */
+	private function queries( string $uri ): int {
 		global $wpdb;
+		$before = $wpdb->num_queries;
+		Matcher::find( $uri, $this->context() );
+		return $wpdb->num_queries - $before;
+	}
+
+	public function test_a_deferred_run_that_ends_before_resume_leaves_no_redirect_outside_the_cache(): void {
 		$this->add( array( 'source' => '/before' ) );
 		// An import batch that writes and then dies before resume() (#220).
 		Redirect_Store::defer();
@@ -713,14 +733,12 @@ class Test_Redirects extends WP_UnitTestCase {
 				'match_type' => 'wildcard',
 			)
 		);
+		$this->assertTrue( Redirect_Store::stale(), 'The first deferred write sets the mark.' );
 		$cache = get_option( Redirect_Store::CACHE );
-		$this->assertArrayHasKey( 'stale', $cache, 'The first deferred write marks the cache stale.' );
 		$this->assertStringNotContainsString( substr( Redirect_Store::source_hash( Redirect_Store::get( $id ) ), 0, 8 ), (string) $cache['filter'] );
 		// The next request: the exact redirect is found in the table, although the filter lacks it.
 		$this->assertSame( home_url( '/new' ), Matcher::find( '/imported', $this->context() )['url'] ?? null );
-		$before = $wpdb->num_queries;
-		Matcher::find( '/nothing', $this->context() );
-		$this->assertSame( 1, $wpdb->num_queries - $before, 'While marked, a page view asks the table once.' );
+		$this->assertSame( 1, $this->queries( '/nothing' ), 'While the mark is active, a page view asks the table once.' );
 
 		// A retry (the next request) finds only existing items and writes nothing; its resume() still rebuilds.
 		Redirect_Store::defer();
@@ -737,18 +755,15 @@ class Test_Redirects extends WP_UnitTestCase {
 		$cache = get_option( Redirect_Store::CACHE );
 		$this->assertStringContainsString( substr( Redirect_Store::source_hash( Redirect_Store::get( $id ) ), 0, 8 ), (string) $cache['filter'] );
 		$this->assertNotNull( Matcher::find( '/imp/x', $this->context() ) );
-		$this->assertNotNull( Matcher::find( '/imported', $this->context() ) );
-		// The mark of the dead run stays until it expires: the retry cannot tell it from a run still writing.
-		$this->assertNotEmpty( $cache['stale'] ?? null );
-		$this->age_marks();
-		Matcher::find( '/nothing', $this->context() );
-		$this->assertArrayNotHasKey( 'stale', get_option( Redirect_Store::CACHE ) );
-		$before = $wpdb->num_queries;
-		Matcher::find( '/nothing', $this->context() );
-		$this->assertSame( 0, $wpdb->num_queries - $before, 'The rebuilt cache costs no query again.' );
+		// The mark stays active until it expires: another run may still write.
+		$this->assertTrue( Redirect_Store::stale() );
+		$this->expire_mark();
+		$this->assertGreaterThan( 0, $this->queries( '/nothing' ), 'One more rebuild after the expiry.' );
+		$this->assertSame( Redirect_Store::mark(), get_option( Redirect_Store::CACHE )['stale_seen'] );
+		$this->assertSame( 0, $this->queries( '/nothing' ), 'An expired mark that a rebuild covered costs no query.' );
 	}
 
-	public function test_a_stale_mark_left_behind_is_rebuilt_after_a_minute(): void {
+	public function test_an_expired_mark_rebuilds_on_the_next_read(): void {
 		Redirect_Store::defer();
 		$this->add(
 			array(
@@ -756,60 +771,52 @@ class Test_Redirects extends WP_UnitTestCase {
 				'match_type' => 'wildcard',
 			)
 		);
-		// A fresh mark: the run may still be writing, so the front end does not rebuild yet.
+		// An active mark: the run may still be writing, so the front end does not rebuild yet.
 		$this->assertNull( Matcher::find( '/imp/x', $this->context() ) );
-		// The run died a minute ago, without a shutdown handler (a killed process).
-		$this->age_marks();
+		// The run was killed, without a shutdown handler, more than STALE_AFTER ago.
+		$this->expire_mark();
 		$this->assertNotNull( Matcher::find( '/imp/x', $this->context() ) );
-		$this->assertArrayNotHasKey( 'stale', get_option( Redirect_Store::CACHE ) );
+		$this->assertFalse( Redirect_Store::stale() );
 		Redirect_Store::resume();
 	}
 
-	/**
-	 * Moves every stale mark of the cache back by more than Redirect_Store::STALE_AFTER: its run died.
-	 */
-	private function age_marks(): void {
-		$cache = get_option( Redirect_Store::CACHE );
-		$this->assertNotEmpty( $cache['stale'] ?? null, 'The cache carries a stale mark.' );
-		foreach ( array_keys( $cache['stale'] ) as $run ) {
-			$cache['stale'][ $run ] = time() - Redirect_Store::STALE_AFTER - 1;
-		}
-		update_option( Redirect_Store::CACHE, $cache );
-	}
-
-	public function test_a_rebuild_elsewhere_keeps_the_mark_of_a_running_deferred_run(): void {
-		global $wpdb;
+	public function test_a_rebuild_elsewhere_during_a_deferred_run_loses_no_redirect(): void {
+		// Run A writes and sets the mark.
 		Redirect_Store::defer();
 		$this->add( array( 'source' => '/first' ) );
-		// Another request rebuilds meanwhile: a page view after an expired mark, a single edit, a resume().
+		$mark = Redirect_Store::mark();
+		// Another request rebuilds right after: a single edit, another run's resume(), a page view. It reads
+		// the mark and the table; it never writes the mark, so A's mark stays as it is.
 		Redirect_Store::rebuild();
-		$this->assertNotEmpty( get_option( Redirect_Store::CACHE )['stale'] ?? null, 'A rebuild elsewhere keeps the mark.' );
-		// The run writes on within 30 seconds, so it does not mark again, and is then killed.
+		$this->assertSame( $mark, Redirect_Store::mark() );
+		$this->assertSame( 0, get_option( Redirect_Store::CACHE )['stale_seen'], 'An active mark is not taken as covered.' );
+		// A writes on within 30 seconds, so it does not mark again, and is then killed.
 		$id = $this->add( array( 'source' => '/later' ) );
+		$this->assertSame( $mark, Redirect_Store::mark() );
 		$this->assertStringNotContainsString( substr( Redirect_Store::source_hash( Redirect_Store::get( $id ) ), 0, 8 ), (string) get_option( Redirect_Store::CACHE )['filter'] );
-		$this->assertNotNull( Matcher::find( '/later', $this->context() ), 'The table answers while marked.' );
-		$this->age_marks();
+		$this->assertNotNull( Matcher::find( '/later', $this->context() ), 'The table answers while the mark is active.' );
+		// More than STALE_AFTER later: the next lookup rebuilds once and holds both redirects.
+		$this->expire_mark();
 		$this->assertNotNull( Matcher::find( '/later', $this->context() ) );
 		$cache = get_option( Redirect_Store::CACHE );
-		$this->assertArrayNotHasKey( 'stale', $cache );
-		$this->assertSame( 2, $cache['exact'], 'The rebuild after the expiry holds both redirects.' );
-		$before = $wpdb->num_queries;
-		Matcher::find( '/nothing', $this->context() );
-		$this->assertSame( 0, $wpdb->num_queries - $before );
+		$this->assertSame( 2, $cache['exact'] );
+		$this->assertStringContainsString( substr( Redirect_Store::source_hash( Redirect_Store::get( $id ) ), 0, 8 ), (string) $cache['filter'] );
+		$this->assertSame( 0, $this->queries( '/nothing' ) );
 	}
 
-	public function test_a_deferred_run_without_a_stored_cache_marks_the_cache_it_builds(): void {
+	public function test_a_deferred_run_without_a_stored_cache_loses_no_redirect(): void {
 		delete_option( Redirect_Store::CACHE );
 		Redirect_Store::defer();
 		$this->add( array( 'source' => '/first' ) );
-		$cache = get_option( Redirect_Store::CACHE );
-		$this->assertIsArray( $cache );
-		$this->assertNotEmpty( $cache['stale'] ?? null );
+		$this->assertTrue( Redirect_Store::stale() );
+		// A page view builds the missing cache meanwhile; the run writes on and is killed.
+		Redirect_Store::cache();
 		$this->add( array( 'source' => '/second' ) );
-		$this->assertNotNull( Matcher::find( '/second', $this->context() ), 'The table answers for the write after the mark.' );
-		Redirect_Store::resume();
-		$this->assertArrayNotHasKey( 'stale', get_option( Redirect_Store::CACHE ) );
+		$this->assertNotNull( Matcher::find( '/second', $this->context() ), 'The table answers while the mark is active.' );
+		$this->expire_mark();
+		$this->assertNotNull( Matcher::find( '/second', $this->context() ) );
 		$this->assertSame( 2, get_option( Redirect_Store::CACHE )['exact'] );
+		$this->assertSame( 0, $this->queries( '/nothing' ) );
 	}
 
 	public function test_the_shutdown_handler_finishes_a_deferred_run(): void {
@@ -822,7 +829,6 @@ class Test_Redirects extends WP_UnitTestCase {
 		);
 		// A fatal error or the time limit ends the request before resume().
 		Redirect_Store::shutdown();
-		$this->assertArrayNotHasKey( 'stale', get_option( Redirect_Store::CACHE ) );
 		$this->assertNotNull( Matcher::find( '/imp/x', $this->context() ) );
 		// The run is over: the next write rebuilds right away.
 		$this->add( array( 'source' => '/after' ) );
