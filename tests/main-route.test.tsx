@@ -840,6 +840,33 @@ test( 'the tools tab has the trace, the check and the import', async () => {
 	);
 } );
 
+test( 'on phones a tap on a traced request opens its details, in the list layout too', async () => {
+	const own = window.matchMedia;
+	window.matchMedia = ( query: string ) =>
+		( {
+			matches: query === '(max-width: 599px)',
+			media: query,
+			addEventListener: () => {},
+			removeEventListener: () => {},
+		} ) as unknown as MediaQueryList;
+	try {
+		open( 'tools' );
+		fireEvent.click(
+			await screen.findByRole( 'button', { name: 'Start trace' } )
+		);
+		expect( await screen.findByText( 'Some Plugin' ) ).toBeTruthy();
+		expect(
+			document.querySelector( '.fair-list .dataviews-view-list' )
+		).toBeTruthy();
+		expect( screen.queryByRole( 'dialog' ) ).toBeNull();
+		fireEvent.click( screen.getByRole( 'button', { name: /\/old$/ } ) );
+		const details = await screen.findByRole( 'dialog' );
+		expect( within( details ).getByText( 'Redirect' ) ).toBeTruthy();
+	} finally {
+		window.matchMedia = own;
+	}
+} );
+
 test( 'on phones the quick add of Short links is one button that opens the form (boilerplate #194)', async () => {
 	const own = window.matchMedia;
 	window.matchMedia = ( query: string ) =>

@@ -14,6 +14,7 @@ import {
 	formatDate,
 	formatShortDate,
 	ListView,
+	RowTitle,
 	SettingsGroup,
 	Select,
 	SkeletonBlock,
@@ -307,9 +308,12 @@ export function TracePanel( {
 			enableGlobalSearch: true,
 			render: ( { item } ) => (
 				<Stack direction="column" gap="xs">
-					<span className="fair-code" title={ item.url }>
-						{ shortUrl( item.url ) }
-					</span>
+					{ /* Its own control, not onClickItem: ListView's list layout on phones has no clickable row. */ }
+					<RowTitle onOpen={ () => setOpen( item ) }>
+						<span className="fair-code" title={ item.url }>
+							{ shortUrl( item.url ) }
+						</span>
+					</RowTitle>
 					<Text
 						variant="body-sm"
 						className="fair-muted fair-code"
@@ -490,7 +494,6 @@ export function TracePanel( {
 						// Request, status code and who sent it always stay.
 						hideWhenNarrow={ [ 'context', 'time' ] }
 						getItemId={ ( item ) => item.id }
-						onClickItem={ setOpen }
 						actions={ [
 							{
 								id: 'details',
