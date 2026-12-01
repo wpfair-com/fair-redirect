@@ -74,6 +74,31 @@ abstract class Source {
 	}
 
 	/**
+	 * Hits of the other plugin's statistics that items bring along (#207), for the dry run: item key =>
+	 * hits, only for items with any. Sources without statistics return nothing.
+	 *
+	 * @param array<int,array<string,mixed>> $items Items as read() returned them.
+	 * @return array<int,int>
+	 */
+	public function hits( array $items ): array {
+		unset( $items );
+		return array();
+	}
+
+	/**
+	 * Takes over the other plugin's statistics of the redirects this import just created (#207), through
+	 * Stats::import(). Called once per created redirect, so a second import of the same source, which
+	 * creates nothing new, counts nothing twice.
+	 *
+	 * @param array<int,array<string,mixed>> $created Redirect ID => the item it was created from.
+	 * @return int Hits taken over into the daily statistics.
+	 */
+	public function import_stats( array $created ): int {
+		unset( $created );
+		return 0;
+	}
+
+	/**
 	 * Whether the plugin deletes its data when it is deleted; users then have to import first.
 	 */
 	public function drops_data(): bool {

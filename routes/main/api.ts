@@ -316,6 +316,8 @@ export type PreviewItem = {
 	status: 'new' | 'exists' | 'skipped';
 	reason: string;
 	item: Record< string, unknown > | null;
+	/** Hits of the other plugin's statistics that come along with a new item (#207). */
+	hits?: number;
 };
 
 export type ExportFile = {
