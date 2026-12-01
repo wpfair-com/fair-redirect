@@ -738,7 +738,12 @@ beforeEach( () => {
 	protectedLink = false;
 	systemInfoFails = false;
 	requested = [];
-	apiFetch.setFetchHandler( handler );
+	// `loadAll` asks with `parse: false` for the response itself, as apiFetch's fetch handler gives it.
+	apiFetch.setFetchHandler( async ( options ) =>
+		options.parse === false
+			? new Response( JSON.stringify( await handler( options ) ) )
+			: handler( options )
+	);
 } );
 afterEach( cleanup );
 
@@ -833,6 +838,61 @@ test( 'the tools tab has the trace, the check and the import', async () => {
 			screen.queryByText( /Tracing redirects, 30 minutes/ )
 		).toBeNull()
 	);
+} );
+
+test( 'on phones a tap on a traced request opens its details, in the list layout too', async () => {
+	const own = window.matchMedia;
+	window.matchMedia = ( query: string ) =>
+		( {
+			matches: query === '(max-width: 599px)',
+			media: query,
+			addEventListener: () => {},
+			removeEventListener: () => {},
+		} ) as unknown as MediaQueryList;
+	try {
+		open( 'tools' );
+		fireEvent.click(
+			await screen.findByRole( 'button', { name: 'Start trace' } )
+		);
+		expect( await screen.findByText( 'Some Plugin' ) ).toBeTruthy();
+		expect(
+			document.querySelector( '.fair-list .dataviews-view-list' )
+		).toBeTruthy();
+		expect( screen.queryByRole( 'dialog' ) ).toBeNull();
+		fireEvent.click( screen.getByRole( 'button', { name: /\/old$/ } ) );
+		const details = await screen.findByRole( 'dialog' );
+		expect( within( details ).getByText( 'Redirect' ) ).toBeTruthy();
+	} finally {
+		window.matchMedia = own;
+	}
+} );
+
+test( 'on phones the quick add of Short links is one button that opens the form (boilerplate #194)', async () => {
+	const own = window.matchMedia;
+	window.matchMedia = ( query: string ) =>
+		( {
+			matches: query === '(max-width: 599px)',
+			media: query,
+			addEventListener: () => {},
+			removeEventListener: () => {},
+		} ) as unknown as MediaQueryList;
+	try {
+		open( 'links' );
+		expect( await screen.findByText( '/go/partner' ) ).toBeTruthy();
+		expect( screen.queryByRole( 'textbox', { name: 'Name' } ) ).toBeNull();
+		const button = screen.getByRole( 'button', { name: 'Quick add' } );
+		expect( button.getAttribute( 'aria-expanded' ) ).toBe( 'false' );
+		fireEvent.click( button );
+		const name = screen.getByRole( 'textbox', { name: 'Name' } );
+		await waitFor( () =>
+			expect( name.ownerDocument.activeElement ).toBe( name )
+		);
+		expect(
+			screen.getByRole( 'textbox', { name: 'Target URL' } )
+		).toBeTruthy();
+	} finally {
+		window.matchMedia = own;
+	}
 } );
 
 test( 'the redirects tab lists redirects and adds one with the quick form', async () => {
@@ -1118,7 +1178,39 @@ test( 'settings: an invalid number blocks saving, a valid one is stored as a num
 	expect(
 		await screen.findAllByText( 'Enter a whole number from 1 to 3650.' )
 	).toBeTruthy();
+	// The save bar names the setting that holds Save back (boilerplate #194).
+	const bar = () =>
+		document.querySelector( '.fair-savebar [role="status"]' )?.textContent;
+	expect( bar() ).toBe(
+		'Fix “Keep entries for (days)” to save your changes.'
+	);
+	const save = screen.getByRole( 'button', { name: 'Save changes' } );
+	expect(
+		save.hasAttribute( 'disabled' ) ||
+			save.getAttribute( 'aria-disabled' ) === 'true'
+	).toBe( true );
+	// The first setting with an error in the order of the tab: the prefix comes before the statistics.
 	fireEvent.change( days, { target: { value: '90' } } );
+	fireEvent.change( screen.getByRole( 'textbox', { name: 'Prefix' } ), {
+		target: { value: 'Go Links' },
+	} );
+	fireEvent.change(
+		screen.getByRole( 'spinbutton', {
+			name: 'Keep statistics for (days)',
+		} ),
+		{ target: { value: '0' } }
+	);
+	expect( bar() ).toBe( 'Fix “Prefix” to save your changes.' );
+	fireEvent.change( screen.getByRole( 'textbox', { name: 'Prefix' } ), {
+		target: { value: stored.short_prefix },
+	} );
+	fireEvent.change(
+		screen.getByRole( 'spinbutton', {
+			name: 'Keep statistics for (days)',
+		} ),
+		{ target: { value: String( stored.stats_days ) } }
+	);
+	expect( bar() ).not.toMatch( /^Fix/ );
 	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
 	await waitFor( () => expect( stored.log_days ).toBe( 90 ) );
 	expect( snackbars() ).toContain( 'Settings saved.' );

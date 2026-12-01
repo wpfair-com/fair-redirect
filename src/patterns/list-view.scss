@@ -13,9 +13,31 @@
 }
 
 // DataViews keeps the title on one line without clipping it: a long title runs under the next column and
-// widens the table until columns scroll out of view behind the actions (#159). Long titles wrap instead.
-.fair-list .dataviews-view-table tbody .dataviews-title-field {
+// widens the table until columns scroll out of view behind the actions (#159). Long titles wrap instead, also in
+// the list layout of phones, which would cut them with an ellipsis (#203).
+.fair-list .dataviews-view-table tbody .dataviews-title-field,
+.fair-list .dataviews-view-list .dataviews-title-field {
 	white-space: normal;
+}
+
+// Paths (`fair-code`) never break at their hyphens (#194). In a column a path keeps one line and ends with an
+// ellipsis, so the column has a fixed width and `hideWhenNarrow` can tell when the table no longer fits; the
+// caller puts the full path in `title`. In the title column a long path breaks only where the line is full.
+.fair-list .dataviews-view-table td .fair-code {
+	display: block;
+	max-width: var(--wpds-dimension-surface-width-xs);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+// In the list layout of phones (#203) every field has the full width: a path breaks there too.
+.fair-list .dataviews-view-table .dataviews-title-field .fair-code,
+.fair-list .dataviews-view-list .fair-code {
+	display: inline;
+	max-width: none;
+	white-space: normal;
+	word-break: break-all;
 }
 
 // Row title (row-title.tsx): looks like the clickable title of DataViews, the icon sits right after it.

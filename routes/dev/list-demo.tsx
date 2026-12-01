@@ -49,7 +49,7 @@ const SAMPLE: Item[] = Array.from( { length: 12 }, ( _, i ) => ( {
 	id: i + 1,
 	// One long title shows that titles wrap instead of pushing columns out of view.
 	title:
-		i === 2
+		i === 3
 			? __(
 					'Spring sale landing page for returning customers with free shipping on every order over fifty euros',
 					'fair-redirect'
@@ -110,7 +110,10 @@ const VIEW: View = {
 	sort: { field: 'updated', direction: 'desc' },
 	page: 1,
 	perPage: 5,
-	filters: [],
+	// Products are hidden at first; ListView shows this filter as a chip the user can reset (#194).
+	filters: [
+		{ field: 'type', operator: 'isAny', value: [ 'page', 'post' ] },
+	],
 	layout: { density: 'balanced' },
 };
 
@@ -290,7 +293,7 @@ export function ListDemo() {
 		<Panel
 			title="ListView"
 			description={ __(
-				'DataViews with search, filters, sort, view options (columns, items per page, density), row and bulk actions. Click a title to edit it; the icon after the title of a page opens the page in a new tab; checked rows stay checked across pages; a duplicate stays on top until you sort again.',
+				'DataViews with search, filters, sort, view options (columns, items per page, density), row and bulk actions. Click a title to edit it; the icon after the title of a page opens the page in a new tab; checked rows stay checked across pages; a duplicate stays on top until you sort again. Products are hidden at first; the Type filter shows it and resets with one click.',
 				'fair-redirect'
 			) }
 		>

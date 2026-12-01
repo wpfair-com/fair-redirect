@@ -22,6 +22,7 @@ import {
 	formatNumber,
 	formatShortDate,
 	ListView,
+	QuickAdd,
 	Panel,
 	Select,
 	useCached,
@@ -502,7 +503,9 @@ export function RedirectList( {
 									: undefined
 							}
 						>
-							<span className="fair-code">{ item.source }</span>
+							<span className="fair-code" title={ item.source }>
+								{ item.source }
+							</span>
 						</RowTitle>
 						{ fresh.includes( item.id ) && (
 							<Badge intent="informational">
@@ -926,133 +929,123 @@ export function RedirectList( {
 			}
 		>
 			<Stack direction="column" gap="lg">
-				<form
-					onSubmit={ ( event ) => {
-						event.preventDefault();
-						quickAdd();
-					} }
+				<QuickAdd
+					label={ __( 'Quick add', 'fair-redirect' ) }
+					onSubmit={ quickAdd }
 				>
-					<Stack
-						direction="row"
-						gap="sm"
-						align="end"
-						wrap="wrap"
-						className="fair-quick-add"
-					>
-						<InputControl
-							className="fair-quick-add__text"
-							label={
-								isShort
-									? __( 'Name', 'fair-redirect' )
-									: __( 'Source', 'fair-redirect' )
+					<InputControl
+						className="fair-quick-add__text"
+						label={
+							isShort
+								? __( 'Name', 'fair-redirect' )
+								: __( 'Source', 'fair-redirect' )
+						}
+						placeholder={ isShort ? 'partner' : '/old-page' }
+						value={ quick.source }
+						aria-invalid={ !! quickError?.existing }
+						onValueChange={ ( value ) => {
+							setQuickError( null );
+							if ( isShort ) {
+								setQuick( { ...quick, source: value } );
+								return;
 							}
-							placeholder={ isShort ? 'partner' : '/old-page' }
-							value={ quick.source }
-							aria-invalid={ !! quickError?.existing }
-							onValueChange={ ( value ) => {
-								setQuickError( null );
-								if ( isShort ) {
-									setQuick( { ...quick, source: value } );
-									return;
-								}
-								// A pasted URL becomes its path; * and ^ pick the match type until the user does.
-								const pasted = isPaste( quick.source, value );
-								const source = pasted
-									? cleanSource( value, quick.match )
-									: value;
+							// A pasted URL becomes its path; * and ^ pick the match type until the user does.
+							const pasted = isPaste( quick.source, value );
+							const source = pasted
+								? cleanSource( value, quick.match )
+								: value;
+							setQuick( {
+								...quick,
+								source,
+								stripped:
+									pasted || ! value
+										? foreignHost( value, quick.match )
+										: quick.stripped,
+								match: quick.matchTouched
+									? quick.match
+									: detectMatchType( source ),
+							} );
+						} }
+						onBlur={ () => {
+							const host = isShort
+								? ''
+								: foreignHost( quick.source, quick.match );
+							if ( host ) {
 								setQuick( {
 									...quick,
-									source,
-									stripped:
-										pasted || ! value
-											? foreignHost( value, quick.match )
-											: quick.stripped,
-									match: quick.matchTouched
-										? quick.match
-										: detectMatchType( source ),
+									source: cleanSource(
+										quick.source,
+										quick.match
+									),
+									stripped: host,
 								} );
-							} }
-							onBlur={ () => {
-								const host = isShort
-									? ''
-									: foreignHost( quick.source, quick.match );
-								if ( host ) {
-									setQuick( {
-										...quick,
-										source: cleanSource(
-											quick.source,
-											quick.match
-										),
-										stripped: host,
-									} );
-								}
-							} }
-						/>
-						{ ! isShort && (
-							<div className="fair-quick-add__choice">
-								<Select
-									label={ __( 'Match', 'fair-redirect' ) }
-									items={ MATCH_TYPES }
-									value={ quick.match }
-									onChange={ ( match ) =>
-										setQuick( {
-											...quick,
-											match,
-											matchTouched: true,
-										} )
-									}
-								/>
-							</div>
-						) }
-						<InputControl
-							className="fair-quick-add__text"
-							label={ __( 'Target URL', 'fair-redirect' ) }
-							placeholder={
-								isShort
-									? 'https://example.com/?ref=you'
-									: '/new-page'
 							}
-							value={ quick.target }
-							disabled={ quickGone }
-							aria-invalid={ !! quickError?.fix }
-							onValueChange={ ( target ) => {
-								setQuickError( null );
-								setQuick( {
-									...quick,
-									target: cleanTarget( target ),
-								} );
-							} }
-						/>
+						} }
+					/>
+					{ ! isShort && (
 						<div className="fair-quick-add__choice">
 							<Select
-								label={ __( 'Status code', 'fair-redirect' ) }
-								items={ withDefault(
-									isShort ? REDIRECT_CODES : CODES,
-									defaultCode
-								) }
-								value={ quick.code || DEFAULT_CODE }
-								onChange={ ( code ) =>
+								label={ __( 'Match', 'fair-redirect' ) }
+								items={ MATCH_TYPES }
+								value={ quick.match }
+								onChange={ ( match ) =>
 									setQuick( {
 										...quick,
-										code: code === DEFAULT_CODE ? '' : code,
+										match,
+										matchTouched: true,
 									} )
 								}
 							/>
 						</div>
-						<Button
-							type="submit"
-							variant="outline"
-							loading={ adding }
-							disabled={
-								adding ||
-								! quick.source.trim() ||
-								( ! quick.target.trim() && ! quickGone )
+					) }
+					<InputControl
+						className="fair-quick-add__text"
+						label={ __( 'Target URL', 'fair-redirect' ) }
+						placeholder={
+							isShort
+								? 'https://example.com/?ref=you'
+								: '/new-page'
+						}
+						value={ quick.target }
+						disabled={ quickGone }
+						aria-invalid={ !! quickError?.fix }
+						onValueChange={ ( target ) => {
+							setQuickError( null );
+							setQuick( {
+								...quick,
+								target: cleanTarget( target ),
+							} );
+						} }
+					/>
+					<div className="fair-quick-add__choice">
+						<Select
+							label={ __( 'Status code', 'fair-redirect' ) }
+							items={ withDefault(
+								isShort ? REDIRECT_CODES : CODES,
+								defaultCode
+							) }
+							value={ quick.code || DEFAULT_CODE }
+							onChange={ ( code ) =>
+								setQuick( {
+									...quick,
+									code: code === DEFAULT_CODE ? '' : code,
+								} )
 							}
-						>
-							{ __( 'Quick add', 'fair-redirect' ) }
-						</Button>
-					</Stack>
-				</form>
+						/>
+					</div>
+					<Button
+						type="submit"
+						variant="outline"
+						loading={ adding }
+						disabled={
+							adding ||
+							! quick.source.trim() ||
+							( ! quick.target.trim() && ! quickGone )
+						}
+					>
+						{ __( 'Quick add', 'fair-redirect' ) }
+					</Button>
+				</QuickAdd>
 				{ quickError && (
 					<Notice.Root intent="error" role="alert">
 						<Notice.Description>
@@ -1117,6 +1110,13 @@ export function RedirectList( {
 						fields={ fields }
 						actions={ actions }
 						defaultView={ view }
+						// The source and its status always stay; a redirect keeps its target, a short link its
+						// clicks, which is what each list is read for.
+						hideWhenNarrow={
+							isShort
+								? [ 'last_hit', 'group_name', 'target' ]
+								: [ 'group_name', 'hits', 'status_code' ]
+						}
 						getItemId={ ( item ) => String( item.id ) }
 						pinned={ fresh.map( String ) }
 						onUnpin={ () => setFresh( [] ) }

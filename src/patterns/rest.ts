@@ -6,6 +6,30 @@ import apiFetch from '@wordpress/api-fetch';
 import { __ } from '@wordpress/i18n';
 
 /**
+ * One page as the raw response, for its X-WP-TotalPages header. With `parse: false` apiFetch throws the raw
+ * response of an error and skips its nonce refresh, so this reads the REST error from it and, after an
+ * expired nonce, lets a parsed request refresh the nonce and asks once more.
+ *
+ * @param path  Route with query and page arguments.
+ * @param retry Whether an expired nonce may be refreshed.
+ */
+async function fetchPage( path: string, retry = true ): Promise< Response > {
+	try {
+		return await apiFetch< Response, false >( { path, parse: false } );
+	} catch ( error ) {
+		const rest =
+			error instanceof Response
+				? await error.json().catch( () => error )
+				: error;
+		if ( retry && rest?.code === 'rest_cookie_invalid_nonce' ) {
+			await apiFetch( { path } );
+			return fetchPage( path, false );
+		}
+		throw rest;
+	}
+}
+
+/**
  * Every row of a list route, page by page (`per_page` up to the route's maximum, 100 for core-style
  * collection params). A route that caps `per_page` below `perPage` returns a short first page, and the
  * list ends there: pass the route's maximum.
@@ -23,11 +47,18 @@ export async function loadAll< T >(
 	const glue = path.includes( '?' ) ? '&' : '?';
 	// The cap stops a route that ignores `page` from looping for ever; reaching it is an error, not a short list.
 	for ( let page = 1; page <= 1000; page++ ) {
-		const batch = await apiFetch< T[] >( {
-			path: `${ path }${ glue }per_page=${ perPage }&page=${ page }`,
-		} );
+		const response = await fetchPage(
+			`${ path }${ glue }per_page=${ perPage }&page=${ page }`
+		);
+		const batch: T[] = await response.json();
 		rows.push( ...batch );
-		if ( batch.length < perPage ) {
+		// Core routes answer a page past the last one with an error, not an empty list: stop at the last page
+		// they name. Routes without the header end on a short page.
+		const pages = response.headers.get( 'X-WP-TotalPages' );
+		if (
+			batch.length < perPage ||
+			( pages !== null && page >= Number( pages ) )
+		) {
 			return rows;
 		}
 	}

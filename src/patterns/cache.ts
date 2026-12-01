@@ -82,6 +82,12 @@ export function useCached< T >(
 		setDataState( store.get( key ) as T | undefined );
 		setLoading( ! store.has( key ) );
 		reload();
+		// A load still running when the tab closes or the key changes must not write into the shared cache
+		// later, over a save made since (#207).
+		return () => {
+			// eslint-disable-next-line react-hooks/exhaustive-deps -- a counter, not a DOM node: its newest value is meant.
+			latest.current++;
+		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- deps are the caller's.
 	}, [ key, ...deps ] );
 
