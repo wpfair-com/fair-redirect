@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T07:19:07+00:00\n"
+"POT-Creation-Date: 2026-12-01T08:22:02+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 
@@ -148,10 +148,16 @@ msgstr ""
 msgid "Referrer"
 msgstr ""
 
+msgid "The address of the page the visitor came from. Enter a part of it, for example facebook.com."
+msgstr ""
+
 msgid "Cookie"
 msgstr ""
 
 msgid "User agent"
+msgstr ""
+
+msgid "The name the browser or bot sends with each visit. Enter a part of it, for example Firefox or Googlebot."
 msgstr ""
 
 msgid "Country"
@@ -329,7 +335,7 @@ msgstr ""
 
 #. translators: %s: name of an ACF field
 #, php-format
-msgid "Field %s"
+msgid "Custom field %s"
 msgstr ""
 
 #. translators: 1: plugin name, 2: number of redirects
@@ -1257,6 +1263,7 @@ msgid "Navigate to item"
 msgstr ""
 
 #. translators: %d: The row number in the grid
+#. translators: %d: row of the CSV file
 #, js-format
 msgid "Row %d"
 msgstr ""
@@ -1845,7 +1852,7 @@ msgstr ""
 msgid "First seen"
 msgstr ""
 
-msgid "Last referrer"
+msgid "Last referring page"
 msgstr ""
 
 msgid "Status"
@@ -1957,7 +1964,7 @@ msgstr ""
 msgid "Leads to %s"
 msgstr ""
 
-msgid "Answer"
+msgid "Check result"
 msgstr ""
 
 msgid "Found in"
@@ -2307,13 +2314,13 @@ msgstr ""
 msgid "Default"
 msgstr ""
 
-msgid "Exact"
+msgid "Exact URL"
 msgstr ""
 
 msgid "Only this URL, for example /old-page."
 msgstr ""
 
-msgid "Wildcard"
+msgid "Wildcard (*)"
 msgstr ""
 
 msgid "A * stands for any text: /blog/* to /news/* keeps the rest of the URL."
@@ -2338,6 +2345,21 @@ msgid "Match exactly"
 msgstr ""
 
 msgid "Redirect only when the query string is exactly the one in the source."
+msgstr ""
+
+msgid "The query string is the part of a URL after the ?, such as ?ref=news."
+msgstr ""
+
+msgid "Permanent"
+msgstr ""
+
+msgid "Gone"
+msgstr ""
+
+msgid "Legal reasons"
+msgstr ""
+
+msgid "Temporary"
 msgstr ""
 
 msgid "Manual"
@@ -2607,7 +2629,7 @@ msgstr ""
 msgid "Hide from search engines"
 msgstr ""
 
-msgid "Sends noindex, nofollow, as search engines expect for sponsored links."
+msgid "Asks search engines not to list the short link or follow it (noindex, nofollow), as they expect for sponsored links."
 msgstr ""
 
 msgid "Note"
@@ -2622,7 +2644,13 @@ msgstr ""
 msgid "Rotate between several targets"
 msgstr ""
 
-msgid "Show advanced options"
+msgid "Each click goes to one of several targets, by share or in turn, for example to compare 2 offers."
+msgstr ""
+
+msgid "Hide more options"
+msgstr ""
+
+msgid "Show more options"
 msgstr ""
 
 msgid "Query string"
@@ -2735,6 +2763,37 @@ msgstr ""
 #, js-format
 msgid "Target fails (%d)"
 msgstr ""
+
+#. translators: %d: number of conditions of a redirect
+#, js-format
+msgid "%d condition"
+msgid_plural "%d conditions"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: short date
+#, js-format
+msgid "Starts %s"
+msgstr ""
+
+#. translators: %s: short date
+#, js-format
+msgid "Ends %s"
+msgstr ""
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "Ends after %s click"
+msgid_plural "Ends after %s clicks"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of hits
+#, js-format
+msgid "Ends after %s hit"
+msgid_plural "Ends after %s hits"
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: %d: number of short links
 #, js-format
@@ -2977,6 +3036,11 @@ msgstr ""
 msgid "The file is empty."
 msgstr ""
 
+#. translators: 1: row of the CSV file, 2: source of the skipped redirect
+#, js-format
+msgid "Row %1$d: %2$s"
+msgstr ""
+
 msgid "Will be imported"
 msgstr ""
 
@@ -3156,6 +3220,21 @@ msgstr[1] ""
 #, js-format
 msgid "Import %s redirects"
 msgstr ""
+
+msgid "Earlier file imports"
+msgstr ""
+
+#. translators: %s: date and time of the import
+#, js-format
+msgid "Undo the file import from %s?"
+msgstr ""
+
+#. translators: %s: number of short links
+#, js-format
+msgid "%s short link"
+msgid_plural "%s short links"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "CSV"
 msgstr ""
@@ -3354,7 +3433,7 @@ msgstr ""
 msgid "Countries"
 msgstr ""
 
-msgid "Countries show once a country source is chosen under Settings, Conditions."
+msgid "Countries show once you choose where the country comes from under Settings, Conditions."
 msgstr ""
 
 msgid "Where visitors came from"
@@ -3473,7 +3552,7 @@ msgstr ""
 msgid "Country source"
 msgstr ""
 
-msgid "Where the country condition reads the visitor’s country. Choose only what your host or CDN sets on every request: a visitor can send any other header."
+msgid "Where Fair Redirect learns the visitor’s country, for the country condition and the statistics. Choose only what your host or CDN sets on every request: a visitor can send any other header."
 msgstr ""
 
 #. translators: %s: names of hosts or CDNs, separated by commas
@@ -3529,7 +3608,7 @@ msgstr ""
 msgid "Keep the browser name"
 msgstr ""
 
-msgid "Stores the user agent of the last visit. Off keeps less data."
+msgid "Stores the browser name and version the last visitor sent (the user agent). Off keeps less data."
 msgstr ""
 
 msgid "Log bots too"
@@ -3558,7 +3637,7 @@ msgstr ""
 msgid "Short links start with %s. Changing it moves every short link."
 msgstr ""
 
-msgid "307 lets you change the target later without search engines keeping the old one."
+msgid "307 is a temporary redirect: you can change the target later without search engines keeping the old one."
 msgstr ""
 
 msgid "Status code of short links"

@@ -318,11 +318,6 @@ msgstr "%1$s (メニュー %2$s)"
 msgid "Block %1$s, field %2$s"
 msgstr "ブロック %1$s、フィールド %2$s"
 
-#. translators: %s: name of an ACF field
-#, php-format
-msgid "Field %s"
-msgstr "フィールド %s"
-
 #. translators: 1: plugin name, 2: number of redirects
 #, php-format
 msgid "%1$s: %2$s redirect"
@@ -1234,6 +1229,7 @@ msgid "Navigate to item"
 msgstr "項目にナビゲート"
 
 #. translators: %d: The row number in the grid
+#. translators: %d: row of the CSV file
 #, js-format
 msgid "Row %d"
 msgstr "行 %d"
@@ -1815,9 +1811,6 @@ msgstr "最終発生"
 msgid "First seen"
 msgstr "初回発生"
 
-msgid "Last referrer"
-msgstr "最後の参照元"
-
 msgid "Status"
 msgstr "ステータス"
 
@@ -1924,9 +1917,6 @@ msgstr "リンクテキスト: %s"
 #, js-format
 msgid "Leads to %s"
 msgstr "%s へ移動"
-
-msgid "Answer"
-msgstr "応答"
 
 msgid "Found in"
 msgstr "検出場所"
@@ -2270,14 +2260,8 @@ msgstr "デフォルト (%d)"
 msgid "Default"
 msgstr "デフォルト"
 
-msgid "Exact"
-msgstr "完全一致"
-
 msgid "Only this URL, for example /old-page."
 msgstr "この URL だけ (例: /old-page)。"
-
-msgid "Wildcard"
-msgstr "ワイルドカード (*)"
 
 msgid "A * stands for any text: /blog/* to /news/* keeps the rest of the URL."
 msgstr "* は任意の文字列を表します。/blog/* から /news/* へのリダイレクトでは URL の残りの部分が維持されます。"
@@ -2552,9 +2536,6 @@ msgstr "/new-page のようなこのサイトのパス、または完全な URL�
 msgid "Hide from search engines"
 msgstr "検索エンジンから隠す"
 
-msgid "Sends noindex, nofollow, as search engines expect for sponsored links."
-msgstr "スポンサーリンクについて検索エンジンが求めているとおり、noindex, nofollow を送信します。"
-
 msgid "Note"
 msgstr "メモ"
 
@@ -2566,9 +2547,6 @@ msgstr "日付またはクリック数で終了"
 
 msgid "Rotate between several targets"
 msgstr "複数のリダイレクト先を切り替える"
-
-msgid "Show advanced options"
-msgstr "詳細オプションを表示"
 
 msgid "Query string"
 msgstr "クエリ文字列"
@@ -3266,9 +3244,6 @@ msgstr "ブラウザー"
 msgid "Countries"
 msgstr "国"
 
-msgid "Countries show once a country source is chosen under Settings, Conditions."
-msgstr "「設定」の「条件」で国の取得元を選ぶと、国が表示されます。"
-
 msgid "Where visitors came from"
 msgstr "訪問者の参照元"
 
@@ -3385,9 +3360,6 @@ msgstr "リダイレクトの条件が読み取れる情報。"
 msgid "Country source"
 msgstr "国の取得元"
 
-msgid "Where the country condition reads the visitor’s country. Choose only what your host or CDN sets on every request: a visitor can send any other header."
-msgstr "国の条件が訪問者の国を読み取る場所です。ホスティングまたは CDN がすべてのリクエストに設定するものだけを選んでください。それ以外のヘッダーは訪問者が自由に送信できます。"
-
 #. translators: %s: names of hosts or CDNs, separated by commas
 #, js-format
 msgid "Found on this request: %s."
@@ -3441,9 +3413,6 @@ msgstr "存在しない URL にリンクしているページを表示します�
 msgid "Keep the browser name"
 msgstr "ブラウザー名を保存"
 
-msgid "Stores the user agent of the last visit. Off keeps less data."
-msgstr "最後の訪問のユーザーエージェントを保存します。オフにすると保存するデータが減ります。"
-
 msgid "Log bots too"
 msgstr "ボットも記録"
 
@@ -3478,9 +3447,6 @@ msgstr "プレフィックス"
 #, js-format
 msgid "Short links start with %s. Changing it moves every short link."
 msgstr "短縮リンクは %s で始まります。変更すると、すべての短縮リンクが移動します。"
-
-msgid "307 lets you change the target later without search engines keeping the old one."
-msgstr "307 なら、検索エンジンに古いリダイレクト先を保持させずに、後からリダイレクト先を変更できます。"
 
 msgid "Status code of short links"
 msgstr "短縮リンクのステータスコード"
@@ -3630,3 +3596,112 @@ msgstr "このパターンは長い URL の判定に手順がかかりすぎる�
 #, js-format
 msgid "Fix “%s” to save your changes."
 msgstr "変更を保存するには「%s」を修正してください。"
+
+msgid "The address of the page the visitor came from. Enter a part of it, for example facebook.com."
+msgstr "訪問者がアクセスしてきたページのアドレスです。その一部を入力してください (例: facebook.com)。"
+
+msgid "The name the browser or bot sends with each visit. Enter a part of it, for example Firefox or Googlebot."
+msgstr "ブラウザーやボットがアクセスのたびに送信する名前です。その一部を入力してください (例: Firefox、Googlebot)。"
+
+#. translators: %s: name of an ACF field
+#, php-format
+msgid "Custom field %s"
+msgstr "カスタムフィールド %s"
+
+msgid "Last referring page"
+msgstr "最後の参照元ページ"
+
+msgid "Check result"
+msgstr "チェック結果"
+
+msgid "The query string is the part of a URL after the ?, such as ?ref=news."
+msgstr "クエリ文字列は URL の ? 以降の部分です (例: ?ref=news)。"
+
+msgid "Permanent"
+msgstr "恒久的"
+
+msgid "Gone"
+msgstr "削除済み"
+
+msgid "Legal reasons"
+msgstr "法的理由"
+
+msgid "Temporary"
+msgstr "一時的"
+
+msgid "Asks search engines not to list the short link or follow it (noindex, nofollow), as they expect for sponsored links."
+msgstr "スポンサーリンクに対して検索エンジンが求めているとおり、短縮リンクを掲載せず、たどらないよう検索エンジンに伝えます (noindex, nofollow)。"
+
+msgid "Each click goes to one of several targets, by share or in turn, for example to compare 2 offers."
+msgstr "クリックごとに、割合または順番で複数のリダイレクト先のいずれかへ移動します。たとえば 2 つのオファーを比較するときに使います。"
+
+msgid "Hide more options"
+msgstr "その他のオプションを隠す"
+
+msgid "Show more options"
+msgstr "その他のオプションを表示"
+
+#. translators: %d: number of conditions of a redirect
+#, js-format
+msgid "%d condition"
+msgid_plural "%d conditions"
+msgstr[0] "条件 %d 件"
+
+#. translators: %s: short date
+#, js-format
+msgid "Starts %s"
+msgstr "%s 開始"
+
+#. translators: %s: short date
+#, js-format
+msgid "Ends %s"
+msgstr "%s 終了"
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "Ends after %s click"
+msgid_plural "Ends after %s clicks"
+msgstr[0] "%s クリックで終了"
+
+#. translators: %s: number of hits
+#, js-format
+msgid "Ends after %s hit"
+msgid_plural "Ends after %s hits"
+msgstr[0] "%s アクセスで終了"
+
+#. translators: 1: row of the CSV file, 2: source of the skipped redirect
+#, js-format
+msgid "Row %1$d: %2$s"
+msgstr "行 %1$d: %2$s"
+
+msgid "Earlier file imports"
+msgstr "以前のファイルからのインポート"
+
+#. translators: %s: date and time of the import
+#, js-format
+msgid "Undo the file import from %s?"
+msgstr "%s のファイルからのインポートを取り消しますか?"
+
+#. translators: %s: number of short links
+#, js-format
+msgid "%s short link"
+msgid_plural "%s short links"
+msgstr[0] "短縮リンク %s 件"
+
+msgid "Countries show once you choose where the country comes from under Settings, Conditions."
+msgstr "「設定」の「条件」で国の取得元を選ぶと、国が表示されます。"
+
+msgid "Where Fair Redirect learns the visitor’s country, for the country condition and the statistics. Choose only what your host or CDN sets on every request: a visitor can send any other header."
+msgstr "国の条件と統計のために、Fair Redirect が訪問者の国を取得する場所です。ホスティングまたは CDN がすべてのリクエストに設定するものだけを選んでください。それ以外のヘッダーは訪問者が自由に送信できます。"
+
+msgid "Stores the browser name and version the last visitor sent (the user agent). Off keeps less data."
+msgstr "最後の訪問者が送信したブラウザー名とバージョン (ユーザーエージェント) を保存します。オフにすると保存するデータが少なくなります。"
+
+msgid "307 is a temporary redirect: you can change the target later without search engines keeping the old one."
+msgstr "307 は一時的なリダイレクトです。検索エンジンが古いリダイレクト先を保持しないため、後からリダイレクト先を変更できます。"
+
+msgid "Exact URL"
+msgstr "完全一致の URL"
+
+msgid "Wildcard (*)"
+msgstr "ワイルドカード (*)"

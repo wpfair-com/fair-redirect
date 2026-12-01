@@ -321,11 +321,6 @@ msgstr "%1$s (menu %2$s)"
 msgid "Block %1$s, field %2$s"
 msgstr "Blocco %1$s, campo %2$s"
 
-#. translators: %s: name of an ACF field
-#, php-format
-msgid "Field %s"
-msgstr "Campo %s"
-
 #. translators: 1: plugin name, 2: number of redirects
 #, php-format
 msgid "%1$s: %2$s redirect"
@@ -1243,6 +1238,7 @@ msgid "Navigate to item"
 msgstr "Vai all'elemento"
 
 #. translators: %d: The row number in the grid
+#. translators: %d: row of the CSV file
 #, js-format
 msgid "Row %d"
 msgstr "Riga %d"
@@ -1831,9 +1827,6 @@ msgstr "Ultima volta"
 msgid "First seen"
 msgstr "Prima volta"
 
-msgid "Last referrer"
-msgstr "Ultimo referrer"
-
 msgid "Status"
 msgstr "Stato"
 
@@ -1942,9 +1935,6 @@ msgstr "Testo del link: %s"
 #, js-format
 msgid "Leads to %s"
 msgstr "Porta a %s"
-
-msgid "Answer"
-msgstr "Risposta"
 
 msgid "Found in"
 msgstr "Trovato in"
@@ -2293,14 +2283,8 @@ msgstr "Predefinito (%d)"
 msgid "Default"
 msgstr "Predefinito"
 
-msgid "Exact"
-msgstr "Esatta"
-
 msgid "Only this URL, for example /old-page."
 msgstr "Solo questo URL, per esempio /old-page."
-
-msgid "Wildcard"
-msgstr "Jolly (*)"
 
 msgid "A * stands for any text: /blog/* to /news/* keeps the rest of the URL."
 msgstr "Un * sta per qualsiasi testo: /blog/* verso /news/* mantiene il resto dell'URL."
@@ -2581,9 +2565,6 @@ msgstr "Un percorso di questo sito come /new-page, o un URL completo."
 msgid "Hide from search engines"
 msgstr "Nascondi ai motori di ricerca"
 
-msgid "Sends noindex, nofollow, as search engines expect for sponsored links."
-msgstr "Invia noindex, nofollow, come i motori di ricerca si aspettano per i link sponsorizzati."
-
 msgid "Note"
 msgstr "Nota"
 
@@ -2595,9 +2576,6 @@ msgstr "Termina dopo una data o un numero di clic"
 
 msgid "Rotate between several targets"
 msgstr "Alterna tra più destinazioni"
-
-msgid "Show advanced options"
-msgstr "Mostra opzioni avanzate"
 
 msgid "Query string"
 msgstr "Query string"
@@ -3328,9 +3306,6 @@ msgstr "Browser"
 msgid "Countries"
 msgstr "Paesi"
 
-msgid "Countries show once a country source is chosen under Settings, Conditions."
-msgstr "I paesi compaiono appena scegli una fonte del paese in Impostazioni, Condizioni."
-
 msgid "Where visitors came from"
 msgstr "Da dove arrivavano i visitatori"
 
@@ -3447,9 +3422,6 @@ msgstr "Cosa possono leggere le condizioni dei reindirizzamenti."
 msgid "Country source"
 msgstr "Fonte del paese"
 
-msgid "Where the country condition reads the visitor’s country. Choose only what your host or CDN sets on every request: a visitor can send any other header."
-msgstr "Da dove la condizione paese legge il paese del visitatore. Scegli solo ciò che il tuo hosting o CDN imposta a ogni richiesta: un visitatore può inviare qualsiasi altro header."
-
 #. translators: %s: names of hosts or CDNs, separated by commas
 #, js-format
 msgid "Found on this request: %s."
@@ -3503,9 +3475,6 @@ msgstr "Mostra quale pagina ha un link verso l'URL mancante."
 msgid "Keep the browser name"
 msgstr "Salva il nome del browser"
 
-msgid "Stores the user agent of the last visit. Off keeps less data."
-msgstr "Salva lo user agent dell'ultima visita. Se disattivato si conservano meno dati."
-
 msgid "Log bots too"
 msgstr "Registra anche i bot"
 
@@ -3540,9 +3509,6 @@ msgstr "Prefisso"
 #, js-format
 msgid "Short links start with %s. Changing it moves every short link."
 msgstr "I link brevi iniziano con %s. Cambiarlo sposta tutti i link brevi."
-
-msgid "307 lets you change the target later without search engines keeping the old one."
-msgstr "Con 307 puoi cambiare la destinazione in seguito senza che i motori di ricerca mantengano quella vecchia."
 
 msgid "Status code of short links"
 msgstr "Codice di stato dei link brevi"
@@ -3694,3 +3660,116 @@ msgstr "Questo modello richiede troppi passaggi per verificare un URL lungo e ra
 #, js-format
 msgid "Fix “%s” to save your changes."
 msgstr "Correggi «%s» per salvare le modifiche."
+
+msgid "The address of the page the visitor came from. Enter a part of it, for example facebook.com."
+msgstr "L'indirizzo della pagina da cui proviene il visitatore. Inseriscine una parte, ad esempio facebook.com."
+
+msgid "The name the browser or bot sends with each visit. Enter a part of it, for example Firefox or Googlebot."
+msgstr "Il nome che il browser o il bot invia a ogni visita. Inseriscine una parte, ad esempio Firefox o Googlebot."
+
+#. translators: %s: name of an ACF field
+#, php-format
+msgid "Custom field %s"
+msgstr "Campo personalizzato %s"
+
+msgid "Last referring page"
+msgstr "Ultima pagina di provenienza"
+
+msgid "Check result"
+msgstr "Esito del controllo"
+
+msgid "The query string is the part of a URL after the ?, such as ?ref=news."
+msgstr "La query string è la parte di un URL dopo il ?, come ?ref=news."
+
+msgid "Permanent"
+msgstr "Permanente"
+
+msgid "Gone"
+msgstr "Rimosso"
+
+msgid "Legal reasons"
+msgstr "Motivi legali"
+
+msgid "Temporary"
+msgstr "Temporaneo"
+
+msgid "Asks search engines not to list the short link or follow it (noindex, nofollow), as they expect for sponsored links."
+msgstr "Chiede ai motori di ricerca di non indicizzare il link breve né di seguirlo (noindex, nofollow), come si aspettano per i link sponsorizzati."
+
+msgid "Each click goes to one of several targets, by share or in turn, for example to compare 2 offers."
+msgstr "Ogni clic porta a una tra più destinazioni, in base al peso o a turno, ad esempio per confrontare 2 offerte."
+
+msgid "Hide more options"
+msgstr "Nascondi altre opzioni"
+
+msgid "Show more options"
+msgstr "Mostra altre opzioni"
+
+#. translators: %d: number of conditions of a redirect
+#, js-format
+msgid "%d condition"
+msgid_plural "%d conditions"
+msgstr[0] "%d condizione"
+msgstr[1] "%d condizioni"
+
+#. translators: %s: short date
+#, js-format
+msgid "Starts %s"
+msgstr "Inizia il %s"
+
+#. translators: %s: short date
+#, js-format
+msgid "Ends %s"
+msgstr "Termina il %s"
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "Ends after %s click"
+msgid_plural "Ends after %s clicks"
+msgstr[0] "Termina dopo %s clic"
+msgstr[1] "Termina dopo %s clic"
+
+#. translators: %s: number of hits
+#, js-format
+msgid "Ends after %s hit"
+msgid_plural "Ends after %s hits"
+msgstr[0] "Termina dopo %s accesso"
+msgstr[1] "Termina dopo %s accessi"
+
+#. translators: 1: row of the CSV file, 2: source of the skipped redirect
+#, js-format
+msgid "Row %1$d: %2$s"
+msgstr "Riga %1$d: %2$s"
+
+msgid "Earlier file imports"
+msgstr "Importazioni da file precedenti"
+
+#. translators: %s: date and time of the import
+#, js-format
+msgid "Undo the file import from %s?"
+msgstr "Annullare l'importazione da file del %s?"
+
+#. translators: %s: number of short links
+#, js-format
+msgid "%s short link"
+msgid_plural "%s short links"
+msgstr[0] "%s link breve"
+msgstr[1] "%s link brevi"
+
+msgid "Countries show once you choose where the country comes from under Settings, Conditions."
+msgstr "I paesi compaiono dopo che hai scelto da dove proviene il paese in Impostazioni, Condizioni."
+
+msgid "Where Fair Redirect learns the visitor’s country, for the country condition and the statistics. Choose only what your host or CDN sets on every request: a visitor can send any other header."
+msgstr "Da dove Fair Redirect ricava il paese del visitatore, per la condizione sul paese e per le statistiche. Scegli solo ciò che il tuo hosting o CDN imposta a ogni richiesta: un visitatore può inviare qualsiasi altro header."
+
+msgid "Stores the browser name and version the last visitor sent (the user agent). Off keeps less data."
+msgstr "Salva il nome e la versione del browser inviati dall'ultimo visitatore (lo user agent). Disattivato, conserva meno dati."
+
+msgid "307 is a temporary redirect: you can change the target later without search engines keeping the old one."
+msgstr "307 è un reindirizzamento temporaneo: puoi cambiare la destinazione in seguito senza che i motori di ricerca conservino quella vecchia."
+
+msgid "Exact URL"
+msgstr "URL esatto"
+
+msgid "Wildcard (*)"
+msgstr "Jolly (*)"
