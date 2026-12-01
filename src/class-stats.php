@@ -482,107 +482,122 @@ class Stats {
 	}
 
 	/**
-	 * Adds visits of the click log another plugin kept to a redirect an import created (#207): hits, mobile
-	 * and bots per day, device type, browser and country, as record() counts a live hit. The user agent is
-	 * read and dropped. One call gets at most History::$chunk grouped rows.
+	 * Adds the click history another plugin kept to a redirect an import just created (#207), in the rows a
+	 * live hit fills: hits, mobile and bots per day, device type, browser and country, and the referring pages
+	 * with the same masking and limit. The source reads bounded, grouped counts: every day, every country,
+	 * the busiest user agents and referrers; clicks beyond those are counted per day as an unknown device
+	 * (bots by the other plugin's flag) and an "other" page. User agents and referrers are read and dropped.
+	 * The other plugin's total goes onto the counter, a hit limit grows by the same, so it keeps what it had
+	 * left, and the last hit is the later of both. Runs inside the import's transaction; false on a failed
+	 * write.
 	 *
-	 * @param int                                                                                 $id     Redirect ID.
-	 * @param array<int,array{day: string, agent: string, bot: bool, country: string, hits: int}> $visits Hits per day, user agent, bot flag of the other plugin and country.
-	 * @return bool Whether every write worked.
+	 * @param int                 $id      Redirect ID.
+	 * @param array<string,mixed> $history days (day => hits, robots, referred), agents (day, agent, robot,
+	 *                                     hits), countries (day, country, hits), referrers (day, referrer,
+	 *                                     hits), total, last.
+	 * @return int|false Hits added to the daily rows.
 	 */
-	public static function add_visits( int $id, array $visits ): bool {
+	public static function import( int $id, array $history ) {
 		$tables    = fair_redirect_tables();
 		$daily     = array();
 		$breakdown = array();
-		foreach ( $visits as $visit ) {
-			$day               = (string) $visit['day'];
-			$hits              = (int) $visit['hits'];
-			$agent             = (string) $visit['agent'];
-			$bot               = $visit['bot'] || self::is_bot( $agent );
+		$covered   = array();
+		$add       = static function ( string $day, string $dimension, string $value, int $hits ) use ( &$breakdown ): void {
+			$key               = $day . '|' . $dimension . '|' . $value;
+			$breakdown[ $key ] = ( $breakdown[ $key ] ?? 0 ) + $hits;
+		};
+		foreach ( $history['days'] as $day => $counts ) {
+			$daily[ $day ]   = array( (int) $counts['hits'], 0, (int) $counts['robots'] );
+			$covered[ $day ] = array( 0, 0, 0 );
+		}
+		foreach ( $history['agents'] as $row ) {
+			$day = (string) $row['day'];
+			if ( ! isset( $daily[ $day ] ) ) {
+				continue;
+			}
+			$hits              = (int) $row['hits'];
+			$agent             = (string) $row['agent'];
+			$robot             = (bool) $row['robot'];
+			$bot               = $robot || self::is_bot( $agent );
 			$mobile            = self::is_mobile( $agent );
-			$daily[ $day ]   ??= array( 0, 0, 0 );
-			$daily[ $day ][0] += $hits;
 			$daily[ $day ][1] += $mobile ? $hits : 0;
-			$daily[ $day ][2] += $bot ? $hits : 0;
-			$country           = strtoupper( (string) $visit['country'] );
-			$parts             = array(
-				'device'  => $bot ? 'bot' : self::device( $agent, $mobile ),
-				'browser' => $bot ? 'bot' : self::browser( $agent ),
-				'country' => preg_match( '/^[A-Z]{2}$/', $country ) && 'XX' !== $country ? $country : 'unknown',
-			);
-			foreach ( $parts as $dimension => $value ) {
-				$key               = $day . '|' . $dimension . '|' . $value;
-				$breakdown[ $key ] = ( $breakdown[ $key ] ?? 0 ) + $hits;
+			// Bots of the other plugin's flag are in the daily count already; a bot by its user agent comes on top.
+			$daily[ $day ][2]   += $bot && ! $robot ? $hits : 0;
+			$covered[ $day ][0] += $hits;
+			$covered[ $day ][1] += $robot ? $hits : 0;
+			$add( $day, 'device', $bot ? 'bot' : self::device( $agent, $mobile ), $hits );
+			$add( $day, 'browser', $bot ? 'bot' : self::browser( $agent ), $hits );
+		}
+		// The tail beyond the busiest user agents: flagged bots as bots, the rest as unknown.
+		foreach ( $history['days'] as $day => $counts ) {
+			$rest  = max( 0, (int) $counts['hits'] - $covered[ $day ][0] );
+			$robot = min( $rest, max( 0, (int) $counts['robots'] - $covered[ $day ][1] ) );
+			if ( $robot ) {
+				$add( (string) $day, 'device', 'bot', $robot );
+				$add( (string) $day, 'browser', 'bot', $robot );
+			}
+			if ( $rest - $robot ) {
+				$add( (string) $day, 'device', 'unknown', $rest - $robot );
+				$add( (string) $day, 'browser', 'other', $rest - $robot );
+			}
+		}
+		foreach ( $history['countries'] as $row ) {
+			$country = strtoupper( (string) $row['country'] );
+			$add( (string) $row['day'], 'country', preg_match( '/^[A-Z]{2}$/', $country ) && 'XX' !== $country ? $country : 'unknown', (int) $row['hits'] );
+		}
+		// Referring pages, busiest first, masked like a live hit; MAX_PAGES pages per redirect, the rest and the
+		// tail beyond the referrers read count as "other".
+		$pages = array();
+		$kept  = array();
+		$other = md5( 'other' );
+		foreach ( $history['referrers'] as $row ) {
+			$day  = (string) $row['day'];
+			$page = self::referring_page( (string) $row['referrer'] );
+			if ( ! $page || ! isset( $daily[ $day ] ) ) {
+				continue;
+			}
+			$hash = md5( $page['host'] . $page['path'] );
+			if ( ! isset( $kept[ $hash ] ) && count( $kept ) >= self::MAX_PAGES ) {
+				$page = array(
+					'host' => 'other',
+					'path' => '',
+				);
+				$hash = $other;
+			} else {
+				$kept[ $hash ] = true;
+			}
+			$key                 = $day . '|' . $hash;
+			$pages[ $key ]     ??= array( $id, $day, $page['host'], $page['path'], $hash, 0 );
+			$pages[ $key ][5]   += (int) $row['hits'];
+			$covered[ $day ][2] += (int) $row['hits'];
+		}
+		foreach ( $history['days'] as $day => $counts ) {
+			$rest = (int) $counts['referred'] - $covered[ $day ][2];
+			if ( $rest > 0 ) {
+				$key               = $day . '|' . $other;
+				$pages[ $key ]   ??= array( $id, (string) $day, 'other', '', $other, 0 );
+				$pages[ $key ][5] += $rest;
 			}
 		}
 		$rows = array();
 		foreach ( $daily as $day => $counts ) {
-			$rows[] = array( $id, $day, $counts[0], $counts[1], $counts[2] );
+			$rows[] = array( $id, $day, $counts[0], $counts[1], min( $counts[0], $counts[2] ) );
 		}
-		$ok   = self::insert_rows( $tables['stats'], 'redirect_id, day, hits, mobile, bots', '(%d, %s, %d, %d, %d)', $rows, 'hits = hits + VALUES(hits), mobile = mobile + VALUES(mobile), bots = bots + VALUES(bots)' );
-		$rows = array();
+		$written = self::insert_rows( $tables['stats'], 'redirect_id, day, hits, mobile, bots', '(%d, %s, %d, %d, %d)', $rows, 'hits = hits + VALUES(hits), mobile = mobile + VALUES(mobile), bots = bots + VALUES(bots)' );
+		$rows    = array();
 		foreach ( $breakdown as $key => $hits ) {
 			$rows[] = array_merge( array( $id ), explode( '|', $key ), array( $hits ) );
 		}
-		return $ok && self::insert_rows( $tables['breakdown'], 'redirect_id, day, dimension, value, hits', '(%d, %s, %s, %s, %d)', $rows, 'hits = hits + VALUES(hits)' );
-	}
-
-	/**
-	 * Adds referrers of another plugin's click log to a redirect an import created (#207), masked like a live
-	 * hit. As with live hits, MAX_PAGES pages are kept per redirect and later ones count as "other"; the
-	 * import reads the referrers with most clicks first.
-	 *
-	 * @param int                                                        $id        Redirect ID.
-	 * @param array<int,array{day: string, referrer: string, hits: int}> $referrers Hits per day and referrer.
-	 * @return bool Whether every write worked.
-	 */
-	public static function add_referrers( int $id, array $referrers ): bool {
-		global $wpdb;
-		$tables = fair_redirect_tables();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, once per import step; at most MAX_PAGES + 1 rows.
-		$known = array_flip( (array) $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT page_hash FROM %i WHERE redirect_id = %d', $tables['pages'], $id ) ) );
-		$other = md5( 'other' );
-		$pages = array();
-		foreach ( $referrers as $referrer ) {
-			$page = self::referring_page( (string) $referrer['referrer'] );
-			if ( ! $page ) {
-				continue;
-			}
-			$hash = md5( $page['host'] . $page['path'] );
-			if ( ! isset( $known[ $hash ] ) ) {
-				if ( count( array_diff_key( $known, array( $other => true ) ) ) >= self::MAX_PAGES ) {
-					$page = array(
-						'host' => 'other',
-						'path' => '',
-					);
-					$hash = $other;
-				}
-				$known[ $hash ] = true;
-			}
-			$key               = $referrer['day'] . '|' . $hash;
-			$pages[ $key ]   ??= array( $id, (string) $referrer['day'], $page['host'], $page['path'], $hash, 0 );
-			$pages[ $key ][5] += (int) $referrer['hits'];
+		$written = $written && self::insert_rows( $tables['breakdown'], 'redirect_id, day, dimension, value, hits', '(%d, %s, %s, %s, %d)', $rows, 'hits = hits + VALUES(hits)' );
+		$written = $written && self::insert_rows( $tables['pages'], 'redirect_id, day, host, path, page_hash, hits', '(%d, %s, %s, %s, %s, %d)', array_values( $pages ), 'hits = hits + VALUES(hits)' );
+		$total   = (int) $history['total'];
+		$last    = (string) $history['last'];
+		if ( $written && $total ) {
+			global $wpdb;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, once per imported redirect.
+			$written = false !== $wpdb->query( $wpdb->prepare( 'UPDATE %i SET hits = hits + %d, last_hit = IF(%s = \'\', last_hit, GREATEST(COALESCE(last_hit, %s), %s)), max_hits = IF(max_hits > 0, max_hits + %d, 0) WHERE id = %d', $tables['redirects'], $total, $last, $last, $last, $total, $id ) );
 		}
-		return self::insert_rows( $tables['pages'], 'redirect_id, day, host, path, page_hash, hits', '(%d, %s, %s, %s, %s, %d)', array_values( $pages ), 'hits = hits + VALUES(hits)' );
-	}
-
-	/**
-	 * Adds the other plugin's total of an imported redirect (#207): every logged hit, older days included,
-	 * goes onto the counter, a hit limit grows by the same, so it keeps what it had left, and the last hit
-	 * is the later of both.
-	 *
-	 * @param int    $id    Redirect ID.
-	 * @param int    $total Hits.
-	 * @param string $last  Time of the last hit, UTC, or ''.
-	 * @return bool Whether the write worked.
-	 */
-	public static function add_total( int $id, int $total, string $last ): bool {
-		global $wpdb;
-		if ( ! $total ) {
-			return true;
-		}
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, once per imported redirect.
-		return false !== $wpdb->query( $wpdb->prepare( 'UPDATE %i SET hits = hits + %d, last_hit = IF(%s = \'\', last_hit, GREATEST(COALESCE(last_hit, %s), %s)), max_hits = IF(max_hits > 0, max_hits + %d, 0) WHERE id = %d', fair_redirect_tables()['redirects'], $total, $last, $last, $last, $total, $id ) );
+		return $written ? (int) array_sum( array_column( $daily, 0 ) ) : false;
 	}
 
 	/**

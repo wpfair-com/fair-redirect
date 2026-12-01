@@ -264,8 +264,6 @@ export type ImportSource = {
 	/** How to turn its redirects off, and where. */
 	turn_off: string;
 	turn_off_url: string;
-	/** Imported links whose click history is not complete yet (#207). */
-	pending: number;
 };
 
 /** A plugin whose redirects were imported and that still redirects them. */
@@ -480,7 +478,7 @@ export const api = {
 		} ),
 	importBatch: (
 		source: string,
-		phase: 'redirects' | '404s' | 'stats',
+		phase: 'redirects' | '404s',
 		offset: number,
 		dryRun: boolean
 	) =>

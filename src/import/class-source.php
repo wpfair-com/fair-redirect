@@ -78,59 +78,49 @@ abstract class Source {
 	 * hits, only for items with any. Sources without statistics return nothing.
 	 *
 	 * @param array<int,array<string,mixed>> $items Items as read() returned them.
-	 * @return array<int,int>
+	 * @return array<int,int>|\WP_Error A failed read.
 	 */
-	public function hits( array $items ): array {
+	public function hits( array $items ) {
 		unset( $items );
 		return array();
 	}
 
 	/**
 	 * Whether the other plugin's click log comes along with an import now (#207): the source has one and the
-	 * statistics are on. The import then stores its redirects in a transaction with the history queue.
+	 * statistics are on. The import then creates each redirect and writes its history in one transaction.
 	 */
 	public function keeps_history(): bool {
 		return false;
 	}
 
 	/**
-	 * The links of the other plugin whose click log comes along with the redirects an import just created
-	 * (#207); History works them off in steps. Sources without a click log return nothing.
+	 * The links of the other plugin whose click log comes along with the redirects an import creates.
 	 *
 	 * @param array<int,array<string,mixed>> $created Redirect ID => the item it was created from.
-	 * @return array<int,int> Redirect ID => the other plugin's ID of the link.
+	 * @return array<int,int>|\WP_Error Redirect ID => the other plugin's ID of the link; a failed read.
 	 */
-	public function history_links( array $created ): array {
+	public function history_links( array $created ) {
 		unset( $created );
 		return array();
 	}
 
 	/**
-	 * One chunk of a link's click log, grouped: `visits` (day, agent, bot, country, hits) or `referrers`
-	 * (day, referrer, hits), in a stable order, only days the statistics keep.
-	 *
-	 * @param int    $link   The other plugin's ID of the link.
-	 * @param string $part   visits or referrers.
-	 * @param int    $offset Grouped rows to skip.
-	 * @param int    $limit  Grouped rows at most.
-	 * @return array<int,array<string,mixed>>
-	 */
-	public function history( int $link, string $part, int $offset, int $limit ): array {
-		unset( $link, $part, $offset, $limit );
-		return array();
-	}
-
-	/**
-	 * Every logged hit of a link, older days included, and the time of the last one (UTC).
+	 * The click log of one link as bounded, grouped counts for Stats::import(), only the days the statistics
+	 * keep: `days` (day => hits, robots, referred), `agents` (the busiest user agents per day), `countries`,
+	 * `referrers` (the busiest per day), and `total` and `last` over every day.
 	 *
 	 * @param int $link The other plugin's ID of the link.
-	 * @return array{hits: int, last: string}
+	 * @return array<string,mixed>|\WP_Error A failed read.
 	 */
-	public function history_total( int $link ): array {
+	public function history( int $link ) {
 		unset( $link );
 		return array(
-			'hits' => 0,
-			'last' => '',
+			'days'      => array(),
+			'agents'    => array(),
+			'countries' => array(),
+			'referrers' => array(),
+			'total'     => 0,
+			'last'      => '',
 		);
 	}
 

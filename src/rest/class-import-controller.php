@@ -139,7 +139,7 @@ class Import_Controller extends Controller {
 					'args'                => $batch + array(
 						'phase' => array(
 							'type'    => 'string',
-							'enum'    => array( 'redirects', '404s', 'stats' ),
+							'enum'    => array( 'redirects', '404s' ),
 							'default' => 'redirects',
 						),
 					),

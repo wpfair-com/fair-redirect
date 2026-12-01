@@ -25,7 +25,6 @@ require_once __DIR__ . '/class-trace.php';
 require_once __DIR__ . '/class-auto-redirects.php';
 require_once __DIR__ . '/import/class-source.php';
 require_once __DIR__ . '/import/class-importer.php';
-require_once __DIR__ . '/import/class-history.php';
 require_once __DIR__ . '/import/class-exporter.php';
 require_once __DIR__ . '/class-onboarding.php';
 require_once __DIR__ . '/rest/class-controller.php';

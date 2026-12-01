@@ -5,7 +5,6 @@
  * @package Fair\Redirect
  */
 
-use Fair\Redirect\Import\History;
 use Fair\Redirect\Import\Importer;
 use Fair\Redirect\Redirect_Store;
 
@@ -54,7 +53,6 @@ class Test_Import_Link_Stats extends WP_UnitTestCase {
 		parent::set_up();
 		Redirect_Store::rebuild();
 		fair_redirect_forget_import_tables();
-		History::$chunk = 5000;
 	}
 
 	/**
@@ -72,7 +70,7 @@ class Test_Import_Link_Stats extends WP_UnitTestCase {
 		foreach ( array( 'redirects', 'stats', 'pages', 'breakdown', 'errors' ) as $table ) {
 			$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', fair_redirect_tables()[ $table ] ) );
 		}
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE option_name IN (%s, %s)', $wpdb->options, History::OPTION, 'fair_redirect_dismissed' ) );
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE option_name = %s', $wpdb->options, 'fair_redirect_dismissed' ) );
 		$wpdb->query( 'COMMIT' );
 		// phpcs:enable
 		wp_cache_flush();
@@ -353,8 +351,7 @@ class Test_Import_Link_Stats extends WP_UnitTestCase {
 		);
 		$result = Importer::items( $items, 'import:pretty-link', 0, 2, false, 2 );
 		$this->assertSame( 2, $result['created'] );
-		$this->assertSame( 0, History::pending( 'pretty-link' ), 'Neither link is queued.' );
-		$this->assertSame( 0, Importer::run( $source, 'stats', 0 )['hits'] );
+		$this->assertSame( 0, $result['hits'] );
 		foreach ( $this->imported() as $row ) {
 			$this->assertSame( 0, $row['hits'] );
 			$this->assertSame( array(), $this->stats( 'stats', $row['id'], 'day' ) );
@@ -416,71 +413,92 @@ class Test_Import_Link_Stats extends WP_UnitTestCase {
 		$this->assertSame( '5', $pages['other'] );
 	}
 
-	public function test_a_large_log_is_read_in_steps_and_a_lost_request_counts_nothing_twice(): void {
+	public function test_the_busiest_agents_and_referrers_are_read_and_the_rest_is_counted_per_day(): void {
 		$links = $this->links();
-		$this->clicks( $links );
-		History::$chunk = 2;
-		$source         = Importer::source( 'pretty-link' );
-		$dry            = Importer::run( $source, 'redirects', 0, 500, true );
-		$items          = array_values( array_filter( array_column( $dry['items'], 'item' ) ) );
-		Importer::items( $items, 'import:pretty-link', 0, count( $items ), false, count( $items ) );
-		$this->assertSame( 2, History::pending( 'pretty-link' ), 'Both live links wait for their history.' );
-		$this->assertSame( 2, Importer::detect()[0]['pending'] );
-
-		// One step per run: the link with 4 visit groups and 3 referrer groups needs several.
-		$steps = 0;
-		do {
-			$run = History::run( $source, 0.0 );
-			$this->assertNotWPError( $run );
-			++$steps;
-		} while ( ! $run['done'] && $steps < 50 );
-		$this->assertGreaterThan( 5, $steps );
-
-		$deal = $this->imported()['/go/deal'];
-		$this->assertSame( 6, $deal['hits'] );
-		$this->assertSame( 5, array_sum( array_map( 'intval', array_column( $this->stats( 'stats', $deal['id'], 'day' ), 'hits' ) ) ) );
-		$this->assertSame( 3, array_sum( array_map( 'intval', array_column( $this->stats( 'pages', $deal['id'], 'day' ), 'hits' ) ) ) );
+		$day   = gmdate( 'Y-m-d' );
+		$rows  = array();
+		for ( $i = 0; $i < 1005; $i++ ) {
+			$rows[] = $this->click(
+				$links['quiet'],
+				"$day 08:00:00",
+				array(
+					'browser' => self::CHROME . " Build/$i",
+					'referer' => "https://site$i.example/",
+					'robot'   => $i < 3 ? 1 : 0,
+				)
+			);
+		}
+		$this->insert( 'prli_clicks', $rows );
+		$totals = Importer::run_all( Importer::source( 'pretty-link' ) );
+		$this->assertSame( 1005, $totals['hits'] );
+		$id     = $this->imported()['/quiet']['id'];
+		$device = array();
+		foreach ( $this->stats( 'breakdown', $id, 'dimension, value' ) as $row ) {
+			$device[ $row['dimension'] ][ $row['value'] ] = (int) $row['hits'];
+		}
+		$this->assertSame( 1005, array_sum( $device['device'] ), 'Every click has a device type.' );
+		$this->assertSame( 1005, array_sum( $device['browser'] ) );
+		$this->assertSame( 3, $device['device']['bot'], 'Flagged bots stay bots, also in the tail.' );
+		$this->assertSame( 5, $device['device']['unknown'] ?? 0, 'The 5 user agents beyond the 1,000 busiest are unknown.' );
+		$pages = array_column( $this->stats( 'pages', $id, 'host' ), 'hits', 'host' );
+		$this->assertCount( 201, $pages );
+		$this->assertSame( '805', $pages['other'], 'Pages beyond 200 and referrers beyond the 1,000 busiest are other.' );
+		$this->assertSame( array( array( $day, '1005', '0', '3' ) ), array_map( static fn( $row ) => array( $row['day'], $row['hits'], $row['mobile'], $row['bots'] ), $this->stats( 'stats', $id, 'day' ) ) );
 	}
 
-	public function test_a_failed_write_keeps_nothing_of_its_step_and_the_next_run_goes_on(): void {
-		$links = $this->links();
-		$this->clicks( $links );
-		$source = Importer::source( 'pretty-link' );
-		$dry    = Importer::run( $source, 'redirects', 0, 500, true );
-		$items  = array_values( array_filter( array_column( $dry['items'], 'item' ) ) );
-		Importer::items( $items, 'import:pretty-link', 0, count( $items ), false, count( $items ) );
-		$deal = $this->imported()['/go/deal'];
+	/**
+	 * Imports the two live links through the items of a dry run, as the dialog does.
+	 *
+	 * @return array<string,mixed>|WP_Error
+	 */
+	private function import_items() {
+		$dry   = Importer::run( Importer::source( 'pretty-link' ), 'redirects', 0, 500, true );
+		$items = array_values( array_filter( array_column( $dry['items'], 'item' ) ) );
+		return Importer::items( $items, 'import:pretty-link', 0, count( $items ), false, count( $items ) );
+	}
 
-		// The breakdown table refuses writes: the daily rows written before it in the same step are rolled back.
-		$table = fair_redirect_tables()['breakdown'];
-		add_filter( 'query', static fn( string $sql ): string => str_starts_with( $sql, "INSERT INTO `$table`" ) ? 'INSERT INTO no_such_table VALUES (1)' : $sql );
+	/**
+	 * Runs a callback with a query rewritten so it fails, without printing the database error.
+	 *
+	 * @param string   $start The start of the SQL to break.
+	 * @param callable $run   Callback.
+	 * @return mixed What the callback returns.
+	 */
+	private function failing( string $start, callable $run ) {
 		global $wpdb;
+		add_filter( 'query', static fn( string $sql ): string => str_starts_with( $sql, $start ) ? 'SELECT * FROM no_such_table' : $sql );
 		$quiet  = $wpdb->suppress_errors( true );
-		$failed = Importer::run( $source, 'stats', 0 );
+		$result = $run();
 		$wpdb->suppress_errors( $quiet );
+		remove_all_filters( 'query' );
+		return $result;
+	}
+
+	public function test_a_failed_write_keeps_neither_the_link_nor_its_statistics_and_a_new_import_brings_both(): void {
+		$this->clicks( $this->links() );
+		$table  = fair_redirect_tables()['breakdown'];
+		$failed = $this->failing( "INSERT INTO `$table`", fn() => $this->import_items() );
 		$this->assertWPError( $failed );
 		$this->assertSame( 'fair_redirect_history', $failed->get_error_code() );
-		$this->assertSame( array(), $this->stats( 'stats', $deal['id'], 'day' ), 'The rows of the failed step are rolled back.' );
-		$this->assertSame( 2, History::pending( 'pretty-link' ), 'The queue stays where it was.' );
+		$this->assertArrayNotHasKey( '/go/deal', $this->imported(), 'The redirect is rolled back with its statistics.' );
+		global $wpdb;
+		$this->assertSame( '0', $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', fair_redirect_tables()['stats'] ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test.
 
-		remove_all_filters( 'query' );
-		$totals = Importer::run_all( $source );
-		$this->assertArrayNotHasKey( 'error', $totals );
-		$this->assertSame( 5, $totals['hits'] );
+		$result = $this->import_items();
+		$this->assertNotWPError( $result );
 		$deal = $this->imported()['/go/deal'];
 		$this->assertSame( 6, $deal['hits'] );
 		$this->assertSame( 5, array_sum( array_map( 'intval', array_column( $this->stats( 'stats', $deal['id'], 'day' ), 'hits' ) ) ) );
-		$this->assertSame( 0, History::pending( 'pretty-link' ) );
 	}
 
-	public function test_undo_drops_the_queue(): void {
+	public function test_a_failed_read_of_the_click_log_keeps_neither_the_link_nor_its_statistics(): void {
 		$this->clicks( $this->links() );
-		$source = Importer::source( 'pretty-link' );
-		$dry    = Importer::run( $source, 'redirects', 0, 500, true );
-		Importer::items( array_values( array_filter( array_column( $dry['items'], 'item' ) ) ), 'import:pretty-link', 0, 2, false, 2 );
-		$this->assertSame( 2, History::pending( 'pretty-link' ) );
-		Importer::undo( 'import:pretty-link' );
-		$this->assertSame( 0, History::pending( 'pretty-link' ) );
-		$this->assertSame( array(), History::queue() );
+		global $wpdb;
+		$failed = $this->failing( 'SELECT DATE(created_at) AS day, browser', fn() => $this->import_items() );
+		$this->assertWPError( $failed );
+		$this->assertSame( array(), $this->imported() );
+		$this->assertWPError( $this->failing( 'SELECT link_id, COUNT(*)', fn() => Importer::run( Importer::source( 'pretty-link' ), 'redirects', 0, 500, true ) ), 'A failed read in the dry run is an error too.' );
+		$this->assertSame( 2, $this->import_items()['created'] );
+		$this->assertSame( 6, $this->imported()['/go/deal']['hits'] );
 	}
 }
