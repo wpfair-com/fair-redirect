@@ -1201,7 +1201,8 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 					</Stack>
 				) }
 				{ earlier.length > 0 && ! check && (
-					<Stack direction="column" gap="sm">
+					// lg between the runs, so the buttons of one do not run into the date of the next on phones.
+					<Stack direction="column" gap="lg">
 						<Text variant="heading-sm">
 							{ __( 'Earlier file imports', 'fair-redirect' ) }
 						</Text>
