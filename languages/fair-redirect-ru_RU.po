@@ -618,9 +618,6 @@ msgstr "Внешний URL недействителен, поэтому Permalin
 msgid "The URL of the post or term could not be found. Create the redirect by hand if you still need it."
 msgstr "URL записи или термина не найден. Создайте перенаправление вручную, если оно ещё нужно."
 
-msgid "Click logs are not imported; the counters of the imported links start at 0. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, Fair Redirect counts hits."
-msgstr "Журналы кликов не импортируются; счётчики импортированных ссылок начинаются с 0. Предел кликов становится пределом обращений на оставшееся у ссылки число кликов; Pretty Links считает уникальных посетителей, Fair Redirect считает обращения."
-
 msgid "Pixel links only count a visit and send nobody to a target, so there is nothing to redirect. They are not imported."
 msgstr "Пиксельные ссылки только считают посещение и никуда не отправляют, поэтому перенаправлять нечего. Они не импортируются."
 
@@ -3880,3 +3877,14 @@ msgid_plural "%1$s hits and clicks in 30 days, %2$s%% mobile, %3$s%% bots, count
 msgstr[0] "%1$s обращение или клик за 30 дней, %2$s %% мобильные, %3$s %% боты, подсчёт без IP-адресов и cookie."
 msgstr[1] "%1$s обращения и клика за 30 дней, %2$s %% мобильные, %3$s %% боты, подсчёт без IP-адресов и cookie."
 msgstr[2] "%1$s обращений и кликов за 30 дней, %2$s %% мобильные, %3$s %% боты, подсчёт без IP-адресов и cookie."
+
+msgid "The clicks Pretty Links logged come along as statistics, for as many days as Fair Redirect keeps statistics. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, Fair Redirect counts hits."
+msgstr "Клики, записанные Pretty Links, переносятся в статистику за столько дней, сколько Fair Redirect хранит статистику. Предел кликов становится пределом обращений на оставшееся у ссылки число кликов; Pretty Links считает уникальных посетителей, Fair Redirect считает обращения."
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "%s logged click comes along as statistics."
+msgid_plural "%s logged clicks come along as statistics."
+msgstr[0] "В статистику переносится %s записанный клик."
+msgstr[1] "В статистику переносятся %s записанных клика."
+msgstr[2] "В статистику переносятся %s записанных кликов."
