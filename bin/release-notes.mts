@@ -1,10 +1,15 @@
 /**
  * `node bin/release-notes.mts <version>`: run by the release workflow for tag v<version>. Stops unless the
- * plugin header, readme.txt Stable tag and package.json all hold <version>; prints the readme.txt changelog
- * entry as release notes. A pre-release without an entry gets a one-line note.
+ * plugin header, readme.txt Stable tag and package.json all hold <version> and its readme.txt changelog entry
+ * has no template placeholder left (`<YYYY-MM-DD>`); prints that entry as release notes. A pre-release
+ * without an entry gets a one-line note.
  */
 import { readFileSync } from 'node:fs';
-import { changelogEntry, readVersions } from './version.mts';
+import {
+	changelogEntry,
+	changelogPlaceholders,
+	readVersions,
+} from './version.mts';
 
 const version = process.argv[ 2 ] ?? '';
 const pkg = JSON.parse( readFileSync( 'package.json', 'utf8' ) ) as {
@@ -33,6 +38,15 @@ if ( wrong.length ) {
 			.join(
 				', '
 			) }. Run pnpm version:set ${ version } in the release pull request.`
+	);
+	process.exit( 1 );
+}
+const placeholders = changelogPlaceholders( files.readme, version );
+if ( placeholders.length ) {
+	console.error(
+		`The readme.txt changelog entry of ${ version } still holds ${ placeholders.join(
+			', '
+		) }. Fill it in the release pull request.`
 	);
 	process.exit( 1 );
 }
