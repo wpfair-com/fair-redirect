@@ -620,6 +620,7 @@ class Redirect_Store {
 			return $valid;
 		}
 		$now = current_time( 'mysql', true );
+		self::mark_writes();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- own table.
 		$ok = $wpdb->insert(
 			self::table(),
@@ -674,6 +675,7 @@ class Redirect_Store {
 			$columns['target_status']  = 0;
 			$columns['target_checked'] = null;
 		}
+		self::mark_writes();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
 		$ok = $wpdb->update( self::table(), $columns, array( 'id' => $id ) );
 		if ( false === $ok ) {
@@ -699,6 +701,7 @@ class Redirect_Store {
 		$ids = array_map( 'absint', $ids );
 		// A 410 or 451 has no target; giving it a redirect code would send visitors to the front page.
 		$only = 'status_code' === $column ? " AND target_type <> 'none'" : '';
+		self::mark_writes();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- own table; the IN list is one %d per ID, $only is a constant.
 		$count = (int) $wpdb->query( $wpdb->prepare( 'UPDATE %i SET %i = %s, updated_at = %s WHERE id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')' . $only, array_merge( array( self::table(), $column, $value, current_time( 'mysql', true ) ), $ids ) ) );
 		self::changed();
@@ -719,6 +722,7 @@ class Redirect_Store {
 		}
 		$in     = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 		$tables = fair_redirect_tables();
+		self::mark_writes();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own tables; the IN list is one %d per ID.
 		$count = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE id IN ($in)", array_merge( array( $tables['redirects'] ), $ids ) ) );
 		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE redirect_id IN ($in)", array_merge( array( $tables['stats'] ), $ids ) ) );
@@ -793,6 +797,7 @@ class Redirect_Store {
 			}
 			$source = '/' . $to . '/' . substr( $row['source'], strlen( $from ) + 2 );
 			$hash   = Path::hash( $source, $row['ignore_case'], $row['ignore_slash'] );
+			self::mark_writes();
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
 			$moved += (int) $wpdb->update(
 				self::table(),
@@ -1034,6 +1039,25 @@ class Redirect_Store {
 	}
 
 	/**
+	 * Sets the stale mark before a deferred write (#220): on the run's first write and again every 30 seconds
+	 * while it writes, so a run killed at any point leaves no redirect outside an active or uncovered mark.
+	 * Every writer stores "now" without reading first: of two at the same time, either value is current.
+	 * Outside defer() it does nothing. A caller that wraps writes in a transaction calls it before START
+	 * TRANSACTION, so a rollback cannot take the mark along (Importer::items()).
+	 */
+	public static function mark_writes(): void {
+		if ( ! self::$deferred || time() - self::$marked < self::STALE_AFTER / 2 ) {
+			return;
+		}
+		self::$marked = time();
+		update_option( self::STALE, self::$marked, true );
+		if ( ! self::$shutdown ) {
+			self::$shutdown = true;
+			register_shutdown_function( array( self::class, 'shutdown' ) );
+		}
+	}
+
+	/**
 	 * Time of the last deferred write activity on this site, 0 for none (#220).
 	 */
 	public static function mark(): int {
@@ -1053,17 +1077,8 @@ class Redirect_Store {
 	 */
 	private static function changed(): void {
 		if ( self::$deferred ) {
+			// mark_writes() set the stale mark before the write.
 			self::$dirty = true;
-			// The first write of the run, and again while it writes, so the mark stays active until it ends.
-			// Every writer stores "now": of two at the same time, either value is current. No read before.
-			if ( time() - self::$marked >= self::STALE_AFTER / 2 ) {
-				self::$marked = time();
-				update_option( self::STALE, self::$marked, true );
-				if ( ! self::$shutdown ) {
-					self::$shutdown = true;
-					register_shutdown_function( array( self::class, 'shutdown' ) );
-				}
-			}
 			return;
 		}
 		self::rebuild();

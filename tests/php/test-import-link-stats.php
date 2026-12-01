@@ -72,6 +72,7 @@ class Test_Import_Link_Stats extends WP_UnitTestCase {
 			$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', fair_redirect_tables()[ $table ] ) );
 		}
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE option_name = %s', $wpdb->options, 'fair_redirect_dismissed' ) );
+		$wpdb->query( $wpdb->prepare( "UPDATE %i SET option_value = '0' WHERE option_name = %s", $wpdb->options, Redirect_Store::STALE ) );
 		$wpdb->query( 'COMMIT' );
 		// phpcs:enable
 		wp_cache_flush();
@@ -490,6 +491,32 @@ class Test_Import_Link_Stats extends WP_UnitTestCase {
 		$deal = $this->imported()['/go/deal'];
 		$this->assertSame( 6, $deal['hits'] );
 		$this->assertSame( 5, array_sum( array_map( 'intval', array_column( $this->stats( 'stats', $deal['id'], 'day' ), 'hits' ) ) ) );
+	}
+
+	public function test_the_stale_mark_is_written_before_the_transaction_and_survives_its_rollback(): void {
+		global $wpdb;
+		update_option( Redirect_Store::STALE, 0 );
+		$this->clicks( $this->links() );
+		$order = array();
+		add_filter(
+			'query',
+			static function ( string $sql ) use ( &$order ): string {
+				if ( 'START TRANSACTION' === $sql ) {
+					$order[] = 'start';
+				} elseif ( preg_match( '/^(UPDATE|INSERT)\b/', $sql ) && str_contains( $sql, "'" . Redirect_Store::STALE . "'" ) ) {
+					$order[] = 'mark';
+				}
+				return $sql;
+			}
+		);
+		// The first history write fails, so the first transaction rolls back (#220).
+		$table  = fair_redirect_tables()['breakdown'];
+		$failed = $this->failing( "INSERT INTO `$table`", fn() => $this->import_items() );
+		$this->assertWPError( $failed );
+		$this->assertSame( array( 'mark', 'start' ), array_slice( $order, 0, 2 ), 'The mark is written before START TRANSACTION.' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- reads the stored row, not the cached option.
+		$stored = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, Redirect_Store::STALE ) );
+		$this->assertGreaterThan( 0, $stored, 'The rollback does not take the mark along.' );
 	}
 
 	public function test_a_failed_read_of_the_click_log_keeps_neither_the_link_nor_its_statistics(): void {

@@ -763,6 +763,40 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertSame( 0, $this->queries( '/nothing' ), 'An expired mark that a rebuild covered costs no query.' );
 	}
 
+	public function test_the_stale_mark_is_set_before_the_first_deferred_write(): void {
+		$table = Redirect_Store::table();
+		$seen  = array();
+		$spy   = static function ( string $sql ) use ( $table, &$seen ): string {
+			foreach ( array( 'INSERT INTO `' . $table . '`', 'UPDATE `' . $table . '`', 'DELETE FROM `' . $table . '`' ) as $start ) {
+				if ( str_starts_with( $sql, $start ) ) {
+					$seen[] = Redirect_Store::mark();
+				}
+			}
+			return $sql;
+		};
+		$id    = $this->add( array( 'source' => '/a' ) );
+		// A dry run or a run that writes nothing sets no mark.
+		Redirect_Store::defer();
+		Redirect_Store::resume();
+		$this->assertSame( 0, Redirect_Store::mark() );
+		// A process killed right after the INSERT finds the mark already set (#220).
+		add_filter( 'query', $spy );
+		Redirect_Store::defer();
+		$this->add( array( 'source' => '/b' ) );
+		$this->assertGreaterThan( 0, $seen[0] ?? 0, 'Set before the INSERT.' );
+		Redirect_Store::resume();
+		// The same for an update and a delete as the first write of a run.
+		foreach ( array( fn() => Redirect_Store::update( $id, array( 'target' => '/c' ) ), fn() => Redirect_Store::delete( array( $id ) ) ) as $write ) {
+			update_option( Redirect_Store::STALE, 0 );
+			$seen = array();
+			Redirect_Store::defer();
+			$write();
+			$this->assertGreaterThan( 0, $seen[0] ?? 0 );
+			Redirect_Store::resume();
+		}
+		remove_filter( 'query', $spy );
+	}
+
 	public function test_an_expired_mark_rebuilds_on_the_next_read(): void {
 		Redirect_Store::defer();
 		$this->add(
