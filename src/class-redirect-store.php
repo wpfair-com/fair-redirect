@@ -246,7 +246,7 @@ class Redirect_Store {
 			return '';
 		}
 		if ( self::own_host( $target ) ) {
-			$target = '//' . $target;
+			$target = wp_parse_url( home_url(), PHP_URL_SCHEME ) . '://' . $target;
 		}
 		if ( Path::is_local( $target ) && ! str_starts_with( $target, '//' ) ) {
 			$parts = wp_parse_url( $target );
