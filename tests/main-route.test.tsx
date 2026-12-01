@@ -2171,6 +2171,35 @@ test( 'without manage_options the short link drawer uses the settings sent with 
 	}
 } );
 
+test( 'users the page says may not read the settings cause no request that fails (boilerplate #194)', async () => {
+	const remove = embed( {
+		settings: { short_prefix: 'go', short_nofollow: false },
+		can_read_settings: false,
+	} );
+	requested = [];
+	try {
+		open( 'links' );
+		await screen.findByText( /\/go\/partner/ );
+		fireEvent.click(
+			screen.getAllByRole( 'button', { name: 'Create short link' } )[ 0 ]
+		);
+		await screen.findByRole( 'dialog' );
+		await waitFor( () =>
+			expect(
+				screen
+					.getByRole( 'switch', { name: 'Hide from search engines' } )
+					.getAttribute( 'aria-checked' )
+			).toBe( 'false' )
+		);
+		expect( screen.queryByRole( 'tab', { name: 'Settings' } ) ).toBeNull();
+		expect(
+			requested.filter( ( path ) => path.startsWith( '/wp/v2/settings' ) )
+		).toEqual( [] );
+	} finally {
+		remove();
+	}
+} );
+
 test( 'settings: the prefix confirmed in the dialog is saved, not one typed while it loaded (#106)', async () => {
 	open( 'settings' );
 	const prefix = ( await screen.findByRole( 'textbox', {

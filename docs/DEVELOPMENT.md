@@ -44,7 +44,7 @@ WordPress 7.1 on PHP 8.2 with MariaDB in Docker, with this folder mounted read-o
 ## Tests
 
 - JavaScript: Vitest, `tests/*.test.ts[x]`, run with `pnpm test`.
-- PHP: PHPUnit with the WordPress test suite in Docker, in its own database `wordpress_tests`, `tests/php/test-*.php`, run with `pnpm test:php`.
+- PHP: PHPUnit with the WordPress test suite in Docker, in its own database `wordpress_tests`, `tests/php/test-*.php`, run with `pnpm test:php`. CI runs it as a single site; the multisite tests (`tests/php/test-multisite.php` and a few more) are skipped there. Run them as a network: `docker compose run --rm -T -e WP_MULTISITE=1 phpunit`.
 - Coding standards: `composer lint` (WordPress Coding Standards), `pnpm lint` (ESLint with the WordPress rules and Prettier), `pnpm typecheck`.
 
 CI runs all of them and Plugin Check on every pull request, on PHP 8.2 with the latest WordPress. The full matrix (PHP 8.2 to 8.4, WordPress 7.0, latest and beta) runs weekly, by hand under Actions › CI › "Run workflow", and on every release tag.
@@ -76,9 +76,9 @@ English is the source. Ten languages ship in `languages/`, machine-translated by
 
 ## Release
 
-For a release (release pull request, version, changelog, ZIP check, tag by the plugin's owner, beta, WordPress.org deploy) there is the skill `plugin-version-release` (`.wpfair/.claude/skills/`); use it. The release workflow (`.github/workflows/release.yml`) runs on a tag `vx.y.z`: full CI matrix, Plugin Check, GitHub release with the ZIP; a tag `vx.y.z-beta.n` makes a pre-release with a WordPress Playground link only. The WordPress.org deploy runs only with the secrets `SVN_USERNAME`, `SVN_PASSWORD` and the repository variable `WPORG_DEPLOY` set to `true`; assets come from `.wordpress-org/`.
+For a release (release pull request, version, changelog, ZIP check, tag by the plugin's owner, beta, WordPress.org deploy) there is the skill `plugin-version-release` (`.wpfair/.claude/skills/`); use it. The release workflow (`.github/workflows/release.yml`) runs on a tag `vx.y.z`: full CI matrix, Plugin Check, GitHub release with the ZIP; it stops when the tagged commit is not on `main`, when the version differs in the plugin header, `readme.txt` or `package.json`, or when the `readme.txt` changelog entry still holds a template placeholder such as `<YYYY-MM-DD>` (`bin/release-notes.mts`); a tag `vx.y.z-beta.n` makes a pre-release with a WordPress Playground link only. The WordPress.org deploy runs only with the secrets `SVN_USERNAME`, `SVN_PASSWORD` and the repository variable `WPORG_DEPLOY` set to `true`; assets come from `.wordpress-org/`.
 
-`pnpm dist` builds the same ZIP locally in `dist/` (needs Docker for WP-CLI). It leaves out everything in `.distignore` and the Development page, and stops if source, tests or agent files would ship.
+`pnpm dist` builds the same ZIP locally in `dist/` (needs Docker for WP-CLI). It leaves out everything in `.distignore` and the Development page, and stops if source, tests, agent files or any hidden file would ship.
 
 Plugin Check reports 26 warnings and no errors: 9 in the PHP that `@wordpress/build` generates, one for `load_plugin_textdomain()`, 15 `UnescapedDBParameter` and one `mismatched_plugin_name`. They are explained in [ARCHITECTURE.md](ARCHITECTURE.md), Known limits.
 

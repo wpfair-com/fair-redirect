@@ -109,11 +109,14 @@ class Test_Roles extends WP_UnitTestCase {
 		$this->assertSame( 'go', $editor['settings']['short_prefix'] );
 		$this->assertArrayNotHasKey( 'roles', $editor, 'Roles only for the Settings tab.' );
 		$this->assertArrayNotHasKey( 'country_source', $editor['settings'], 'Display settings only.' );
+		// The page skips /wp/v2/settings for them instead of a 403 on every load (wpfair-com/boilerplate#194).
+		$this->assertFalse( $editor['can_read_settings'] );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
 		$this->assertSame( array(), $data() );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertTrue( $data()['can_read_settings'] );
 		$this->assertNotContains( 'administrator', array_column( $data()['roles'], 'value' ) );
 		$this->assertContains( 'editor', array_column( $data()['roles'], 'value' ) );
 	}
