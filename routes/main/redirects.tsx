@@ -3,7 +3,7 @@
  * actions; quick add above the list; create and edit in a drawer.
  */
 import { useDispatch } from '@wordpress/data';
-import { useMemo, useState } from '@wordpress/element';
+import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { copy, external, pencil, seen, trash, unseen } from '@wordpress/icons';
 import { store as noticesStore } from '@wordpress/notices';
@@ -329,10 +329,23 @@ export function RedirectList( {
 	onChanged?: () => void;
 } ) {
 	const isShort = kind === 'short';
-	// The Overview's empty state opens the tab with `#quick-add` (#206): the quick add opens with its first field focused.
-	const [ focusQuickAdd ] = useState(
-		() => window.location.hash === '#quick-add'
-	);
+	// The Overview's empty state opens the tab with `#quick-add` (#206): the quick add takes the focus once, through
+	// what the pattern offers: its opener on phones (which then focuses the first field itself), else the first field.
+	const quickAddRef = useRef< HTMLDivElement >( null );
+	useEffect( () => {
+		if ( window.location.hash !== '#quick-add' ) {
+			return;
+		}
+		const box = quickAddRef.current;
+		// The quick add is the first child of this column: its form's first field, or on phones its opener.
+		const field = box?.querySelector< HTMLElement >( 'form input' );
+		if ( field ) {
+			field.focus();
+		} else {
+			// Phones: until it is opened, the quick add is only its button, the first one in this column.
+			box?.querySelector< HTMLButtonElement >( 'button' )?.click();
+		}
+	}, [] );
 	const { createSuccessNotice, createErrorNotice, createWarningNotice } =
 		useDispatch( noticesStore );
 	const cached = useCached(
@@ -1020,11 +1033,10 @@ export function RedirectList( {
 				</Button>
 			}
 		>
-			<Stack direction="column" gap="lg">
+			<Stack direction="column" gap="lg" ref={ quickAddRef }>
 				<QuickAdd
 					label={ __( 'Quick add', 'fair-redirect' ) }
 					onSubmit={ quickAdd }
-					focus={ focusQuickAdd }
 				>
 					<InputControl
 						className="fair-quick-add__text"

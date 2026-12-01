@@ -34,20 +34,17 @@ export function usePhone() {
 export function QuickAdd( {
 	label,
 	onSubmit,
-	focus = false,
 	children,
 }: {
 	/** Opens the form on phones; the same words as the submit button, e.g. "Create redirect". */
 	label: string;
 	onSubmit: () => void;
-	/** Opens the form and focuses its first field on mount, for a link that came to add a row (an empty state elsewhere). */
-	focus?: boolean;
 	children: ReactNode;
 } ) {
 	const phone = usePhone();
-	const [ open, setOpen ] = useState( focus );
+	const [ open, setOpen ] = useState( false );
 	const form = useRef< HTMLFormElement >( null );
-	// Opened by the button or by `focus`: the first field takes the focus.
+	// Opened by the button: the first field takes the focus the button had.
 	useEffect( () => {
 		if ( open ) {
 			form.current
