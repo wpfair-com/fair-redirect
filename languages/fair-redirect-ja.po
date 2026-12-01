@@ -3759,3 +3759,11 @@ msgstr "リンクのクリック履歴を保存できなかったため、その
 
 msgid "The click log of Pretty Links could not be read, so the link was not imported. Start the import again; links imported before stay."
 msgstr "Pretty Links のクリックログを読み取れなかったため、そのリンクはインポートされませんでした。インポートをもう一度開始してください。すでにインポートしたリンクは残ります。"
+
+#. translators: %s: plugin name
+#, php-format
+msgid "Another import from %s is running. Try again in a moment."
+msgstr "%s からの別のインポートが実行中です。少し待ってからもう一度お試しください。"
+
+msgid "The data of the other plugin could not be read. Try again in a moment."
+msgstr "もう一方のプラグインのデータを読み取れませんでした。少し待ってからもう一度お試しください。"
