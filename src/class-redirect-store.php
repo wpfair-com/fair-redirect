@@ -903,10 +903,13 @@ class Redirect_Store {
 		if ( ! $hashes ) {
 			return array();
 		}
-		$in      = implode( ',', array_fill( 0, count( $hashes ), '%s' ) );
-		$enabled = $enabled_only ? ' AND enabled = 1' : '';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- own table, read on every page view, the IN list is one %s per hash, $enabled a fixed clause. Object cache would go stale across requests that change redirects.
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE source_hash IN ($in) AND match_type = 'exact'$enabled ORDER BY position ASC, id ASC", array_merge( array( self::table() ), $hashes ) ), ARRAY_A );
+		$in     = implode( ',', array_fill( 0, count( $hashes ), '%s' ) );
+		$values = array_merge( array( self::table() ), $hashes );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- own table, read on every page view, the IN list is one %s per hash. Object cache would go stale across requests that change redirects.
+		$rows = $enabled_only
+			? $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE source_hash IN ($in) AND match_type = 'exact' AND enabled = 1 ORDER BY position ASC, id ASC", $values ), ARRAY_A )
+			: $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE source_hash IN ($in) AND match_type = 'exact' ORDER BY position ASC, id ASC", $values ), ARRAY_A );
+		// phpcs:enable
 		return array_map( array( self::class, 'from_db' ), (array) $rows );
 	}
 
