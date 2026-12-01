@@ -1110,11 +1110,12 @@ export function RedirectList( {
 						fields={ fields }
 						actions={ actions }
 						defaultView={ view }
-						// Title, target and Active always stay.
+						// The source and its status always stay; a redirect keeps its target, a short link its
+						// clicks, which is what each list is read for.
 						hideWhenNarrow={
 							isShort
-								? [ 'last_hit', 'group_name' ]
-								: [ 'group_name', 'hits' ]
+								? [ 'last_hit', 'group_name', 'target' ]
+								: [ 'group_name', 'hits', 'status_code' ]
 						}
 						getItemId={ ( item ) => String( item.id ) }
 						pinned={ fresh.map( String ) }
