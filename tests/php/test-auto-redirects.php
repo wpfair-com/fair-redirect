@@ -27,6 +27,11 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		fair_redirect_grant_capability();
 	}
 
+	public function tear_down(): void {
+		Auto_Redirects::$max_children = 500;
+		parent::tear_down();
+	}
+
 	/**
 	 * Target of a path for a visitor on a 404.
 	 *
@@ -92,6 +97,94 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		$this->assertSame( get_permalink( $child ), $this->target( '/parent/child/' ) );
 		$this->assertSame( 1, $rebuilds, 'One cache rebuild for the parent and its children (#194).' );
 		$this->assertSame( 'fixed', Error_Store::query()[0]['status'], 'The 404 entry of the old child URL is fixed.' );
+	}
+
+	public function test_children_beyond_the_limit_get_a_notice_instead_of_a_redirect(): void {
+		Auto_Redirects::$max_children = 2;
+		$parent                       = self::factory()->post->create(
+			array(
+				'post_type' => 'page',
+				'post_name' => 'parent',
+			)
+		);
+		$children                     = self::factory()->post->create_many(
+			3,
+			array(
+				'post_type'   => 'page',
+				'post_parent' => $parent,
+			)
+		);
+		self::factory()->post->create(
+			array(
+				'post_type'   => 'page',
+				'post_parent' => $children[0],
+			)
+		);
+		wp_update_post(
+			array(
+				'ID'           => $parent,
+				'post_content' => 'Same URL.',
+			)
+		);
+		$this->assertSame( array(), Auto_Redirects::take_notices(), 'No notice while the URL stays.' );
+
+		$this->rename( $parent, 'renamed' );
+		$notices = Auto_Redirects::take_notices();
+		$this->assertSame( 3, $notices[0]['count'], 'The page and 2 of its 4 descendants.' );
+		$this->assertSame( 'skipped', $notices[1]['type'] );
+		$this->assertSame( 2, $notices[1]['count'] );
+		$text = Auto_Redirects::describe( $notices[1] );
+		$this->assertStringContainsString( '2 pages below /parent/ got no redirect', $text['message'] );
+		$this->assertStringContainsString( 'from /parent/* to /renamed/*', $text['message'] );
+		$this->assertStringContainsString( 'source=%2Fparent%2F%2A&target=%2Frenamed%2F%2A', $text['actions'][0]['url'] );
+	}
+
+	public function test_children_of_a_renamed_front_page_beyond_the_limit_get_the_notice_too(): void {
+		Auto_Redirects::$max_children = 1;
+		$home                         = self::factory()->post->create(
+			array(
+				'post_type' => 'page',
+				'post_name' => 'home',
+			)
+		);
+		self::factory()->post->create_many(
+			2,
+			array(
+				'post_type'   => 'page',
+				'post_parent' => $home,
+			)
+		);
+		update_option( 'show_on_front', 'page' );
+		update_option( 'page_on_front', $home );
+
+		$this->rename( $home, 'start' );
+		$notices = wp_list_pluck( Auto_Redirects::take_notices(), 'to', 'type' );
+		$this->assertSame( '/start/', $notices['skipped'] ?? null, 'The front page stays at /, its children move.' );
+	}
+
+	public function test_a_front_page_among_the_children_does_not_hide_the_notice(): void {
+		Auto_Redirects::$max_children = 1;
+		$parent                       = self::factory()->post->create(
+			array(
+				'post_type' => 'page',
+				'post_name' => 'parent',
+			)
+		);
+		$children                     = self::factory()->post->create_many(
+			2,
+			array(
+				'post_type'   => 'page',
+				'post_parent' => $parent,
+			)
+		);
+		update_option( 'show_on_front', 'page' );
+		// Whichever child comes first, the one at / is among them.
+		foreach ( $children as $child ) {
+			update_option( 'page_on_front', $child );
+			$this->rename( $parent, 'renamed-' . $child );
+			$notices = wp_list_pluck( Auto_Redirects::take_notices(), 'to', 'type' );
+			$this->assertSame( '/renamed-' . $child . '/', $notices['skipped'] ?? null );
+		}
 	}
 
 	public function test_a_content_only_save_does_not_rebuild_the_cache(): void {

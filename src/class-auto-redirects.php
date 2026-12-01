@@ -35,6 +35,20 @@ class Auto_Redirects {
 	private static string $old_slug = '';
 
 	/**
+	 * Whether the edited post has more published descendants than get a redirect.
+	 *
+	 * @var bool
+	 */
+	private static bool $more = false;
+
+	/**
+	 * Descendants of a renamed page that get a redirect, at most; the rest gets a notice (#195). Tests lower it.
+	 *
+	 * @var int
+	 */
+	public static int $max_children = 500;
+
+	/**
 	 * Paths of terms before the update, term ID => path.
 	 *
 	 * @var array<int,string>
@@ -90,27 +104,39 @@ class Auto_Redirects {
 		}
 		self::$old_posts[ $post->ID ] = self::path( (string) get_permalink( $post ) );
 		self::$old_slug               = (string) $post->post_name;
-		if ( is_post_type_hierarchical( $post->post_type ) ) {
-			$parents = array( $post->ID );
-			for ( $depth = 0; $depth < 5 && $parents; $depth++ ) {
-				$parents = get_posts(
-					array(
-						'post_type'       => $post->post_type,
-						'post_status'     => 'publish',
-						'post_parent__in' => $parents,
-						'posts_per_page'  => 500, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- bounded: descendants whose URL changes with the parent.
-						'fields'          => 'ids',
-						'no_found_rows'   => true,
-					)
-				);
-				foreach ( $parents as $child ) {
-					self::$old_posts[ $child ] = self::path( (string) get_permalink( $child ) );
-				}
-				if ( count( self::$old_posts ) >= 500 ) {
-					break;
-				}
-			}
+		$children                     = self::descendants( $post, self::$max_children + 1 );
+		self::$more                   = count( $children ) > self::$max_children;
+		foreach ( array_slice( $children, 0, self::$max_children ) as $child ) {
+			self::$old_posts[ $child ] = self::path( (string) get_permalink( $child ) );
 		}
+	}
+
+	/**
+	 * Published descendants of a hierarchical post, whose URLs change with it: level by level, 5 levels deep.
+	 *
+	 * @param \WP_Post $post  Post.
+	 * @param int      $limit At most this many, 0 for all.
+	 * @return int[]
+	 */
+	private static function descendants( \WP_Post $post, int $limit ): array {
+		$found   = array();
+		$parents = is_post_type_hierarchical( $post->post_type ) ? array( $post->ID ) : array();
+		$left    = $limit ? $limit : -1;
+		for ( $depth = 0; $depth < 5 && $parents && 0 !== $left; $depth++ ) {
+			$parents = get_posts(
+				array(
+					'post_type'       => $post->post_type,
+					'post_status'     => 'publish',
+					'post_parent__in' => $parents,
+					'posts_per_page'  => $left, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- IDs only; all of them only to count the pages left without a redirect.
+					'fields'          => 'ids',
+					'no_found_rows'   => true,
+				)
+			);
+			$found   = array_merge( $found, $parents );
+			$left    = $limit ? $limit - count( $found ) : -1;
+		}
+		return $found;
 	}
 
 	/**
@@ -126,14 +152,20 @@ class Auto_Redirects {
 		}
 		$old_paths       = self::$old_posts;
 		$old_slug        = self::$old_slug;
+		$more            = self::$more;
 		self::$old_posts = array();
 		self::$old_slug  = '';
+		self::$more      = false;
 		if ( 'publish' !== $after->post_status || 'publish' !== $before->post_status ) {
 			return;
 		}
 		$created = array();
 		$moved   = array();
 		$slugs   = array();
+		// A direct child, the first descendant, for the folder of the pages below when the page keeps its URL.
+		$child    = array_keys( $old_paths )[1] ?? 0;
+		$moved_to = '';
+		$child_to = '';
 		// One cache rebuild and one pass over the 404 log for a parent with many children (#194).
 		Redirect_Store::defer();
 		foreach ( $old_paths as $id => $old ) {
@@ -150,6 +182,11 @@ class Auto_Redirects {
 				// The edited post first: the notice names its old and new URL (#109).
 				$moved[ $id === $post_id ? 0 : count( $moved ) + 1 ] = array( $old, $path );
 			}
+			if ( $id === $post_id ) {
+				$moved_to = $path;
+			} elseif ( $id === $child ) {
+				$child_to = $path;
+			}
 		}
 		Redirect_Store::resume();
 		if ( $created ) {
@@ -165,6 +202,27 @@ class Auto_Redirects {
 					'from'  => $first[0],
 					'to'    => $first[1],
 					'slugs' => $slugs,
+				)
+			);
+		}
+		// Pages beyond the limit keep their old URLs without a redirect: one wildcard covers them (#195). A
+		// static front page stays at / while the paths below it change; then a child's folder says where.
+		$from = $old_paths[ $post_id ];
+		$to   = $moved_to;
+		if ( $child && Path::key( $from, true, true ) === Path::key( $to, true, true ) ) {
+			$folder = static fn( string $path ): string => substr( $path, 0, (int) strrpos( rtrim( $path, '/' ), '/' ) + 1 );
+			$from   = $folder( $old_paths[ $child ] );
+			$to     = $folder( $child_to );
+		}
+		$skipped = $more && '' !== $to && Path::key( $from, true, true ) !== Path::key( $to, true, true )
+			? count( self::descendants( $after, 0 ) ) - ( count( $old_paths ) - 1 ) : 0;
+		if ( $skipped > 0 ) {
+			self::remember_notice(
+				array(
+					'type'  => 'skipped',
+					'count' => $skipped,
+					'from'  => $from,
+					'to'    => $to,
 				)
 			);
 		}
@@ -398,6 +456,32 @@ class Auto_Redirects {
 							),
 							admin_url( 'admin-post.php' )
 						),
+					),
+				),
+			);
+		}
+		if ( 'skipped' === $notice['type'] ) {
+			$from = trailingslashit( (string) $notice['from'] ) . '*';
+			$to   = trailingslashit( (string) $notice['to'] ) . '*';
+			return array(
+				'message' => sprintf(
+					/* translators: 1: number of pages, 2: old path of their parent, 3: maximum number of redirects, 4: old path ending in a wildcard, 5: new path ending in a wildcard */
+					_n(
+						'%1$d page below %2$s got no redirect, because Fair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for it.',
+						'%1$d pages below %2$s got no redirect, because Fair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for them.',
+						(int) $notice['count'],
+						'fair-redirect'
+					),
+					(int) $notice['count'],
+					$notice['from'],
+					self::$max_children,
+					$from,
+					$to
+				),
+				'actions' => array(
+					array(
+						'label' => __( 'Create redirect', 'fair-redirect' ),
+						'url'   => admin_url( 'admin.php?page=fair-redirect-wp-admin&tab=redirects&source=' . rawurlencode( $from ) . '&target=' . rawurlencode( $to ) ),
 					),
 				),
 			);

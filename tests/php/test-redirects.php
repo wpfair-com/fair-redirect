@@ -171,6 +171,86 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertNull( $this->target( '/anything' ) );
 	}
 
+	public function test_a_pattern_that_backtracks_on_a_long_path_is_refused_on_save(): void {
+		// A host value other than the probe's own, which must survive the probe (#195).
+		$host = ini_get( 'pcre.backtrack_limit' );
+		ini_set( 'pcre.backtrack_limit', '5000000' ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- test.
+		$sources = array(
+			array( '^/(a+)+$', 'regex' ),
+			array( '^/(\d+)+$', 'regex' ),
+			array( '^/([^/]+)*$', 'regex' ),
+			array( '/*a*!a', 'wildcard' ),
+		);
+		foreach ( $sources as list( $source, $type ) ) {
+			$result = Redirect_Store::insert(
+				array(
+					'source'     => $source,
+					'target'     => '/x',
+					'match_type' => $type,
+				)
+			);
+			$this->assertWPError( $result, $source );
+			$this->assertSame( 'fair_redirect_pattern_slow', $result->get_error_code(), $source );
+		}
+		$this->assertSame( '5000000', ini_get( 'pcre.backtrack_limit' ), 'The probe puts the limit back.' );
+		ini_set( 'pcre.backtrack_limit', (string) $host ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- test.
+	}
+
+	public function test_normal_patterns_and_long_alternations_pass_the_probe(): void {
+		$slugs   = implode( '|', array_map( static fn( $i ) => "old-page-$i", range( 1, 140 ) ) );
+		$sources = array(
+			array( '/blog/*', 'wildcard' ),
+			array( '/shop/*/item-*', 'wildcard' ),
+			array( '^/category/([^/]+)/page/(\d+)/?$', 'regex' ),
+			array( '^/(.*)/(.*)/(.*)$', 'regex' ),
+			array( "^/($slugs)/?$", 'regex' ),
+			array( "($slugs)", 'regex' ),
+		);
+		foreach ( $sources as list( $source, $type ) ) {
+			$this->assertIsInt(
+				Redirect_Store::insert(
+					array(
+						'source'     => $source,
+						'target'     => '/x',
+						'match_type' => $type,
+					)
+				),
+				$source
+			);
+		}
+	}
+
+	public function test_catastrophic_regex_stored_before_keeps_working_and_never_breaks_a_page_view(): void {
+		global $wpdb;
+		$row = Redirect_Store::prepare(
+			array(
+				'source'     => '^/(a+)+$',
+				'match_type' => 'regex',
+				'target'     => '/x',
+			),
+			Redirect_Store::defaults()
+		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- a row saved before the probe existed.
+		$wpdb->insert(
+			fair_redirect_tables()['redirects'],
+			array(
+				'source'      => $row['source'],
+				'source_hash' => md5( $row['source'] ),
+				'match_type'  => 'regex',
+				'target'      => '/x',
+				'created_at'  => current_time( 'mysql', true ),
+				'updated_at'  => current_time( 'mysql', true ),
+			)
+		);
+		$id = (int) $wpdb->insert_id;
+		Redirect_Store::rebuild();
+		$this->assertSame( home_url( '/x' ), $this->target( '/aaa' ) );
+		$this->assertNull( $this->target( '/' . str_repeat( 'a', 5000 ) . 'b' ), 'PCRE gives up; no redirect, no error.' );
+		$this->assertTrue( Redirect_Store::update( $id, array( 'target' => '/y' ) ), 'A save that leaves the source alone is not probed.' );
+		$result = Redirect_Store::update( $id, array( 'source' => '^/(a|aa)+$' ) );
+		$this->assertSame( 'fair_redirect_pattern_slow', $result->get_error_code(), 'A changed source is.' );
+	}
+
 	public function test_query_modes(): void {
 		$this->add(
 			array(
@@ -987,16 +1067,6 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertSame( 'http://example.org/blog/new', $this->target( Path::from_request( '/blog/old' ) ) );
 		$this->assertSame( 'http://example.org/blog/newer', $this->target( Path::from_request( '/blog/blog/older' ) ) );
 		update_option( 'home', 'http://example.org' );
-	}
-
-	public function test_catastrophic_regex_never_breaks_a_page_view(): void {
-		$this->add(
-			array(
-				'source'     => '^/(a+)+$',
-				'match_type' => 'regex',
-			)
-		);
-		$this->assertNull( $this->target( '/' . str_repeat( 'a', 5000 ) . 'b' ) );
 	}
 
 	public function test_wildcard_sources_with_regex_characters_are_literal(): void {

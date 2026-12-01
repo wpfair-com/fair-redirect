@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-27T11:09:11+00:00\n"
+"POT-Creation-Date: 2026-11-27T12:50:01+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 
@@ -95,6 +95,16 @@ msgid_plural "Remove redirects"
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: 1: number of pages, 2: old path of their parent, 3: maximum number of redirects, 4: old path ending in a wildcard, 5: new path ending in a wildcard
+#, php-format
+msgid "%1$d page below %2$s got no redirect, because Fair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for it."
+msgid_plural "%1$d pages below %2$s got no redirect, because Fair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for them."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Create redirect"
+msgstr ""
+
 #. translators: 1: old path, 2: path WordPress sends it to
 #, php-format
 msgid "The redirect is removed, but WordPress itself still sends %1$s to %2$s: for a missing URL it guesses a page with a similar one."
@@ -103,9 +113,6 @@ msgstr ""
 #. translators: 1: post title, 2: path
 #, php-format
 msgid "\"%1$s\" is no longer published, so %2$s will end in a 404 error."
-msgstr ""
-
-msgid "Create redirect"
 msgstr ""
 
 msgid "Mark as gone (410)"
@@ -391,6 +398,9 @@ msgid "The source or the target contains a line break or another control charact
 msgstr ""
 
 msgid "The regular expression is not valid. Check brackets and special characters, or use the match type Exact."
+msgstr ""
+
+msgid "This pattern needs too many steps to test a long URL, so it would slow down the site. Make it simpler: use fewer * or avoid a repeat inside a repeat, such as (a+)+."
 msgstr ""
 
 msgid "This status code is not supported. Choose 301, 302, 303, 307, 308, 410 or 451."
