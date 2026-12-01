@@ -1743,11 +1743,6 @@ msgstr "Добавить https://"
 msgid "and %d more"
 msgstr "и ещё %d"
 
-#. translators: %d: how closely the URLs match, in percent
-#, js-format
-msgid "%d %% similar"
-msgstr "Сходство %d %%"
-
 msgid "No post has a similar URL. Search for one or enter a target URL."
 msgstr "Ни у одной записи нет похожего URL. Найдите её через поиск или введите целевой URL."
 
@@ -1862,12 +1857,6 @@ msgstr "Все запрошенные посетителями URL нашлис�
 msgid "Reload"
 msgstr "Обновить"
 
-msgid "Internal"
-msgstr "Внутренние"
-
-msgid "External"
-msgstr "Внешние"
-
 msgid "Broken"
 msgstr "Битая"
 
@@ -1945,9 +1934,6 @@ msgstr "Где найдена"
 
 msgid "Image"
 msgstr "Изображение"
-
-msgid "Leads to"
-msgstr "Ведёт на"
 
 msgid "Problem"
 msgstr "Проблема"
@@ -2247,15 +2233,6 @@ msgstr "У страницы навсегда новый URL. Поисковые 
 
 msgid "Temporary. Search engines keep the old URL."
 msgstr "Временно. Поисковые системы сохраняют старый URL."
-
-msgid "Temporary, the browser always loads the target with GET."
-msgstr "Временно, браузер всегда загружает цель методом GET."
-
-msgid "Temporary and keeps the request method. Good for short links."
-msgstr "Временно и с сохранением метода запроса. Подходит для коротких ссылок."
-
-msgid "Permanent and keeps the request method."
-msgstr "Навсегда и с сохранением метода запроса."
 
 #. translators: short name of an HTTP status code; keep the number
 msgid "410 Gone"
@@ -3397,9 +3374,6 @@ msgstr "Новые перенаправления"
 msgid "Defaults for redirects you create. Each redirect can change them."
 msgstr "Значения по умолчанию для создаваемых перенаправлений. В каждом перенаправлении их можно изменить."
 
-msgid "301 tells search engines the move is permanent."
-msgstr "301 сообщает поисковым системам, что перемещение постоянное."
-
 msgid "/Old-Page and /old-page find the same redirect."
 msgstr "/Old-Page и /old-page находят одно и то же перенаправление."
 
@@ -3682,11 +3656,6 @@ msgstr "Адрес страницы, с которой пришёл посети
 
 msgid "The name the browser or bot sends with each visit. Enter a part of it, for example Firefox or Googlebot."
 msgstr "Имя, которое браузер или бот отправляет при каждом посещении. Введите его часть, например Firefox или Googlebot."
-
-#. translators: %s: name of an ACF field
-#, php-format
-msgid "Custom field %s"
-msgstr "Произвольное поле %s"
 
 msgid "Last referring page"
 msgstr "Последняя ссылающаяся страница"
@@ -4037,3 +4006,36 @@ msgstr "Действие закончилось %s."
 msgctxt "short link"
 msgid "The post or page it leads to does not exist any more."
 msgstr "Целевая страница или запись больше не существует."
+
+#. translators: 1: label of an ACF field, such as Body text, 2: its stored name, such as sections_0_body
+#, php-format
+msgid "Field \"%1$s\" (%2$s)"
+msgstr "Поле «%1$s» (%2$s)"
+
+#. translators: %s: name of an ACF field, such as cta
+#, php-format
+msgid "Field \"%s\""
+msgstr "Поле «%s»"
+
+#. translators: %d: how closely the URLs match, in percent; use the percent format of your language
+#, js-format
+msgid "%d%% similar"
+msgstr "Сходство %d%%"
+
+msgid "This site"
+msgstr "Этот сайт"
+
+msgid "Other sites"
+msgstr "Другие сайты"
+
+msgid "Links to"
+msgstr "Ссылки на"
+
+msgid "Temporary. A form sent to the old URL is not sent again; the browser opens the target as a page."
+msgstr "Временно. Форма, отправленная на старый URL, не отправляется повторно; браузер открывает цель как страницу."
+
+msgid "Temporary, like 302, and a form sent to the old URL goes on to the target. Good for short links."
+msgstr "Временно, как 302, и форма, отправленная на старый URL, передаётся дальше на цель. Подходит для коротких ссылок."
+
+msgid "Permanent, like 301, and a form sent to the old URL goes on to the target."
+msgstr "Навсегда, как 301, и форма, отправленная на старый URL, передаётся дальше на цель."

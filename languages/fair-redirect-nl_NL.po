@@ -1733,11 +1733,6 @@ msgstr "https:// toevoegen"
 msgid "and %d more"
 msgstr "en nog %d"
 
-#. translators: %d: how closely the URLs match, in percent
-#, js-format
-msgid "%d %% similar"
-msgstr "%d %% vergelijkbaar"
-
 msgid "No post has a similar URL. Search for one or enter a target URL."
 msgstr "Geen bericht heeft een vergelijkbare URL. Zoek er een of voer een doel-URL in."
 
@@ -1846,12 +1841,6 @@ msgstr "Elke URL die bezoekers hebben opgevraagd, is gevonden, of het logboek is
 msgid "Reload"
 msgstr "Opnieuw laden"
 
-msgid "Internal"
-msgstr "Intern"
-
-msgid "External"
-msgstr "Extern"
-
 msgid "Broken"
 msgstr "Gebroken"
 
@@ -1927,9 +1916,6 @@ msgstr "Gevonden in"
 
 msgid "Image"
 msgstr "Afbeelding"
-
-msgid "Leads to"
-msgstr "Leidt naar"
 
 msgid "Problem"
 msgstr "Probleem"
@@ -2224,15 +2210,6 @@ msgstr "De pagina heeft voorgoed een nieuwe URL. Zoekmachines verplaatsen de ran
 
 msgid "Temporary. Search engines keep the old URL."
 msgstr "Tijdelijk. Zoekmachines houden de oude URL."
-
-msgid "Temporary, the browser always loads the target with GET."
-msgstr "Tijdelijk, de browser laadt het doel altijd met GET."
-
-msgid "Temporary and keeps the request method. Good for short links."
-msgstr "Tijdelijk en behoudt de verzoekmethode. Goed voor korte links."
-
-msgid "Permanent and keeps the request method."
-msgstr "Permanent en behoudt de verzoekmethode."
 
 #. translators: short name of an HTTP status code; keep the number
 msgid "410 Gone"
@@ -3336,9 +3313,6 @@ msgstr "Nieuwe doorverwijzingen"
 msgid "Defaults for redirects you create. Each redirect can change them."
 msgstr "Standaardwaarden voor doorverwijzingen die je maakt. Elke doorverwijzing kan ze wijzigen."
 
-msgid "301 tells search engines the move is permanent."
-msgstr "301 vertelt zoekmachines dat de verhuizing permanent is."
-
 msgid "/Old-Page and /old-page find the same redirect."
 msgstr "/Old-Page en /old-page vinden dezelfde doorverwijzing."
 
@@ -3619,11 +3593,6 @@ msgstr "Het adres van de pagina waar de bezoeker vandaan kwam. Voer een deel erv
 
 msgid "The name the browser or bot sends with each visit. Enter a part of it, for example Firefox or Googlebot."
 msgstr "De naam die de browser of bot bij elk bezoek meestuurt. Voer een deel ervan in, bijvoorbeeld Firefox of Googlebot."
-
-#. translators: %s: name of an ACF field
-#, php-format
-msgid "Custom field %s"
-msgstr "Aangepast veld %s"
 
 msgid "Last referring page"
 msgstr "Laatste verwijzende pagina"
@@ -3955,3 +3924,36 @@ msgstr "Hij is geëindigd op %s."
 msgctxt "short link"
 msgid "The post or page it leads to does not exist any more."
 msgstr "Het bericht of de pagina waar hij naartoe leidt, bestaat niet meer."
+
+#. translators: 1: label of an ACF field, such as Body text, 2: its stored name, such as sections_0_body
+#, php-format
+msgid "Field \"%1$s\" (%2$s)"
+msgstr "Veld ‘%1$s’ (%2$s)"
+
+#. translators: %s: name of an ACF field, such as cta
+#, php-format
+msgid "Field \"%s\""
+msgstr "Veld ‘%s’"
+
+#. translators: %d: how closely the URLs match, in percent; use the percent format of your language
+#, js-format
+msgid "%d%% similar"
+msgstr "%d%% vergelijkbaar"
+
+msgid "This site"
+msgstr "Deze site"
+
+msgid "Other sites"
+msgstr "Andere sites"
+
+msgid "Links to"
+msgstr "Linkt naar"
+
+msgid "Temporary. A form sent to the old URL is not sent again; the browser opens the target as a page."
+msgstr "Tijdelijk. Een formulier dat naar de oude URL is verstuurd, wordt niet opnieuw verstuurd; de browser opent het doel als pagina."
+
+msgid "Temporary, like 302, and a form sent to the old URL goes on to the target. Good for short links."
+msgstr "Tijdelijk, zoals 302, en een formulier dat naar de oude URL is verstuurd, gaat door naar het doel. Goed voor korte links."
+
+msgid "Permanent, like 301, and a form sent to the old URL goes on to the target."
+msgstr "Permanent, zoals 301, en een formulier dat naar de oude URL is verstuurd, gaat door naar het doel."

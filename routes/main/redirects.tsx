@@ -660,8 +660,13 @@ export function RedirectList( {
 				item.target_type === 'none' ? (
 					<span className="fair-muted">–</span>
 				) : (
+					// A post or page reads as its title, in the text font; a URL in the code font (#224).
 					<span
-						className="fair-code fair-truncate"
+						className={
+							item.target_title
+								? 'fair-truncate'
+								: 'fair-code fair-truncate'
+						}
 						title={ item.target_url }
 					>
 						{ item.target_title ||
@@ -992,13 +997,21 @@ export function RedirectList( {
 						},
 					},
 				] ),
-		{
-			id: 'export-server',
-			label: __( 'Export for the web server', 'fair-redirect' ),
-			supportsBulk: true,
-			callback: ( selected ) =>
-				setExporting( selected.map( ( r ) => r.id ) ),
-		},
+		// Rules for the web server are a tool for redirects; short links keep it in Tools › Export (#224).
+		...( isShort
+			? []
+			: [
+					{
+						id: 'export-server',
+						label: __(
+							'Export for the web server',
+							'fair-redirect'
+						),
+						supportsBulk: true,
+						callback: ( selected: Redirect[] ) =>
+							setExporting( selected.map( ( r ) => r.id ) ),
+					},
+				] ),
 		{
 			id: 'group',
 			label: __( 'Move to group', 'fair-redirect' ),

@@ -489,7 +489,7 @@ msgid "Its source has a list argument like a[]=1, which a web server cannot comp
 msgstr "Ihre Quelle hat ein Listen-Argument wie a[]=1, das ein Webserver nicht so vergleichen kann, wie PHP es liest."
 
 msgid "Nginx cannot combine a regular expression with the query string setting Exact. Choose Pass on or Ignore."
-msgstr "Nginx kann einen regulären Ausdruck nicht mit der Einstellung Exakt bei URL-Parametern verbinden. Wählen Sie Weitergeben oder Ignorieren."
+msgstr "Nginx kann einen regulären Ausdruck nicht mit der Einstellung Exakt bei URL-Parametern verbinden. Wählen Sie „Ans Ziel anhängen“ oder „Ignorieren“."
 
 msgid "On a site in a subfolder, only a regular expression that starts with ^/ can get the folder added."
 msgstr "Bei einer Website in einem Unterordner lässt sich der Ordner nur bei einem regulären Ausdruck ergänzen, der mit ^/ beginnt."
@@ -1733,11 +1733,6 @@ msgstr "https:// ergänzen"
 msgid "and %d more"
 msgstr "und %d weitere"
 
-#. translators: %d: how closely the URLs match, in percent
-#, js-format
-msgid "%d %% similar"
-msgstr "%d %% ähnlich"
-
 msgid "No post has a similar URL. Search for one or enter a target URL."
 msgstr "Kein Beitrag hat eine ähnliche URL. Suchen Sie nach einem oder geben Sie eine Ziel-URL ein."
 
@@ -1846,12 +1841,6 @@ msgstr "Jede aufgerufene URL wurde gefunden oder das Protokoll läuft erst seit 
 msgid "Reload"
 msgstr "Neu laden"
 
-msgid "Internal"
-msgstr "Intern"
-
-msgid "External"
-msgstr "Extern"
-
 msgid "Broken"
 msgstr "Defekt"
 
@@ -1927,9 +1916,6 @@ msgstr "Gefunden in"
 
 msgid "Image"
 msgstr "Bild"
-
-msgid "Leads to"
-msgstr "Führt zu"
 
 msgid "Problem"
 msgstr "Problem"
@@ -2225,15 +2211,6 @@ msgstr "Die Seite hat dauerhaft eine neue URL. Suchmaschinen übertragen das Ran
 msgid "Temporary. Search engines keep the old URL."
 msgstr "Vorübergehend. Suchmaschinen behalten die alte URL."
 
-msgid "Temporary, the browser always loads the target with GET."
-msgstr "Vorübergehend, der Browser lädt das Ziel immer mit GET."
-
-msgid "Temporary and keeps the request method. Good for short links."
-msgstr "Vorübergehend und behält die Anfragemethode bei. Gut für Kurzlinks."
-
-msgid "Permanent and keeps the request method."
-msgstr "Dauerhaft und behält die Anfragemethode bei."
-
 #. translators: short name of an HTTP status code; keep the number
 msgid "410 Gone"
 msgstr "410 Entfernt"
@@ -2265,7 +2242,7 @@ msgid "A pattern like ^/product/(\\d+)$ with $1 in the target."
 msgstr "Ein Muster wie ^/product/(\\d+)$ mit $1 im Ziel."
 
 msgid "Pass on"
-msgstr "Weitergeben"
+msgstr "Ans Ziel anhängen"
 
 msgid "Ignore the query string for matching and add it to the target."
 msgstr "Die URL-Parameter beim Vergleich ignorieren und an das Ziel anhängen."
@@ -2472,7 +2449,7 @@ msgid "/offer-ended"
 msgstr "/angebot-beendet"
 
 msgid "Optional. Without it, the URL shows the 404 page of the site after the end."
-msgstr "Optional. Ohne sie zeigt die URL nach dem Ende die 404-Seite der Website."
+msgstr "Optional. Ohne Angabe zeigt die URL nach dem Ende die 404-Seite der Website."
 
 msgid "Group"
 msgstr "Gruppe"
@@ -3316,7 +3293,7 @@ msgid "The short links moved, but the redirect for the old links was not created
 msgstr "Die Kurzlinks wurden verschoben, aber die Weiterleitung für die alten Links wurde nicht angelegt: %s"
 
 msgid "None, the country condition never applies"
-msgstr "Keine, die Länder-Bedingung greift nie"
+msgstr "Keine, die Länderbedingung greift nie"
 
 msgid "GeoIP module of the web server"
 msgstr "GeoIP-Modul des Webservers"
@@ -3335,9 +3312,6 @@ msgstr "Neue Weiterleitungen"
 
 msgid "Defaults for redirects you create. Each redirect can change them."
 msgstr "Standardwerte für Weiterleitungen, die Sie erstellen. Jede Weiterleitung kann sie ändern."
-
-msgid "301 tells search engines the move is permanent."
-msgstr "301 teilt Suchmaschinen mit, dass der Umzug dauerhaft ist."
 
 msgid "/Old-Page and /old-page find the same redirect."
 msgstr "/Old-Page und /old-page finden dieselbe Weiterleitung."
@@ -3512,7 +3486,7 @@ msgid "Delete data when the plugin is deleted"
 msgstr "Daten beim Löschen des Plugins entfernen"
 
 msgid "On, deleting Fair Redirect removes its redirects, short links, 404 log, statistics and settings; off keeps them for a reinstall."
-msgstr "Eingeschaltet entfernt das Löschen von Fair Redirect seine Weiterleitungen, Kurzlinks, das 404-Protokoll, die Statistik und die Einstellungen; ausgeschaltet bleiben sie für eine Neuinstallation erhalten."
+msgstr "Ein: Beim Löschen von Fair Redirect werden seine Weiterleitungen, Kurzlinks, das 404-Protokoll, die Statistik und die Einstellungen entfernt. Aus: Sie bleiben für eine Neuinstallation erhalten."
 
 msgid "Clear the 404 log"
 msgstr "404-Protokoll leeren"
@@ -3619,11 +3593,6 @@ msgstr "Die Adresse der Seite, von der der Besucher kam. Geben Sie einen Teil da
 
 msgid "The name the browser or bot sends with each visit. Enter a part of it, for example Firefox or Googlebot."
 msgstr "Der Name, den der Browser oder Bot bei jedem Besuch sendet. Geben Sie einen Teil davon ein, zum Beispiel Firefox oder Googlebot."
-
-#. translators: %s: name of an ACF field
-#, php-format
-msgid "Custom field %s"
-msgstr "Benutzerdefiniertes Feld %s"
 
 msgid "Last referring page"
 msgstr "Letzte verweisende Seite"
@@ -3955,3 +3924,36 @@ msgstr "Er endete am %s."
 msgctxt "short link"
 msgid "The post or page it leads to does not exist any more."
 msgstr "Sein Ziel, ein Beitrag oder eine Seite, existiert nicht mehr."
+
+#. translators: 1: label of an ACF field, such as Body text, 2: its stored name, such as sections_0_body
+#, php-format
+msgid "Field \"%1$s\" (%2$s)"
+msgstr "Feld „%1$s“ (%2$s)"
+
+#. translators: %s: name of an ACF field, such as cta
+#, php-format
+msgid "Field \"%s\""
+msgstr "Feld „%s“"
+
+#. translators: %d: how closely the URLs match, in percent; use the percent format of your language
+#, js-format
+msgid "%d%% similar"
+msgstr "%d %% ähnlich"
+
+msgid "This site"
+msgstr "Diese Website"
+
+msgid "Other sites"
+msgstr "Andere Websites"
+
+msgid "Links to"
+msgstr "Links zu"
+
+msgid "Temporary. A form sent to the old URL is not sent again; the browser opens the target as a page."
+msgstr "Vorübergehend. Ein an die alte URL gesendetes Formular wird nicht erneut gesendet; der Browser öffnet das Ziel als Seite."
+
+msgid "Temporary, like 302, and a form sent to the old URL goes on to the target. Good for short links."
+msgstr "Vorübergehend wie 302, und ein an die alte URL gesendetes Formular geht an das Ziel weiter. Gut für Kurzlinks."
+
+msgid "Permanent, like 301, and a form sent to the old URL goes on to the target."
+msgstr "Dauerhaft wie 301, und ein an die alte URL gesendetes Formular geht an das Ziel weiter."

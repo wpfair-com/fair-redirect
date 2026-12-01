@@ -386,3 +386,16 @@
 	max-width: min(40rem, 50vw);
 	vertical-align: bottom;
 }
+
+// The head of a tab panel puts the main action next to the title; on a phone the button got a third
+// of the width and broke inside words ("Kurzli-nk erstell-en", #224). Below 600 px the action goes under
+// the text and keeps its label on one line. Belongs into the boilerplate's Panel (issue in the pull request).
+@media (max-width: 600px) {
+	.fair-panel__head > * {
+		flex-wrap: wrap;
+	}
+
+	.fair-panel__head button {
+		white-space: nowrap;
+	}
+}

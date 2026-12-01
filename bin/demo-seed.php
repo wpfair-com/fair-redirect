@@ -34,7 +34,8 @@ foreach ( fair_redirect_tables() as $fair_redirect_table ) {
 	}
 }
 delete_transient( 'fair_redirect_health' );
-delete_option( 'fair_redirect_onboarding' );
+// As after an activation: the next visit of the Plugins screen offers to import the redirects below (#224).
+update_option( 'fair_redirect_onboarding', array( 'pending' => true ), false );
 Trace::stop();
 update_option( 'permalink_structure', '/%postname%/' );
 update_option( 'blogname', 'wpfair.com' );

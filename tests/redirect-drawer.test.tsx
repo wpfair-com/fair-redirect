@@ -52,7 +52,7 @@ test( 'without a search the suggestions are listed with their similarity', async
 	open();
 	expect( await screen.findByText( 'New page' ) ).toBeTruthy();
 	expect( screen.getByText( '/new-page/' ) ).toBeTruthy();
-	expect( screen.getByText( '90 % similar' ) ).toBeTruthy();
+	expect( screen.getByText( '90% similar' ) ).toBeTruthy();
 	expect( screen.queryByRole( 'button', { name: /Redirect here/ } ) ).toBe(
 		null
 	);

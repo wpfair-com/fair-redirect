@@ -245,6 +245,9 @@ class Redirect_Store {
 		if ( '' === $target ) {
 			return '';
 		}
+		if ( self::own_host( $target ) ) {
+			$target = '//' . $target;
+		}
 		if ( Path::is_local( $target ) && ! str_starts_with( $target, '//' ) ) {
 			$parts = wp_parse_url( $target );
 			$path  = (string) ( $parts['path'] ?? '/' );
@@ -279,7 +282,7 @@ class Redirect_Store {
 				'suggestion' => '',
 			);
 		}
-		if ( str_starts_with( $target, '//' ) ) {
+		if ( str_starts_with( $target, '//' ) || self::own_host( $target ) ) {
 			return null;
 		}
 		if ( preg_match( '#^([a-z][a-z0-9+.-]*):(.*)$#is', $target, $parts ) ) {
@@ -307,6 +310,22 @@ class Redirect_Store {
 			);
 		}
 		return null;
+	}
+
+	/**
+	 * Whether a target without scheme starts with the host of this site, port included (`example.com/shop/`
+	 * on example.com): clean_target() keeps only its path, so it is no address of another site (#224).
+	 *
+	 * @param string $target Target as entered.
+	 */
+	private static function own_host( string $target ): bool {
+		if ( preg_match( '#^[a-z][a-z0-9+.-]*://#i', $target ) || str_starts_with( $target, '/' ) ) {
+			return false;
+		}
+		$home  = wp_parse_url( home_url() );
+		$host  = strtolower( (string) ( $home['host'] ?? '' ) ) . ( isset( $home['port'] ) ? ':' . $home['port'] : '' );
+		$first = strtolower( (string) preg_split( '#[/?\#]#', $target, 2 )[0] );
+		return '' !== $host && $first === $host;
 	}
 
 	/**

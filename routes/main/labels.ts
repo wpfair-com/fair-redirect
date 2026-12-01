@@ -31,7 +31,7 @@ export const CODES = [
 		/* translators: short name of an HTTP status code; keep the number */
 		label: __( '303 Temporary', 'fair-redirect' ),
 		description: __(
-			'Temporary, the browser always loads the target with GET.',
+			'Temporary. A form sent to the old URL is not sent again; the browser opens the target as a page.',
 			'fair-redirect'
 		),
 	},
@@ -40,7 +40,7 @@ export const CODES = [
 		/* translators: short name of an HTTP status code; keep the number */
 		label: __( '307 Temporary', 'fair-redirect' ),
 		description: __(
-			'Temporary and keeps the request method. Good for short links.',
+			'Temporary, like 302, and a form sent to the old URL goes on to the target. Good for short links.',
 			'fair-redirect'
 		),
 	},
@@ -49,7 +49,7 @@ export const CODES = [
 		/* translators: short name of an HTTP status code; keep the number */
 		label: __( '308 Permanent', 'fair-redirect' ),
 		description: __(
-			'Permanent and keeps the request method.',
+			'Permanent, like 301, and a form sent to the old URL goes on to the target.',
 			'fair-redirect'
 		),
 	},

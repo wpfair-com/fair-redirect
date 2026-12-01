@@ -1970,7 +1970,7 @@ test( 'the broken links tab scans the content', async () => {
 	).toBeTruthy();
 	// The list opens on the broken links; one that passes a redirect waits under its filter (#110).
 	expect( screen.queryByText( 'Redirects (301)' ) ).toBeNull();
-	expect( screen.getByText( 'Internal' ) ).toBeTruthy();
+	expect( screen.getByText( 'This site' ) ).toBeTruthy();
 	// Where on the page: the text the visitor sees (#166).
 	expect( screen.getByText( 'Link text: our price list' ) ).toBeTruthy();
 	// The link and the post it is in both open the editor in a new tab, at the link (#120): the post as a
@@ -3076,11 +3076,10 @@ test( 'a regex redirect has no trailing slash switch and a hint without ^/ (#117
 	);
 	const drawer = await screen.findByRole( 'dialog' );
 	expect( drawer.textContent ).toContain( 'does not start with ^/' );
-	fireEvent.click(
-		within( drawer ).getByRole( 'button', {
-			name: 'Show more options',
-		} )
-	);
+	// A regex opens with its options shown: the match type waits there (#224).
+	expect(
+		within( drawer ).getByRole( 'button', { name: 'Hide more options' } )
+	).toBeTruthy();
 	// The case switch is there, the slash switch is not.
 	expect(
 		within( drawer ).getByRole( 'switch', {
@@ -3110,6 +3109,139 @@ test( 'an exact redirect keeps its trailing slash switch and has no regex hint (
 		} )
 	).toBeTruthy();
 	expect( exact.textContent ).not.toContain( 'does not start with ^/' );
+} );
+
+test( 'the drawer keeps the match type under more options and opens them for a duplicate (#224)', async () => {
+	redirects = [
+		row( {
+			id: 80,
+			source: '/dup',
+			target_type: 'post',
+			target: '',
+			target_id: 11,
+			target_title: 'About us',
+			conditions: [ { type: 'device', operator: 'is', value: 'mobile' } ],
+			ends_at: '2030-01-01T00:00:00Z',
+		} ),
+	];
+	open( 'redirects' );
+	const line = ( await screen.findByText( '/dup' ) ).closest( 'tr' )!;
+	// A post target reads as its title, not in the code font.
+	expect( within( line ).getByText( 'About us' ).className ).not.toContain(
+		'fair-code'
+	);
+	fireEvent.click(
+		within( line ).getByRole( 'button', { name: 'Actions' } )
+	);
+	fireEvent.click(
+		await screen.findByRole( 'menuitem', { name: 'Duplicate' } )
+	);
+	const drawer = await screen.findByRole( 'dialog' );
+	expect( drawer.textContent ).toContain( 'Redirects to: About us' );
+	expect( drawer.textContent ).not.toContain( '#11' );
+	// The copied condition and end date are in sight, with the match type.
+	expect(
+		within( drawer ).getByRole( 'button', { name: 'Hide more options' } )
+	).toBeTruthy();
+	expect(
+		within( drawer ).getByRole( 'combobox', { name: 'Match' } )
+	).toBeTruthy();
+} );
+
+test( 'a new redirect asks for the match type only under more options (#224)', async () => {
+	open( 'redirects' );
+	await screen.findByText( '/old' );
+	fireEvent.click(
+		(
+			await screen.findAllByRole( 'button', { name: 'Create redirect' } )
+		)[ 0 ]
+	);
+	const drawer = await screen.findByRole( 'dialog' );
+	expect(
+		within( drawer ).queryByRole( 'combobox', { name: 'Match' } )
+	).toBeNull();
+	fireEvent.click(
+		within( drawer ).getByRole( 'button', { name: 'Show more options' } )
+	);
+	expect(
+		within( drawer ).getByRole( 'combobox', { name: 'Match' } )
+	).toBeTruthy();
+} );
+
+test( 'an end before the start is marked at the date fields and not sent (#224)', async () => {
+	open( 'redirects' );
+	await screen.findByText( '/old' );
+	fireEvent.click(
+		(
+			await screen.findAllByRole( 'button', { name: 'Create redirect' } )
+		)[ 0 ]
+	);
+	const drawer = await screen.findByRole( 'dialog' );
+	fireEvent.change(
+		within( drawer ).getByRole( 'textbox', { name: 'Source' } ),
+		{ target: { value: '/sale' } }
+	);
+	fireEvent.change(
+		within( drawer ).getByRole( 'textbox', { name: 'Target URL' } ),
+		{ target: { value: '/shop' } }
+	);
+	fireEvent.click(
+		within( drawer ).getByRole( 'button', { name: 'Show more options' } )
+	);
+	const from = within( drawer ).getByLabelText( 'Active from' );
+	const until = within( drawer ).getByLabelText( 'Active until' );
+	fireEvent.change( from, { target: { value: '2030-02-01T10:00' } } );
+	fireEvent.change( until, { target: { value: '2030-01-01T10:00' } } );
+	expect( from.getAttribute( 'aria-invalid' ) ).toBe( 'true' );
+	expect( until.getAttribute( 'aria-invalid' ) ).toBe( 'true' );
+	expect( drawer.textContent ).toContain(
+		'The end date is before the start date. Change one of them.'
+	);
+	const before = posts.length;
+	const buttons = within( drawer ).getAllByRole( 'button', {
+		name: 'Create redirect',
+	} );
+	fireEvent.click( buttons[ buttons.length - 1 ] );
+	await waitFor( () =>
+		expect( until.ownerDocument.activeElement ).toBe( until )
+	);
+	expect( posts.length ).toBe( before );
+	// Fixed, the fields are no longer marked.
+	fireEvent.change( until, { target: { value: '2030-03-01T10:00' } } );
+	expect( until.getAttribute( 'aria-invalid' ) ).toBe( 'false' );
+} );
+
+test( 'the default status code in the settings describes the chosen code (#224)', async () => {
+	open( 'settings' );
+	const code = await screen.findByRole( 'combobox', { name: 'Status code' } );
+	const group = code.closest( '.fair-setting' ) as HTMLElement;
+	expect( group.textContent ).toContain( 'Search engines move the ranking.' );
+	fireEvent.click( code );
+	pick( await screen.findByRole( 'option', { name: /^302/ } ) );
+	await waitFor( () =>
+		expect( group.textContent ).toContain(
+			'Temporary. Search engines keep the old URL.'
+		)
+	);
+	expect( group.textContent ).not.toContain(
+		'Search engines move the ranking.'
+	);
+} );
+
+test( 'short links offer no export for the web server in their row menu (#224)', async () => {
+	open( 'links' );
+	const line = (
+		await screen.findAllByRole( 'button', { name: '/go/partner' } )
+	)[ 0 ].closest( 'tr' )!;
+	fireEvent.click(
+		within( line ).getByRole( 'button', { name: 'Actions' } )
+	);
+	expect(
+		await screen.findByRole( 'menuitem', { name: 'Copy link' } )
+	).toBeTruthy();
+	expect(
+		screen.queryByRole( 'menuitem', { name: 'Export for the web server' } )
+	).toBeNull();
 } );
 
 test( 'a chart without clicks says so instead of drawing a flat line (#117)', () => {
