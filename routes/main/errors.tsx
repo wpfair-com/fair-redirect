@@ -249,6 +249,20 @@ export function ErrorList( {
 					list.filter( ( e ) => ! ids.includes( e.id ) )
 				);
 				onChanged?.();
+				// No Undo, like deleting a redirect: the entry is gone and comes back only when the URL fails again.
+				createSuccessNotice(
+					sprintf(
+						/* translators: %d: number of 404 log entries */
+						_n(
+							'%d entry deleted.',
+							'%d entries deleted.',
+							ids.length,
+							'fair-redirect'
+						),
+						ids.length
+					),
+					{ type: 'snackbar' }
+				);
 			},
 		} )
 	);

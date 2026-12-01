@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T10:13:21+00:00\n"
+"POT-Creation-Date: 2026-12-01T12:30:47+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 
@@ -360,15 +360,35 @@ msgstr ""
 msgid "Import redirects"
 msgstr ""
 
-msgid "Check first"
-msgstr ""
-
-msgid "Not now"
-msgstr ""
-
-#. translators: 1: imported, 2: already present
+#. translators: %s: link "Import from plugins"
 #, php-format
-msgid "Fair Redirect imported %1$s redirects; %2$s were already present. The other plugin's data was not changed."
+msgid "To check each redirect first, open %s on the Tools tab."
+msgstr ""
+
+msgid "Import from plugins"
+msgstr ""
+
+msgid "Once closed, this notice does not come back."
+msgstr ""
+
+msgid "Close this notice for good"
+msgstr ""
+
+#. translators: %s: number of redirects
+#, php-format
+msgid "Fair Redirect imported %s redirect."
+msgid_plural "Fair Redirect imported %s redirects."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of redirects
+#, php-format
+msgid "%s redirect already existed and was skipped."
+msgid_plural "%s redirects already existed and were skipped."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "The other plugin's data was not changed."
 msgstr ""
 
 #. translators: %s: number of redirects
@@ -1857,6 +1877,13 @@ msgid_plural "Delete entries"
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry deleted."
+msgid_plural "%d entries deleted."
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "URL"
 msgstr ""
 
@@ -1958,6 +1985,27 @@ msgid_plural "Scan done, %d links checked."
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: %d: number of links
+#, js-format
+msgid "%d link checked again."
+msgid_plural "%d links checked again."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of links
+#, js-format
+msgid "%d link ignored."
+msgid_plural "%d links ignored."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of links
+#, js-format
+msgid "%d link marked as open."
+msgid_plural "%d links marked as open."
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Link"
 msgstr ""
 
@@ -2053,6 +2101,121 @@ msgid "Fair Redirect has not read your content yet. A scan finds links that end 
 msgstr ""
 
 msgid "Every link that was checked works. Links added later are checked by the next scan."
+msgstr ""
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "301 Permanent"
+msgstr ""
+
+msgid "The page has a new URL for good. Search engines move the ranking."
+msgstr ""
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "302 Temporary"
+msgstr ""
+
+msgid "Temporary. Search engines keep the old URL."
+msgstr ""
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "303 Temporary"
+msgstr ""
+
+msgid "Temporary, the browser always loads the target with GET."
+msgstr ""
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "307 Temporary"
+msgstr ""
+
+msgid "Temporary and keeps the request method. Good for short links."
+msgstr ""
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "308 Permanent"
+msgstr ""
+
+msgid "Permanent and keeps the request method."
+msgstr ""
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "410 Gone"
+msgstr ""
+
+msgid "The page was removed on purpose. Search engines drop it faster than a 404."
+msgstr ""
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "451 Legal reasons"
+msgstr ""
+
+msgid "The page was removed for legal reasons."
+msgstr ""
+
+#. translators: %d: status code from the settings, such as 301
+#, js-format
+msgid "Default (%d)"
+msgstr ""
+
+msgid "Default"
+msgstr ""
+
+msgid "Exact URL"
+msgstr ""
+
+msgid "Only this URL, for example /old-page."
+msgstr ""
+
+msgid "Wildcard (*)"
+msgstr ""
+
+msgid "A * stands for any text: /blog/* to /news/* keeps the rest of the URL."
+msgstr ""
+
+msgid "Regular expression"
+msgstr ""
+
+msgid "A pattern like ^/product/(\\d+)$ with $1 in the target."
+msgstr ""
+
+msgid "Pass on"
+msgstr ""
+
+msgid "Ignore the query string for matching and add it to the target."
+msgstr ""
+
+msgid "Ignore the query string and drop it."
+msgstr ""
+
+msgid "Match exactly"
+msgstr ""
+
+msgid "Redirect only when the query string is exactly the one in the source."
+msgstr ""
+
+msgid "The query string is the part of a URL after the ?, such as ?ref=news."
+msgstr ""
+
+msgid "Manual"
+msgstr ""
+
+msgid "Automatic"
+msgstr ""
+
+msgid "File import"
+msgstr ""
+
+#. translators: %s: date and time of the import
+#, js-format
+msgid "File import, %s"
+msgstr ""
+
+#. translators: %s: plugin the redirect was imported from
+#, js-format
+msgid "Import: %s"
+msgstr ""
+
+msgid "This pattern does not start with ^/, so it can match anywhere in a path, such as every path that ends the same way. Start it with ^/ to match from the beginning."
 msgstr ""
 
 msgid "WordPress canonical redirect: it corrects the URL, for example a missing slash, www or an old ?p= link."
@@ -2225,6 +2388,77 @@ msgstr ""
 msgid "More than 10 redirects in a row. Browsers give up before the end."
 msgstr ""
 
+#. translators: %s: short link path, such as /go/sale
+#, js-format
+msgid "The short link %s exists but did not answer."
+msgstr ""
+
+#. translators: %s: source of the redirect, such as /old-page
+#, js-format
+msgid "A redirect from %s exists but did not answer."
+msgstr ""
+
+msgctxt "short link"
+msgid "It is turned off."
+msgstr ""
+
+#. translators: %s: date
+#, js-format
+msgctxt "short link"
+msgid "It starts on %s."
+msgstr ""
+
+#. translators: %s: date
+#, js-format
+msgid "It starts on %s."
+msgstr ""
+
+msgctxt "short link"
+msgid "Its conditions do not apply to this test, which acts as a visitor who is not logged in, on a computer, at the current time."
+msgstr ""
+
+msgid "Its conditions do not apply to this test, which acts as a visitor who is not logged in, on a computer, at the current time."
+msgstr ""
+
+msgctxt "short link"
+msgid "It applies only when the page does not exist, and this page exists."
+msgstr ""
+
+msgid "It applies only when the page does not exist, and this page exists."
+msgstr ""
+
+#. translators: %s: date
+#, js-format
+msgctxt "short link"
+msgid "It ended on %s."
+msgstr ""
+
+#. translators: %s: date
+#, js-format
+msgid "It ended on %s."
+msgstr ""
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "It ended after %s click."
+msgid_plural "It ended after %s clicks."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of hits
+#, js-format
+msgid "It ended after %s hit."
+msgid_plural "It ended after %s hits."
+msgstr[0] ""
+msgstr[1] ""
+
+msgctxt "short link"
+msgid "The post or page it leads to does not exist any more."
+msgstr ""
+
+msgid "The post or page it leads to does not exist any more."
+msgstr ""
+
 msgid "Test URL"
 msgstr ""
 
@@ -2279,126 +2513,6 @@ msgid "Health check"
 msgstr ""
 
 msgid "Checks every redirect for loops, chains, missing or failing targets, ended schedules and pages it hides."
-msgstr ""
-
-msgid "301 Moved permanently"
-msgstr ""
-
-msgid "The page has a new URL for good. Search engines move the ranking."
-msgstr ""
-
-msgid "302 Found"
-msgstr ""
-
-msgid "Temporary. Search engines keep the old URL."
-msgstr ""
-
-msgid "303 See other"
-msgstr ""
-
-msgid "Temporary, the browser always loads the target with GET."
-msgstr ""
-
-msgid "307 Temporary redirect"
-msgstr ""
-
-msgid "Temporary and keeps the request method. Good for short links."
-msgstr ""
-
-msgid "308 Permanent redirect"
-msgstr ""
-
-msgid "Permanent and keeps the request method."
-msgstr ""
-
-msgid "410 Gone"
-msgstr ""
-
-msgid "The page was removed on purpose. Search engines drop it faster than a 404."
-msgstr ""
-
-msgid "451 Unavailable for legal reasons"
-msgstr ""
-
-msgid "The page was removed for legal reasons."
-msgstr ""
-
-#. translators: %d: status code from the settings, such as 301
-#, js-format
-msgid "Default (%d)"
-msgstr ""
-
-msgid "Default"
-msgstr ""
-
-msgid "Exact URL"
-msgstr ""
-
-msgid "Only this URL, for example /old-page."
-msgstr ""
-
-msgid "Wildcard (*)"
-msgstr ""
-
-msgid "A * stands for any text: /blog/* to /news/* keeps the rest of the URL."
-msgstr ""
-
-msgid "Regular expression"
-msgstr ""
-
-msgid "A pattern like ^/product/(\\d+)$ with $1 in the target."
-msgstr ""
-
-msgid "Pass on"
-msgstr ""
-
-msgid "Ignore the query string for matching and add it to the target."
-msgstr ""
-
-msgid "Ignore the query string and drop it."
-msgstr ""
-
-msgid "Match exactly"
-msgstr ""
-
-msgid "Redirect only when the query string is exactly the one in the source."
-msgstr ""
-
-msgid "The query string is the part of a URL after the ?, such as ?ref=news."
-msgstr ""
-
-msgid "Permanent"
-msgstr ""
-
-msgid "Gone"
-msgstr ""
-
-msgid "Legal reasons"
-msgstr ""
-
-msgid "Temporary"
-msgstr ""
-
-msgid "Manual"
-msgstr ""
-
-msgid "Automatic"
-msgstr ""
-
-msgid "File import"
-msgstr ""
-
-#. translators: %s: date and time of the import
-#, js-format
-msgid "File import, %s"
-msgstr ""
-
-#. translators: %s: plugin the redirect was imported from
-#, js-format
-msgid "Import: %s"
-msgstr ""
-
-msgid "This pattern does not start with ^/, so it can match anywhere in a path, such as every path that ends the same way. Start it with ^/ to match from the beginning."
 msgstr ""
 
 msgid "Clicks per day"
@@ -2915,8 +3029,12 @@ msgstr ""
 msgid "Redirect saved."
 msgstr ""
 
-msgid "Short link created."
-msgstr ""
+#. translators: %d: number of short links
+#, js-format
+msgid "%d short link created."
+msgid_plural "%d short links created."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Copy"
 msgstr ""
@@ -3326,9 +3444,6 @@ msgid "CSV and JSON keep every field and import again on another site. The serve
 msgstr ""
 
 msgid "No redirects of another plugin were found on this site. If you used one before, its data may already be deleted; import its export file below."
-msgstr ""
-
-msgid "Import from plugins"
 msgstr ""
 
 msgid "Fair Redirect reads the data of the other plugin and never changes it, so you can compare first. The other plugin may stay active until you are done."

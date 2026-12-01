@@ -201,7 +201,7 @@ class Tools_Controller extends Controller {
 		if ( $request['country'] && 'XX' !== strtoupper( (string) $request['country'] ) ) {
 			$context['country'] = strtoupper( (string) $request['country'] );
 		}
-		return rest_ensure_response( Health::trace( (string) $request['url'], $context ) );
+		return rest_ensure_response( Health::trace( (string) $request['url'], $context, true ) );
 	}
 
 	/**

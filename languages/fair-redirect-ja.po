@@ -339,17 +339,6 @@ msgstr "%s は削除時にデータも削除します。削除する前にイン
 msgid "Import redirects"
 msgstr "リダイレクトをインポート"
 
-msgid "Check first"
-msgstr "先に確認"
-
-msgid "Not now"
-msgstr "今はしない"
-
-#. translators: 1: imported, 2: already present
-#, php-format
-msgid "Fair Redirect imported %1$s redirects; %2$s were already present. The other plugin's data was not changed."
-msgstr "Fair Redirect は %1$s 件のリダイレクトをインポートしました。%2$s 件はすでに存在していました。もう一方のプラグインのデータは変更されていません。"
-
 #. translators: %s: number of redirects
 #, php-format
 msgid "%s redirect was not imported. Check it before you delete the other plugin:"
@@ -2207,44 +2196,27 @@ msgstr "ヘルスチェック"
 msgid "Checks every redirect for loops, chains, missing or failing targets, ended schedules and pages it hides."
 msgstr "すべてのリダイレクトについて、ループ、チェーン、存在しないリダイレクト先や応答しないリダイレクト先、終了したスケジュール、隠しているページをチェックします。"
 
-msgid "301 Moved permanently"
-msgstr "301 恒久的に移動"
-
 msgid "The page has a new URL for good. Search engines move the ranking."
 msgstr "ページの URL が恒久的に変わりました。検索エンジンは評価を新しい URL へ移します。"
-
-msgid "302 Found"
-msgstr "302 一時的に移動"
 
 msgid "Temporary. Search engines keep the old URL."
 msgstr "一時的です。検索エンジンは古い URL を維持します。"
 
-msgid "303 See other"
-msgstr "303 他を参照"
-
 msgid "Temporary, the browser always loads the target with GET."
 msgstr "一時的で、ブラウザーは常に GET でリダイレクト先を読み込みます。"
-
-msgid "307 Temporary redirect"
-msgstr "307 一時的なリダイレクト"
 
 msgid "Temporary and keeps the request method. Good for short links."
 msgstr "一時的で、リクエストメソッドを維持します。短縮リンクに適しています。"
 
-msgid "308 Permanent redirect"
-msgstr "308 恒久的なリダイレクト"
-
 msgid "Permanent and keeps the request method."
 msgstr "恒久的で、リクエストメソッドを維持します。"
 
+#. translators: short name of an HTTP status code; keep the number
 msgid "410 Gone"
 msgstr "410 削除済み"
 
 msgid "The page was removed on purpose. Search engines drop it faster than a 404."
 msgstr "ページは意図的に削除されました。検索エンジンは 404 より早くインデックスから外します。"
-
-msgid "451 Unavailable for legal reasons"
-msgstr "451 法的理由により利用不可"
 
 msgid "The page was removed for legal reasons."
 msgstr "ページは法的な理由で削除されました。"
@@ -2715,9 +2687,6 @@ msgstr "短縮リンクを保存しました。"
 
 msgid "Redirect saved."
 msgstr "リダイレクトを保存しました。"
-
-msgid "Short link created."
-msgstr "短縮リンクを作成しました。"
 
 msgid "Copy"
 msgstr "コピー"
@@ -3602,18 +3571,6 @@ msgstr "チェック結果"
 msgid "The query string is the part of a URL after the ?, such as ?ref=news."
 msgstr "クエリ文字列は URL の ? 以降の部分です (例: ?ref=news)。"
 
-msgid "Permanent"
-msgstr "恒久的"
-
-msgid "Gone"
-msgstr "削除済み"
-
-msgid "Legal reasons"
-msgstr "法的理由"
-
-msgid "Temporary"
-msgstr "一時的"
-
 msgid "Asks search engines not to list the short link or follow it (noindex, nofollow), as they expect for sponsored links."
 msgstr "スポンサーリンクに対して検索エンジンが求めているとおり、短縮リンクを掲載せず、たどらないよう検索エンジンに伝えます (noindex, nofollow)。"
 
@@ -3767,3 +3724,152 @@ msgstr "%s からの別のインポートが実行中です。少し待ってか
 
 msgid "The data of the other plugin could not be read. Try again in a moment."
 msgstr "もう一方のプラグインのデータを読み取れませんでした。少し待ってからもう一度お試しください。"
+
+#. translators: %s: link "Import from plugins"
+#, php-format
+msgid "To check each redirect first, open %s on the Tools tab."
+msgstr "各リダイレクトを先に確認するには、「ツール」タブの %s を開いてください。"
+
+msgid "Once closed, this notice does not come back."
+msgstr "一度閉じると、このお知らせは再び表示されません。"
+
+msgid "Close this notice for good"
+msgstr "このお知らせを完全に閉じる"
+
+#. translators: %s: number of redirects
+#, php-format
+msgid "Fair Redirect imported %s redirect."
+msgid_plural "Fair Redirect imported %s redirects."
+msgstr[0] "Fair Redirect は %s 件のリダイレクトをインポートしました。"
+
+#. translators: %s: number of redirects
+#, php-format
+msgid "%s redirect already existed and was skipped."
+msgid_plural "%s redirects already existed and were skipped."
+msgstr[0] "%s 件のリダイレクトはすでに存在していたため、スキップしました。"
+
+msgid "The other plugin's data was not changed."
+msgstr "もう一方のプラグインのデータは変更されていません。"
+
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry deleted."
+msgid_plural "%d entries deleted."
+msgstr[0] "%d 件の項目を削除しました。"
+
+#. translators: %d: number of links
+#, js-format
+msgid "%d link checked again."
+msgid_plural "%d links checked again."
+msgstr[0] "%d 件のリンクをもう一度チェックしました。"
+
+#. translators: %d: number of links
+#, js-format
+msgid "%d link ignored."
+msgid_plural "%d links ignored."
+msgstr[0] "%d 件のリンクを無視しました。"
+
+#. translators: %d: number of links
+#, js-format
+msgid "%d link marked as open."
+msgid_plural "%d links marked as open."
+msgstr[0] "%d 件のリンクを未対応にしました。"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "301 Permanent"
+msgstr "301 恒久的"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "302 Temporary"
+msgstr "302 一時的"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "451 Legal reasons"
+msgstr "451 法的理由"
+
+#. translators: %s: short link path, such as /go/sale
+#, js-format
+msgid "The short link %s exists but did not answer."
+msgstr "短縮リンク %s は存在しますが、応答しませんでした。"
+
+#. translators: %s: source of the redirect, such as /old-page
+#, js-format
+msgid "A redirect from %s exists but did not answer."
+msgstr "%s からのリダイレクトは存在しますが、応答しませんでした。"
+
+#. translators: %s: date
+#, js-format
+msgid "It starts on %s."
+msgstr "開始日は %s です。"
+
+msgid "Its conditions do not apply to this test, which acts as a visitor who is not logged in, on a computer, at the current time."
+msgstr "このテストはログインしていない訪問者として、パソコンから現在の時刻にアクセスするため、条件が当てはまりません。"
+
+msgid "It applies only when the page does not exist, and this page exists."
+msgstr "ページが存在しない場合のみ適用されますが、このページは存在します。"
+
+#. translators: %s: date
+#, js-format
+msgid "It ended on %s."
+msgstr "%s に終了しました。"
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "It ended after %s click."
+msgid_plural "It ended after %s clicks."
+msgstr[0] "%s 回のクリックで終了しました。"
+
+#. translators: %s: number of hits
+#, js-format
+msgid "It ended after %s hit."
+msgid_plural "It ended after %s hits."
+msgstr[0] "%s 回のアクセスで終了しました。"
+
+msgid "The post or page it leads to does not exist any more."
+msgstr "リダイレクト先の投稿または固定ページはもう存在しません。"
+
+#. translators: %d: number of short links
+#, js-format
+msgid "%d short link created."
+msgid_plural "%d short links created."
+msgstr[0] "%d 件の短縮リンクを作成しました。"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "303 Temporary"
+msgstr "303 一時的"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "307 Temporary"
+msgstr "307 一時的"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "308 Permanent"
+msgstr "308 恒久的"
+
+msgctxt "short link"
+msgid "It is turned off."
+msgstr "無効になっています。"
+
+#. translators: %s: date
+#, js-format
+msgctxt "short link"
+msgid "It starts on %s."
+msgstr "開始日は %s です。"
+
+msgctxt "short link"
+msgid "Its conditions do not apply to this test, which acts as a visitor who is not logged in, on a computer, at the current time."
+msgstr "このテストはログインしていない訪問者として、パソコンから現在の時刻にアクセスするため、条件が当てはまりません。"
+
+msgctxt "short link"
+msgid "It applies only when the page does not exist, and this page exists."
+msgstr "ページが存在しない場合のみ適用されますが、このページは存在します。"
+
+#. translators: %s: date
+#, js-format
+msgctxt "short link"
+msgid "It ended on %s."
+msgstr "%s に終了しました。"
+
+msgctxt "short link"
+msgid "The post or page it leads to does not exist any more."
+msgstr "リダイレクト先の投稿または固定ページはもう存在しません。"

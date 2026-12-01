@@ -58,6 +58,37 @@ class Test_Onboarding extends WP_UnitTestCase {
 		// Any attribute order: the WordPress beta prints them differently (#170).
 		$this->assertMatchesRegularExpression( '/<input(?=[^>]*\\bname="action")(?=[^>]*\\bvalue="fair_redirect_onboarding")[^>]*>/', $html );
 		$this->assertStringContainsString( 'Import redirects', $html );
+		// One action (#223): one button; checking first is a link, the X closes it for good and says so.
+		$this->assertSame( 1, substr_count( $html, 'class="button' ) );
+		$this->assertStringNotContainsString( 'Not now', $html );
+		$this->assertStringNotContainsString( 'Check first', $html );
+		$this->assertMatchesRegularExpression( '/<a(?=[^>]*\bhref="[^"]*tab=tools#import-from-plugins")[^>]*>Import from plugins<\/a>/', $html );
+		$this->assertStringContainsString( 'Once closed, this notice does not come back.', $html );
+		$this->assertMatchesRegularExpression( '/<button(?=[^>]*\bclass="notice-dismiss")(?=[^>]*\bname="do")(?=[^>]*\bvalue="dismiss")[^>]*>/', $html );
+		$this->assertStringContainsString( 'Close this notice for good', $html );
+		$this->assertStringContainsString( 'is-dismissible', $html );
+	}
+
+	public function test_the_result_has_plural_forms(): void {
+		$one = Onboarding::result_markup(
+			array(
+				'created' => 1,
+				'exists'  => 1,
+				'skipped' => 0,
+				'reasons' => array(),
+			)
+		);
+		$this->assertStringContainsString( 'Fair Redirect imported 1 redirect. 1 redirect already existed and was skipped.', $one );
+		$many = Onboarding::result_markup(
+			array(
+				'created' => 6,
+				'exists'  => 0,
+				'skipped' => 0,
+				'reasons' => array(),
+			)
+		);
+		$this->assertStringContainsString( 'Fair Redirect imported 6 redirects. The other plugin', $many );
+		$this->assertStringNotContainsString( 'already existed', $many );
 	}
 
 	public function test_only_for_the_capability_and_only_on_the_plugins_screen(): void {
