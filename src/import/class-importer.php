@@ -395,6 +395,8 @@ class Importer {
 			}
 			// With a click log, each redirect and its history are stored in one transaction: a failed read or
 			// write, or a lost request, keeps neither, and the next import brings both (#207).
+			// The stale mark before the transaction: a rollback must not take it along (#220).
+			Redirect_Store::mark_writes();
 			if ( $history && ! self::transaction( 'START TRANSACTION' ) ) {
 				Redirect_Store::resume();
 				return self::history_failed();

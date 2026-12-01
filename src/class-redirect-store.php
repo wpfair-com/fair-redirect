@@ -39,6 +39,17 @@ class Redirect_Store {
 	 */
 	const FILTER_MAX = 10000;
 
+	/**
+	 * Option with the time of the last deferred write activity (#220); autoloaded, always there (migration 13).
+	 */
+	const STALE = 'fair_redirect_stale';
+
+	/**
+	 * Seconds a deferred run's mark stays active (#220). A run that still writes renews it every half of
+	 * this; a mark older than this was left by a run that ended, and the next read rebuilds the cache once.
+	 */
+	const STALE_AFTER = 60;
+
 	/** Cache size up to which it is autoloaded; a larger cache is read only where the matcher runs. */
 	const AUTOLOAD_MAX = 102400;
 
@@ -55,6 +66,20 @@ class Redirect_Store {
 	 * @var bool
 	 */
 	private static bool $dirty = false;
+
+	/**
+	 * When this request last wrote the stale mark (#220); 0 before its first deferred write.
+	 *
+	 * @var int
+	 */
+	private static int $marked = 0;
+
+	/**
+	 * Whether the shutdown handler that finishes a deferred run is registered.
+	 *
+	 * @var bool
+	 */
+	private static bool $shutdown = false;
 
 	/**
 	 * Name of the table.
@@ -595,6 +620,7 @@ class Redirect_Store {
 			return $valid;
 		}
 		$now = current_time( 'mysql', true );
+		self::mark_writes();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- own table.
 		$ok = $wpdb->insert(
 			self::table(),
@@ -649,6 +675,7 @@ class Redirect_Store {
 			$columns['target_status']  = 0;
 			$columns['target_checked'] = null;
 		}
+		self::mark_writes();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
 		$ok = $wpdb->update( self::table(), $columns, array( 'id' => $id ) );
 		if ( false === $ok ) {
@@ -674,6 +701,7 @@ class Redirect_Store {
 		$ids = array_map( 'absint', $ids );
 		// A 410 or 451 has no target; giving it a redirect code would send visitors to the front page.
 		$only = 'status_code' === $column ? " AND target_type <> 'none'" : '';
+		self::mark_writes();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- own table; the IN list is one %d per ID, $only is a constant.
 		$count = (int) $wpdb->query( $wpdb->prepare( 'UPDATE %i SET %i = %s, updated_at = %s WHERE id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')' . $only, array_merge( array( self::table(), $column, $value, current_time( 'mysql', true ) ), $ids ) ) );
 		self::changed();
@@ -694,6 +722,7 @@ class Redirect_Store {
 		}
 		$in     = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 		$tables = fair_redirect_tables();
+		self::mark_writes();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own tables; the IN list is one %d per ID.
 		$count = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE id IN ($in)", array_merge( array( $tables['redirects'] ), $ids ) ) );
 		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE redirect_id IN ($in)", array_merge( array( $tables['stats'] ), $ids ) ) );
@@ -768,6 +797,7 @@ class Redirect_Store {
 			}
 			$source = '/' . $to . '/' . substr( $row['source'], strlen( $from ) + 2 );
 			$hash   = Path::hash( $source, $row['ignore_case'], $row['ignore_slash'] );
+			self::mark_writes();
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
 			$moved += (int) $wpdb->update(
 				self::table(),
@@ -906,7 +936,9 @@ class Redirect_Store {
 	 */
 	public static function cache(): array {
 		$cache = get_option( self::CACHE, null );
-		if ( ! is_array( $cache ) || self::CACHE_VERSION !== ( $cache['v'] ?? 0 ) ) {
+		$mark  = self::mark();
+		// An expired mark no rebuild has covered yet: a run ended, maybe before its resume() (#220).
+		if ( ! is_array( $cache ) || self::CACHE_VERSION !== ( $cache['v'] ?? 0 ) || ( $mark > (int) ( $cache['stale_seen'] ?? 0 ) && $mark < time() - self::STALE_AFTER ) ) {
 			$cache = self::rebuild();
 		}
 		return $cache;
@@ -919,9 +951,18 @@ class Redirect_Store {
 	 * as a list `[id, regex, prefix, with_query, ignore_case]`: WordPress unserializes the option on every
 	 * page view, and full rows made that the largest cost; the row of a match is read by its ID.
 	 *
-	 * @return array{v: int, exact: int, filter: string|null, patterns: array<int,array{0: int, 1: string, 2: string, 3: bool, 4: bool}>, index: array<string,int[]>, any: int[]}
+	 * `stale_seen` is the last stale mark a rebuild has covered (#220): the mark is read before the table, and
+	 * taken only when it has already expired, so every write of the runs that set it is in the table by then.
+	 *
+	 * @return array{v: int, exact: int, filter: string|null, patterns: array<int,array{0: int, 1: string, 2: string, 3: bool, 4: bool}>, index: array<string,int[]>, any: int[], stale_seen: int}
 	 */
 	public static function rebuild(): array {
+		$mark     = self::mark();
+		$previous = get_option( self::CACHE, null );
+		$seen     = is_array( $previous ) ? (int) ( $previous['stale_seen'] ?? 0 ) : 0;
+		if ( $mark < time() - self::STALE_AFTER ) {
+			$seen = max( $seen, $mark );
+		}
 		global $wpdb;
 		$table = self::table();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, builds the cache.
@@ -949,12 +990,13 @@ class Redirect_Store {
 			}
 		}
 		$cache = array(
-			'v'        => self::CACHE_VERSION,
-			'exact'    => $exact,
-			'filter'   => $filter,
-			'patterns' => $patterns,
-			'index'    => $index,
-			'any'      => $any,
+			'v'          => self::CACHE_VERSION,
+			'exact'      => $exact,
+			'filter'     => $filter,
+			'patterns'   => $patterns,
+			'index'      => $index,
+			'any'        => $any,
+			'stale_seen' => $seen,
 		);
 		// A large cache would be loaded on every request, also in the admin, REST and cron.
 		update_option( self::CACHE, $cache, strlen( maybe_serialize( $cache ) ) <= self::AUTOLOAD_MAX );
@@ -967,17 +1009,67 @@ class Redirect_Store {
 	public static function defer(): void {
 		self::$deferred = true;
 		self::$dirty    = false;
+		self::$marked   = 0;
 	}
 
 	/**
-	 * Ends defer() and rebuilds the cache once, if anything was written meanwhile.
+	 * Ends defer() and rebuilds the cache once, if anything was written meanwhile or a run left a mark no
+	 * rebuild has covered (a retry that finds only existing items, #220). The mark stays: another run may
+	 * still write. Once it expires, the next read rebuilds once more.
 	 */
 	public static function resume(): void {
 		self::$deferred = false;
-		if ( self::$dirty ) {
+		$cache          = get_option( self::CACHE, null );
+		if ( self::$dirty || self::mark() > ( is_array( $cache ) ? (int) ( $cache['stale_seen'] ?? 0 ) : 0 ) ) {
 			self::$dirty = false;
-			self::changed();
+			self::rebuild();
+			/** This action is documented in src/class-redirect-store.php */
+			do_action( 'fair_redirect_redirects_changed' );
 		}
+	}
+
+	/**
+	 * Finishes a deferred run when the request ends before resume(): a fatal error or the time limit (#220).
+	 * A killed process runs no shutdown handler; for it the stale mark expires.
+	 */
+	public static function shutdown(): void {
+		if ( self::$deferred && self::$dirty ) {
+			self::resume();
+		}
+	}
+
+	/**
+	 * Sets the stale mark before a deferred write (#220): on the run's first write and again every 30 seconds
+	 * while it writes, so a run killed at any point leaves no redirect outside an active or uncovered mark.
+	 * Every writer stores "now" without reading first: of two at the same time, either value is current.
+	 * Outside defer() it does nothing. A caller that wraps writes in a transaction calls it before START
+	 * TRANSACTION, so a rollback cannot take the mark along (Importer::items()).
+	 */
+	public static function mark_writes(): void {
+		if ( ! self::$deferred || time() - self::$marked < self::STALE_AFTER / 2 ) {
+			return;
+		}
+		self::$marked = time();
+		update_option( self::STALE, self::$marked, true );
+		if ( ! self::$shutdown ) {
+			self::$shutdown = true;
+			register_shutdown_function( array( self::class, 'shutdown' ) );
+		}
+	}
+
+	/**
+	 * Time of the last deferred write activity on this site, 0 for none (#220).
+	 */
+	public static function mark(): int {
+		return (int) get_option( self::STALE, 0 );
+	}
+
+	/**
+	 * Whether a deferred run may be writing now or ended less than STALE_AFTER ago, so the cache can miss
+	 * redirects it wrote (#220). Matcher::find() then asks the table for exact redirects.
+	 */
+	public static function stale(): bool {
+		return self::mark() >= time() - self::STALE_AFTER;
 	}
 
 	/**
@@ -985,6 +1077,7 @@ class Redirect_Store {
 	 */
 	private static function changed(): void {
 		if ( self::$deferred ) {
+			// mark_writes() set the stale mark before the write.
 			self::$dirty = true;
 			return;
 		}
