@@ -1,0 +1,43 @@
+# Copied from wpfair-com/conventions community/ by `pnpm rules`; edit it there, never here.
+name: Backport
+description: Something found in one plugin that every plugin should get. Patterns, build steps and CI go to wpfair-com/boilerplate; rules and skills go to wpfair-com/conventions.
+labels: ["backport", "type: chore"]
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Where it came up
+      placeholder: "wpfair-com/fair-redirect#42"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What should move
+      description: Pattern, build step, CI job, rule or skill. Link the commit or file.
+    validations:
+      required: true
+  - type: dropdown
+    id: prio
+    attributes:
+      label: Priority
+      description: Set the matching prio label too.
+      options:
+        - "1: blocks the next release"
+        - "2: next after the blockers"
+        - "3: when there is time"
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      placeholder: |
+        - [ ] …
+        - [ ] Plugins that use it updated or have their own issue
+    validations:
+      required: true
+  - type: textarea
+    id: plugins
+    attributes:
+      label: Plugins that need it afterwards

@@ -14,7 +14,7 @@
 		"pnpm": ">=12.18.0 <13"
 	},
 	"scripts": {
-		"rules": "GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND='ssh -oBatchMode=yes' git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=10 submodule update --init --remote --quiet .wpfair 2>/dev/null || true",
+		"rules": "GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND='ssh -oBatchMode=yes' git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=10 submodule update --init --remote --quiet .wpfair 2>/dev/null || true; node bin/community.mts",
 		"postinstall": "pnpm --silent rules",
 		"build": "pnpm --silent rules && wp-build && node bin/patch-build.mts",
 		"dev": "pnpm --silent rules && wp-build --watch",

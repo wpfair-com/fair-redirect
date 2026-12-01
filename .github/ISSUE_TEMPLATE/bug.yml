@@ -1,0 +1,33 @@
+# Copied from wpfair-com/conventions community/ by `pnpm rules`; edit it there, never here.
+name: Bug
+description: Something does not work as documented
+labels: ["type: bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: One or two sentences. What did you do, what did you expect, what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to …
+        2. Click …
+        3. See …
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: "plugin 1.2.0, WordPress 7.1, PHP 8.3, browser"
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Logs, screenshots, other plugins involved

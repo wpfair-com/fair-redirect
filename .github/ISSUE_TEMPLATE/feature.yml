@@ -1,0 +1,26 @@
+# Copied from wpfair-com/conventions community/ by `pnpm rules`; edit it there, never here.
+name: Feature or change
+description: New or changed behaviour that has been agreed on (from a research concept row or a decision; ideas go to research ideas/ first)
+labels: ["type: feature"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What should change
+      description: Describe the result, not the implementation. Imperative title above.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: The problem it solves, who asked for it, link to the Notion decision or the research concept row (its Concept line) if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      placeholder: |
+        - [ ] …
+        - [ ] Plugin Check passes, strings translatable, readme changelog updated
