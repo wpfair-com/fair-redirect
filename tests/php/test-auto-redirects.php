@@ -356,6 +356,37 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		$this->assertCount( 2, Auto_Redirects::describe( $notices[0] )['actions'] );
 	}
 
+	public function test_the_old_url_of_a_trashed_post_answers_404_not_a_redirect_to_it(): void {
+		$post = self::factory()->post->create( array( 'post_name' => 'trash-before' ) );
+		$this->rename( $post, 'trash-after' );
+		wp_trash_post( $post );
+		// Neither Fair Redirect nor WordPress' old slug leads to the hidden post (/?p=123, a 404 itself, #183).
+		$this->assertNull( $this->target( '/trash-before/' ) );
+		$this->go_to( '/trash-before/' );
+		$this->assertTrue( is_404() );
+		$this->assertSame( $post, _find_post_by_old_slug( 'post' ), 'WordPress still finds the post by its old slug.' );
+		$this->assertSame( 0, apply_filters( 'old_slug_redirect_post_id', $post ) );
+		// Restored, the old URL leads to it again: the slug and the redirect stayed.
+		wp_untrash_post( $post );
+		wp_publish_post( $post );
+		$this->assertSame( $post, apply_filters( 'old_slug_redirect_post_id', $post ) );
+		$this->assertSame( home_url( '/trash-after/' ), $this->target( '/trash-before/' ) );
+	}
+
+	public function test_the_old_slug_of_a_draft_leads_only_those_who_may_read_it(): void {
+		$post = self::factory()->post->create( array( 'post_name' => 'draft-before' ) );
+		$this->rename( $post, 'draft-after' );
+		wp_update_post(
+			array(
+				'ID'          => $post,
+				'post_status' => 'draft',
+			)
+		);
+		$this->assertSame( $post, apply_filters( 'old_slug_redirect_post_id', $post ), 'An editor may preview it.' );
+		wp_set_current_user( 0 );
+		$this->assertSame( 0, apply_filters( 'old_slug_redirect_post_id', $post ) );
+	}
+
 	public function test_remove_redirect_finds_an_encoded_old_slug(): void {
 		$post = self::factory()->post->create( array( 'post_name' => '東京' ) );
 		$this->rename( $post, 'tokyo' );
