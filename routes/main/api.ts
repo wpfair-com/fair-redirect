@@ -328,13 +328,17 @@ export type ExportFile = {
 	left_out: { id: number; source: string; reason: string }[];
 };
 
+/** One file import with the redirects and short links it brought that still exist (#183). */
+export type FileRun = { run: string; redirect: number; short: number };
+
 export type BatchResult = {
 	processed: number;
 	created: number;
 	exists: number;
 	skipped: number;
 	reasons: Record< string, number >;
-	examples: { source: string; reason: string }[];
+	/** `row`: the row of a CSV file (#183). */
+	examples: { source: string; reason: string; row?: number }[];
 	next: number;
 	done: boolean;
 	total: number;
@@ -523,6 +527,11 @@ export const api = {
 			method: 'POST',
 			data: { rows, offset, dry_run: dryRun, ...( run ? { run } : {} ) },
 		} ),
+	/** The latest file imports that still have rows, for Undo after a reload (#183). */
+	fileRuns: () =>
+		apiFetch< { runs: FileRun[] } >( {
+			path: `${ NS }/import/file`,
+		} ).then( ( answer ) => answer.runs ),
 	undoFileImport: ( run: string ) =>
 		apiFetch< { deleted: number } >( {
 			path: `${ NS }/import/file?run=${ encodeURIComponent( run ) }`,

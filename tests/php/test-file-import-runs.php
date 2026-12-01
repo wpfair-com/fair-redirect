@@ -114,4 +114,83 @@ class Test_File_Import_Runs extends WP_UnitTestCase {
 		$this->assertSame( 1, $this->send( 'DELETE', '/import/file' )->get_data()['deleted'] );
 		$this->assertSame( array( '/new-import' ), array_column( Redirect_Store::query( array( 'per_page' => 0 ) ), 'source' ) );
 	}
+
+	public function test_the_latest_runs_are_listed_for_undo_after_a_reload(): void {
+		$first  = $this->import( array( '/r1', '/r2' ) );
+		$second = $this->send(
+			'POST',
+			'/import/file',
+			array(
+				'rows' => array(
+					array(
+						'source' => 'promo',
+						'target' => 'https://shop.example/',
+						'kind'   => 'short',
+					),
+				),
+			)
+		)->get_data();
+		Redirect_Store::insert(
+			array(
+				'source' => '/by-hand',
+				'target' => '/new',
+			)
+		);
+		// Runs of the same second would sort by their random part; make the order certain.
+		global $wpdb;
+		$wpdb->update( Redirect_Store::table(), array( 'origin' => 'import-file:20261201090000-zzzz' ), array( 'origin' => 'import-file:' . $second['run'] ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->update( Redirect_Store::table(), array( 'origin' => 'import-file:20261130090000-aaaa' ), array( 'origin' => 'import-file:' . $first['run'] ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+		$runs = $this->send( 'GET', '/import/file' )->get_data()['runs'];
+		$this->assertSame(
+			array(
+				array(
+					'run'      => '20261201090000-zzzz',
+					'redirect' => 0,
+					'short'    => 1,
+				),
+				array(
+					'run'      => '20261130090000-aaaa',
+					'redirect' => 2,
+					'short'    => 0,
+				),
+			),
+			$runs,
+			'Newest first, manual rows left out.'
+		);
+		$this->assertCount( 1, Redirect_Store::file_runs( 1 ) );
+		// Only for users who manage redirects.
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$this->assertSame( 403, $this->send( 'GET', '/import/file' )->get_status() );
+	}
+
+	public function test_skipped_rows_name_their_row_of_the_file(): void {
+		$result = $this->send(
+			'POST',
+			'/import/file',
+			array(
+				'dry_run' => true,
+				'rows'    => array(
+					array(
+						'source' => '/fine',
+						'target' => '/new',
+						'_row'   => '2',
+					),
+					array(
+						'source' => '',
+						'target' => '/new',
+						'_row'   => '3',
+					),
+					array(
+						'source' => '/bad-target',
+						'target' => 'ftp://example.com/',
+						'_row'   => '4',
+					),
+				),
+			)
+		)->get_data();
+		$this->assertSame( 2, $result['skipped'] );
+		$this->assertSame( array( 3, 4 ), array_column( $result['examples'], 'row' ) );
+		$this->assertSame( array( '', '/bad-target' ), array_column( $result['examples'], 'source' ) );
+	}
 }

@@ -632,7 +632,7 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$this->assertSame( 'option', $rows[ home_url( '/footer-target/' ) ]['object_type'] );
 		$this->assertSame( 'options_footer_link', $rows[ home_url( '/footer-target/' ) ]['place'] );
 
-		$this->assertSame( 'Field sections_0_body', Link_Scan::place_label( 'post', $post, 'sections_0_body' ) );
+		$this->assertSame( 'Custom field sections_0_body', Link_Scan::place_label( 'post', $post, 'sections_0_body' ) );
 		$this->assertSame( 'Block acf/hero, field button', Link_Scan::place_label( 'post', $post, 'acf/hero button field_hero_button' ) );
 		// With ACF active the labels show: the block field's own, and the post field's with its stored name.
 		$GLOBALS['fair_redirect_test_acf_fields'] = array(
@@ -640,9 +640,9 @@ class Test_Link_Scan extends WP_UnitTestCase {
 			'field_body'        => array( 'label' => 'Body text' ),
 		);
 		$this->assertSame( 'Block acf/hero, field Call to action', Link_Scan::place_label( 'post', $post, 'acf/hero button field_hero_button' ) );
-		$this->assertSame( 'Field Body text (sections_0_body)', Link_Scan::place_label( 'post', $post, 'sections_0_body' ) );
+		$this->assertSame( 'Custom field Body text (sections_0_body)', Link_Scan::place_label( 'post', $post, 'sections_0_body' ) );
 		unset( $GLOBALS['fair_redirect_test_acf_fields'] );
-		$this->assertSame( 'Field options_footer_link', Link_Scan::place_label( 'option', 0, 'options_footer_link' ) );
+		$this->assertSame( 'Custom field options_footer_link', Link_Scan::place_label( 'option', 0, 'options_footer_link' ) );
 
 		// A form that saves only fields (acf_form()) fires acf/save_post without save_post.
 		update_post_meta( $post, 'sections_0_body', '<p>See <a href="/flex-body-new/">this</a>.</p>' );

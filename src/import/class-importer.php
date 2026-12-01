@@ -157,7 +157,7 @@ class Importer {
 	 * @param int    $offset  Items already processed.
 	 * @param int    $limit   Items in this batch.
 	 * @param bool   $dry_run Count only, write nothing.
-	 * @return array{processed: int, created: int, exists: int, skipped: int, reasons: array<string,int>, examples: array<int,array<string,string>>, next: int, done: bool, total: int}
+	 * @return array{processed: int, created: int, exists: int, skipped: int, reasons: array<string,int>, examples: array<int,array<string,mixed>>, next: int, done: bool, total: int}
 	 */
 	public static function run( Source $source, string $phase, int $offset, int $limit = self::BATCH, bool $dry_run = false ): array {
 		$limit = max( 1, min( 1000, $limit ) );
@@ -208,10 +208,7 @@ class Importer {
 		}
 		foreach ( $items as $item ) {
 			if ( isset( $item['skip'] ) ) {
-				$skipped[] = array(
-					'source' => (string) ( $item['source'] ?? '' ),
-					'reason' => (string) $item['skip'],
-				);
+				$skipped[] = self::skipped( $item, (string) $item['skip'] );
 				$preview[] = self::preview( $item, null, 'skipped', (string) $item['skip'] );
 				continue;
 			}
@@ -236,10 +233,7 @@ class Importer {
 					++$exists;
 					$preview[] = self::preview( $item, $row, 'exists', '' );
 				} else {
-					$skipped[] = array(
-						'source' => (string) ( $item['source'] ?? '' ),
-						'reason' => $valid->get_error_message(),
-					);
+					$skipped[] = self::skipped( $item, $valid->get_error_message() );
 					$preview[] = self::preview( $item, $row, 'skipped', $valid->get_error_message() );
 				}
 				continue;
@@ -254,10 +248,7 @@ class Importer {
 			if ( is_int( $id ) ) {
 				++$created;
 			} else {
-				$skipped[] = array(
-					'source' => (string) ( $item['source'] ?? '' ),
-					'reason' => $id->get_error_message(),
-				);
+				$skipped[] = self::skipped( $item, $id->get_error_message() );
 			}
 		}
 		if ( ! $dry_run ) {
@@ -272,6 +263,20 @@ class Importer {
 			$result['items'] = $preview;
 		}
 		return $result;
+	}
+
+	/**
+	 * A skipped item for the result: its source, why, and for a CSV file the row it came from (#183).
+	 *
+	 * @param array<string,mixed> $item   Item.
+	 * @param string              $reason Why it is skipped.
+	 * @return array<string,mixed>
+	 */
+	private static function skipped( array $item, string $reason ): array {
+		return array(
+			'source' => (string) ( $item['source'] ?? '' ),
+			'reason' => $reason,
+		) + ( ! empty( $item['row'] ) ? array( 'row' => (int) $item['row'] ) : array() );
 	}
 
 	/**
@@ -312,13 +317,13 @@ class Importer {
 	/**
 	 * Result of a batch.
 	 *
-	 * @param int                             $processed Items read.
-	 * @param int                             $created   Imported (or importable in a dry run).
-	 * @param int                             $exists    Already present.
-	 * @param array<int,array<string,string>> $skipped   Skipped items with reasons.
-	 * @param int                             $offset    Offset of the batch.
-	 * @param int                             $limit     Size of the batch.
-	 * @param int                             $total     Items in the source.
+	 * @param int                            $processed Items read.
+	 * @param int                            $created   Imported (or importable in a dry run).
+	 * @param int                            $exists    Already present.
+	 * @param array<int,array<string,mixed>> $skipped   Skipped items with reasons.
+	 * @param int                            $offset    Offset of the batch.
+	 * @param int                            $limit     Size of the batch.
+	 * @param int                            $total     Items in the source.
 	 * @return array<string,mixed>
 	 */
 	private static function result( int $processed, int $created, int $exists, array $skipped, int $offset, int $limit, int $total ): array {
@@ -419,7 +424,8 @@ class Importer {
 			if ( ! is_array( $row ) ) {
 				continue;
 			}
-			$item = array();
+			// The row of the CSV file in a spreadsheet, which the browser counts (header = row 1), for skipped rows.
+			$item = isset( $row['_row'] ) && absint( $row['_row'] ) > 0 ? array( 'row' => absint( $row['_row'] ) ) : array();
 			foreach ( array( 'source', 'target', 'match_type', 'query_mode', 'group_name', 'note', 'kind', 'starts_at', 'ends_at', 'fallback', 'target_type' ) as $key ) {
 				if ( isset( $row[ $key ] ) && '' !== $row[ $key ] ) {
 					$item[ $key ] = (string) $row[ $key ];

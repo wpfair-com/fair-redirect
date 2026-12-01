@@ -32,8 +32,8 @@ import {
 } from '../../src/patterns';
 import type { Field } from '../../src/patterns';
 import { api, runBatches } from './api';
-import type { BatchResult, ImportSource, PreviewItem } from './api';
-import { MATCH_TYPES } from './labels';
+import type { BatchResult, FileRun, ImportSource, PreviewItem } from './api';
+import { MATCH_TYPES, runDate } from './labels';
 import { filterNextList } from './redirects';
 import { StillActiveNotice } from './still-active';
 
@@ -69,17 +69,38 @@ export function csvRows(
 	const body = named ? parsed.rows.slice( 1 ) : parsed.rows;
 	return {
 		ok: true,
-		rows: body.map( ( cells ) =>
-			Object.fromEntries(
+		rows: body.map( ( cells, index ) => ( {
+			...Object.fromEntries(
 				columns.map( ( column, i ) => [
 					column,
 					// The export protects formula cells with a leading apostrophe.
 					( cells[ i ] ?? '' ).replace( /^'(?=[=+\-@])/, '' ),
 				] )
-			)
-		),
+			),
+			// The row in a spreadsheet (the header is row 1), so a skipped row can be found (#183).
+			_row: String( index + ( named ? 2 : 1 ) ),
+		} ) ),
 	};
 }
+
+/** A skipped item as the result lists it: with its row when it came from a CSV file (#183). */
+export const exampleLabel = ( e: BatchResult[ 'examples' ][ number ] ) => {
+	if ( ! e.row ) {
+		return e.source;
+	}
+	return e.source
+		? sprintf(
+				/* translators: 1: row of the CSV file, 2: source of the skipped redirect */
+				__( 'Row %1$d: %2$s', 'fair-redirect' ),
+				e.row,
+				e.source
+			)
+		: sprintf(
+				/* translators: %d: row of the CSV file */
+				__( 'Row %d', 'fair-redirect' ),
+				e.row
+			);
+};
 
 function Result( {
 	result,
@@ -122,9 +143,11 @@ function Result( {
 			/>
 			{ Object.entries( result.reasons ).map( ( [ reason, count ] ) => {
 				const sources = result.examples
-					.filter( ( e ) => e.reason === reason && e.source )
+					.filter(
+						( e ) => e.reason === reason && ( e.source || e.row )
+					)
 					.slice( 0, 3 )
-					.map( ( e ) => e.source );
+					.map( ( e ) => exampleLabel( e ) );
 				return (
 					<Stack key={ reason } direction="column" gap="xs">
 						<Text variant="body-sm">
@@ -853,6 +876,14 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 		setDoneState( value );
 	};
 	const [ undo, setUndo ] = useState( false );
+	// Earlier file imports that still have rows, so Undo import is there after a reload too (#183).
+	const [ runs, setRuns ] = useState< FileRun[] >( [] );
+	const [ undoRun, setUndoRun ] = useState< FileRun | null >( null );
+	const loadRuns = () => {
+		api.fileRuns().then( setRuns, () => {} );
+	};
+	useEffect( loadRuns, [] );
+	const earlier = runs.filter( ( r ) => r.run !== done?.run );
 	// The run of this file and the redirects it created so far: an import that fails halfway keeps them,
 	// so Undo removes what came in and Import again continues the same run (#112).
 	const pending = useRef( { id: '', created: 0 } );
@@ -978,6 +1009,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 				name,
 				kinds: kinds(),
 			} );
+			loadRuns();
 			onDone();
 		} catch ( e ) {
 			setError( errorMessage( e ) );
@@ -999,6 +1031,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 					name,
 					kinds: kinds(),
 				} );
+				loadRuns();
 				onDone();
 			}
 		} finally {
@@ -1036,7 +1069,8 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 				{ busy && ! check && <SkeletonBlock rows={ 2 } /> }
 				{ done && (
 					<Stack direction="column" gap="md">
-						<Text variant="heading-sm">{ done.name }</Text>
+						{ /* The name as uploaded: heading-sm sets its text in capitals (#183). */ }
+						<Text variant="heading-md">{ done.name }</Text>
 						<Result result={ done.result } dryRun={ false } />
 						{ done.run && done.result.created > 0 && (
 							<Stack direction="row" gap="sm">
@@ -1115,6 +1149,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 								// Undone: Import again starts a new run and counts from zero.
 								pending.current = { id: '', created: 0 };
 								setError( '' );
+								loadRuns();
 								onDone();
 								createSuccessNotice(
 									sprintf(
@@ -1135,7 +1170,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 				) }
 				{ check && (
 					<Stack direction="column" gap="md">
-						<Text variant="heading-sm">{ name }</Text>
+						<Text variant="heading-md">{ name }</Text>
 						<Result result={ check } dryRun />
 						<Stack direction="row" gap="sm">
 							<Button
@@ -1165,10 +1200,162 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 						</Stack>
 					</Stack>
 				) }
+				{ earlier.length > 0 && ! check && (
+					<Stack direction="column" gap="sm">
+						<Text variant="heading-sm">
+							{ __( 'Earlier file imports', 'fair-redirect' ) }
+						</Text>
+						{ earlier.map( ( r ) => (
+							<Stack
+								key={ r.run }
+								direction="row"
+								gap="sm"
+								align="center"
+								justify="space-between"
+								wrap="wrap"
+							>
+								<Stack direction="column" gap="xs">
+									<Text variant="body-md">
+										{ runDate( r.run ) }
+									</Text>
+									<Text
+										variant="body-sm"
+										className="fair-muted"
+									>
+										{ runCounts( r ) }
+									</Text>
+								</Stack>
+								<Stack direction="row" gap="sm" wrap="wrap">
+									{ r.redirect > 0 && (
+										<Button
+											variant="outline"
+											size="compact"
+											onClick={ () => {
+												filterNextList(
+													`import-file:${ r.run }`
+												);
+												goTo( 'redirects' );
+											} }
+										>
+											{ __(
+												'Show redirects',
+												'fair-redirect'
+											) }
+										</Button>
+									) }
+									{ r.short > 0 && (
+										<Button
+											variant="outline"
+											size="compact"
+											onClick={ () => {
+												filterNextList(
+													`import-file:${ r.run }`
+												);
+												goTo( 'links' );
+											} }
+										>
+											{ __(
+												'Show short links',
+												'fair-redirect'
+											) }
+										</Button>
+									) }
+									<Button
+										variant="minimal"
+										tone="neutral"
+										size="compact"
+										disabled={ busy }
+										onClick={ () => setUndoRun( r ) }
+									>
+										{ __( 'Undo import', 'fair-redirect' ) }
+									</Button>
+								</Stack>
+							</Stack>
+						) ) }
+					</Stack>
+				) }
+				<ConfirmDialog
+					open={ !! undoRun }
+					onOpenChange={ ( open ) => ! open && setUndoRun( null ) }
+					title={ sprintf(
+						/* translators: %s: date and time of the import */
+						__( 'Undo the file import from %s?', 'fair-redirect' ),
+						undoRun ? runDate( undoRun.run ) : ''
+					) }
+					description={ sprintf(
+						/* translators: %s: number of redirects */
+						_n(
+							'Deletes the %s redirect this import created, with its statistics. Earlier imports stay.',
+							'Deletes the %s redirects this import created, with their statistics. Earlier imports stay.',
+							undoRun ? undoRun.redirect + undoRun.short : 0,
+							'fair-redirect'
+						),
+						formatNumber(
+							undoRun ? undoRun.redirect + undoRun.short : 0
+						)
+					) }
+					confirmLabel={ __( 'Undo import', 'fair-redirect' ) }
+					irreversible
+					onConfirm={ async () => {
+						if ( ! undoRun ) {
+							return;
+						}
+						const { deleted } = await api.undoFileImport(
+							undoRun.run
+						);
+						setUndoRun( null );
+						loadRuns();
+						onDone();
+						createSuccessNotice(
+							sprintf(
+								/* translators: %s: number of redirects */
+								_n(
+									'%s imported redirect deleted.',
+									'%s imported redirects deleted.',
+									deleted,
+									'fair-redirect'
+								),
+								formatNumber( deleted )
+							),
+							{ type: 'snackbar' }
+						);
+					} }
+				/>
 			</Stack>
 		</SettingsGroup>
 	);
 }
+
+/** What an earlier file import brought and still has: redirects and short links. */
+const runCounts = ( r: FileRun ) =>
+	[
+		r.redirect
+			? sprintf(
+					/* translators: %s: number of redirects */
+					_n(
+						'%s redirect',
+						'%s redirects',
+						r.redirect,
+						'fair-redirect'
+					),
+					formatNumber( r.redirect )
+				)
+			: '',
+		r.short
+			? sprintf(
+					/* translators: %s: number of short links */
+					_n(
+						'%s short link',
+						'%s short links',
+						r.short,
+						'fair-redirect'
+					),
+					formatNumber( r.short )
+				)
+			: '',
+	]
+		.filter( Boolean )
+		.join( ', ' );
 
 function Export() {
 	const { createSuccessNotice, createErrorNotice } =

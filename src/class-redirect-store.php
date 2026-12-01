@@ -723,6 +723,36 @@ class Redirect_Store {
 	}
 
 	/**
+	 * The latest file imports that still have rows, newest first (#183): their run and how many redirects and
+	 * short links each brought, so Undo import is there after a reload too. The run starts with its UTC time,
+	 * so the origins sort by it.
+	 *
+	 * @param int $limit Runs at most.
+	 * @return array<int,array{run: string, redirect: int, short: int}>
+	 */
+	public static function file_runs( int $limit ): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, on the Tools tab only.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT origin, kind, COUNT(*) AS n FROM %i WHERE origin LIKE %s GROUP BY origin, kind ORDER BY origin DESC', self::table(), $wpdb->esc_like( 'import-file:' ) . '%' ), ARRAY_A );
+		$runs = array();
+		foreach ( $rows as $row ) {
+			$run = substr( (string) $row['origin'], 12 );
+			if ( ! isset( $runs[ $run ] ) ) {
+				if ( count( $runs ) >= $limit ) {
+					break;
+				}
+				$runs[ $run ] = array(
+					'run'      => $run,
+					'redirect' => 0,
+					'short'    => 0,
+				);
+			}
+			$runs[ $run ][ 'short' === $row['kind'] ? 'short' : 'redirect' ] += (int) $row['n'];
+		}
+		return array_values( $runs );
+	}
+
+	/**
 	 * Moves every short link to a new prefix after the setting changed.
 	 *
 	 * @param string $from Previous prefix.

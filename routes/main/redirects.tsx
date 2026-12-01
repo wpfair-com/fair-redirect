@@ -47,6 +47,7 @@ import {
 	UNANCHORED_HINT,
 	MATCH_TYPES,
 	REDIRECT_CODES,
+	codeWord,
 	originLabel,
 	withDefault,
 } from './labels';
@@ -133,6 +134,85 @@ export const hasEnded = (
 ): boolean =>
 	( !! item.ends_at && new Date( item.ends_at ).getTime() <= now ) ||
 	( item.max_hits > 0 && item.hits >= item.max_hits );
+
+/**
+ * What else decides whether a row redirects, for a muted line under its source (#183): its conditions and its
+ * schedule. "Only when the page does not exist" is left out, automatic redirects all carry it; an end that is
+ * reached shows as Ended in the Status column instead.
+ */
+export const limitsNote = (
+	item: Pick<
+		Redirect,
+		'conditions' | 'starts_at' | 'ends_at' | 'max_hits' | 'hits'
+	>,
+	isShort: boolean,
+	now = Date.now()
+): string => {
+	const parts: string[] = [];
+	const conditions = ( item.conditions ?? [] ).filter(
+		( c ) => c.type !== 'not_found'
+	).length;
+	if ( conditions ) {
+		parts.push(
+			sprintf(
+				/* translators: %d: number of conditions of a redirect */
+				_n(
+					'%d condition',
+					'%d conditions',
+					conditions,
+					'fair-redirect'
+				),
+				conditions
+			)
+		);
+	}
+	if ( item.starts_at && new Date( item.starts_at ).getTime() > now ) {
+		parts.push(
+			sprintf(
+				/* translators: %s: short date */
+				__( 'Starts %s', 'fair-redirect' ),
+				formatShortDate( item.starts_at )
+			)
+		);
+	}
+	if ( ! hasEnded( item, now ) ) {
+		if ( item.ends_at ) {
+			parts.push(
+				sprintf(
+					/* translators: %s: short date */
+					__( 'Ends %s', 'fair-redirect' ),
+					formatShortDate( item.ends_at )
+				)
+			);
+		}
+		if ( item.max_hits > 0 ) {
+			parts.push(
+				isShort
+					? sprintf(
+							/* translators: %s: number of clicks */
+							_n(
+								'Ends after %s click',
+								'Ends after %s clicks',
+								item.max_hits,
+								'fair-redirect'
+							),
+							formatNumber( item.max_hits )
+						)
+					: sprintf(
+							/* translators: %s: number of hits */
+							_n(
+								'Ends after %s hit',
+								'Ends after %s hits',
+								item.max_hits,
+								'fair-redirect'
+							),
+							formatNumber( item.max_hits )
+						)
+			);
+		}
+	}
+	return parts.join( ' · ' );
+};
 
 /** Snackbar after turning rows on or off: count and object (#117). */
 function toggledMessage( isShort: boolean, enabled: boolean, n: number ) {
@@ -518,6 +598,11 @@ export function RedirectList( {
 							{ item.note }
 						</Text>
 					) }
+					{ limitsNote( item, isShort ) && (
+						<Text variant="body-sm" className="fair-muted">
+							{ limitsNote( item, isShort ) }
+						</Text>
+					) }
 				</Stack>
 			),
 		},
@@ -553,8 +638,11 @@ export function RedirectList( {
 			} ) ),
 			filterBy: { operators: [ 'isAny' ] },
 			render: ( { item } ) => (
-				<Badge intent={ codeIntent( item.status_code ) }>
-					{ String( item.status_code ) }
+				<Badge
+					className="fair-nowrap"
+					intent={ codeIntent( item.status_code ) }
+				>
+					{ `${ item.status_code } ${ codeWord( item.status_code ) }` }
 				</Badge>
 			),
 		},

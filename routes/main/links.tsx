@@ -342,7 +342,7 @@ export function BrokenLinks( {
 		},
 		{
 			id: 'answer',
-			label: __( 'Answer', 'fair-redirect' ),
+			label: __( 'Check result', 'fair-redirect' ),
 			type: 'text',
 			getValue: ( { item } ) =>
 				`${ item.problem === 'broken' ? 0 : 1 }-${ item.status }`,

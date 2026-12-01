@@ -30,7 +30,7 @@ import {
 	ViewState,
 } from '../../src/patterns';
 import { api, NS } from './api';
-import { CODES, QUERY_MODES, REDIRECT_CODES } from './labels';
+import { CODES, QUERY_MODES, REDIRECT_CODES, queryHelp } from './labels';
 import {
 	DEFAULTS,
 	assignableRoles,
@@ -477,11 +477,7 @@ export function SettingsTab( {
 					) }
 					<SettingRow
 						label={ __( 'Query string', 'fair-redirect' ) }
-						description={
-							QUERY_MODES.find(
-								( q ) => q.value === draft.query_mode
-							)?.description
-						}
+						description={ queryHelp( draft.query_mode ) }
 						control={
 							<Select
 								label={ __( 'Query string', 'fair-redirect' ) }
@@ -553,7 +549,7 @@ export function SettingsTab( {
 						description={
 							<>
 								{ __(
-									'Where the country condition reads the visitor’s country. Choose only what your host or CDN sets on every request: a visitor can send any other header.',
+									'Where Fair Redirect learns the visitor’s country, for the country condition and the statistics. Choose only what your host or CDN sets on every request: a visitor can send any other header.',
 									'fair-redirect'
 								) }{ ' ' }
 								{ detected.length > 0
@@ -652,7 +648,7 @@ export function SettingsTab( {
 						'log_agent',
 						__( 'Keep the browser name', 'fair-redirect' ),
 						__(
-							'Stores the user agent of the last visit. Off keeps less data.',
+							'Stores the browser name and version the last visitor sent (the user agent). Off keeps less data.',
 							'fair-redirect'
 						)
 					) }
@@ -739,7 +735,7 @@ export function SettingsTab( {
 					<SettingRow
 						label={ __( 'Status code', 'fair-redirect' ) }
 						description={ __(
-							'307 lets you change the target later without search engines keeping the old one.',
+							'307 is a temporary redirect: you can change the target later without search engines keeping the old one.',
 							'fair-redirect'
 						) }
 						control={
@@ -761,7 +757,7 @@ export function SettingsTab( {
 						'short_nofollow',
 						__( 'Hide from search engines', 'fair-redirect' ),
 						__(
-							'Sends noindex, nofollow, as search engines expect for sponsored links.',
+							'Asks search engines not to list the short link or follow it (noindex, nofollow), as they expect for sponsored links.',
 							'fair-redirect'
 						)
 					) }

@@ -294,7 +294,7 @@ export function ErrorList( {
 		},
 		{
 			id: 'referrer',
-			label: __( 'Last referrer', 'fair-redirect' ),
+			label: __( 'Last referring page', 'fair-redirect' ),
 			type: 'text',
 			enableGlobalSearch: true,
 			render: ( { item } ) =>

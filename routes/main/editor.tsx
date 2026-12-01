@@ -4,7 +4,7 @@
  */
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import { closeSmall, plus } from '@wordpress/icons';
+import { chevronDown, chevronUp, closeSmall, plus } from '@wordpress/icons';
 import {
 	Button,
 	Drawer,
@@ -44,6 +44,7 @@ import {
 	MATCH_TYPES,
 	QUERY_MODES,
 	REDIRECT_CODES,
+	queryHelp,
 	withDefault,
 } from './labels';
 import { statsUrl } from './stats';
@@ -886,7 +887,7 @@ export function Editor( {
 									'fair-redirect'
 								) }
 								description={ __(
-									'Sends noindex, nofollow, as search engines expect for sponsored links.',
+									'Asks search engines not to list the short link or follow it (noindex, nofollow), as they expect for sponsored links.',
 									'fair-redirect'
 								) }
 								checked={ draft.nofollow ?? nofollowDefault }
@@ -949,6 +950,10 @@ export function Editor( {
 									'Rotate between several targets',
 									'fair-redirect'
 								) }
+								description={ __(
+									'Each click goes to one of several targets, by share or in turn, for example to compare 2 offers.',
+									'fair-redirect'
+								) }
 								checked={ rotating }
 								onCheckedChange={ ( on: boolean ) => {
 									setRotating( on );
@@ -973,31 +978,49 @@ export function Editor( {
 							<RotationFields draft={ draft } set={ set } />
 						) }
 
+						{ /* A button that opens a section, not a switch: a switch read like a setting of the redirect (#183).
+						It starts open when the redirect has values in it. */ }
 						{ ! isShort && (
-							<SwitchControl
-								label={ __(
-									'Show advanced options',
-									'fair-redirect'
-								) }
-								checked={ advanced }
-								onCheckedChange={ setAdvanced }
-							/>
+							<Stack direction="row">
+								<Button
+									variant="outline"
+									tone="neutral"
+									aria-expanded={ advanced }
+									aria-controls="fair-redirect-advanced"
+									onClick={ () => setAdvanced( ! advanced ) }
+								>
+									<Button.Icon
+										icon={
+											advanced ? chevronUp : chevronDown
+										}
+									/>
+									{ advanced
+										? __(
+												'Hide more options',
+												'fair-redirect'
+											)
+										: __(
+												'Show more options',
+												'fair-redirect'
+											) }
+								</Button>
+							</Stack>
 						) }
 
 						{ advanced && ! isShort && (
-							<Stack direction="column" gap="lg">
+							<Stack
+								direction="column"
+								gap="lg"
+								id="fair-redirect-advanced"
+							>
 								<Select
 									label={ __(
 										'Query string',
 										'fair-redirect'
 									) }
-									description={
-										QUERY_MODES.find(
-											( q ) =>
-												q.value ===
-												( draft.query_mode ?? 'pass' )
-										)?.description
-									}
+									description={ queryHelp(
+										draft.query_mode ?? 'pass'
+									) }
 									items={ QUERY_MODES }
 									value={ draft.query_mode ?? 'pass' }
 									onChange={ ( value ) =>

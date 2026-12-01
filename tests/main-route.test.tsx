@@ -20,9 +20,10 @@ import { shortUrl } from '../routes/main/trace';
 import { ServerExport } from '../routes/main/server-export';
 import type { BrokenLink, Redirect } from '../routes/main/api';
 import { editUrl } from '../routes/main/links';
-import { originLabel } from '../routes/main/labels';
+import { csvRows, exampleLabel } from '../routes/main/import';
+import { codeWord, originLabel, queryHelp } from '../routes/main/labels';
 import { DayChart, fillDays } from '../routes/main/stats';
-import { filterNextList } from '../routes/main/redirects';
+import { filterNextList, limitsNote } from '../routes/main/redirects';
 import { DEFAULTS, toStored } from '../routes/main/settings';
 import type { StoredSettings } from '../routes/main/settings';
 
@@ -263,6 +264,33 @@ const handler = async ( options: APIFetchOptions ) => {
 	}
 	// The file import (#112): the first batch that imports answers with a run, Undo takes it.
 	if ( path.startsWith( '/fair-redirect/v1/import/file' ) ) {
+		// The latest file imports that still have rows (#183).
+		if ( ! method || method === 'GET' ) {
+			const runs = [
+				...new Set(
+					redirects
+						.filter( ( r ) =>
+							r.origin.startsWith( 'import-file:' )
+						)
+						.map( ( r ) => r.origin.slice( 12 ) )
+				),
+			];
+			return {
+				runs: runs.map( ( run ) => ( {
+					run,
+					redirect: redirects.filter(
+						( r ) =>
+							r.origin === `import-file:${ run }` &&
+							r.kind === 'redirect'
+					).length,
+					short: redirects.filter(
+						( r ) =>
+							r.origin === `import-file:${ run }` &&
+							r.kind === 'short'
+					).length,
+				} ) ),
+			};
+		}
 		if ( method === 'DELETE' ) {
 			redirects = redirects.filter(
 				( r ) => ! r.origin.startsWith( 'import-file:' )
@@ -2709,8 +2737,8 @@ test( 'a regex redirect has no trailing slash switch and a hint without ^/ (#117
 	const drawer = await screen.findByRole( 'dialog' );
 	expect( drawer.textContent ).toContain( 'does not start with ^/' );
 	fireEvent.click(
-		within( drawer ).getByRole( 'switch', {
-			name: 'Show advanced options',
+		within( drawer ).getByRole( 'button', {
+			name: 'Show more options',
 		} )
 	);
 	// The case switch is there, the slash switch is not.
@@ -2734,7 +2762,7 @@ test( 'an exact redirect keeps its trailing slash switch and has no regex hint (
 	);
 	const exact = await screen.findByRole( 'dialog' );
 	fireEvent.click(
-		within( exact ).getByRole( 'switch', { name: 'Show advanced options' } )
+		within( exact ).getByRole( 'button', { name: 'Show more options' } )
 	);
 	expect(
 		within( exact ).getByRole( 'switch', {
@@ -3036,6 +3064,11 @@ test( 'the tour shows once on the Overview and walks the four main functions and
 	// No step for Overview, Tools or Settings (#160).
 	const tour = await screen.findByRole( 'dialog', { name: 'Redirects' } );
 	expect( tour.textContent ).toContain( 'Step 1 of 5' );
+	// The four functions point at their card, so the step sits below the cards, not over them (#183).
+	expect(
+		document.querySelector( '.fair-stat-link[href*="tab=redirects"]' )
+			?.textContent
+	).toContain( 'Redirects' );
 	const titles = [
 		'404 errors',
 		'Broken links',
@@ -3118,4 +3151,135 @@ test( 'Statistics is a tab after Short links and shows short links or redirects 
 		screen.getByRole( 'tab', { name: 'Statistics', selected: true } )
 	).toBeTruthy();
 	expect( screen.getByRole( 'tab', { name: 'Overview' } ) ).toBeTruthy();
+} );
+
+test( 'a row names its conditions and schedule under the source (#183)', () => {
+	const now = Date.parse( '2026-12-01T12:00:00Z' );
+	const base = {
+		conditions: [],
+		starts_at: null,
+		ends_at: null,
+		max_hits: 0,
+		hits: 0,
+	};
+	expect( limitsNote( base, false, now ) ).toBe( '' );
+	// "Only when the page does not exist" of automatic redirects is no news.
+	expect(
+		limitsNote(
+			{
+				...base,
+				conditions: [
+					{ type: 'not_found', operator: 'is', value: 'yes' },
+				],
+			},
+			false,
+			now
+		)
+	).toBe( '' );
+	expect(
+		limitsNote(
+			{
+				...base,
+				conditions: [
+					{ type: 'device', operator: 'is', value: 'mobile' },
+					{ type: 'not_found', operator: 'is', value: 'yes' },
+				],
+				starts_at: '2026-12-10 00:00:00',
+				max_hits: 1000,
+			},
+			false,
+			now
+		)
+	).toMatch( /^1 condition · Starts .+ · Ends after 1,000 hits$/ );
+	expect( limitsNote( { ...base, max_hits: 5 }, true, now ) ).toBe(
+		'Ends after 5 clicks'
+	);
+	// A reached end is the Status column's Ended badge, not a line here.
+	expect(
+		limitsNote( { ...base, ends_at: '2026-11-01 00:00:00' }, false, now )
+	).toBe( '' );
+} );
+
+test( 'status codes and the query string are explained in plain words (#183)', async () => {
+	expect( codeWord( 307 ) ).toBe( 'Temporary' );
+	expect( codeWord( 308 ) ).toBe( 'Permanent' );
+	expect( codeWord( 410 ) ).toBe( 'Gone' );
+	expect( queryHelp( 'ignore' ) ).toBe(
+		'The query string is the part of a URL after the ?, such as ?ref=news. Ignore the query string and drop it.'
+	);
+	redirects = [
+		row( {
+			id: 80,
+			source: '/scheduled',
+			status_code: 307,
+			conditions: [ { type: 'device', operator: 'is', value: 'mobile' } ],
+		} ),
+	];
+	open( 'redirects' );
+	expect( await screen.findByText( '307 Temporary' ) ).toBeTruthy();
+	expect( screen.getByText( '1 condition' ) ).toBeTruthy();
+	// The drawer opens its further options by itself when the redirect has values there; the button says so.
+	fireEvent.click(
+		( await screen.findAllByRole( 'button', { name: '/scheduled' } ) )[ 0 ]
+	);
+	const drawer = await screen.findByRole( 'dialog' );
+	const toggle = within( drawer ).getByRole( 'button', {
+		name: 'Hide more options',
+	} );
+	expect( toggle.getAttribute( 'aria-expanded' ) ).toBe( 'true' );
+	// The match type names itself: "Exact URL", not "Exact" (#183).
+	expect( drawer.textContent ).toContain( 'Exact URL' );
+} );
+
+test( 'an earlier file import keeps Undo import after a reload (#183)', async () => {
+	redirects = [
+		row( {} ),
+		row( {
+			id: 61,
+			source: '/from-yesterday',
+			origin: 'import-file:20261111102000-ab12',
+		} ),
+	];
+	open( 'tools' );
+	await screen.findByText( 'Earlier file imports' );
+	expect( screen.getByText( '1 redirect' ) ).toBeTruthy();
+	fireEvent.click( screen.getByRole( 'button', { name: 'Undo import' } ) );
+	const dialog = await screen.findByRole( 'alertdialog' );
+	expect( dialog.textContent ).toMatch(
+		/Undo the file import from 11\/11\/26.*\?/
+	);
+	fireEvent.click(
+		within( dialog ).getByRole( 'button', { name: 'Undo import' } )
+	);
+	await waitFor( () =>
+		expect(
+			posts.some(
+				( p ) =>
+					p.path ===
+					'/fair-redirect/v1/import/file?run=20261111102000-ab12'
+			)
+		).toBe( true )
+	);
+	// Undone: the list of earlier imports is empty again.
+	await waitFor( () =>
+		expect( screen.queryByText( 'Earlier file imports' ) ).toBeNull()
+	);
+} );
+
+test( 'skipped CSV rows name their row in the spreadsheet (#183)', () => {
+	const named = csvRows( 'source,target\n/a,/b\n,/c\n' );
+	expect( named.ok && named.rows.map( ( r ) => r._row ) ).toEqual( [
+		'2',
+		'3',
+	] );
+	// Without a header the first line is row 1.
+	const plain = csvRows( '/a,/b,301\n' );
+	expect( plain.ok && plain.rows[ 0 ]._row ).toBe( '1' );
+	expect( exampleLabel( { source: '/x', reason: 'r', row: 4 } ) ).toBe(
+		'Row 4: /x'
+	);
+	expect( exampleLabel( { source: '', reason: 'r', row: 3 } ) ).toBe(
+		'Row 3'
+	);
+	expect( exampleLabel( { source: '/x', reason: 'r' } ) ).toBe( '/x' );
 } );
