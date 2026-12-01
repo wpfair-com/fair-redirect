@@ -40,8 +40,9 @@ class Redirect_Store {
 	const FILTER_MAX = 10000;
 
 	/**
-	 * Seconds after which a cache marked stale by a deferred write is rebuilt on read (#220): a run that
-	 * still writes marks it again every half of this, so only a run that ended before resume() leaves it.
+	 * Seconds after which a stale mark of a deferred run counts as left behind (#220): cache() then rebuilds
+	 * on read and drops it. A run that still writes renews its mark every half of this, and other rebuilds
+	 * keep a younger mark, so only a run that ended before resume() lets it expire.
 	 */
 	const STALE_AFTER = 60;
 
@@ -68,6 +69,13 @@ class Redirect_Store {
 	 * @var int
 	 */
 	private static int $marked = 0;
+
+	/**
+	 * Key of this run's mark in the cache's `stale` list, so its resume() drops only its own (#220).
+	 *
+	 * @var string
+	 */
+	private static string $token = '';
 
 	/**
 	 * Whether the shutdown handler that finishes a deferred run is registered.
@@ -927,7 +935,7 @@ class Redirect_Store {
 	public static function cache(): array {
 		$cache = get_option( self::CACHE, null );
 		// A stale mark older than STALE_AFTER was left by a run that ended before resume() (#220).
-		if ( ! is_array( $cache ) || self::CACHE_VERSION !== ( $cache['v'] ?? 0 ) || ( $cache['stale'] ?? PHP_INT_MAX ) < time() - self::STALE_AFTER ) {
+		if ( ! is_array( $cache ) || self::CACHE_VERSION !== ( $cache['v'] ?? 0 ) || min( array_merge( array( PHP_INT_MAX ), (array) ( $cache['stale'] ?? array() ) ) ) < time() - self::STALE_AFTER ) {
 			$cache = self::rebuild();
 		}
 		return $cache;
@@ -940,9 +948,13 @@ class Redirect_Store {
 	 * as a list `[id, regex, prefix, with_query, ignore_case]`: WordPress unserializes the option on every
 	 * page view, and full rows made that the largest cost; the row of a match is read by its ID.
 	 *
-	 * @return array{v: int, exact: int, filter: string|null, patterns: array<int,array{0: int, 1: string, 2: string, 3: bool, 4: bool}>, index: array<string,int[]>, any: int[]}
+	 * The stale marks of deferred runs that may still write stay (#220); `$owner` is the run that ends here,
+	 * whose mark goes, and marks older than STALE_AFTER go too.
+	 *
+	 * @param string $owner Token of the deferred run that ends with this rebuild, '' for any other.
+	 * @return array{v: int, exact: int, filter: string|null, patterns: array<int,array{0: int, 1: string, 2: string, 3: bool, 4: bool}>, index: array<string,int[]>, any: int[], stale?: array<string,int>}
 	 */
-	public static function rebuild(): array {
+	public static function rebuild( string $owner = '' ): array {
 		global $wpdb;
 		$table = self::table();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, builds the cache.
@@ -969,7 +981,7 @@ class Redirect_Store {
 				$index[ $segment ][] = $i;
 			}
 		}
-		$cache = array(
+		$cache  = array(
 			'v'        => self::CACHE_VERSION,
 			'exact'    => $exact,
 			'filter'   => $filter,
@@ -977,6 +989,16 @@ class Redirect_Store {
 			'index'    => $index,
 			'any'      => $any,
 		);
+		$stored = self::stored();
+		$stale  = array();
+		foreach ( (array) ( is_array( $stored ) ? ( $stored['stale'] ?? array() ) : array() ) as $run => $time ) {
+			if ( (string) $run !== $owner && (int) $time >= time() - self::STALE_AFTER ) {
+				$stale[ $run ] = (int) $time;
+			}
+		}
+		if ( $stale ) {
+			$cache['stale'] = $stale;
+		}
 		// A large cache would be loaded on every request, also in the admin, REST and cron.
 		update_option( self::CACHE, $cache, strlen( maybe_serialize( $cache ) ) <= self::AUTOLOAD_MAX );
 		return $cache;
@@ -989,6 +1011,21 @@ class Redirect_Store {
 		self::$deferred = true;
 		self::$dirty    = false;
 		self::$marked   = 0;
+		self::$token    = '';
+	}
+
+	/**
+	 * The stored cache as the database holds it now: a long request (an import over WP-CLI) would otherwise
+	 * read the copy it loaded at its start and drop the marks other runs set since (#220).
+	 *
+	 * @return mixed
+	 */
+	private static function stored() {
+		if ( ! wp_using_ext_object_cache() ) {
+			wp_cache_delete( 'alloptions', 'options' );
+			wp_cache_delete( self::CACHE, 'options' );
+		}
+		return get_option( self::CACHE, null );
 	}
 
 	/**
@@ -998,9 +1035,13 @@ class Redirect_Store {
 	public static function resume(): void {
 		self::$deferred = false;
 		$cache          = get_option( self::CACHE, null );
-		if ( self::$dirty || ( is_array( $cache ) && isset( $cache['stale'] ) ) ) {
+		$token          = self::$token;
+		self::$token    = '';
+		if ( self::$dirty || ( is_array( $cache ) && ! empty( $cache['stale'] ) ) ) {
 			self::$dirty = false;
-			self::changed();
+			self::rebuild( $token );
+			/** This action is documented in src/class-redirect-store.php */
+			do_action( 'fair_redirect_redirects_changed' );
 		}
 	}
 
@@ -1016,16 +1057,21 @@ class Redirect_Store {
 
 	/**
 	 * Marks the cache stale before a deferred run relies on resume() (#220). While marked, Matcher::find()
-	 * asks the table for exact redirects, and cache() rebuilds a mark older than STALE_AFTER. A missing cache
-	 * needs no mark: the next read builds it.
+	 * asks the table for exact redirects, and cache() rebuilds a mark older than STALE_AFTER. Each run has its
+	 * own mark, so another run's resume() leaves it; a missing cache is built first, so it carries the mark.
 	 */
 	private static function mark_stale(): void {
-		self::$marked = time();
-		$cache        = get_option( self::CACHE, null );
-		if ( is_array( $cache ) ) {
-			$cache['stale'] = self::$marked;
-			update_option( self::CACHE, $cache );
+		if ( '' === self::$token ) {
+			self::$token = wp_generate_password( 12, false );
 		}
+		self::$marked = time();
+		$cache        = self::stored();
+		if ( ! is_array( $cache ) || self::CACHE_VERSION !== ( $cache['v'] ?? 0 ) ) {
+			$cache = self::rebuild();
+		}
+		$cache['stale']                 = array_filter( (array) ( $cache['stale'] ?? array() ), 'is_int' );
+		$cache['stale'][ self::$token ] = self::$marked;
+		update_option( self::CACHE, $cache );
 		if ( ! self::$shutdown ) {
 			self::$shutdown = true;
 			register_shutdown_function( array( self::class, 'shutdown' ) );
