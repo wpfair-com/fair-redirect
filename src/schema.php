@@ -139,6 +139,45 @@ function fair_redirect_tables(): array {
 	);
 }
 
+// Deleting a site of a network drops its tables (wpfair-com/boilerplate#194). WordPress drops only the tables it
+// knows; it calls this filter switched to the site, so the list carries that site's prefix. The referrer table
+// that schema version 10 replaced goes too: a site that never ran that migration still has it. Its options and
+// cron events go with its options table.
+add_filter(
+	'wpmu_drop_tables',
+	static function ( array $tables ): array {
+		global $wpdb;
+		return array_merge( $tables, array_values( fair_redirect_tables() ), array( $wpdb->prefix . 'fair_redirect_referrers' ) );
+	}
+);
+
+/**
+ * Runs a step on the current site, or on every site of the current network when `$network_wide` is set on
+ * multisite: a network-wide deactivation reaches every site only this way (wpfair-com/boilerplate#194). Other
+ * networks of the same installation keep the plugin active and are left alone; uninstall.php cleans the sites
+ * of every network.
+ *
+ * @param bool            $network_wide Whether to run on every site, as WordPress passes it to (de)activation hooks.
+ * @param callable():void $step         What to do on one site.
+ */
+function fair_redirect_each_site( bool $network_wide, callable $step ): void {
+	if ( ! is_multisite() || ! $network_wide ) {
+		$step();
+		return;
+	}
+	foreach ( get_sites(
+		array(
+			'fields'     => 'ids',
+			'number'     => 0,
+			'network_id' => get_current_network_id(),
+		)
+	) as $site_id ) {
+		switch_to_blog( (int) $site_id );
+		$step();
+		restore_current_blog();
+	}
+}
+
 /**
  * Schema version 1: the four tables. dbDelta() wants two spaces after PRIMARY KEY and one key per line.
  *
@@ -376,6 +415,8 @@ function fair_redirect_migrations(): array {
 		11 => 'fair_redirect_create_tables',
 		// The options every request reads exist and are autoloaded, so reading them costs no query (#195).
 		12 => 'fair_redirect_add_options',
+		// The mark of deferred redirect writes, read on every page view (#220).
+		13 => 'fair_redirect_add_options',
 	);
 }
 
@@ -385,6 +426,7 @@ function fair_redirect_migrations(): array {
  */
 function fair_redirect_add_options(): void {
 	add_option( 'fair_redirect_settings', fair_redirect_settings_defaults(), '', true );
+	add_option( Fair\Redirect\Redirect_Store::STALE, 0, '', true );
 	if ( false === get_option( Fair\Redirect\Trace::OPTION ) ) {
 		Fair\Redirect\Trace::off();
 	}

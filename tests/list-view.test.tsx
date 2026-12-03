@@ -168,6 +168,21 @@ test( 'rows that are gone leave the controlled selection', () => {
 	expect( changes.at( -1 ) ).toEqual( [] );
 } );
 
+// DataViews (usePageClamp, in @wordpress/dataviews 21.0.0) moves the view back through onChangeView; this
+// guards that ListView keeps passing that change on (#197).
+test( 'deleting the last row of the last page shows the page before, not the empty state (#197)', () => {
+	const { rerender } = render(
+		<ListView< Row > items={ ROWS } { ...props } />
+	);
+	fireEvent.click( screen.getByRole( 'button', { name: 'Next page' } ) );
+	fireEvent.click( screen.getByRole( 'button', { name: 'Next page' } ) );
+	expect( screen.getByText( 'Row 21' ) ).toBeTruthy();
+	// Page 3 held rows 21 to 25; all of them are gone.
+	rerender( <ListView< Row > items={ ROWS.slice( 0, 20 ) } { ...props } /> );
+	expect( screen.queryByText( 'No items yet' ) ).toBeNull();
+	expect( screen.getByText( 'Row 20' ) ).toBeTruthy();
+} );
+
 test( 'rows hidden only by the default view show the empty state, not "No items match"', () => {
 	render(
 		<ListView< Row >
@@ -383,7 +398,9 @@ test( 'the demo never reuses a deleted id: duplicate, delete the copy, duplicate
 		fireEvent.click(
 			within( screen.getByText( title ).closest( 'tr' )! ).getByRole(
 				'button',
-				{ name: 'Actions' }
+				{
+					name: 'Actions',
+				}
 			)
 		);
 		fireEvent.click(
@@ -430,4 +447,341 @@ test( 'in the demo a title opens the drawer and a page gets the icon to open it 
 			} ) as HTMLInputElement
 		 ).value
 	).toBe( 'Item 2' );
+} );
+
+// A table "wider than its card": jsdom has no layout, so each column counts 100 px in a card of 350 px.
+const narrowCard = () => {
+	const box = ( element: HTMLElement ) =>
+		element.classList.contains( 'dataviews-layout__container' );
+	Object.defineProperties( HTMLElement.prototype, {
+		scrollWidth: {
+			configurable: true,
+			get() {
+				return box( this )
+					? this.querySelectorAll( 'thead th' ).length * 100
+					: 0;
+			},
+		},
+		clientWidth: {
+			configurable: true,
+			get() {
+				return box( this ) ? 350 : 0;
+			},
+		},
+	} );
+	return () => {
+		// Back to jsdom's own getters on Element.prototype.
+		delete ( HTMLElement.prototype as { scrollWidth?: number } )
+			.scrollWidth;
+		delete ( HTMLElement.prototype as { clientWidth?: number } )
+			.clientWidth;
+	};
+};
+
+type Wide = {
+	id: number;
+	title: string;
+	status: string;
+	path: string;
+	created: string;
+};
+const WIDE: Wide[] = [
+	{
+		id: 1,
+		title: 'First',
+		status: 'open',
+		path: '/old-page',
+		created: '1.11.',
+	},
+	{
+		id: 2,
+		title: 'Second',
+		status: 'done',
+		path: '/new-page',
+		created: '2.11.',
+	},
+];
+const WIDE_FIELDS: Field< Wide >[] = [
+	{ id: 'title', label: 'Title', type: 'text', enableHiding: false },
+	{
+		id: 'status',
+		label: 'Status',
+		type: 'text',
+		elements: [
+			{ value: 'open', label: 'Open' },
+			{ value: 'done', label: 'Done' },
+		],
+		filterBy: { operators: [ 'isAny' ] },
+	},
+	{ id: 'path', label: 'Path', type: 'text' },
+	{ id: 'created', label: 'Created', type: 'text' },
+];
+const WIDE_VIEW: View = {
+	type: 'table',
+	titleField: 'title',
+	fields: [ 'status', 'path', 'created' ],
+	page: 1,
+	perPage: 10,
+	filters: [],
+};
+// The view options' toggle of a field, not the column header button of the same name.
+const option = async ( name: string ) =>
+	( await screen.findAllByRole( 'button', { name } ) ).find(
+		( button ) => ! button.closest( 'thead' )
+	)!;
+const headers = () =>
+	[ ...document.querySelectorAll( 'thead th' ) ].map(
+		( th ) => th.textContent
+	);
+
+test( 'a table wider than its card hides the optional columns, the first first, and the user can show one again (#194)', async () => {
+	const restore = narrowCard();
+	try {
+		render(
+			<ListView< Wide >
+				items={ WIDE }
+				fields={ WIDE_FIELDS }
+				defaultView={ WIDE_VIEW }
+				getItemId={ ( row ) => String( row.id ) }
+				emptyActionLabel="Create item"
+				onEmptyAction={ () => {} }
+				hideWhenNarrow={ [ 'created', 'path' ] }
+			/>
+		);
+		// 4 columns need 400 px: Created goes, Path fits; title and status always stay.
+		expect( headers() ).toEqual( [ 'Title', 'Status', 'Path' ] );
+		// The view options still list Created; showing it hides the next optional column instead.
+		fireEvent.click(
+			screen.getByRole( 'button', { name: 'View options' } )
+		);
+		fireEvent.click(
+			await screen.findByRole( 'button', { name: 'Created' } )
+		);
+		await waitFor( () =>
+			expect( headers() ).toEqual( [ 'Title', 'Status', 'Created' ] )
+		);
+	} finally {
+		restore();
+	}
+} );
+
+test( 'without hideWhenNarrow every column stays, however narrow the card', () => {
+	const restore = narrowCard();
+	try {
+		render(
+			<ListView< Wide >
+				items={ WIDE }
+				fields={ WIDE_FIELDS }
+				defaultView={ WIDE_VIEW }
+				getItemId={ ( row ) => String( row.id ) }
+				emptyActionLabel="Create item"
+				onEmptyAction={ () => {} }
+			/>
+		);
+		expect( headers() ).toEqual( [ 'Title', 'Status', 'Path', 'Created' ] );
+	} finally {
+		restore();
+	}
+} );
+
+test( 'a default filter shows as a filter chip the user can reset, not only as a count on the filter button (#194)', async () => {
+	render(
+		<ListView< Wide >
+			items={ WIDE }
+			fields={ WIDE_FIELDS }
+			defaultView={ {
+				...WIDE_VIEW,
+				filters: [
+					{ field: 'status', operator: 'isAny', value: [ 'open' ] },
+				],
+			} }
+			getItemId={ ( row ) => String( row.id ) }
+			emptyActionLabel="Create item"
+			onEmptyAction={ () => {} }
+		/>
+	);
+	expect( screen.queryByText( 'Second' ) ).toBeNull();
+	const chip = document.querySelector( '.dataviews-filters__summary-chip' );
+	expect( chip?.textContent ).toContain( 'Status' );
+	expect( chip?.textContent ).toContain( 'Open' );
+	fireEvent.click(
+		within( chip!.parentElement! ).getByRole( 'button', { name: 'Reset' } )
+	);
+	expect( await screen.findByText( 'Second' ) ).toBeTruthy();
+} );
+
+test( 'hiding a column by hand brings back an optional one that fits again; other layouts show every field (#194)', async () => {
+	const restore = narrowCard();
+	try {
+		render(
+			<ListView< Wide >
+				items={ WIDE }
+				fields={ WIDE_FIELDS }
+				defaultView={ WIDE_VIEW }
+				getItemId={ ( row ) => String( row.id ) }
+				emptyActionLabel="Create item"
+				onEmptyAction={ () => {} }
+				hideWhenNarrow={ [ 'created', 'path' ] }
+			/>
+		);
+		expect( headers() ).toEqual( [ 'Title', 'Status', 'Path' ] );
+		fireEvent.click(
+			screen.getByRole( 'button', { name: 'View options' } )
+		);
+		fireEvent.click( await option( 'Path' ) );
+		await waitFor( () =>
+			expect( headers() ).toEqual( [ 'Title', 'Status', 'Created' ] )
+		);
+		// Path back on: the table is too wide again and Created, the first optional column, goes again.
+		fireEvent.click( await option( 'Path' ) );
+		await waitFor( () =>
+			expect( headers() ).toEqual( [ 'Title', 'Status', 'Path' ] )
+		);
+		// The list layout has no columns: every field shows.
+		fireEvent.click( screen.getByRole( 'button', { name: 'Layout' } ) );
+		fireEvent.click(
+			await screen.findByRole( 'menuitemradio', { name: 'List' } )
+		);
+		await waitFor( () =>
+			expect( screen.getAllByText( '1.11.' ).length ).toBeGreaterThan( 0 )
+		);
+		expect( screen.getAllByText( '/old-page' ).length ).toBeGreaterThan(
+			0
+		);
+	} finally {
+		restore();
+	}
+} );
+
+// A screen below 600 px that widen() turns into a wide one, as `usePhone` reads it.
+function phoneScreen() {
+	const own = window.matchMedia;
+	const listeners = new Set< () => void >();
+	let phone = true;
+	window.matchMedia = ( query: string ) =>
+		( {
+			get matches() {
+				return phone && query === '(max-width: 599px)';
+			},
+			media: query,
+			addEventListener: ( _: string, listener: () => void ) =>
+				listeners.add( listener ),
+			removeEventListener: ( _: string, listener: () => void ) =>
+				listeners.delete( listener ),
+		} ) as unknown as MediaQueryList;
+	return {
+		widen: () =>
+			act( () => {
+				phone = false;
+				listeners.forEach( ( listener ) => listener() );
+			} ),
+		restore: () => {
+			window.matchMedia = own;
+		},
+	};
+}
+
+test( 'below 600 px the table becomes the list layout with every field and the row actions; wider it is a table again (#203)', async () => {
+	const screenSize = phoneScreen();
+	try {
+		render(
+			<ListView< Wide >
+				items={ WIDE }
+				fields={ WIDE_FIELDS }
+				defaultView={ WIDE_VIEW }
+				getItemId={ ( row ) => String( row.id ) }
+				emptyActionLabel="Create item"
+				onEmptyAction={ () => {} }
+				hideWhenNarrow={ [ 'created', 'path' ] }
+				actions={ [
+					{
+						id: 'delete',
+						label: 'Delete',
+						supportsBulk: true,
+						callback: () => {},
+					},
+				] }
+			/>
+		);
+		expect( document.querySelector( 'table' ) ).toBeNull();
+		expect(
+			document.querySelector( '.dataviews-view-list' )
+		).not.toBeNull();
+		// Title, status and the optional fields stacked, the actions menu per row, no checkboxes.
+		expect( screen.getByText( 'First' ) ).toBeTruthy();
+		expect( screen.getByText( '/old-page' ) ).toBeTruthy();
+		expect( screen.getByText( '1.11.' ) ).toBeTruthy();
+		expect(
+			screen.getAllByRole( 'button', { name: 'Actions' } )
+		).toHaveLength( 2 );
+		expect( screen.queryByRole( 'checkbox' ) ).toBeNull();
+		// The view options offer no table that would not fit.
+		expect( screen.queryByRole( 'button', { name: 'Layout' } ) ).toBeNull();
+		// A change in the view options stays when the screen gets wide: the table without Path.
+		fireEvent.click(
+			screen.getByRole( 'button', { name: 'View options' } )
+		);
+		fireEvent.click( await option( 'Path' ) );
+		await waitFor( () =>
+			expect( screen.queryByText( '/old-page' ) ).toBeNull()
+		);
+		// Back to the table, its checkboxes for the bulk action included.
+		screenSize.widen();
+		await waitFor( () =>
+			expect( headers() ).toEqual( [
+				'',
+				'Title',
+				'Status',
+				'Created',
+				'Actions',
+			] )
+		);
+	} finally {
+		screenSize.restore();
+	}
+} );
+
+test( 'on phones a list with a controlled selection or without a title field stays a table (#203)', () => {
+	const screenSize = phoneScreen();
+	try {
+		const { unmount } = render(
+			<ListView< Wide >
+				items={ WIDE }
+				fields={ WIDE_FIELDS }
+				defaultView={ WIDE_VIEW }
+				getItemId={ ( row ) => String( row.id ) }
+				emptyActionLabel="Create item"
+				onEmptyAction={ () => {} }
+				selection={ [] }
+				onChangeSelection={ () => {} }
+				actions={ [
+					{
+						id: 'pick',
+						label: 'Pick',
+						supportsBulk: true,
+						callback: () => {},
+					},
+				] }
+			/>
+		);
+		expect( document.querySelector( 'table' ) ).not.toBeNull();
+		unmount();
+		render(
+			<ListView< Wide >
+				items={ WIDE }
+				fields={ WIDE_FIELDS }
+				defaultView={ {
+					...WIDE_VIEW,
+					titleField: undefined,
+					fields: [ 'title', 'status' ],
+				} }
+				getItemId={ ( row ) => String( row.id ) }
+				emptyActionLabel="Create item"
+				onEmptyAction={ () => {} }
+			/>
+		);
+		expect( document.querySelector( 'table' ) ).not.toBeNull();
+	} finally {
+		screenSize.restore();
+	}
 } );

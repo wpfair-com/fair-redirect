@@ -20,9 +20,11 @@ import { shortUrl } from '../routes/main/trace';
 import { ServerExport } from '../routes/main/server-export';
 import type { BrokenLink, Redirect } from '../routes/main/api';
 import { editUrl } from '../routes/main/links';
-import { originLabel } from '../routes/main/labels';
+import { csvRows, exampleLabel } from '../routes/main/import';
+import { codeLabel, originLabel, queryHelp } from '../routes/main/labels';
+import { skippedText } from '../routes/main/diagnose';
 import { DayChart, fillDays } from '../routes/main/stats';
-import { filterNextList } from '../routes/main/redirects';
+import { filterNextList, limitsNote } from '../routes/main/redirects';
 import { DEFAULTS, toStored } from '../routes/main/settings';
 import type { StoredSettings } from '../routes/main/settings';
 
@@ -104,6 +106,8 @@ let onlyRedirectLinks = false;
 let protectedLink = false;
 // File import (#112): the second batch fails once; the runs the import batches sent.
 let failSecondBatch = false;
+// The list of earlier file imports fails once, as on a dropped connection (#183).
+let failRuns = false;
 let runsSent: string[] = [];
 // /wp/v2/settings answers 403, as for a user without manage_options.
 let settingsDenied = false;
@@ -150,19 +154,37 @@ const handler = async ( options: APIFetchOptions ) => {
 		return { fair_redirect_settings: stored };
 	}
 	if ( path.startsWith( '/fair-redirect/v1/overview' ) ) {
+		// Without redirects the site is new: nothing fixed, nothing counted (#206).
+		const fresh = ! redirects.length;
 		return {
 			redirects: redirects.filter( ( r ) => r.kind === 'redirect' )
 				.length,
 			short: redirects.filter( ( r ) => r.kind === 'short' ).length,
 			disabled: 0,
-			errors: { open: 7, ignored: 0, fixed: 2 },
+			errors: { open: 7, ignored: 0, fixed: fresh ? 0 : 2 },
 			stats: {
-				hits: 1234,
-				mobile: 600,
-				bots: 100,
-				short: 99,
-				days: [],
-				top: [ { id: 1, source: '/old', hits: 1234 } ],
+				hits: fresh ? 0 : 1234,
+				mobile: fresh ? 0 : 600,
+				bots: fresh ? 0 : 100,
+				short: fresh ? 0 : 99,
+				// One hit yesterday and the rest today, so the chart has a singular and a plural day (#206).
+				days: fresh
+					? []
+					: [
+							{
+								day: utcDay( -1 ),
+								hits: 1,
+								mobile: 0,
+								bots: 0,
+							},
+							{
+								day: utcDay( 0 ),
+								hits: 1233,
+								mobile: 600,
+								bots: 100,
+							},
+						],
+				top: fresh ? [] : [ { id: 1, source: '/old', hits: 1234 } ],
 			},
 			links: { open: 3, scanned: true },
 			settings: { stats: true, log_404: true, check_links: false },
@@ -263,6 +285,40 @@ const handler = async ( options: APIFetchOptions ) => {
 	}
 	// The file import (#112): the first batch that imports answers with a run, Undo takes it.
 	if ( path.startsWith( '/fair-redirect/v1/import/file' ) ) {
+		// The latest file imports that still have rows (#183).
+		if ( ! method || method === 'GET' ) {
+			if ( failRuns ) {
+				failRuns = false;
+				throw {
+					code: 'fetch_error',
+					message: 'You are probably offline.',
+				};
+			}
+			const runs = [
+				...new Set(
+					redirects
+						.filter( ( r ) =>
+							r.origin.startsWith( 'import-file:' )
+						)
+						.map( ( r ) => r.origin.slice( 12 ) )
+				),
+			];
+			return {
+				runs: runs.map( ( run ) => ( {
+					run,
+					redirect: redirects.filter(
+						( r ) =>
+							r.origin === `import-file:${ run }` &&
+							r.kind === 'redirect'
+					).length,
+					short: redirects.filter(
+						( r ) =>
+							r.origin === `import-file:${ run }` &&
+							r.kind === 'short'
+					).length,
+				} ) ),
+			};
+		}
 		if ( method === 'DELETE' ) {
 			redirects = redirects.filter(
 				( r ) => ! r.origin.startsWith( 'import-file:' )
@@ -594,6 +650,45 @@ const handler = async ( options: APIFetchOptions ) => {
 	if ( path.startsWith( '/fair-redirect/v1/404s?' ) ) {
 		return errorEntries;
 	}
+	if ( path === '/fair-redirect/v1/links/batch' ) {
+		const { action, ids } = options.data as {
+			action: string;
+			ids: number[];
+		};
+		// Redirect creates one redirect and closes one 404 log entry (#223). Ignore changes every link to the
+		// URL: it is in 3 posts.
+		if ( action === 'redirect' ) {
+			return { changed: 1, created: [ 77 ], fixed: [ 31 ], errors: [] };
+		}
+		return { changed: action === 'ignore' ? 3 : ids.length, remaining: [] };
+	}
+	if ( path.startsWith( '/fair-redirect/v1/test' ) ) {
+		// A redirect that exists but is turned off, and a short link that ended (#223).
+		return {
+			steps: [],
+			final: 'http://example.org/summer-sale',
+			result: 'none',
+			exists: false,
+			skipped: [
+				{
+					id: 4,
+					source: '/summer-sale',
+					kind: 'redirect',
+					reason: 'off',
+					date: '',
+					max_hits: 0,
+				},
+				{
+					id: 5,
+					source: '/go/sale',
+					kind: 'short',
+					reason: 'limit',
+					date: '',
+					max_hits: 100,
+				},
+			],
+		};
+	}
 	if ( path === '/fair-redirect/v1/links/scan' ) {
 		linkSteps++;
 		// The first step reads the content, the second checks and ends.
@@ -693,6 +788,13 @@ const snackbars = () =>
 		.getNotices()
 		.map( ( notice ) => notice.content );
 
+/** Y-m-d of today plus `offset` days in UTC, as the statistics store days. */
+function utcDay( offset: number ) {
+	const date = new Date();
+	date.setUTCDate( date.getUTCDate() + offset );
+	return date.toISOString().slice( 0, 10 );
+}
+
 const open = ( tab: string ) => {
 	window.history.replaceState( null, '', `${ ADMIN_URL }&tab=${ tab }` );
 	render( <Main /> );
@@ -734,11 +836,17 @@ beforeEach( () => {
 	linkSteps = 0;
 	onlyRedirectLinks = false;
 	failSecondBatch = false;
+	failRuns = false;
 	runsSent = [];
 	protectedLink = false;
 	systemInfoFails = false;
 	requested = [];
-	apiFetch.setFetchHandler( handler );
+	// `loadAll` asks with `parse: false` for the response itself, as apiFetch's fetch handler gives it.
+	apiFetch.setFetchHandler( async ( options ) =>
+		options.parse === false
+			? new Response( JSON.stringify( await handler( options ) ) )
+			: handler( options )
+	);
 } );
 afterEach( cleanup );
 
@@ -775,6 +883,91 @@ test( 'the overview shows the numbers of the site', async () => {
 	expect( new URL( window.location.href ).searchParams.get( 'tab' ) ).toBe(
 		'errors'
 	);
+} );
+
+test( 'the overview names hits and clicks together, without a space before the percent sign (#206)', async () => {
+	open( 'overview' );
+	expect(
+		( await screen.findAllByText( 'Hits and clicks per day' ) ).length
+	).toBeGreaterThan( 0 );
+	expect(
+		screen.getByText(
+			/^1[,.]234 hits and clicks in 30 days, 49% mobile, 8% bots, counted without IP addresses or cookies\.$/
+		)
+	).toBeTruthy();
+	// The chart under it says the same: legend, the tip of each day (singular and plural) and the table for screen readers.
+	expect(
+		screen.getByText( /^1[,.]234 hits and clicks in the last 30 days$/ )
+	).toBeTruthy();
+	expect( screen.getByText( '1 hit or click' ) ).toBeTruthy();
+	expect( screen.getByText( /^1[,.]233 hits and clicks$/ ) ).toBeTruthy();
+	const table = document.querySelector(
+		'.fair-chart table'
+	) as HTMLTableElement;
+	expect( table.caption?.textContent ).toBe( 'Hits and clicks per day' );
+	expect(
+		[ ...table.querySelectorAll( 'th' ) ].map( ( th ) => th.textContent )
+	).toEqual( [ 'Day', 'Hits and clicks', 'Bots' ] );
+	expect( screen.queryByText( /\bhits? in the last 30 days$/ ) ).toBeNull();
+	expect(
+		screen.getByText(
+			'The redirects and short links with the most hits and clicks.'
+		)
+	).toBeTruthy();
+	// Cards with something to say keep their line; the Short links card keeps "clicks".
+	expect( screen.getByText( 'All active' ) ).toBeTruthy();
+	expect( screen.getByText( '2 fixed' ) ).toBeTruthy();
+	expect( screen.getByText( '99 clicks in 30 days' ) ).toBeTruthy();
+} );
+
+test( 'on a new site the overview has one action, Create redirect, and no empty hint lines (#206)', async () => {
+	redirects = [];
+	open( 'overview' );
+	expect( await screen.findByText( 'No redirects yet.' ) ).toBeTruthy();
+	expect( screen.getByText( 'Create the first redirect.' ) ).toBeTruthy();
+	expect(
+		screen.queryByRole( 'button', { name: 'Import redirects' } )
+	).toBeNull();
+	// The value stays, a line that would say "0" or "All active" of nothing goes.
+	expect( screen.queryByText( 'All active' ) ).toBeNull();
+	expect( screen.queryByText( /fixed$/ ) ).toBeNull();
+	expect( screen.queryByText( /clicks? in 30 days$/ ) ).toBeNull();
+	expect( screen.getByText( 'The weekly scan is off' ) ).toBeTruthy();
+	fireEvent.click(
+		screen.getByRole( 'button', { name: 'Create redirect' } )
+	);
+	const url = new URL( window.location.href );
+	expect( url.searchParams.get( 'tab' ) ).toBe( 'redirects' );
+	expect( url.hash ).toBe( '#quick-add' );
+	const source = await screen.findByRole( 'textbox', { name: 'Source' } );
+	await waitFor( () =>
+		expect( source.ownerDocument.activeElement ).toBe( source )
+	);
+} );
+
+test( 'on phones a link to the quick add opens its form and focuses the first field (#206)', async () => {
+	const own = window.matchMedia;
+	window.matchMedia = ( query: string ) =>
+		( {
+			matches: query === '(max-width: 599px)',
+			media: query,
+			addEventListener: () => {},
+			removeEventListener: () => {},
+		} ) as unknown as MediaQueryList;
+	try {
+		window.history.replaceState(
+			null,
+			'',
+			`${ ADMIN_URL }&tab=redirects#quick-add`
+		);
+		render( <Main /> );
+		const source = await screen.findByRole( 'textbox', { name: 'Source' } );
+		await waitFor( () =>
+			expect( source.ownerDocument.activeElement ).toBe( source )
+		);
+	} finally {
+		window.matchMedia = own;
+	}
 } );
 
 test( 'the tools tab has one group per tool in a fixed order and lists them on the left', async () => {
@@ -833,6 +1026,61 @@ test( 'the tools tab has the trace, the check and the import', async () => {
 			screen.queryByText( /Tracing redirects, 30 minutes/ )
 		).toBeNull()
 	);
+} );
+
+test( 'on phones a tap on a traced request opens its details, in the list layout too', async () => {
+	const own = window.matchMedia;
+	window.matchMedia = ( query: string ) =>
+		( {
+			matches: query === '(max-width: 599px)',
+			media: query,
+			addEventListener: () => {},
+			removeEventListener: () => {},
+		} ) as unknown as MediaQueryList;
+	try {
+		open( 'tools' );
+		fireEvent.click(
+			await screen.findByRole( 'button', { name: 'Start trace' } )
+		);
+		expect( await screen.findByText( 'Some Plugin' ) ).toBeTruthy();
+		expect(
+			document.querySelector( '.fair-list .dataviews-view-list' )
+		).toBeTruthy();
+		expect( screen.queryByRole( 'dialog' ) ).toBeNull();
+		fireEvent.click( screen.getByRole( 'button', { name: /\/old$/ } ) );
+		const details = await screen.findByRole( 'dialog' );
+		expect( within( details ).getByText( 'Redirect' ) ).toBeTruthy();
+	} finally {
+		window.matchMedia = own;
+	}
+} );
+
+test( 'on phones the quick add of Short links is one button that opens the form (boilerplate #194)', async () => {
+	const own = window.matchMedia;
+	window.matchMedia = ( query: string ) =>
+		( {
+			matches: query === '(max-width: 599px)',
+			media: query,
+			addEventListener: () => {},
+			removeEventListener: () => {},
+		} ) as unknown as MediaQueryList;
+	try {
+		open( 'links' );
+		expect( await screen.findByText( '/go/partner' ) ).toBeTruthy();
+		expect( screen.queryByRole( 'textbox', { name: 'Name' } ) ).toBeNull();
+		const button = screen.getByRole( 'button', { name: 'Quick add' } );
+		expect( button.getAttribute( 'aria-expanded' ) ).toBe( 'false' );
+		fireEvent.click( button );
+		const name = screen.getByRole( 'textbox', { name: 'Name' } );
+		await waitFor( () =>
+			expect( name.ownerDocument.activeElement ).toBe( name )
+		);
+		expect(
+			screen.getByRole( 'textbox', { name: 'Target URL' } )
+		).toBeTruthy();
+	} finally {
+		window.matchMedia = own;
+	}
 } );
 
 test( 'the redirects tab lists redirects and adds one with the quick form', async () => {
@@ -1118,7 +1366,39 @@ test( 'settings: an invalid number blocks saving, a valid one is stored as a num
 	expect(
 		await screen.findAllByText( 'Enter a whole number from 1 to 3650.' )
 	).toBeTruthy();
+	// The save bar names the setting that holds Save back (boilerplate #194).
+	const bar = () =>
+		document.querySelector( '.fair-savebar [role="status"]' )?.textContent;
+	expect( bar() ).toBe(
+		'Fix “Keep entries for (days)” to save your changes.'
+	);
+	const save = screen.getByRole( 'button', { name: 'Save changes' } );
+	expect(
+		save.hasAttribute( 'disabled' ) ||
+			save.getAttribute( 'aria-disabled' ) === 'true'
+	).toBe( true );
+	// The first setting with an error in the order of the tab: the prefix comes before the statistics.
 	fireEvent.change( days, { target: { value: '90' } } );
+	fireEvent.change( screen.getByRole( 'textbox', { name: 'Prefix' } ), {
+		target: { value: 'Go Links' },
+	} );
+	fireEvent.change(
+		screen.getByRole( 'spinbutton', {
+			name: 'Keep statistics for (days)',
+		} ),
+		{ target: { value: '0' } }
+	);
+	expect( bar() ).toBe( 'Fix “Prefix” to save your changes.' );
+	fireEvent.change( screen.getByRole( 'textbox', { name: 'Prefix' } ), {
+		target: { value: stored.short_prefix },
+	} );
+	fireEvent.change(
+		screen.getByRole( 'spinbutton', {
+			name: 'Keep statistics for (days)',
+		} ),
+		{ target: { value: String( stored.stats_days ) } }
+	);
+	expect( bar() ).not.toMatch( /^Fix/ );
 	fireEvent.click( screen.getByRole( 'button', { name: 'Save changes' } ) );
 	await waitFor( () => expect( stored.log_days ).toBe( 90 ) );
 	expect( snackbars() ).toContain( 'Settings saved.' );
@@ -1690,7 +1970,7 @@ test( 'the broken links tab scans the content', async () => {
 	).toBeTruthy();
 	// The list opens on the broken links; one that passes a redirect waits under its filter (#110).
 	expect( screen.queryByText( 'Redirects (301)' ) ).toBeNull();
-	expect( screen.getByText( 'Internal' ) ).toBeTruthy();
+	expect( screen.getByText( 'This site' ) ).toBeTruthy();
 	// Where on the page: the text the visitor sees (#166).
 	expect( screen.getByText( 'Link text: our price list' ) ).toBeTruthy();
 	// The link and the post it is in both open the editor in a new tab, at the link (#120): the post as a
@@ -1818,6 +2098,175 @@ test( 'a broken link under /wp-content offers no Redirect, only the editor (#105
 	expect( screen.queryByRole( 'menuitem', { name: 'Redirect' } ) ).toBeNull();
 } );
 
+test( 'broken links: every action answers like the 404 log, Redirect and Ignore with Undo (#223)', async () => {
+	open( 'broken-links' );
+	await screen.findByText( 'No scan yet' );
+	fireEvent.click(
+		( await screen.findAllByRole( 'button', { name: 'Scan links' } ) )[ 0 ]
+	);
+	const menu = async ( name: string ) => {
+		const line = (
+			await screen.findByText( 'http://example.org/lost-page/' )
+		).closest( 'tr' )!;
+		fireEvent.click(
+			within( line ).getByRole( 'button', { name: 'Actions' } )
+		);
+		fireEvent.click( await screen.findByRole( 'menuitem', { name } ) );
+	};
+	const last = ( content: string ) =>
+		select( noticesStore )
+			.getNotices()
+			.filter( ( n ) => n.content === content )
+			.pop()!;
+	const batches = () =>
+		posts
+			.filter( ( p ) => p.path.startsWith( '/fair-redirect/v1/' ) )
+			.filter( ( p ) =>
+				[ 'links/batch', 'batch', '404s/batch' ].some(
+					( end ) =>
+						p.path === `/fair-redirect/v1/${ end }` ||
+						p.path === `/fair-redirect/v1/redirects/${ end }`
+				)
+			)
+			.map( ( p ) => ( { path: p.path, data: p.data } ) );
+
+	await menu( 'Check again' );
+	await waitFor( () =>
+		expect( snackbars() ).toContain( '1 link checked again.' )
+	);
+	// Nothing to undo after a check.
+	expect( last( '1 link checked again.' ).actions ).toEqual( [] );
+
+	// The selected link's URL is in 3 posts: the server ignores all 3 and the snackbar counts them.
+	await menu( 'Ignore' );
+	await waitFor( () =>
+		expect( snackbars() ).toContain( '3 links ignored.' )
+	);
+	const ignored = last( '3 links ignored.' );
+	expect( ignored.actions.map( ( a ) => a.label ) ).toEqual( [ 'Undo' ] );
+	await act( () =>
+		( ignored.actions[ 0 ].onClick as () => Promise< void > )()
+	);
+
+	await menu( 'Redirect' );
+	const drawer = await screen.findByRole( 'dialog' );
+	fireEvent.change(
+		within( drawer ).getByRole( 'textbox', { name: 'Target URL' } ),
+		{ target: { value: '/new-page' } }
+	);
+	fireEvent.click(
+		within( drawer ).getByRole( 'button', { name: 'Create redirect' } )
+	);
+	await waitFor( () =>
+		expect( snackbars() ).toContain( '1 redirect created.' )
+	);
+	const created = last( '1 redirect created.' );
+	expect( created.actions.map( ( a ) => a.label ) ).toEqual( [ 'Undo' ] );
+	await act( () =>
+		( created.actions[ 0 ].onClick as () => Promise< void > )()
+	);
+	// Undo deletes the redirect, opens the 404 entry it closed and checks the link again.
+	expect( batches().map( ( b ) => b.data ) ).toEqual( [
+		{ action: 'recheck', ids: [ 5 ] },
+		{ action: 'ignore', ids: [ 5 ] },
+		{ action: 'open', ids: [ 5 ] },
+		{
+			action: 'redirect',
+			ids: [ 5 ],
+			target: '/new-page',
+			target_id: 0,
+			anyway: false,
+		},
+		{ action: 'delete', ids: [ 77 ] },
+		{ action: 'open', ids: [ 31 ] },
+		{ action: 'recheck', ids: [ 5 ] },
+	] );
+} );
+
+test( 'deleting a 404 log entry says so (#223)', async () => {
+	errorEntries = [
+		{
+			id: 31,
+			url: '/menu',
+			full_url: 'http://example.org/menu',
+			hits: 4,
+			first_seen: '2026-11-20T10:00:00Z',
+			last_seen: '2026-11-25T10:00:00Z',
+			referrer: '',
+			agent: '',
+			status: 'open',
+			redirect_id: 0,
+			redirectable: true,
+		},
+	];
+	open( 'errors' );
+	const line = ( await screen.findByText( '/menu' ) ).closest( 'tr' )!;
+	fireEvent.click(
+		within( line ).getByRole( 'button', { name: 'Actions' } )
+	);
+	fireEvent.click(
+		await screen.findByRole( 'menuitem', { name: 'Delete' } )
+	);
+	fireEvent.click(
+		await screen.findByRole( 'button', { name: 'Delete entry' } )
+	);
+	await waitFor( () =>
+		expect( snackbars() ).toContain( '1 entry deleted.' )
+	);
+} );
+
+test( 'Test URL names a redirect that exists but did not answer, and why (#223)', async () => {
+	open( 'tools' );
+	fireEvent.change(
+		await screen.findByRole( 'textbox', { name: 'URL or path' } ),
+		{ target: { value: '/summer-sale' } }
+	);
+	fireEvent.click( screen.getByRole( 'button', { name: 'Test URL' } ) );
+	expect(
+		await screen.findByText(
+			/A redirect from \/summer-sale exists but did not answer\. It is turned off\./
+		)
+	).toBeTruthy();
+	expect(
+		screen.getByText(
+			/The short link \/go\/sale exists but did not answer\. It ended after 100 clicks\./
+		)
+	).toBeTruthy();
+	expect( screen.queryByText( /has no redirect for this URL/ ) ).toBeNull();
+} );
+
+test( 'the tester says why for every reason, in words of the kind (#223)', () => {
+	const item = {
+		id: 1,
+		source: '/menu',
+		kind: 'redirect' as const,
+		reason: 'off' as const,
+		date: '',
+		max_hits: 0,
+	};
+	expect( skippedText( { ...item, reason: 'page_exists' } ) ).toBe(
+		'A redirect from /menu exists but did not answer. It applies only when the page does not exist, and this page exists.'
+	);
+	expect( skippedText( { ...item, reason: 'condition' } ) ).toContain(
+		'Its conditions do not apply to this test'
+	);
+	expect( skippedText( { ...item, reason: 'limit', max_hits: 1 } ) ).toBe(
+		'A redirect from /menu exists but did not answer. It ended after 1 hit.'
+	);
+	expect(
+		skippedText( {
+			...item,
+			reason: 'ended',
+			date: '2026-11-30 10:00:00',
+		} )
+	).toMatch(
+		/^A redirect from \/menu exists but did not answer\. It ended on .*2026|26.*\.$/
+	);
+	expect( skippedText( { ...item, reason: 'target' } ) ).toContain(
+		'The post or page it leads to does not exist any more.'
+	);
+} );
+
 const CHANGES_HINT = /302 or 307 fit better/;
 
 test( 'a 301 with an end date suggests 302 or 307 in the drawer (#103)', async () => {
@@ -1871,16 +2320,27 @@ test( 'quick add offers https:// for a site address at its row and warns about a
 	expect( screen.queryByRole( 'alert' ) ).toBeNull();
 
 	fireEvent.change( target, { target: { value: 'Bananenbrot' } } );
+	const count = snackbars().length;
 	fireEvent.submit( form );
-	await waitFor( () =>
-		expect( snackbars() ).toContain(
-			'Saved, but /Bananenbrot does not exist on this site.'
-		)
-	);
-	// The warning is the result of this save, not "Created." (the store keeps notices of earlier tests).
-	expect( snackbars().at( -1 ) ).toBe(
+	// Created with Undo like every new redirect; the warning stays at the row with Edit (#223), since quick
+	// add has no "Post or page".
+	const warning = await screen.findByText(
 		'Saved, but /Bananenbrot does not exist on this site.'
 	);
+	expect( snackbars().slice( count ) ).toEqual( [ '1 redirect created.' ] );
+	const notice = select( noticesStore ).getNotices().at( -1 )!;
+	expect( notice.actions.map( ( a ) => a.label ) ).toEqual( [ 'Undo' ] );
+	fireEvent.click(
+		within(
+			warning.closest( '[class*="notice"], div' )!.parentElement!
+		).getAllByRole( 'button', { name: 'Edit' } )[ 0 ]
+	);
+	expect( await screen.findByText( 'Edit redirect' ) ).toBeTruthy();
+	expect(
+		screen.queryByText(
+			'Saved, but /Bananenbrot does not exist on this site.'
+		)
+	).toBeNull();
 } );
 
 test( 'a late quick-add error never overwrites a target edited meanwhile (#181)', async () => {
@@ -2166,6 +2626,35 @@ test( 'without manage_options the short link drawer uses the settings sent with 
 					.getAttribute( 'aria-checked' )
 			).toBe( 'false' )
 		);
+	} finally {
+		remove();
+	}
+} );
+
+test( 'users the page says may not read the settings cause no request that fails (boilerplate #194)', async () => {
+	const remove = embed( {
+		settings: { short_prefix: 'go', short_nofollow: false },
+		can_read_settings: false,
+	} );
+	requested = [];
+	try {
+		open( 'links' );
+		await screen.findByText( /\/go\/partner/ );
+		fireEvent.click(
+			screen.getAllByRole( 'button', { name: 'Create short link' } )[ 0 ]
+		);
+		await screen.findByRole( 'dialog' );
+		await waitFor( () =>
+			expect(
+				screen
+					.getByRole( 'switch', { name: 'Hide from search engines' } )
+					.getAttribute( 'aria-checked' )
+			).toBe( 'false' )
+		);
+		expect( screen.queryByRole( 'tab', { name: 'Settings' } ) ).toBeNull();
+		expect(
+			requested.filter( ( path ) => path.startsWith( '/wp/v2/settings' ) )
+		).toEqual( [] );
 	} finally {
 		remove();
 	}
@@ -2496,11 +2985,11 @@ test( 'a new short link offers Copy in its snackbar, copied like from the row me
 	} );
 	fireEvent.click( save[ save.length - 1 ] );
 	await waitFor( () =>
-		expect( snackbars() ).toContain( 'Short link created.' )
+		expect( snackbars() ).toContain( '1 short link created.' )
 	);
 	const notice = select( noticesStore )
 		.getNotices()
-		.filter( ( n ) => n.content === 'Short link created.' )
+		.filter( ( n ) => n.content === '1 short link created.' )
 		.pop()!;
 	// One action, Copy (design.md: one action per notice); it copies the full short URL.
 	expect( notice.actions.map( ( a ) => a.label ) ).toEqual( [ 'Copy' ] );
@@ -2587,11 +3076,10 @@ test( 'a regex redirect has no trailing slash switch and a hint without ^/ (#117
 	);
 	const drawer = await screen.findByRole( 'dialog' );
 	expect( drawer.textContent ).toContain( 'does not start with ^/' );
-	fireEvent.click(
-		within( drawer ).getByRole( 'switch', {
-			name: 'Show advanced options',
-		} )
-	);
+	// A regex opens with its options shown: the match type waits there (#224).
+	expect(
+		within( drawer ).getByRole( 'button', { name: 'Hide more options' } )
+	).toBeTruthy();
 	// The case switch is there, the slash switch is not.
 	expect(
 		within( drawer ).getByRole( 'switch', {
@@ -2613,7 +3101,7 @@ test( 'an exact redirect keeps its trailing slash switch and has no regex hint (
 	);
 	const exact = await screen.findByRole( 'dialog' );
 	fireEvent.click(
-		within( exact ).getByRole( 'switch', { name: 'Show advanced options' } )
+		within( exact ).getByRole( 'button', { name: 'Show more options' } )
 	);
 	expect(
 		within( exact ).getByRole( 'switch', {
@@ -2621,6 +3109,139 @@ test( 'an exact redirect keeps its trailing slash switch and has no regex hint (
 		} )
 	).toBeTruthy();
 	expect( exact.textContent ).not.toContain( 'does not start with ^/' );
+} );
+
+test( 'the drawer keeps the match type under more options and opens them for a duplicate (#224)', async () => {
+	redirects = [
+		row( {
+			id: 80,
+			source: '/dup',
+			target_type: 'post',
+			target: '',
+			target_id: 11,
+			target_title: 'About us',
+			conditions: [ { type: 'device', operator: 'is', value: 'mobile' } ],
+			ends_at: '2030-01-01T00:00:00Z',
+		} ),
+	];
+	open( 'redirects' );
+	const line = ( await screen.findByText( '/dup' ) ).closest( 'tr' )!;
+	// A post target reads as its title, not in the code font.
+	expect( within( line ).getByText( 'About us' ).className ).not.toContain(
+		'fair-code'
+	);
+	fireEvent.click(
+		within( line ).getByRole( 'button', { name: 'Actions' } )
+	);
+	fireEvent.click(
+		await screen.findByRole( 'menuitem', { name: 'Duplicate' } )
+	);
+	const drawer = await screen.findByRole( 'dialog' );
+	expect( drawer.textContent ).toContain( 'Redirects to: About us' );
+	expect( drawer.textContent ).not.toContain( '#11' );
+	// The copied condition and end date are in sight, with the match type.
+	expect(
+		within( drawer ).getByRole( 'button', { name: 'Hide more options' } )
+	).toBeTruthy();
+	expect(
+		within( drawer ).getByRole( 'combobox', { name: 'Match' } )
+	).toBeTruthy();
+} );
+
+test( 'a new redirect asks for the match type only under more options (#224)', async () => {
+	open( 'redirects' );
+	await screen.findByText( '/old' );
+	fireEvent.click(
+		(
+			await screen.findAllByRole( 'button', { name: 'Create redirect' } )
+		)[ 0 ]
+	);
+	const drawer = await screen.findByRole( 'dialog' );
+	expect(
+		within( drawer ).queryByRole( 'combobox', { name: 'Match' } )
+	).toBeNull();
+	fireEvent.click(
+		within( drawer ).getByRole( 'button', { name: 'Show more options' } )
+	);
+	expect(
+		within( drawer ).getByRole( 'combobox', { name: 'Match' } )
+	).toBeTruthy();
+} );
+
+test( 'an end before the start is marked at the date fields and not sent (#224)', async () => {
+	open( 'redirects' );
+	await screen.findByText( '/old' );
+	fireEvent.click(
+		(
+			await screen.findAllByRole( 'button', { name: 'Create redirect' } )
+		)[ 0 ]
+	);
+	const drawer = await screen.findByRole( 'dialog' );
+	fireEvent.change(
+		within( drawer ).getByRole( 'textbox', { name: 'Source' } ),
+		{ target: { value: '/sale' } }
+	);
+	fireEvent.change(
+		within( drawer ).getByRole( 'textbox', { name: 'Target URL' } ),
+		{ target: { value: '/shop' } }
+	);
+	fireEvent.click(
+		within( drawer ).getByRole( 'button', { name: 'Show more options' } )
+	);
+	const from = within( drawer ).getByLabelText( 'Active from' );
+	const until = within( drawer ).getByLabelText( 'Active until' );
+	fireEvent.change( from, { target: { value: '2030-02-01T10:00' } } );
+	fireEvent.change( until, { target: { value: '2030-01-01T10:00' } } );
+	expect( from.getAttribute( 'aria-invalid' ) ).toBe( 'true' );
+	expect( until.getAttribute( 'aria-invalid' ) ).toBe( 'true' );
+	expect( drawer.textContent ).toContain(
+		'The end date is before the start date. Change one of them.'
+	);
+	const before = posts.length;
+	const buttons = within( drawer ).getAllByRole( 'button', {
+		name: 'Create redirect',
+	} );
+	fireEvent.click( buttons[ buttons.length - 1 ] );
+	await waitFor( () =>
+		expect( until.ownerDocument.activeElement ).toBe( until )
+	);
+	expect( posts.length ).toBe( before );
+	// Fixed, the fields are no longer marked.
+	fireEvent.change( until, { target: { value: '2030-03-01T10:00' } } );
+	expect( until.getAttribute( 'aria-invalid' ) ).toBe( 'false' );
+} );
+
+test( 'the default status code in the settings describes the chosen code (#224)', async () => {
+	open( 'settings' );
+	const code = await screen.findByRole( 'combobox', { name: 'Status code' } );
+	const group = code.closest( '.fair-setting' ) as HTMLElement;
+	expect( group.textContent ).toContain( 'Search engines move the ranking.' );
+	fireEvent.click( code );
+	pick( await screen.findByRole( 'option', { name: /^302/ } ) );
+	await waitFor( () =>
+		expect( group.textContent ).toContain(
+			'Temporary. Search engines keep the old URL.'
+		)
+	);
+	expect( group.textContent ).not.toContain(
+		'Search engines move the ranking.'
+	);
+} );
+
+test( 'short links offer no export for the web server in their row menu (#224)', async () => {
+	open( 'links' );
+	const line = (
+		await screen.findAllByRole( 'button', { name: '/go/partner' } )
+	)[ 0 ].closest( 'tr' )!;
+	fireEvent.click(
+		within( line ).getByRole( 'button', { name: 'Actions' } )
+	);
+	expect(
+		await screen.findByRole( 'menuitem', { name: 'Copy link' } )
+	).toBeTruthy();
+	expect(
+		screen.queryByRole( 'menuitem', { name: 'Export for the web server' } )
+	).toBeNull();
 } );
 
 test( 'a chart without clicks says so instead of drawing a flat line (#117)', () => {
@@ -2915,6 +3536,11 @@ test( 'the tour shows once on the Overview and walks the four main functions and
 	// No step for Overview, Tools or Settings (#160).
 	const tour = await screen.findByRole( 'dialog', { name: 'Redirects' } );
 	expect( tour.textContent ).toContain( 'Step 1 of 5' );
+	// The four functions point at their card, so the step sits below the cards, not over them (#183).
+	expect(
+		document.querySelector( '.fair-stat-link[href*="tab=redirects"]' )
+			?.textContent
+	).toContain( 'Redirects' );
 	const titles = [
 		'404 errors',
 		'Broken links',
@@ -2997,4 +3623,183 @@ test( 'Statistics is a tab after Short links and shows short links or redirects 
 		screen.getByRole( 'tab', { name: 'Statistics', selected: true } )
 	).toBeTruthy();
 	expect( screen.getByRole( 'tab', { name: 'Overview' } ) ).toBeTruthy();
+} );
+
+test( 'a row names its conditions and schedule under the source (#183)', () => {
+	const now = Date.parse( '2026-12-01T12:00:00Z' );
+	const base = {
+		conditions: [],
+		starts_at: null,
+		ends_at: null,
+		max_hits: 0,
+		hits: 0,
+	};
+	expect( limitsNote( base, false, now ) ).toBe( '' );
+	// "Only when the page does not exist" of automatic redirects is no news.
+	expect(
+		limitsNote(
+			{
+				...base,
+				conditions: [
+					{ type: 'not_found', operator: 'is', value: 'yes' },
+				],
+			},
+			false,
+			now
+		)
+	).toBe( '' );
+	expect(
+		limitsNote(
+			{
+				...base,
+				conditions: [
+					{ type: 'device', operator: 'is', value: 'mobile' },
+					{ type: 'not_found', operator: 'is', value: 'yes' },
+				],
+				starts_at: '2026-12-10 00:00:00',
+				max_hits: 1000,
+			},
+			false,
+			now
+		)
+	).toMatch( /^1 condition · Starts .+ · Ends after 1,000 hits$/ );
+	expect( limitsNote( { ...base, max_hits: 5 }, true, now ) ).toBe(
+		'Ends after 5 clicks'
+	);
+	// A reached end is the Status column's Ended badge, not a line here.
+	expect(
+		limitsNote( { ...base, ends_at: '2026-11-01 00:00:00' }, false, now )
+	).toBe( '' );
+} );
+
+test( 'status codes and the query string are explained in plain words (#183)', async () => {
+	// One name per code, the same in the list, the dropdowns, the filter and the tester (#223).
+	expect( codeLabel( 301 ) ).toBe( '301 Permanent' );
+	expect( codeLabel( 302 ) ).toBe( '302 Temporary' );
+	expect( codeLabel( 307 ) ).toBe( '307 Temporary' );
+	expect( codeLabel( 308 ) ).toBe( '308 Permanent' );
+	expect( codeLabel( 410 ) ).toBe( '410 Gone' );
+	// A code Fair Redirect does not send, such as another plugin's in the trace, stays a number.
+	expect( codeLabel( 300 ) ).toBe( '300' );
+	expect( queryHelp( 'ignore' ) ).toBe(
+		'The query string is the part of a URL after the ?, such as ?ref=news. Ignore the query string and drop it.'
+	);
+	redirects = [
+		row( {
+			id: 80,
+			source: '/scheduled',
+			status_code: 307,
+			conditions: [ { type: 'device', operator: 'is', value: 'mobile' } ],
+		} ),
+	];
+	open( 'redirects' );
+	expect( await screen.findByText( '307 Temporary' ) ).toBeTruthy();
+	expect( screen.getByText( '1 condition' ) ).toBeTruthy();
+	// The drawer opens its further options by itself when the redirect has values there; the button says so.
+	fireEvent.click(
+		( await screen.findAllByRole( 'button', { name: '/scheduled' } ) )[ 0 ]
+	);
+	const drawer = await screen.findByRole( 'dialog' );
+	const toggle = within( drawer ).getByRole( 'button', {
+		name: 'Hide more options',
+	} );
+	expect( toggle.getAttribute( 'aria-expanded' ) ).toBe( 'true' );
+	// The match type names itself: "Exact URL", not "Exact" (#183).
+	expect( drawer.textContent ).toContain( 'Exact URL' );
+} );
+
+test( 'earlier file imports that cannot be loaded say so with Retry (#183)', async () => {
+	redirects = [
+		row( {
+			id: 62,
+			source: '/from-before',
+			origin: 'import-file:20261111102000-ab12',
+		} ),
+	];
+	failRuns = true;
+	try {
+		open( 'tools' );
+		expect(
+			await screen.findByText(
+				'The earlier file imports could not be loaded.'
+			)
+		).toBeTruthy();
+		expect( screen.getByText( 'You are probably offline.' ) ).toBeTruthy();
+		expect( screen.queryByText( 'Earlier file imports' ) ).toBeNull();
+		fireEvent.click( screen.getByRole( 'button', { name: 'Try again' } ) );
+		expect(
+			await screen.findByText( 'Earlier file imports' )
+		).toBeTruthy();
+		expect(
+			screen.queryByText(
+				'The earlier file imports could not be loaded.'
+			)
+		).toBeNull();
+	} finally {
+		failRuns = false;
+	}
+} );
+
+test( 'an earlier file import keeps Undo import after a reload (#183)', async () => {
+	redirects = [
+		row( {} ),
+		row( {
+			id: 61,
+			source: '/from-yesterday',
+			origin: 'import-file:20261111102000-ab12',
+		} ),
+	];
+	open( 'tools' );
+	await screen.findByText( 'Earlier file imports' );
+	expect( screen.getByText( '1 redirect' ) ).toBeTruthy();
+	fireEvent.click( screen.getByRole( 'button', { name: 'Undo import' } ) );
+	const dialog = await screen.findByRole( 'alertdialog' );
+	expect( dialog.textContent ).toMatch(
+		/Undo the file import from 11\/11\/26.*\?/
+	);
+	fireEvent.click(
+		within( dialog ).getByRole( 'button', { name: 'Undo import' } )
+	);
+	await waitFor( () =>
+		expect(
+			posts.some(
+				( p ) =>
+					p.path ===
+					'/fair-redirect/v1/import/file?run=20261111102000-ab12'
+			)
+		).toBe( true )
+	);
+	// Undone: the list of earlier imports is empty again.
+	await waitFor( () =>
+		expect( screen.queryByText( 'Earlier file imports' ) ).toBeNull()
+	);
+} );
+
+test( 'skipped CSV rows name their row in the spreadsheet (#183)', () => {
+	const named = csvRows( 'source,target\n/a,/b\n,/c\n' );
+	expect( named.ok && named.rows.map( ( r ) => r._row ) ).toEqual( [
+		'2',
+		'3',
+	] );
+	// Without a header the first line is row 1.
+	const plain = csvRows( '/a,/b,301\n' );
+	expect( plain.ok && plain.rows[ 0 ]._row ).toBe( '1' );
+	// Blank lines are rows in a spreadsheet too, leading and between records; a quoted cell with line breaks
+	// is one row (Codex pass 1).
+	const gaps = csvRows(
+		'\nsource,target,note\r\n/a,/b,x\n\n   \n,/c,"two\nlines"\n/d,/e,\n'
+	);
+	expect( gaps.ok && gaps.rows.map( ( r ) => r._row ) ).toEqual( [
+		'3',
+		'6',
+		'7',
+	] );
+	expect( gaps.ok && gaps.rows[ 1 ].note ).toBe( 'two\nlines' );
+	expect( exampleLabel( { source: '/x', reason: 'r', row: 4 } ) ).toBe(
+		'Row 4: /x'
+	);
+	expect( exampleLabel( { source: '', reason: 'r', row: 3 } ) ).toBe(
+		'Row 3'
+	);
+	expect( exampleLabel( { source: '/x', reason: 'r' } ) ).toBe( '/x' );
 } );

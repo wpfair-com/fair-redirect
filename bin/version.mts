@@ -58,6 +58,29 @@ export function readVersions(
 	};
 }
 
+/** Heading (`<version> – <date>`) and list lines of the readme.txt changelog entry of `version`. */
+function changelogParts(
+	readme: string,
+	version: string
+): { heading: string; lines: string[] } | null {
+	const parts =
+		readme
+			.split( /^== Changelog ==$/m )[ 1 ]
+			?.split( /^== /m )[ 0 ]
+			.split( /^= (.+) =$/m ) ?? [];
+	const i = parts.findIndex(
+		( part, n ) => n % 2 === 1 && part.split( ' – ' )[ 0 ] === version
+	);
+	return i < 0
+		? null
+		: {
+				heading: parts[ i ],
+				lines: ( parts[ i + 1 ] ?? '' )
+					.split( '\n' )
+					.filter( ( line ) => /^[*-]\s/.test( line ) ),
+			};
+}
+
 /**
  * The list lines of the readme.txt changelog entry `= <version> – <date> =` (or `= <version> =`), without
  * the heading or the closing history link; `null` if missing or empty.
@@ -66,17 +89,21 @@ export function changelogEntry(
 	readme: string,
 	version: string
 ): string | null {
-	const section = readme
-		.split( /^== Changelog ==$/m )[ 1 ]
-		?.split( /^== /m )[ 0 ];
-	const entry = section
-		?.split( /^= (.+) =$/m )
-		.find(
-			( part, i, parts ) =>
-				i % 2 === 0 && parts[ i - 1 ]?.split( ' – ' )[ 0 ] === version
-		);
-	const lines = entry
-		?.split( '\n' )
-		.filter( ( line ) => /^[*-]\s/.test( line ) );
-	return lines?.join( '\n' ) || null;
+	return changelogParts( readme, version )?.lines.join( '\n' ) || null;
+}
+
+/**
+ * The two placeholders of the readme.txt template, `<YYYY-MM-DD>` and `<First version: …>`, still in the entry of
+ * `version`. Only these: a finished entry may name HTML tags (`<br>`).
+ */
+export function changelogPlaceholders(
+	readme: string,
+	version: string
+): string[] {
+	const entry = changelogParts( readme, version );
+	return entry
+		? ( [ entry.heading, ...entry.lines ]
+				.join( '\n' )
+				.match( /<YYYY-MM-DD>|<First version[^<>\n]*>/g ) ?? [] )
+		: [];
 }

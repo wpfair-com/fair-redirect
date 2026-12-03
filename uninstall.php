@@ -24,6 +24,7 @@ $fair_redirect_uninstall_site = static function (): void {
 	wp_clear_scheduled_hook( 'fair_redirect_link_scan' );
 	wp_clear_scheduled_hook( 'fair_redirect_link_scan_more' );
 	delete_option( 'fair_redirect_patterns' );
+	delete_option( 'fair_redirect_stale' );
 	delete_option( 'fair_redirect_onboarding' );
 	delete_option( 'fair_redirect_dismissed' );
 	delete_option( 'fair_redirect_db_version_lock' );

@@ -2,7 +2,7 @@
 /**
  * Import offer after activation (#38). On the Plugins screen only, for users who may manage redirects:
  * if another plugin's redirects are found, one notice says which and how many, with one action that
- * imports them. Nothing found, no notice. The detection runs once, on the first visit of the Plugins
+ * imports them; checking first is a link, and closing it with the X hides it for good (#223). Nothing found, no notice. The detection runs once, on the first visit of the Plugins
  * screen after activation, and is stored, so no other admin page pays for it (guideline 11).
  *
  * @package Fair\Redirect
@@ -94,6 +94,7 @@ class Onboarding {
 				'div'    => array( 'class' => true ),
 				'p'      => array(),
 				'strong' => array(),
+				'span'   => array( 'class' => true ),
 				'ul'     => array( 'class' => true ),
 				'li'     => array(),
 				'form'   => array(
@@ -142,7 +143,10 @@ class Onboarding {
 			}
 		}
 		$url  = admin_url( 'admin-post.php' );
-		$html = '<div class="notice notice-info"><p><strong>' . esc_html__( 'Fair Redirect found redirects of another plugin.', 'fair-redirect' ) . '</strong> '
+		$html = '<div class="notice notice-info is-dismissible"><form method="post" action="' . esc_url( $url ) . '">'
+			. '<input type="hidden" name="action" value="fair_redirect_onboarding" />'
+			. wp_nonce_field( 'fair_redirect_onboarding', '_wpnonce', true, false )
+			. '<p><strong>' . esc_html__( 'Fair Redirect found redirects of another plugin.', 'fair-redirect' ) . '</strong> '
 			. esc_html__( 'Import them here; the other plugin keeps its data, so you can compare first. Redirects that already exist are skipped.', 'fair-redirect' ) . '</p>'
 			. '<ul class="ul-disc">' . $items . '</ul>';
 		if ( $drops ) {
@@ -154,13 +158,17 @@ class Onboarding {
 				)
 			) . '</p>';
 		}
-		$html .= '<form method="post" action="' . esc_url( $url ) . '"><p>'
-			. '<input type="hidden" name="action" value="fair_redirect_onboarding" />'
-			. wp_nonce_field( 'fair_redirect_onboarding', '_wpnonce', true, false )
-			. '<button type="submit" class="button button-primary" name="do" value="import">' . esc_html__( 'Import redirects', 'fair-redirect' ) . '</button> '
-			. '<a class="button" href="' . esc_url( admin_url( 'admin.php?page=fair-redirect-wp-admin&tab=tools#import-from-plugins' ) ) . '">' . esc_html__( 'Check first', 'fair-redirect' ) . '</a> '
-			. '<button type="submit" class="button-link" name="do" value="dismiss">' . esc_html__( 'Not now', 'fair-redirect' ) . '</button>'
-			. '</p></form></div>';
+		// One action (design.md, #223): checking first is a link, and the X closes the notice for good. The X
+		// is a submit button with WordPress's own class, so it works without JavaScript and common.js adds no
+		// second one.
+		$html .= '<p><button type="submit" class="button button-primary" name="do" value="import">' . esc_html__( 'Import redirects', 'fair-redirect' ) . '</button></p>'
+			. '<p>' . sprintf(
+				/* translators: %s: link "Import from plugins" */
+				esc_html__( 'To check each redirect first, open %s on the Tools tab.', 'fair-redirect' ),
+				'<a href="' . esc_url( admin_url( 'admin.php?page=fair-redirect-wp-admin&tab=tools#import-from-plugins' ) ) . '">' . esc_html__( 'Import from plugins', 'fair-redirect' ) . '</a>'
+			) . ' ' . esc_html__( 'Once closed, this notice does not come back.', 'fair-redirect' ) . '</p>'
+			. '<button type="submit" class="notice-dismiss" name="do" value="dismiss"><span class="screen-reader-text">' . esc_html__( 'Close this notice for good', 'fair-redirect' ) . '</span></button>'
+			. '</form></div>';
 		return $html;
 	}
 
@@ -172,13 +180,23 @@ class Onboarding {
 	 */
 	public static function result_markup( array $result ): string {
 		$skipped = (int) ( $result['skipped'] ?? 0 );
-		$text    = sprintf(
-			/* translators: 1: imported, 2: already present */
-			__( 'Fair Redirect imported %1$s redirects; %2$s were already present. The other plugin\'s data was not changed.', 'fair-redirect' ),
-			number_format_i18n( (int) ( $result['created'] ?? 0 ) ),
-			number_format_i18n( (int) ( $result['exists'] ?? 0 ) )
+		$created = (int) ( $result['created'] ?? 0 );
+		$exists  = (int) ( $result['exists'] ?? 0 );
+		// One sentence each, so every count gets its plural form (#223).
+		$text = sprintf(
+			/* translators: %s: number of redirects */
+			_n( 'Fair Redirect imported %s redirect.', 'Fair Redirect imported %s redirects.', $created, 'fair-redirect' ),
+			number_format_i18n( $created )
 		);
-		$html = '<div class="notice notice-' . ( $skipped ? 'warning' : 'success' ) . ' is-dismissible"><p>' . esc_html( $text ) . '</p>';
+		if ( $exists ) {
+			$text .= ' ' . sprintf(
+				/* translators: %s: number of redirects */
+				_n( '%s redirect already existed and was skipped.', '%s redirects already existed and were skipped.', $exists, 'fair-redirect' ),
+				number_format_i18n( $exists )
+			);
+		}
+		$text .= ' ' . __( 'The other plugin\'s data was not changed.', 'fair-redirect' );
+		$html  = '<div class="notice notice-' . ( $skipped ? 'warning' : 'success' ) . ' is-dismissible"><p>' . esc_html( $text ) . '</p>';
 		if ( $skipped ) {
 			$html .= '<p>' . esc_html(
 				sprintf(

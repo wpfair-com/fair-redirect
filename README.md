@@ -24,7 +24,7 @@ One entry per URL with a counter, so a scan cannot fill your database. Bots and 
 
 ## Broken links
 
-A scan reads your posts, pages and menus, including ACF fields, ACF blocks and options pages, now or every week. It lists the links and images that end in an error with their link text or alt text, and the links within your site that pass a redirect. Fix a link with a redirect, or open the post: the block editor, the Classic Editor and Elementor mark the link. Links to other sites are checked only if you turn that on.
+A scan reads your posts, pages and menus, including ACF fields, ACF blocks and options pages, now or every week. It lists the links and images that end in an error with their link text or alt text, and the links within your site that pass a redirect. Fix a link with a redirect, or open the post: the block editor, the Classic Editor and Elementor mark the link.
 
 ## Short links and statistics
 
@@ -169,9 +169,9 @@ Local WordPress in Docker, tests, translations and releases: [docs/DEVELOPMENT.m
 
 ## Contributing
 
-Bug reports and ideas are welcome as [issues](https://github.com/wpfair-com/fair-redirect/issues). For a pull request, open an issue first, so we can agree on the approach. Commits follow [Conventional Commits](https://www.conventionalcommits.org/); a pull request needs green CI (coding standards, tests, Plugin Check).
+Bug reports and ideas are welcome as [issues](https://github.com/wpfair-com/fair-redirect/issues). For a pull request, open an issue first, so we can agree on the approach. Commits follow [Conventional Commits](https://www.conventionalcommits.org/); a pull request needs green CI (coding standards, tests, Plugin Check). Details in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Ask questions about using the plugin in its support forum on WordPress.org.
+Ask questions about using the plugin in its [support forum on WordPress.org](https://wordpress.org/support/plugin/fair-redirect/).
 
 ## Security
 

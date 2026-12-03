@@ -58,6 +58,7 @@ class Conditions {
 			'referrer'  => array(
 				'label'     => __( 'Referrer', 'fair-redirect' ),
 				'operators' => array( 'contains', 'not_contains' ),
+				'help'      => __( 'The address of the page the visitor came from. Enter a part of it, for example facebook.com.', 'fair-redirect' ),
 			),
 			'cookie'    => array(
 				'label'     => __( 'Cookie', 'fair-redirect' ),
@@ -66,6 +67,7 @@ class Conditions {
 			'agent'     => array(
 				'label'     => __( 'User agent', 'fair-redirect' ),
 				'operators' => array( 'contains', 'not_contains' ),
+				'help'      => __( 'The name the browser or bot sends with each visit. Enter a part of it, for example Firefox or Googlebot.', 'fair-redirect' ),
 			),
 			'country'   => array_filter(
 				array(

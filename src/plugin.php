@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/class-path.php';
 require_once __DIR__ . '/class-conditions.php';
+require_once __DIR__ . '/class-list-query.php';
 require_once __DIR__ . '/class-redirect-store.php';
 require_once __DIR__ . '/class-matcher.php';
 require_once __DIR__ . '/class-rotation.php';
@@ -56,12 +57,20 @@ add_action(
 );
 
 /**
- * Deactivation stops the scheduled events; after a reactivation the `init` hooks plan them again.
+ * Deactivation stops the scheduled events, on every site of the current network when the plugin is
+ * deactivated for the whole network; after a reactivation the `init` hooks plan them again.
+ *
+ * @param bool $network_wide Whether the plugin is deactivated for the whole network.
  */
-function fair_redirect_deactivate(): void {
-	foreach ( array( 'fair_redirect_daily', 'fair_redirect_target_check', 'fair_redirect_target_check_more', 'fair_redirect_link_scan', 'fair_redirect_link_scan_more' ) as $hook ) {
-		wp_clear_scheduled_hook( $hook );
-	}
+function fair_redirect_deactivate( bool $network_wide = false ): void {
+	fair_redirect_each_site(
+		$network_wide,
+		static function (): void {
+			foreach ( array( 'fair_redirect_daily', 'fair_redirect_target_check', 'fair_redirect_target_check_more', 'fair_redirect_link_scan', 'fair_redirect_link_scan_more' ) as $hook ) {
+				wp_clear_scheduled_hook( $hook );
+			}
+		}
+	);
 }
 
 add_action(

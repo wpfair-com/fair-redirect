@@ -3,6 +3,7 @@
  * apiFetch, which sends the REST nonce.
  */
 import apiFetch from '@wordpress/api-fetch';
+import { __ } from '@wordpress/i18n';
 import { loadAll } from '../../src/patterns';
 
 export const NS = '/fair-redirect/v1';
@@ -248,6 +249,22 @@ export type Trace = {
 	result:
 		'none' | 'protected' | 'ok' | 'gone' | 'loop' | 'external' | 'too_long';
 	exists: boolean;
+	/** With `none`: redirects whose source fits but that did not answer, and why (#223). */
+	skipped?: {
+		id: number;
+		source: string;
+		kind: 'redirect' | 'short';
+		reason:
+			| 'off'
+			| 'starts'
+			| 'condition'
+			| 'page_exists'
+			| 'ended'
+			| 'limit'
+			| 'target';
+		date: string;
+		max_hits: number;
+	}[];
 };
 
 export type ImportSource = {
@@ -316,6 +333,8 @@ export type PreviewItem = {
 	status: 'new' | 'exists' | 'skipped';
 	reason: string;
 	item: Record< string, unknown > | null;
+	/** Hits of the other plugin's statistics that come along with a new item (#207). */
+	hits?: number;
 };
 
 export type ExportFile = {
@@ -328,17 +347,23 @@ export type ExportFile = {
 	left_out: { id: number; source: string; reason: string }[];
 };
 
+/** One file import with the redirects and short links it brought that still exist (#183). */
+export type FileRun = { run: string; redirect: number; short: number };
+
 export type BatchResult = {
 	processed: number;
 	created: number;
 	exists: number;
 	skipped: number;
 	reasons: Record< string, number >;
-	examples: { source: string; reason: string }[];
+	/** `row`: the row of a CSV file (#183). */
+	examples: { source: string; reason: string; row?: number }[];
 	next: number;
 	done: boolean;
 	total: number;
 	items?: Omit< PreviewItem, 'key' >[];
+	/** Logged clicks of the other plugin: to come along (dry run) or taken over (#207). */
+	hits?: number;
 };
 
 export const api = {
@@ -451,6 +476,8 @@ export const api = {
 		apiFetch< {
 			changed: number;
 			created?: number[];
+			/** 404 log entries the new redirects closed. */
+			fixed?: number[];
 			/** Links a recheck did not reach in time. */
 			remaining?: number[];
 			errors?: { url: string; message: string }[];
@@ -523,6 +550,11 @@ export const api = {
 			method: 'POST',
 			data: { rows, offset, dry_run: dryRun, ...( run ? { run } : {} ) },
 		} ),
+	/** The latest file imports that still have rows, for Undo after a reload (#183). */
+	fileRuns: () =>
+		apiFetch< { runs: FileRun[] } >( {
+			path: `${ NS }/import/file`,
+		} ).then( ( answer ) => answer.runs ),
 	undoFileImport: ( run: string ) =>
 		apiFetch< { deleted: number } >( {
 			path: `${ NS }/import/file?run=${ encodeURIComponent( run ) }`,
@@ -537,7 +569,9 @@ export const api = {
 };
 
 /**
- * Imports every batch of a source or a dry run of it; reports progress after each batch.
+ * Imports every batch of a source or a dry run of it; reports progress after each batch. Runs until a batch
+ * says done, however many batches that takes (#207: a large click log needs many); a batch that does not
+ * move on is an error, so it cannot loop.
  *
  * @param run        One batch from an offset.
  * @param onProgress Called with the totals so far.
@@ -559,12 +593,13 @@ export async function runBatches(
 		total: 0,
 	};
 	let offset = 0;
-	for ( let i = 0; i < 1000; i++ ) {
+	for (;;) {
 		const batch = await run( offset );
 		totals.processed += batch.processed;
 		totals.created += batch.created;
 		totals.exists += batch.exists;
 		totals.skipped += batch.skipped;
+		totals.hits = ( totals.hits ?? 0 ) + ( batch.hits ?? 0 );
 		totals.total = batch.total;
 		for ( const [ reason, count ] of Object.entries( batch.reasons ) ) {
 			totals.reasons[ reason ] =
@@ -577,11 +612,16 @@ export async function runBatches(
 		( batch.items ?? [] ).forEach( ( item ) =>
 			preview.push( { ...item, key: String( preview.length ) } )
 		);
-		offset = batch.next;
 		onProgress( { ...totals } );
 		if ( batch.done ) {
 			break;
 		}
+		if ( batch.next <= offset ) {
+			throw new Error(
+				__( 'The job did not move on. Try again.', 'fair-redirect' )
+			);
+		}
+		offset = batch.next;
 	}
 	totals.done = true;
 	return { ...totals, preview };

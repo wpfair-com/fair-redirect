@@ -73,6 +73,37 @@ class Test_Settings extends WP_UnitTestCase {
 		$this->assertTrue( fair_redirect_get_settings()['log_404'] );
 	}
 
+	public function test_a_partial_save_keeps_the_stored_values_of_the_missing_keys(): void {
+		update_option(
+			'fair_redirect_settings',
+			array(
+				'status_code' => 302,
+				'log_days'    => 45,
+				'delete_data' => true,
+				'roles'       => array( 'editor' ),
+			)
+		);
+		try {
+			// Another client than the page sends only the key it changes (wpfair-com/boilerplate#194).
+			$response = $this->request( 'administrator', 'POST', array( 'log_days' => 60 ) );
+			$this->assertSame( 200, $response->get_status() );
+			$settings = fair_redirect_get_settings();
+			$this->assertSame( 60, $settings['log_days'] );
+			$this->assertSame( 302, $settings['status_code'] );
+			$this->assertTrue( $settings['delete_data'] );
+			$this->assertSame( array( 'editor' ), $settings['roles'] );
+			$this->assertTrue( get_role( 'editor' )->has_cap( 'fair_redirect_manage' ) );
+			// The same for writes that skip REST.
+			update_option( 'fair_redirect_settings', array( 'stats' => false ) );
+			$this->assertSame( array( 'editor' ), fair_redirect_get_settings()['roles'] );
+			$this->assertSame( 60, fair_redirect_get_settings()['log_days'] );
+			$this->assertFalse( fair_redirect_get_settings()['stats'] );
+		} finally {
+			// Roles live in memory past the test's rollback; the defaults take the capability back.
+			update_option( 'fair_redirect_settings', fair_redirect_settings_defaults() );
+		}
+	}
+
 	public function test_non_admins_get_403_and_nothing_changes(): void {
 		foreach ( array( 'editor', 'subscriber' ) as $role ) {
 			$response = $this->request( $role, 'POST', array( 'log_days' => 99 ) );

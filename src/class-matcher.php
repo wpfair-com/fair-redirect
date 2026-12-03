@@ -33,10 +33,12 @@ class Matcher {
 		$cache   = Redirect_Store::cache();
 		$now     = gmdate( 'Y-m-d H:i:s' );
 
-		if ( $cache['exact'] > 0 ) {
+		// While a deferred run may be writing, the cache can miss its redirects (#220); the table answers.
+		$stale = Redirect_Store::stale();
+		if ( $cache['exact'] > 0 || $stale ) {
 			$hashes = Path::candidates( $request['path'] );
 			// Most page views have no redirect; the filter answers that without a query.
-			$rows = null === $cache['filter'] || self::in_filter( $cache['filter'], $hashes ) ? Redirect_Store::find_exact( $hashes ) : array();
+			$rows = $stale || null === $cache['filter'] || self::in_filter( $cache['filter'], $hashes ) ? Redirect_Store::find_exact( $hashes ) : array();
 			foreach ( $rows as $row ) {
 				if ( in_array( $row['id'], $skip, true ) ) {
 					continue;
@@ -88,6 +90,90 @@ class Matcher {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Redirects whose source fits the URL but that did not answer, and why (#223): the URL tester says so
+	 * instead of "no redirect". Reads turned off redirects too, so it is for the admin only, never the
+	 * front end. Call it only when find() found nothing.
+	 *
+	 * @param string              $uri     URL or path of this site.
+	 * @param array<string,mixed> $context Request context, as for find().
+	 * @param int                 $limit   Redirects at most.
+	 * @return array<int,array{id: int, source: string, kind: string, reason: string, date: string, max_hits: int}>
+	 *         reason: off, starts (date), condition, page_exists (only when the page does not exist), ended
+	 *         (date), limit (max_hits), target (the post or term it leads to is gone).
+	 */
+	public static function unanswered( string $uri, array $context, int $limit = 5 ): array {
+		$request = Path::split( $uri );
+		$now     = gmdate( 'Y-m-d H:i:s' );
+		$found   = array();
+		$check   = static function ( array $row, string $source_query, array $captures ) use ( $request, $context, $now, &$found ) {
+			if ( ! self::query_matches( $row['query_mode'], $source_query, $request['query'] ) ) {
+				return;
+			}
+			$reason = self::reason( $row, $captures, $context, $now );
+			if ( '' === $reason ) {
+				return;
+			}
+			$found[] = array(
+				'id'       => (int) $row['id'],
+				'source'   => (string) $row['source'],
+				'kind'     => (string) $row['kind'],
+				'reason'   => $reason,
+				'date'     => (string) ( 'starts' === $reason ? $row['starts_at'] : ( 'ended' === $reason ? $row['ends_at'] : '' ) ),
+				'max_hits' => (int) $row['max_hits'],
+			);
+		};
+		foreach ( Redirect_Store::find_exact( Path::candidates( $request['path'] ), false ) as $row ) {
+			$source = Path::stored( $row['source'] );
+			if ( Path::key( $source['path'], $row['ignore_case'], $row['ignore_slash'] ) === Path::key( $request['path'], $row['ignore_case'], $row['ignore_slash'] ) ) {
+				$check( $row, $source['query'], array() );
+			}
+		}
+		foreach ( Redirect_Store::find_patterns() as $row ) {
+			if ( count( $found ) >= $limit ) {
+				break;
+			}
+			$captures = self::captures( $row, $request );
+			if ( null !== $captures ) {
+				$check( $row, 'regex' === $row['match_type'] ? '' : Path::stored( $row['source'] )['query'], $captures );
+			}
+		}
+		return array_slice( $found, 0, $limit );
+	}
+
+	/**
+	 * Why a redirect whose source and query fit did not answer, in the order evaluate() decides; '' when
+	 * it would answer, or for a reason the tester does not name (a target that is the URL itself).
+	 *
+	 * @param array<string,mixed> $row      Redirect.
+	 * @param string[]            $captures Pattern captures.
+	 * @param array<string,mixed> $context  Request context.
+	 * @param string              $now      Current UTC time.
+	 */
+	private static function reason( array $row, array $captures, array $context, string $now ): string {
+		if ( empty( $row['enabled'] ) ) {
+			return 'off';
+		}
+		if ( $row['starts_at'] && $now < $row['starts_at'] ) {
+			return 'starts';
+		}
+		if ( $row['conditions'] && ! Conditions::pass( $row['conditions'], $context ) ) {
+			// Only "Only when the page does not exist" failed: the page is there, which needs its own words.
+			$failed = array_filter( (array) $row['conditions'], static fn( $condition ) => ! Conditions::pass( array( $condition ), $context ) );
+			return array( 'not_found' ) === array_values( array_unique( array_column( $failed, 'type' ) ) ) ? 'page_exists' : 'condition';
+		}
+		if ( Redirect_Store::ended( $row, $now ) ) {
+			if ( '' !== (string) ( $row['fallback'] ?? '' ) ) {
+				return '';
+			}
+			return ! empty( $row['ends_at'] ) && $now >= $row['ends_at'] ? 'ended' : 'limit';
+		}
+		if ( ! in_array( (int) $row['status_code'], Redirect_Store::NO_TARGET, true ) && '' === self::target( $row, $captures ) ) {
+			return 'target';
+		}
+		return '';
 	}
 
 	/**

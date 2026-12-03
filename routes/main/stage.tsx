@@ -141,7 +141,7 @@ function Main() {
 			footer: (
 				<SaveBar
 					changes={ form.changes }
-					saveDisabled={ form.invalid }
+					invalid={ form.invalidLabel }
 					saving={ form.saving }
 					onSave={ form.save }
 					onDiscard={ form.discard }

@@ -61,3 +61,24 @@ test( 'forbidden finds source, tests, rules and built local-only pages, and keep
 		'.env.local',
 	] );
 } );
+
+test( 'forbidden finds hidden files and folders anywhere, such as an agent tool cache (#197)', () => {
+	expect(
+		forbidden(
+			[
+				'.impeccable',
+				'.impeccable/hook.cache.json',
+				'build/.cache/x.json',
+				'languages/.DS_Store',
+				'src/plugin.php',
+				'build/routes/main/content.min.js',
+			],
+			[]
+		)
+	).toEqual( [
+		'.impeccable',
+		'.impeccable/hook.cache.json',
+		'build/.cache/x.json',
+		'languages/.DS_Store',
+	] );
+} );

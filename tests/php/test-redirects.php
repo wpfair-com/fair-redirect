@@ -38,7 +38,16 @@ class Test_Redirects extends WP_UnitTestCase {
 			10,
 			2
 		);
+		// Import tests with a click log COMMIT inside the test transaction, which keeps their runs' stale mark.
+		update_option( Redirect_Store::STALE, 0, true );
+		delete_option( Redirect_Store::CACHE );
 		Redirect_Store::rebuild();
+	}
+
+	public function tear_down(): void {
+		// A test that failed inside a deferred run must not leave the next one deferred.
+		Redirect_Store::resume();
+		parent::tear_down();
 	}
 
 	/**
@@ -169,6 +178,86 @@ class Test_Redirects extends WP_UnitTestCase {
 			)
 		);
 		$this->assertNull( $this->target( '/anything' ) );
+	}
+
+	public function test_a_pattern_that_backtracks_on_a_long_path_is_refused_on_save(): void {
+		// A host value other than the probe's own, which must survive the probe (#195).
+		$host = ini_get( 'pcre.backtrack_limit' );
+		ini_set( 'pcre.backtrack_limit', '5000000' ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- test.
+		$sources = array(
+			array( '^/(a+)+$', 'regex' ),
+			array( '^/(\d+)+$', 'regex' ),
+			array( '^/([^/]+)*$', 'regex' ),
+			array( '/*a*!a', 'wildcard' ),
+		);
+		foreach ( $sources as list( $source, $type ) ) {
+			$result = Redirect_Store::insert(
+				array(
+					'source'     => $source,
+					'target'     => '/x',
+					'match_type' => $type,
+				)
+			);
+			$this->assertWPError( $result, $source );
+			$this->assertSame( 'fair_redirect_pattern_slow', $result->get_error_code(), $source );
+		}
+		$this->assertSame( '5000000', ini_get( 'pcre.backtrack_limit' ), 'The probe puts the limit back.' );
+		ini_set( 'pcre.backtrack_limit', (string) $host ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- test.
+	}
+
+	public function test_normal_patterns_and_long_alternations_pass_the_probe(): void {
+		$slugs   = implode( '|', array_map( static fn( $i ) => "old-page-$i", range( 1, 140 ) ) );
+		$sources = array(
+			array( '/blog/*', 'wildcard' ),
+			array( '/shop/*/item-*', 'wildcard' ),
+			array( '^/category/([^/]+)/page/(\d+)/?$', 'regex' ),
+			array( '^/(.*)/(.*)/(.*)$', 'regex' ),
+			array( "^/($slugs)/?$", 'regex' ),
+			array( "($slugs)", 'regex' ),
+		);
+		foreach ( $sources as list( $source, $type ) ) {
+			$this->assertIsInt(
+				Redirect_Store::insert(
+					array(
+						'source'     => $source,
+						'target'     => '/x',
+						'match_type' => $type,
+					)
+				),
+				$source
+			);
+		}
+	}
+
+	public function test_catastrophic_regex_stored_before_keeps_working_and_never_breaks_a_page_view(): void {
+		global $wpdb;
+		$row = Redirect_Store::prepare(
+			array(
+				'source'     => '^/(a+)+$',
+				'match_type' => 'regex',
+				'target'     => '/x',
+			),
+			Redirect_Store::defaults()
+		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- a row saved before the probe existed.
+		$wpdb->insert(
+			fair_redirect_tables()['redirects'],
+			array(
+				'source'      => $row['source'],
+				'source_hash' => md5( $row['source'] ),
+				'match_type'  => 'regex',
+				'target'      => '/x',
+				'created_at'  => current_time( 'mysql', true ),
+				'updated_at'  => current_time( 'mysql', true ),
+			)
+		);
+		$id = (int) $wpdb->insert_id;
+		Redirect_Store::rebuild();
+		$this->assertSame( home_url( '/x' ), $this->target( '/aaa' ) );
+		$this->assertNull( $this->target( '/' . str_repeat( 'a', 5000 ) . 'b' ), 'PCRE gives up; no redirect, no error.' );
+		$this->assertTrue( Redirect_Store::update( $id, array( 'target' => '/y' ) ), 'A save that leaves the source alone is not probed.' );
+		$result = Redirect_Store::update( $id, array( 'source' => '^/(a|aa)+$' ) );
+		$this->assertSame( 'fair_redirect_pattern_slow', $result->get_error_code(), 'A changed source is.' );
 	}
 
 	public function test_query_modes(): void {
@@ -613,6 +702,173 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertSame( 2, $wpdb->num_queries - $before );
 	}
 
+	/**
+	 * Moves the stale mark back by more than Redirect_Store::STALE_AFTER, as if that time had passed.
+	 */
+	private function expire_mark(): void {
+		$this->assertGreaterThan( 0, Redirect_Store::mark(), 'A deferred write set the mark.' );
+		update_option( Redirect_Store::STALE, time() - Redirect_Store::STALE_AFTER - 1 );
+	}
+
+	/**
+	 * Queries of one lookup.
+	 *
+	 * @param string $uri Request URI.
+	 */
+	private function queries( string $uri ): int {
+		global $wpdb;
+		$before = $wpdb->num_queries;
+		Matcher::find( $uri, $this->context() );
+		return $wpdb->num_queries - $before;
+	}
+
+	public function test_a_deferred_run_that_ends_before_resume_leaves_no_redirect_outside_the_cache(): void {
+		$this->add( array( 'source' => '/before' ) );
+		// An import batch that writes and then dies before resume() (#220).
+		Redirect_Store::defer();
+		$id = $this->add( array( 'source' => '/imported' ) );
+		$this->add(
+			array(
+				'source'     => '/imp/*',
+				'match_type' => 'wildcard',
+			)
+		);
+		$this->assertTrue( Redirect_Store::stale(), 'The first deferred write sets the mark.' );
+		$cache = get_option( Redirect_Store::CACHE );
+		$this->assertStringNotContainsString( substr( Redirect_Store::source_hash( Redirect_Store::get( $id ) ), 0, 8 ), (string) $cache['filter'] );
+		// The next request: the exact redirect is found in the table, although the filter lacks it.
+		$this->assertSame( home_url( '/new' ), Matcher::find( '/imported', $this->context() )['url'] ?? null );
+		$this->assertSame( 1, $this->queries( '/nothing' ), 'While the mark is active, a page view asks the table once.' );
+
+		// A retry (the next request) finds only existing items and writes nothing; its resume() still rebuilds.
+		Redirect_Store::defer();
+		$this->assertInstanceOf(
+			WP_Error::class,
+			Redirect_Store::insert(
+				array(
+					'source' => '/imported',
+					'target' => '/new',
+				)
+			)
+		);
+		Redirect_Store::resume();
+		$cache = get_option( Redirect_Store::CACHE );
+		$this->assertStringContainsString( substr( Redirect_Store::source_hash( Redirect_Store::get( $id ) ), 0, 8 ), (string) $cache['filter'] );
+		$this->assertNotNull( Matcher::find( '/imp/x', $this->context() ) );
+		// The mark stays active until it expires: another run may still write.
+		$this->assertTrue( Redirect_Store::stale() );
+		$this->expire_mark();
+		$this->assertGreaterThan( 0, $this->queries( '/nothing' ), 'One more rebuild after the expiry.' );
+		$this->assertSame( Redirect_Store::mark(), get_option( Redirect_Store::CACHE )['stale_seen'] );
+		$this->assertSame( 0, $this->queries( '/nothing' ), 'An expired mark that a rebuild covered costs no query.' );
+	}
+
+	public function test_the_stale_mark_is_set_before_the_first_deferred_write(): void {
+		$table = Redirect_Store::table();
+		$seen  = array();
+		$spy   = static function ( string $sql ) use ( $table, &$seen ): string {
+			foreach ( array( 'INSERT INTO `' . $table . '`', 'UPDATE `' . $table . '`', 'DELETE FROM `' . $table . '`' ) as $start ) {
+				if ( str_starts_with( $sql, $start ) ) {
+					$seen[] = Redirect_Store::mark();
+				}
+			}
+			return $sql;
+		};
+		$id    = $this->add( array( 'source' => '/a' ) );
+		// A dry run or a run that writes nothing sets no mark.
+		Redirect_Store::defer();
+		Redirect_Store::resume();
+		$this->assertSame( 0, Redirect_Store::mark() );
+		// A process killed right after the INSERT finds the mark already set (#220).
+		add_filter( 'query', $spy );
+		Redirect_Store::defer();
+		$this->add( array( 'source' => '/b' ) );
+		$this->assertGreaterThan( 0, $seen[0] ?? 0, 'Set before the INSERT.' );
+		Redirect_Store::resume();
+		// The same for an update and a delete as the first write of a run.
+		foreach ( array( fn() => Redirect_Store::update( $id, array( 'target' => '/c' ) ), fn() => Redirect_Store::delete( array( $id ) ) ) as $write ) {
+			update_option( Redirect_Store::STALE, 0 );
+			$seen = array();
+			Redirect_Store::defer();
+			$write();
+			$this->assertGreaterThan( 0, $seen[0] ?? 0 );
+			Redirect_Store::resume();
+		}
+		remove_filter( 'query', $spy );
+	}
+
+	public function test_an_expired_mark_rebuilds_on_the_next_read(): void {
+		Redirect_Store::defer();
+		$this->add(
+			array(
+				'source'     => '/imp/*',
+				'match_type' => 'wildcard',
+			)
+		);
+		// An active mark: the run may still be writing, so the front end does not rebuild yet.
+		$this->assertNull( Matcher::find( '/imp/x', $this->context() ) );
+		// The run was killed, without a shutdown handler, more than STALE_AFTER ago.
+		$this->expire_mark();
+		$this->assertNotNull( Matcher::find( '/imp/x', $this->context() ) );
+		$this->assertFalse( Redirect_Store::stale() );
+		Redirect_Store::resume();
+	}
+
+	public function test_a_rebuild_elsewhere_during_a_deferred_run_loses_no_redirect(): void {
+		// Run A writes and sets the mark.
+		Redirect_Store::defer();
+		$this->add( array( 'source' => '/first' ) );
+		$mark = Redirect_Store::mark();
+		// Another request rebuilds right after: a single edit, another run's resume(), a page view. It reads
+		// the mark and the table; it never writes the mark, so A's mark stays as it is.
+		Redirect_Store::rebuild();
+		$this->assertSame( $mark, Redirect_Store::mark() );
+		$this->assertSame( 0, get_option( Redirect_Store::CACHE )['stale_seen'], 'An active mark is not taken as covered.' );
+		// A writes on within 30 seconds, so it does not mark again, and is then killed.
+		$id = $this->add( array( 'source' => '/later' ) );
+		$this->assertSame( $mark, Redirect_Store::mark() );
+		$this->assertStringNotContainsString( substr( Redirect_Store::source_hash( Redirect_Store::get( $id ) ), 0, 8 ), (string) get_option( Redirect_Store::CACHE )['filter'] );
+		$this->assertNotNull( Matcher::find( '/later', $this->context() ), 'The table answers while the mark is active.' );
+		// More than STALE_AFTER later: the next lookup rebuilds once and holds both redirects.
+		$this->expire_mark();
+		$this->assertNotNull( Matcher::find( '/later', $this->context() ) );
+		$cache = get_option( Redirect_Store::CACHE );
+		$this->assertSame( 2, $cache['exact'] );
+		$this->assertStringContainsString( substr( Redirect_Store::source_hash( Redirect_Store::get( $id ) ), 0, 8 ), (string) $cache['filter'] );
+		$this->assertSame( 0, $this->queries( '/nothing' ) );
+	}
+
+	public function test_a_deferred_run_without_a_stored_cache_loses_no_redirect(): void {
+		delete_option( Redirect_Store::CACHE );
+		Redirect_Store::defer();
+		$this->add( array( 'source' => '/first' ) );
+		$this->assertTrue( Redirect_Store::stale() );
+		// A page view builds the missing cache meanwhile; the run writes on and is killed.
+		Redirect_Store::cache();
+		$this->add( array( 'source' => '/second' ) );
+		$this->assertNotNull( Matcher::find( '/second', $this->context() ), 'The table answers while the mark is active.' );
+		$this->expire_mark();
+		$this->assertNotNull( Matcher::find( '/second', $this->context() ) );
+		$this->assertSame( 2, get_option( Redirect_Store::CACHE )['exact'] );
+		$this->assertSame( 0, $this->queries( '/nothing' ) );
+	}
+
+	public function test_the_shutdown_handler_finishes_a_deferred_run(): void {
+		Redirect_Store::defer();
+		$this->add(
+			array(
+				'source'     => '/imp/*',
+				'match_type' => 'wildcard',
+			)
+		);
+		// A fatal error or the time limit ends the request before resume().
+		Redirect_Store::shutdown();
+		$this->assertNotNull( Matcher::find( '/imp/x', $this->context() ) );
+		// The run is over: the next write rebuilds right away.
+		$this->add( array( 'source' => '/after' ) );
+		$this->assertSame( 1, get_option( Redirect_Store::CACHE )['exact'] );
+	}
+
 	public function test_the_options_a_page_view_reads_cost_no_query(): void {
 		global $wpdb;
 		// A site from before schema version 12: neither option was stored.
@@ -987,16 +1243,6 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertSame( 'http://example.org/blog/new', $this->target( Path::from_request( '/blog/old' ) ) );
 		$this->assertSame( 'http://example.org/blog/newer', $this->target( Path::from_request( '/blog/blog/older' ) ) );
 		update_option( 'home', 'http://example.org' );
-	}
-
-	public function test_catastrophic_regex_never_breaks_a_page_view(): void {
-		$this->add(
-			array(
-				'source'     => '^/(a+)+$',
-				'match_type' => 'regex',
-			)
-		);
-		$this->assertNull( $this->target( '/' . str_repeat( 'a', 5000 ) . 'b' ) );
 	}
 
 	public function test_wildcard_sources_with_regex_characters_are_literal(): void {

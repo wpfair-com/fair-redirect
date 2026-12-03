@@ -14,6 +14,7 @@ import {
 	formatDate,
 	formatShortDate,
 	ListView,
+	RowTitle,
 	SettingsGroup,
 	Select,
 	SkeletonBlock,
@@ -21,6 +22,7 @@ import {
 import type { Field } from '../../src/patterns';
 import { api } from './api';
 import type { TraceEntry, TraceState } from './api';
+import { codeLabel } from './labels';
 
 /** What WordPress's own redirects do, by the function that sent them. */
 const CORE: Record< string, string > = {
@@ -307,8 +309,17 @@ export function TracePanel( {
 			enableGlobalSearch: true,
 			render: ( { item } ) => (
 				<Stack direction="column" gap="xs">
-					<span className="fair-code">{ shortUrl( item.url ) }</span>
-					<Text variant="body-sm" className="fair-muted fair-code">
+					{ /* Its own control, not onClickItem: ListView's list layout on phones has no clickable row. */ }
+					<RowTitle onOpen={ () => setOpen( item ) }>
+						<span className="fair-code" title={ item.url }>
+							{ shortUrl( item.url ) }
+						</span>
+					</RowTitle>
+					<Text
+						variant="body-sm"
+						className="fair-muted fair-code"
+						title={ item.target }
+					>
 						{ `→ ${ shortUrl( item.target ) }` }
 					</Text>
 				</Stack>
@@ -319,7 +330,9 @@ export function TracePanel( {
 			label: __( 'Status code', 'fair-redirect' ),
 			type: 'integer',
 			render: ( { item } ) => (
-				<Badge intent="informational">{ String( item.code ) }</Badge>
+				<Badge intent="informational" className="fair-nowrap">
+					{ codeLabel( item.code ) }
+				</Badge>
 			),
 		},
 		{
@@ -481,8 +494,9 @@ export function TracePanel( {
 							filters: [],
 							layout: { density: 'balanced' },
 						} }
+						// Request, status code and who sent it always stay.
+						hideWhenNarrow={ [ 'context', 'time' ] }
 						getItemId={ ( item ) => item.id }
-						onClickItem={ setOpen }
 						actions={ [
 							{
 								id: 'details',

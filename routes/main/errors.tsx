@@ -249,6 +249,20 @@ export function ErrorList( {
 					list.filter( ( e ) => ! ids.includes( e.id ) )
 				);
 				onChanged?.();
+				// No Undo, like deleting a redirect: the entry is gone and comes back only when the URL fails again.
+				createSuccessNotice(
+					sprintf(
+						/* translators: %d: number of 404 log entries */
+						_n(
+							'%d entry deleted.',
+							'%d entries deleted.',
+							ids.length,
+							'fair-redirect'
+						),
+						ids.length
+					),
+					{ type: 'snackbar' }
+				);
 			},
 		} )
 	);
@@ -266,7 +280,9 @@ export function ErrorList( {
 						canRedirect( item ) ? () => open( [ item ] ) : undefined
 					}
 				>
-					<span className="fair-code">{ item.url }</span>
+					<span className="fair-code" title={ item.url }>
+						{ item.url }
+					</span>
 				</RowTitle>
 			),
 		},
@@ -292,12 +308,14 @@ export function ErrorList( {
 		},
 		{
 			id: 'referrer',
-			label: __( 'Last referrer', 'fair-redirect' ),
+			label: __( 'Last referring page', 'fair-redirect' ),
 			type: 'text',
 			enableGlobalSearch: true,
 			render: ( { item } ) =>
 				item.referrer ? (
-					<span className="fair-code">{ item.referrer }</span>
+					<span className="fair-code" title={ item.referrer }>
+						{ item.referrer }
+					</span>
 				) : (
 					<span className="fair-muted">–</span>
 				),
@@ -393,6 +411,8 @@ export function ErrorList( {
 						fields={ fields }
 						actions={ actions }
 						defaultView={ VIEW }
+						// URL, hits and status always stay.
+						hideWhenNarrow={ [ 'referrer', 'last_seen' ] }
 						getItemId={ ( item ) => String( item.id ) }
 						emptyTitle={ __( 'No 404 errors', 'fair-redirect' ) }
 						emptyDescription={ __(

@@ -1,5 +1,10 @@
 import { expect, test } from 'vitest';
-import { changelogEntry, readVersions, setVersion } from '../bin/version.mjs';
+import {
+	changelogEntry,
+	changelogPlaceholders,
+	readVersions,
+	setVersion,
+} from '../bin/version.mjs';
 
 const files = {
 	header: '/**\n * Plugin Name:       Fair Redirect\n * Version:           0.1.0\n */',
@@ -75,4 +80,34 @@ test( 'changelogEntry returns the entry of a version from the Changelog section 
 	expect( changelogEntry( readme, '1.1.0' ) ).toBeNull();
 	expect( changelogEntry( readme, '1.3.0' ) ).toBeNull();
 	expect( changelogEntry( readme, '1.2' ) ).toBeNull();
+} );
+
+test( 'changelogPlaceholders finds what the template left in the heading or the lines of an entry (#197)', () => {
+	const template =
+		'== Changelog ==\n\n= 0.1.0 – <YYYY-MM-DD> =\n* Added: <First version: what it does, in one line.>\n\nFull history: https://github.com/wpfair-com/fair-x/releases\n';
+	expect( changelogPlaceholders( template, '0.1.0' ) ).toEqual( [
+		'<YYYY-MM-DD>',
+		'<First version: what it does, in one line.>',
+	] );
+	expect(
+		changelogPlaceholders(
+			template.replace( '<YYYY-MM-DD>', '2026-12-01' ),
+			'0.1.0'
+		)
+	).toEqual( [ '<First version: what it does, in one line.>' ] );
+	expect(
+		changelogPlaceholders(
+			'== Changelog ==\n\n= 0.2.0 – <YYYY-MM-DD> =\n* Added: Import.\n\n= 0.1.0 – 2026-11-10 =\n* Added: First version.\n',
+			'0.1.0'
+		)
+	).toEqual( [] );
+	expect( changelogPlaceholders( readme, '1.2.0' ) ).toEqual( [] );
+	// HTML a finished entry names is no placeholder.
+	expect(
+		changelogPlaceholders(
+			'== Changelog ==\n\n= 0.3.0 – 2026-12-01 =\n* Fixed: Keep `<br>`, `<BR>` and `<a href="#x">` in exported content.\n',
+			'0.3.0'
+		)
+	).toEqual( [] );
+	expect( changelogPlaceholders( template, '0.2.0' ) ).toEqual( [] );
 } );

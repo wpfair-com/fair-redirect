@@ -32,11 +32,14 @@ export function planRelease(
 	};
 }
 
-/** Paths in the ZIP folder that must not ship: source, tests, rules and anything of a local-only page. */
+/**
+ * Paths in the ZIP folder that must not ship: source, tests, anything of a local-only page and every hidden
+ * file or folder (the rules, `.env`, caches of agent tools; Plugin Check rejects hidden files).
+ */
 export function forbidden( shipped: string[], devRoutes: string[] ): string[] {
 	return shipped.filter(
 		( file ) =>
-			/^(\.wpfair|\.claude|docs|tests|bin|node_modules|routes)(\/|$)|\.(tsx?|scss)$|(^|\/)\.env/.test(
+			/^(docs|tests|bin|node_modules|routes)(\/|$)|\.(tsx?|scss)$|(^|\/)\./.test(
 				file
 			) ||
 			/^build\/pages\/[^/]+-dev(\/|$)/.test( file ) ||

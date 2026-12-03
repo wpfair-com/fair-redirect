@@ -67,6 +67,22 @@ class Test_Targets extends WP_UnitTestCase {
 		}
 	}
 
+	public function test_the_own_host_without_scheme_becomes_a_path(): void {
+		update_option( 'home', 'http://localhost:8495' );
+		foreach ( array(
+			'localhost:8495/shop/' => '/shop/',
+			'LOCALHOST:8495'       => '/',
+			'localhost:8495?s=a'   => '/?s=a',
+		) as $target => $path ) {
+			$result = $this->save( $target );
+			$this->assertIsInt( $result, $target );
+			$this->assertSame( $path, Redirect_Store::get( $result )['target'], $target );
+		}
+		// Another port is another site, so it still needs https:// in front.
+		$this->assertSame( 'https://localhost:8080/shop/', $this->save( 'localhost:8080/shop/' )->get_error_data()['suggestion'] );
+		$this->assertSame( 'https://localhost/shop/', $this->save( 'localhost/shop/' )->get_error_data()['suggestion'] );
+	}
+
 	public function test_the_fallback_and_rotation_targets_follow_the_same_rules(): void {
 		$result = $this->save(
 			'/new',

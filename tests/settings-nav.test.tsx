@@ -101,6 +101,56 @@ test( 'a resize marks the group that is now in the upper third', async () => {
 	);
 } );
 
+test( 'at the end of the page the group that fills most of the view is marked, not simply the last (#183)', async () => {
+	render( <Page count={ 5 } /> );
+	const nav = await screen.findByRole( 'navigation', { name: 'Sections' } );
+	const body = nav.parentElement!;
+	Object.defineProperties( body, {
+		scrollTop: { value: 4100, configurable: true },
+		clientHeight: { value: 900, configurable: true },
+		scrollHeight: { value: 5000, configurable: true },
+	} );
+	body.getBoundingClientRect = () => ( { top: 0 } ) as DOMRect;
+	const place = ( boxes: [ number, number ][] ) =>
+		document
+			.querySelectorAll< HTMLElement >( '[data-fair-settings-group]' )
+			.forEach( ( el, i ) => {
+				el.getBoundingClientRect = () =>
+					( {
+						top: boxes[ i ][ 0 ],
+						bottom: boxes[ i ][ 1 ],
+					} ) as DOMRect;
+			} );
+	// Group 4 fills the view, the short group 5 sits at the bottom.
+	place( [
+		[ -2000, -1500 ],
+		[ -1500, -1000 ],
+		[ -1000, -100 ],
+		[ 100, 700 ],
+		[ 720, 880 ],
+	] );
+	fireEvent( window, new Event( 'resize' ) );
+	await waitFor( () =>
+		expect( nav.querySelector( '[aria-current]' )?.textContent ).toBe(
+			'Group 4'
+		)
+	);
+	// The last group fills most of the view although its top never reached the upper third.
+	place( [
+		[ -2000, -1500 ],
+		[ -1500, -1000 ],
+		[ -1000, -500 ],
+		[ -500, 250 ],
+		[ 350, 900 ],
+	] );
+	fireEvent( window, new Event( 'resize' ) );
+	await waitFor( () =>
+		expect( nav.querySelector( '[aria-current]' )?.textContent ).toBe(
+			'Group 5'
+		)
+	);
+} );
+
 test( 'a SettingsGroup takes a fixed id and one action in its head', () => {
 	render(
 		<SettingsGroup

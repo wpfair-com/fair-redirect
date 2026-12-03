@@ -8,7 +8,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    # Held back on purpose (README, Dependencies); remove an entry once its blocker is gone.
+    # Held back on purpose (docs/DEVELOPMENT.md, Dependencies); remove an entry once its blocker is gone.
     ignore:
       # Follows the Node version in mise.toml.
       - dependency-name: '@types/node'

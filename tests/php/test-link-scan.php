@@ -7,6 +7,7 @@
  * @package Fair\Redirect
  */
 
+use Fair\Redirect\Error_Log;
 use Fair\Redirect\Error_Store;
 use Fair\Redirect\Link_Scan;
 use Fair\Redirect\Redirect_Store;
@@ -414,6 +415,25 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$this->assertSame( array( 'https://ext.example/' ), array_column( $this->requests, 1 ) );
 	}
 
+	public function test_suggestions_leave_out_the_post_the_link_is_in(): void {
+		$holder = self::factory()->post->create(
+			array(
+				'post_name'    => 'coffee-brewing-guide',
+				'post_content' => '<a href="/coffee-brewing-guide-2019/">old guide</a>',
+			)
+		);
+		$other  = self::factory()->post->create( array( 'post_name' => 'coffee-brewing-guide-new' ) );
+		$this->answers[ home_url( '/coffee-brewing-guide-2019/' ) ] = 404;
+		$this->scan();
+		$id = (int) array_column( Link_Scan::problems(), 'id', 'url' )[ home_url( '/coffee-brewing-guide-2019/' ) ];
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		$ids = array_column( $this->rest( 'GET', "/links/$id/suggestions" )->get_data(), 'id' );
+		$this->assertContains( $other, $ids );
+		$this->assertNotContains( $holder, $ids, 'The post with the broken link is no target for it.' );
+		$this->assertContains( $holder, array_column( Error_Log::suggest( '/coffee-brewing-guide-2019/' ), 'id' ), 'The 404 log still suggests it.' );
+	}
+
 	public function test_a_redirect_from_the_list_fixes_the_link_and_closes_the_404_entry(): void {
 		$target = self::factory()->post->create( array( 'post_name' => 'new-home' ) );
 		self::factory()->post->create( array( 'post_content' => '<a href="/lost-page/?ref=a">x</a> <a href="/other-lost/">y</a>' ) );
@@ -632,7 +652,7 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$this->assertSame( 'option', $rows[ home_url( '/footer-target/' ) ]['object_type'] );
 		$this->assertSame( 'options_footer_link', $rows[ home_url( '/footer-target/' ) ]['place'] );
 
-		$this->assertSame( 'Field sections_0_body', Link_Scan::place_label( 'post', $post, 'sections_0_body' ) );
+		$this->assertSame( 'Field "sections_0_body"', Link_Scan::place_label( 'post', $post, 'sections_0_body' ) );
 		$this->assertSame( 'Block acf/hero, field button', Link_Scan::place_label( 'post', $post, 'acf/hero button field_hero_button' ) );
 		// With ACF active the labels show: the block field's own, and the post field's with its stored name.
 		$GLOBALS['fair_redirect_test_acf_fields'] = array(
@@ -640,9 +660,9 @@ class Test_Link_Scan extends WP_UnitTestCase {
 			'field_body'        => array( 'label' => 'Body text' ),
 		);
 		$this->assertSame( 'Block acf/hero, field Call to action', Link_Scan::place_label( 'post', $post, 'acf/hero button field_hero_button' ) );
-		$this->assertSame( 'Field Body text (sections_0_body)', Link_Scan::place_label( 'post', $post, 'sections_0_body' ) );
+		$this->assertSame( 'Field "Body text" (sections_0_body)', Link_Scan::place_label( 'post', $post, 'sections_0_body' ) );
 		unset( $GLOBALS['fair_redirect_test_acf_fields'] );
-		$this->assertSame( 'Field options_footer_link', Link_Scan::place_label( 'option', 0, 'options_footer_link' ) );
+		$this->assertSame( 'Field "options_footer_link"', Link_Scan::place_label( 'option', 0, 'options_footer_link' ) );
 
 		// A form that saves only fields (acf_form()) fires acf/save_post without save_post.
 		update_post_meta( $post, 'sections_0_body', '<p>See <a href="/flex-body-new/">this</a>.</p>' );

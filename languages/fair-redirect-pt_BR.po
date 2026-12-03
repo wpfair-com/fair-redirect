@@ -321,11 +321,6 @@ msgstr "%1$s (menu %2$s)"
 msgid "Block %1$s, field %2$s"
 msgstr "Bloco %1$s, campo %2$s"
 
-#. translators: %s: name of an ACF field
-#, php-format
-msgid "Field %s"
-msgstr "Campo %s"
-
 #. translators: 1: plugin name, 2: number of redirects
 #, php-format
 msgid "%1$s: %2$s redirect"
@@ -347,17 +342,6 @@ msgstr "%s exclui seus dados quando é excluído. Importe antes de excluí-lo."
 
 msgid "Import redirects"
 msgstr "Importar redirecionamentos"
-
-msgid "Check first"
-msgstr "Verificar antes"
-
-msgid "Not now"
-msgstr "Agora não"
-
-#. translators: 1: imported, 2: already present
-#, php-format
-msgid "Fair Redirect imported %1$s redirects; %2$s were already present. The other plugin's data was not changed."
-msgstr "O Fair Redirect importou %1$s redirecionamentos; %2$s já existiam. Os dados do outro plugin não foram alterados."
 
 #. translators: %s: number of redirects
 #, php-format
@@ -617,9 +601,6 @@ msgstr "A URL externa não é válida, então o Permalink Manager nunca redireci
 
 msgid "The URL of the post or term could not be found. Create the redirect by hand if you still need it."
 msgstr "A URL do post ou termo não foi encontrada. Crie o redirecionamento manualmente se ainda precisar dele."
-
-msgid "Click logs are not imported; the counters of the imported links start at 0. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, Fair Redirect counts hits."
-msgstr "Os registros de cliques não são importados; os contadores dos links importados começam em 0. Um limite de cliques vira um limite de acessos para os cliques que restavam ao link; o Pretty Links conta visitantes únicos, o Fair Redirect conta acessos."
 
 msgid "Pixel links only count a visit and send nobody to a target, so there is nothing to redirect. They are not imported."
 msgstr "Links de pixel só contam uma visita e não enviam ninguém a um destino, então não há nada para redirecionar. Eles não são importados."
@@ -1243,6 +1224,7 @@ msgid "Navigate to item"
 msgstr "Navegar para o item"
 
 #. translators: %d: The row number in the grid
+#. translators: %d: row of the CSV file
 #, js-format
 msgid "Row %d"
 msgstr "Linha %d"
@@ -1751,11 +1733,6 @@ msgstr "Adicionar https://"
 msgid "and %d more"
 msgstr "e mais %d"
 
-#. translators: %d: how closely the URLs match, in percent
-#, js-format
-msgid "%d %% similar"
-msgstr "%d %% semelhante"
-
 msgid "No post has a similar URL. Search for one or enter a target URL."
 msgstr "Nenhum post tem uma URL parecida. Pesquise um ou digite uma URL de destino."
 
@@ -1831,9 +1808,6 @@ msgstr "Visto por último"
 msgid "First seen"
 msgstr "Visto primeiro"
 
-msgid "Last referrer"
-msgstr "Último referenciador"
-
 msgid "Status"
 msgstr "Status"
 
@@ -1866,12 +1840,6 @@ msgstr "Todas as URLs que os visitantes pediram foram encontradas, ou o registro
 
 msgid "Reload"
 msgstr "Recarregar"
-
-msgid "Internal"
-msgstr "Interno"
-
-msgid "External"
-msgstr "Externo"
 
 msgid "Broken"
 msgstr "Quebrado"
@@ -1943,17 +1911,11 @@ msgstr "Texto do link: %s"
 msgid "Leads to %s"
 msgstr "Leva a %s"
 
-msgid "Answer"
-msgstr "Resposta"
-
 msgid "Found in"
 msgstr "Encontrado em"
 
 msgid "Image"
 msgstr "Imagem"
-
-msgid "Leads to"
-msgstr "Leva a"
 
 msgid "Problem"
 msgstr "Problema"
@@ -2243,44 +2205,18 @@ msgstr "Verificação de integridade"
 msgid "Checks every redirect for loops, chains, missing or failing targets, ended schedules and pages it hides."
 msgstr "Verifica cada redirecionamento em busca de loops, cadeias, destinos ausentes ou com falha, agendamentos encerrados e páginas que ele esconde."
 
-msgid "301 Moved permanently"
-msgstr "301 Movido permanentemente"
-
 msgid "The page has a new URL for good. Search engines move the ranking."
 msgstr "A página tem uma nova URL para sempre. Os mecanismos de busca transferem o ranqueamento."
-
-msgid "302 Found"
-msgstr "302 Encontrado"
 
 msgid "Temporary. Search engines keep the old URL."
 msgstr "Temporário. Os mecanismos de busca mantêm a URL antiga."
 
-msgid "303 See other"
-msgstr "303 Ver outro"
-
-msgid "Temporary, the browser always loads the target with GET."
-msgstr "Temporário; o navegador sempre carrega o destino com GET."
-
-msgid "307 Temporary redirect"
-msgstr "307 Redirecionamento temporário"
-
-msgid "Temporary and keeps the request method. Good for short links."
-msgstr "Temporário e mantém o método da requisição. Bom para links curtos."
-
-msgid "308 Permanent redirect"
-msgstr "308 Redirecionamento permanente"
-
-msgid "Permanent and keeps the request method."
-msgstr "Permanente e mantém o método da requisição."
-
+#. translators: short name of an HTTP status code; keep the number
 msgid "410 Gone"
 msgstr "410 Removido"
 
 msgid "The page was removed on purpose. Search engines drop it faster than a 404."
 msgstr "A página foi removida de propósito. Os mecanismos de busca a descartam mais rápido do que com um 404."
-
-msgid "451 Unavailable for legal reasons"
-msgstr "451 Indisponível por motivos legais"
 
 msgid "The page was removed for legal reasons."
 msgstr "A página foi removida por motivos legais."
@@ -2293,14 +2229,8 @@ msgstr "Padrão (%d)"
 msgid "Default"
 msgstr "Padrão"
 
-msgid "Exact"
-msgstr "Exata"
-
 msgid "Only this URL, for example /old-page."
 msgstr "Somente esta URL, por exemplo /pagina-antiga."
-
-msgid "Wildcard"
-msgstr "Curinga"
 
 msgid "A * stands for any text: /blog/* to /news/* keeps the rest of the URL."
 msgstr "Um * representa qualquer texto: /blog/* para /news/* mantém o resto da URL."
@@ -2581,9 +2511,6 @@ msgstr "Um caminho deste site como /pagina-nova, ou uma URL completa."
 msgid "Hide from search engines"
 msgstr "Ocultar dos mecanismos de busca"
 
-msgid "Sends noindex, nofollow, as search engines expect for sponsored links."
-msgstr "Envia noindex, nofollow, como os mecanismos de busca esperam para links patrocinados."
-
 msgid "Note"
 msgstr "Nota"
 
@@ -2595,9 +2522,6 @@ msgstr "Encerrar após uma data ou um número de cliques"
 
 msgid "Rotate between several targets"
 msgstr "Alternar entre vários destinos"
-
-msgid "Show advanced options"
-msgstr "Mostrar opções avançadas"
 
 msgid "Query string"
 msgstr "String de consulta"
@@ -2779,9 +2703,6 @@ msgstr "Link curto salvo."
 
 msgid "Redirect saved."
 msgstr "Redirecionamento salvo."
-
-msgid "Short link created."
-msgstr "Link curto criado."
 
 msgid "Copy"
 msgstr "Copiar"
@@ -3212,9 +3133,6 @@ msgstr "Abrir verificação de integridade"
 msgid "No redirects yet."
 msgstr "Nenhum redirecionamento ainda."
 
-msgid "Create the first redirect, or import the redirects of the plugin you used before."
-msgstr "Crie o primeiro redirecionamento ou importe os redirecionamentos do plugin que você usava antes."
-
 #. translators: %s: number of redirects that are off
 #, js-format
 msgid "%s turned off"
@@ -3244,18 +3162,8 @@ msgstr[1] "%s cliques em 30 dias"
 msgid "Counting is off"
 msgstr "A contagem está desativada"
 
-#. translators: 1: number of hits, 2: percent mobile, 3: percent bots
-#, js-format
-msgid "%1$s hit in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
-msgid_plural "%1$s hits in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
-msgstr[0] "%1$s acesso em 30 dias, %2$s %% celular, %3$s %% bots. Redirecionamentos e links curtos juntos, contados sem endereços IP ou cookies."
-msgstr[1] "%1$s acessos em 30 dias, %2$s %% celular, %3$s %% bots. Redirecionamentos e links curtos juntos, contados sem endereços IP ou cookies."
-
 msgid "Most used in 30 days"
 msgstr "Mais usados em 30 dias"
-
-msgid "The redirects and short links with the most hits."
-msgstr "Os redirecionamentos e links curtos com mais acessos."
 
 msgid "The statistics could not be loaded."
 msgstr "Não foi possível carregar as estatísticas."
@@ -3327,9 +3235,6 @@ msgstr "Navegadores"
 
 msgid "Countries"
 msgstr "Países"
-
-msgid "Countries show once a country source is chosen under Settings, Conditions."
-msgstr "Os países aparecem quando uma fonte de país é escolhida em Configurações, Condições."
 
 msgid "Where visitors came from"
 msgstr "De onde os visitantes vieram"
@@ -3408,9 +3313,6 @@ msgstr "Novos redirecionamentos"
 msgid "Defaults for redirects you create. Each redirect can change them."
 msgstr "Padrões para os redirecionamentos que você criar. Cada redirecionamento pode alterá-los."
 
-msgid "301 tells search engines the move is permanent."
-msgstr "301 informa aos mecanismos de busca que a mudança é permanente."
-
 msgid "/Old-Page and /old-page find the same redirect."
 msgstr "/Pagina-Antiga e /pagina-antiga encontram o mesmo redirecionamento."
 
@@ -3446,9 +3348,6 @@ msgstr "O que as condições dos redirecionamentos podem ler."
 
 msgid "Country source"
 msgstr "Fonte do país"
-
-msgid "Where the country condition reads the visitor’s country. Choose only what your host or CDN sets on every request: a visitor can send any other header."
-msgstr "De onde a condição de país lê o país do visitante. Escolha somente o que sua hospedagem ou CDN define em cada requisição: um visitante pode enviar qualquer outro cabeçalho."
 
 #. translators: %s: names of hosts or CDNs, separated by commas
 #, js-format
@@ -3503,9 +3402,6 @@ msgstr "Mostra qual página tem link para a URL ausente."
 msgid "Keep the browser name"
 msgstr "Manter o nome do navegador"
 
-msgid "Stores the user agent of the last visit. Off keeps less data."
-msgstr "Armazena o user agent da última visita. Desativado armazena menos dados."
-
 msgid "Log bots too"
 msgstr "Registrar bots também"
 
@@ -3540,9 +3436,6 @@ msgstr "Prefixo"
 #, js-format
 msgid "Short links start with %s. Changing it moves every short link."
 msgstr "Links curtos começam com %s. Alterá-lo move todos os links curtos."
-
-msgid "307 lets you change the target later without search engines keeping the old one."
-msgstr "307 permite que você altere o destino depois sem que os mecanismos de busca mantenham o antigo."
 
 msgid "Status code of short links"
 msgstr "Código de status dos links curtos"
@@ -3679,3 +3572,388 @@ msgstr "Suporte"
 #, js-format
 msgid "Tracing redirects, %d min"
 msgstr "Rastreando redirecionamentos, %d min"
+
+#. translators: 1: number of pages, 2: old path of their parent, 3: maximum number of redirects, 4: old path ending in a wildcard, 5: new path ending in a wildcard
+#, php-format
+msgid "%1$d page below %2$s got no redirect, because Fair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for it."
+msgid_plural "%1$d pages below %2$s got no redirect, because Fair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for them."
+msgstr[0] "%1$d página abaixo de %2$s ficou sem redirecionamento, porque o Fair Redirect cria no máximo %3$d de uma vez. Crie um redirecionamento de %4$s para %5$s para ela."
+msgstr[1] "%1$d páginas abaixo de %2$s ficaram sem redirecionamento, porque o Fair Redirect cria no máximo %3$d de uma vez. Crie um redirecionamento de %4$s para %5$s para elas."
+
+msgid "This pattern needs too many steps to test a long URL, so it would slow down the site. Make it simpler: use fewer * or avoid a repeat inside a repeat, such as (a+)+."
+msgstr "Este padrão precisa de passos demais para testar uma URL longa e deixaria o site lento. Simplifique-o: use menos * ou evite uma repetição dentro de outra, como (a+)+."
+
+#. translators: %s: label of the setting with an error, such as "Items per page"
+#, js-format
+msgid "Fix “%s” to save your changes."
+msgstr "Corrija “%s” para salvar as alterações."
+
+msgid "The address of the page the visitor came from. Enter a part of it, for example facebook.com."
+msgstr "O endereço da página de onde o visitante veio. Digite uma parte dele, por exemplo facebook.com."
+
+msgid "The name the browser or bot sends with each visit. Enter a part of it, for example Firefox or Googlebot."
+msgstr "O nome que o navegador ou o bot envia a cada visita. Digite uma parte dele, por exemplo Firefox ou Googlebot."
+
+msgid "Last referring page"
+msgstr "Última página de referência"
+
+msgid "Check result"
+msgstr "Resultado da verificação"
+
+msgid "The query string is the part of a URL after the ?, such as ?ref=news."
+msgstr "A string de consulta é a parte de uma URL depois do ?, como ?ref=news."
+
+msgid "Asks search engines not to list the short link or follow it (noindex, nofollow), as they expect for sponsored links."
+msgstr "Pede aos mecanismos de busca que não listem o link curto nem o sigam (noindex, nofollow), como eles esperam para links patrocinados."
+
+msgid "Each click goes to one of several targets, by share or in turn, for example to compare 2 offers."
+msgstr "Cada clique vai para um de vários destinos, por proporção ou em sequência, por exemplo para comparar 2 ofertas."
+
+msgid "Hide more options"
+msgstr "Ocultar mais opções"
+
+msgid "Show more options"
+msgstr "Mostrar mais opções"
+
+#. translators: %d: number of conditions of a redirect
+#, js-format
+msgid "%d condition"
+msgid_plural "%d conditions"
+msgstr[0] "%d condição"
+msgstr[1] "%d condições"
+
+#. translators: %s: short date
+#, js-format
+msgid "Starts %s"
+msgstr "Começa em %s"
+
+#. translators: %s: short date
+#, js-format
+msgid "Ends %s"
+msgstr "Termina em %s"
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "Ends after %s click"
+msgid_plural "Ends after %s clicks"
+msgstr[0] "Termina após %s clique"
+msgstr[1] "Termina após %s cliques"
+
+#. translators: %s: number of hits
+#, js-format
+msgid "Ends after %s hit"
+msgid_plural "Ends after %s hits"
+msgstr[0] "Termina após %s acesso"
+msgstr[1] "Termina após %s acessos"
+
+#. translators: 1: row of the CSV file, 2: source of the skipped redirect
+#, js-format
+msgid "Row %1$d: %2$s"
+msgstr "Linha %1$d: %2$s"
+
+msgid "Earlier file imports"
+msgstr "Importações de arquivo anteriores"
+
+#. translators: %s: date and time of the import
+#, js-format
+msgid "Undo the file import from %s?"
+msgstr "Desfazer a importação de arquivo de %s?"
+
+#. translators: %s: number of short links
+#, js-format
+msgid "%s short link"
+msgid_plural "%s short links"
+msgstr[0] "%s link curto"
+msgstr[1] "%s links curtos"
+
+msgid "Countries show once you choose where the country comes from under Settings, Conditions."
+msgstr "Os países aparecem quando você escolhe de onde vem o país em Configurações, Condições."
+
+msgid "Where Fair Redirect learns the visitor’s country, for the country condition and the statistics. Choose only what your host or CDN sets on every request: a visitor can send any other header."
+msgstr "De onde o Fair Redirect obtém o país do visitante, para a condição de país e as estatísticas. Escolha apenas o que sua hospedagem ou CDN define em cada requisição: um visitante pode enviar qualquer outro cabeçalho."
+
+msgid "Stores the browser name and version the last visitor sent (the user agent). Off keeps less data."
+msgstr "Armazena o nome e a versão do navegador que o último visitante enviou (o user agent). Desativado mantém menos dados."
+
+msgid "307 is a temporary redirect: you can change the target later without search engines keeping the old one."
+msgstr "307 é um redirecionamento temporário: você pode alterar o destino depois sem que os mecanismos de busca mantenham o antigo."
+
+msgid "Exact URL"
+msgstr "URL exata"
+
+msgid "Wildcard (*)"
+msgstr "Curinga (*)"
+
+msgid "The earlier file imports could not be loaded."
+msgstr "As importações de arquivo anteriores não puderam ser carregadas."
+
+msgid "Hits and clicks per day"
+msgstr "Acessos e cliques por dia"
+
+msgid "Hits and clicks"
+msgstr "Acessos e cliques"
+
+msgid "No hits or clicks in the last 30 days."
+msgstr "Nenhum acesso ou clique nos últimos 30 dias."
+
+msgid "No hits or clicks in this period."
+msgstr "Nenhum acesso ou clique neste período."
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click in this period"
+msgid_plural "%s hits and clicks in this period"
+msgstr[0] "%s acesso ou clique neste período"
+msgstr[1] "%s acessos e cliques neste período"
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click"
+msgid_plural "%s hits and clicks"
+msgstr[0] "%s acesso ou clique"
+msgstr[1] "%s acessos e cliques"
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click in the last 30 days"
+msgid_plural "%s hits and clicks in the last 30 days"
+msgstr[0] "%s acesso ou clique nos últimos 30 dias"
+msgstr[1] "%s acessos e cliques nos últimos 30 dias"
+
+msgid "Create the first redirect."
+msgstr "Crie o primeiro redirecionamento."
+
+msgid "The redirects and short links with the most hits and clicks."
+msgstr "Os redirecionamentos e links curtos com mais acessos e cliques."
+
+#. translators: 1: number of hits and clicks, 2: percent mobile, 3: percent bots
+#, js-format
+msgid "%1$s hit or click in 30 days, %2$s%% mobile, %3$s%% bots, counted without IP addresses or cookies."
+msgid_plural "%1$s hits and clicks in 30 days, %2$s%% mobile, %3$s%% bots, counted without IP addresses or cookies."
+msgstr[0] "%1$s acesso ou clique em 30 dias, %2$s%% celular, %3$s%% bots, contados sem endereços IP ou cookies."
+msgstr[1] "%1$s acessos e cliques em 30 dias, %2$s%% celular, %3$s%% bots, contados sem endereços IP ou cookies."
+
+msgid "The clicks Pretty Links logged come along as statistics, for as many days as Fair Redirect keeps statistics. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, Fair Redirect counts hits."
+msgstr "Os cliques que o Pretty Links registrou vêm junto como estatísticas, por tantos dias quanto o Fair Redirect guarda estatísticas. Um limite de cliques vira um limite de acessos para os cliques que restavam ao link; o Pretty Links conta visitantes únicos, o Fair Redirect conta acessos."
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "%s logged click comes along as statistics."
+msgid_plural "%s logged clicks come along as statistics."
+msgstr[0] "%s clique registrado vem junto como estatística."
+msgstr[1] "%s cliques registrados vêm junto como estatísticas."
+
+msgid "The job did not move on. Try again."
+msgstr "A tarefa não avança. Tente de novo."
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "%s logged click added to the statistics."
+msgid_plural "%s logged clicks added to the statistics."
+msgstr[0] "%s clique registrado adicionado às estatísticas."
+msgstr[1] "%s cliques registrados adicionados às estatísticas."
+
+msgid "The click history of a link could not be saved, so the link was not imported. Start the import again; links imported before stay."
+msgstr "Não foi possível salvar o histórico de cliques de um link, então o link não foi importado. Inicie a importação de novo; os links já importados continuam."
+
+msgid "The click log of Pretty Links could not be read, so the link was not imported. Start the import again; links imported before stay."
+msgstr "Não foi possível ler o registro de cliques do Pretty Links, então o link não foi importado. Inicie a importação de novo; os links já importados continuam."
+
+#. translators: %s: plugin name
+#, php-format
+msgid "Another import from %s is running. Try again in a moment."
+msgstr "Outra importação do %s está em andamento. Tente de novo em instantes."
+
+msgid "The data of the other plugin could not be read. Try again in a moment."
+msgstr "Não foi possível ler os dados do outro plugin. Tente de novo em instantes."
+
+#. translators: %s: link "Import from plugins"
+#, php-format
+msgid "To check each redirect first, open %s on the Tools tab."
+msgstr "Para conferir cada redirecionamento antes, abra %s na aba Ferramentas."
+
+msgid "Once closed, this notice does not come back."
+msgstr "Depois de fechado, este aviso não volta a aparecer."
+
+msgid "Close this notice for good"
+msgstr "Fechar este aviso para sempre"
+
+#. translators: %s: number of redirects
+#, php-format
+msgid "Fair Redirect imported %s redirect."
+msgid_plural "Fair Redirect imported %s redirects."
+msgstr[0] "O Fair Redirect importou %s redirecionamento."
+msgstr[1] "O Fair Redirect importou %s redirecionamentos."
+
+#. translators: %s: number of redirects
+#, php-format
+msgid "%s redirect already existed and was skipped."
+msgid_plural "%s redirects already existed and were skipped."
+msgstr[0] "%s redirecionamento já existia e foi ignorado."
+msgstr[1] "%s redirecionamentos já existiam e foram ignorados."
+
+msgid "The other plugin's data was not changed."
+msgstr "Os dados do outro plugin não foram alterados."
+
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry deleted."
+msgid_plural "%d entries deleted."
+msgstr[0] "%d entrada excluída."
+msgstr[1] "%d entradas excluídas."
+
+#. translators: %d: number of links
+#, js-format
+msgid "%d link checked again."
+msgid_plural "%d links checked again."
+msgstr[0] "%d link verificado novamente."
+msgstr[1] "%d links verificados novamente."
+
+#. translators: %d: number of links
+#, js-format
+msgid "%d link ignored."
+msgid_plural "%d links ignored."
+msgstr[0] "%d link ignorado."
+msgstr[1] "%d links ignorados."
+
+#. translators: %d: number of links
+#, js-format
+msgid "%d link marked as open."
+msgid_plural "%d links marked as open."
+msgstr[0] "%d link marcado como aberto."
+msgstr[1] "%d links marcados como abertos."
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "301 Permanent"
+msgstr "301 Permanente"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "302 Temporary"
+msgstr "302 Temporário"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "451 Legal reasons"
+msgstr "451 Motivos legais"
+
+#. translators: %s: short link path, such as /go/sale
+#, js-format
+msgid "The short link %s exists but did not answer."
+msgstr "O link curto %s existe, mas não respondeu."
+
+#. translators: %s: source of the redirect, such as /old-page
+#, js-format
+msgid "A redirect from %s exists but did not answer."
+msgstr "Existe um redirecionamento de %s, mas ele não respondeu."
+
+#. translators: %s: date
+#, js-format
+msgid "It starts on %s."
+msgstr "Começa em %s."
+
+msgid "Its conditions do not apply to this test, which acts as a visitor who is not logged in, on a computer, at the current time."
+msgstr "As condições dele não se aplicam a este teste, que age como um visitante sem login, em um computador, no horário atual."
+
+msgid "It applies only when the page does not exist, and this page exists."
+msgstr "Só se aplica quando a página não existe, e esta página existe."
+
+#. translators: %s: date
+#, js-format
+msgid "It ended on %s."
+msgstr "Terminou em %s."
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "It ended after %s click."
+msgid_plural "It ended after %s clicks."
+msgstr[0] "Terminou após %s clique."
+msgstr[1] "Terminou após %s cliques."
+
+#. translators: %s: number of hits
+#, js-format
+msgid "It ended after %s hit."
+msgid_plural "It ended after %s hits."
+msgstr[0] "Terminou após %s acesso."
+msgstr[1] "Terminou após %s acessos."
+
+msgid "The post or page it leads to does not exist any more."
+msgstr "O post ou página para onde ele leva não existe mais."
+
+#. translators: %d: number of short links
+#, js-format
+msgid "%d short link created."
+msgid_plural "%d short links created."
+msgstr[0] "%d link curto criado."
+msgstr[1] "%d links curtos criados."
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "303 Temporary"
+msgstr "303 Temporário"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "307 Temporary"
+msgstr "307 Temporário"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "308 Permanent"
+msgstr "308 Permanente"
+
+msgctxt "short link"
+msgid "It is turned off."
+msgstr "Está desativado."
+
+#. translators: %s: date
+#, js-format
+msgctxt "short link"
+msgid "It starts on %s."
+msgstr "Começa em %s."
+
+msgctxt "short link"
+msgid "Its conditions do not apply to this test, which acts as a visitor who is not logged in, on a computer, at the current time."
+msgstr "As condições dele não se aplicam a este teste, que age como um visitante sem login, em um computador, no horário atual."
+
+msgctxt "short link"
+msgid "It applies only when the page does not exist, and this page exists."
+msgstr "Só se aplica quando a página não existe, e esta página existe."
+
+#. translators: %s: date
+#, js-format
+msgctxt "short link"
+msgid "It ended on %s."
+msgstr "Terminou em %s."
+
+msgctxt "short link"
+msgid "The post or page it leads to does not exist any more."
+msgstr "O post ou página para onde ele leva não existe mais."
+
+#. translators: 1: label of an ACF field, such as Body text, 2: its stored name, such as sections_0_body
+#, php-format
+msgid "Field \"%1$s\" (%2$s)"
+msgstr "Campo “%1$s” (%2$s)"
+
+#. translators: %s: name of an ACF field, such as cta
+#, php-format
+msgid "Field \"%s\""
+msgstr "Campo “%s”"
+
+#. translators: %d: how closely the URLs match, in percent; use the percent format of your language
+#, js-format
+msgid "%d%% similar"
+msgstr "%d%% semelhante"
+
+msgid "This site"
+msgstr "Este site"
+
+msgid "Other sites"
+msgstr "Outros sites"
+
+msgid "Links to"
+msgstr "Links para"
+
+msgid "Temporary. A form sent to the old URL is not sent again; the browser opens the target as a page."
+msgstr "Temporário. Um formulário enviado para a URL antiga não é enviado de novo; o navegador abre o destino como uma página."
+
+msgid "Temporary, like 302, and a form sent to the old URL goes on to the target. Good for short links."
+msgstr "Temporário, como 302, e um formulário enviado para a URL antiga segue para o destino. Bom para links curtos."
+
+msgid "Permanent, like 301, and a form sent to the old URL goes on to the target."
+msgstr "Permanente, como 301, e um formulário enviado para a URL antiga segue para o destino."

@@ -248,24 +248,28 @@ export function PluginPage( {
 }
 
 /**
- * Footer for settings tabs. Counts unsaved changes; both buttons are inactive at 0.
+ * Footer for settings tabs. Counts unsaved changes; both buttons are inactive at 0. While a setting has an
+ * error, the bar names it instead of the count and Save waits, so a greyed button is never left unexplained.
  */
 export function SaveBar( {
 	changes,
 	onSave,
 	onDiscard,
 	saveDisabled = false,
+	invalid = '',
 	saving = false,
 }: {
 	changes: number;
 	onSave: () => void;
 	onDiscard: () => void;
-	/** For example while a setting has an error. */
+	/** Save waits for a reason the tab already shows, such as a running import. */
 	saveDisabled?: boolean;
+	/** Label of the first setting with an error, as the form shows it; blocks Save. */
+	invalid?: string;
 	/** While the request runs: Save shows progress, both buttons wait. */
 	saving?: boolean;
 } ) {
-	const text = changes
+	let text: string = changes
 		? sprintf(
 				/* translators: %d: number of unsaved changes */
 				_n(
@@ -277,6 +281,13 @@ export function SaveBar( {
 				changes
 			)
 		: __( 'No unsaved changes.', 'fair-redirect' );
+	if ( invalid ) {
+		text = sprintf(
+			/* translators: %s: label of the setting with an error, such as "Items per page" */
+			__( 'Fix “%s” to save your changes.', 'fair-redirect' ),
+			invalid
+		);
+	}
 	return (
 		<Stack
 			direction="row"
@@ -288,7 +299,9 @@ export function SaveBar( {
 			<Text
 				render={ <span role="status" /> }
 				variant="body-sm"
-				className={ changes ? 'fair-savebar__dirty' : 'fair-muted' }
+				className={
+					changes || invalid ? 'fair-savebar__dirty' : 'fair-muted'
+				}
 			>
 				{ text }
 			</Text>
@@ -302,7 +315,9 @@ export function SaveBar( {
 					{ __( 'Discard changes', 'fair-redirect' ) }
 				</Button>
 				<Button
-					disabled={ ! changes || saveDisabled || saving }
+					disabled={
+						! changes || saveDisabled || !! invalid || saving
+					}
 					loading={ saving }
 					loadingAnnouncement={ __( 'Saving…', 'fair-redirect' ) }
 					onClick={ onSave }
@@ -558,7 +573,7 @@ export function SettingsGroup( {
 }
 
 /** From this many SettingsGroups on one tab, PluginPage shows a contents list next to them. */
-export const SETTINGS_NAV_MIN = 5;
+const SETTINGS_NAV_MIN = 5;
 
 type Group = { id: string; title: string };
 
@@ -664,7 +679,9 @@ function SettingsNav() {
 	}, [] );
 
 	// The group in view is the last one whose top has reached the upper third of the scrolling page body;
-	// at the start of the page the first group, at the end the last one, which may never reach that line.
+	// at the start of the page the first group. At the end, where the last groups may never reach that line,
+	// the one that fills most of the view from there on: not simply the last one, which marked a short last
+	// group while the result of the group above filled the screen (#183).
 	useEffect( () => {
 		const body = ref.current?.parentElement;
 		if ( ! body || groups.length < SETTINGS_NAV_MIN ) {
@@ -675,25 +692,34 @@ function SettingsNav() {
 			if ( Date.now() - jumped.current < 1000 ) {
 				return;
 			}
-			const line =
-				body.getBoundingClientRect().top + body.clientHeight / 3;
+			const view = body.getBoundingClientRect();
+			const line = view.top + body.clientHeight / 3;
 			const atEnd =
 				body.scrollTop + body.clientHeight >= body.scrollHeight - 1;
-			let current = groups[ 0 ].id;
-			for ( const group of groups ) {
-				const top = document
-					.getElementById( group.id )
-					?.getBoundingClientRect().top;
-				if ( top !== undefined && top <= line ) {
-					current = group.id;
+			const boxes = groups.map( ( group ) =>
+				document.getElementById( group.id )?.getBoundingClientRect()
+			);
+			let index = 0;
+			boxes.forEach( ( box, i ) => {
+				if ( box && box.top <= line ) {
+					index = i;
 				}
+			} );
+			if ( atEnd ) {
+				const shown = ( box?: DOMRect ) =>
+					box
+						? Math.min( box.bottom, view.top + body.clientHeight ) -
+							Math.max( box.top, view.top )
+						: 0;
+				for ( let i = index + 1; i < boxes.length; i++ ) {
+					if ( shown( boxes[ i ] ) > shown( boxes[ index ] ) ) {
+						index = i;
+					}
+				}
+			} else if ( body.scrollTop <= 0 ) {
+				index = 0;
 			}
-			if ( body.scrollTop <= 0 ) {
-				current = groups[ 0 ].id;
-			} else if ( atEnd ) {
-				current = groups[ groups.length - 1 ].id;
-			}
-			setActive( current );
+			setActive( groups[ index ].id );
 		};
 		update();
 		body.addEventListener( 'scroll', update, { passive: true } );

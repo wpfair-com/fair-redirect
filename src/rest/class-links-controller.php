@@ -9,6 +9,7 @@
 namespace Fair\Redirect\Rest;
 
 use Fair\Redirect\Error_Log;
+use Fair\Redirect\Error_Store;
 use Fair\Redirect\Link_Scan;
 use Fair\Redirect\Path;
 use Fair\Redirect\Redirect_Store;
@@ -227,6 +228,8 @@ class Links_Controller extends Controller {
 			array(
 				'changed' => count( $created ),
 				'created' => $created,
+				// The 404 log entries the new redirects closed, so Undo can open them again (#223).
+				'fixed'   => Error_Store::fixed_by( $created ),
 				'errors'  => $errors,
 			)
 		);
@@ -243,7 +246,9 @@ class Links_Controller extends Controller {
 		if ( ! $link ) {
 			return new WP_Error( 'rest_not_found', __( 'This link was not found. Scan the links again.', 'fair-redirect' ), array( 'status' => 404 ) );
 		}
-		return rest_ensure_response( (int) $link['internal'] ? Error_Log::suggest( Path::split( (string) $link['url'] )['path'] ) : array() );
+		// The post that holds the broken link is no target for it (#224).
+		$exclude = 'post' === $link['object_type'] ? (int) $link['object_id'] : 0;
+		return rest_ensure_response( (int) $link['internal'] ? Error_Log::suggest( Path::split( (string) $link['url'] )['path'], 3, $exclude ) : array() );
 	}
 
 	/**

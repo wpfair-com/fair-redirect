@@ -39,6 +39,17 @@ class Redirect_Store {
 	 */
 	const FILTER_MAX = 10000;
 
+	/**
+	 * Option with the time of the last deferred write activity (#220); autoloaded, always there (migration 13).
+	 */
+	const STALE = 'fair_redirect_stale';
+
+	/**
+	 * Seconds a deferred run's mark stays active (#220). A run that still writes renews it every half of
+	 * this; a mark older than this was left by a run that ended, and the next read rebuilds the cache once.
+	 */
+	const STALE_AFTER = 60;
+
 	/** Cache size up to which it is autoloaded; a larger cache is read only where the matcher runs. */
 	const AUTOLOAD_MAX = 102400;
 
@@ -55,6 +66,20 @@ class Redirect_Store {
 	 * @var bool
 	 */
 	private static bool $dirty = false;
+
+	/**
+	 * When this request last wrote the stale mark (#220); 0 before its first deferred write.
+	 *
+	 * @var int
+	 */
+	private static int $marked = 0;
+
+	/**
+	 * Whether the shutdown handler that finishes a deferred run is registered.
+	 *
+	 * @var bool
+	 */
+	private static bool $shutdown = false;
 
 	/**
 	 * Name of the table.
@@ -136,6 +161,8 @@ class Redirect_Store {
 		// type or kind needs the cleaning: a regex "old" that becomes exact is the path /old.
 		$unchanged = '' !== (string) $row['source'] && (string) ( $base['source'] ?? '' ) === (string) $row['source']
 			&& ( $base['match_type'] ?? '' ) === $row['match_type'] && ( $base['kind'] ?? '' ) === $row['kind'];
+		// A stored pattern is not probed again (#195), so editing an old row never fails on a source nobody touched.
+		$row['probe'] = ! $unchanged || (bool) $base['ignore_case'] !== $row['ignore_case'] || (bool) $base['ignore_slash'] !== $row['ignore_slash'];
 		// Exact and wildcard sources are paths; a regular expression is kept as written.
 		$source = trim( (string) $row['source'] );
 		if ( 'short' === $row['kind'] && ! $unchanged ) {
@@ -218,6 +245,9 @@ class Redirect_Store {
 		if ( '' === $target ) {
 			return '';
 		}
+		if ( self::own_host( $target ) ) {
+			$target = wp_parse_url( home_url(), PHP_URL_SCHEME ) . '://' . $target;
+		}
 		if ( Path::is_local( $target ) && ! str_starts_with( $target, '//' ) ) {
 			$parts = wp_parse_url( $target );
 			$path  = (string) ( $parts['path'] ?? '/' );
@@ -252,7 +282,7 @@ class Redirect_Store {
 				'suggestion' => '',
 			);
 		}
-		if ( str_starts_with( $target, '//' ) ) {
+		if ( str_starts_with( $target, '//' ) || self::own_host( $target ) ) {
 			return null;
 		}
 		if ( preg_match( '#^([a-z][a-z0-9+.-]*):(.*)$#is', $target, $parts ) ) {
@@ -280,6 +310,22 @@ class Redirect_Store {
 			);
 		}
 		return null;
+	}
+
+	/**
+	 * Whether a target without scheme starts with the host of this site, port included (`example.com/shop/`
+	 * on example.com): clean_target() keeps only its path, so it is no address of another site (#224).
+	 *
+	 * @param string $target Target as entered.
+	 */
+	private static function own_host( string $target ): bool {
+		if ( preg_match( '#^[a-z][a-z0-9+.-]*://#i', $target ) || str_starts_with( $target, '/' ) ) {
+			return false;
+		}
+		$home  = wp_parse_url( home_url() );
+		$host  = strtolower( (string) ( $home['host'] ?? '' ) ) . ( isset( $home['port'] ) ? ':' . $home['port'] : '' );
+		$first = strtolower( (string) preg_split( '#[/?\#]#', $target, 2 )[0] );
+		return '' !== $host && $first === $host;
 	}
 
 	/**
@@ -340,6 +386,9 @@ class Redirect_Store {
 		}
 		if ( 'regex' === $row['match_type'] && ! self::regex_valid( $row['source'], $row['ignore_case'] ) ) {
 			return self::error( 'fair_redirect_regex_invalid', __( 'The regular expression is not valid. Check brackets and special characters, or use the match type Exact.', 'fair-redirect' ) );
+		}
+		if ( 'exact' !== $row['match_type'] && ! empty( $row['probe'] ) && ! self::pattern_fast( Matcher::compile( $row )['regex'] ) ) {
+			return self::error( 'fair_redirect_pattern_slow', __( 'This pattern needs too many steps to test a long URL, so it would slow down the site. Make it simpler: use fewer * or avoid a repeat inside a repeat, such as (a+)+.', 'fair-redirect' ) );
 		}
 		if ( ! in_array( $row['status_code'], self::CODES, true ) ) {
 			return self::error( 'fair_redirect_code_invalid', __( 'This status code is not supported. Choose 301, 302, 303, 307, 308, 410 or 451.', 'fair-redirect' ) );
@@ -463,6 +512,30 @@ class Redirect_Store {
 	}
 
 	/**
+	 * Whether a compiled pattern tests a long path within PCRE's backtrack limit (#195). A repeat inside a
+	 * repeat (`(a+)+$`) takes exponential steps on a path that almost matches; PCRE then gives up, the
+	 * redirect never applies, and every request pays for the steps. The probe runs with PHP's default
+	 * limit, whatever the host set, and puts the host's value back. Two paths of about 2,000 characters,
+	 * letters and digits; a pattern that only backtracks on other characters passes, as it did before.
+	 *
+	 * @param string $regex Pattern with delimiters, from Matcher::compile().
+	 */
+	public static function pattern_fast( string $regex ): bool {
+		$limit = (string) ini_get( 'pcre.backtrack_limit' );
+		ini_set( 'pcre.backtrack_limit', '1000000' ); // phpcs:ignore WordPress.PHP.IniSet.Risky, Squiz.PHP.DiscouragedFunctions.Discouraged -- pcre.backtrack_limit only, the same limit for every host, restored below.
+		try {
+			foreach ( array( 'a', '1' ) as $char ) {
+				if ( false === preg_match( $regex, '/' . str_repeat( $char, 2000 ) . '!/' ) ) {
+					return false;
+				}
+			}
+			return true;
+		} finally {
+			ini_set( 'pcre.backtrack_limit', $limit ); // phpcs:ignore WordPress.PHP.IniSet.Risky, Squiz.PHP.DiscouragedFunctions.Discouraged -- restores the host's value.
+		}
+	}
+
+	/**
 	 * Pattern with delimiters and flags.
 	 *
 	 * @param string $pattern     Pattern as entered.
@@ -566,6 +639,7 @@ class Redirect_Store {
 			return $valid;
 		}
 		$now = current_time( 'mysql', true );
+		self::mark_writes();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- own table.
 		$ok = $wpdb->insert(
 			self::table(),
@@ -620,6 +694,7 @@ class Redirect_Store {
 			$columns['target_status']  = 0;
 			$columns['target_checked'] = null;
 		}
+		self::mark_writes();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
 		$ok = $wpdb->update( self::table(), $columns, array( 'id' => $id ) );
 		if ( false === $ok ) {
@@ -645,6 +720,7 @@ class Redirect_Store {
 		$ids = array_map( 'absint', $ids );
 		// A 410 or 451 has no target; giving it a redirect code would send visitors to the front page.
 		$only = 'status_code' === $column ? " AND target_type <> 'none'" : '';
+		self::mark_writes();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- own table; the IN list is one %d per ID, $only is a constant.
 		$count = (int) $wpdb->query( $wpdb->prepare( 'UPDATE %i SET %i = %s, updated_at = %s WHERE id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')' . $only, array_merge( array( self::table(), $column, $value, current_time( 'mysql', true ) ), $ids ) ) );
 		self::changed();
@@ -665,6 +741,7 @@ class Redirect_Store {
 		}
 		$in     = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 		$tables = fair_redirect_tables();
+		self::mark_writes();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own tables; the IN list is one %d per ID.
 		$count = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE id IN ($in)", array_merge( array( $tables['redirects'] ), $ids ) ) );
 		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE redirect_id IN ($in)", array_merge( array( $tables['stats'] ), $ids ) ) );
@@ -694,6 +771,36 @@ class Redirect_Store {
 	}
 
 	/**
+	 * The latest file imports that still have rows, newest first (#183): their run and how many redirects and
+	 * short links each brought, so Undo import is there after a reload too. The run starts with its UTC time,
+	 * so the origins sort by it.
+	 *
+	 * @param int $limit Runs at most.
+	 * @return array<int,array{run: string, redirect: int, short: int}>
+	 */
+	public static function file_runs( int $limit ): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, on the Tools tab only.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT origin, kind, COUNT(*) AS n FROM %i WHERE origin LIKE %s GROUP BY origin, kind ORDER BY origin DESC', self::table(), $wpdb->esc_like( 'import-file:' ) . '%' ), ARRAY_A );
+		$runs = array();
+		foreach ( $rows as $row ) {
+			$run = substr( (string) $row['origin'], 12 );
+			if ( ! isset( $runs[ $run ] ) ) {
+				if ( count( $runs ) >= $limit ) {
+					break;
+				}
+				$runs[ $run ] = array(
+					'run'      => $run,
+					'redirect' => 0,
+					'short'    => 0,
+				);
+			}
+			$runs[ $run ][ 'short' === $row['kind'] ? 'short' : 'redirect' ] += (int) $row['n'];
+		}
+		return array_values( $runs );
+	}
+
+	/**
 	 * Moves every short link to a new prefix after the setting changed.
 	 *
 	 * @param string $from Previous prefix.
@@ -709,6 +816,7 @@ class Redirect_Store {
 			}
 			$source = '/' . $to . '/' . substr( $row['source'], strlen( $from ) + 2 );
 			$hash   = Path::hash( $source, $row['ignore_case'], $row['ignore_slash'] );
+			self::mark_writes();
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
 			$moved += (int) $wpdb->update(
 				self::table(),
@@ -743,18 +851,8 @@ class Redirect_Store {
 	 * @return array<int,array<string,mixed>>
 	 */
 	public static function query( array $args = array() ): array {
-		global $wpdb;
-		list( $where, $values ) = self::where( $args );
-		$orderby                = in_array( $args['orderby'] ?? '', array( 'id', 'source', 'hits', 'last_hit', 'created_at', 'updated_at', 'position', 'status_code' ), true ) ? $args['orderby'] : 'id';
-		$order                  = 'asc' === strtolower( (string) ( $args['order'] ?? 'desc' ) ) ? 'ASC' : 'DESC';
-		$per_page               = (int) ( $args['per_page'] ?? 0 );
-		$limit                  = '';
-		if ( $per_page > 0 ) {
-			$limit = $wpdb->prepare( ' LIMIT %d OFFSET %d', $per_page, max( 0, ( (int) ( $args['page'] ?? 1 ) - 1 ) * $per_page ) );
-		}
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- own table; $where holds placeholders only, $order is ASC or DESC, $limit is prepared.
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE $where ORDER BY %i $order, id $order", array_merge( array( self::table() ), $values, array( $orderby ) ) ) . $limit, ARRAY_A );
-		return array_map( array( self::class, 'from_db' ), (array) $rows );
+		$rows = List_Query::rows( self::table(), self::where( $args ), $args, array( 'id', 'source', 'hits', 'last_hit', 'created_at', 'updated_at', 'position', 'status_code' ), 'id' );
+		return array_map( array( self::class, 'from_db' ), $rows );
 	}
 
 	/**
@@ -763,10 +861,7 @@ class Redirect_Store {
 	 * @param array<string,mixed> $args As query().
 	 */
 	public static function count( array $args = array() ): int {
-		global $wpdb;
-		list( $where, $values ) = self::where( $args );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own table; $where holds placeholders only.
-		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE $where", array_merge( array( self::table() ), $values ) ) );
+		return List_Query::count( self::table(), self::where( $args ) );
 	}
 
 	/**
@@ -808,9 +903,9 @@ class Redirect_Store {
 			$values[] = $wpdb->esc_like( (string) $args['origin_prefix'] ) . '%';
 		}
 		if ( ! empty( $args['search'] ) ) {
-			$like    = '%' . $wpdb->esc_like( (string) $args['search'] ) . '%';
-			$where[] = '(source LIKE %s OR target LIKE %s OR note LIKE %s OR group_name LIKE %s)';
-			$values  = array_merge( $values, array( $like, $like, $like, $like ) );
+			list( $clause, $like ) = List_Query::search( array( 'source', 'target', 'note', 'group_name' ), (string) $args['search'] );
+			$where[]               = $clause;
+			$values                = array_merge( $values, $like );
 		}
 		return array( implode( ' AND ', $where ), $values );
 	}
@@ -818,17 +913,35 @@ class Redirect_Store {
 	/**
 	 * Enabled exact redirects whose source hash is one of the given; the one query per page view.
 	 *
-	 * @param string[] $hashes Candidate hashes from Path::candidates().
+	 * @param string[] $hashes       Candidate hashes from Path::candidates().
+	 * @param bool     $enabled_only False also returns redirects that are turned off (the URL tester, #223).
 	 * @return array<int,array<string,mixed>>
 	 */
-	public static function find_exact( array $hashes ): array {
+	public static function find_exact( array $hashes, bool $enabled_only = true ): array {
 		global $wpdb;
 		if ( ! $hashes ) {
 			return array();
 		}
-		$in = implode( ',', array_fill( 0, count( $hashes ), '%s' ) );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- own table, read on every page view, the IN list is one %s per hash. Object cache would go stale across requests that change redirects.
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE source_hash IN ($in) AND match_type = 'exact' AND enabled = 1 ORDER BY position ASC, id ASC", array_merge( array( self::table() ), $hashes ) ), ARRAY_A );
+		$in     = implode( ',', array_fill( 0, count( $hashes ), '%s' ) );
+		$values = array_merge( array( self::table() ), $hashes );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- own table, read on every page view, the IN list is one %s per hash. Object cache would go stale across requests that change redirects.
+		$rows = $enabled_only
+			? $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE source_hash IN ($in) AND match_type = 'exact' AND enabled = 1 ORDER BY position ASC, id ASC", $values ), ARRAY_A )
+			: $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE source_hash IN ($in) AND match_type = 'exact' ORDER BY position ASC, id ASC", $values ), ARRAY_A );
+		// phpcs:enable
+		return array_map( array( self::class, 'from_db' ), (array) $rows );
+	}
+
+	/**
+	 * Every wildcard and regex redirect, turned off ones included, in the order the Matcher tries them;
+	 * for the URL tester only (#223), the front end reads the cache.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function find_patterns(): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, read on request in the admin.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE match_type IN ('wildcard','regex') ORDER BY position ASC, id ASC", self::table() ), ARRAY_A );
 		return array_map( array( self::class, 'from_db' ), (array) $rows );
 	}
 
@@ -860,7 +973,9 @@ class Redirect_Store {
 	 */
 	public static function cache(): array {
 		$cache = get_option( self::CACHE, null );
-		if ( ! is_array( $cache ) || self::CACHE_VERSION !== ( $cache['v'] ?? 0 ) ) {
+		$mark  = self::mark();
+		// An expired mark no rebuild has covered yet: a run ended, maybe before its resume() (#220).
+		if ( ! is_array( $cache ) || self::CACHE_VERSION !== ( $cache['v'] ?? 0 ) || ( $mark > (int) ( $cache['stale_seen'] ?? 0 ) && $mark < time() - self::STALE_AFTER ) ) {
 			$cache = self::rebuild();
 		}
 		return $cache;
@@ -873,9 +988,18 @@ class Redirect_Store {
 	 * as a list `[id, regex, prefix, with_query, ignore_case]`: WordPress unserializes the option on every
 	 * page view, and full rows made that the largest cost; the row of a match is read by its ID.
 	 *
-	 * @return array{v: int, exact: int, filter: string|null, patterns: array<int,array{0: int, 1: string, 2: string, 3: bool, 4: bool}>, index: array<string,int[]>, any: int[]}
+	 * `stale_seen` is the last stale mark a rebuild has covered (#220): the mark is read before the table, and
+	 * taken only when it has already expired, so every write of the runs that set it is in the table by then.
+	 *
+	 * @return array{v: int, exact: int, filter: string|null, patterns: array<int,array{0: int, 1: string, 2: string, 3: bool, 4: bool}>, index: array<string,int[]>, any: int[], stale_seen: int}
 	 */
 	public static function rebuild(): array {
+		$mark     = self::mark();
+		$previous = get_option( self::CACHE, null );
+		$seen     = is_array( $previous ) ? (int) ( $previous['stale_seen'] ?? 0 ) : 0;
+		if ( $mark < time() - self::STALE_AFTER ) {
+			$seen = max( $seen, $mark );
+		}
 		global $wpdb;
 		$table = self::table();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, builds the cache.
@@ -903,12 +1027,13 @@ class Redirect_Store {
 			}
 		}
 		$cache = array(
-			'v'        => self::CACHE_VERSION,
-			'exact'    => $exact,
-			'filter'   => $filter,
-			'patterns' => $patterns,
-			'index'    => $index,
-			'any'      => $any,
+			'v'          => self::CACHE_VERSION,
+			'exact'      => $exact,
+			'filter'     => $filter,
+			'patterns'   => $patterns,
+			'index'      => $index,
+			'any'        => $any,
+			'stale_seen' => $seen,
 		);
 		// A large cache would be loaded on every request, also in the admin, REST and cron.
 		update_option( self::CACHE, $cache, strlen( maybe_serialize( $cache ) ) <= self::AUTOLOAD_MAX );
@@ -921,17 +1046,67 @@ class Redirect_Store {
 	public static function defer(): void {
 		self::$deferred = true;
 		self::$dirty    = false;
+		self::$marked   = 0;
 	}
 
 	/**
-	 * Ends defer() and rebuilds the cache once, if anything was written meanwhile.
+	 * Ends defer() and rebuilds the cache once, if anything was written meanwhile or a run left a mark no
+	 * rebuild has covered (a retry that finds only existing items, #220). The mark stays: another run may
+	 * still write. Once it expires, the next read rebuilds once more.
 	 */
 	public static function resume(): void {
 		self::$deferred = false;
-		if ( self::$dirty ) {
+		$cache          = get_option( self::CACHE, null );
+		if ( self::$dirty || self::mark() > ( is_array( $cache ) ? (int) ( $cache['stale_seen'] ?? 0 ) : 0 ) ) {
 			self::$dirty = false;
-			self::changed();
+			self::rebuild();
+			/** This action is documented in src/class-redirect-store.php */
+			do_action( 'fair_redirect_redirects_changed' );
 		}
+	}
+
+	/**
+	 * Finishes a deferred run when the request ends before resume(): a fatal error or the time limit (#220).
+	 * A killed process runs no shutdown handler; for it the stale mark expires.
+	 */
+	public static function shutdown(): void {
+		if ( self::$deferred && self::$dirty ) {
+			self::resume();
+		}
+	}
+
+	/**
+	 * Sets the stale mark before a deferred write (#220): on the run's first write and again every 30 seconds
+	 * while it writes, so a run killed at any point leaves no redirect outside an active or uncovered mark.
+	 * Every writer stores "now" without reading first: of two at the same time, either value is current.
+	 * Outside defer() it does nothing. A caller that wraps writes in a transaction calls it before START
+	 * TRANSACTION, so a rollback cannot take the mark along (Importer::items()).
+	 */
+	public static function mark_writes(): void {
+		if ( ! self::$deferred || time() - self::$marked < self::STALE_AFTER / 2 ) {
+			return;
+		}
+		self::$marked = time();
+		update_option( self::STALE, self::$marked, true );
+		if ( ! self::$shutdown ) {
+			self::$shutdown = true;
+			register_shutdown_function( array( self::class, 'shutdown' ) );
+		}
+	}
+
+	/**
+	 * Time of the last deferred write activity on this site, 0 for none (#220).
+	 */
+	public static function mark(): int {
+		return (int) get_option( self::STALE, 0 );
+	}
+
+	/**
+	 * Whether a deferred run may be writing now or ended less than STALE_AFTER ago, so the cache can miss
+	 * redirects it wrote (#220). Matcher::find() then asks the table for exact redirects.
+	 */
+	public static function stale(): bool {
+		return self::mark() >= time() - self::STALE_AFTER;
 	}
 
 	/**
@@ -939,6 +1114,7 @@ class Redirect_Store {
 	 */
 	private static function changed(): void {
 		if ( self::$deferred ) {
+			// mark_writes() set the stale mark before the write.
 			self::$dirty = true;
 			return;
 		}

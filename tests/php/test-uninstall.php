@@ -109,6 +109,45 @@ class Test_Uninstall extends WP_UnitTestCase {
 		$this->assertFalse( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
 	}
 
+	/**
+	 * Each site follows its own setting, with its own tables and roles (wpfair-com/boilerplate#197). Runs only
+	 * in a multisite run (WP_MULTISITE=1); CI runs single site.
+	 */
+	public function test_on_multisite_each_site_follows_its_own_delete_data(): void {
+		if ( ! is_multisite() ) {
+			$this->markTestSkipped( 'Single site run.' );
+		}
+		$other = self::factory()->blog->create();
+		try {
+			fair_redirect_activate();
+			update_option( 'fair_redirect_settings', array( 'delete_data' => false ) );
+			switch_to_blog( $other );
+			fair_redirect_activate();
+			update_option( 'fair_redirect_settings', array( 'delete_data' => true ) );
+			$this->assertTrue( $this->table_exists( Redirect_Store::table() ) );
+			restore_current_blog();
+
+			// The main site keeps its data, the other site asked for deletion.
+			$this->uninstall();
+			$this->assertTrue( $this->table_exists( Redirect_Store::table() ) );
+			$this->assertTrue( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
+			$this->assertFalse( get_option( 'fair_redirect_settings' )['delete_data'] );
+
+			switch_to_blog( $other );
+			foreach ( fair_redirect_tables() as $table ) {
+				$this->assertFalse( $this->table_exists( $table ), $table );
+			}
+			$this->assertFalse( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
+			$this->assertFalse( get_option( 'fair_redirect_db_version' ) );
+			$this->assertSame( 'not stored', get_option( 'fair_redirect_settings', 'not stored' ) );
+		} finally {
+			restore_current_blog();
+			wp_delete_site( $other );
+			// CREATE and DROP committed the site; without a commit the rollback brings back its row without tables.
+			self::commit_transaction();
+		}
+	}
+
 	public function test_a_site_that_never_saved_settings_keeps_its_redirects(): void {
 		fair_redirect_activate();
 		delete_option( 'fair_redirect_settings' );

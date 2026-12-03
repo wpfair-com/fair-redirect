@@ -5,10 +5,17 @@
  */
 import { DataViews, filterSortAndPaginate } from '@wordpress/dataviews';
 import type { Action, Field, View } from '@wordpress/dataviews';
-import { useEffect, useState } from '@wordpress/element';
+import {
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { inbox, search as searchIcon } from '@wordpress/icons';
 import { Button, EmptyState } from '@wordpress/ui';
+import { usePhone } from './quick-add';
 import { SkeletonBlock } from './states';
 import './list-view.scss';
 
@@ -34,6 +41,7 @@ export function ListView< Item >( {
 	onChangeSelection,
 	pinned,
 	onUnpin,
+	hideWhenNarrow,
 }: {
 	items: Item[];
 	fields: Field< Item >[];
@@ -63,8 +71,77 @@ export function ListView< Item >( {
 	pinned?: string[];
 	/** The user chose another sort while rows were pinned: the caller lets them go (and their marks). */
 	onUnpin?: () => void;
+	/**
+	 * Columns (field IDs of the view) that hide while the table is wider than its card, the first to hide
+	 * first, so the table does not scroll sideways under the fixed actions column (#194). Never the title or
+	 * what a row needs to be understood, such as its status. The user can still show them in the view options.
+	 */
+	hideWhenNarrow?: string[];
 } ) {
 	const [ view, setView ] = useState< View >( defaultView );
+	// Below 600 px a table becomes DataViews' list layout, title, fields and actions stacked, as even title and
+	// status are wider than a phone (#203). Not without a title to lead the row, and not with a controlled
+	// selection: the list layout has no checkboxes and a tap would replace the choice.
+	const phone = usePhone();
+	const asList =
+		phone && view.type === 'table' && !! view.titleField && ! selection;
+	const type = asList ? 'list' : view.type;
+	const listRef = useRef< HTMLDivElement >( null );
+	// How many of the optional columns are hidden now, and those the user showed again in the view options.
+	const [ hiddenCount, setHiddenCount ] = useState( 0 );
+	const [ shownByUser, setShownByUser ] = useState< string[] >( [] );
+	const [ width, setWidth ] = useState( 0 );
+	// Only the table has columns; the other layouts show every field.
+	const optional =
+		type === 'table'
+			? ( hideWhenNarrow ?? [] ).filter(
+					( id ) =>
+						view.fields?.includes( id ) &&
+						! shownByUser.includes( id )
+				)
+			: [];
+	const hidden = optional.slice( 0, hiddenCount );
+	// A wider card shows every column again, then the layout effect below hides what still does not fit.
+	useEffect( () => {
+		const element = listRef.current;
+		if ( ! element || ! hideWhenNarrow?.length ) {
+			return;
+		}
+		let last = 0;
+		const observer = new ResizeObserver( ( [ entry ] ) => {
+			const next = Math.round( entry.contentRect.width );
+			if ( next > last ) {
+				setHiddenCount( 0 );
+			}
+			last = next;
+			setWidth( next );
+		} );
+		observer.observe( element );
+		return () => observer.disconnect();
+	}, [ isLoading, hideWhenNarrow?.length ] );
+	// DataViews draws the edge of the fixed actions column from the last scroll or resize; tell it the table
+	// changed, or the edge stays after the columns hid and nothing scrolls any more.
+	useEffect( () => {
+		listRef.current
+			?.querySelector( '.dataviews-layout__container' )
+			?.dispatchEvent( new Event( 'scroll' ) );
+	}, [ hiddenCount ] );
+	// A field the default view filters by shows as a filter chip the user can reset, not only as a count on
+	// the filter button (DataViews' primary filter, #194).
+	const defaultFilters = JSON.stringify(
+		( defaultView.filters ?? [] ).map( ( filter ) => filter.field )
+	);
+	const shownFields = useMemo( () => {
+		const filtered: string[] = JSON.parse( defaultFilters );
+		return fields.map( ( field ) =>
+			filtered.includes( field.id ) && field.filterBy !== false
+				? {
+						...field,
+						filterBy: { ...field.filterBy, isPrimary: true },
+					}
+				: field
+		);
+	}, [ fields, defaultFilters ] );
 	// Each pin once, or its row would show twice while the pagination counts it once.
 	const pins = [ ...new Set( pinned ?? [] ) ];
 	// A new pin is on the first page: show it there, wherever the user was.
@@ -74,8 +151,44 @@ export function ListView< Item >( {
 			setView( ( current ) => ( { ...current, page: 1 } ) );
 		}
 	}, [ pinKey ] );
-	// Another sort chosen by the user lets the pins go for good.
-	const changeView = ( next: View ) => {
+	const changeView = ( fromList: View ) => {
+		// The list layout stands in for the table on phones only; the view keeps its own layout.
+		const shown = asList
+			? ( { ...fromList, type: view.type } as View )
+			: fromList;
+		// DataViews sees the view without the hidden columns. One it lists again was shown by the user; the
+		// others go back to their places, so a wider card shows them again.
+		const own = view.fields ?? [];
+		const fieldsBack = [ ...( shown.fields ?? [] ) ];
+		const shownAgain = hidden.filter( ( id ) => fieldsBack.includes( id ) );
+		if ( shownAgain.length ) {
+			setShownByUser( ( list ) => [ ...list, ...shownAgain ] );
+		}
+		for ( const id of hidden.filter(
+			( field ) => ! fieldsBack.includes( field )
+		) ) {
+			const before = own
+				.slice( 0, own.indexOf( id ) )
+				.reverse()
+				.find( ( field ) => fieldsBack.includes( field ) );
+			fieldsBack.splice(
+				before ? fieldsBack.indexOf( before ) + 1 : 0,
+				0,
+				id
+			);
+		}
+		const next = hidden.length ? { ...shown, fields: fieldsBack } : shown;
+		// Other columns or another layout: start again from every column; the layout effect hides what does
+		// not fit before the browser paints.
+		if (
+			next.type !== view.type ||
+			JSON.stringify( next.fields ?? [] ) !==
+				JSON.stringify( view.fields ?? [] ) ||
+			shownAgain.length
+		) {
+			setHiddenCount( 0 );
+		}
+		// Another sort chosen by the user lets the pins go for good.
 		if (
 			pins.length &&
 			onUnpin &&
@@ -119,6 +232,20 @@ export function ListView< Item >( {
 		const page = view.page ?? 1;
 		data = ordered.slice( ( page - 1 ) * perPage, page * perPage );
 	}
+
+	// Too wide for its card: hide the next optional column, before the browser paints.
+	useLayoutEffect( () => {
+		const box = listRef.current?.querySelector(
+			'.dataviews-layout__container'
+		);
+		if (
+			box &&
+			box.scrollWidth > box.clientWidth + 1 &&
+			hiddenCount < optional.length
+		) {
+			setHiddenCount( hiddenCount + 1 );
+		}
+	}, [ hiddenCount, optional.length, data, view, width ] );
 
 	if ( isLoading ) {
 		return <SkeletonBlock rows={ Math.min( view.perPage ?? 10, 10 ) } />;
@@ -176,15 +303,28 @@ export function ListView< Item >( {
 		);
 
 	return (
-		<div className="fair-list">
+		<div className="fair-list" ref={ listRef }>
 			{ /* @ts-expect-error DataViews types getItemId through a conditional type that TypeScript cannot resolve for a generic Item; it is always passed here. */ }
 			<DataViews< Item >
 				data={ data }
-				fields={ fields }
-				view={ view }
+				fields={ shownFields }
+				view={
+					hidden.length || asList
+						? ( {
+								...view,
+								type,
+								fields: view.fields?.filter(
+									( id ) => ! hidden.includes( id )
+								),
+							} as View )
+						: view
+				}
 				onChangeView={ changeView }
 				paginationInfo={ paginationInfo }
-				defaultLayouts={ { table: {}, list: {} } }
+				// On phones the list layout only, so the view options offer no table that does not fit.
+				defaultLayouts={
+					asList ? { list: {} } : { table: {}, list: {} }
+				}
 				actions={ actions }
 				getItemId={ getItemId }
 				onClickItem={ onClickItem }

@@ -4,6 +4,7 @@ export * from './states';
 export * from './confirm';
 export * from './discard';
 export * from './list-view';
+export * from './quick-add';
 export * from './row-title';
 export * from './hierarchy';
 export * from './wizard';

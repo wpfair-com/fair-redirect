@@ -87,8 +87,15 @@ export const toStored = ( settings: Settings ): StoredSettings => ( {
 
 type Response = { fair_redirect_settings: StoredSettings };
 
-/** Reads the settings from /wp/v2/settings. */
+/**
+ * Reads the settings from /wp/v2/settings. A user the page says may not read them gets the 403 that
+ * `isForbidden` knows without a request, so the console stays free of a failed request on every page
+ * load (wpfair-com/boilerplate#194).
+ */
 export async function loadSettings(): Promise< Settings > {
+	if ( pageData().can_read_settings === false ) {
+		throw { data: { status: 403 } };
+	}
 	const response = await apiFetch< Response >( { path: PATH } );
 	return fromStored( response.fair_redirect_settings );
 }
@@ -107,6 +114,7 @@ export const isForbidden = ( error: unknown ): boolean =>
 /** The data src/settings.php embeds in the page as script module data. */
 function pageData(): {
 	settings?: Partial< StoredSettings >;
+	can_read_settings?: boolean;
 	roles?: { value: string; label: string }[];
 } {
 	const container = document.querySelector(
@@ -202,6 +210,20 @@ export const prefixError = ( value: string ): string =>
 				'Use lowercase letters, digits, hyphens and underscores, starting with a letter or digit.',
 				'fair-redirect'
 			);
+
+/**
+ * Labels of the settings that can have an error, in the order the Settings tab shows them; the save bar names
+ * the first one with an error.
+ */
+export const errorLabels = (): Record<
+	NumberKey | 'short_prefix',
+	string
+> => ( {
+	log_days: __( 'Keep entries for (days)', 'fair-redirect' ),
+	log_max: __( 'Entries at most', 'fair-redirect' ),
+	short_prefix: __( 'Prefix', 'fair-redirect' ),
+	stats_days: __( 'Keep statistics for (days)', 'fair-redirect' ),
+} );
 
 /** Every validation error of the form, keyed by setting. */
 export const formErrors = (

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // Helpers backported from Fair Redirect (#104): loadAll, runBatches, download, useCached, Select, EditDrawer.
 import {
+	act,
 	cleanup,
 	fireEvent,
 	render,
@@ -27,14 +28,39 @@ afterEach( () => {
 	clearCache();
 } );
 
+// Answers like apiFetch's own fetch handler: the parsed body, or with `parse: false` the response itself,
+// which is also what it throws for an error status.
+const respond = (
+	options: APIFetchOptions,
+	status: number,
+	body: unknown,
+	headers: Record< string, string > = {}
+) => {
+	const response = new Response( JSON.stringify( body ), {
+		status,
+		headers,
+	} );
+	if ( options.parse === false ) {
+		if ( ! response.ok ) {
+			throw response;
+		}
+		return response;
+	}
+	if ( ! response.ok ) {
+		throw body;
+	}
+	return body;
+};
+const pageOf = ( options: APIFetchOptions ) =>
+	Number( /[&?]page=(\d+)/.exec( options.path ?? '' )?.[ 1 ] );
+
 test( 'loadAll reads pages until a short one', async () => {
 	const paths: string[] = [];
 	apiFetch.setFetchHandler( async ( options: APIFetchOptions ) => {
 		paths.push( options.path ?? '' );
-		const page = Number(
-			/[&?]page=(\d+)/.exec( options.path ?? '' )?.[ 1 ]
-		);
-		return page < 3 ? [ page, page ] : [ page ];
+		const page = pageOf( options );
+		// The plugin's own routes may send no X-WP-TotalPages.
+		return respond( options, 200, page < 3 ? [ page, page ] : [ page ] );
 	} );
 	expect( await loadAll< number >( '/x/v1/items?status=draft', 2 ) ).toEqual(
 		[ 1, 1, 2, 2, 3 ]
@@ -43,6 +69,77 @@ test( 'loadAll reads pages until a short one', async () => {
 		/^\/x\/v1\/items\?status=draft&per_page=2&page=1/
 	);
 	expect( paths ).toHaveLength( 3 );
+} );
+
+test( 'loadAll stops at the last page a core route names, also when it is full (#208)', async () => {
+	const paths: string[] = [];
+	// Like /wp/v2/posts with exactly four posts at two per page: a page past the last one is an error.
+	apiFetch.setFetchHandler( async ( options: APIFetchOptions ) => {
+		paths.push( options.path ?? '' );
+		const page = pageOf( options );
+		return page > 2
+			? respond( options, 400, {
+					code: 'rest_post_invalid_page_number',
+					message:
+						'The page number requested is larger than the number of pages available.',
+					data: { status: 400 },
+				} )
+			: respond( options, 200, [ page, page ], {
+					'X-WP-TotalPages': '2',
+				} );
+	} );
+	expect( await loadAll< number >( '/wp/v2/posts', 2 ) ).toEqual( [
+		1, 1, 2, 2,
+	] );
+	expect( paths ).toHaveLength( 2 );
+
+	// A route's error keeps its message.
+	apiFetch.setFetchHandler( async ( options: APIFetchOptions ) =>
+		respond( options, 403, {
+			code: 'rest_forbidden',
+			message: 'Sorry, you are not allowed to do that.',
+			data: { status: 403 },
+		} )
+	);
+	await expect( loadAll( '/wp/v2/posts' ) ).rejects.toMatchObject( {
+		code: 'rest_forbidden',
+		message: 'Sorry, you are not allowed to do that.',
+	} );
+} );
+
+test( 'loadAll refreshes an expired nonce and asks again, like apiFetch (#208)', async () => {
+	// The real fetch handler over a fake fetch: the route refuses the old nonce until the page fetched a new one.
+	let refreshed = false;
+	const fetch = vi.fn( async ( url: string ) => {
+		if ( url === '/nonce' ) {
+			refreshed = true;
+			return new Response( 'new' );
+		}
+		return refreshed
+			? new Response( JSON.stringify( [ 1 ] ), {
+					headers: { 'X-WP-TotalPages': '1' },
+				} )
+			: new Response(
+					JSON.stringify( {
+						code: 'rest_cookie_invalid_nonce',
+						message: 'Cookie check failed',
+						data: { status: 403 },
+					} ),
+					{ status: 403 }
+				);
+	} );
+	vi.stubGlobal( 'fetch', fetch );
+	apiFetch.setFetchHandler( apiFetch.defaultFetchHandler );
+	apiFetch.nonceEndpoint = '/nonce';
+	apiFetch.nonceMiddleware = apiFetch.createNonceMiddleware( 'old' );
+	try {
+		expect( await loadAll< number >( '/wp/v2/posts', 2 ) ).toEqual( [ 1 ] );
+		expect( apiFetch.nonceMiddleware.nonce ).toBe( 'new' );
+	} finally {
+		vi.unstubAllGlobals();
+		apiFetch.nonceEndpoint = undefined;
+		apiFetch.nonceMiddleware = undefined;
+	}
 } );
 
 test( 'runBatches runs until done, passes the offset on and reports each batch', async () => {
@@ -238,6 +335,33 @@ test( 'useCached keeps a save made while a refresh runs', async () => {
 	expect( screen.getByText( 'saved' ) ).toBeTruthy();
 	await new Promise( ( resolve ) => setTimeout( resolve, 80 ) );
 	expect( screen.getByText( 'saved' ) ).toBeTruthy();
+} );
+
+function Tab( { loader }: { loader: () => Promise< string > } ) {
+	const { data, setData } = useCached( 'tab', loader );
+	return (
+		<>
+			<p>{ data ?? 'nothing' }</p>
+			<button onClick={ () => setData( 'saved rows' ) }>save</button>
+		</>
+	);
+}
+
+test( 'useCached keeps a save when the load of a tab that was left answers late (#207)', async () => {
+	const answers: ( ( value: string ) => void )[] = [];
+	const loader = () =>
+		new Promise< string >( ( resolve ) => answers.push( resolve ) );
+	// The first visit starts a load, the user leaves before it answers, comes back and saves.
+	render( <Tab loader={ loader } /> );
+	cleanup();
+	render( <Tab loader={ loader } /> );
+	fireEvent.click( screen.getByText( 'save' ) );
+	await act( async () => answers[ 0 ]( 'stale rows' ) );
+	expect( screen.getByText( 'saved rows' ) ).toBeTruthy();
+	cleanup();
+	// The next visit shows the cache at once: the save, not the late answer.
+	render( <Tab loader={ loader } /> );
+	expect( screen.getByText( 'saved rows' ) ).toBeTruthy();
 } );
 
 test( 'EditDrawer cannot be closed while it saves', async () => {

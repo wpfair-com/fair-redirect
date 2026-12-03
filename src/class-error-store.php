@@ -126,15 +126,8 @@ class Error_Store {
 	 * @return array<int,array<string,mixed>>
 	 */
 	public static function query( array $args = array() ): array {
-		global $wpdb;
-		list( $where, $values ) = self::where( $args );
-		$orderby                = in_array( $args['orderby'] ?? '', array( 'hits', 'last_seen', 'first_seen', 'url' ), true ) ? $args['orderby'] : 'last_seen';
-		$order                  = 'asc' === strtolower( (string) ( $args['order'] ?? 'desc' ) ) ? 'ASC' : 'DESC';
-		$per_page               = (int) ( $args['per_page'] ?? 0 );
-		$limit                  = $per_page > 0 ? $wpdb->prepare( ' LIMIT %d OFFSET %d', $per_page, max( 0, ( (int) ( $args['page'] ?? 1 ) - 1 ) * $per_page ) ) : '';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- own table; $where holds placeholders only, $order is ASC or DESC, $limit is prepared.
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE $where ORDER BY %i $order, id $order", array_merge( array( self::table() ), $values, array( $orderby ) ) ) . $limit, ARRAY_A );
-		return array_map( array( self::class, 'from_db' ), (array) $rows );
+		$rows = List_Query::rows( self::table(), self::where( $args ), $args, array( 'hits', 'last_seen', 'first_seen', 'url' ), 'last_seen' );
+		return array_map( array( self::class, 'from_db' ), $rows );
 	}
 
 	/**
@@ -143,10 +136,7 @@ class Error_Store {
 	 * @param array<string,mixed> $args As query().
 	 */
 	public static function count( array $args = array() ): int {
-		global $wpdb;
-		list( $where, $values ) = self::where( $args );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own table; $where holds placeholders only.
-		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE $where", array_merge( array( self::table() ), $values ) ) );
+		return List_Query::count( self::table(), self::where( $args ) );
 	}
 
 	/**
@@ -156,7 +146,6 @@ class Error_Store {
 	 * @return array{0: string, 1: array<int,mixed>}
 	 */
 	private static function where( array $args ): array {
-		global $wpdb;
 		$where  = array( '1=1' );
 		$values = array();
 		if ( ! empty( $args['status'] ) && in_array( $args['status'], self::STATUSES, true ) ) {
@@ -164,10 +153,9 @@ class Error_Store {
 			$values[] = $args['status'];
 		}
 		if ( ! empty( $args['search'] ) ) {
-			$like     = '%' . $wpdb->esc_like( (string) $args['search'] ) . '%';
-			$where[]  = '(url LIKE %s OR referrer LIKE %s)';
-			$values[] = $like;
-			$values[] = $like;
+			list( $clause, $like ) = List_Query::search( array( 'url', 'referrer' ), (string) $args['search'] );
+			$where[]               = $clause;
+			$values                = array_merge( $values, $like );
 		}
 		return array( implode( ' AND ', $where ), $values );
 	}
@@ -218,6 +206,22 @@ class Error_Store {
 		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- own table; the IN list is one %d per ID.
 		return (int) $wpdb->query( $wpdb->prepare( 'UPDATE %i SET status = %s, redirect_id = %d WHERE id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')', array_merge( array( self::table(), $status, $redirect_id ), $ids ) ) );
+	}
+
+	/**
+	 * Fixed rows whose fix is one of the given redirects; Undo of Broken links › Redirect opens them again (#223).
+	 *
+	 * @param int[] $redirect_ids Redirect IDs.
+	 * @return int[] Row IDs.
+	 */
+	public static function fixed_by( array $redirect_ids ): array {
+		global $wpdb;
+		$redirect_ids = array_values( array_filter( array_map( 'absint', $redirect_ids ) ) );
+		if ( ! $redirect_ids ) {
+			return array();
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- own table; the IN list is one %d per ID.
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE status = 'fixed' AND redirect_id IN (" . implode( ',', array_fill( 0, count( $redirect_ids ), '%d' ) ) . ')', array_merge( array( self::table() ), $redirect_ids ) ) ) );
 	}
 
 	/**

@@ -318,11 +318,6 @@ msgstr "%1$s (メニュー %2$s)"
 msgid "Block %1$s, field %2$s"
 msgstr "ブロック %1$s、フィールド %2$s"
 
-#. translators: %s: name of an ACF field
-#, php-format
-msgid "Field %s"
-msgstr "フィールド %s"
-
 #. translators: 1: plugin name, 2: number of redirects
 #, php-format
 msgid "%1$s: %2$s redirect"
@@ -343,17 +338,6 @@ msgstr "%s は削除時にデータも削除します。削除する前にイン
 
 msgid "Import redirects"
 msgstr "リダイレクトをインポート"
-
-msgid "Check first"
-msgstr "先に確認"
-
-msgid "Not now"
-msgstr "今はしない"
-
-#. translators: 1: imported, 2: already present
-#, php-format
-msgid "Fair Redirect imported %1$s redirects; %2$s were already present. The other plugin's data was not changed."
-msgstr "Fair Redirect は %1$s 件のリダイレクトをインポートしました。%2$s 件はすでに存在していました。もう一方のプラグインのデータは変更されていません。"
 
 #. translators: %s: number of redirects
 #, php-format
@@ -612,9 +596,6 @@ msgstr "外部 URL が無効なため、Permalink Manager はそこへ一度も�
 
 msgid "The URL of the post or term could not be found. Create the redirect by hand if you still need it."
 msgstr "投稿またはタームの URL が見つかりませんでした。まだ必要な場合は、リダイレクトを手動で作成してください。"
-
-msgid "Click logs are not imported; the counters of the imported links start at 0. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, Fair Redirect counts hits."
-msgstr "クリックログはインポートされません。インポートしたリンクのカウンターは 0 から始まります。クリック数の上限は、リンクに残っていたクリック数を上限とするアクセス数の上限になります。Pretty Links はユニーク訪問者を数え、Fair Redirect はアクセス数を数えます。"
 
 msgid "Pixel links only count a visit and send nobody to a target, so there is nothing to redirect. They are not imported."
 msgstr "ピクセルリンクは訪問を数えるだけで、誰もリダイレクト先へ送らないため、リダイレクトするものがありません。インポートされません。"
@@ -1234,6 +1215,7 @@ msgid "Navigate to item"
 msgstr "項目にナビゲート"
 
 #. translators: %d: The row number in the grid
+#. translators: %d: row of the CSV file
 #, js-format
 msgid "Row %d"
 msgstr "行 %d"
@@ -1741,11 +1723,6 @@ msgstr "https:// を追加"
 msgid "and %d more"
 msgstr "他 %d 件"
 
-#. translators: %d: how closely the URLs match, in percent
-#, js-format
-msgid "%d %% similar"
-msgstr "%d %% 類似"
-
 msgid "No post has a similar URL. Search for one or enter a target URL."
 msgstr "似た URL の投稿はありません。投稿を検索するか、リダイレクト先 URL を入力してください。"
 
@@ -1815,9 +1792,6 @@ msgstr "最終発生"
 msgid "First seen"
 msgstr "初回発生"
 
-msgid "Last referrer"
-msgstr "最後の参照元"
-
 msgid "Status"
 msgstr "ステータス"
 
@@ -1850,12 +1824,6 @@ msgstr "訪問者がリクエストした URL はすべて見つかったか、�
 
 msgid "Reload"
 msgstr "再読み込み"
-
-msgid "Internal"
-msgstr "内部"
-
-msgid "External"
-msgstr "外部"
 
 msgid "Broken"
 msgstr "リンク切れ"
@@ -1925,17 +1893,11 @@ msgstr "リンクテキスト: %s"
 msgid "Leads to %s"
 msgstr "%s へ移動"
 
-msgid "Answer"
-msgstr "応答"
-
 msgid "Found in"
 msgstr "検出場所"
 
 msgid "Image"
 msgstr "画像"
-
-msgid "Leads to"
-msgstr "移動先"
 
 msgid "Problem"
 msgstr "問題"
@@ -2220,44 +2182,18 @@ msgstr "ヘルスチェック"
 msgid "Checks every redirect for loops, chains, missing or failing targets, ended schedules and pages it hides."
 msgstr "すべてのリダイレクトについて、ループ、チェーン、存在しないリダイレクト先や応答しないリダイレクト先、終了したスケジュール、隠しているページをチェックします。"
 
-msgid "301 Moved permanently"
-msgstr "301 恒久的に移動"
-
 msgid "The page has a new URL for good. Search engines move the ranking."
 msgstr "ページの URL が恒久的に変わりました。検索エンジンは評価を新しい URL へ移します。"
-
-msgid "302 Found"
-msgstr "302 一時的に移動"
 
 msgid "Temporary. Search engines keep the old URL."
 msgstr "一時的です。検索エンジンは古い URL を維持します。"
 
-msgid "303 See other"
-msgstr "303 他を参照"
-
-msgid "Temporary, the browser always loads the target with GET."
-msgstr "一時的で、ブラウザーは常に GET でリダイレクト先を読み込みます。"
-
-msgid "307 Temporary redirect"
-msgstr "307 一時的なリダイレクト"
-
-msgid "Temporary and keeps the request method. Good for short links."
-msgstr "一時的で、リクエストメソッドを維持します。短縮リンクに適しています。"
-
-msgid "308 Permanent redirect"
-msgstr "308 恒久的なリダイレクト"
-
-msgid "Permanent and keeps the request method."
-msgstr "恒久的で、リクエストメソッドを維持します。"
-
+#. translators: short name of an HTTP status code; keep the number
 msgid "410 Gone"
 msgstr "410 削除済み"
 
 msgid "The page was removed on purpose. Search engines drop it faster than a 404."
 msgstr "ページは意図的に削除されました。検索エンジンは 404 より早くインデックスから外します。"
-
-msgid "451 Unavailable for legal reasons"
-msgstr "451 法的理由により利用不可"
 
 msgid "The page was removed for legal reasons."
 msgstr "ページは法的な理由で削除されました。"
@@ -2270,14 +2206,8 @@ msgstr "デフォルト (%d)"
 msgid "Default"
 msgstr "デフォルト"
 
-msgid "Exact"
-msgstr "完全一致"
-
 msgid "Only this URL, for example /old-page."
 msgstr "この URL だけ (例: /old-page)。"
-
-msgid "Wildcard"
-msgstr "ワイルドカード (*)"
 
 msgid "A * stands for any text: /blog/* to /news/* keeps the rest of the URL."
 msgstr "* は任意の文字列を表します。/blog/* から /news/* へのリダイレクトでは URL の残りの部分が維持されます。"
@@ -2552,9 +2482,6 @@ msgstr "/new-page のようなこのサイトのパス、または完全な URL�
 msgid "Hide from search engines"
 msgstr "検索エンジンから隠す"
 
-msgid "Sends noindex, nofollow, as search engines expect for sponsored links."
-msgstr "スポンサーリンクについて検索エンジンが求めているとおり、noindex, nofollow を送信します。"
-
 msgid "Note"
 msgstr "メモ"
 
@@ -2566,9 +2493,6 @@ msgstr "日付またはクリック数で終了"
 
 msgid "Rotate between several targets"
 msgstr "複数のリダイレクト先を切り替える"
-
-msgid "Show advanced options"
-msgstr "詳細オプションを表示"
 
 msgid "Query string"
 msgstr "クエリ文字列"
@@ -2740,9 +2664,6 @@ msgstr "短縮リンクを保存しました。"
 
 msgid "Redirect saved."
 msgstr "リダイレクトを保存しました。"
-
-msgid "Short link created."
-msgstr "短縮リンクを作成しました。"
 
 msgid "Copy"
 msgstr "コピー"
@@ -3153,9 +3074,6 @@ msgstr "ヘルスチェックを開く"
 msgid "No redirects yet."
 msgstr "リダイレクトはまだありません。"
 
-msgid "Create the first redirect, or import the redirects of the plugin you used before."
-msgstr "最初のリダイレクトを作成するか、以前に使っていたプラグインのリダイレクトをインポートしてください。"
-
 #. translators: %s: number of redirects that are off
 #, js-format
 msgid "%s turned off"
@@ -3184,17 +3102,8 @@ msgstr[0] "30 日間で %s クリック"
 msgid "Counting is off"
 msgstr "カウントはオフです"
 
-#. translators: 1: number of hits, 2: percent mobile, 3: percent bots
-#, js-format
-msgid "%1$s hit in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
-msgid_plural "%1$s hits in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
-msgstr[0] "30 日間で %1$s アクセス、モバイル %2$s %%、ボット %3$s %%。リダイレクトと短縮リンクの合計で、IP アドレスや Cookie を使わずに数えています。"
-
 msgid "Most used in 30 days"
 msgstr "30 日間で最も使われたもの"
-
-msgid "The redirects and short links with the most hits."
-msgstr "アクセス数が最も多いリダイレクトと短縮リンクです。"
 
 msgid "The statistics could not be loaded."
 msgstr "統計を読み込めませんでした。"
@@ -3265,9 +3174,6 @@ msgstr "ブラウザー"
 
 msgid "Countries"
 msgstr "国"
-
-msgid "Countries show once a country source is chosen under Settings, Conditions."
-msgstr "「設定」の「条件」で国の取得元を選ぶと、国が表示されます。"
 
 msgid "Where visitors came from"
 msgstr "訪問者の参照元"
@@ -3346,9 +3252,6 @@ msgstr "新しいリダイレクト"
 msgid "Defaults for redirects you create. Each redirect can change them."
 msgstr "作成するリダイレクトのデフォルト値です。各リダイレクトで変更できます。"
 
-msgid "301 tells search engines the move is permanent."
-msgstr "301 は、移動が恒久的であることを検索エンジンに伝えます。"
-
 msgid "/Old-Page and /old-page find the same redirect."
 msgstr "/Old-Page と /old-page は同じリダイレクトに一致します。"
 
@@ -3384,9 +3287,6 @@ msgstr "リダイレクトの条件が読み取れる情報。"
 
 msgid "Country source"
 msgstr "国の取得元"
-
-msgid "Where the country condition reads the visitor’s country. Choose only what your host or CDN sets on every request: a visitor can send any other header."
-msgstr "国の条件が訪問者の国を読み取る場所です。ホスティングまたは CDN がすべてのリクエストに設定するものだけを選んでください。それ以外のヘッダーは訪問者が自由に送信できます。"
 
 #. translators: %s: names of hosts or CDNs, separated by commas
 #, js-format
@@ -3441,9 +3341,6 @@ msgstr "存在しない URL にリンクしているページを表示します�
 msgid "Keep the browser name"
 msgstr "ブラウザー名を保存"
 
-msgid "Stores the user agent of the last visit. Off keeps less data."
-msgstr "最後の訪問のユーザーエージェントを保存します。オフにすると保存するデータが減ります。"
-
 msgid "Log bots too"
 msgstr "ボットも記録"
 
@@ -3478,9 +3375,6 @@ msgstr "プレフィックス"
 #, js-format
 msgid "Short links start with %s. Changing it moves every short link."
 msgstr "短縮リンクは %s で始まります。変更すると、すべての短縮リンクが移動します。"
-
-msgid "307 lets you change the target later without search engines keeping the old one."
-msgstr "307 なら、検索エンジンに古いリダイレクト先を保持させずに、後からリダイレクト先を変更できます。"
 
 msgid "Status code of short links"
 msgstr "短縮リンクのステータスコード"
@@ -3616,3 +3510,368 @@ msgstr "サポート"
 #, js-format
 msgid "Tracing redirects, %d min"
 msgstr "リダイレクトを追跡中、%d 分"
+
+#. translators: 1: number of pages, 2: old path of their parent, 3: maximum number of redirects, 4: old path ending in a wildcard, 5: new path ending in a wildcard
+#, php-format
+msgid "%1$d page below %2$s got no redirect, because Fair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for it."
+msgid_plural "%1$d pages below %2$s got no redirect, because Fair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for them."
+msgstr[0] "%2$s の下の %1$d ページにはリダイレクトが作成されていません。Fair Redirect が一度に作成するのは最大 %3$d 件です。%4$s から %5$s へのリダイレクトを 1 つ作成してください。"
+
+msgid "This pattern needs too many steps to test a long URL, so it would slow down the site. Make it simpler: use fewer * or avoid a repeat inside a repeat, such as (a+)+."
+msgstr "このパターンは長い URL の判定に手順がかかりすぎるため、サイトが遅くなります。単純にしてください。* を減らすか、(a+)+ のような繰り返しの中の繰り返しを避けてください。"
+
+#. translators: %s: label of the setting with an error, such as "Items per page"
+#, js-format
+msgid "Fix “%s” to save your changes."
+msgstr "変更を保存するには「%s」を修正してください。"
+
+msgid "The address of the page the visitor came from. Enter a part of it, for example facebook.com."
+msgstr "訪問者がアクセスしてきたページのアドレスです。その一部を入力してください (例: facebook.com)。"
+
+msgid "The name the browser or bot sends with each visit. Enter a part of it, for example Firefox or Googlebot."
+msgstr "ブラウザーやボットがアクセスのたびに送信する名前です。その一部を入力してください (例: Firefox、Googlebot)。"
+
+msgid "Last referring page"
+msgstr "最後の参照元ページ"
+
+msgid "Check result"
+msgstr "チェック結果"
+
+msgid "The query string is the part of a URL after the ?, such as ?ref=news."
+msgstr "クエリ文字列は URL の ? 以降の部分です (例: ?ref=news)。"
+
+msgid "Asks search engines not to list the short link or follow it (noindex, nofollow), as they expect for sponsored links."
+msgstr "スポンサーリンクに対して検索エンジンが求めているとおり、短縮リンクを掲載せず、たどらないよう検索エンジンに伝えます (noindex, nofollow)。"
+
+msgid "Each click goes to one of several targets, by share or in turn, for example to compare 2 offers."
+msgstr "クリックごとに、割合または順番で複数のリダイレクト先のいずれかへ移動します。たとえば 2 つのオファーを比較するときに使います。"
+
+msgid "Hide more options"
+msgstr "その他のオプションを隠す"
+
+msgid "Show more options"
+msgstr "その他のオプションを表示"
+
+#. translators: %d: number of conditions of a redirect
+#, js-format
+msgid "%d condition"
+msgid_plural "%d conditions"
+msgstr[0] "条件 %d 件"
+
+#. translators: %s: short date
+#, js-format
+msgid "Starts %s"
+msgstr "%s 開始"
+
+#. translators: %s: short date
+#, js-format
+msgid "Ends %s"
+msgstr "%s 終了"
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "Ends after %s click"
+msgid_plural "Ends after %s clicks"
+msgstr[0] "%s クリックで終了"
+
+#. translators: %s: number of hits
+#, js-format
+msgid "Ends after %s hit"
+msgid_plural "Ends after %s hits"
+msgstr[0] "%s アクセスで終了"
+
+#. translators: 1: row of the CSV file, 2: source of the skipped redirect
+#, js-format
+msgid "Row %1$d: %2$s"
+msgstr "行 %1$d: %2$s"
+
+msgid "Earlier file imports"
+msgstr "以前のファイルからのインポート"
+
+#. translators: %s: date and time of the import
+#, js-format
+msgid "Undo the file import from %s?"
+msgstr "%s のファイルからのインポートを取り消しますか?"
+
+#. translators: %s: number of short links
+#, js-format
+msgid "%s short link"
+msgid_plural "%s short links"
+msgstr[0] "短縮リンク %s 件"
+
+msgid "Countries show once you choose where the country comes from under Settings, Conditions."
+msgstr "「設定」の「条件」で国の取得元を選ぶと、国が表示されます。"
+
+msgid "Where Fair Redirect learns the visitor’s country, for the country condition and the statistics. Choose only what your host or CDN sets on every request: a visitor can send any other header."
+msgstr "国の条件と統計のために、Fair Redirect が訪問者の国を取得する場所です。ホスティングまたは CDN がすべてのリクエストに設定するものだけを選んでください。それ以外のヘッダーは訪問者が自由に送信できます。"
+
+msgid "Stores the browser name and version the last visitor sent (the user agent). Off keeps less data."
+msgstr "最後の訪問者が送信したブラウザー名とバージョン (ユーザーエージェント) を保存します。オフにすると保存するデータが少なくなります。"
+
+msgid "307 is a temporary redirect: you can change the target later without search engines keeping the old one."
+msgstr "307 は一時的なリダイレクトです。検索エンジンが古いリダイレクト先を保持しないため、後からリダイレクト先を変更できます。"
+
+msgid "Exact URL"
+msgstr "完全一致の URL"
+
+msgid "Wildcard (*)"
+msgstr "ワイルドカード (*)"
+
+msgid "The earlier file imports could not be loaded."
+msgstr "以前のファイルからのインポートを読み込めませんでした。"
+
+msgid "Hits and clicks per day"
+msgstr "1 日あたりのアクセス数とクリック数"
+
+msgid "Hits and clicks"
+msgstr "アクセス数とクリック数"
+
+msgid "No hits or clicks in the last 30 days."
+msgstr "過去 30 日間のアクセスとクリックはありません。"
+
+msgid "No hits or clicks in this period."
+msgstr "この期間のアクセスとクリックはありません。"
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click in this period"
+msgid_plural "%s hits and clicks in this period"
+msgstr[0] "この期間のアクセス数とクリック数 %s"
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click"
+msgid_plural "%s hits and clicks"
+msgstr[0] "%s 回のアクセスとクリック"
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click in the last 30 days"
+msgid_plural "%s hits and clicks in the last 30 days"
+msgstr[0] "過去 30 日間で %s 回のアクセスとクリック"
+
+msgid "Create the first redirect."
+msgstr "最初のリダイレクトを作成してください。"
+
+msgid "The redirects and short links with the most hits and clicks."
+msgstr "アクセス数とクリック数が最も多いリダイレクトと短縮リンクです。"
+
+#. translators: 1: number of hits and clicks, 2: percent mobile, 3: percent bots
+#, js-format
+msgid "%1$s hit or click in 30 days, %2$s%% mobile, %3$s%% bots, counted without IP addresses or cookies."
+msgid_plural "%1$s hits and clicks in 30 days, %2$s%% mobile, %3$s%% bots, counted without IP addresses or cookies."
+msgstr[0] "30 日間で %1$s 回のアクセスとクリック、モバイル %2$s%%、ボット %3$s%%。IP アドレスや Cookie を使わずに数えています。"
+
+msgid "The clicks Pretty Links logged come along as statistics, for as many days as Fair Redirect keeps statistics. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, Fair Redirect counts hits."
+msgstr "Pretty Links が記録したクリックは、Fair Redirect が統計を保持する日数分、統計として取り込まれます。クリック数の上限は、リンクに残っていたクリック数を上限とするアクセス数の上限になります。Pretty Links はユニーク訪問者を数え、Fair Redirect はアクセス数を数えます。"
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "%s logged click comes along as statistics."
+msgid_plural "%s logged clicks come along as statistics."
+msgstr[0] "記録済みのクリック %s 件も統計として取り込まれます。"
+
+msgid "The job did not move on. Try again."
+msgstr "処理が進みません。もう一度お試しください。"
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "%s logged click added to the statistics."
+msgid_plural "%s logged clicks added to the statistics."
+msgstr[0] "記録済みのクリック %s 件を統計に追加しました。"
+
+msgid "The click history of a link could not be saved, so the link was not imported. Start the import again; links imported before stay."
+msgstr "リンクのクリック履歴を保存できなかったため、そのリンクはインポートされませんでした。インポートをもう一度開始してください。すでにインポートしたリンクは残ります。"
+
+msgid "The click log of Pretty Links could not be read, so the link was not imported. Start the import again; links imported before stay."
+msgstr "Pretty Links のクリックログを読み取れなかったため、そのリンクはインポートされませんでした。インポートをもう一度開始してください。すでにインポートしたリンクは残ります。"
+
+#. translators: %s: plugin name
+#, php-format
+msgid "Another import from %s is running. Try again in a moment."
+msgstr "%s からの別のインポートが実行中です。少し待ってからもう一度お試しください。"
+
+msgid "The data of the other plugin could not be read. Try again in a moment."
+msgstr "もう一方のプラグインのデータを読み取れませんでした。少し待ってからもう一度お試しください。"
+
+#. translators: %s: link "Import from plugins"
+#, php-format
+msgid "To check each redirect first, open %s on the Tools tab."
+msgstr "各リダイレクトを先に確認するには、「ツール」タブの %s を開いてください。"
+
+msgid "Once closed, this notice does not come back."
+msgstr "一度閉じると、このお知らせは再び表示されません。"
+
+msgid "Close this notice for good"
+msgstr "このお知らせを完全に閉じる"
+
+#. translators: %s: number of redirects
+#, php-format
+msgid "Fair Redirect imported %s redirect."
+msgid_plural "Fair Redirect imported %s redirects."
+msgstr[0] "Fair Redirect は %s 件のリダイレクトをインポートしました。"
+
+#. translators: %s: number of redirects
+#, php-format
+msgid "%s redirect already existed and was skipped."
+msgid_plural "%s redirects already existed and were skipped."
+msgstr[0] "%s 件のリダイレクトはすでに存在していたため、スキップしました。"
+
+msgid "The other plugin's data was not changed."
+msgstr "もう一方のプラグインのデータは変更されていません。"
+
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry deleted."
+msgid_plural "%d entries deleted."
+msgstr[0] "%d 件の項目を削除しました。"
+
+#. translators: %d: number of links
+#, js-format
+msgid "%d link checked again."
+msgid_plural "%d links checked again."
+msgstr[0] "%d 件のリンクをもう一度チェックしました。"
+
+#. translators: %d: number of links
+#, js-format
+msgid "%d link ignored."
+msgid_plural "%d links ignored."
+msgstr[0] "%d 件のリンクを無視しました。"
+
+#. translators: %d: number of links
+#, js-format
+msgid "%d link marked as open."
+msgid_plural "%d links marked as open."
+msgstr[0] "%d 件のリンクを未対応にしました。"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "301 Permanent"
+msgstr "301 恒久的"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "302 Temporary"
+msgstr "302 一時的"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "451 Legal reasons"
+msgstr "451 法的理由"
+
+#. translators: %s: short link path, such as /go/sale
+#, js-format
+msgid "The short link %s exists but did not answer."
+msgstr "短縮リンク %s は存在しますが、応答しませんでした。"
+
+#. translators: %s: source of the redirect, such as /old-page
+#, js-format
+msgid "A redirect from %s exists but did not answer."
+msgstr "%s からのリダイレクトは存在しますが、応答しませんでした。"
+
+#. translators: %s: date
+#, js-format
+msgid "It starts on %s."
+msgstr "開始日は %s です。"
+
+msgid "Its conditions do not apply to this test, which acts as a visitor who is not logged in, on a computer, at the current time."
+msgstr "このテストはログインしていない訪問者として、パソコンから現在の時刻にアクセスするため、条件が当てはまりません。"
+
+msgid "It applies only when the page does not exist, and this page exists."
+msgstr "ページが存在しない場合のみ適用されますが、このページは存在します。"
+
+#. translators: %s: date
+#, js-format
+msgid "It ended on %s."
+msgstr "%s に終了しました。"
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "It ended after %s click."
+msgid_plural "It ended after %s clicks."
+msgstr[0] "%s 回のクリックで終了しました。"
+
+#. translators: %s: number of hits
+#, js-format
+msgid "It ended after %s hit."
+msgid_plural "It ended after %s hits."
+msgstr[0] "%s 回のアクセスで終了しました。"
+
+msgid "The post or page it leads to does not exist any more."
+msgstr "リダイレクト先の投稿または固定ページはもう存在しません。"
+
+#. translators: %d: number of short links
+#, js-format
+msgid "%d short link created."
+msgid_plural "%d short links created."
+msgstr[0] "%d 件の短縮リンクを作成しました。"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "303 Temporary"
+msgstr "303 一時的"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "307 Temporary"
+msgstr "307 一時的"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "308 Permanent"
+msgstr "308 恒久的"
+
+msgctxt "short link"
+msgid "It is turned off."
+msgstr "無効になっています。"
+
+#. translators: %s: date
+#, js-format
+msgctxt "short link"
+msgid "It starts on %s."
+msgstr "開始日は %s です。"
+
+msgctxt "short link"
+msgid "Its conditions do not apply to this test, which acts as a visitor who is not logged in, on a computer, at the current time."
+msgstr "このテストはログインしていない訪問者として、パソコンから現在の時刻にアクセスするため、条件が当てはまりません。"
+
+msgctxt "short link"
+msgid "It applies only when the page does not exist, and this page exists."
+msgstr "ページが存在しない場合のみ適用されますが、このページは存在します。"
+
+#. translators: %s: date
+#, js-format
+msgctxt "short link"
+msgid "It ended on %s."
+msgstr "%s に終了しました。"
+
+msgctxt "short link"
+msgid "The post or page it leads to does not exist any more."
+msgstr "リダイレクト先の投稿または固定ページはもう存在しません。"
+
+#. translators: 1: label of an ACF field, such as Body text, 2: its stored name, such as sections_0_body
+#, php-format
+msgid "Field \"%1$s\" (%2$s)"
+msgstr "フィールド「%1$s」(%2$s)"
+
+#. translators: %s: name of an ACF field, such as cta
+#, php-format
+msgid "Field \"%s\""
+msgstr "フィールド「%s」"
+
+#. translators: %d: how closely the URLs match, in percent; use the percent format of your language
+#, js-format
+msgid "%d%% similar"
+msgstr "%d%% 類似"
+
+msgid "This site"
+msgstr "このサイト"
+
+msgid "Other sites"
+msgstr "他のサイト"
+
+msgid "Links to"
+msgstr "リンク先"
+
+msgid "Temporary. A form sent to the old URL is not sent again; the browser opens the target as a page."
+msgstr "一時的です。古い URL に送信されたフォームは再送信されず、ブラウザーは移動先をページとして開きます。"
+
+msgid "Temporary, like 302, and a form sent to the old URL goes on to the target. Good for short links."
+msgstr "302 と同じく一時的で、古い URL に送信されたフォームはそのまま移動先に送られます。短縮リンクに適しています。"
+
+msgid "Permanent, like 301, and a form sent to the old URL goes on to the target."
+msgstr "301 と同じく恒久的で、古い URL に送信されたフォームはそのまま移動先に送られます。"

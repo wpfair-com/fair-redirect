@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-27T11:09:11+00:00\n"
+"POT-Creation-Date: 2026-12-01T12:53:20+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 
@@ -95,6 +95,16 @@ msgid_plural "Remove redirects"
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: 1: number of pages, 2: old path of their parent, 3: maximum number of redirects, 4: old path ending in a wildcard, 5: new path ending in a wildcard
+#, php-format
+msgid "%1$d page below %2$s got no redirect, because Fair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for it."
+msgid_plural "%1$d pages below %2$s got no redirect, because Fair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for them."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Create redirect"
+msgstr ""
+
 #. translators: 1: old path, 2: path WordPress sends it to
 #, php-format
 msgid "The redirect is removed, but WordPress itself still sends %1$s to %2$s: for a missing URL it guesses a page with a similar one."
@@ -103,9 +113,6 @@ msgstr ""
 #. translators: 1: post title, 2: path
 #, php-format
 msgid "\"%1$s\" is no longer published, so %2$s will end in a 404 error."
-msgstr ""
-
-msgid "Create redirect"
 msgstr ""
 
 msgid "Mark as gone (410)"
@@ -141,10 +148,16 @@ msgstr ""
 msgid "Referrer"
 msgstr ""
 
+msgid "The address of the page the visitor came from. Enter a part of it, for example facebook.com."
+msgstr ""
+
 msgid "Cookie"
 msgstr ""
 
 msgid "User agent"
+msgstr ""
+
+msgid "The name the browser or bot sends with each visit. Enter a part of it, for example Firefox or Googlebot."
 msgstr ""
 
 msgid "Country"
@@ -320,9 +333,14 @@ msgstr ""
 msgid "Block %1$s, field %2$s"
 msgstr ""
 
-#. translators: %s: name of an ACF field
+#. translators: 1: label of an ACF field, such as Body text, 2: its stored name, such as sections_0_body
 #, php-format
-msgid "Field %s"
+msgid "Field \"%1$s\" (%2$s)"
+msgstr ""
+
+#. translators: %s: name of an ACF field, such as cta
+#, php-format
+msgid "Field \"%s\""
 msgstr ""
 
 #. translators: 1: plugin name, 2: number of redirects
@@ -347,15 +365,35 @@ msgstr ""
 msgid "Import redirects"
 msgstr ""
 
-msgid "Check first"
-msgstr ""
-
-msgid "Not now"
-msgstr ""
-
-#. translators: 1: imported, 2: already present
+#. translators: %s: link "Import from plugins"
 #, php-format
-msgid "Fair Redirect imported %1$s redirects; %2$s were already present. The other plugin's data was not changed."
+msgid "To check each redirect first, open %s on the Tools tab."
+msgstr ""
+
+msgid "Import from plugins"
+msgstr ""
+
+msgid "Once closed, this notice does not come back."
+msgstr ""
+
+msgid "Close this notice for good"
+msgstr ""
+
+#. translators: %s: number of redirects
+#, php-format
+msgid "Fair Redirect imported %s redirect."
+msgid_plural "Fair Redirect imported %s redirects."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of redirects
+#, php-format
+msgid "%s redirect already existed and was skipped."
+msgid_plural "%s redirects already existed and were skipped."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "The other plugin's data was not changed."
 msgstr ""
 
 #. translators: %s: number of redirects
@@ -391,6 +429,9 @@ msgid "The source or the target contains a line break or another control charact
 msgstr ""
 
 msgid "The regular expression is not valid. Check brackets and special characters, or use the match type Exact."
+msgstr ""
+
+msgid "This pattern needs too many steps to test a long URL, so it would slow down the site. Make it simpler: use fewer * or avoid a repeat inside a repeat, such as (a+)+."
 msgstr ""
 
 msgid "This status code is not supported. Choose 301, 302, 303, 307, 308, 410 or 451."
@@ -509,6 +550,14 @@ msgstr ""
 msgid "On a site in a subfolder, only a regular expression that starts with ^/ can get the folder added."
 msgstr ""
 
+msgid "The click history of a link could not be saved, so the link was not imported. Start the import again; links imported before stay."
+msgstr ""
+
+#. translators: %s: plugin name
+#, php-format
+msgid "Another import from %s is running. Try again in a moment."
+msgstr ""
+
 #. translators: %s: plugin name
 #, php-format
 msgid "Turn off the redirects in the settings of %s, or delete them there once you have checked the import."
@@ -517,6 +566,9 @@ msgstr ""
 #. translators: %s: plugin name
 #, php-format
 msgid "Deactivate %s on the Plugins screen once you have checked the import."
+msgstr ""
+
+msgid "The data of the other plugin could not be read. Try again in a moment."
 msgstr ""
 
 msgid "Redirects that 404 Solution created by guessing a similar page are imported too, with a note. Check them in the list after the import."
@@ -617,7 +669,10 @@ msgstr ""
 msgid "The URL of the post or term could not be found. Create the redirect by hand if you still need it."
 msgstr ""
 
-msgid "Click logs are not imported; the counters of the imported links start at 0. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, Fair Redirect counts hits."
+msgid "The clicks Pretty Links logged come along as statistics, for as many days as Fair Redirect keeps statistics. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, Fair Redirect counts hits."
+msgstr ""
+
+msgid "The click log of Pretty Links could not be read, so the link was not imported. Start the import again; links imported before stay."
 msgstr ""
 
 msgid "Pixel links only count a visit and send nobody to a target, so there is nothing to redirect. They are not imported."
@@ -1123,6 +1178,11 @@ msgstr[1] ""
 msgid "No unsaved changes."
 msgstr ""
 
+#. translators: %s: label of the setting with an error, such as "Items per page"
+#, js-format
+msgid "Fix “%s” to save your changes."
+msgstr ""
+
 msgid "Saving…"
 msgstr ""
 
@@ -1242,6 +1302,7 @@ msgid "Navigate to item"
 msgstr ""
 
 #. translators: %d: The row number in the grid
+#. translators: %d: row of the CSV file
 #, js-format
 msgid "Row %d"
 msgstr ""
@@ -1731,6 +1792,9 @@ msgid_plural "%d posts and pages found."
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "The job did not move on. Try again."
+msgstr ""
+
 msgid "Redirect this URL"
 msgstr ""
 
@@ -1750,9 +1814,9 @@ msgstr ""
 msgid "and %d more"
 msgstr ""
 
-#. translators: %d: how closely the URLs match, in percent
+#. translators: %d: how closely the URLs match, in percent; use the percent format of your language
 #, js-format
-msgid "%d %% similar"
+msgid "%d%% similar"
 msgstr ""
 
 msgid "No post has a similar URL. Search for one or enter a target URL."
@@ -1818,6 +1882,13 @@ msgid_plural "Delete entries"
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry deleted."
+msgid_plural "%d entries deleted."
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "URL"
 msgstr ""
 
@@ -1830,7 +1901,7 @@ msgstr ""
 msgid "First seen"
 msgstr ""
 
-msgid "Last referrer"
+msgid "Last referring page"
 msgstr ""
 
 msgid "Status"
@@ -1866,10 +1937,10 @@ msgstr ""
 msgid "Reload"
 msgstr ""
 
-msgid "Internal"
+msgid "This site"
 msgstr ""
 
-msgid "External"
+msgid "Other sites"
 msgstr ""
 
 msgid "Broken"
@@ -1919,6 +1990,27 @@ msgid_plural "Scan done, %d links checked."
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: %d: number of links
+#, js-format
+msgid "%d link checked again."
+msgid_plural "%d links checked again."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of links
+#, js-format
+msgid "%d link ignored."
+msgid_plural "%d links ignored."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of links
+#, js-format
+msgid "%d link marked as open."
+msgid_plural "%d links marked as open."
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Link"
 msgstr ""
 
@@ -1942,7 +2034,7 @@ msgstr ""
 msgid "Leads to %s"
 msgstr ""
 
-msgid "Answer"
+msgid "Check result"
 msgstr ""
 
 msgid "Found in"
@@ -1951,7 +2043,7 @@ msgstr ""
 msgid "Image"
 msgstr ""
 
-msgid "Leads to"
+msgid "Links to"
 msgstr ""
 
 msgid "Problem"
@@ -2014,6 +2106,121 @@ msgid "Fair Redirect has not read your content yet. A scan finds links that end 
 msgstr ""
 
 msgid "Every link that was checked works. Links added later are checked by the next scan."
+msgstr ""
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "301 Permanent"
+msgstr ""
+
+msgid "The page has a new URL for good. Search engines move the ranking."
+msgstr ""
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "302 Temporary"
+msgstr ""
+
+msgid "Temporary. Search engines keep the old URL."
+msgstr ""
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "303 Temporary"
+msgstr ""
+
+msgid "Temporary. A form sent to the old URL is not sent again; the browser opens the target as a page."
+msgstr ""
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "307 Temporary"
+msgstr ""
+
+msgid "Temporary, like 302, and a form sent to the old URL goes on to the target. Good for short links."
+msgstr ""
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "308 Permanent"
+msgstr ""
+
+msgid "Permanent, like 301, and a form sent to the old URL goes on to the target."
+msgstr ""
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "410 Gone"
+msgstr ""
+
+msgid "The page was removed on purpose. Search engines drop it faster than a 404."
+msgstr ""
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "451 Legal reasons"
+msgstr ""
+
+msgid "The page was removed for legal reasons."
+msgstr ""
+
+#. translators: %d: status code from the settings, such as 301
+#, js-format
+msgid "Default (%d)"
+msgstr ""
+
+msgid "Default"
+msgstr ""
+
+msgid "Exact URL"
+msgstr ""
+
+msgid "Only this URL, for example /old-page."
+msgstr ""
+
+msgid "Wildcard (*)"
+msgstr ""
+
+msgid "A * stands for any text: /blog/* to /news/* keeps the rest of the URL."
+msgstr ""
+
+msgid "Regular expression"
+msgstr ""
+
+msgid "A pattern like ^/product/(\\d+)$ with $1 in the target."
+msgstr ""
+
+msgid "Pass on"
+msgstr ""
+
+msgid "Ignore the query string for matching and add it to the target."
+msgstr ""
+
+msgid "Ignore the query string and drop it."
+msgstr ""
+
+msgid "Match exactly"
+msgstr ""
+
+msgid "Redirect only when the query string is exactly the one in the source."
+msgstr ""
+
+msgid "The query string is the part of a URL after the ?, such as ?ref=news."
+msgstr ""
+
+msgid "Manual"
+msgstr ""
+
+msgid "Automatic"
+msgstr ""
+
+msgid "File import"
+msgstr ""
+
+#. translators: %s: date and time of the import
+#, js-format
+msgid "File import, %s"
+msgstr ""
+
+#. translators: %s: plugin the redirect was imported from
+#, js-format
+msgid "Import: %s"
+msgstr ""
+
+msgid "This pattern does not start with ^/, so it can match anywhere in a path, such as every path that ends the same way. Start it with ^/ to match from the beginning."
 msgstr ""
 
 msgid "WordPress canonical redirect: it corrects the URL, for example a missing slash, www or an old ?p= link."
@@ -2186,6 +2393,77 @@ msgstr ""
 msgid "More than 10 redirects in a row. Browsers give up before the end."
 msgstr ""
 
+#. translators: %s: short link path, such as /go/sale
+#, js-format
+msgid "The short link %s exists but did not answer."
+msgstr ""
+
+#. translators: %s: source of the redirect, such as /old-page
+#, js-format
+msgid "A redirect from %s exists but did not answer."
+msgstr ""
+
+msgctxt "short link"
+msgid "It is turned off."
+msgstr ""
+
+#. translators: %s: date
+#, js-format
+msgctxt "short link"
+msgid "It starts on %s."
+msgstr ""
+
+#. translators: %s: date
+#, js-format
+msgid "It starts on %s."
+msgstr ""
+
+msgctxt "short link"
+msgid "Its conditions do not apply to this test, which acts as a visitor who is not logged in, on a computer, at the current time."
+msgstr ""
+
+msgid "Its conditions do not apply to this test, which acts as a visitor who is not logged in, on a computer, at the current time."
+msgstr ""
+
+msgctxt "short link"
+msgid "It applies only when the page does not exist, and this page exists."
+msgstr ""
+
+msgid "It applies only when the page does not exist, and this page exists."
+msgstr ""
+
+#. translators: %s: date
+#, js-format
+msgctxt "short link"
+msgid "It ended on %s."
+msgstr ""
+
+#. translators: %s: date
+#, js-format
+msgid "It ended on %s."
+msgstr ""
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "It ended after %s click."
+msgid_plural "It ended after %s clicks."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of hits
+#, js-format
+msgid "It ended after %s hit."
+msgid_plural "It ended after %s hits."
+msgstr[0] ""
+msgstr[1] ""
+
+msgctxt "short link"
+msgid "The post or page it leads to does not exist any more."
+msgstr ""
+
+msgid "The post or page it leads to does not exist any more."
+msgstr ""
+
 msgid "Test URL"
 msgstr ""
 
@@ -2242,109 +2520,10 @@ msgstr ""
 msgid "Checks every redirect for loops, chains, missing or failing targets, ended schedules and pages it hides."
 msgstr ""
 
-msgid "301 Moved permanently"
+msgid "Clicks per day"
 msgstr ""
 
-msgid "The page has a new URL for good. Search engines move the ranking."
-msgstr ""
-
-msgid "302 Found"
-msgstr ""
-
-msgid "Temporary. Search engines keep the old URL."
-msgstr ""
-
-msgid "303 See other"
-msgstr ""
-
-msgid "Temporary, the browser always loads the target with GET."
-msgstr ""
-
-msgid "307 Temporary redirect"
-msgstr ""
-
-msgid "Temporary and keeps the request method. Good for short links."
-msgstr ""
-
-msgid "308 Permanent redirect"
-msgstr ""
-
-msgid "Permanent and keeps the request method."
-msgstr ""
-
-msgid "410 Gone"
-msgstr ""
-
-msgid "The page was removed on purpose. Search engines drop it faster than a 404."
-msgstr ""
-
-msgid "451 Unavailable for legal reasons"
-msgstr ""
-
-msgid "The page was removed for legal reasons."
-msgstr ""
-
-#. translators: %d: status code from the settings, such as 301
-#, js-format
-msgid "Default (%d)"
-msgstr ""
-
-msgid "Default"
-msgstr ""
-
-msgid "Exact"
-msgstr ""
-
-msgid "Only this URL, for example /old-page."
-msgstr ""
-
-msgid "Wildcard"
-msgstr ""
-
-msgid "A * stands for any text: /blog/* to /news/* keeps the rest of the URL."
-msgstr ""
-
-msgid "Regular expression"
-msgstr ""
-
-msgid "A pattern like ^/product/(\\d+)$ with $1 in the target."
-msgstr ""
-
-msgid "Pass on"
-msgstr ""
-
-msgid "Ignore the query string for matching and add it to the target."
-msgstr ""
-
-msgid "Ignore the query string and drop it."
-msgstr ""
-
-msgid "Match exactly"
-msgstr ""
-
-msgid "Redirect only when the query string is exactly the one in the source."
-msgstr ""
-
-msgid "Manual"
-msgstr ""
-
-msgid "Automatic"
-msgstr ""
-
-msgid "File import"
-msgstr ""
-
-#. translators: %s: date and time of the import
-#, js-format
-msgid "File import, %s"
-msgstr ""
-
-#. translators: %s: plugin the redirect was imported from
-#, js-format
-msgid "Import: %s"
-msgstr ""
-
-msgid "This pattern does not start with ^/, so it can match anywhere in a path, such as every path that ends the same way. Start it with ^/ to match from the beginning."
+msgid "Clicks"
 msgstr ""
 
 msgid "No clicks in the last 30 days."
@@ -2374,6 +2553,9 @@ msgid_plural "%s clicks in the last 30 days"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Hits per day"
+msgstr ""
+
 msgid "No hits in the last 30 days."
 msgstr ""
 
@@ -2401,6 +2583,39 @@ msgid_plural "%s hits in the last 30 days"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Hits and clicks per day"
+msgstr ""
+
+msgid "Hits and clicks"
+msgstr ""
+
+msgid "No hits or clicks in the last 30 days."
+msgstr ""
+
+msgid "No hits or clicks in this period."
+msgstr ""
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click in this period"
+msgid_plural "%s hits and clicks in this period"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click"
+msgid_plural "%s hits and clicks"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click in the last 30 days"
+msgid_plural "%s hits and clicks in the last 30 days"
+msgstr[0] ""
+msgstr[1] ""
+
 #. translators: %s: number of bot clicks
 #, js-format
 msgid "%s by bots"
@@ -2409,16 +2624,7 @@ msgstr ""
 msgid "of these by bots"
 msgstr ""
 
-msgid "Hits per day"
-msgstr ""
-
-msgid "Clicks per day"
-msgstr ""
-
 msgid "Day"
-msgstr ""
-
-msgid "Clicks"
 msgstr ""
 
 msgid "Bots"
@@ -2446,6 +2652,18 @@ msgid "Enter a whole number from %1$d to %2$d."
 msgstr ""
 
 msgid "Use lowercase letters, digits, hyphens and underscores, starting with a letter or digit."
+msgstr ""
+
+msgid "Keep entries for (days)"
+msgstr ""
+
+msgid "Entries at most"
+msgstr ""
+
+msgid "Prefix"
+msgstr ""
+
+msgid "Keep statistics for (days)"
 msgstr ""
 
 msgid "is"
@@ -2557,9 +2775,6 @@ msgstr ""
 msgid "Only the path is used. The redirect works once %s points to this site."
 msgstr ""
 
-msgid "Match"
-msgstr ""
-
 msgid "Target"
 msgstr ""
 
@@ -2580,7 +2795,7 @@ msgstr ""
 msgid "Hide from search engines"
 msgstr ""
 
-msgid "Sends noindex, nofollow, as search engines expect for sponsored links."
+msgid "Asks search engines not to list the short link or follow it (noindex, nofollow), as they expect for sponsored links."
 msgstr ""
 
 msgid "Note"
@@ -2595,7 +2810,16 @@ msgstr ""
 msgid "Rotate between several targets"
 msgstr ""
 
-msgid "Show advanced options"
+msgid "Each click goes to one of several targets, by share or in turn, for example to compare 2 offers."
+msgstr ""
+
+msgid "Hide more options"
+msgstr ""
+
+msgid "Show more options"
+msgstr ""
+
+msgid "Match"
 msgstr ""
 
 msgid "Query string"
@@ -2709,6 +2933,37 @@ msgstr ""
 msgid "Target fails (%d)"
 msgstr ""
 
+#. translators: %d: number of conditions of a redirect
+#, js-format
+msgid "%d condition"
+msgid_plural "%d conditions"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: short date
+#, js-format
+msgid "Starts %s"
+msgstr ""
+
+#. translators: %s: short date
+#, js-format
+msgid "Ends %s"
+msgstr ""
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "Ends after %s click"
+msgid_plural "Ends after %s clicks"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of hits
+#, js-format
+msgid "Ends after %s hit"
+msgid_plural "Ends after %s hits"
+msgstr[0] ""
+msgstr[1] ""
+
 #. translators: %d: number of short links
 #, js-format
 msgid "%d short link turned on."
@@ -2779,8 +3034,12 @@ msgstr ""
 msgid "Redirect saved."
 msgstr ""
 
-msgid "Short link created."
-msgstr ""
+#. translators: %d: number of short links
+#, js-format
+msgid "%d short link created."
+msgid_plural "%d short links created."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Copy"
 msgstr ""
@@ -2950,6 +3209,11 @@ msgstr ""
 msgid "The file is empty."
 msgstr ""
 
+#. translators: 1: row of the CSV file, 2: source of the skipped redirect
+#, js-format
+msgid "Row %1$d: %2$s"
+msgstr ""
+
 msgid "Will be imported"
 msgstr ""
 
@@ -3007,6 +3271,13 @@ msgstr ""
 msgid "Nothing new to import: every redirect is already present or cannot be imported."
 msgstr ""
 
+#. translators: %s: number of clicks
+#, js-format
+msgid "%s logged click comes along as statistics."
+msgid_plural "%s logged clicks come along as statistics."
+msgstr[0] ""
+msgstr[1] ""
+
 #. translators: %s: number of 404 URLs
 #, js-format
 msgid "%s logged 404 URL comes along. Importing it again does not count its hits twice."
@@ -3021,6 +3292,13 @@ msgstr ""
 #, js-format
 msgid "%s redirect imported."
 msgid_plural "%s redirects imported."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "%s logged click added to the statistics."
+msgid_plural "%s logged clicks added to the statistics."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -3130,6 +3408,24 @@ msgstr[1] ""
 msgid "Import %s redirects"
 msgstr ""
 
+msgid "The earlier file imports could not be loaded."
+msgstr ""
+
+msgid "Earlier file imports"
+msgstr ""
+
+#. translators: %s: date and time of the import
+#, js-format
+msgid "Undo the file import from %s?"
+msgstr ""
+
+#. translators: %s: number of short links
+#, js-format
+msgid "%s short link"
+msgid_plural "%s short links"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "CSV"
 msgstr ""
 
@@ -3153,9 +3449,6 @@ msgid "CSV and JSON keep every field and import again on another site. The serve
 msgstr ""
 
 msgid "No redirects of another plugin were found on this site. If you used one before, its data may already be deleted; import its export file below."
-msgstr ""
-
-msgid "Import from plugins"
 msgstr ""
 
 msgid "Fair Redirect reads the data of the other plugin and never changes it, so you can compare first. The other plugin may stay active until you are done."
@@ -3211,7 +3504,7 @@ msgstr ""
 msgid "No redirects yet."
 msgstr ""
 
-msgid "Create the first redirect, or import the redirects of the plugin you used before."
+msgid "Create the first redirect."
 msgstr ""
 
 #. translators: %s: number of redirects that are off
@@ -3243,17 +3536,17 @@ msgstr[1] ""
 msgid "Counting is off"
 msgstr ""
 
-#. translators: 1: number of hits, 2: percent mobile, 3: percent bots
+#. translators: 1: number of hits and clicks, 2: percent mobile, 3: percent bots
 #, js-format
-msgid "%1$s hit in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
-msgid_plural "%1$s hits in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
+msgid "%1$s hit or click in 30 days, %2$s%% mobile, %3$s%% bots, counted without IP addresses or cookies."
+msgid_plural "%1$s hits and clicks in 30 days, %2$s%% mobile, %3$s%% bots, counted without IP addresses or cookies."
 msgstr[0] ""
 msgstr[1] ""
 
 msgid "Most used in 30 days"
 msgstr ""
 
-msgid "The redirects and short links with the most hits."
+msgid "The redirects and short links with the most hits and clicks."
 msgstr ""
 
 msgid "The statistics could not be loaded."
@@ -3327,7 +3620,7 @@ msgstr ""
 msgid "Countries"
 msgstr ""
 
-msgid "Countries show once a country source is chosen under Settings, Conditions."
+msgid "Countries show once you choose where the country comes from under Settings, Conditions."
 msgstr ""
 
 msgid "Where visitors came from"
@@ -3407,9 +3700,6 @@ msgstr ""
 msgid "Defaults for redirects you create. Each redirect can change them."
 msgstr ""
 
-msgid "301 tells search engines the move is permanent."
-msgstr ""
-
 msgid "/Old-Page and /old-page find the same redirect."
 msgstr ""
 
@@ -3446,7 +3736,7 @@ msgstr ""
 msgid "Country source"
 msgstr ""
 
-msgid "Where the country condition reads the visitor’s country. Choose only what your host or CDN sets on every request: a visitor can send any other header."
+msgid "Where Fair Redirect learns the visitor’s country, for the country condition and the statistics. Choose only what your host or CDN sets on every request: a visitor can send any other header."
 msgstr ""
 
 #. translators: %s: names of hosts or CDNs, separated by commas
@@ -3502,7 +3792,7 @@ msgstr ""
 msgid "Keep the browser name"
 msgstr ""
 
-msgid "Stores the user agent of the last visit. Off keeps less data."
+msgid "Stores the browser name and version the last visitor sent (the user agent). Off keeps less data."
 msgstr ""
 
 msgid "Log bots too"
@@ -3511,13 +3801,7 @@ msgstr ""
 msgid "Search engines and scripts also cause 404s; most sites leave them out."
 msgstr ""
 
-msgid "Keep entries for (days)"
-msgstr ""
-
 msgid "Entries not seen for this long are removed every day."
-msgstr ""
-
-msgid "Entries at most"
 msgstr ""
 
 msgid "The oldest entries above this number are removed every day."
@@ -3532,15 +3816,12 @@ msgstr ""
 msgid "Links like example.com/go/partner that count every click."
 msgstr ""
 
-msgid "Prefix"
-msgstr ""
-
 #. translators: %s: example URL
 #, js-format
 msgid "Short links start with %s. Changing it moves every short link."
 msgstr ""
 
-msgid "307 lets you change the target later without search engines keeping the old one."
+msgid "307 is a temporary redirect: you can change the target later without search engines keeping the old one."
 msgstr ""
 
 msgid "Status code of short links"
@@ -3559,9 +3840,6 @@ msgid "Count hits"
 msgstr ""
 
 msgid "Counts how often each redirect and short link is used."
-msgstr ""
-
-msgid "Keep statistics for (days)"
 msgstr ""
 
 msgid "Older days are removed every day. The total per redirect stays."

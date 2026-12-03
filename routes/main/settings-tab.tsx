@@ -30,12 +30,13 @@ import {
 	ViewState,
 } from '../../src/patterns';
 import { api, NS } from './api';
-import { CODES, QUERY_MODES, REDIRECT_CODES } from './labels';
+import { CODES, QUERY_MODES, REDIRECT_CODES, queryHelp } from './labels';
 import {
 	DEFAULTS,
 	assignableRoles,
 	checkPrefix,
 	countChanges,
+	errorLabels,
 	formErrors,
 	isForbidden,
 	loadSettings,
@@ -94,6 +95,12 @@ export function useSettingsForm( onChanged: () => void ) {
 		errors.short_prefix ??= refused.message;
 	}
 	const invalid = Object.keys( errors ).length > 0;
+	// The save bar names the first setting with an error, as the tab shows it.
+	const labels = errorLabels();
+	const invalidLabel =
+		( Object.keys( labels ) as ( keyof typeof labels )[] )
+			.filter( ( key ) => errors[ key ] )
+			.map( ( key ) => labels[ key ] )[ 0 ] ?? '';
 
 	// A new short link prefix moves every short link (#106): asked first, with the number of links and
 	// whether the old URLs keep working through a redirect.
@@ -279,6 +286,7 @@ export function useSettingsForm( onChanged: () => void ) {
 		checkError,
 		errors,
 		invalid,
+		invalidLabel,
 		changes: countChanges( saved, draft ),
 		discard: () => {
 			setDraft( saved );
@@ -435,10 +443,11 @@ export function SettingsTab( {
 				>
 					<SettingRow
 						label={ __( 'Status code', 'fair-redirect' ) }
-						description={ __(
-							'301 tells search engines the move is permanent.',
-							'fair-redirect'
-						) }
+						description={
+							CODES.find(
+								( c ) => c.value === String( draft.status_code )
+							)?.description
+						}
 						control={
 							<Select
 								label={ __( 'Status code', 'fair-redirect' ) }
@@ -469,11 +478,7 @@ export function SettingsTab( {
 					) }
 					<SettingRow
 						label={ __( 'Query string', 'fair-redirect' ) }
-						description={
-							QUERY_MODES.find(
-								( q ) => q.value === draft.query_mode
-							)?.description
-						}
+						description={ queryHelp( draft.query_mode ) }
 						control={
 							<Select
 								label={ __( 'Query string', 'fair-redirect' ) }
@@ -545,7 +550,7 @@ export function SettingsTab( {
 						description={
 							<>
 								{ __(
-									'Where the country condition reads the visitor’s country. Choose only what your host or CDN sets on every request: a visitor can send any other header.',
+									'Where Fair Redirect learns the visitor’s country, for the country condition and the statistics. Choose only what your host or CDN sets on every request: a visitor can send any other header.',
 									'fair-redirect'
 								) }{ ' ' }
 								{ detected.length > 0
@@ -644,7 +649,7 @@ export function SettingsTab( {
 						'log_agent',
 						__( 'Keep the browser name', 'fair-redirect' ),
 						__(
-							'Stores the user agent of the last visit. Off keeps less data.',
+							'Stores the browser name and version the last visitor sent (the user agent). Off keeps less data.',
 							'fair-redirect'
 						)
 					) }
@@ -658,7 +663,7 @@ export function SettingsTab( {
 					) }
 					{ number(
 						'log_days',
-						__( 'Keep entries for (days)', 'fair-redirect' ),
+						errorLabels().log_days,
 						__(
 							'Entries not seen for this long are removed every day.',
 							'fair-redirect'
@@ -666,7 +671,7 @@ export function SettingsTab( {
 					) }
 					{ number(
 						'log_max',
-						__( 'Entries at most', 'fair-redirect' ),
+						errorLabels().log_max,
 						__(
 							'The oldest entries above this number are removed every day.',
 							'fair-redirect'
@@ -706,7 +711,7 @@ export function SettingsTab( {
 					) }
 				>
 					<SettingRow
-						label={ __( 'Prefix', 'fair-redirect' ) }
+						label={ errorLabels().short_prefix }
 						description={ sprintf(
 							/* translators: %s: example URL */
 							__(
@@ -718,7 +723,7 @@ export function SettingsTab( {
 						error={ errors.short_prefix }
 						control={
 							<InputControl
-								label={ __( 'Prefix', 'fair-redirect' ) }
+								label={ errorLabels().short_prefix }
 								hideLabelFromVision
 								aria-invalid={ !! errors.short_prefix }
 								value={ draft.short_prefix }
@@ -731,7 +736,7 @@ export function SettingsTab( {
 					<SettingRow
 						label={ __( 'Status code', 'fair-redirect' ) }
 						description={ __(
-							'307 lets you change the target later without search engines keeping the old one.',
+							'307 is a temporary redirect: you can change the target later without search engines keeping the old one.',
 							'fair-redirect'
 						) }
 						control={
@@ -753,7 +758,7 @@ export function SettingsTab( {
 						'short_nofollow',
 						__( 'Hide from search engines', 'fair-redirect' ),
 						__(
-							'Sends noindex, nofollow, as search engines expect for sponsored links.',
+							'Asks search engines not to list the short link or follow it (noindex, nofollow), as they expect for sponsored links.',
 							'fair-redirect'
 						)
 					) }
@@ -788,7 +793,7 @@ export function SettingsTab( {
 					) }
 					{ number(
 						'stats_days',
-						__( 'Keep statistics for (days)', 'fair-redirect' ),
+						errorLabels().stats_days,
 						__(
 							'Older days are removed every day. The total per redirect stays.',
 							'fair-redirect'

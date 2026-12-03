@@ -1,3 +1,4 @@
+<!-- Copied from wpfair-com/conventions community/ by `pnpm rules`; edit it there, never here. -->
 # Security
 
 ## Report a vulnerability

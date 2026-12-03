@@ -304,9 +304,12 @@ class CLI {
 	 */
 	public function test( array $args ): void {
 		self::check_user();
-		$trace = Health::trace( $args[0] );
+		$trace = Health::trace( $args[0], array(), true );
 		foreach ( $trace['steps'] as $step ) {
 			WP_CLI::log( sprintf( '%s  --%d-->  %s  (redirect %d)', $step['url'], $step['code'], $step['target'] ? $step['target'] : '-', $step['id'] ) );
+		}
+		foreach ( $trace['skipped'] as $skipped ) {
+			WP_CLI::log( sprintf( 'Did not answer: redirect %d (%s), reason %s', $skipped['id'], $skipped['source'], $skipped['reason'] ) );
 		}
 		WP_CLI::log( sprintf( 'Result: %s, final URL %s', $trace['result'], $trace['final'] ) );
 	}
@@ -394,9 +397,15 @@ class CLI {
 			return;
 		}
 		$totals = Importer::run_all( $source, $dry );
+		if ( isset( $totals['error'] ) ) {
+			WP_CLI::error( $totals['error'] );
+		}
 		$this->report( $totals['created'], $totals['exists'], $totals['skipped'], $totals['reasons'], $dry );
 		if ( ! $dry && $totals['errors'] ) {
 			WP_CLI::log( sprintf( '404 log entries imported: %d', $totals['errors'] ) );
+		}
+		if ( $totals['hits'] ) {
+			WP_CLI::log( sprintf( $dry ? 'Logged hits to take over into the statistics: %d' : 'Logged hits taken over into the statistics: %d', $totals['hits'] ) );
 		}
 		if ( $source->active() && $source->detect() ) {
 			WP_CLI::warning( sprintf( '%s is still active and still has its redirects. %s', $source->label(), $source->turn_off() ) );

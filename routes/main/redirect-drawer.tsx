@@ -251,9 +251,9 @@ export function RedirectDrawer( {
 											}
 										>
 											{ sprintf(
-												/* translators: %d: how closely the URLs match, in percent */
+												/* translators: %d: how closely the URLs match, in percent; use the percent format of your language */
 												__(
-													'%d %% similar',
+													'%d%% similar',
 													'fair-redirect'
 												),
 												item.score

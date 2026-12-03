@@ -321,11 +321,6 @@ msgstr "%1$s (menu %2$s)"
 msgid "Block %1$s, field %2$s"
 msgstr "Blok %1$s, veld %2$s"
 
-#. translators: %s: name of an ACF field
-#, php-format
-msgid "Field %s"
-msgstr "Veld %s"
-
 #. translators: 1: plugin name, 2: number of redirects
 #, php-format
 msgid "%1$s: %2$s redirect"
@@ -347,17 +342,6 @@ msgstr "%s verwijdert zijn gegevens als de plugin wordt verwijderd. Importeer vo
 
 msgid "Import redirects"
 msgstr "Doorverwijzingen importeren"
-
-msgid "Check first"
-msgstr "Eerst controleren"
-
-msgid "Not now"
-msgstr "Niet nu"
-
-#. translators: 1: imported, 2: already present
-#, php-format
-msgid "Fair Redirect imported %1$s redirects; %2$s were already present. The other plugin's data was not changed."
-msgstr "Fair Redirect heeft %1$s doorverwijzingen geïmporteerd; %2$s waren er al. De gegevens van de andere plugin zijn niet gewijzigd."
 
 #. translators: %s: number of redirects
 #, php-format
@@ -617,9 +601,6 @@ msgstr "De externe URL is ongeldig, dus Permalink Manager heeft er nooit naar do
 
 msgid "The URL of the post or term could not be found. Create the redirect by hand if you still need it."
 msgstr "De URL van het bericht of de term is niet gevonden. Maak de doorverwijzing handmatig als je hem nog nodig hebt."
-
-msgid "Click logs are not imported; the counters of the imported links start at 0. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, Fair Redirect counts hits."
-msgstr "Kliklogboeken worden niet geïmporteerd; de tellers van de geïmporteerde links beginnen bij 0. Een kliklimiet wordt een hitlimiet voor de klikken die de link nog over had; Pretty Links telt unieke bezoekers, Fair Redirect telt hits."
 
 msgid "Pixel links only count a visit and send nobody to a target, so there is nothing to redirect. They are not imported."
 msgstr "Pixellinks tellen alleen een bezoek en sturen niemand naar een doel, dus er is niets om door te verwijzen. Ze worden niet geïmporteerd."
@@ -1243,6 +1224,7 @@ msgid "Navigate to item"
 msgstr "Navigeer naar item"
 
 #. translators: %d: The row number in the grid
+#. translators: %d: row of the CSV file
 #, js-format
 msgid "Row %d"
 msgstr "Rij %d"
@@ -1751,11 +1733,6 @@ msgstr "https:// toevoegen"
 msgid "and %d more"
 msgstr "en nog %d"
 
-#. translators: %d: how closely the URLs match, in percent
-#, js-format
-msgid "%d %% similar"
-msgstr "%d %% vergelijkbaar"
-
 msgid "No post has a similar URL. Search for one or enter a target URL."
 msgstr "Geen bericht heeft een vergelijkbare URL. Zoek er een of voer een doel-URL in."
 
@@ -1831,9 +1808,6 @@ msgstr "Laatst gezien"
 msgid "First seen"
 msgstr "Eerst gezien"
 
-msgid "Last referrer"
-msgstr "Laatste verwijzer"
-
 msgid "Status"
 msgstr "Status"
 
@@ -1866,12 +1840,6 @@ msgstr "Elke URL die bezoekers hebben opgevraagd, is gevonden, of het logboek is
 
 msgid "Reload"
 msgstr "Opnieuw laden"
-
-msgid "Internal"
-msgstr "Intern"
-
-msgid "External"
-msgstr "Extern"
 
 msgid "Broken"
 msgstr "Gebroken"
@@ -1943,17 +1911,11 @@ msgstr "Linktekst: %s"
 msgid "Leads to %s"
 msgstr "Leidt naar %s"
 
-msgid "Answer"
-msgstr "Antwoord"
-
 msgid "Found in"
 msgstr "Gevonden in"
 
 msgid "Image"
 msgstr "Afbeelding"
-
-msgid "Leads to"
-msgstr "Leidt naar"
 
 msgid "Problem"
 msgstr "Probleem"
@@ -2243,44 +2205,18 @@ msgstr "Statuscontrole"
 msgid "Checks every redirect for loops, chains, missing or failing targets, ended schedules and pages it hides."
 msgstr "Controleert elke doorverwijzing op lussen, ketens, ontbrekende of falende doelen, afgelopen planningen en pagina’s die ze verbergt."
 
-msgid "301 Moved permanently"
-msgstr "301 Permanent verplaatst"
-
 msgid "The page has a new URL for good. Search engines move the ranking."
 msgstr "De pagina heeft voorgoed een nieuwe URL. Zoekmachines verplaatsen de ranking."
-
-msgid "302 Found"
-msgstr "302 Gevonden"
 
 msgid "Temporary. Search engines keep the old URL."
 msgstr "Tijdelijk. Zoekmachines houden de oude URL."
 
-msgid "303 See other"
-msgstr "303 Zie andere"
-
-msgid "Temporary, the browser always loads the target with GET."
-msgstr "Tijdelijk, de browser laadt het doel altijd met GET."
-
-msgid "307 Temporary redirect"
-msgstr "307 Tijdelijke doorverwijzing"
-
-msgid "Temporary and keeps the request method. Good for short links."
-msgstr "Tijdelijk en behoudt de verzoekmethode. Goed voor korte links."
-
-msgid "308 Permanent redirect"
-msgstr "308 Permanente doorverwijzing"
-
-msgid "Permanent and keeps the request method."
-msgstr "Permanent en behoudt de verzoekmethode."
-
+#. translators: short name of an HTTP status code; keep the number
 msgid "410 Gone"
 msgstr "410 Verdwenen"
 
 msgid "The page was removed on purpose. Search engines drop it faster than a 404."
 msgstr "De pagina is met opzet verwijderd. Zoekmachines halen haar sneller weg dan bij een 404."
-
-msgid "451 Unavailable for legal reasons"
-msgstr "451 Niet beschikbaar om juridische redenen"
 
 msgid "The page was removed for legal reasons."
 msgstr "De pagina is om juridische redenen verwijderd."
@@ -2293,14 +2229,8 @@ msgstr "Standaard (%d)"
 msgid "Default"
 msgstr "Standaard"
 
-msgid "Exact"
-msgstr "Exact"
-
 msgid "Only this URL, for example /old-page."
 msgstr "Alleen deze URL, bijvoorbeeld /old-page."
-
-msgid "Wildcard"
-msgstr "Jokerteken (*)"
 
 msgid "A * stands for any text: /blog/* to /news/* keeps the rest of the URL."
 msgstr "Een * staat voor willekeurige tekst: /blog/* naar /news/* behoudt de rest van de URL."
@@ -2581,9 +2511,6 @@ msgstr "Een pad van deze site zoals /new-page, of een volledige URL."
 msgid "Hide from search engines"
 msgstr "Verbergen voor zoekmachines"
 
-msgid "Sends noindex, nofollow, as search engines expect for sponsored links."
-msgstr "Stuurt noindex, nofollow, zoals zoekmachines verwachten bij gesponsorde links."
-
 msgid "Note"
 msgstr "Notitie"
 
@@ -2595,9 +2522,6 @@ msgstr "Eindigen na een datum of een aantal klikken"
 
 msgid "Rotate between several targets"
 msgstr "Wisselen tussen meerdere doelen"
-
-msgid "Show advanced options"
-msgstr "Geavanceerde opties tonen"
 
 msgid "Query string"
 msgstr "Querystring"
@@ -2779,9 +2703,6 @@ msgstr "Korte link opgeslagen."
 
 msgid "Redirect saved."
 msgstr "Doorverwijzing opgeslagen."
-
-msgid "Short link created."
-msgstr "Korte link aangemaakt."
 
 msgid "Copy"
 msgstr "Kopiëren"
@@ -3212,9 +3133,6 @@ msgstr "Statuscontrole openen"
 msgid "No redirects yet."
 msgstr "Nog geen doorverwijzingen."
 
-msgid "Create the first redirect, or import the redirects of the plugin you used before."
-msgstr "Maak de eerste doorverwijzing, of importeer de doorverwijzingen van de plugin die je eerder gebruikte."
-
 #. translators: %s: number of redirects that are off
 #, js-format
 msgid "%s turned off"
@@ -3244,18 +3162,8 @@ msgstr[1] "%s klikken in 30 dagen"
 msgid "Counting is off"
 msgstr "Tellen staat uit"
 
-#. translators: 1: number of hits, 2: percent mobile, 3: percent bots
-#, js-format
-msgid "%1$s hit in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
-msgid_plural "%1$s hits in 30 days, %2$s %% mobile, %3$s %% bots. Redirects and short links together, counted without IP addresses or cookies."
-msgstr[0] "%1$s hit in 30 dagen, %2$s %% mobiel, %3$s %% bots. Doorverwijzingen en korte links samen, geteld zonder IP-adressen of cookies."
-msgstr[1] "%1$s hits in 30 dagen, %2$s %% mobiel, %3$s %% bots. Doorverwijzingen en korte links samen, geteld zonder IP-adressen of cookies."
-
 msgid "Most used in 30 days"
 msgstr "Meest gebruikt in 30 dagen"
-
-msgid "The redirects and short links with the most hits."
-msgstr "De doorverwijzingen en korte links met de meeste hits."
 
 msgid "The statistics could not be loaded."
 msgstr "De statistieken konden niet worden geladen."
@@ -3327,9 +3235,6 @@ msgstr "Browsers"
 
 msgid "Countries"
 msgstr "Landen"
-
-msgid "Countries show once a country source is chosen under Settings, Conditions."
-msgstr "Landen verschijnen zodra onder Instellingen, Voorwaarden een bron voor het land is gekozen."
 
 msgid "Where visitors came from"
 msgstr "Waar bezoekers vandaan kwamen"
@@ -3408,9 +3313,6 @@ msgstr "Nieuwe doorverwijzingen"
 msgid "Defaults for redirects you create. Each redirect can change them."
 msgstr "Standaardwaarden voor doorverwijzingen die je maakt. Elke doorverwijzing kan ze wijzigen."
 
-msgid "301 tells search engines the move is permanent."
-msgstr "301 vertelt zoekmachines dat de verhuizing permanent is."
-
 msgid "/Old-Page and /old-page find the same redirect."
 msgstr "/Old-Page en /old-page vinden dezelfde doorverwijzing."
 
@@ -3446,9 +3348,6 @@ msgstr "Wat de voorwaarden van doorverwijzingen mogen uitlezen."
 
 msgid "Country source"
 msgstr "Bron voor het land"
-
-msgid "Where the country condition reads the visitor’s country. Choose only what your host or CDN sets on every request: a visitor can send any other header."
-msgstr "Waar de landvoorwaarde het land van de bezoeker leest. Kies alleen wat je host of CDN bij elk verzoek instelt: elke andere header kan een bezoeker zelf sturen."
 
 #. translators: %s: names of hosts or CDNs, separated by commas
 #, js-format
@@ -3503,9 +3402,6 @@ msgstr "Toont welke pagina naar de ontbrekende URL linkt."
 msgid "Keep the browser name"
 msgstr "Browsernaam bewaren"
 
-msgid "Stores the user agent of the last visit. Off keeps less data."
-msgstr "Slaat de user-agent van het laatste bezoek op. Uit bewaart minder gegevens."
-
 msgid "Log bots too"
 msgstr "Ook bots vastleggen"
 
@@ -3540,9 +3436,6 @@ msgstr "Voorvoegsel"
 #, js-format
 msgid "Short links start with %s. Changing it moves every short link."
 msgstr "Korte links beginnen met %s. Een wijziging verplaatst alle korte links."
-
-msgid "307 lets you change the target later without search engines keeping the old one."
-msgstr "Met 307 kun je het doel later wijzigen zonder dat zoekmachines het oude bewaren."
 
 msgid "Status code of short links"
 msgstr "Statuscode van korte links"
@@ -3679,3 +3572,388 @@ msgstr "Ondersteuning"
 #, js-format
 msgid "Tracing redirects, %d min"
 msgstr "Doorverwijzingen traceren, %d min"
+
+#. translators: 1: number of pages, 2: old path of their parent, 3: maximum number of redirects, 4: old path ending in a wildcard, 5: new path ending in a wildcard
+#, php-format
+msgid "%1$d page below %2$s got no redirect, because Fair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for it."
+msgid_plural "%1$d pages below %2$s got no redirect, because Fair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for them."
+msgstr[0] "%1$d pagina onder %2$s kreeg geen doorverwijzing, omdat Fair Redirect er maximaal %3$d tegelijk maakt. Maak er één doorverwijzing van %4$s naar %5$s voor."
+msgstr[1] "%1$d pagina's onder %2$s kregen geen doorverwijzing, omdat Fair Redirect er maximaal %3$d tegelijk maakt. Maak er één doorverwijzing van %4$s naar %5$s voor."
+
+msgid "This pattern needs too many steps to test a long URL, so it would slow down the site. Make it simpler: use fewer * or avoid a repeat inside a repeat, such as (a+)+."
+msgstr "Dit patroon heeft te veel stappen nodig om een lange URL te testen en zou de site vertragen. Maak het eenvoudiger: gebruik minder * of vermijd een herhaling binnen een herhaling, zoals (a+)+."
+
+#. translators: %s: label of the setting with an error, such as "Items per page"
+#, js-format
+msgid "Fix “%s” to save your changes."
+msgstr "Corrigeer ‘%s’ om je wijzigingen op te slaan."
+
+msgid "The address of the page the visitor came from. Enter a part of it, for example facebook.com."
+msgstr "Het adres van de pagina waar de bezoeker vandaan kwam. Voer een deel ervan in, bijvoorbeeld facebook.com."
+
+msgid "The name the browser or bot sends with each visit. Enter a part of it, for example Firefox or Googlebot."
+msgstr "De naam die de browser of bot bij elk bezoek meestuurt. Voer een deel ervan in, bijvoorbeeld Firefox of Googlebot."
+
+msgid "Last referring page"
+msgstr "Laatste verwijzende pagina"
+
+msgid "Check result"
+msgstr "Controleresultaat"
+
+msgid "The query string is the part of a URL after the ?, such as ?ref=news."
+msgstr "De querystring is het deel van een URL na het ?, zoals ?ref=news."
+
+msgid "Asks search engines not to list the short link or follow it (noindex, nofollow), as they expect for sponsored links."
+msgstr "Vraagt zoekmachines de korte link niet op te nemen en niet te volgen (noindex, nofollow), zoals ze bij gesponsorde links verwachten."
+
+msgid "Each click goes to one of several targets, by share or in turn, for example to compare 2 offers."
+msgstr "Elke klik gaat naar een van meerdere doelen, naar gewicht of om de beurt, bijvoorbeeld om 2 aanbiedingen te vergelijken."
+
+msgid "Hide more options"
+msgstr "Meer opties verbergen"
+
+msgid "Show more options"
+msgstr "Meer opties tonen"
+
+#. translators: %d: number of conditions of a redirect
+#, js-format
+msgid "%d condition"
+msgid_plural "%d conditions"
+msgstr[0] "%d voorwaarde"
+msgstr[1] "%d voorwaarden"
+
+#. translators: %s: short date
+#, js-format
+msgid "Starts %s"
+msgstr "Start %s"
+
+#. translators: %s: short date
+#, js-format
+msgid "Ends %s"
+msgstr "Eindigt %s"
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "Ends after %s click"
+msgid_plural "Ends after %s clicks"
+msgstr[0] "Eindigt na %s klik"
+msgstr[1] "Eindigt na %s klikken"
+
+#. translators: %s: number of hits
+#, js-format
+msgid "Ends after %s hit"
+msgid_plural "Ends after %s hits"
+msgstr[0] "Eindigt na %s hit"
+msgstr[1] "Eindigt na %s hits"
+
+#. translators: 1: row of the CSV file, 2: source of the skipped redirect
+#, js-format
+msgid "Row %1$d: %2$s"
+msgstr "Rij %1$d: %2$s"
+
+msgid "Earlier file imports"
+msgstr "Eerdere bestandsimports"
+
+#. translators: %s: date and time of the import
+#, js-format
+msgid "Undo the file import from %s?"
+msgstr "De bestandsimport van %s ongedaan maken?"
+
+#. translators: %s: number of short links
+#, js-format
+msgid "%s short link"
+msgid_plural "%s short links"
+msgstr[0] "%s korte link"
+msgstr[1] "%s korte links"
+
+msgid "Countries show once you choose where the country comes from under Settings, Conditions."
+msgstr "Landen worden getoond zodra je onder Instellingen, Voorwaarden kiest waar het land vandaan komt."
+
+msgid "Where Fair Redirect learns the visitor’s country, for the country condition and the statistics. Choose only what your host or CDN sets on every request: a visitor can send any other header."
+msgstr "Waar Fair Redirect het land van de bezoeker vandaan haalt, voor de landvoorwaarde en de statistieken. Kies alleen wat je host of CDN bij elk verzoek instelt: een bezoeker kan elke andere header zelf meesturen."
+
+msgid "Stores the browser name and version the last visitor sent (the user agent). Off keeps less data."
+msgstr "Bewaart de browsernaam en -versie die de laatste bezoeker meestuurde (de user-agent). Uit bewaart minder gegevens."
+
+msgid "307 is a temporary redirect: you can change the target later without search engines keeping the old one."
+msgstr "307 is een tijdelijke doorverwijzing: je kunt het doel later wijzigen zonder dat zoekmachines het oude vasthouden."
+
+msgid "Exact URL"
+msgstr "Exacte URL"
+
+msgid "Wildcard (*)"
+msgstr "Jokerteken (*)"
+
+msgid "The earlier file imports could not be loaded."
+msgstr "De eerdere bestandsimports konden niet worden geladen."
+
+msgid "Hits and clicks per day"
+msgstr "Hits en klikken per dag"
+
+msgid "Hits and clicks"
+msgstr "Hits en klikken"
+
+msgid "No hits or clicks in the last 30 days."
+msgstr "Geen hits of klikken in de afgelopen 30 dagen."
+
+msgid "No hits or clicks in this period."
+msgstr "Geen hits of klikken in deze periode."
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click in this period"
+msgid_plural "%s hits and clicks in this period"
+msgstr[0] "%s hit of klik in deze periode"
+msgstr[1] "%s hits en klikken in deze periode"
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click"
+msgid_plural "%s hits and clicks"
+msgstr[0] "%s hit of klik"
+msgstr[1] "%s hits en klikken"
+
+#. translators: %s: number of hits and clicks
+#, js-format
+msgid "%s hit or click in the last 30 days"
+msgid_plural "%s hits and clicks in the last 30 days"
+msgstr[0] "%s hit of klik in de afgelopen 30 dagen"
+msgstr[1] "%s hits en klikken in de afgelopen 30 dagen"
+
+msgid "Create the first redirect."
+msgstr "Maak de eerste doorverwijzing."
+
+msgid "The redirects and short links with the most hits and clicks."
+msgstr "De doorverwijzingen en korte links met de meeste hits en klikken."
+
+#. translators: 1: number of hits and clicks, 2: percent mobile, 3: percent bots
+#, js-format
+msgid "%1$s hit or click in 30 days, %2$s%% mobile, %3$s%% bots, counted without IP addresses or cookies."
+msgid_plural "%1$s hits and clicks in 30 days, %2$s%% mobile, %3$s%% bots, counted without IP addresses or cookies."
+msgstr[0] "%1$s hit of klik in 30 dagen, %2$s%% mobiel, %3$s%% bots, geteld zonder IP-adressen of cookies."
+msgstr[1] "%1$s hits en klikken in 30 dagen, %2$s%% mobiel, %3$s%% bots, geteld zonder IP-adressen of cookies."
+
+msgid "The clicks Pretty Links logged come along as statistics, for as many days as Fair Redirect keeps statistics. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, Fair Redirect counts hits."
+msgstr "De klikken die Pretty Links heeft vastgelegd gaan mee als statistieken, voor zoveel dagen als Fair Redirect statistieken bewaart. Een kliklimiet wordt een hitlimiet voor de klikken die de link nog over had; Pretty Links telt unieke bezoekers, Fair Redirect telt hits."
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "%s logged click comes along as statistics."
+msgid_plural "%s logged clicks come along as statistics."
+msgstr[0] "%s vastgelegde klik gaat mee als statistiek."
+msgstr[1] "%s vastgelegde klikken gaan mee als statistieken."
+
+msgid "The job did not move on. Try again."
+msgstr "De taak komt niet verder. Probeer het opnieuw."
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "%s logged click added to the statistics."
+msgid_plural "%s logged clicks added to the statistics."
+msgstr[0] "%s vastgelegde klik toegevoegd aan de statistieken."
+msgstr[1] "%s vastgelegde klikken toegevoegd aan de statistieken."
+
+msgid "The click history of a link could not be saved, so the link was not imported. Start the import again; links imported before stay."
+msgstr "De klikgeschiedenis van een link kon niet worden opgeslagen, dus de link is niet geïmporteerd. Start de import opnieuw; al geïmporteerde links blijven."
+
+msgid "The click log of Pretty Links could not be read, so the link was not imported. Start the import again; links imported before stay."
+msgstr "Het kliklogboek van Pretty Links kon niet worden gelezen, dus de link is niet geïmporteerd. Start de import opnieuw; al geïmporteerde links blijven."
+
+#. translators: %s: plugin name
+#, php-format
+msgid "Another import from %s is running. Try again in a moment."
+msgstr "Er loopt al een andere import uit %s. Probeer het zo opnieuw."
+
+msgid "The data of the other plugin could not be read. Try again in a moment."
+msgstr "De gegevens van de andere plugin konden niet worden gelezen. Probeer het zo opnieuw."
+
+#. translators: %s: link "Import from plugins"
+#, php-format
+msgid "To check each redirect first, open %s on the Tools tab."
+msgstr "Open %s op het tabblad Gereedschap om eerst elke doorverwijzing te controleren."
+
+msgid "Once closed, this notice does not come back."
+msgstr "Na het sluiten komt deze melding niet meer terug."
+
+msgid "Close this notice for good"
+msgstr "Deze melding definitief sluiten"
+
+#. translators: %s: number of redirects
+#, php-format
+msgid "Fair Redirect imported %s redirect."
+msgid_plural "Fair Redirect imported %s redirects."
+msgstr[0] "Fair Redirect heeft %s doorverwijzing geïmporteerd."
+msgstr[1] "Fair Redirect heeft %s doorverwijzingen geïmporteerd."
+
+#. translators: %s: number of redirects
+#, php-format
+msgid "%s redirect already existed and was skipped."
+msgid_plural "%s redirects already existed and were skipped."
+msgstr[0] "%s doorverwijzing bestond al en is overgeslagen."
+msgstr[1] "%s doorverwijzingen bestonden al en zijn overgeslagen."
+
+msgid "The other plugin's data was not changed."
+msgstr "De gegevens van de andere plugin zijn niet gewijzigd."
+
+#. translators: %d: number of 404 log entries
+#, js-format
+msgid "%d entry deleted."
+msgid_plural "%d entries deleted."
+msgstr[0] "%d item verwijderd."
+msgstr[1] "%d items verwijderd."
+
+#. translators: %d: number of links
+#, js-format
+msgid "%d link checked again."
+msgid_plural "%d links checked again."
+msgstr[0] "%d link opnieuw gecontroleerd."
+msgstr[1] "%d links opnieuw gecontroleerd."
+
+#. translators: %d: number of links
+#, js-format
+msgid "%d link ignored."
+msgid_plural "%d links ignored."
+msgstr[0] "%d link genegeerd."
+msgstr[1] "%d links genegeerd."
+
+#. translators: %d: number of links
+#, js-format
+msgid "%d link marked as open."
+msgid_plural "%d links marked as open."
+msgstr[0] "%d link gemarkeerd als open."
+msgstr[1] "%d links gemarkeerd als open."
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "301 Permanent"
+msgstr "301 Permanent"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "302 Temporary"
+msgstr "302 Tijdelijk"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "451 Legal reasons"
+msgstr "451 Juridische redenen"
+
+#. translators: %s: short link path, such as /go/sale
+#, js-format
+msgid "The short link %s exists but did not answer."
+msgstr "De korte link %s bestaat, maar heeft niet geantwoord."
+
+#. translators: %s: source of the redirect, such as /old-page
+#, js-format
+msgid "A redirect from %s exists but did not answer."
+msgstr "Er bestaat een doorverwijzing van %s, maar die heeft niet geantwoord."
+
+#. translators: %s: date
+#, js-format
+msgid "It starts on %s."
+msgstr "Hij begint op %s."
+
+msgid "Its conditions do not apply to this test, which acts as a visitor who is not logged in, on a computer, at the current time."
+msgstr "Zijn voorwaarden gelden niet voor deze test, die werkt als een bezoeker die niet is ingelogd, op een computer, op het huidige tijdstip."
+
+msgid "It applies only when the page does not exist, and this page exists."
+msgstr "Hij geldt alleen als de pagina niet bestaat, en deze pagina bestaat wel."
+
+#. translators: %s: date
+#, js-format
+msgid "It ended on %s."
+msgstr "Hij is geëindigd op %s."
+
+#. translators: %s: number of clicks
+#, js-format
+msgid "It ended after %s click."
+msgid_plural "It ended after %s clicks."
+msgstr[0] "Hij is geëindigd na %s klik."
+msgstr[1] "Hij is geëindigd na %s klikken."
+
+#. translators: %s: number of hits
+#, js-format
+msgid "It ended after %s hit."
+msgid_plural "It ended after %s hits."
+msgstr[0] "Hij is geëindigd na %s hit."
+msgstr[1] "Hij is geëindigd na %s hits."
+
+msgid "The post or page it leads to does not exist any more."
+msgstr "Het bericht of de pagina waar hij naartoe leidt, bestaat niet meer."
+
+#. translators: %d: number of short links
+#, js-format
+msgid "%d short link created."
+msgid_plural "%d short links created."
+msgstr[0] "%d korte link gemaakt."
+msgstr[1] "%d korte links gemaakt."
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "303 Temporary"
+msgstr "303 Tijdelijk"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "307 Temporary"
+msgstr "307 Tijdelijk"
+
+#. translators: short name of an HTTP status code; keep the number
+msgid "308 Permanent"
+msgstr "308 Permanent"
+
+msgctxt "short link"
+msgid "It is turned off."
+msgstr "Hij is uitgeschakeld."
+
+#. translators: %s: date
+#, js-format
+msgctxt "short link"
+msgid "It starts on %s."
+msgstr "Hij begint op %s."
+
+msgctxt "short link"
+msgid "Its conditions do not apply to this test, which acts as a visitor who is not logged in, on a computer, at the current time."
+msgstr "Zijn voorwaarden gelden niet voor deze test, die werkt als een bezoeker die niet is ingelogd, op een computer, op het huidige tijdstip."
+
+msgctxt "short link"
+msgid "It applies only when the page does not exist, and this page exists."
+msgstr "Hij geldt alleen als de pagina niet bestaat, en deze pagina bestaat wel."
+
+#. translators: %s: date
+#, js-format
+msgctxt "short link"
+msgid "It ended on %s."
+msgstr "Hij is geëindigd op %s."
+
+msgctxt "short link"
+msgid "The post or page it leads to does not exist any more."
+msgstr "Het bericht of de pagina waar hij naartoe leidt, bestaat niet meer."
+
+#. translators: 1: label of an ACF field, such as Body text, 2: its stored name, such as sections_0_body
+#, php-format
+msgid "Field \"%1$s\" (%2$s)"
+msgstr "Veld ‘%1$s’ (%2$s)"
+
+#. translators: %s: name of an ACF field, such as cta
+#, php-format
+msgid "Field \"%s\""
+msgstr "Veld ‘%s’"
+
+#. translators: %d: how closely the URLs match, in percent; use the percent format of your language
+#, js-format
+msgid "%d%% similar"
+msgstr "%d%% vergelijkbaar"
+
+msgid "This site"
+msgstr "Deze site"
+
+msgid "Other sites"
+msgstr "Andere sites"
+
+msgid "Links to"
+msgstr "Linkt naar"
+
+msgid "Temporary. A form sent to the old URL is not sent again; the browser opens the target as a page."
+msgstr "Tijdelijk. Een formulier dat naar de oude URL is verstuurd, wordt niet opnieuw verstuurd; de browser opent het doel als pagina."
+
+msgid "Temporary, like 302, and a form sent to the old URL goes on to the target. Good for short links."
+msgstr "Tijdelijk, zoals 302, en een formulier dat naar de oude URL is verstuurd, gaat door naar het doel. Goed voor korte links."
+
+msgid "Permanent, like 301, and a form sent to the old URL goes on to the target."
+msgstr "Permanent, zoals 301, en een formulier dat naar de oude URL is verstuurd, gaat door naar het doel."

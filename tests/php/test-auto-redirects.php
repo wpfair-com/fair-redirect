@@ -27,6 +27,11 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		fair_redirect_grant_capability();
 	}
 
+	public function tear_down(): void {
+		Auto_Redirects::$max_children = 500;
+		parent::tear_down();
+	}
+
 	/**
 	 * Target of a path for a visitor on a 404.
 	 *
@@ -92,6 +97,94 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		$this->assertSame( get_permalink( $child ), $this->target( '/parent/child/' ) );
 		$this->assertSame( 1, $rebuilds, 'One cache rebuild for the parent and its children (#194).' );
 		$this->assertSame( 'fixed', Error_Store::query()[0]['status'], 'The 404 entry of the old child URL is fixed.' );
+	}
+
+	public function test_children_beyond_the_limit_get_a_notice_instead_of_a_redirect(): void {
+		Auto_Redirects::$max_children = 2;
+		$parent                       = self::factory()->post->create(
+			array(
+				'post_type' => 'page',
+				'post_name' => 'parent',
+			)
+		);
+		$children                     = self::factory()->post->create_many(
+			3,
+			array(
+				'post_type'   => 'page',
+				'post_parent' => $parent,
+			)
+		);
+		self::factory()->post->create(
+			array(
+				'post_type'   => 'page',
+				'post_parent' => $children[0],
+			)
+		);
+		wp_update_post(
+			array(
+				'ID'           => $parent,
+				'post_content' => 'Same URL.',
+			)
+		);
+		$this->assertSame( array(), Auto_Redirects::take_notices(), 'No notice while the URL stays.' );
+
+		$this->rename( $parent, 'renamed' );
+		$notices = Auto_Redirects::take_notices();
+		$this->assertSame( 3, $notices[0]['count'], 'The page and 2 of its 4 descendants.' );
+		$this->assertSame( 'skipped', $notices[1]['type'] );
+		$this->assertSame( 2, $notices[1]['count'] );
+		$text = Auto_Redirects::describe( $notices[1] );
+		$this->assertStringContainsString( '2 pages below /parent/ got no redirect', $text['message'] );
+		$this->assertStringContainsString( 'from /parent/* to /renamed/*', $text['message'] );
+		$this->assertStringContainsString( 'source=%2Fparent%2F%2A&target=%2Frenamed%2F%2A', $text['actions'][0]['url'] );
+	}
+
+	public function test_children_of_a_renamed_front_page_beyond_the_limit_get_the_notice_too(): void {
+		Auto_Redirects::$max_children = 1;
+		$home                         = self::factory()->post->create(
+			array(
+				'post_type' => 'page',
+				'post_name' => 'home',
+			)
+		);
+		self::factory()->post->create_many(
+			2,
+			array(
+				'post_type'   => 'page',
+				'post_parent' => $home,
+			)
+		);
+		update_option( 'show_on_front', 'page' );
+		update_option( 'page_on_front', $home );
+
+		$this->rename( $home, 'start' );
+		$notices = wp_list_pluck( Auto_Redirects::take_notices(), 'to', 'type' );
+		$this->assertSame( '/start/', $notices['skipped'] ?? null, 'The front page stays at /, its children move.' );
+	}
+
+	public function test_a_front_page_among_the_children_does_not_hide_the_notice(): void {
+		Auto_Redirects::$max_children = 1;
+		$parent                       = self::factory()->post->create(
+			array(
+				'post_type' => 'page',
+				'post_name' => 'parent',
+			)
+		);
+		$children                     = self::factory()->post->create_many(
+			2,
+			array(
+				'post_type'   => 'page',
+				'post_parent' => $parent,
+			)
+		);
+		update_option( 'show_on_front', 'page' );
+		// Whichever child comes first, the one at / is among them.
+		foreach ( $children as $child ) {
+			update_option( 'page_on_front', $child );
+			$this->rename( $parent, 'renamed-' . $child );
+			$notices = wp_list_pluck( Auto_Redirects::take_notices(), 'to', 'type' );
+			$this->assertSame( '/renamed-' . $child . '/', $notices['skipped'] ?? null );
+		}
 	}
 
 	public function test_a_content_only_save_does_not_rebuild_the_cache(): void {
@@ -261,6 +354,37 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		$notices = Auto_Redirects::take_notices();
 		$this->assertSame( '/to-trash/', $notices[0]['path'] );
 		$this->assertCount( 2, Auto_Redirects::describe( $notices[0] )['actions'] );
+	}
+
+	public function test_the_old_url_of_a_trashed_post_answers_404_not_a_redirect_to_it(): void {
+		$post = self::factory()->post->create( array( 'post_name' => 'trash-before' ) );
+		$this->rename( $post, 'trash-after' );
+		wp_trash_post( $post );
+		// Neither Fair Redirect nor WordPress' old slug leads to the hidden post (/?p=123, a 404 itself, #183).
+		$this->assertNull( $this->target( '/trash-before/' ) );
+		$this->go_to( '/trash-before/' );
+		$this->assertTrue( is_404() );
+		$this->assertSame( $post, _find_post_by_old_slug( 'post' ), 'WordPress still finds the post by its old slug.' );
+		$this->assertSame( 0, apply_filters( 'old_slug_redirect_post_id', $post ) );
+		// Restored, the old URL leads to it again: the slug and the redirect stayed.
+		wp_untrash_post( $post );
+		wp_publish_post( $post );
+		$this->assertSame( $post, apply_filters( 'old_slug_redirect_post_id', $post ) );
+		$this->assertSame( home_url( '/trash-after/' ), $this->target( '/trash-before/' ) );
+	}
+
+	public function test_the_old_slug_of_a_draft_leads_only_those_who_may_read_it(): void {
+		$post = self::factory()->post->create( array( 'post_name' => 'draft-before' ) );
+		$this->rename( $post, 'draft-after' );
+		wp_update_post(
+			array(
+				'ID'          => $post,
+				'post_status' => 'draft',
+			)
+		);
+		$this->assertSame( $post, apply_filters( 'old_slug_redirect_post_id', $post ), 'An editor may preview it.' );
+		wp_set_current_user( 0 );
+		$this->assertSame( 0, apply_filters( 'old_slug_redirect_post_id', $post ) );
 	}
 
 	public function test_remove_redirect_finds_an_encoded_old_slug(): void {

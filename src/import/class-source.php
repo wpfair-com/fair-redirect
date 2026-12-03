@@ -74,6 +74,59 @@ abstract class Source {
 	}
 
 	/**
+	 * Hits of the other plugin's statistics that items bring along (#207), for the dry run: item key =>
+	 * hits, only for items with any. Sources without statistics return nothing.
+	 *
+	 * @param array<int,array<string,mixed>> $items Items as read() returned them.
+	 * @return array<int,int>|\WP_Error A failed read.
+	 */
+	public function hits( array $items ) {
+		unset( $items );
+		return array();
+	}
+
+	/**
+	 * Whether the other plugin's click log comes along with an import now (#207): the source has one and the
+	 * statistics are on. The import then creates each redirect and writes its history in one transaction.
+	 *
+	 * @return bool|\WP_Error A failed check of the other plugin's tables.
+	 */
+	public function keeps_history() {
+		return false;
+	}
+
+	/**
+	 * The links of the other plugin whose click log comes along with the redirects an import creates.
+	 *
+	 * @param array<int,array<string,mixed>> $created Redirect ID => the item it was created from.
+	 * @return array<int,int>|\WP_Error Redirect ID => the other plugin's ID of the link; a failed read.
+	 */
+	public function history_links( array $created ) {
+		unset( $created );
+		return array();
+	}
+
+	/**
+	 * The click log of one link as bounded, grouped counts for Stats::import(), only the days the statistics
+	 * keep: `days` (day => hits, robots, referred), `agents` (the busiest user agents per day), `countries`,
+	 * `referrers` (the busiest per day), and `total` and `last` over every day.
+	 *
+	 * @param int $link The other plugin's ID of the link.
+	 * @return array<string,mixed>|\WP_Error A failed read.
+	 */
+	public function history( int $link ) {
+		unset( $link );
+		return array(
+			'days'      => array(),
+			'agents'    => array(),
+			'countries' => array(),
+			'referrers' => array(),
+			'total'     => 0,
+			'last'      => '',
+		);
+	}
+
+	/**
 	 * Whether the plugin deletes its data when it is deleted; users then have to import first.
 	 */
 	public function drops_data(): bool {
@@ -180,15 +233,29 @@ abstract class Source {
 	}
 
 	/**
-	 * Whether a table exists.
+	 * Whether a table exists; false also when the check fails.
 	 *
 	 * @param string $table Full table name.
 	 */
 	protected function table_exists( string $table ): bool {
+		return true === $this->table_check( $table );
+	}
+
+	/**
+	 * Whether a table exists, cached per request; a failed check is an error and not cached (#207).
+	 *
+	 * @param string $table Full table name.
+	 * @return bool|\WP_Error
+	 */
+	protected function table_check( string $table ) {
 		global $wpdb;
 		if ( ! isset( self::$tables[ $table ] ) ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- reads another plugin's schema, once per request.
-			self::$tables[ $table ] = $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
+			$found = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
+			if ( '' !== $wpdb->last_error ) {
+				return new \WP_Error( 'fair_redirect_source_read', __( 'The data of the other plugin could not be read. Try again in a moment.', 'fair-redirect' ), array( 'status' => 500 ) );
+			}
+			self::$tables[ $table ] = $table === $found;
 		}
 		return self::$tables[ $table ];
 	}

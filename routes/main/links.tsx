@@ -42,9 +42,10 @@ const STATE = [
 	{ value: 'ignored', label: __( 'Ignored', 'fair-redirect' ) },
 ];
 
+// Plain words, as the setting "Also check links to other sites" says (#224).
 const PLACE = [
-	{ value: 'internal', label: __( 'Internal', 'fair-redirect' ) },
-	{ value: 'external', label: __( 'External', 'fair-redirect' ) },
+	{ value: 'internal', label: __( 'This site', 'fair-redirect' ) },
+	{ value: 'external', label: __( 'Other sites', 'fair-redirect' ) },
 ];
 
 const PROBLEM = [
@@ -223,21 +224,99 @@ export function BrokenLinks( {
 		}
 	};
 
+	/** Checks links again; a recheck stops after 15 seconds and returns the links it did not reach. */
+	const recheck = async ( ids: number[] ) => {
+		while ( ids.length ) {
+			const result = await api.linkBatch( 'recheck', ids );
+			ids = result.remaining ?? [];
+		}
+	};
+
+	// Every action answers with a snackbar that names count and object, with Undo where it can be undone,
+	// worded like the 404 log (#223).
 	const batch = async (
 		action: 'ignore' | 'open' | 'recheck',
 		selected: BrokenLink[]
 	) => {
+		const ids = selected.map( ( link ) => link.id );
+		// Undo of Mark as open restores only the links that were ignored.
+		const undo =
+			action === 'ignore'
+				? ids
+				: selected
+						.filter( ( link ) => link.ignored )
+						.map( ( link ) => link.id );
+		// Ignore and Mark as open change every link to the same URL, in any post; the server counts them.
+		let count = ids.length;
 		try {
-			let ids = selected.map( ( link ) => link.id );
-			// A recheck stops after 15 seconds and returns the links it did not reach; they go again.
-			while ( ids.length ) {
-				const result = await api.linkBatch( action, ids );
-				ids = result.remaining ?? [];
+			if ( action === 'recheck' ) {
+				await recheck( ids );
+			} else {
+				count = ( await api.linkBatch( action, ids ) ).changed;
 			}
 			await cached.reload();
 		} catch ( e ) {
 			createErrorNotice( errorMessage( e ), { type: 'snackbar' } );
+			return;
 		}
+		const messages = {
+			recheck: sprintf(
+				/* translators: %d: number of links */
+				_n(
+					'%d link checked again.',
+					'%d links checked again.',
+					ids.length,
+					'fair-redirect'
+				),
+				ids.length
+			),
+			ignore: sprintf(
+				/* translators: %d: number of links */
+				_n(
+					'%d link ignored.',
+					'%d links ignored.',
+					count,
+					'fair-redirect'
+				),
+				count
+			),
+			open: sprintf(
+				/* translators: %d: number of links */
+				_n(
+					'%d link marked as open.',
+					'%d links marked as open.',
+					count,
+					'fair-redirect'
+				),
+				count
+			),
+		};
+		createSuccessNotice( messages[ action ], {
+			type: 'snackbar',
+			actions:
+				action !== 'recheck' && undo.length
+					? [
+							{
+								label: __( 'Undo', 'fair-redirect' ),
+								onClick: async () => {
+									try {
+										await api.linkBatch(
+											action === 'ignore'
+												? 'open'
+												: 'ignore',
+											undo
+										);
+										await cached.reload();
+									} catch ( e ) {
+										createErrorNotice( errorMessage( e ), {
+											type: 'snackbar',
+										} );
+									}
+								},
+							},
+						]
+					: [],
+		} );
 	};
 
 	const redirect = async (
@@ -245,15 +324,18 @@ export function BrokenLinks( {
 		postId: number,
 		anyway: boolean
 	) => {
-		const result = await api.linkBatch(
-			'redirect',
-			fixing.map( ( link ) => link.id ),
-			{ target, target_id: postId, anyway }
-		);
+		const ids = fixing.map( ( link ) => link.id );
+		const result = await api.linkBatch( 'redirect', ids, {
+			target,
+			target_id: postId,
+			anyway,
+		} );
 		setFixing( [] );
 		await cached.reload();
 		// The redirect also closed the 404 log entries of these URLs.
 		onChanged?.();
+		const created = result.created ?? [];
+		const fixed = result.fixed ?? [];
 		createSuccessNotice(
 			sprintf(
 				/* translators: %d: number of redirects */
@@ -265,7 +347,36 @@ export function BrokenLinks( {
 				),
 				result.changed
 			),
-			{ type: 'snackbar' }
+			{
+				type: 'snackbar',
+				// Undo as in the 404 log: the redirects go, the log entries they closed open again, and the
+				// links are checked again, so they show as broken as before.
+				actions: created.length
+					? [
+							{
+								label: __( 'Undo', 'fair-redirect' ),
+								onClick: async () => {
+									try {
+										await api.batch( 'delete', created );
+										if ( fixed.length ) {
+											await api.errorBatch(
+												'open',
+												fixed
+											);
+										}
+										await recheck( ids );
+										await cached.reload();
+										onChanged?.();
+									} catch ( e ) {
+										createErrorNotice( errorMessage( e ), {
+											type: 'snackbar',
+										} );
+									}
+								},
+							},
+						]
+					: [],
+			}
 		);
 		if ( result.errors?.length ) {
 			createErrorNotice( result.errors[ 0 ].message, {
@@ -297,7 +408,9 @@ export function BrokenLinks( {
 						}
 						href={ item.url }
 					>
-						<span className="fair-code">{ item.url }</span>
+						<span className="fair-code" title={ item.url }>
+							{ item.url }
+						</span>
 						{ /* Only a real link says which post it edits. */ }
 						{ item.found_in.edit_url && (
 							<VisuallyHidden>
@@ -340,7 +453,7 @@ export function BrokenLinks( {
 		},
 		{
 			id: 'answer',
-			label: __( 'Answer', 'fair-redirect' ),
+			label: __( 'Check result', 'fair-redirect' ),
 			type: 'text',
 			getValue: ( { item } ) =>
 				`${ item.problem === 'broken' ? 0 : 1 }-${ item.status }`,
@@ -383,7 +496,7 @@ export function BrokenLinks( {
 		},
 		{
 			id: 'place',
-			label: __( 'Leads to', 'fair-redirect' ),
+			label: __( 'Links to', 'fair-redirect' ),
 			type: 'text',
 			elements: PLACE,
 			filterBy: { operators: [ 'isAny' ] },
@@ -591,6 +704,8 @@ export function BrokenLinks( {
 						fields={ fields }
 						actions={ actions }
 						defaultView={ VIEW }
+						// Link, answer and where it was found always stay.
+						hideWhenNarrow={ [ 'place' ] }
 						getItemId={ ( item ) => String( item.id ) }
 						emptyTitle={
 							never

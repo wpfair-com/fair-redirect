@@ -140,8 +140,8 @@ function fair_redirect_settings_schema(): array {
 
 /**
  * Sanitizes the settings option from the schema: known keys only, each cast to its type and kept inside
- * its enum and range, defaults for missing keys. Covers writes that skip REST, such as update_option().
- * Shared with the boilerplate (`fair_boilerplate_sanitize_settings()`, #169); the short link prefix adds
+ * its enum and range, defaults for missing keys. Writes go through fair_redirect_sanitize_settings_update(),
+ * REST and update_option() alike. Shared with the boilerplate (`fair_boilerplate_sanitize_settings()`, #169); the short link prefix adds
  * the one rule that depends on the site.
  *
  * @param mixed $value Value to store.
@@ -162,6 +162,18 @@ function fair_redirect_sanitize_settings( $value ): array {
 		$clean['short_prefix'] = (string) ( get_option( 'fair_redirect_settings', array() )['short_prefix'] ?? $defaults['short_prefix'] );
 	}
 	return $clean;
+}
+
+/**
+ * Sanitizes a write of the settings option. Keys the write leaves out keep their stored value instead of
+ * falling back to the default: /wp/v2/settings stores a partial object as it comes, so another client that
+ * sends only `log_days` would otherwise reset `roles` and `delete_data` (wpfair-com/boilerplate#194).
+ *
+ * @param mixed $value Value to store.
+ * @return array<string,mixed>
+ */
+function fair_redirect_sanitize_settings_update( $value ): array {
+	return fair_redirect_sanitize_settings( ( is_array( $value ) ? $value : array() ) + fair_redirect_get_settings() );
 }
 
 /**
@@ -272,7 +284,7 @@ add_action(
 			array(
 				'type'              => 'object',
 				'default'           => fair_redirect_settings_defaults(),
-				'sanitize_callback' => 'fair_redirect_sanitize_settings',
+				'sanitize_callback' => 'fair_redirect_sanitize_settings_update',
 				'show_in_rest'      => array( 'schema' => fair_redirect_settings_schema() ),
 			)
 		);
@@ -420,6 +432,8 @@ add_filter(
 	static function ( array $data ): array {
 		if ( current_user_can( 'fair_redirect_manage' ) ) {
 			$data['settings'] = fair_redirect_page_settings();
+			// Users without it skip /wp/v2/settings instead of a 403 on every page load (wpfair-com/boilerplate#194).
+			$data['can_read_settings'] = current_user_can( 'manage_options' );
 		}
 		// The role choice on the Settings tab; only its users need the names.
 		if ( current_user_can( 'manage_options' ) ) {

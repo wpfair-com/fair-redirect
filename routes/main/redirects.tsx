@@ -3,7 +3,7 @@
  * actions; quick add above the list; create and edit in a drawer.
  */
 import { useDispatch } from '@wordpress/data';
-import { useMemo, useState } from '@wordpress/element';
+import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { copy, external, pencil, seen, trash, unseen } from '@wordpress/icons';
 import { store as noticesStore } from '@wordpress/notices';
@@ -22,6 +22,7 @@ import {
 	formatNumber,
 	formatShortDate,
 	ListView,
+	QuickAdd,
 	Panel,
 	Select,
 	useCached,
@@ -46,6 +47,7 @@ import {
 	UNANCHORED_HINT,
 	MATCH_TYPES,
 	REDIRECT_CODES,
+	codeLabel,
 	originLabel,
 	withDefault,
 } from './labels';
@@ -64,9 +66,14 @@ const codeIntent = ( code: number ) => {
 	return code === 301 || code === 308 ? 'stable' : 'informational';
 };
 
-/** Initial source from the URL, set by the notice after trashing a post. */
-const sourceFromUrl = () =>
-	new URLSearchParams( window.location.search ).get( 'source' ) ?? '';
+/**
+ * Initial source or target from the URL, set by the notices after trashing a post and after renaming a page
+ * with more children than get a redirect (`/old/*` to `/new/*`, #195).
+ *
+ * @param key Query argument.
+ */
+const fromUrl = ( key: 'source' | 'target' ) =>
+	new URLSearchParams( window.location.search ).get( key ) ?? '';
 
 /**
  * An origin the Redirects list opens filtered to, set by "Show redirects" after a file import (#112) right
@@ -127,6 +134,85 @@ export const hasEnded = (
 ): boolean =>
 	( !! item.ends_at && new Date( item.ends_at ).getTime() <= now ) ||
 	( item.max_hits > 0 && item.hits >= item.max_hits );
+
+/**
+ * What else decides whether a row redirects, for a muted line under its source (#183): its conditions and its
+ * schedule. "Only when the page does not exist" is left out, automatic redirects all carry it; an end that is
+ * reached shows as Ended in the Status column instead.
+ */
+export const limitsNote = (
+	item: Pick<
+		Redirect,
+		'conditions' | 'starts_at' | 'ends_at' | 'max_hits' | 'hits'
+	>,
+	isShort: boolean,
+	now = Date.now()
+): string => {
+	const parts: string[] = [];
+	const conditions = ( item.conditions ?? [] ).filter(
+		( c ) => c.type !== 'not_found'
+	).length;
+	if ( conditions ) {
+		parts.push(
+			sprintf(
+				/* translators: %d: number of conditions of a redirect */
+				_n(
+					'%d condition',
+					'%d conditions',
+					conditions,
+					'fair-redirect'
+				),
+				conditions
+			)
+		);
+	}
+	if ( item.starts_at && new Date( item.starts_at ).getTime() > now ) {
+		parts.push(
+			sprintf(
+				/* translators: %s: short date */
+				__( 'Starts %s', 'fair-redirect' ),
+				formatShortDate( item.starts_at )
+			)
+		);
+	}
+	if ( ! hasEnded( item, now ) ) {
+		if ( item.ends_at ) {
+			parts.push(
+				sprintf(
+					/* translators: %s: short date */
+					__( 'Ends %s', 'fair-redirect' ),
+					formatShortDate( item.ends_at )
+				)
+			);
+		}
+		if ( item.max_hits > 0 ) {
+			parts.push(
+				isShort
+					? sprintf(
+							/* translators: %s: number of clicks */
+							_n(
+								'Ends after %s click',
+								'Ends after %s clicks',
+								item.max_hits,
+								'fair-redirect'
+							),
+							formatNumber( item.max_hits )
+						)
+					: sprintf(
+							/* translators: %s: number of hits */
+							_n(
+								'Ends after %s hit',
+								'Ends after %s hits',
+								item.max_hits,
+								'fair-redirect'
+							),
+							formatNumber( item.max_hits )
+						)
+			);
+		}
+	}
+	return parts.join( ' · ' );
+};
 
 /** Snackbar after turning rows on or off: count and object (#117). */
 function toggledMessage( isShort: boolean, enabled: boolean, n: number ) {
@@ -243,6 +329,23 @@ export function RedirectList( {
 	onChanged?: () => void;
 } ) {
 	const isShort = kind === 'short';
+	// The Overview's empty state opens the tab with `#quick-add` (#206): the quick add takes the focus once, through
+	// what the pattern offers: its opener on phones (which then focuses the first field itself), else the first field.
+	const quickAddRef = useRef< HTMLDivElement >( null );
+	useEffect( () => {
+		if ( window.location.hash !== '#quick-add' ) {
+			return;
+		}
+		const box = quickAddRef.current;
+		// The quick add is the first child of this column: its form's first field, or on phones its opener.
+		const field = box?.querySelector< HTMLElement >( 'form input' );
+		if ( field ) {
+			field.focus();
+		} else {
+			// Phones: until it is opened, the quick add is only its button, the first one in this column.
+			box?.querySelector< HTMLButtonElement >( 'button' )?.click();
+		}
+	}, [] );
 	const { createSuccessNotice, createErrorNotice, createWarningNotice } =
 		useDispatch( noticesStore );
 	const cached = useCached(
@@ -261,12 +364,18 @@ export function RedirectList( {
 		isShort
 			? new URLSearchParams( window.location.search ).get( 'create' ) ===
 				'1'
-			: !! sourceFromUrl()
+			: !! fromUrl( 'source' )
 	);
 	// Opened from "Show redirects" or "Show short links" after a file import: only the rows of that file (#112).
 	const [ origin ] = useState( takeOrigin );
 	const [ initial, setInitial ] = useState( () =>
-		blank( kind, isShort ? '' : sourceFromUrl() )
+		isShort
+			? blank( kind )
+			: {
+					...blank( kind, fromUrl( 'source' ) ),
+					target: fromUrl( 'target' ),
+					match_type: detectMatchType( fromUrl( 'source' ) ),
+				}
 	);
 	const EMPTY_QUICK = {
 		source: '',
@@ -284,6 +393,11 @@ export function RedirectList( {
 		message: string;
 		existing?: Redirect;
 		fix?: string;
+	} | null >( null );
+	// A new row whose target is a path that does not exist (#104, #223): the warning stays at the row with Edit.
+	const [ quickWarning, setQuickWarning ] = useState< {
+		message: string;
+		row: Redirect;
 	} | null >( null );
 	const [ moving, setMoving ] = useState< Redirect[] >( [] );
 	const [ exporting, setExporting ] = useState< number[] >( [] );
@@ -329,11 +443,16 @@ export function RedirectList( {
 		setEditing( null );
 		setCreating( false );
 		onChanged?.();
-		// Saved, but the target is a path that does not exist (#104): that is the result to read.
-		if ( row.target_warning ) {
+		// Saved, but the target is a path that does not exist (#104). A new row keeps its snackbar with Undo
+		// and shows the warning at the quick add row, with Edit, which opens the drawer that has "Post or
+		// page" (#223); a changed row answers with the warning alone, as before.
+		if ( row.target_warning && ! created ) {
 			createWarningNotice( row.target_warning, { type: 'snackbar' } );
 			return;
 		}
+		setQuickWarning(
+			row.target_warning ? { message: row.target_warning, row } : null
+		);
 		if ( ! created ) {
 			createSuccessNotice(
 				isShort
@@ -345,15 +464,27 @@ export function RedirectList( {
 		}
 		// The one thing to do with a new short link is to share it, so Copy takes the place of Undo (#167).
 		if ( isShort ) {
-			createSuccessNotice( __( 'Short link created.', 'fair-redirect' ), {
-				type: 'snackbar',
-				actions: [
-					{
-						label: __( 'Copy', 'fair-redirect' ),
-						onClick: () => copyLink( row.source_url ),
-					},
-				],
-			} );
+			createSuccessNotice(
+				sprintf(
+					/* translators: %d: number of short links */
+					_n(
+						'%d short link created.',
+						'%d short links created.',
+						1,
+						'fair-redirect'
+					),
+					1
+				),
+				{
+					type: 'snackbar',
+					actions: [
+						{
+							label: __( 'Copy', 'fair-redirect' ),
+							onClick: () => copyLink( row.source_url ),
+						},
+					],
+				}
+			);
 			return;
 		}
 		createSuccessNotice(
@@ -378,6 +509,9 @@ export function RedirectList( {
 								setItems( ( list ) =>
 									list.filter( ( r ) => r.id !== row.id )
 								);
+								setQuickWarning( ( w ) =>
+									w?.row.id === row.id ? null : w
+								);
 								onChanged?.();
 							} catch ( e ) {
 								createErrorNotice( errorMessage( e ), {
@@ -399,6 +533,7 @@ export function RedirectList( {
 	const quickAdd = async () => {
 		setAdding( true );
 		setQuickError( null );
+		setQuickWarning( null );
 		try {
 			const gone = quickGone;
 			const row = await api.create( {
@@ -491,7 +626,9 @@ export function RedirectList( {
 									: undefined
 							}
 						>
-							<span className="fair-code">{ item.source }</span>
+							<span className="fair-code" title={ item.source }>
+								{ item.source }
+							</span>
 						</RowTitle>
 						{ fresh.includes( item.id ) && (
 							<Badge intent="informational">
@@ -502,6 +639,11 @@ export function RedirectList( {
 					{ item.note && (
 						<Text variant="body-sm" className="fair-muted">
 							{ item.note }
+						</Text>
+					) }
+					{ limitsNote( item, isShort ) && (
+						<Text variant="body-sm" className="fair-muted">
+							{ limitsNote( item, isShort ) }
 						</Text>
 					) }
 				</Stack>
@@ -518,8 +660,13 @@ export function RedirectList( {
 				item.target_type === 'none' ? (
 					<span className="fair-muted">–</span>
 				) : (
+					// A post or page reads as its title, in the text font; a URL in the code font (#224).
 					<span
-						className="fair-code fair-truncate"
+						className={
+							item.target_title
+								? 'fair-truncate'
+								: 'fair-code fair-truncate'
+						}
 						title={ item.target_url }
 					>
 						{ item.target_title ||
@@ -539,8 +686,11 @@ export function RedirectList( {
 			} ) ),
 			filterBy: { operators: [ 'isAny' ] },
 			render: ( { item } ) => (
-				<Badge intent={ codeIntent( item.status_code ) }>
-					{ String( item.status_code ) }
+				<Badge
+					className="fair-nowrap"
+					intent={ codeIntent( item.status_code ) }
+				>
+					{ codeLabel( item.status_code ) }
 				</Badge>
 			),
 		},
@@ -764,6 +914,9 @@ export function RedirectList( {
 				setItems( ( list ) =>
 					list.filter( ( r ) => ! ids.includes( r.id ) )
 				);
+				setQuickWarning( ( w ) =>
+					w && ids.includes( w.row.id ) ? null : w
+				);
 				onChanged?.();
 				// No Undo: deleting also deletes the statistics (the dialog says so).
 				createSuccessNotice(
@@ -844,13 +997,21 @@ export function RedirectList( {
 						},
 					},
 				] ),
-		{
-			id: 'export-server',
-			label: __( 'Export for the web server', 'fair-redirect' ),
-			supportsBulk: true,
-			callback: ( selected ) =>
-				setExporting( selected.map( ( r ) => r.id ) ),
-		},
+		// Rules for the web server are a tool for redirects; short links keep it in Tools › Export (#224).
+		...( isShort
+			? []
+			: [
+					{
+						id: 'export-server',
+						label: __(
+							'Export for the web server',
+							'fair-redirect'
+						),
+						supportsBulk: true,
+						callback: ( selected: Redirect[] ) =>
+							setExporting( selected.map( ( r ) => r.id ) ),
+					},
+				] ),
 		{
 			id: 'group',
 			label: __( 'Move to group', 'fair-redirect' ),
@@ -914,134 +1075,124 @@ export function RedirectList( {
 				</Button>
 			}
 		>
-			<Stack direction="column" gap="lg">
-				<form
-					onSubmit={ ( event ) => {
-						event.preventDefault();
-						quickAdd();
-					} }
+			<Stack direction="column" gap="lg" ref={ quickAddRef }>
+				<QuickAdd
+					label={ __( 'Quick add', 'fair-redirect' ) }
+					onSubmit={ quickAdd }
 				>
-					<Stack
-						direction="row"
-						gap="sm"
-						align="end"
-						wrap="wrap"
-						className="fair-quick-add"
-					>
-						<InputControl
-							className="fair-quick-add__text"
-							label={
-								isShort
-									? __( 'Name', 'fair-redirect' )
-									: __( 'Source', 'fair-redirect' )
+					<InputControl
+						className="fair-quick-add__text"
+						label={
+							isShort
+								? __( 'Name', 'fair-redirect' )
+								: __( 'Source', 'fair-redirect' )
+						}
+						placeholder={ isShort ? 'partner' : '/old-page' }
+						value={ quick.source }
+						aria-invalid={ !! quickError?.existing }
+						onValueChange={ ( value ) => {
+							setQuickError( null );
+							if ( isShort ) {
+								setQuick( { ...quick, source: value } );
+								return;
 							}
-							placeholder={ isShort ? 'partner' : '/old-page' }
-							value={ quick.source }
-							aria-invalid={ !! quickError?.existing }
-							onValueChange={ ( value ) => {
-								setQuickError( null );
-								if ( isShort ) {
-									setQuick( { ...quick, source: value } );
-									return;
-								}
-								// A pasted URL becomes its path; * and ^ pick the match type until the user does.
-								const pasted = isPaste( quick.source, value );
-								const source = pasted
-									? cleanSource( value, quick.match )
-									: value;
+							// A pasted URL becomes its path; * and ^ pick the match type until the user does.
+							const pasted = isPaste( quick.source, value );
+							const source = pasted
+								? cleanSource( value, quick.match )
+								: value;
+							setQuick( {
+								...quick,
+								source,
+								stripped:
+									pasted || ! value
+										? foreignHost( value, quick.match )
+										: quick.stripped,
+								match: quick.matchTouched
+									? quick.match
+									: detectMatchType( source ),
+							} );
+						} }
+						onBlur={ () => {
+							const host = isShort
+								? ''
+								: foreignHost( quick.source, quick.match );
+							if ( host ) {
 								setQuick( {
 									...quick,
-									source,
-									stripped:
-										pasted || ! value
-											? foreignHost( value, quick.match )
-											: quick.stripped,
-									match: quick.matchTouched
-										? quick.match
-										: detectMatchType( source ),
+									source: cleanSource(
+										quick.source,
+										quick.match
+									),
+									stripped: host,
 								} );
-							} }
-							onBlur={ () => {
-								const host = isShort
-									? ''
-									: foreignHost( quick.source, quick.match );
-								if ( host ) {
-									setQuick( {
-										...quick,
-										source: cleanSource(
-											quick.source,
-											quick.match
-										),
-										stripped: host,
-									} );
-								}
-							} }
-						/>
-						{ ! isShort && (
-							<div className="fair-quick-add__choice">
-								<Select
-									label={ __( 'Match', 'fair-redirect' ) }
-									items={ MATCH_TYPES }
-									value={ quick.match }
-									onChange={ ( match ) =>
-										setQuick( {
-											...quick,
-											match,
-											matchTouched: true,
-										} )
-									}
-								/>
-							</div>
-						) }
-						<InputControl
-							className="fair-quick-add__text"
-							label={ __( 'Target URL', 'fair-redirect' ) }
-							placeholder={
-								isShort
-									? 'https://example.com/?ref=you'
-									: '/new-page'
 							}
-							value={ quick.target }
-							disabled={ quickGone }
-							aria-invalid={ !! quickError?.fix }
-							onValueChange={ ( target ) => {
-								setQuickError( null );
-								setQuick( {
-									...quick,
-									target: cleanTarget( target ),
-								} );
-							} }
-						/>
+						} }
+					/>
+					{ ! isShort && (
 						<div className="fair-quick-add__choice">
 							<Select
-								label={ __( 'Status code', 'fair-redirect' ) }
-								items={ withDefault(
-									isShort ? REDIRECT_CODES : CODES,
-									defaultCode
-								) }
-								value={ quick.code || DEFAULT_CODE }
-								onChange={ ( code ) =>
+								label={ __( 'Match', 'fair-redirect' ) }
+								items={ MATCH_TYPES }
+								value={ quick.match }
+								onChange={ ( match ) =>
 									setQuick( {
 										...quick,
-										code: code === DEFAULT_CODE ? '' : code,
+										match,
+										matchTouched: true,
 									} )
 								}
 							/>
 						</div>
-						<Button
-							type="submit"
-							variant="outline"
-							loading={ adding }
-							disabled={
-								adding ||
-								! quick.source.trim() ||
-								( ! quick.target.trim() && ! quickGone )
+					) }
+					<InputControl
+						className="fair-quick-add__text"
+						label={ __( 'Target URL', 'fair-redirect' ) }
+						placeholder={
+							isShort
+								? 'https://example.com/?ref=you'
+								: '/new-page'
+						}
+						value={ quick.target }
+						disabled={ quickGone }
+						aria-invalid={ !! quickError?.fix }
+						onValueChange={ ( target ) => {
+							setQuickError( null );
+							setQuick( {
+								...quick,
+								target: cleanTarget( target ),
+							} );
+						} }
+					/>
+					<div className="fair-quick-add__choice">
+						<Select
+							label={ __( 'Status code', 'fair-redirect' ) }
+							items={ withDefault(
+								isShort ? REDIRECT_CODES : CODES,
+								defaultCode
+							) }
+							value={ quick.code || DEFAULT_CODE }
+							onChange={ ( code ) =>
+								setQuick( {
+									...quick,
+									code: code === DEFAULT_CODE ? '' : code,
+								} )
 							}
-						>
-							{ __( 'Quick add', 'fair-redirect' ) }
-						</Button>
-					</Stack>
-				</form>
+						/>
+					</div>
+					<Button
+						type="submit"
+						variant="outline"
+						loading={ adding }
+						disabled={
+							adding ||
+							! quick.source.trim() ||
+							( ! quick.target.trim() && ! quickGone )
+						}
+					>
+						{ __( 'Quick add', 'fair-redirect' ) }
+					</Button>
+				</QuickAdd>
 				{ quickError && (
 					<Notice.Root intent="error" role="alert">
 						<Notice.Description>
@@ -1077,6 +1228,28 @@ export function RedirectList( {
 						) }
 					</Notice.Root>
 				) }
+				{ quickWarning && ! quickError && (
+					<Notice.Root intent="warning">
+						<Notice.Description>
+							{ quickWarning.message }
+						</Notice.Description>
+						<Notice.Actions>
+							<Notice.ActionButton
+								onClick={ () => {
+									const { row } = quickWarning;
+									setQuickWarning( null );
+									setEditing(
+										items.find(
+											( r ) => r.id === row.id
+										) ?? row
+									);
+								} }
+							>
+								{ __( 'Edit', 'fair-redirect' ) }
+							</Notice.ActionButton>
+						</Notice.Actions>
+					</Notice.Root>
+				) }
 				{ ! isShort && unanchored( quick.source, quick.match ) && (
 					<Text variant="body-sm" className="fair-muted">
 						{ UNANCHORED_HINT }
@@ -1106,6 +1279,13 @@ export function RedirectList( {
 						fields={ fields }
 						actions={ actions }
 						defaultView={ view }
+						// The source and its status always stay; a redirect keeps its target, a short link its
+						// clicks, which is what each list is read for.
+						hideWhenNarrow={
+							isShort
+								? [ 'last_hit', 'group_name', 'target' ]
+								: [ 'group_name', 'hits', 'status_code' ]
+						}
 						getItemId={ ( item ) => String( item.id ) }
 						pinned={ fresh.map( String ) }
 						onUnpin={ () => setFresh( [] ) }
