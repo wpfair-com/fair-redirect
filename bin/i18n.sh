@@ -24,7 +24,8 @@ wp i18n make-php languages/
 cp languages/*.po "$tmp/"
 wp i18n update-po "$tmp/fair-redirect.pot" "$tmp/"
 mkdir "$tmp/json"
-wp i18n make-json "$tmp/" "$tmp/json" --no-purge --pretty-print
+# Copies only: make-json of WP-CLI 2.x removes the JS strings from the PO files it reads; 3.x keeps them and dropped --no-purge.
+wp i18n make-json "$tmp/" "$tmp/json" --pretty-print
 # make-json reports success even when it maps nothing (no `#:` references): every language needs its JSON.
 for po in "$tmp"/*.po; do
 	locale="$(basename "$po" .po)"
