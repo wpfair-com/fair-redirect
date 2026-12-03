@@ -16,6 +16,7 @@ Redirects old URLs to new ones, logs 404 errors, finds broken links in your cont
 * Conditions: login, role, device, browser language, country (from your host or CDN, no IP lookup), time of day, weekday, referrer, cookie, user agent, and "only when the page does not exist".
 * Start and end date, an end after a number of hits, a URL for visitors after the end, groups and notes.
 * When the URL of a published post, page or term changes, the old URL leads to the content.
+* Trashing a published post or page offers a redirect or a 410.
 
 ## 404 errors
 
@@ -23,11 +24,11 @@ One entry per URL with a counter, so a scan cannot fill your database. Bots and 
 
 ## Broken links
 
-A scan reads your posts, pages and menus, including ACF fields, ACF blocks and options pages, now or every week. It lists the links and images that end in an error with their link text or alt text, and the links within your site that pass a redirect. Fix a link with a redirect, or open the post: the block editor, the Classic Editor and Elementor mark the link. Links to other sites are checked only if you turn that on.
+A scan reads your posts, pages and menus, including ACF fields, ACF blocks and options pages, now or every week. It lists the links and images that end in an error with their link text or alt text, and the links within your site that pass a redirect. Fix a link with a redirect, or open the post: the block editor, the Classic Editor and Elementor mark the link.
 
 ## Short links and statistics
 
-Links like `example.com/go/partner` with a prefix of your choice, nofollow and rel="sponsored". Copy a new link right after creating it, download its QR code as PNG, JPEG or SVG, or let it rotate between up to 10 targets. The Short link button in the block editor finds or creates one. The Statistics tab shows hits and clicks per day with devices, browsers, countries, referring sites and pages, as counts.
+Links like `example.com/go/partner` with a prefix of your choice, nofollow and `rel="sponsored"`. Copy a new link right after creating it, download its QR code as PNG, JPEG or SVG, or let it rotate between up to 10 targets, by weight or in turn. The Short link button in the block editor finds or creates one. The Statistics tab shows hits and clicks per day with devices, browsers, countries, referring sites and pages, as counts.
 
 ## Tools
 
@@ -68,7 +69,7 @@ Yes. Every feature is in this plugin; there is no paid version, no account, no c
 
 ### Does it slow down my site?
 
-No. Exact redirects are checked against a cached filter first: with up to 10,000 of them, a page view that matches none usually costs no redirect query, and one indexed query above. Wildcard and regex redirects come from a compiled cache. A 404 is written to its log. Nothing is loaded on the front end.
+No. Exact redirects are checked against a cached filter first: with up to 10,000 of them, a page view that matches none usually costs no redirect query, and one indexed query above. Wildcard and regex redirects come from a compiled cache. Nothing is loaded on the front end.
 
 ### Which plugins can it import from?
 
@@ -110,7 +111,7 @@ Fair Redirect sends no data anywhere, loads nothing from other servers and sets 
 * per 404 URL: a counter, first and last visit, the last referring page without query string, the user agent string (up to 255 characters) only if you turn that on;
 * during a redirect trace: the redirects with the code that sent them, secrets in URLs masked, removed after 7 days.
 
-No IP addresses are stored. Nothing identifies a visitor.
+No IP addresses are stored. Nothing identifies a visitor. It also adds a text to the Privacy Policy Guide.
 
 ## Changelog
 
@@ -154,6 +155,8 @@ wp fair-redirect import redirection --dry-run --user=admin
 How the plugin works inside, what it stores and why: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Build from source
+
+To install before WordPress.org lists the plugin, download the ZIP of the [latest release](https://github.com/wpfair-com/fair-redirect/releases/latest) and upload it under Plugins, Add New Plugin, Upload Plugin.
 
 The release ZIP contains the built admin page. To build it yourself you need Node.js and pnpm (versions in `mise.toml`):
 
