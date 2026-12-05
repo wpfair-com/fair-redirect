@@ -265,8 +265,8 @@ class Conditions {
 			'roles'     => (array) $user->roles,
 			'mobile'    => wp_is_mobile(),
 			'language'  => isset( $_SERVER['HTTP_ACCEPT_LANGUAGE'] ) ? strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_ACCEPT_LANGUAGE'] ) ) ) : '',
-			// A URL, so esc_url_raw(): sanitize_text_field() would strip its percent-encoded octets.
-			'referrer'  => isset( $_SERVER['HTTP_REFERER'] ) ? esc_url_raw( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : '',
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by Path::sanitize_uri(), which keeps the URL as sent.
+			'referrer'  => isset( $_SERVER['HTTP_REFERER'] ) ? Path::sanitize_uri( (string) wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : '',
 			'agent'     => isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '',
 			// Only the names, sanitized like the name a cookie condition stores.
 			'cookies'   => array_map( static fn( $name ): string => sanitize_text_field( (string) $name ), array_keys( $_COOKIE ) ),

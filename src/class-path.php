@@ -102,14 +102,15 @@ class Path {
 	}
 
 	/**
-	 * A request URI as the server gives it, without control characters. Not sanitize_text_field(): it strips
-	 * percent-encoded octets, so "/caf%C3%A9/" would become "/caf/" and match another redirect.
+	 * A request URI or referrer as the browser sent it, without control characters. Not
+	 * sanitize_text_field(): it strips percent-encoded octets, so "/caf%C3%A9/" would become "/caf/" and
+	 * match another redirect. Not esc_url_raw(): it encodes brackets, so a referrer condition for
+	 * "filter[category]" would no longer match.
 	 *
-	 * @param string $uri Request URI, unslashed.
+	 * @param string $uri Request URI or URL, unslashed.
 	 */
 	public static function sanitize_uri( string $uri ): string {
-		$uri = (string) preg_replace( '/[\x00-\x1F\x7F]/', '', $uri );
-		return '' === $uri ? '/' : $uri;
+		return (string) preg_replace( '/[\x00-\x1F\x7F]/', '', $uri );
 	}
 
 	/**

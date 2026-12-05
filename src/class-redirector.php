@@ -118,7 +118,8 @@ class Redirector {
 	 */
 	public static function request_uri(): string {
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by Path::sanitize_uri().
-		return isset( $_SERVER['REQUEST_URI'] ) ? Path::sanitize_uri( (string) wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
+		$uri = isset( $_SERVER['REQUEST_URI'] ) ? Path::sanitize_uri( (string) wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+		return '' === $uri ? '/' : $uri;
 	}
 
 	/**
