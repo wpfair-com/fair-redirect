@@ -1052,9 +1052,10 @@ class Link_Scan {
 		if ( ! preg_match( '/\.[a-z0-9]{1,5}$/i', $path ) || str_contains( $path, '..' ) || str_ends_with( $path, '.php' ) ) {
 			return null;
 		}
-		foreach ( self::folders() as list( $base, $dir, $sure ) ) {
+		$origin = self::origin( $url );
+		foreach ( self::folders() as list( $base, $dir, $sure, $same_host ) ) {
 			$base_path = trailingslashit( (string) wp_parse_url( $base, PHP_URL_PATH ) );
-			if ( str_starts_with( $path, $base_path ) ) {
+			if ( str_starts_with( $path, $base_path ) && ( ! $same_host || self::origin( $base ) === $origin ) ) {
 				$file = trailingslashit( $dir ) . substr( $path, strlen( $base_path ) );
 				if ( is_file( $file ) ) {
 					return true;
@@ -1070,10 +1071,12 @@ class Link_Scan {
 	/**
 	 * The folders a URL of this site can be a file in, most specific first: uploads, plugins, must-use
 	 * plugins and themes where the site configured them (they may lie outside the content folder, #236),
-	 * then the content folder, then the WordPress folder. Each entry: base URL, folder, and whether a
-	 * missing file there is a 404 for sure.
+	 * then the content folder, then the WordPress folder. Each entry: base URL, folder, whether a missing
+	 * file there is a 404 for sure, and whether the URL must be on the base URL's host and port: those
+	 * folders can have their own domain (a media domain with the path "/" would match every URL); the
+	 * content and WordPress folders are compared by path, as before.
 	 *
-	 * @return array<int,array{0:string,1:string,2:bool}>
+	 * @return array<int,array{0:string,1:string,2:bool,3:bool}>
 	 */
 	private static function folders(): array {
 		// Without creating the uploads folder: this only reads. WordPress caches it per site.
@@ -1081,15 +1084,25 @@ class Link_Scan {
 		return array_values(
 			array_filter(
 				array(
-					empty( $uploads['error'] ) ? array( (string) $uploads['baseurl'], (string) $uploads['basedir'], true ) : null,
-					array( plugins_url( '/' ), WP_PLUGIN_DIR, true ),
-					array( WPMU_PLUGIN_URL, WPMU_PLUGIN_DIR, true ),
-					array( get_theme_root_uri(), get_theme_root(), true ),
-					array( content_url( '/' ), WP_CONTENT_DIR, true ),
-					array( site_url( '/' ), ABSPATH, false ),
+					empty( $uploads['error'] ) ? array( (string) $uploads['baseurl'], (string) $uploads['basedir'], true, true ) : null,
+					array( plugins_url( '/' ), WP_PLUGIN_DIR, true, true ),
+					array( WPMU_PLUGIN_URL, WPMU_PLUGIN_DIR, true, true ),
+					array( get_theme_root_uri(), get_theme_root(), true, true ),
+					array( content_url( '/' ), WP_CONTENT_DIR, true, false ),
+					array( site_url( '/' ), ABSPATH, false, false ),
 				)
 			)
 		);
+	}
+
+	/**
+	 * Host and port of a URL, lower case, for comparing two URLs of possibly different domains.
+	 *
+	 * @param string $url URL.
+	 */
+	private static function origin( string $url ): string {
+		$parts = wp_parse_url( $url );
+		return strtolower( (string) ( $parts['host'] ?? '' ) ) . ':' . (string) ( $parts['port'] ?? '' );
 	}
 
 	/**
