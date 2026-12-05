@@ -1676,4 +1676,9 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertSame( home_url( '/link/partner' ), $this->target( '/go/partner' ) );
 		$this->assertSame( home_url( '/link/partner?ref=qr' ), $this->target( '/go/partner?ref=qr' ) );
 	}
+
+	public function test_the_request_uri_loses_control_characters_but_keeps_encoded_octets(): void {
+		$this->assertSame( '/caf%C3%A9/?a=%0A', Path::sanitize_uri( "/caf%C3%A9/\r\n?a=%0A\x00" ) );
+		$this->assertSame( '/', Path::sanitize_uri( "\n" ) );
+	}
 }

@@ -249,8 +249,7 @@ class Conditions {
 	 * @param string $key Key of $_SERVER.
 	 */
 	private static function country_code( string $key ): string {
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated against two letters right below.
-		$code = isset( $_SERVER[ $key ] ) ? strtoupper( trim( wp_unslash( (string) $_SERVER[ $key ] ) ) ) : '';
+		$code = isset( $_SERVER[ $key ] ) ? strtoupper( sanitize_text_field( wp_unslash( (string) $_SERVER[ $key ] ) ) ) : '';
 		return preg_match( '/^[A-Z]{2}$/', $code ) && 'XX' !== $code ? $code : '';
 	}
 
@@ -260,23 +259,23 @@ class Conditions {
 	 * @return array<string,mixed>
 	 */
 	public static function context(): array {
-		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only compared, never stored or printed.
 		$user = wp_get_current_user();
 		return array(
 			'logged_in' => is_user_logged_in(),
 			'roles'     => (array) $user->roles,
 			'mobile'    => wp_is_mobile(),
-			'language'  => isset( $_SERVER['HTTP_ACCEPT_LANGUAGE'] ) ? strtolower( wp_unslash( $_SERVER['HTTP_ACCEPT_LANGUAGE'] ) ) : '',
-			'referrer'  => isset( $_SERVER['HTTP_REFERER'] ) ? wp_unslash( $_SERVER['HTTP_REFERER'] ) : '',
-			'agent'     => isset( $_SERVER['HTTP_USER_AGENT'] ) ? wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) : '',
-			'cookies'   => array_keys( $_COOKIE ),
+			'language'  => isset( $_SERVER['HTTP_ACCEPT_LANGUAGE'] ) ? strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_ACCEPT_LANGUAGE'] ) ) ) : '',
+			// A URL, so esc_url_raw(): sanitize_text_field() would strip its percent-encoded octets.
+			'referrer'  => isset( $_SERVER['HTTP_REFERER'] ) ? esc_url_raw( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : '',
+			'agent'     => isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '',
+			// Only the names, sanitized like the name a cookie condition stores.
+			'cookies'   => array_map( static fn( $name ): string => sanitize_text_field( (string) $name ), array_keys( $_COOKIE ) ),
 			'not_found' => is_404(),
 			'country'   => self::country(),
 			// Site time: ISO weekday (1 = Monday) and minutes since midnight.
 			'weekday'   => (int) wp_date( 'N' ),
 			'minute'    => (int) wp_date( 'G' ) * 60 + (int) wp_date( 'i' ),
 		);
-		// phpcs:enable
 	}
 
 	/**

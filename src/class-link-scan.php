@@ -1052,11 +1052,8 @@ class Link_Scan {
 		if ( ! preg_match( '/\.[a-z0-9]{1,5}$/i', $path ) || str_contains( $path, '..' ) || str_ends_with( $path, '.php' ) ) {
 			return null;
 		}
-		foreach ( array(
-			array( content_url( '/' ), WP_CONTENT_DIR, true ),
-			array( site_url( '/' ), ABSPATH, false ),
-		) as list( $base, $dir, $sure ) ) {
-			$base_path = (string) wp_parse_url( $base, PHP_URL_PATH );
+		foreach ( self::folders() as list( $base, $dir, $sure ) ) {
+			$base_path = trailingslashit( (string) wp_parse_url( $base, PHP_URL_PATH ) );
 			if ( str_starts_with( $path, $base_path ) ) {
 				$file = trailingslashit( $dir ) . substr( $path, strlen( $base_path ) );
 				if ( is_file( $file ) ) {
@@ -1068,6 +1065,31 @@ class Link_Scan {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * The folders a URL of this site can be a file in, most specific first: uploads, plugins, must-use
+	 * plugins and themes where the site configured them (they may lie outside the content folder, #236),
+	 * then the content folder, then the WordPress folder. Each entry: base URL, folder, and whether a
+	 * missing file there is a 404 for sure.
+	 *
+	 * @return array<int,array{0:string,1:string,2:bool}>
+	 */
+	private static function folders(): array {
+		// Without creating the uploads folder: this only reads. WordPress caches it per site.
+		$uploads = wp_upload_dir( null, false );
+		return array_values(
+			array_filter(
+				array(
+					empty( $uploads['error'] ) ? array( (string) $uploads['baseurl'], (string) $uploads['basedir'], true ) : null,
+					array( plugins_url( '/' ), WP_PLUGIN_DIR, true ),
+					array( WPMU_PLUGIN_URL, WPMU_PLUGIN_DIR, true ),
+					array( get_theme_root_uri(), get_theme_root(), true ),
+					array( content_url( '/' ), WP_CONTENT_DIR, true ),
+					array( site_url( '/' ), ABSPATH, false ),
+				)
+			)
+		);
 	}
 
 	/**
@@ -1176,9 +1198,8 @@ class Link_Scan {
 	 * there, so a page view costs no query.
 	 */
 	public static function is_check(): bool {
-		$key = 'HTTP_' . strtoupper( str_replace( '-', '_', self::HEADER ) );
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared with the stored secret, never stored or printed.
-		$value = isset( $_SERVER[ $key ] ) ? (string) wp_unslash( $_SERVER[ $key ] ) : '';
+		$key   = 'HTTP_' . strtoupper( str_replace( '-', '_', self::HEADER ) );
+		$value = isset( $_SERVER[ $key ] ) ? sanitize_text_field( wp_unslash( (string) $_SERVER[ $key ] ) ) : '';
 		if ( '' === $value ) {
 			return false;
 		}

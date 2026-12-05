@@ -117,8 +117,8 @@ class Redirector {
 	 * The request URI of the current request.
 	 */
 	public static function request_uri(): string {
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared as a path, escaped by wp_redirect() where it leaves the site.
-		return isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '/';
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by Path::sanitize_uri().
+		return isset( $_SERVER['REQUEST_URI'] ) ? Path::sanitize_uri( (string) wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
 	}
 
 	/**
@@ -144,8 +144,7 @@ class Redirector {
 	 * Matches and sends.
 	 */
 	public static function handle(): void {
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared with two constants.
-		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : 'GET';
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : 'GET';
 		if ( ! in_array( $method, array( 'GET', 'HEAD' ), true ) || is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) || is_preview() ) {
 			return;
 		}

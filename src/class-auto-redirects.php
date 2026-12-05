@@ -586,15 +586,9 @@ class Auto_Redirects {
 		if ( ! current_user_can( 'fair_redirect_manage' ) ) {
 			wp_die( esc_html__( 'You are not allowed to manage redirects.', 'fair-redirect' ), 403 );
 		}
-		$ids   = isset( $_GET['ids'] ) ? array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $_GET['ids'] ) ) ) ) : array();
-		$slugs = array();
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each key is cast, each value checked against the characters of a slug below.
-		foreach ( isset( $_GET['slugs'] ) && is_array( $_GET['slugs'] ) ? wp_unslash( $_GET['slugs'] ) : array() as $id => $slug ) {
-			// A stored slug: lower case letters, digits, hyphens, underscores and percent-encoded bytes.
-			if ( is_string( $slug ) && preg_match( '/^[a-z0-9_%-]{1,200}$/', $slug ) ) {
-				$slugs[ absint( $id ) ] = $slug;
-			}
-		}
+		$ids = isset( $_GET['ids'] ) ? array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $_GET['ids'] ) ) ) ) : array();
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated by slugs().
+		$slugs = self::slugs( isset( $_GET['slugs'] ) && is_array( $_GET['slugs'] ) ? wp_unslash( $_GET['slugs'] ) : array() );
 		$paths = array();
 		foreach ( $ids as $id ) {
 			$row = Redirect_Store::get( $id );
@@ -606,6 +600,24 @@ class Auto_Redirects {
 		self::still_redirected( $paths );
 		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
 		exit;
+	}
+
+	/**
+	 * The old slugs of an undo link, by post ID: only values made of the characters of a stored slug (lower
+	 * case letters, digits, hyphens, underscores and percent-encoded bytes), nothing else, not even a
+	 * trailing line break (`\z`, not `$`).
+	 *
+	 * @param array<mixed,mixed> $raw Unslashed request value.
+	 * @return array<int,string>
+	 */
+	public static function slugs( array $raw ): array {
+		$slugs = array();
+		foreach ( $raw as $id => $slug ) {
+			if ( is_string( $slug ) && preg_match( '/^[a-z0-9_%-]{1,200}\z/', $slug ) ) {
+				$slugs[ absint( $id ) ] = $slug;
+			}
+		}
+		return $slugs;
 	}
 
 	/**

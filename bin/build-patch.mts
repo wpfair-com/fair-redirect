@@ -6,6 +6,12 @@
  * - `__()` without a text domain gets the plugin's; `wp_die( __() )` is escaped.
  * - Top-level variables of the loader files get the plugin prefix, so they do not collide with globals
  *   of other plugins.
+ * - The critical CSS that `page-wp-admin.php` prints as a `<style>` tag goes through `wp_add_inline_style()`
+ *   on the page's prerequisites style instead, so it prints in the head (WordPress.org review: "Use
+ *   wp_enqueue commands", #237).
+ * - `pages.php` no longer loads `page.php`, the full-page mode for `admin.php?page=<page>`, which prints its
+ *   own HTML document with `<style>` and `<script>` tags; the plugin uses the wp-admin mode only, and
+ *   bin/patch-build.mts deletes those files (#237).
  *
  * shortcut: string patches against the output of `@wordpress/build` 0.26. When that output changes, Plugin
  * Check shows what is left. Report upstream so the generator does this itself.
@@ -53,6 +59,15 @@ export function patchPhp(
 			/\b((?:esc_html)?__)\(\s*('(?:[^'\\]|\\.)*')\s*\)/g,
 			`$1( $2, '${ slug }' )`
 		);
+	if ( file.endsWith( '/page-wp-admin.php' ) ) {
+		text = inlineStyle( text );
+	}
+	if ( 'pages.php' === file ) {
+		text = text.replace(
+			/^\s*__DIR__ \. '\/pages\/[^']+\/page\.php',\n/gm,
+			''
+		);
+	}
 	if ( LOADERS.has( file ) ) {
 		text = text.replace( /\$([a-zA-Z_]\w*)/g, ( match, name: string ) =>
 			KEEP.has( name ) || name.startsWith( `${ prefix }_` )
@@ -61,4 +76,30 @@ export function patchPhp(
 		);
 	}
 	return text;
+}
+
+/** Whether a file in build/ is the full-page mode that bin/patch-build.mts deletes. */
+export function isFullPage( file: string ): boolean {
+	return /^pages\/[^/]+\/page\.php$/.test( file.replaceAll( '\\', '/' ) );
+}
+
+/**
+ * Moves the `<style>` block of the render function into `wp_add_inline_style()` on the prerequisites style
+ * the enqueue function registers. Unchanged when either is missing, so Plugin Check and the test show it.
+ */
+function inlineStyle( text: string ): string {
+	const style = /\n\t<style>\n([\s\S]*?)\n\t<\/style>/.exec( text );
+	const enqueue =
+		/\n(\t+)wp_enqueue_style\( '([^']+-wp-admin-prerequisites)' \);/.exec(
+			text
+		);
+	if ( ! style || ! enqueue ) {
+		return text;
+	}
+	const [ , indent, handle ] = enqueue;
+	const css = style[ 1 ].replace( /^\t\t/gm, '' ).trim();
+	const add = `\n\n${ indent }// Critical styles to prevent layout shifts, printed in the head.\n${ indent }wp_add_inline_style(\n${ indent }\t'${ handle }',\n${ indent }\t<<<'CSS'\n${ css }\nCSS\n${ indent });`;
+	return text
+		.replace( style[ 0 ], '' )
+		.replace( enqueue[ 0 ], enqueue[ 0 ] + add );
 }

@@ -102,6 +102,17 @@ class Path {
 	}
 
 	/**
+	 * A request URI as the server gives it, without control characters. Not sanitize_text_field(): it strips
+	 * percent-encoded octets, so "/caf%C3%A9/" would become "/caf/" and match another redirect.
+	 *
+	 * @param string $uri Request URI, unslashed.
+	 */
+	public static function sanitize_uri( string $uri ): string {
+		$uri = (string) preg_replace( '/[\x00-\x1F\x7F]/', '', $uri );
+		return '' === $uri ? '/' : $uri;
+	}
+
+	/**
 	 * Decoded path with exactly one leading slash and no repeated slashes.
 	 *
 	 * @param string $path Raw path.
