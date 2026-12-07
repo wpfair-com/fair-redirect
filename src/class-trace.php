@@ -234,11 +234,9 @@ class Trace {
 	 * @param array<string,mixed> $entry Redirect part of the entry.
 	 */
 	private static function add( array $entry ): void {
-		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- masked and sanitized below, never printed unescaped.
-		$uri    = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '/';
+		$uri    = Redirector::request_uri();
 		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : 'GET';
-		// phpcs:enable
-		$entry = array_merge(
+		$entry  = array_merge(
 			array(
 				'id'          => wp_generate_uuid4(),
 				'time'        => gmdate( 'Y-m-d\TH:i:s\Z' ),

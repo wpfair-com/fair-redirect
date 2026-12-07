@@ -1676,4 +1676,26 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertSame( home_url( '/link/partner' ), $this->target( '/go/partner' ) );
 		$this->assertSame( home_url( '/link/partner?ref=qr' ), $this->target( '/go/partner?ref=qr' ) );
 	}
+
+	public function test_the_request_uri_loses_control_characters_but_keeps_encoded_octets(): void {
+		$this->assertSame( '/caf%C3%A9/?a=%0A', Path::sanitize_uri( "/caf%C3%A9/\r\n?a=%0A\x00" ) );
+		$this->assertSame( '', Path::sanitize_uri( "\n" ) );
+	}
+
+	public function test_a_referrer_condition_matches_the_referrer_as_sent(): void {
+		$_SERVER['HTTP_REFERER'] = "https://example.org/shop?filter[category]=books\n";
+		$context                 = Conditions::context();
+		unset( $_SERVER['HTTP_REFERER'] );
+		$this->assertSame( 'https://example.org/shop?filter[category]=books', $context['referrer'] );
+		$condition = Conditions::sanitize(
+			array(
+				array(
+					'type'     => 'referrer',
+					'operator' => 'contains',
+					'value'    => 'filter[category]=books',
+				),
+			)
+		);
+		$this->assertTrue( Conditions::pass( $condition, $context ) );
+	}
 }

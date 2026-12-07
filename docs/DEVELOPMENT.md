@@ -80,7 +80,7 @@ For a release (release pull request, version, changelog, ZIP check, tag by the p
 
 `pnpm dist` builds the same ZIP locally in `dist/` (needs Docker for WP-CLI). It leaves out everything in `.distignore` and the Development page, and stops if source, tests, agent files or any hidden file would ship.
 
-Plugin Check reports 26 warnings and no errors: 9 in the PHP that `@wordpress/build` generates, one for `load_plugin_textdomain()`, 15 `UnescapedDBParameter` and one `mismatched_plugin_name`. They are explained in [ARCHITECTURE.md](ARCHITECTURE.md), Known limits.
+Plugin Check reports 20 warnings and no errors: 3 in the PHP that `@wordpress/build` generates, one for `load_plugin_textdomain()`, 15 `UnescapedDBParameter` and one `mismatched_plugin_name`. They are explained in [ARCHITECTURE.md](ARCHITECTURE.md), Known limits.
 
 ## Dependencies
 

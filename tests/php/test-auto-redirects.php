@@ -465,4 +465,23 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		Auto_Redirects::undo_for( $notice['ids'], $notice['slugs'] );
 		$this->assertNotContains( 'before', get_post_meta( $post, '_wp_old_slug', false ) );
 	}
+
+	public function test_undo_takes_only_slug_characters(): void {
+		$this->assertSame(
+			array(
+				4 => 'caf%c3%a9',
+				5 => 'old_slug-2',
+			),
+			Auto_Redirects::slugs(
+				array(
+					'3' => "before\n",
+					'4' => 'caf%c3%a9',
+					'5' => 'old_slug-2',
+					'6' => 'Upper',
+					'7' => array( 'x' ),
+					'8' => '',
+				)
+			)
+		);
+	}
 }

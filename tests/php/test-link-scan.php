@@ -895,4 +895,40 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$this->assertSame( array(), $this->requests, 'The host waits its 10 seconds.' );
 		$this->assertTrue( Link_Scan::running() );
 	}
+
+	public function test_a_file_in_a_moved_uploads_folder_is_found_where_it_lies(): void {
+		$dir = trailingslashit( get_temp_dir() ) . 'fair-redirect-uploads-' . wp_generate_password( 8, false );
+		wp_mkdir_p( $dir );
+		file_put_contents( $dir . '/here.jpg', 'x' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- test fixture.
+		// The uploads URL stays below the content URL, the folder lies elsewhere (#236).
+		$moved = static function ( array $uploads ) use ( $dir ): array {
+			$uploads['basedir'] = $dir;
+			$uploads['baseurl'] = content_url( '/uploads' );
+			return $uploads;
+		};
+		add_filter( 'upload_dir', $moved );
+		self::factory()->post->create( array( 'post_content' => '<img src="/wp-content/uploads/here.jpg"> <img src="/wp-content/uploads/gone.jpg">' ) );
+		$this->scan();
+		remove_filter( 'upload_dir', $moved );
+		wp_delete_file( $dir . '/here.jpg' );
+		rmdir( $dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- test fixture.
+
+		$rows = $this->rows();
+		$this->assertSame( '200', $rows[ home_url( '/wp-content/uploads/here.jpg' ) ]['status'], 'Not a false 404.' );
+		$this->assertSame( '404', $rows[ home_url( '/wp-content/uploads/gone.jpg' ) ]['status'] );
+		$this->assertSame( array(), $this->requests, 'Both decided without a request.' );
+	}
+
+	public function test_an_uploads_folder_on_its_own_domain_does_not_claim_the_site_s_files(): void {
+		$media = static function ( array $uploads ): array {
+			$uploads['baseurl'] = 'https://media.example.com';
+			return $uploads;
+		};
+		add_filter( 'upload_dir', $media );
+		self::factory()->post->create( array( 'post_content' => '<a href="/wp-includes/js/jquery/jquery.js">a</a>' ) );
+		$this->scan();
+		remove_filter( 'upload_dir', $media );
+
+		$this->assertSame( '200', $this->rows()[ home_url( '/wp-includes/js/jquery/jquery.js' ) ]['status'] );
+	}
 }
