@@ -3,7 +3,7 @@
  * Plugin Name:       Fair Redirect
  * Plugin URI:        https://wpfair.com/plugins/fair-redirect/
  * Description:       Redirects old URLs to new ones, logs 404 errors, finds broken links and makes short links with click statistics. Imports the redirects of other plugins.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 7.0
  * Requires PHP:      8.2
  * Author:            wpfair
