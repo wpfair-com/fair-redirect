@@ -39,6 +39,16 @@ test( 'a free plugin asks in its WordPress.org forum', () => {
 	} );
 } );
 
+test( 'the name is the part of the directory title before the en dash', () => {
+	const titled = HEADER.replace(
+		'Fair Redirect\n',
+		'Fair Redirect – 404 Errors, Broken Link Checker, URL Shortener\n'
+	);
+	expect( communityValues( 'fair-redirect', titled ) ).toMatchObject( {
+		name: 'Fair Redirect',
+	} );
+} );
+
 test( 'a plugin with an Update URI asks on its Plugin URI', () => {
 	const paid = HEADER.replace(
 		' * Version',

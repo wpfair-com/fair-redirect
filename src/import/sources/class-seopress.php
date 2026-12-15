@@ -111,7 +111,7 @@ class Seopress extends Source {
 	public function detect(): int {
 		global $wpdb;
 		list( $sql, $values ) = $this->union();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- the post type is not registered while the plugin is inactive; $sql holds placeholders only.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the post type is not registered while the plugin is inactive; $sql holds placeholders only.
 		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM ($sql) AS r", $values ) );
 	}
 
@@ -125,7 +125,7 @@ class Seopress extends Source {
 	public function read( int $offset, int $limit ): array {
 		global $wpdb;
 		list( $sql, $values ) = $this->union();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- see detect().
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- see detect().
 		$rows  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT kind, id FROM ($sql) AS r ORDER BY kind ASC, id ASC LIMIT %d OFFSET %d", array_merge( $values, array( $limit, $offset ) ) ), ARRAY_A );
 		$items = array();
 		foreach ( $rows as $row ) {

@@ -64,3 +64,32 @@ test( 'drops the full-page mode from the pages loader', () => {
 	expect( isFullPage( 'pages/x/page-wp-admin.php' ) ).toBe( false );
 	expect( isFullPage( 'routes/x/page.php' ) ).toBe( false );
 } );
+
+test( 'marks the generated hook names and the routes global for PHPCS, once', () => {
+	const page = ( name: string ) =>
+		`${ HEADER }function enqueue() {\n\tdo_action( '${ name }-wp-admin_init' );\n\t$deps = apply_filters(\n\t\t'${ name }-wp-admin_boot_dependencies',\n\t\t$deps\n\t);\n}\n`;
+	const once = patch(
+		page( 'fair-redirect-dev' ),
+		'pages/x/page-wp-admin.php'
+	);
+	expect( once ).toContain(
+		"\tdo_action( 'fair-redirect-dev-wp-admin_init' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound"
+	);
+	expect( once ).toContain(
+		"\t\t'fair-redirect-dev-wp-admin_boot_dependencies', // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound"
+	);
+	expect( patch( once, 'pages/x/page-wp-admin.php' ) ).toBe( once );
+	expect(
+		patch( page( 'fair-redirect' ), 'pages/x/page-wp-admin.php' )
+	).toContain( "'fair-redirect-wp-admin_init' ); // phpcs:ignore" );
+	expect(
+		patch( page( 'other-plugin' ), 'pages/x/page-wp-admin.php' )
+	).not.toContain( 'phpcs:ignore' ); // A page of another prefix stays a finding.
+
+	const routes = `${ HEADER }foreach ( $a as $b ) {\n\t$GLOBALS[ $global_name ] = $page_routes;\n}\n`;
+	const patched = patch( routes, 'routes.php' );
+	expect( patched ).toContain(
+		'\t$GLOBALS[ $fair_redirect_global_name ] = $fair_redirect_page_routes; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound'
+	);
+	expect( patch( patched, 'routes.php' ) ).toBe( patched );
+} );
