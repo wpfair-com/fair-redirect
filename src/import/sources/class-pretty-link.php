@@ -227,7 +227,7 @@ class Pretty_Link extends Source {
 		if ( $limit ) {
 			$sql .= $wpdb->prepare( ' LIMIT %d', $limit );
 		}
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- reads another plugin's table; $sql is prepared above.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- reads another plugin's table; $sql is prepared above.
 		$rows = $wpdb->get_results( $sql, ARRAY_A );
 		return '' !== $wpdb->last_error || ! is_array( $rows ) ? $this->read_failed() : $rows;
 	}

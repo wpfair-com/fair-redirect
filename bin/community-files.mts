@@ -42,7 +42,9 @@ export function communityValues(
 	slug: string,
 	header: string
 ): CommunityValues | string {
-	const name = field( header, 'Plugin Name' );
+	// The product name: the header holds the directory title "Fair X – <functions>" (Plugin Check wants it
+	// equal to the readme's), the files name the plugin by the part before " – ".
+	const name = field( header, 'Plugin Name' )?.split( ' – ' )[ 0 ].trim();
 	if ( ! slug || ! name ) {
 		return `Plugin Name: not found in ${ slug }.php (the main file named after "name" in package.json).`;
 	}

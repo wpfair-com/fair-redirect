@@ -690,7 +690,7 @@ class Link_Scan {
 			$keys[] = $hash . $link['kind'];
 		}
 		$sql = 'INSERT INTO %i (object_type, object_id, url, url_hash, internal, kind, place, text, status, location, checked, seen, ignored, failures, failed) VALUES ' . implode( ', ', $values ) . ' ON DUPLICATE KEY UPDATE seen = VALUES(seen), place = VALUES(place), text = VALUES(text)';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- own table, one statement per post; $sql holds placeholders only.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- own table, one statement per post; $sql holds placeholders only.
 		$wpdb->query( $wpdb->prepare( $sql, $args ) );
 		$in = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- own table; $in holds placeholders only.

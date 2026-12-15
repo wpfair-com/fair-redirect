@@ -31,7 +31,7 @@ class List_Query {
 		$order                   = 'asc' === strtolower( (string) ( $args['order'] ?? 'desc' ) ) ? 'ASC' : 'DESC';
 		$per_page                = (int) ( $args['per_page'] ?? 0 );
 		$limit                   = $per_page > 0 ? $wpdb->prepare( ' LIMIT %d OFFSET %d', $per_page, max( 0, ( (int) ( $args['page'] ?? 1 ) - 1 ) * $per_page ) ) : '';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- own table; $clause holds placeholders only, $order is ASC or DESC, $limit is prepared.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- own table; $clause holds placeholders only, $order is ASC or DESC, $limit is prepared.
 		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE $clause ORDER BY %i $order, id $order", array_merge( array( $table ), $values, array( $orderby ) ) ) . $limit, ARRAY_A );
 	}
 
@@ -44,7 +44,7 @@ class List_Query {
 	public static function count( string $table, array $where ): int {
 		global $wpdb;
 		list( $clause, $values ) = $where;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own table; $clause holds placeholders only.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- own table; $clause holds placeholders only.
 		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE $clause", array_merge( array( $table ), $values ) ) );
 	}
 

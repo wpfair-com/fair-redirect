@@ -9,6 +9,9 @@
  * - The critical CSS that `page-wp-admin.php` prints as a `<style>` tag goes through `wp_add_inline_style()`
  *   on the page's prerequisites style instead, so it prints in the head (WordPress.org review: "Use
  *   wp_enqueue commands", #237).
+ * - The two hook names with a hyphen in `page-wp-admin.php` and the global the routes loader names from
+ *   a variable get a `phpcs:ignore` with the reason: the generator chose them, they start with the plugin
+ *   slug, and the plugin hooks into `<page>-wp-admin_init` (#244).
  * - `pages.php` no longer loads `page.php`, the full-page mode for `admin.php?page=<page>`, which prints its
  *   own HTML document with `<style>` and `<script>` tags; the plugin uses the wp-admin mode only, and
  *   bin/patch-build.mts deletes those files (#237).
@@ -18,6 +21,9 @@
  */
 
 const GUARD = "defined( 'ABSPATH' ) || exit;";
+
+const HOOK_IGNORE =
+	'// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- named by @wordpress/build after the page slug, which starts with the plugin slug.';
 
 // Loader files that run code at the top level of the plugin's main file.
 const LOADERS = new Set( [ 'build.php', 'routes.php', 'pages.php' ] );
@@ -61,6 +67,31 @@ export function patchPhp(
 		);
 	if ( file.endsWith( '/page-wp-admin.php' ) ) {
 		text = inlineStyle( text );
+		// Only hooks of a page whose slug starts with the plugin slug: another page name is a real finding.
+		const page = `${ escapeRegExp( slug ) }(?:-[a-z0-9-]+)?`;
+		text = ignoreLine(
+			text,
+			new RegExp(
+				`^(\\t*do_action\\( '${ page }-wp-admin_init' \\);)$`,
+				'm'
+			),
+			HOOK_IGNORE
+		);
+		text = ignoreLine(
+			text,
+			new RegExp(
+				`^(\\t*'${ page }-wp-admin_boot_dependencies',)$`,
+				'm'
+			),
+			HOOK_IGNORE
+		);
+	}
+	if ( 'routes.php' === file ) {
+		text = ignoreLine(
+			text,
+			/^(\t*\$GLOBALS\[ \$\w*global_name \] = [^;\n]+;)$/m,
+			'// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- the name starts with the plugin prefix (@wordpress/build).'
+		);
 	}
 	if ( 'pages.php' === file ) {
 		text = text.replace(
@@ -102,4 +133,16 @@ function inlineStyle( text: string ): string {
 	return text
 		.replace( style[ 0 ], '' )
 		.replace( enqueue[ 0 ], enqueue[ 0 ] + add );
+}
+
+/** Appends a `phpcs:ignore` comment to the line `line` matches; unchanged when it has one or is missing. */
+function ignoreLine( text: string, line: RegExp, comment: string ): string {
+	return text.replace( line, ( match: string ) =>
+		match.includes( 'phpcs:ignore' ) ? match : `${ match } ${ comment }`
+	);
+}
+
+/** A string as a literal part of a regular expression. */
+function escapeRegExp( text: string ): string {
+	return text.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' );
 }
