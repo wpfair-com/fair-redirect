@@ -75,12 +75,32 @@ class Test_Bundled_Translations extends WP_UnitTestCase {
 	}
 
 	public function test_translations_loaded_for_the_locale_stay(): void {
-		$german = static fn(): string => 'de_DE';
+		$german   = static fn(): string => 'de_DE';
+		$registry = $GLOBALS['wp_textdomain_registry'];
+		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- a fresh registry, so the fixture path does not outlive the test.
+		$GLOBALS['wp_textdomain_registry'] = new WP_Textdomain_Registry();
 		add_filter( 'determine_locale', $german );
 		load_textdomain( 'fair-redirect', $this->dir . 'fair-redirect-de_DE.l10n.php', 'de_DE' );
 		fair_redirect_retry_translations();
 		$translated = __( 'Plugin translation test', 'fair-redirect' ); // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- test string, not in the POT.
 		remove_filter( 'determine_locale', $german );
+		$GLOBALS['wp_textdomain_registry'] = $registry; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- restored.
 		$this->assertSame( 'Test der Plugin-Übersetzung', $translated, 'A file loaded on purpose stays.' );
+	}
+
+	public function test_translations_another_plugin_supplied_stay(): void {
+		global $l10n;
+		$mo = new MO();
+		$mo->add_entry(
+			new Translation_Entry(
+				array(
+					'singular'     => 'Plugin translation test',
+					'translations' => array( 'Test der Plugin-Übersetzung' ),
+				)
+			)
+		);
+		$l10n['fair-redirect'] = $mo; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- what an override_load_textdomain filter leaves.
+		fair_redirect_retry_translations();
+		$this->assertSame( $mo, $l10n['fair-redirect'] ?? null );
 	}
 }

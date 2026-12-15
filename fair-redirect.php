@@ -42,14 +42,17 @@ add_action( 'init', 'fair_redirect_retry_translations', 1 );
  * of that moment: now, because a lookup before this file ran (a must-use plugin calling __() with our
  * text domain) cached "no translations", which the filter above cannot undo; and on `init`, because a
  * lookup before it ran in the site's locale before WordPress knew the user's. load_plugin_textdomain() on
- * `init` did both as a side effect. Translations loaded for the current locale stay, also a file another
- * plugin loaded on purpose; reloadable, so nothing is marked as unloaded and a language pack still wins.
+ * `init` did both as a side effect. Only a cached miss or translations WordPress loaded for another locale
+ * go; anything else stays, also a file or object another plugin supplied on purpose. Reloadable, so
+ * nothing is marked as unloaded and a language pack still wins.
  */
 function fair_redirect_retry_translations(): void {
-	if ( is_textdomain_loaded( 'fair-redirect' ) && WP_Translation_Controller::get_instance()->is_textdomain_loaded( 'fair-redirect', determine_locale() ) ) {
-		return;
+	$loaded = $GLOBALS['l10n']['fair-redirect'] ?? null;
+	$stale  = $loaded instanceof WP_Translations
+		&& ! WP_Translation_Controller::get_instance()->is_textdomain_loaded( 'fair-redirect', determine_locale() );
+	if ( $loaded instanceof NOOP_Translations || $stale ) {
+		unload_textdomain( 'fair-redirect', true );
 	}
-	unload_textdomain( 'fair-redirect', true );
 }
 
 /**
