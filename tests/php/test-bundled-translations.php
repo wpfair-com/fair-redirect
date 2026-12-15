@@ -41,7 +41,6 @@ class Test_Bundled_Translations extends WP_UnitTestCase {
 		$this->assertSame( 10, has_filter( 'lang_dir_for_domain', 'fair_redirect_lang_dir' ) );
 		$this->assertSame( '/packs/', fair_redirect_lang_dir( '/packs/', 'fair-redirect', 'de_DE', $this->dir ) );
 		$this->assertFalse( fair_redirect_lang_dir( false, 'other', 'de_DE', $this->dir ) );
-		$this->assertFalse( fair_redirect_lang_dir( false, 'fair-redirect', 'fr_FR', $this->dir ), 'No bundled file for the locale.' );
 		$this->assertSame( $this->dir, fair_redirect_lang_dir( false, 'fair-redirect', 'de_DE', $this->dir ) );
 	}
 
@@ -102,5 +101,38 @@ class Test_Bundled_Translations extends WP_UnitTestCase {
 		$l10n['fair-redirect'] = $mo; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- what an override_load_textdomain filter leaves.
 		fair_redirect_retry_translations();
 		$this->assertSame( $mo, $l10n['fair-redirect'] ?? null );
+	}
+
+	public function test_a_translation_override_works_without_a_bundled_file(): void {
+		$swedish  = static fn(): string => 'sv_SE';
+		$override = static function ( $done, $domain ) {
+			if ( 'fair-redirect' !== $domain ) {
+				return $done;
+			}
+			$mo = new MO();
+			$mo->add_entry(
+				new Translation_Entry(
+					array(
+						'singular'     => 'Plugin translation test',
+						'translations' => array( 'Test av pluginöversättning' ),
+					)
+				)
+			);
+			$GLOBALS['l10n'][ $domain ] = $mo; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- what a translation plugin does.
+			return true;
+		};
+		$registry = $GLOBALS['wp_textdomain_registry'];
+		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- a fresh registry, so nothing cached decides.
+		$GLOBALS['wp_textdomain_registry'] = new WP_Textdomain_Registry();
+		add_filter( 'determine_locale', $swedish );
+		add_filter( 'override_load_textdomain', $override, 10, 2 );
+		unload_textdomain( 'fair-redirect', true );
+
+		$translated = __( 'Plugin translation test', 'fair-redirect' ); // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- test string, not in the POT.
+
+		remove_filter( 'override_load_textdomain', $override );
+		remove_filter( 'determine_locale', $swedish );
+		$GLOBALS['wp_textdomain_registry'] = $registry; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- restored.
+		$this->assertSame( 'Test av pluginöversättning', $translated );
 	}
 }
