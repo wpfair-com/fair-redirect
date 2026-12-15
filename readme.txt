@@ -4,7 +4,7 @@ Tags: redirect, 404, broken links, url shortener, 301
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.1.1
+Stable tag: 0.1.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -141,19 +141,22 @@ No IP addresses are stored. Nothing identifies a visitor. It also adds a text to
 
 == Changelog ==
 
+= 0.1.2 – 2026-12-15 =
+* Changed: tested with WordPress 7.2; the Plugins screen shows the full plugin name.
+
 = 0.1.1 – 2026-12-07 =
 * Fixed: Broken links no longer lists existing files as missing on sites with a moved uploads, plugins or themes folder.
-* Fixed: request values are cleaned before use; admin styles load the WordPress way.
+* Fixed: request values are cleaned before use.
 
 = 0.1.0 – 2026-12-01 =
-* Added: redirects with wildcards, regular expressions, conditions, schedules and hit limits; a post or page can be the target, with a warning when a target does not exist.
+* Added: redirects with wildcards, regular expressions, conditions, schedules and hit limits, with a post or page as target.
 * Added: automatic redirects when a permalink changes.
 * Added: short links with click statistics, QR codes, rotation, a checked prefix and a button in the block editor.
 * Added: 404 log with suggested targets, also for missing files in the uploads folder.
 * Added: a scan for broken links and images in posts, pages, menus and ACF fields; the editors mark the link.
 * Added: URL tester, a check for loops, chains and failing targets, and a redirect trace.
 * Added: import from 28 plugins (Pretty Links with its click history), CSV and JSON; export to CSV, JSON, Apache and Nginx; WP-CLI and REST API.
-* Added: a short tour on the first visit; layouts that fit on phones; system information for support.
+* Added: a short tour on the first visit and system information for support.
 * Added: the admin screens in 10 languages, German (informal and formal) included.
 
 Full history: https://github.com/wpfair-com/fair-redirect/releases
