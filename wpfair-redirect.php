@@ -3,7 +3,7 @@
  * Plugin Name:       wpfair Redirect – 404 Errors, Broken Link Checker, URL Shortener
  * Plugin URI:        https://wpfair.com/plugins/wpfair-redirect/
  * Description:       Redirects old URLs to new ones, logs 404 errors, finds broken links and makes short links with click statistics. Imports the redirects of other plugins.
- * Version:           0.1.2
+ * Version:           0.2.0
  * Requires at least: 7.0
  * Requires PHP:      8.2
  * Author:            wpfair
