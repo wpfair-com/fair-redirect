@@ -69,7 +69,7 @@ export const DEFAULTS: Settings = {
 };
 
 // Same path as the preload in src/settings.php, so the first load needs no request.
-const PATH = '/wp/v2/settings?_fields=fair_redirect_settings';
+const PATH = '/wp/v2/settings?_fields=wpfair_redirect_settings';
 
 export const fromStored = ( stored: StoredSettings ): Settings => ( {
 	...stored,
@@ -85,7 +85,7 @@ export const toStored = ( settings: Settings ): StoredSettings => ( {
 	stats_days: Number( settings.stats_days ),
 } );
 
-type Response = { fair_redirect_settings: StoredSettings };
+type Response = { wpfair_redirect_settings: StoredSettings };
 
 /**
  * Reads the settings from /wp/v2/settings. A user the page says may not read them gets the 403 that
@@ -97,12 +97,12 @@ export async function loadSettings(): Promise< Settings > {
 		throw { data: { status: 403 } };
 	}
 	const response = await apiFetch< Response >( { path: PATH } );
-	return fromStored( response.fair_redirect_settings );
+	return fromStored( response.wpfair_redirect_settings );
 }
 
 /**
  * Whether a request failed because the user may not do it. /wp/v2/settings needs manage_options, the page
- * only `fair_redirect_manage`; such users get no Settings tab.
+ * only `wpfair_redirect_manage`; such users get no Settings tab.
  *
  * @param error Error thrown by apiFetch.
  */
@@ -118,7 +118,7 @@ function pageData(): {
 	roles?: { value: string; label: string }[];
 } {
 	const container = document.querySelector(
-		'script[id="wp-script-module-data-fair-redirect-wp-admin"]'
+		'script[id="wp-script-module-data-wpfair-redirect-wp-admin"]'
 	);
 	if ( container instanceof HTMLScriptElement ) {
 		try {
@@ -134,7 +134,7 @@ export const assignableRoles = (): { value: string; label: string }[] =>
 
 /**
  * The display settings the page embeds for users who may open it but not read /wp/v2/settings
- * (`fair_redirect_page_settings()`), on top of the defaults (#97).
+ * (`wpfair_redirect_page_settings()`), on top of the defaults (#97).
  */
 export const pageSettings = (): Settings =>
 	fromStored( { ...toStored( DEFAULTS ), ...pageData().settings } );
@@ -156,15 +156,15 @@ export async function saveSettings( settings: Settings ): Promise< Settings > {
 	const response = await apiFetch< Response >( {
 		path: PATH,
 		method: 'POST',
-		data: { fair_redirect_settings: toStored( settings ) },
+		data: { wpfair_redirect_settings: toStored( settings ) },
 	} );
-	return fromStored( response.fair_redirect_settings );
+	return fromStored( response.wpfair_redirect_settings );
 }
 
 /** Why the server refuses a short link prefix (a protected path, a page), or an empty string (#179). */
 export async function checkPrefix( prefix: string ): Promise< string > {
 	const response = await apiFetch< { message: string } >( {
-		path: `/fair-redirect/v1/settings/prefix?prefix=${ encodeURIComponent(
+		path: `/wpfair-redirect/v1/settings/prefix?prefix=${ encodeURIComponent(
 			prefix
 		) }`,
 	} );
@@ -195,7 +195,7 @@ export const numberError = ( key: NumberKey, value: string ): string => {
 				/* translators: 1: minimum, 2: maximum */
 				__(
 					'Enter a whole number from %1$d to %2$d.',
-					'fair-redirect'
+					'wpfair-redirect'
 				),
 				min,
 				max
@@ -208,7 +208,7 @@ export const prefixError = ( value: string ): string =>
 		? ''
 		: __(
 				'Use lowercase letters, digits, hyphens and underscores, starting with a letter or digit.',
-				'fair-redirect'
+				'wpfair-redirect'
 			);
 
 /**
@@ -219,10 +219,10 @@ export const errorLabels = (): Record<
 	NumberKey | 'short_prefix',
 	string
 > => ( {
-	log_days: __( 'Keep entries for (days)', 'fair-redirect' ),
-	log_max: __( 'Entries at most', 'fair-redirect' ),
-	short_prefix: __( 'Prefix', 'fair-redirect' ),
-	stats_days: __( 'Keep statistics for (days)', 'fair-redirect' ),
+	log_days: __( 'Keep entries for (days)', 'wpfair-redirect' ),
+	log_max: __( 'Entries at most', 'wpfair-redirect' ),
+	short_prefix: __( 'Prefix', 'wpfair-redirect' ),
+	stats_days: __( 'Keep statistics for (days)', 'wpfair-redirect' ),
 } );
 
 /** Every validation error of the form, keyed by setting. */

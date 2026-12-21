@@ -4,7 +4,7 @@
  * Elementor's own code: built with Elementor = `_elementor_edit_mode` is `builder`, its edit URL is
  * `post.php?post=<id>&action=elementor`. Loaded by the tests only.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
 // phpcs:disable Generic.Files.OneObjectStructurePerFile, WordPress.Files.FileName, WordPress.NamingConventions.PrefixAllGlobals -- Elementor's own class names, test stand-in.

@@ -1,5 +1,5 @@
 {
-	"name": "fair-redirect",
+	"name": "wpfair-redirect",
 	"version": "0.1.2",
 	"private": true,
 	"description": "Redirects, short links and a 404 log for WordPress.",
@@ -29,12 +29,12 @@
 		"i18n": "pnpm build && docker run --rm -v \"$PWD\":/plugin:ro -v \"$PWD/languages\":/plugin/languages -w /plugin -e WP_CLI_CACHE_DIR=/tmp/wp-cli-cache wordpress:cli-php8.2 sh bin/i18n.sh"
 	},
 	"wpPlugin": {
-		"name": "fair_redirect",
+		"name": "wpfair_redirect",
 		"scriptGlobal": false,
-		"packageNamespace": "fair-redirect",
+		"packageNamespace": "wpfair-redirect",
 		"pages": [
-			"fair-redirect",
-			"fair-redirect-dev"
+			"wpfair-redirect",
+			"wpfair-redirect-dev"
 		]
 	},
 	"devDependencies": {

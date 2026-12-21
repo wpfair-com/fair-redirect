@@ -2,7 +2,7 @@
 
 Where other redirect plugins keep their redirects and 404 logs, read from their code, so the importers (#18 to #37) and the onboarding notice (#38) know what to read and what to watch out for. Research of 2026-11-03 for #1.
 
-Method: metadata from the WordPress.org API, the latest stable ZIPs unpacked in `~/Projekte/wpfair/plugin-research/fair-redirect/<slug>/` (outside git, read only) and read with grep and sed. No foreign code was run, so runtime behaviour is inferred from the code. Premium-only parts come from other plugins' importers and vendor docs and carry a confidence tag: **[code]** read in the source, **[importer]** read in another plugin's importer, **[docs]** vendor docs or web, **[unverified]** not confirmed. File paths and line numbers refer to the unpacked copies, so a later agent can recheck them after an update.
+Method: metadata from the WordPress.org API, the latest stable ZIPs unpacked in `~/Projekte/wpfair/plugin-research/wpfair-redirect/<slug>/` (outside git, read only) and read with grep and sed. No foreign code was run, so runtime behaviour is inferred from the code. Premium-only parts come from other plugins' importers and vendor docs and carry a confidence tag: **[code]** read in the source, **[importer]** read in another plugin's importer, **[docs]** vendor docs or web, **[unverified]** not confirmed. File paths and line numbers refer to the unpacked copies, so a later agent can recheck them after an update.
 
 Recheck a source before its importer ships and whenever its plugin has a new major version.
 
@@ -444,7 +444,7 @@ WHERE pm.meta_key='_pprredirect_url' AND pm.meta_value<>'' AND p.post_status<>'t
 - Plain: matched against the decoded request URI including its query string, case-sensitive, trailing slash ignored. The import keeps the site's defaults instead (case and query passed on), so `/OLD-PAGE` and `/old?utm=1` now also redirect; they were 404s before. An origin with a query keeps `query_mode = exact`.
 - Regex: matched with backtick delimiters and no flags, so case-sensitive and unanchored, against the request path relative to the home URL: with the leading slash on a site at the root, without it in a subfolder. The import keeps the regex as it is (a site at the root) or adds the slash after `^` (a subfolder), and imports it case-sensitive. A regex that never matched in Yoast, such as `^category/` at the root, does not start to match.
 - Targets: relative targets go below the home URL, with a trailing slash when the permalink structure ends in one and the target has no query, fragment or file extension. The import writes them that way (`about` becomes `/about/`), so no second redirect follows. A target that ends in a capture (`/news/$1`) stays without the slash: Yoast adds it after filling in the capture, unless the result has an extension, which the import cannot know.
-- 410 and 451 have an empty target and answer with the theme's 404 template; same in Fair Redirect.
+- 410 and 451 have an empty target and answer with the theme's 404 template; same in wpfair Redirect.
 - Result: 17 of 23 test URLs answer identically; the rest are the broader plain matching above and the missing slash after `$1`, which WordPress adds with its canonical redirect.
 
 Research before the test (kept for reference):
@@ -565,7 +565,7 @@ Research before the test (kept for reference):
   - `group`: `manual`, `modified` (Modified Posts), `404` (404 Redirects).
   - `custom_rules`: JSON list of `{type, value, key?, regex?}`; types `login` (value `loggedin` or `loggedout`), `role` (list of roles), `referrer`, `agent` (list: `mobile`, `feeds`, `libraries` or own strings), `cookie` and `header` (key and value), `ip`, `server`, `wp_filter`, `locale`. The editor keeps an empty rule when the last one is removed.
   - `source_url_match`: Rank Math's importer reads it as the match type (`'regex'`), but the Pro admin code never uses that name; the regex flag is `regex`. Unless such a column exists, Rank Math imports AIOSEO regexes as exact redirects.
-- **Mapping:** exact or regex (`^` without slash gets one); `ignore_slash`, `ignore_case`, `enabled` as they are; `query_param` `ignore`, `exact`, `pass` as they are, `utm` skipped (Fair Redirect passes on all parameters or none); codes outside ours skipped, `0` skipped with its own reason; group `modified` and `404` become a group, `manual` none; a single `login` rule or a `role` rule with one role that exists on the site becomes a condition, any other rule or more than one rule skips the redirect (how several rules combine is in the addon, not checked). Hits are not taken over, as for every source.
+- **Mapping:** exact or regex (`^` without slash gets one); `ignore_slash`, `ignore_case`, `enabled` as they are; `query_param` `ignore`, `exact`, `pass` as they are, `utm` skipped (wpfair Redirect passes on all parameters or none); codes outside ours skipped, `0` skipped with its own reason; group `modified` and `404` become a group, `manual` none; a single `login` rule or a `role` rule with one role that exists on the site becomes a condition, any other rule or more than one rule skips the redirect (how several rules combine is in the addon, not checked). Hits are not taken over, as for every source.
 - **404 log:** `aioseo_redirects_404` and `aioseo_redirects_404_logs`; columns **not verified** (the addon writes them). The importer reads `_404_logs` grouped by `url` only when it has the columns `url` and `created` (UTC), `referrer` when present.
 - **Detection:** `SELECT COUNT(*) FROM {prefix}aioseo_redirects`, table checked first. Lite alone never creates it.
 - **Lifecycle:** Tables are created by Pro. Deactivate keeps data. Uninstall (`app/Common/Main/Uninstall.php`): drops all tables from `getDbTables()` (including `aioseo_redirects*`) and deletes `aioseo_%` options **only if** AIOSEO option `advanced.uninstall` ("Delete data on uninstall") is set (stored JSON in option `aioseo_options`, `shouldDropData()`). Default: data stays. Multisite: tables per site prefix. [code]
@@ -622,7 +622,7 @@ Evidence: Rank Math's SEOPress importer (`RM/includes/admin/importers/class-seop
 
 ## Further plugins
 
-Research date: 2026-11-03. Method: WordPress.org plugin API (`query_plugins` for `redirect`, `404`, `301`, `redirection`, `short link`, `url redirect`, `link cloaking`, `broken link`, 2 pages each; `plugin_information` per slug), `latest-stable.zip` per plugin unzipped into `~/Projekte/wpfair/plugin-research/fair-redirect/<slug>/`, read with grep/sed/cat only. Nothing was executed or installed. Everything below is read from source; no plugin was run, so no behaviour was observed at runtime. Install counts are the API's rounded buckets.
+Research date: 2026-11-03. Method: WordPress.org plugin API (`query_plugins` for `redirect`, `404`, `301`, `redirection`, `short link`, `url redirect`, `link cloaking`, `broken link`, 2 pages each; `plugin_information` per slug), `latest-stable.zip` per plugin unzipped into `~/Projekte/wpfair/plugin-research/wpfair-redirect/<slug>/`, read with grep/sed/cat only. Nothing was executed or installed. Everything below is read from source; no plugin was run, so no behaviour was observed at runtime. Install counts are the API's rounded buckets.
 
 Redirection (5.10.1) importers, read from `redirection/redirection/includes/import-export/importer/class-plugin-registry.php` and the CLI help (`includes/plugin/class-cli.php:125`): `wp-simple-redirect`, `seo-redirection`, `safe-redirect-manager`, `wordpress-old-slugs`, `rank-math`, `quick-redirects`, `pretty-links`, `seopress`, `slim-seo`, `eps-301-redirects`, `yoast-seo`. Not covered by others and therefore researched here: SEO Redirection, Pretty Links, Slim SEO, WordPress old slugs (core).
 
@@ -737,7 +737,7 @@ Priority: A = real redirect manager or large base with its own data, worth an im
 - Version 5.8, 200,000 installs, last updated 2026-10-24. Publisher Clogica (same as SEO Redirection).
 - Storage: no per-URL rules. Option `options-404-redirect-group` (`OPTIONS404`, `all-404-redirect-to-homepage.php:16`): `p404_redirect_to` (target URL, default `site_url()`), `p404_status` ('1' on), `p404_redirect_type` ('301' or '302' only, `:589-593`), `p404_execlude_media`, `p404_logging_status`, `p404_logging_expiration_date`, `img_p404_status`, `image_id_p404_redirect_to`, `links` (counter).
 - 404 log: table `{prefix}redirects_404` (`functions.php:82-99`): `id`, `url` TEXT, `ip_address` varchar(45), `referrer` TEXT, `count`, `last_redirected`, `created_at`. One row per URL with a counter; written only when the plugin redirects a 404.
-- Mapping: one global fallback rule "any unmatched request -> `p404_redirect_to`". Fair Redirect can only import this if it has a global 404 fallback setting; otherwise only the log is useful. The log rows are 404 URLs, not redirects.
+- Mapping: one global fallback rule "any unmatched request -> `p404_redirect_to`". wpfair Redirect can only import this if it has a global 404 fallback setting; otherwise only the log is useful. The log rows are 404 URLs, not redirects.
 - Detection: `get_option('options-404-redirect-group')`, and `SELECT COUNT(*) FROM {prefix}redirects_404`.
 - Survives uninstall: yes. `uninstall.php` only clears an htaccess marker for images in uploads.
 
@@ -897,7 +897,7 @@ Priority: A = real redirect manager or large base with its own data, worth an im
 
 ### WordPress core: old slugs (`_wp_old_slug`)
 
-- Not a plugin; Redirection has an importer for it, so it is on the market's list. Post meta `_wp_old_slug`, one row per previous slug, written by core `wp_check_for_changed_slugs`. The importer joins published posts of public post types except attachments (`class-wordpress-old-slugs.php:70-90`) and maps old slug -> `get_permalink()`. Core already redirects these at runtime on a 404, so importing is only useful when Fair Redirect should own them. It also offers `delete_source` to remove the meta.
+- Not a plugin; Redirection has an importer for it, so it is on the market's list. Post meta `_wp_old_slug`, one row per previous slug, written by core `wp_check_for_changed_slugs`. The importer joins published posts of public post types except attachments (`class-wordpress-old-slugs.php:70-90`) and maps old slug -> `get_permalink()`. Core already redirects these at runtime on a 404, so importing is only useful when wpfair Redirect should own them. It also offers `delete_source` to remove the meta.
 - Detection: `SELECT COUNT(*) FROM {prefix}postmeta pm JOIN {prefix}posts p ON p.ID = pm.post_id WHERE pm.meta_key = '_wp_old_slug' AND pm.meta_value <> '' AND p.post_status = 'publish'`.
 
 ### Not verified (further plugins)

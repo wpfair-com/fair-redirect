@@ -3,12 +3,12 @@
  * Import sources of the SEO suites: Rank Math, Yoast SEO Premium, All in One SEO Pro, SEOPress, SiteSEO
  * and Slim SEO, with fixtures in the form each plugin stores its data.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Error_Store;
-use Fair\Redirect\Import\Importer;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Error_Store;
+use Wpfair\Redirect\Import\Importer;
+use Wpfair\Redirect\Redirect_Store;
 
 /**
  * Tests for src/import/sources/ of the SEO suites.
@@ -53,7 +53,7 @@ class Test_Import_Seo extends WP_UnitTestCase {
 		parent::set_up();
 		$this->set_permalink_structure( '/%postname%/' );
 		Redirect_Store::rebuild();
-		fair_redirect_forget_import_tables();
+		wpfair_redirect_forget_import_tables();
 	}
 
 	/**
@@ -299,7 +299,7 @@ class Test_Import_Seo extends WP_UnitTestCase {
 
 	public function test_yoast_targets_get_the_slash_yoast_adds(): void {
 		$this->set_permalink_structure( '/%postname%/' );
-		$target = array( Fair\Redirect\Import\Sources\Yoast_Seo_Premium::class, 'target' );
+		$target = array( Wpfair\Redirect\Import\Sources\Yoast_Seo_Premium::class, 'target' );
 		$this->assertSame( '/about/', $target( 'about' ) );
 		$this->assertSame( '/', $target( '/' ) );
 		$this->assertSame( '/shop/?p=1', $target( 'shop/?p=1' ) );

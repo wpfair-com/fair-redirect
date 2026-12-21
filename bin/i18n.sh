@@ -12,17 +12,17 @@ wp() { php -d memory_limit=1024M "$WP_BIN" "$@"; }
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 # --ignore-domain: the bundled @wordpress/* packages (dataviews, ui, admin-ui) call __() without a text domain.
-# Their strings join the POT, and fair-redirect.php hands the translations to them (#134). The POT loses
+# Their strings join the POT, and wpfair-redirect.php hands the translations to them (#134). The POT loses
 # its X-Domain header with the flag; the PO files keep theirs, and only they are compiled.
-wp i18n make-pot . "$tmp/fair-redirect.pot" --slug=fair-redirect --ignore-domain --exclude=bin,tests,languages,dist,build/routes/dev
+wp i18n make-pot . "$tmp/wpfair-redirect.pot" --slug=wpfair-redirect --ignore-domain --exclude=bin,tests,languages,dist,build/routes/dev
 if [ "$1" != compile ]; then
-	sed '/^#:/d' "$tmp/fair-redirect.pot" > languages/fair-redirect.pot
-	wp i18n update-po languages/fair-redirect.pot languages/
+	sed '/^#:/d' "$tmp/wpfair-redirect.pot" > languages/wpfair-redirect.pot
+	wp i18n update-po languages/wpfair-redirect.pot languages/
 fi
 wp i18n make-mo languages/
 wp i18n make-php languages/
 cp languages/*.po "$tmp/"
-wp i18n update-po "$tmp/fair-redirect.pot" "$tmp/"
+wp i18n update-po "$tmp/wpfair-redirect.pot" "$tmp/"
 mkdir "$tmp/json"
 # Copies only: make-json of WP-CLI 2.x removes the JS strings from the PO files it reads; 3.x keeps them and dropped --no-purge.
 wp i18n make-json "$tmp/" "$tmp/json" --pretty-print

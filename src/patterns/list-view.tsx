@@ -33,8 +33,8 @@ export function ListView< Item >( {
 	getItemId,
 	isLoading = false,
 	onClickItem,
-	emptyTitle = __( 'No items yet', 'fair-redirect' ),
-	emptyDescription = __( 'Items you create appear here.', 'fair-redirect' ),
+	emptyTitle = __( 'No items yet', 'wpfair-redirect' ),
+	emptyDescription = __( 'Items you create appear here.', 'wpfair-redirect' ),
 	emptyActionLabel,
 	onEmptyAction,
 	selection,
@@ -262,12 +262,12 @@ export function ListView< Item >( {
 			<EmptyState.Root>
 				<EmptyState.Icon icon={ searchIcon } />
 				<EmptyState.Title>
-					{ __( 'No items match', 'fair-redirect' ) }
+					{ __( 'No items match', 'wpfair-redirect' ) }
 				</EmptyState.Title>
 				<EmptyState.Description>
 					{ __(
 						'Change the search or the filters to see more.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 				</EmptyState.Description>
 				<EmptyState.Actions>
@@ -283,7 +283,7 @@ export function ListView< Item >( {
 							} )
 						}
 					>
-						{ __( 'Clear search and filters', 'fair-redirect' ) }
+						{ __( 'Clear search and filters', 'wpfair-redirect' ) }
 					</Button>
 				</EmptyState.Actions>
 			</EmptyState.Root>

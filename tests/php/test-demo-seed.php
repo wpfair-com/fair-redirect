@@ -3,12 +3,12 @@
  * Demo data seed (bin/demo-seed.php, boilerplate #153): the same records on every run, every tab filled,
  * local sites only, no inserts after a failed reset.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Error_Store;
-use Fair\Redirect\Link_Scan;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Error_Store;
+use Wpfair\Redirect\Link_Scan;
+use Wpfair\Redirect\Redirect_Store;
 
 require_once __DIR__ . '/wp-cli-stub.php';
 
@@ -17,7 +17,7 @@ require_once __DIR__ . '/wp-cli-stub.php';
  */
 class Test_Demo_Seed extends WP_UnitTestCase {
 
-	const NOT_STORED = 'fair_redirect_not_stored';
+	const NOT_STORED = 'wpfair_redirect_not_stored';
 
 	/**
 	 * Options the seed writes, as they were before the test.
@@ -35,7 +35,7 @@ class Test_Demo_Seed extends WP_UnitTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
-		foreach ( array( 'blogname', 'permalink_structure', 'rewrite_rules', 'fair_redirect_settings', 'fair_redirect_patterns', 'fair_redirect_onboarding', '301_redirects', '301_redirects_wildcard', Link_Scan::STATE ) as $name ) {
+		foreach ( array( 'blogname', 'permalink_structure', 'rewrite_rules', 'wpfair_redirect_settings', 'wpfair_redirect_patterns', 'wpfair_redirect_onboarding', '301_redirects', '301_redirects_wildcard', Link_Scan::STATE ) as $name ) {
 			// A sentinel, not false: a registered setting answers get_option() with its defaults.
 			$this->options[ $name ] = get_option( $name, self::NOT_STORED );
 		}
@@ -52,11 +52,11 @@ class Test_Demo_Seed extends WP_UnitTestCase {
 		foreach ( $this->options as $name => $value ) {
 			self::NOT_STORED === $value ? delete_option( $name ) : update_option( $name, $value );
 		}
-		delete_transient( 'fair_redirect_health' );
+		delete_transient( 'wpfair_redirect_health' );
 		foreach ( array_diff( $this->post_ids(), $this->posts ) as $id ) {
 			wp_delete_post( $id, true );
 		}
-		foreach ( fair_redirect_tables() as $table ) {
+		foreach ( wpfair_redirect_tables() as $table ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- test cleanup, commits the restore above.
 			$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $table ) );
 		}
@@ -88,7 +88,7 @@ class Test_Demo_Seed extends WP_UnitTestCase {
 	 * @param string|null $environment Environment the seed sees; null leaves it to wp_get_environment_type().
 	 */
 	private function seed( ?string $environment ): void {
-		$fair_redirect_environment = $environment; // Read by the seed.
+		$wpfair_redirect_environment = $environment; // Read by the seed.
 		include dirname( __DIR__, 2 ) . '/bin/demo-seed.php';
 	}
 
@@ -134,7 +134,7 @@ class Test_Demo_Seed extends WP_UnitTestCase {
 		$field = $texts[ home_url( '/wholesale/price-list.pdf' ) ];
 		$this->assertSame( array( 'cta', 'Download the wholesale price list' ), array( $field['place'], $field['text'] ) );
 		$this->assertSame( 'done', Link_Scan::state()['phase'] );
-		$this->assertSame( array( 'pending' => true ), get_option( 'fair_redirect_onboarding' ), 'The import notice shows on the next visit of the Plugins screen.' );
+		$this->assertSame( array( 'pending' => true ), get_option( 'wpfair_redirect_onboarding' ), 'The import notice shows on the next visit of the Plugins screen.' );
 		$this->assertStringStartsWith( 'Success: Demo data replaced: ', end( WP_CLI::$out ) );
 	}
 
@@ -166,7 +166,7 @@ class Test_Demo_Seed extends WP_UnitTestCase {
 			)
 		);
 		// TRUNCATE fails, as on a table the database user may not empty; inserts still work.
-		$break = static fn( $query ) => str_starts_with( $query, 'TRUNCATE' ) ? 'TRUNCATE TABLE fair_redirect_missing_table' : $query;
+		$break = static fn( $query ) => str_starts_with( $query, 'TRUNCATE' ) ? 'TRUNCATE TABLE wpfair_redirect_missing_table' : $query;
 		add_filter( 'query', $break );
 		$wpdb->suppress_errors( true );
 

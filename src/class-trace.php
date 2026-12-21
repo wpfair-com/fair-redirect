@@ -8,10 +8,10 @@
  * debug.log), readable only through a REST route that checks the capability. No IP addresses, no
  * function arguments; secrets in query strings (keys, tokens, nonces, passwords) are masked.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect;
+namespace Wpfair\Redirect;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 class Trace {
 
 	/** State: until (Unix time), started, by (user ID). Autoloaded, so the check costs no query. */
-	const OPTION = 'fair_redirect_trace';
+	const OPTION = 'wpfair_redirect_trace';
 
 
 	/** Entries at most. */
@@ -50,7 +50,7 @@ class Trace {
 	private static bool $recorded = false;
 
 	/**
-	 * ID of the Fair Redirect redirect that fires in this request.
+	 * ID of the wpfair Redirect redirect that fires in this request.
 	 *
 	 * @var int
 	 */
@@ -60,12 +60,12 @@ class Trace {
 	 * Registers the hooks; while the trace is off only the cleanup is registered.
 	 */
 	public static function init(): void {
-		add_action( 'fair_redirect_daily', array( self::class, 'prune' ) );
+		add_action( 'wpfair_redirect_daily', array( self::class, 'prune' ) );
 		if ( ! self::active() ) {
 			return;
 		}
 		add_filter( 'x_redirect_by', array( self::class, 'record' ), PHP_INT_MAX, 3 );
-		add_action( 'fair_redirect_hit', array( self::class, 'remember_redirect' ) );
+		add_action( 'wpfair_redirect_hit', array( self::class, 'remember_redirect' ) );
 		register_shutdown_function( array( self::class, 'shutdown' ) );
 	}
 
@@ -130,7 +130,7 @@ class Trace {
 	 * Name of the table; one row per entry, so parallel requests never overwrite each other.
 	 */
 	private static function table(): string {
-		return fair_redirect_tables()['trace'];
+		return wpfair_redirect_tables()['trace'];
 	}
 
 	/**
@@ -167,7 +167,7 @@ class Trace {
 	}
 
 	/**
-	 * Remembers the Fair Redirect redirect of this request.
+	 * Remembers the wpfair Redirect redirect of this request.
 	 *
 	 * @param array<string,mixed> $redirect Redirect.
 	 */
@@ -324,7 +324,7 @@ class Trace {
 	}
 
 	/**
-	 * Who a file belongs to: a plugin, a must-use plugin, a theme, WordPress, or Fair Redirect.
+	 * Who a file belongs to: a plugin, a must-use plugin, a theme, WordPress, or wpfair Redirect.
 	 *
 	 * @param string $file Absolute file path.
 	 * @return array{type: string, slug: string}
@@ -340,10 +340,10 @@ class Trace {
 			);
 		}
 		$dirs = array(
-			'fair-redirect' => wp_normalize_path( dirname( FAIR_REDIRECT_FILE ) ) . '/',
-			'mu-plugin'     => wp_normalize_path( WPMU_PLUGIN_DIR ) . '/',
-			'plugin'        => wp_normalize_path( WP_PLUGIN_DIR ) . '/',
-			'theme'         => wp_normalize_path( get_theme_root() ) . '/',
+			'wpfair-redirect' => wp_normalize_path( dirname( WPFAIR_REDIRECT_FILE ) ) . '/',
+			'mu-plugin'       => wp_normalize_path( WPMU_PLUGIN_DIR ) . '/',
+			'plugin'          => wp_normalize_path( WP_PLUGIN_DIR ) . '/',
+			'theme'           => wp_normalize_path( get_theme_root() ) . '/',
 		);
 		foreach ( $dirs as $type => $dir ) {
 			if ( '' !== $file && str_starts_with( $file, $dir ) ) {
@@ -447,8 +447,8 @@ class Trace {
 				case 'core':
 					$name = 'WordPress';
 					break;
-				case 'fair-redirect':
-					$name = 'Fair Redirect';
+				case 'wpfair-redirect':
+					$name = 'wpfair Redirect';
 					break;
 				default:
 					$name = '';

@@ -1,5 +1,5 @@
 /**
- * SelectControl with a string value (backport from Fair Redirect, #104): the selects of `@wordpress/ui`
+ * SelectControl with a string value (backport from wpfair Redirect, #104): the selects of `@wordpress/ui`
  * take and return the item object, a settings form keeps strings.
  */
 import { SelectControl } from '@wordpress/ui';

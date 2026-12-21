@@ -67,7 +67,7 @@ export function RowTitle( {
 						hrefLabel ??
 						sprintf(
 							/* translators: %s: title of the row, or its URL */
-							__( 'Open %s in a new tab', 'fair-redirect' ),
+							__( 'Open %s in a new tab', 'wpfair-redirect' ),
 							typeof children === 'string' ? children : href
 						)
 					}

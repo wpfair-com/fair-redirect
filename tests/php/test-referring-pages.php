@@ -3,11 +3,11 @@
  * Referring pages per day (#155): what is kept of a referrer, the cleanup, and the move of the referring
  * hosts of earlier versions.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Redirect_Store;
-use Fair\Redirect\Stats;
+use Wpfair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Stats;
 
 /**
  * Tests for Stats::referring_page(), the pages in Stats::cleanup() and migration 10.
@@ -67,7 +67,7 @@ class Test_Referring_Pages extends WP_UnitTestCase {
 			),
 			Stats::referring_page( home_url( '/blog/post/' ) )
 		);
-		$this->assertNull( Stats::referring_page( admin_url( 'admin.php?page=fair-redirect-wp-admin' ) ), 'Not the admin.' );
+		$this->assertNull( Stats::referring_page( admin_url( 'admin.php?page=wpfair-redirect-wp-admin' ) ), 'Not the admin.' );
 		$this->assertNull( Stats::referring_page( wp_login_url() ), 'Not the login.' );
 		$this->assertNull( Stats::referring_page( 'android-app://com.example' ) );
 		$this->assertSame( 500, strlen( Stats::referring_page( 'https://long.example/' . str_repeat( 'a/', 400 ) )['path'] ) );
@@ -89,7 +89,7 @@ class Test_Referring_Pages extends WP_UnitTestCase {
 		);
 		Stats::record( Redirect_Store::get( $id ), $context );
 		Stats::record( Redirect_Store::get( $id ), $context );
-		$table = fair_redirect_tables()['pages'];
+		$table = wpfair_redirect_tables()['pages'];
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's table.
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT day, host, path, hits FROM %i WHERE redirect_id = %d', $table, $id ), ARRAY_A );
 		$this->assertSame(

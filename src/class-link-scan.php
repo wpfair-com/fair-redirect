@@ -8,10 +8,10 @@
  * check. The state lives in one option that is not autoloaded; the admin page and the weekly event both
  * advance it.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect;
+namespace Wpfair\Redirect;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,10 +21,10 @@ defined( 'ABSPATH' ) || exit;
 class Link_Scan {
 
 	/** Weekly event while the setting is on. */
-	const EVENT = 'fair_redirect_link_scan';
+	const EVENT = 'wpfair_redirect_link_scan';
 
 	/** Option with the state of the current or last scan. */
-	const STATE = 'fair_redirect_link_scan';
+	const STATE = 'wpfair_redirect_link_scan';
 
 	/** Posts or menu items read per step. */
 	const OBJECTS = 100;
@@ -36,10 +36,10 @@ class Link_Scan {
 	const BATCH = 25;
 
 	/** Header that marks the site's own check request, so it counts no hit and logs no 404. */
-	const HEADER = 'X-Fair-Redirect-Check';
+	const HEADER = 'X-Wpfair-Redirect-Check';
 
 	/** Option with the secret of the check request and until when it is valid. */
-	const TOKEN = 'fair_redirect_link_check';
+	const TOKEN = 'wpfair_redirect_link_check';
 
 	/**
 	 * Failed checks, each at least RETRY_GAP after the one before, before an external link is listed (#143):
@@ -57,10 +57,10 @@ class Link_Scan {
 	const HOST_GAP = 10;
 
 	/** Transient with the time of the last request per external host, so steps and cron runs share it. */
-	const HOSTS = 'fair_redirect_link_hosts';
+	const HOSTS = 'wpfair_redirect_link_hosts';
 
 	/** Lock of the check: one request at a time asks URLs, so two steps (REST and cron) never ask one host together. */
-	const LOCK = 'fair_redirect_link_check_lock';
+	const LOCK = 'wpfair_redirect_link_check_lock';
 
 	/**
 	 * Registers the hooks: the weekly event, and keeping the found links current when content changes.
@@ -71,7 +71,7 @@ class Link_Scan {
 		add_action(
 			'init',
 			static function (): void {
-				$on        = ! empty( fair_redirect_get_settings()['check_links'] );
+				$on        = ! empty( wpfair_redirect_get_settings()['check_links'] );
 				$scheduled = wp_next_scheduled( self::EVENT );
 				if ( $on && ! $scheduled ) {
 					wp_schedule_event( time() + HOUR_IN_SECONDS, 'weekly', self::EVENT );
@@ -103,25 +103,25 @@ class Link_Scan {
 			20
 		);
 		// A new or changed redirect can fix a broken internal link or make a working one redirect.
-		add_action( 'fair_redirect_redirects_changed', array( self::class, 'redirects_changed' ) );
+		add_action( 'wpfair_redirect_redirects_changed', array( self::class, 'redirects_changed' ) );
 	}
 
 	/**
 	 * Name of the table.
 	 */
 	public static function table(): string {
-		return fair_redirect_tables()['links'];
+		return wpfair_redirect_tables()['links'];
 	}
 
 	/**
 	 * The weekly run: a new scan, as far as 25 seconds go; the rest in five minutes.
 	 */
 	public static function cron(): void {
-		if ( empty( fair_redirect_get_settings()['check_links'] ) ) {
+		if ( empty( wpfair_redirect_get_settings()['check_links'] ) ) {
 			return;
 		}
 		if ( ! self::running() ) {
-			self::start( ! empty( fair_redirect_get_settings()['check_external'] ) );
+			self::start( ! empty( wpfair_redirect_get_settings()['check_external'] ) );
 		}
 		self::cron_more();
 	}
@@ -131,7 +131,7 @@ class Link_Scan {
 	 */
 	public static function cron_more(): void {
 		// Turned off after the event was queued: send nothing more.
-		if ( empty( fair_redirect_get_settings()['check_links'] ) || ! self::running() ) {
+		if ( empty( wpfair_redirect_get_settings()['check_links'] ) || ! self::running() ) {
 			return;
 		}
 		self::step( microtime( true ) + 25 );
@@ -738,7 +738,7 @@ class Link_Scan {
 	public static function check( string $since, bool $external, float $deadline ): array {
 		global $wpdb;
 		$table = self::table();
-		$lock  = fair_redirect_migration_lock( self::LOCK );
+		$lock  = wpfair_redirect_migration_lock( self::LOCK );
 		if ( '' === $lock ) {
 			// Another request checks right now; this step waits for the next one.
 			return array(
@@ -766,7 +766,7 @@ class Link_Scan {
 			}
 			++$checked;
 		}
-		fair_redirect_migration_unlock( self::LOCK, $lock );
+		wpfair_redirect_migration_unlock( self::LOCK, $lock );
 		return array(
 			'checked'   => $checked,
 			'remaining' => self::due( $since, $external ),
@@ -804,7 +804,7 @@ class Link_Scan {
 		$deadline  = $deadline ?? microtime( true ) + 15;
 		$checked   = 0;
 		$remaining = array();
-		$lock      = fair_redirect_migration_lock( self::LOCK );
+		$lock      = wpfair_redirect_migration_lock( self::LOCK );
 		if ( '' === $lock ) {
 			// Another request checks right now: every link comes back for the next call.
 			return array(
@@ -829,7 +829,7 @@ class Link_Scan {
 			}
 			++$checked;
 		}
-		fair_redirect_migration_unlock( self::LOCK, $lock );
+		wpfair_redirect_migration_unlock( self::LOCK, $lock );
 		foreach ( $queue as $link ) {
 			$remaining = array_merge( $remaining, $link['ids'] );
 		}
@@ -986,7 +986,7 @@ class Link_Scan {
 
 	/**
 	 * Where an internal URL leads. What the site answers for sure is decided on the site: a redirect of
-	 * Fair Redirect, a file, a post or term at its own permalink. Everything else (another plugin's
+	 * wpfair Redirect, a file, a post or term at its own permalink. Everything else (another plugin's
 	 * redirect, WordPress's canonical redirects, archives) is asked from the site itself, like Site Health
 	 * does. When the site cannot reach itself, the local answer stands and the result says so.
 	 *
@@ -1165,7 +1165,7 @@ class Link_Scan {
 			/** This filter is documented in wp-includes/class-wp-http-streams.php */
 			'sslverify'           => apply_filters( 'https_local_ssl_verify', false ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own filter for requests to the site itself.
 			'headers'             => $own ? array( self::HEADER => self::token() ) : array(),
-			'user-agent'          => 'Mozilla/5.0 (compatible; Fair Redirect link check; +' . home_url( '/' ) . ')',
+			'user-agent'          => 'Mozilla/5.0 (compatible; wpfair Redirect link check; +' . home_url( '/' ) . ')',
 		);
 		// The safe API allows the site's own host, also on a private address, and refuses other ports.
 		$response = wp_safe_remote_head( $url, $args );
@@ -1237,7 +1237,7 @@ class Link_Scan {
 		if ( ! $internal || $status < 300 || $status >= 400 ) {
 			return '';
 		}
-		$prefix = '/' . fair_redirect_get_settings()['short_prefix'] . '/';
+		$prefix = '/' . wpfair_redirect_get_settings()['short_prefix'] . '/';
 		return '' !== $url && str_starts_with( strtolower( Path::split( $url )['path'] ), $prefix ) ? '' : 'redirect';
 	}
 
@@ -1333,7 +1333,7 @@ class Link_Scan {
 			return array(
 				'type'     => 'option',
 				'id'       => 0,
-				'title'    => __( 'ACF options', 'fair-redirect' ),
+				'title'    => __( 'ACF options', 'wpfair-redirect' ),
 				'edit_url' => '',
 				'view_url' => '',
 			);
@@ -1346,7 +1346,7 @@ class Link_Scan {
 				'type'     => 'menu',
 				'id'       => $id,
 				/* translators: 1: menu item label, 2: menu name */
-				'title'    => sprintf( __( '%1$s (menu %2$s)', 'fair-redirect' ), $item ? $item->post_title : '', $menu ? $menu->name : '' ),
+				'title'    => sprintf( __( '%1$s (menu %2$s)', 'wpfair-redirect' ), $item ? $item->post_title : '', $menu ? $menu->name : '' ),
 				'edit_url' => $menu ? admin_url( 'nav-menus.php?action=edit&menu=' . (int) $menu->term_id ) : admin_url( 'nav-menus.php' ),
 				'view_url' => '',
 			);
@@ -1377,16 +1377,16 @@ class Link_Scan {
 			$acf                         = function_exists( 'acf_get_field' ) && str_starts_with( $key, 'field_' ) ? acf_get_field( $key ) : null;
 			$field                       = is_array( $acf ) && ! empty( $acf['label'] ) ? $acf['label'] : $field;
 			/* translators: 1: block name, such as acf/hero, 2: field name */
-			return sprintf( __( 'Block %1$s, field %2$s', 'fair-redirect' ), $block, $field );
+			return sprintf( __( 'Block %1$s, field %2$s', 'wpfair-redirect' ), $block, $field );
 		}
 		$key   = 'option' === $type ? (string) get_option( '_' . $place ) : (string) get_post_meta( $id, '_' . $place, true );
 		$field = function_exists( 'acf_get_field' ) && '' !== $key ? acf_get_field( $key ) : null;
 		// "Field" and the name in quotes: "Custom field cta" read like one technical term (#224).
 		if ( is_array( $field ) && ! empty( $field['label'] ) && $field['label'] !== $place ) {
 			/* translators: 1: label of an ACF field, such as Body text, 2: its stored name, such as sections_0_body */
-			return sprintf( __( 'Field "%1$s" (%2$s)', 'fair-redirect' ), $field['label'], $place );
+			return sprintf( __( 'Field "%1$s" (%2$s)', 'wpfair-redirect' ), $field['label'], $place );
 		}
 		/* translators: %s: name of an ACF field, such as cta */
-		return sprintf( __( 'Field "%s"', 'fair-redirect' ), $place );
+		return sprintf( __( 'Field "%s"', 'wpfair-redirect' ), $place );
 	}
 }

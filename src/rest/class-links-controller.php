@@ -1,19 +1,19 @@
 <?php
 /**
- * `fair-redirect/v1/links` (#89): broken links found in the content, the scan, and the fixes (redirect,
+ * `wpfair-redirect/v1/links` (#89): broken links found in the content, the scan, and the fixes (redirect,
  * ignore, check again).
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Rest;
+namespace Wpfair\Redirect\Rest;
 
-use Fair\Redirect\Error_Log;
-use Fair\Redirect\Error_Store;
-use Fair\Redirect\Link_Scan;
-use Fair\Redirect\Path;
-use Fair\Redirect\Redirect_Store;
-use Fair\Redirect\Redirector;
+use Wpfair\Redirect\Error_Log;
+use Wpfair\Redirect\Error_Store;
+use Wpfair\Redirect\Link_Scan;
+use Wpfair\Redirect\Path;
+use Wpfair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Redirector;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -57,7 +57,7 @@ class Links_Controller extends Controller {
 				'permission_callback' => $permission,
 				'args'                => array(
 					'start' => array(
-						'description' => __( 'Start a new scan instead of continuing the current one.', 'fair-redirect' ),
+						'description' => __( 'Start a new scan instead of continuing the current one.', 'wpfair-redirect' ),
 						'type'        => 'boolean',
 						'default'     => false,
 					),
@@ -79,12 +79,12 @@ class Links_Controller extends Controller {
 					),
 					'ids'       => $this->ids_arg(),
 					'target'    => array(
-						'description' => __( 'Target URL or path for the action redirect.', 'fair-redirect' ),
+						'description' => __( 'Target URL or path for the action redirect.', 'wpfair-redirect' ),
 						'type'        => 'string',
 						'maxLength'   => 2000,
 					),
 					'target_id' => array(
-						'description' => __( 'Target post ID for the action redirect.', 'fair-redirect' ),
+						'description' => __( 'Target post ID for the action redirect.', 'wpfair-redirect' ),
 						'type'        => 'integer',
 						'minimum'     => 0,
 					),
@@ -142,7 +142,7 @@ class Links_Controller extends Controller {
 	 */
 	public function scan( $request ) {
 		if ( $request['start'] || ! Link_Scan::running() ) {
-			Link_Scan::start( ! empty( fair_redirect_get_settings()['check_external'] ) );
+			Link_Scan::start( ! empty( wpfair_redirect_get_settings()['check_external'] ) );
 		}
 		Link_Scan::step( microtime( true ) + 15 );
 		return rest_ensure_response( $this->state() + array( 'remaining' => $this->remaining() ) );
@@ -220,7 +220,7 @@ class Links_Controller extends Controller {
 		}
 		if ( ! $created && $failed ) {
 			// The field and the corrected target of a refused target (#104) go along, for the one-click fix.
-			return new WP_Error( 'fair_redirect_batch_failed', $failed->get_error_message(), array( 'status' => 400 ) + array_intersect_key( (array) $failed->get_error_data(), array_flip( array( 'field', 'index', 'suggestion' ) ) ) );
+			return new WP_Error( 'wpfair_redirect_batch_failed', $failed->get_error_message(), array( 'status' => 400 ) + array_intersect_key( (array) $failed->get_error_data(), array_flip( array( 'field', 'index', 'suggestion' ) ) ) );
 		}
 		// The links now redirect; the list shows that right away.
 		Link_Scan::recheck( $redirect );
@@ -244,7 +244,7 @@ class Links_Controller extends Controller {
 	public function suggestions( $request ) {
 		$link = Link_Scan::get_many( array( (int) $request['id'] ) )[0] ?? null;
 		if ( ! $link ) {
-			return new WP_Error( 'rest_not_found', __( 'This link was not found. Scan the links again.', 'fair-redirect' ), array( 'status' => 404 ) );
+			return new WP_Error( 'rest_not_found', __( 'This link was not found. Scan the links again.', 'wpfair-redirect' ), array( 'status' => 404 ) );
 		}
 		// The post that holds the broken link is no target for it (#224).
 		$exclude = 'post' === $link['object_type'] ? (int) $link['object_id'] : 0;

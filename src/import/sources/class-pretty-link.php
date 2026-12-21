@@ -4,13 +4,13 @@
  * (`deleted_at`) and pay links (`prettypay_link`) are left out. The click log `prli_clicks` comes along as
  * daily statistics of the imported links (#207). See docs/IMPORT-SOURCES.md, section pretty-link.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
-use Fair\Redirect\Stats;
+use Wpfair\Redirect\Import\Source;
+use Wpfair\Redirect\Stats;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -43,7 +43,7 @@ class Pretty_Link extends Source {
 	 * What is not imported.
 	 */
 	public function notes(): string {
-		return __( 'The clicks Pretty Links logged come along as statistics, for as many days as Fair Redirect keeps statistics. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, Fair Redirect counts hits.', 'fair-redirect' );
+		return __( 'The clicks Pretty Links logged come along as statistics, for as many days as wpfair Redirect keeps statistics. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, wpfair Redirect counts hits.', 'wpfair-redirect' );
 	}
 
 	/**
@@ -111,7 +111,7 @@ class Pretty_Link extends Source {
 	 * @return bool|\WP_Error A failed check of the table.
 	 */
 	public function keeps_history() {
-		return fair_redirect_get_settings()['stats'] ? $this->table_check( $this->table( 'prli_clicks' ) ) : false;
+		return wpfair_redirect_get_settings()['stats'] ? $this->table_check( $this->table( 'prli_clicks' ) ) : false;
 	}
 
 	/**
@@ -236,7 +236,7 @@ class Pretty_Link extends Source {
 	 * The error of a failed read of the click log.
 	 */
 	private function read_failed(): \WP_Error {
-		return new \WP_Error( 'fair_redirect_history', __( 'The click log of Pretty Links could not be read, so the link was not imported. Start the import again; links imported before stay.', 'fair-redirect' ), array( 'status' => 500 ) );
+		return new \WP_Error( 'wpfair_redirect_history', __( 'The click log of Pretty Links could not be read, so the link was not imported. Start the import again; links imported before stay.', 'wpfair-redirect' ), array( 'status' => 500 ) );
 	}
 
 	/**
@@ -328,7 +328,7 @@ class Pretty_Link extends Source {
 		$source = '/' . trim( $this->text( $row['slug'] ?? '' ), '/' );
 		$type   = strtolower( trim( (string) ( $row['redirect_type'] ?? '' ) ) );
 		if ( 'pixel' === $type ) {
-			return $this->skip( $source, __( 'Pixel links only count a visit and send nobody to a target, so there is nothing to redirect. They are not imported.', 'fair-redirect' ) );
+			return $this->skip( $source, __( 'Pixel links only count a visit and send nobody to a target, so there is nothing to redirect. They are not imported.', 'wpfair-redirect' ) );
 		}
 		$forwarding = (string) ( $row['param_forwarding'] ?? '' );
 		return array(

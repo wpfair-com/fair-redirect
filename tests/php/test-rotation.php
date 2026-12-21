@@ -2,14 +2,14 @@
 /**
  * Rotation of short links (#64): several targets, chosen by weight or in turn, hits per target.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Import\Exporter;
-use Fair\Redirect\Import\Importer;
-use Fair\Redirect\Redirect_Store;
-use Fair\Redirect\Redirector;
-use Fair\Redirect\Rotation;
+use Wpfair\Redirect\Import\Exporter;
+use Wpfair\Redirect\Import\Importer;
+use Wpfair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Redirector;
+use Wpfair\Redirect\Rotation;
 
 /**
  * Tests for src/class-rotation.php and its use in the Redirector.
@@ -26,7 +26,7 @@ class Test_Rotation extends WP_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		$this->sent = array();
-		add_filter( 'fair_redirect_exit', '__return_false' );
+		add_filter( 'wpfair_redirect_exit', '__return_false' );
 		add_filter(
 			'wp_redirect',
 			function ( $location ) {
@@ -102,7 +102,7 @@ class Test_Rotation extends WP_UnitTestCase {
 				'rotation' => array( 'targets' => array( array( 'url' => 'https://b.example/' ) ) ),
 			)
 		);
-		$this->assertSame( 'fair_redirect_rotation', $redirect->get_error_code(), 'Only short links rotate.' );
+		$this->assertSame( 'wpfair_redirect_rotation', $redirect->get_error_code(), 'Only short links rotate.' );
 		$empty = Redirect_Store::insert(
 			array(
 				'kind'     => 'short',
@@ -111,7 +111,7 @@ class Test_Rotation extends WP_UnitTestCase {
 				'rotation' => array( 'targets' => array( array( 'url' => '' ) ) ),
 			)
 		);
-		$this->assertSame( 'fair_redirect_rotation', $empty->get_error_code(), 'A target without URL is named, not dropped.' );
+		$this->assertSame( 'wpfair_redirect_rotation', $empty->get_error_code(), 'A target without URL is named, not dropped.' );
 	}
 
 	public function test_in_turn_goes_through_every_target_and_counts_each(): void {
@@ -171,7 +171,7 @@ class Test_Rotation extends WP_UnitTestCase {
 		);
 		$this->visit( '/go/deal' );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$stats = rest_do_request( new WP_REST_Request( 'GET', "/fair-redirect/v1/redirects/$id/stats" ) )->get_data();
+		$stats = rest_do_request( new WP_REST_Request( 'GET', "/wpfair-redirect/v1/redirects/$id/stats" ) )->get_data();
 		$this->assertSame( array( 'https://a.example/', 'https://b.example/' ), array_column( $stats['targets'], 'url' ) );
 		$this->assertSame( array( 1, 0 ), array_column( $stats['targets'], 'hits' ) );
 
@@ -183,7 +183,7 @@ class Test_Rotation extends WP_UnitTestCase {
 		Redirect_Store::delete( array( $id ) );
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- checks the cleanup.
-		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE redirect_id = %d', fair_redirect_tables()['rotation'], $id ) ) );
+		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE redirect_id = %d', wpfair_redirect_tables()['rotation'], $id ) ) );
 	}
 
 	public function test_a_further_target_to_the_link_itself_is_refused(): void {
@@ -195,7 +195,7 @@ class Test_Rotation extends WP_UnitTestCase {
 				'rotation' => array( 'targets' => array( array( 'url' => '/go/loop' ) ) ),
 			)
 		);
-		$this->assertSame( 'fair_redirect_loop', $result->get_error_code() );
+		$this->assertSame( 'wpfair_redirect_loop', $result->get_error_code() );
 	}
 
 	public function test_target_hits_follow_the_statistics_setting_and_the_filter(): void {
@@ -205,13 +205,13 @@ class Test_Rotation extends WP_UnitTestCase {
 				'targets' => array( array( 'url' => 'https://b.example/' ) ),
 			)
 		);
-		update_option( 'fair_redirect_settings', array( 'stats' => false ) );
+		update_option( 'wpfair_redirect_settings', array( 'stats' => false ) );
 		$this->visit( '/go/deal' );
 		$this->assertSame( array( 0, 0 ), array_column( Rotation::hits( Redirect_Store::get( $id ) ), 'hits' ), 'Statistics off: no hits per target.' );
-		update_option( 'fair_redirect_settings', array( 'stats' => true ) );
-		add_filter( 'fair_redirect_matched', '__return_null' );
+		update_option( 'wpfair_redirect_settings', array( 'stats' => true ) );
+		add_filter( 'wpfair_redirect_matched', '__return_null' );
 		$this->visit( '/go/deal' );
-		remove_filter( 'fair_redirect_matched', '__return_null' );
+		remove_filter( 'wpfair_redirect_matched', '__return_null' );
 		$this->assertSame( array( 0, 0 ), array_column( Rotation::hits( Redirect_Store::get( $id ) ), 'hits' ), 'A cancelled redirect is not counted.' );
 		$this->visit( '/go/deal' );
 		$this->assertSame( 1, array_sum( array_column( Rotation::hits( Redirect_Store::get( $id ) ), 'hits' ) ) );
@@ -250,7 +250,7 @@ class Test_Rotation extends WP_UnitTestCase {
 		);
 		$this->visit( '/go/deal' );
 		try {
-			Fair\Redirect\Stats::clear();
+			Wpfair\Redirect\Stats::clear();
 			$this->assertSame( array( 0, 0 ), array_column( Rotation::hits( Redirect_Store::get( $id ) ), 'hits' ) );
 		} finally {
 			// TRUNCATE committed the test transaction.
@@ -267,8 +267,8 @@ class Test_Rotation extends WP_UnitTestCase {
 				'target' => '/go/deal',
 			)
 		);
-		$this->assertArrayNotHasKey( '/old-deal', array_column( Fair\Redirect\Health::problems(), 'type', 'source' ) );
-		$this->assertSame( 'fair_redirect_no_chain', Fair\Redirect\Health::shorten( $old )->get_error_code() );
+		$this->assertArrayNotHasKey( '/old-deal', array_column( Wpfair\Redirect\Health::problems(), 'type', 'source' ) );
+		$this->assertSame( 'wpfair_redirect_no_chain', Wpfair\Redirect\Health::shorten( $old )->get_error_code() );
 		$this->assertSame( '/go/deal', Redirect_Store::get( $old )['target'] );
 	}
 
@@ -289,7 +289,7 @@ class Test_Rotation extends WP_UnitTestCase {
 				),
 			)
 		);
-		$this->assertSame( 'fair_redirect_rotation', Redirect_Store::insert( $items[0] )->get_error_code() );
+		$this->assertSame( 'wpfair_redirect_rotation', Redirect_Store::insert( $items[0] )->get_error_code() );
 		$this->assertIsInt( Redirect_Store::insert( $items[1] ), 'An empty cell means no rotation.' );
 	}
 }

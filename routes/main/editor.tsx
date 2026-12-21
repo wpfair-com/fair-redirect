@@ -64,12 +64,12 @@ type ConditionTypes = Record<
 >;
 
 const OPERATORS: Record< string, string > = {
-	is: __( 'is', 'fair-redirect' ),
-	not: __( 'is not', 'fair-redirect' ),
-	contains: __( 'contains', 'fair-redirect' ),
-	not_contains: __( 'does not contain', 'fair-redirect' ),
-	exists: __( 'exists', 'fair-redirect' ),
-	not_exists: __( 'does not exist', 'fair-redirect' ),
+	is: __( 'is', 'wpfair-redirect' ),
+	not: __( 'is not', 'wpfair-redirect' ),
+	contains: __( 'contains', 'wpfair-redirect' ),
+	not_contains: __( 'does not contain', 'wpfair-redirect' ),
+	exists: __( 'exists', 'wpfair-redirect' ),
+	not_exists: __( 'does not exist', 'wpfair-redirect' ),
 };
 
 /**
@@ -147,13 +147,16 @@ function RotationFields( {
 	return (
 		<Stack direction="column" gap="md">
 			<Select
-				label={ __( 'Choose the target', 'fair-redirect' ) }
+				label={ __( 'Choose the target', 'wpfair-redirect' ) }
 				items={ [
 					{
 						value: 'random',
-						label: __( 'At random, by weight', 'fair-redirect' ),
+						label: __( 'At random, by weight', 'wpfair-redirect' ),
 					},
-					{ value: 'turn', label: __( 'In turn', 'fair-redirect' ) },
+					{
+						value: 'turn',
+						label: __( 'In turn', 'wpfair-redirect' ),
+					},
 				] }
 				value={ rotation.mode }
 				onChange={ ( mode ) =>
@@ -164,11 +167,11 @@ function RotationFields( {
 				{ random
 					? __(
 							'Each click goes to one of the targets; a target with weight 200 gets twice the clicks of one with 100. No cookie: a visitor who clicks again may land elsewhere.',
-							'fair-redirect'
+							'wpfair-redirect'
 						)
 					: __(
 							'Each click goes to the next target in the list, then it starts again.',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
 			</Text>
 			{ random && (
@@ -178,7 +181,7 @@ function RotationFields( {
 					max={ 1000 }
 					label={ __(
 						'Weight of the target URL above',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					value={ String( rotation.weight ) }
 					onValueChange={ ( value ) =>
@@ -191,7 +194,7 @@ function RotationFields( {
 					<InputControl
 						label={ sprintf(
 							/* translators: %d: number of the further target, from 2 */
-							__( 'Target %d', 'fair-redirect' ),
+							__( 'Target %d', 'wpfair-redirect' ),
 							index + 2
 						) }
 						placeholder="https://"
@@ -203,7 +206,7 @@ function RotationFields( {
 							type="number"
 							min={ 1 }
 							max={ 1000 }
-							label={ __( 'Weight', 'fair-redirect' ) }
+							label={ __( 'Weight', 'wpfair-redirect' ) }
 							value={ String( target.weight ) }
 							onValueChange={ ( value ) =>
 								setTarget( index, { weight: weight( value ) } )
@@ -212,7 +215,7 @@ function RotationFields( {
 					) }
 					<IconButton
 						icon={ closeSmall }
-						label={ __( 'Remove target', 'fair-redirect' ) }
+						label={ __( 'Remove target', 'wpfair-redirect' ) }
 						variant="minimal"
 						tone="neutral"
 						onClick={ () =>
@@ -238,7 +241,7 @@ function RotationFields( {
 					}
 				>
 					<Button.Icon icon={ plus } />
-					{ __( 'Add target', 'fair-redirect' ) }
+					{ __( 'Add target', 'wpfair-redirect' ) }
 				</Button>
 			) }
 		</Stack>
@@ -263,7 +266,7 @@ function EndFields( {
 				{ until && (
 					<InputControl
 						type="datetime-local"
-						label={ __( 'Active until', 'fair-redirect' ) }
+						label={ __( 'Active until', 'wpfair-redirect' ) }
 						value={ toLocal( draft.ends_at ?? null ) }
 						onValueChange={ ( value ) =>
 							set( { ends_at: fromLocal( value ) } )
@@ -275,10 +278,13 @@ function EndFields( {
 					min={ 0 }
 					label={
 						short
-							? __( 'End after clicks', 'fair-redirect' )
-							: __( 'End after hits', 'fair-redirect' )
+							? __( 'End after clicks', 'wpfair-redirect' )
+							: __( 'End after hits', 'wpfair-redirect' )
 					}
-					description={ __( 'Empty for no limit.', 'fair-redirect' ) }
+					description={ __(
+						'Empty for no limit.',
+						'wpfair-redirect'
+					) }
 					value={ draft.max_hits ? String( draft.max_hits ) : '' }
 					onValueChange={ ( value ) =>
 						set( {
@@ -293,15 +299,15 @@ function EndFields( {
 			<InputControl
 				label={ __(
 					'After the end, send visitors to',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 				placeholder={
 					/* translators: example path in an empty field; translate the words, keep the slash and the hyphens */
-					__( '/offer-ended', 'fair-redirect' )
+					__( '/offer-ended', 'wpfair-redirect' )
 				}
 				description={ __(
 					'Optional. Without it, the URL shows the 404 page of the site after the end.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 				value={ draft.fallback ?? '' }
 				onValueChange={ ( fallback ) => set( { fallback } ) }
@@ -326,16 +332,16 @@ export function GroupInput( {
 	return (
 		<Stack direction="column" gap="sm">
 			<InputControl
-				label={ __( 'Group', 'fair-redirect' ) }
+				label={ __( 'Group', 'wpfair-redirect' ) }
 				description={
 					short
 						? __(
 								'Optional. Groups sort short links, for example by campaign or channel.',
-								'fair-redirect'
+								'wpfair-redirect'
 							)
 						: __(
 								'Optional. Groups sort redirects, for example by campaign or old site section.',
-								'fair-redirect'
+								'wpfair-redirect'
 							)
 				}
 				value={ value }
@@ -607,7 +613,7 @@ export function Editor( {
 		changes && [ '301', '308' ].includes( effectiveCode )
 			? __(
 					'This redirect changes with conditions, dates or a hit limit, so 302 or 307 fit better: they tell search engines it is temporary.',
-					'fair-redirect'
+					'wpfair-redirect'
 				)
 			: undefined,
 	]
@@ -634,12 +640,12 @@ export function Editor( {
 		.replace( /^\/+|\/+$/g, '' );
 
 	let title: string = item
-		? __( 'Edit redirect', 'fair-redirect' )
-		: __( 'Create redirect', 'fair-redirect' );
+		? __( 'Edit redirect', 'wpfair-redirect' )
+		: __( 'Create redirect', 'wpfair-redirect' );
 	if ( isShort ) {
 		title = item
-			? __( 'Edit short link', 'fair-redirect' )
-			: __( 'Create short link', 'fair-redirect' );
+			? __( 'Edit short link', 'wpfair-redirect' )
+			: __( 'Create short link', 'wpfair-redirect' );
 	}
 
 	return (
@@ -672,7 +678,7 @@ export function Editor( {
 											>
 												{ __(
 													'Add https://',
-													'fair-redirect'
+													'wpfair-redirect'
 												) }
 											</Notice.ActionButton>
 										</Notice.Actions>
@@ -684,12 +690,12 @@ export function Editor( {
 						{ isShort ? (
 							<>
 								<InputControl
-									label={ __( 'Name', 'fair-redirect' ) }
+									label={ __( 'Name', 'wpfair-redirect' ) }
 									description={ sprintf(
 										/* translators: %s: example short link URL */
 										__(
 											'Letters, digits and hyphens. The link becomes %s.',
-											'fair-redirect'
+											'wpfair-redirect'
 										),
 										`${ window.location.origin }/${ prefix }/${
 											savedSlug || 'name'
@@ -704,7 +710,7 @@ export function Editor( {
 									<CopyField
 										label={ __(
 											'Short link',
-											'fair-redirect'
+											'wpfair-redirect'
 										) }
 										value={ item.source_url }
 									/>
@@ -717,14 +723,14 @@ export function Editor( {
 									>
 										{ __(
 											'Open statistics',
-											'fair-redirect'
+											'wpfair-redirect'
 										) }
 									</Link>
 								) }
 							</>
 						) : (
 							<InputControl
-								label={ __( 'Source', 'fair-redirect' ) }
+								label={ __( 'Source', 'wpfair-redirect' ) }
 								description={
 									unanchored(
 										draft.source ?? '',
@@ -740,7 +746,7 @@ export function Editor( {
 								}
 								placeholder={
 									/* translators: example path in an empty field; translate the words, keep the slash and the hyphens */
-									__( '/old-page', 'fair-redirect' )
+									__( '/old-page', 'wpfair-redirect' )
 								}
 								value={ draft.source ?? '' }
 								onValueChange={ ( value ) => {
@@ -796,7 +802,7 @@ export function Editor( {
 									/* translators: %s: domain of the old site */
 									__(
 										'Only the path is used. The redirect works once %s points to this site.',
-										'fair-redirect'
+										'wpfair-redirect'
 									),
 									stripped
 								) }
@@ -805,7 +811,7 @@ export function Editor( {
 
 						{ ! gone && ! isShort && (
 							<RadioGroupControl
-								label={ __( 'Target', 'fair-redirect' ) }
+								label={ __( 'Target', 'wpfair-redirect' ) }
 								value={
 									draft.target_type === 'post'
 										? 'post'
@@ -819,13 +825,13 @@ export function Editor( {
 								items={ [
 									{
 										value: 'url',
-										label: __( 'URL', 'fair-redirect' ),
+										label: __( 'URL', 'wpfair-redirect' ),
 									},
 									{
 										value: 'post',
 										label: __(
 											'Post or page',
-											'fair-redirect'
+											'wpfair-redirect'
 										),
 									},
 								] }
@@ -841,7 +847,7 @@ export function Editor( {
 												/* translators: %s: post title */
 												__(
 													'Redirects to: %s',
-													'fair-redirect'
+													'wpfair-redirect'
 												),
 												targetTitle ||
 													`#${ draft.target_id }`
@@ -859,7 +865,7 @@ export function Editor( {
 										} }
 										description={ __(
 											'The redirect follows the post when its URL changes later.',
-											'fair-redirect'
+											'wpfair-redirect'
 										) }
 									/>
 								</Stack>
@@ -867,15 +873,15 @@ export function Editor( {
 								<InputControl
 									label={ __(
 										'Target URL',
-										'fair-redirect'
+										'wpfair-redirect'
 									) }
 									description={ __(
 										'A path of this site like /new-page, or a full URL.',
-										'fair-redirect'
+										'wpfair-redirect'
 									) }
 									placeholder={
 										/* translators: example path in an empty field; translate the words, keep the slash and the hyphens */
-										__( '/new-page', 'fair-redirect' )
+										__( '/new-page', 'wpfair-redirect' )
 									}
 									value={ draft.target ?? '' }
 									onValueChange={ ( value ) =>
@@ -889,7 +895,7 @@ export function Editor( {
 
 						<FieldSelect
 							popupWidth="anchor"
-							label={ __( 'Status code', 'fair-redirect' ) }
+							label={ __( 'Status code', 'wpfair-redirect' ) }
 							description={ codeHelp }
 							items={
 								item
@@ -917,11 +923,11 @@ export function Editor( {
 							<SwitchControl
 								label={ __(
 									'Hide from search engines',
-									'fair-redirect'
+									'wpfair-redirect'
 								) }
 								description={ __(
 									'Asks search engines not to list the short link or follow it (noindex, nofollow), as they expect for sponsored links.',
-									'fair-redirect'
+									'wpfair-redirect'
 								) }
 								checked={ draft.nofollow ?? nofollowDefault }
 								onCheckedChange={ ( nofollow: boolean ) =>
@@ -937,13 +943,13 @@ export function Editor( {
 							groups={ groups }
 						/>
 						<TextareaControl
-							label={ __( 'Note', 'fair-redirect' ) }
+							label={ __( 'Note', 'wpfair-redirect' ) }
 							value={ draft.note ?? '' }
 							onValueChange={ ( note ) => set( { note } ) }
 							rows={ 2 }
 						/>
 						<SwitchControl
-							label={ __( 'Active', 'fair-redirect' ) }
+							label={ __( 'Active', 'wpfair-redirect' ) }
 							checked={ draft.enabled !== false }
 							onCheckedChange={ ( enabled: boolean ) =>
 								set( { enabled } )
@@ -954,7 +960,7 @@ export function Editor( {
 							<SwitchControl
 								label={ __(
 									'End after a date or a number of clicks',
-									'fair-redirect'
+									'wpfair-redirect'
 								) }
 								checked={ ending }
 								onCheckedChange={ ( on: boolean ) => {
@@ -981,11 +987,11 @@ export function Editor( {
 							<SwitchControl
 								label={ __(
 									'Rotate between several targets',
-									'fair-redirect'
+									'wpfair-redirect'
 								) }
 								description={ __(
 									'Each click goes to one of several targets, by share or in turn, for example to compare 2 offers.',
-									'fair-redirect'
+									'wpfair-redirect'
 								) }
 								checked={ rotating }
 								onCheckedChange={ ( on: boolean ) => {
@@ -1019,7 +1025,7 @@ export function Editor( {
 									variant="outline"
 									tone="neutral"
 									aria-expanded={ advanced }
-									aria-controls="fair-redirect-advanced"
+									aria-controls="wpfair-redirect-advanced"
 									onClick={ () =>
 										advanced
 											? setAdvanced( false )
@@ -1034,11 +1040,11 @@ export function Editor( {
 									{ advanced
 										? __(
 												'Hide more options',
-												'fair-redirect'
+												'wpfair-redirect'
 											)
 										: __(
 												'Show more options',
-												'fair-redirect'
+												'wpfair-redirect'
 											) }
 								</Button>
 							</Stack>
@@ -1048,14 +1054,14 @@ export function Editor( {
 							<Stack
 								direction="column"
 								gap="lg"
-								id="fair-redirect-advanced"
+								id="wpfair-redirect-advanced"
 								ref={ advancedRef }
 							>
 								{ /* Most sources are exact URLs, and * or ^ in the source pick the match type, so it
 								waits here; the description of the source says what it matches (#224). */ }
 								<FieldSelect
 									popupWidth="anchor"
-									label={ __( 'Match', 'fair-redirect' ) }
+									label={ __( 'Match', 'wpfair-redirect' ) }
 									items={ MATCH_TYPES }
 									value={ draft.match_type ?? 'exact' }
 									onChange={ ( value ) => {
@@ -1070,7 +1076,7 @@ export function Editor( {
 									popupWidth="anchor"
 									label={ __(
 										'Query string',
-										'fair-redirect'
+										'wpfair-redirect'
 									) }
 									description={ queryHelp(
 										draft.query_mode ?? 'pass'
@@ -1087,7 +1093,7 @@ export function Editor( {
 								<SwitchControl
 									label={ __(
 										'Ignore upper and lower case',
-										'fair-redirect'
+										'wpfair-redirect'
 									) }
 									checked={ draft.ignore_case !== false }
 									onCheckedChange={ ( value: boolean ) =>
@@ -1099,7 +1105,7 @@ export function Editor( {
 									<SwitchControl
 										label={ __(
 											'Ignore a trailing slash',
-											'fair-redirect'
+											'wpfair-redirect'
 										) }
 										checked={ draft.ignore_slash !== false }
 										onCheckedChange={ ( value: boolean ) =>
@@ -1117,7 +1123,7 @@ export function Editor( {
 										type="datetime-local"
 										label={ __(
 											'Active from',
-											'fair-redirect'
+											'wpfair-redirect'
 										) }
 										aria-invalid={ datesWrong }
 										value={ toLocal(
@@ -1133,14 +1139,14 @@ export function Editor( {
 										type="datetime-local"
 										label={ __(
 											'Active until',
-											'fair-redirect'
+											'wpfair-redirect'
 										) }
 										aria-invalid={ datesWrong }
 										description={
 											datesWrong
 												? __(
 														'The end date is before the start date. Change one of them.',
-														'fair-redirect'
+														'wpfair-redirect'
 													)
 												: undefined
 										}
@@ -1163,7 +1169,10 @@ export function Editor( {
 
 								<Stack direction="column" gap="sm">
 									<Text variant="heading-sm">
-										{ __( 'Conditions', 'fair-redirect' ) }
+										{ __(
+											'Conditions',
+											'wpfair-redirect'
+										) }
 									</Text>
 									<Text
 										variant="body-sm"
@@ -1171,7 +1180,7 @@ export function Editor( {
 									>
 										{ __(
 											'All conditions must apply. Without conditions the redirect always runs.',
-											'fair-redirect'
+											'wpfair-redirect'
 										) }
 									</Text>
 									{ conditions.map( ( condition, index ) => {
@@ -1190,7 +1199,7 @@ export function Editor( {
 													<Select
 														label={ __(
 															'Condition',
-															'fair-redirect'
+															'wpfair-redirect'
 														) }
 														items={ Object.entries(
 															types
@@ -1240,7 +1249,7 @@ export function Editor( {
 															<Select
 																label={ __(
 																	'Operator',
-																	'fair-redirect'
+																	'wpfair-redirect'
 																) }
 																items={ type.operators.map(
 																	(
@@ -1279,7 +1288,7 @@ export function Editor( {
 															<Select
 																label={ __(
 																	'Value',
-																	'fair-redirect'
+																	'wpfair-redirect'
 																) }
 																items={ Object.entries(
 																	type.values
@@ -1313,7 +1322,7 @@ export function Editor( {
 														<InputControl
 															label={ __(
 																'Value',
-																'fair-redirect'
+																'wpfair-redirect'
 															) }
 															value={
 																condition.value
@@ -1334,7 +1343,7 @@ export function Editor( {
 														icon={ closeSmall }
 														label={ __(
 															'Remove condition',
-															'fair-redirect'
+															'wpfair-redirect'
 														) }
 														variant="minimal"
 														tone="neutral"
@@ -1391,7 +1400,7 @@ export function Editor( {
 											<Button.Icon icon={ plus } />
 											{ __(
 												'Add condition',
-												'fair-redirect'
+												'wpfair-redirect'
 											) }
 										</Button>
 									) }
@@ -1405,7 +1414,7 @@ export function Editor( {
 								href={ statsUrl( 'redirect', item.id ) }
 								openInNewTab
 							>
-								{ __( 'Open statistics', 'fair-redirect' ) }
+								{ __( 'Open statistics', 'wpfair-redirect' ) }
 							</Link>
 						) }
 					</Stack>
@@ -1417,7 +1426,7 @@ export function Editor( {
 						onClick={ guard.request }
 						disabled={ saving }
 					>
-						{ __( 'Cancel', 'fair-redirect' ) }
+						{ __( 'Cancel', 'wpfair-redirect' ) }
 					</Button>
 					{ /* A plain button, not Drawer.Action: the drawer stays open when the server refuses the input. */ }
 					<Button
@@ -1425,7 +1434,9 @@ export function Editor( {
 						loading={ saving }
 						disabled={ saving }
 					>
-						{ item ? __( 'Save changes', 'fair-redirect' ) : title }
+						{ item
+							? __( 'Save changes', 'wpfair-redirect' )
+							: title }
 					</Button>
 				</Drawer.Footer>
 			</Drawer.Popup>

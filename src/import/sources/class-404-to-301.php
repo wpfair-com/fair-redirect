@@ -4,13 +4,13 @@
  * `{prefix}404_to_301_logs`; version 3 kept 404 errors with an optional redirect each in the table
  * `{prefix}404_to_301`. See docs/IMPORT-SOURCES.md, section 404-to-301.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Import\Source;
+use Wpfair\Redirect\Redirect_Store;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -100,7 +100,7 @@ class Redirect_404_To_301 extends Source {
 			'note'         => $this->text( $row['notes'] ?? '' ),
 		);
 		if ( ! in_array( $code, Redirect_Store::CODES, true ) ) {
-			return $this->skip( $source, __( 'This status code is not supported. Create the redirect with 301, 302, 303, 307, 308, 410 or 451.', 'fair-redirect' ) );
+			return $this->skip( $source, __( 'This status code is not supported. Create the redirect with 301, 302, 303, 307, 308, 410 or 451.', 'wpfair-redirect' ) );
 		}
 
 		switch ( (string) $row['match_type'] ) {
@@ -117,7 +117,7 @@ class Redirect_404_To_301 extends Source {
 					list( $pattern, $case ) = $this->split_regex( $source );
 				}
 				if ( ! $this->regex_ok( $pattern, $case ) ) {
-					return $this->skip( $source, __( 'The regular expression could not be converted. Create the redirect again with a valid pattern.', 'fair-redirect' ) );
+					return $this->skip( $source, __( 'The regular expression could not be converted. Create the redirect again with a valid pattern.', 'wpfair-redirect' ) );
 				}
 				$item['match_type']  = 'regex';
 				$item['source']      = $pattern;
@@ -126,7 +126,7 @@ class Redirect_404_To_301 extends Source {
 			case 'exact':
 				break;
 			default:
-				return $this->skip( $source, __( 'This match type is unknown and is not imported. Create the redirect by hand.', 'fair-redirect' ) );
+				return $this->skip( $source, __( 'This match type is unknown and is not imported. Create the redirect by hand.', 'wpfair-redirect' ) );
 		}
 
 		if ( in_array( $code, Redirect_Store::NO_TARGET, true ) ) {
@@ -142,7 +142,7 @@ class Redirect_404_To_301 extends Source {
 					'target_id'   => (int) $row['target_page_id'],
 				) + $item;
 		}
-		return $this->skip( $source, __( 'This redirect has no target and does not end with 410 or 451, so it never redirected.', 'fair-redirect' ) );
+		return $this->skip( $source, __( 'This redirect has no target and does not end with 410 or 451, so it never redirected.', 'wpfair-redirect' ) );
 	}
 
 	/**

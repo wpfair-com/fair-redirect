@@ -1,5 +1,5 @@
 /**
- * Block editor: shows the notices of Fair Redirect (automatic redirect created, with Remove redirect) after a
+ * Block editor: shows the notices of wpfair Redirect (automatic redirect created, with Remove redirect) after a
  * save, and once when the editor opens, so a notice left by Remove redirect, which reloads the editor,
  * shows too. Plain script without a build step; the texts and links come translated from the REST route.
  *
@@ -11,7 +11,7 @@
 	let opened = false;
 
 	const show = function () {
-		wp.apiFetch( { path: '/fair-redirect/v1/notices', method: 'POST' } )
+		wp.apiFetch( { path: '/wpfair-redirect/v1/notices', method: 'POST' } )
 			.then( function ( notices ) {
 				notices.forEach( function ( notice ) {
 					dispatch( 'core/notices' ).createNotice(

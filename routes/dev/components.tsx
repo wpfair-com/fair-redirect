@@ -26,10 +26,10 @@ import {
 import { Panel, SettingRow, SettingsGroup } from '../../src/patterns';
 
 const CONTENT_TYPES = [
-	{ value: 'post', label: __( 'Posts', 'fair-redirect' ) },
-	{ value: 'page', label: __( 'Pages', 'fair-redirect' ) },
-	{ value: 'attachment', label: __( 'Media', 'fair-redirect' ) },
-	{ value: 'product', label: __( 'Products', 'fair-redirect' ) },
+	{ value: 'post', label: __( 'Posts', 'wpfair-redirect' ) },
+	{ value: 'page', label: __( 'Pages', 'wpfair-redirect' ) },
+	{ value: 'attachment', label: __( 'Media', 'wpfair-redirect' ) },
+	{ value: 'product', label: __( 'Products', 'wpfair-redirect' ) },
 ];
 
 export function Components() {
@@ -37,76 +37,76 @@ export function Components() {
 	return (
 		<>
 			<SettingsGroup
-				title={ __( 'Buttons', 'fair-redirect' ) }
+				title={ __( 'Buttons', 'wpfair-redirect' ) }
 				description={ __(
 					'At most one primary action per area; buttons say verb plus object.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 			>
 				<SettingRow
-					label={ __( 'Solid', 'fair-redirect' ) }
-					description={ __( 'Primary action.', 'fair-redirect' ) }
+					label={ __( 'Solid', 'wpfair-redirect' ) }
+					description={ __( 'Primary action.', 'wpfair-redirect' ) }
 					control={
 						<Button>
-							{ __( 'Save changes', 'fair-redirect' ) }
+							{ __( 'Save changes', 'wpfair-redirect' ) }
 						</Button>
 					}
 				/>
 				<SettingRow
-					label={ __( 'Outline', 'fair-redirect' ) }
-					description={ __( 'Secondary action.', 'fair-redirect' ) }
+					label={ __( 'Outline', 'wpfair-redirect' ) }
+					description={ __( 'Secondary action.', 'wpfair-redirect' ) }
 					control={
 						<Button variant="outline">
-							{ __( 'Export log', 'fair-redirect' ) }
+							{ __( 'Export log', 'wpfair-redirect' ) }
 						</Button>
 					}
 				/>
 				<SettingRow
-					label={ __( 'Minimal', 'fair-redirect' ) }
+					label={ __( 'Minimal', 'wpfair-redirect' ) }
 					description={ __(
 						'Quiet action next to a primary one.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					control={
 						<Button variant="minimal" tone="neutral">
-							{ __( 'Discard changes', 'fair-redirect' ) }
+							{ __( 'Discard changes', 'wpfair-redirect' ) }
 						</Button>
 					}
 				/>
 				<SettingRow
-					label={ __( 'Disabled', 'fair-redirect' ) }
+					label={ __( 'Disabled', 'wpfair-redirect' ) }
 					description={ __(
 						'Say why it is disabled next to it.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					control={
 						<Button disabled>
-							{ __( 'Save changes', 'fair-redirect' ) }
+							{ __( 'Save changes', 'wpfair-redirect' ) }
 						</Button>
 					}
 				/>
 				<SettingRow
-					label={ __( 'Destructive', 'fair-redirect' ) }
+					label={ __( 'Destructive', 'wpfair-redirect' ) }
 					description={ __(
 						'Deletes or resets data; always behind a confirmation.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					control={
 						<Button className="fair-button-destructive">
-							{ __( 'Delete log', 'fair-redirect' ) }
+							{ __( 'Delete log', 'wpfair-redirect' ) }
 						</Button>
 					}
 				/>
 			</SettingsGroup>
 			<SettingsGroup
-				title={ __( 'Badges', 'fair-redirect' ) }
+				title={ __( 'Badges', 'wpfair-redirect' ) }
 				description={ __(
 					'States, at most 2 in the header.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 			>
 				<SettingRow
-					label={ __( 'Intents', 'fair-redirect' ) }
+					label={ __( 'Intents', 'wpfair-redirect' ) }
 					stacked
 					control={
 						<Stack direction="row" gap="sm" wrap="wrap">
@@ -121,28 +121,28 @@ export function Components() {
 				/>
 			</SettingsGroup>
 			<Panel
-				title={ __( 'Notices', 'fair-redirect' ) }
+				title={ __( 'Notices', 'wpfair-redirect' ) }
 				description={ __(
 					'Lasting states; one action per notice.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 			>
 				<Stack direction="column" gap="md">
 					<Notice.Root intent="info">
 						<Notice.Title>
-							{ __( 'Test mode is on.', 'fair-redirect' ) }
+							{ __( 'Test mode is on.', 'wpfair-redirect' ) }
 						</Notice.Title>
 					</Notice.Root>
 					<Notice.Root intent="success">
 						<Notice.Title>
-							{ __( 'Import finished.', 'fair-redirect' ) }
+							{ __( 'Import finished.', 'wpfair-redirect' ) }
 						</Notice.Title>
 					</Notice.Root>
 					<Notice.Root intent="warning">
 						<Notice.Title>
 							{ __(
 								'3 items need your attention.',
-								'fair-redirect'
+								'wpfair-redirect'
 							) }
 						</Notice.Title>
 					</Notice.Root>
@@ -150,22 +150,22 @@ export function Components() {
 						<Notice.Title>
 							{ __(
 								'The log could not be saved.',
-								'fair-redirect'
+								'wpfair-redirect'
 							) }
 						</Notice.Title>
 					</Notice.Root>
 				</Stack>
 			</Panel>
-			<SettingsGroup title={ __( 'Form controls', 'fair-redirect' ) }>
+			<SettingsGroup title={ __( 'Form controls', 'wpfair-redirect' ) }>
 				<SettingRow
-					label={ __( 'Switch', 'fair-redirect' ) }
+					label={ __( 'Switch', 'wpfair-redirect' ) }
 					description={ __(
 						'On or off, takes effect after saving.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					control={
 						<SwitchControl
-							label={ __( 'Switch', 'fair-redirect' ) }
+							label={ __( 'Switch', 'wpfair-redirect' ) }
 							hideLabelFromVision
 							checked={ on }
 							onCheckedChange={ setOn }
@@ -173,32 +173,35 @@ export function Components() {
 					}
 				/>
 				<SettingRow
-					label={ __( 'Input', 'fair-redirect' ) }
+					label={ __( 'Input', 'wpfair-redirect' ) }
 					description={ __(
 						'Short text or a number.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					control={
 						<InputControl
-							label={ __( 'Input', 'fair-redirect' ) }
+							label={ __( 'Input', 'wpfair-redirect' ) }
 							hideLabelFromVision
 							defaultValue="https://"
 						/>
 					}
 				/>
 				<SettingRow
-					label={ __( 'Input with error', 'fair-redirect' ) }
+					label={ __( 'Input with error', 'wpfair-redirect' ) }
 					description={ __(
 						'The row says what is wrong and what to enter.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					error={ __(
 						'Enter a URL that starts with https://.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					control={
 						<InputControl
-							label={ __( 'Input with error', 'fair-redirect' ) }
+							label={ __(
+								'Input with error',
+								'wpfair-redirect'
+							) }
 							hideLabelFromVision
 							aria-invalid
 							defaultValue="example.com"
@@ -206,19 +209,19 @@ export function Components() {
 					}
 				/>
 			</SettingsGroup>
-			<SettingsGroup title={ __( 'Links', 'fair-redirect' ) }>
+			<SettingsGroup title={ __( 'Links', 'wpfair-redirect' ) }>
 				<SettingRow
-					label={ __( 'Brand', 'fair-redirect' ) }
-					description={ __( 'Links in text.', 'fair-redirect' ) }
+					label={ __( 'Brand', 'wpfair-redirect' ) }
+					description={ __( 'Links in text.', 'wpfair-redirect' ) }
 					control={
 						<Link href="https://wordpress.org/">WordPress.org</Link>
 					}
 				/>
 				<SettingRow
-					label={ __( 'New tab', 'fair-redirect' ) }
+					label={ __( 'New tab', 'wpfair-redirect' ) }
 					description={ __(
 						'Shows an arrow and tells screen readers.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					control={
 						<Link href="https://wordpress.org/" openInNewTab>
@@ -228,14 +231,14 @@ export function Components() {
 				/>
 			</SettingsGroup>
 			<SettingsGroup
-				title={ __( 'Menu', 'fair-redirect' ) }
+				title={ __( 'Menu', 'wpfair-redirect' ) }
 				description={ __(
 					'Three or more secondary actions of a row or card; one action stays a button.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 			>
 				<SettingRow
-					label={ __( 'More actions', 'fair-redirect' ) }
+					label={ __( 'More actions', 'wpfair-redirect' ) }
 					control={
 						<Menu.Root>
 							<Menu.Trigger
@@ -244,7 +247,7 @@ export function Components() {
 										icon={ wpIcons.moreVertical }
 										label={ __(
 											'More actions',
-											'fair-redirect'
+											'wpfair-redirect'
 										) }
 										variant="minimal"
 										tone="neutral"
@@ -260,7 +263,7 @@ export function Components() {
 									}
 								>
 									<Menu.ItemLabel>
-										{ __( 'Edit', 'fair-redirect' ) }
+										{ __( 'Edit', 'wpfair-redirect' ) }
 									</Menu.ItemLabel>
 								</Menu.Item>
 								<Menu.Item
@@ -271,7 +274,7 @@ export function Components() {
 									}
 								>
 									<Menu.ItemLabel>
-										{ __( 'Duplicate', 'fair-redirect' ) }
+										{ __( 'Duplicate', 'wpfair-redirect' ) }
 									</Menu.ItemLabel>
 								</Menu.Item>
 								<Menu.Separator />
@@ -283,7 +286,7 @@ export function Components() {
 									}
 								>
 									<Menu.ItemLabel>
-										{ __( 'Delete', 'fair-redirect' ) }
+										{ __( 'Delete', 'wpfair-redirect' ) }
 									</Menu.ItemLabel>
 								</Menu.Item>
 							</Menu.Popup>
@@ -292,96 +295,102 @@ export function Components() {
 				/>
 			</SettingsGroup>
 			<SettingsGroup
-				title={ __( 'Choices', 'fair-redirect' ) }
+				title={ __( 'Choices', 'wpfair-redirect' ) }
 				description={ __(
 					'Checkbox for independent yes or no, radio for 2 to 5 exclusive options, chips for several items from a list.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 			>
 				<SettingRow
-					label={ __( 'Checkbox', 'fair-redirect' ) }
+					label={ __( 'Checkbox', 'wpfair-redirect' ) }
 					control={
 						<Stack direction="column" gap="sm">
 							<CheckboxControl
 								label={ __(
 									'Send email notifications',
-									'fair-redirect'
+									'wpfair-redirect'
 								) }
 								defaultChecked
 							/>
 							<CheckboxControl
-								label={ __( 'Keep a log', 'fair-redirect' ) }
+								label={ __( 'Keep a log', 'wpfair-redirect' ) }
 							/>
 						</Stack>
 					}
 				/>
 				<SettingRow
-					label={ __( 'Radio group', 'fair-redirect' ) }
+					label={ __( 'Radio group', 'wpfair-redirect' ) }
 
 					control={
 						<RadioGroupControl
-							label={ __( 'Frequency', 'fair-redirect' ) }
+							label={ __( 'Frequency', 'wpfair-redirect' ) }
 							hideLabelFromVision
 							defaultValue="daily"
 							items={ [
 								{
 									value: 'daily',
-									label: __( 'Daily', 'fair-redirect' ),
+									label: __( 'Daily', 'wpfair-redirect' ),
 								},
 								{
 									value: 'weekly',
-									label: __( 'Weekly', 'fair-redirect' ),
+									label: __( 'Weekly', 'wpfair-redirect' ),
 									description: __(
 										'Every Monday at 8:00.',
-										'fair-redirect'
+										'wpfair-redirect'
 									),
 								},
 								{
 									value: 'monthly',
-									label: __( 'Monthly', 'fair-redirect' ),
+									label: __( 'Monthly', 'wpfair-redirect' ),
 								},
 							] }
 						/>
 					}
 				/>
 				<SettingRow
-					label={ __( 'Chip select', 'fair-redirect' ) }
+					label={ __( 'Chip select', 'wpfair-redirect' ) }
 					stacked
 					control={
 						<SearchableChipSelectControl
-							label={ __( 'Content types', 'fair-redirect' ) }
+							label={ __( 'Content types', 'wpfair-redirect' ) }
 							items={ CONTENT_TYPES }
 							defaultValue={ CONTENT_TYPES.slice( 0, 2 ) }
 							searchPlaceholder={ __(
 								'Search content types',
-								'fair-redirect'
+								'wpfair-redirect'
 							) }
 						/>
 					}
 				/>
 			</SettingsGroup>
 			<SettingsGroup
-				title={ __( 'Overlays', 'fair-redirect' ) }
+				title={ __( 'Overlays', 'wpfair-redirect' ) }
 				description={ __(
 					'Dialog for short tasks, alert dialog before irreversible actions, drawer for details next to a list, tooltip for optional hints.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 			>
 				<SettingRow
-					label={ __( 'Dialog', 'fair-redirect' ) }
+					label={ __( 'Dialog', 'wpfair-redirect' ) }
 					control={
 						<Dialog.Root>
 							<Dialog.Trigger
 								render={
 									<Button variant="outline">
-										{ __( 'Create item', 'fair-redirect' ) }
+										{ __(
+											'Create item',
+											'wpfair-redirect'
+										) }
 									</Button>
 								}
 							/>
 							<Dialog.Popup size="small">
 								<Dialog.Header>
 									<Dialog.Title>
-										{ __( 'Create item', 'fair-redirect' ) }
+										{ __(
+											'Create item',
+											'wpfair-redirect'
+										) }
 									</Dialog.Title>
 									<Dialog.CloseIconButton />
 								</Dialog.Header>
@@ -390,20 +399,20 @@ export function Components() {
 										<Dialog.Description>
 											{ __(
 												'Adds an item to the list.',
-												'fair-redirect'
+												'wpfair-redirect'
 											) }
 										</Dialog.Description>
 										<InputControl
 											label={ __(
 												'Name',
-												'fair-redirect'
+												'wpfair-redirect'
 											) }
 											placeholder=""
 										/>
 										<InputControl
 											label={ __(
 												'Description',
-												'fair-redirect'
+												'wpfair-redirect'
 											) }
 											placeholder=""
 										/>
@@ -411,10 +420,13 @@ export function Components() {
 								</Dialog.Content>
 								<Dialog.Footer>
 									<Dialog.Action variant="minimal">
-										{ __( 'Cancel', 'fair-redirect' ) }
+										{ __( 'Cancel', 'wpfair-redirect' ) }
 									</Dialog.Action>
 									<Dialog.Action>
-										{ __( 'Create item', 'fair-redirect' ) }
+										{ __(
+											'Create item',
+											'wpfair-redirect'
+										) }
 									</Dialog.Action>
 								</Dialog.Footer>
 							</Dialog.Popup>
@@ -422,10 +434,10 @@ export function Components() {
 					}
 				/>
 				<SettingRow
-					label={ __( 'Alert dialog', 'fair-redirect' ) }
+					label={ __( 'Alert dialog', 'wpfair-redirect' ) }
 					description={ __(
 						'Irreversible: focus starts on Cancel.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					control={
 						<AlertDialog.Root onConfirm={ () => {} }>
@@ -434,7 +446,7 @@ export function Components() {
 									<Button variant="outline" tone="neutral">
 										{ __(
 											'Delete 3 items',
-											'fair-redirect'
+											'wpfair-redirect'
 										) }
 									</Button>
 								}
@@ -443,39 +455,39 @@ export function Components() {
 								intent="irreversible"
 								title={ __(
 									'Delete 3 items?',
-									'fair-redirect'
+									'wpfair-redirect'
 								) }
 								description={ __(
 									'This cannot be undone.',
-									'fair-redirect'
+									'wpfair-redirect'
 								) }
 								confirmButtonText={ __(
 									'Delete items',
-									'fair-redirect'
+									'wpfair-redirect'
 								) }
 							/>
 						</AlertDialog.Root>
 					}
 				/>
 				<SettingRow
-					label={ __( 'Drawer', 'fair-redirect' ) }
+					label={ __( 'Drawer', 'wpfair-redirect' ) }
 					description={ __(
 						'Opens from the right, for example to edit a row.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					control={
 						<Drawer.Root swipeDirection="right">
 							<Drawer.Trigger
 								render={
 									<Button variant="outline">
-										{ __( 'Edit item', 'fair-redirect' ) }
+										{ __( 'Edit item', 'wpfair-redirect' ) }
 									</Button>
 								}
 							/>
 							<Drawer.Popup size="small">
 								<Drawer.Header>
 									<Drawer.Title>
-										{ __( 'Edit item', 'fair-redirect' ) }
+										{ __( 'Edit item', 'wpfair-redirect' ) }
 									</Drawer.Title>
 									<Drawer.CloseIconButton />
 								</Drawer.Header>
@@ -484,21 +496,21 @@ export function Components() {
 										<InputControl
 											label={ __(
 												'Name',
-												'fair-redirect'
+												'wpfair-redirect'
 											) }
 											defaultValue={ __(
 												'First item',
-												'fair-redirect'
+												'wpfair-redirect'
 											) }
 										/>
 										<InputControl
 											label={ __(
 												'Description',
-												'fair-redirect'
+												'wpfair-redirect'
 											) }
 											defaultValue={ __(
 												'A short description.',
-												'fair-redirect'
+												'wpfair-redirect'
 											) }
 										/>
 									</Stack>
@@ -507,7 +519,7 @@ export function Components() {
 									<Drawer.Action>
 										{ __(
 											'Save changes',
-											'fair-redirect'
+											'wpfair-redirect'
 										) }
 									</Drawer.Action>
 								</Drawer.Footer>
@@ -516,7 +528,7 @@ export function Components() {
 					}
 				/>
 				<SettingRow
-					label={ __( 'Tooltip', 'fair-redirect' ) }
+					label={ __( 'Tooltip', 'wpfair-redirect' ) }
 					control={
 						<Tooltip.Root>
 							<Tooltip.Trigger
@@ -525,7 +537,7 @@ export function Components() {
 										icon={ wpIcons.help }
 										label={ __(
 											'What does this mean?',
-											'fair-redirect'
+											'wpfair-redirect'
 										) }
 										variant="minimal"
 										tone="neutral"
@@ -535,7 +547,7 @@ export function Components() {
 							<Tooltip.Popup>
 								{ __(
 									'Explains a setting in one sentence.',
-									'fair-redirect'
+									'wpfair-redirect'
 								) }
 							</Tooltip.Popup>
 						</Tooltip.Root>
@@ -552,30 +564,30 @@ function Feedback() {
 	const { createSuccessNotice } = useDispatch( noticesStore );
 	return (
 		<SettingsGroup
-			title={ __( 'Feedback', 'fair-redirect' ) }
+			title={ __( 'Feedback', 'wpfair-redirect' ) }
 			description={ __(
 				'Snackbar for the result of an action, skeleton while content loads, empty state with one action.',
-				'fair-redirect'
+				'wpfair-redirect'
 			) }
 		>
 			<SettingRow
-				label={ __( 'Snackbar', 'fair-redirect' ) }
+				label={ __( 'Snackbar', 'wpfair-redirect' ) }
 				control={
 					<Button
 						variant="outline"
 						onClick={ () =>
 							createSuccessNotice(
-								__( 'Settings saved.', 'fair-redirect' ),
+								__( 'Settings saved.', 'wpfair-redirect' ),
 								{ type: 'snackbar' }
 							)
 						}
 					>
-						{ __( 'Show snackbar', 'fair-redirect' ) }
+						{ __( 'Show snackbar', 'wpfair-redirect' ) }
 					</Button>
 				}
 			/>
 			<SettingRow
-				label={ __( 'Skeleton', 'fair-redirect' ) }
+				label={ __( 'Skeleton', 'wpfair-redirect' ) }
 				stacked
 				control={
 					<Stack direction="column" gap="xs">
@@ -585,24 +597,24 @@ function Feedback() {
 				}
 			/>
 			<SettingRow
-				label={ __( 'Empty state', 'fair-redirect' ) }
+				label={ __( 'Empty state', 'wpfair-redirect' ) }
 				stacked
 				control={
 					<div className="fair-dev__center">
 						<EmptyState.Root>
 							<EmptyState.Icon icon={ wpIcons.arrowRight } />
 							<EmptyState.Title>
-								{ __( 'No items yet', 'fair-redirect' ) }
+								{ __( 'No items yet', 'wpfair-redirect' ) }
 							</EmptyState.Title>
 							<EmptyState.Description>
 								{ __(
 									'Items you create appear here.',
-									'fair-redirect'
+									'wpfair-redirect'
 								) }
 							</EmptyState.Description>
 							<EmptyState.Actions>
 								<Button>
-									{ __( 'Create item', 'fair-redirect' ) }
+									{ __( 'Create item', 'wpfair-redirect' ) }
 								</Button>
 							</EmptyState.Actions>
 						</EmptyState.Root>

@@ -3,14 +3,14 @@
  * Redirect engine: store validation, matching (types, flags, query modes, schedule, conditions), the
  * front-end hook and the number of queries per page view.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Conditions;
-use Fair\Redirect\Matcher;
-use Fair\Redirect\Path;
-use Fair\Redirect\Redirect_Store;
-use Fair\Redirect\Redirector;
+use Wpfair\Redirect\Conditions;
+use Wpfair\Redirect\Matcher;
+use Wpfair\Redirect\Path;
+use Wpfair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Redirector;
 
 /**
  * Tests for src/class-redirect-store.php, src/class-matcher.php and src/class-redirector.php.
@@ -27,7 +27,7 @@ class Test_Redirects extends WP_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		$this->sent = array();
-		add_filter( 'fair_redirect_exit', '__return_false' );
+		add_filter( 'wpfair_redirect_exit', '__return_false' );
 		add_filter(
 			'wp_redirect',
 			function ( $location, $status ) {
@@ -153,7 +153,7 @@ class Test_Redirects extends WP_UnitTestCase {
 			)
 		);
 		$this->assertWPError( $result );
-		$this->assertSame( 'fair_redirect_regex_invalid', $result->get_error_code() );
+		$this->assertSame( 'wpfair_redirect_regex_invalid', $result->get_error_code() );
 
 		// A broken pattern that reached the cache anyway is skipped.
 		$broken = Matcher::compile(
@@ -199,7 +199,7 @@ class Test_Redirects extends WP_UnitTestCase {
 				)
 			);
 			$this->assertWPError( $result, $source );
-			$this->assertSame( 'fair_redirect_pattern_slow', $result->get_error_code(), $source );
+			$this->assertSame( 'wpfair_redirect_pattern_slow', $result->get_error_code(), $source );
 		}
 		$this->assertSame( '5000000', ini_get( 'pcre.backtrack_limit' ), 'The probe puts the limit back.' );
 		ini_set( 'pcre.backtrack_limit', (string) $host ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- test.
@@ -241,7 +241,7 @@ class Test_Redirects extends WP_UnitTestCase {
 		);
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- a row saved before the probe existed.
 		$wpdb->insert(
-			fair_redirect_tables()['redirects'],
+			wpfair_redirect_tables()['redirects'],
 			array(
 				'source'      => $row['source'],
 				'source_hash' => md5( $row['source'] ),
@@ -257,7 +257,7 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertNull( $this->target( '/' . str_repeat( 'a', 5000 ) . 'b' ), 'PCRE gives up; no redirect, no error.' );
 		$this->assertTrue( Redirect_Store::update( $id, array( 'target' => '/y' ) ), 'A save that leaves the source alone is not probed.' );
 		$result = Redirect_Store::update( $id, array( 'source' => '^/(a|aa)+$' ) );
-		$this->assertSame( 'fair_redirect_pattern_slow', $result->get_error_code(), 'A changed source is.' );
+		$this->assertSame( 'wpfair_redirect_pattern_slow', $result->get_error_code(), 'A changed source is.' );
 	}
 
 	public function test_query_modes(): void {
@@ -429,7 +429,7 @@ class Test_Redirects extends WP_UnitTestCase {
 				'fallback' => '/after',
 			)
 		);
-		$this->assertSame( 'fair_redirect_fallback', $result->get_error_code() );
+		$this->assertSame( 'wpfair_redirect_fallback', $result->get_error_code() );
 		$id = $this->add(
 			array(
 				'source'   => '/capped',
@@ -616,15 +616,15 @@ class Test_Redirects extends WP_UnitTestCase {
 			)
 		);
 		$this->assertWPError( $duplicate );
-		$this->assertSame( 'fair_redirect_duplicate', $duplicate->get_error_code() );
+		$this->assertSame( 'wpfair_redirect_duplicate', $duplicate->get_error_code() );
 		// The quick-add row offers to edit the existing one (#181).
 		$this->assertSame( $first, $duplicate->get_error_data()['id'] );
 	}
 
 	public function test_validation_messages(): void {
-		$this->assertSame( 'fair_redirect_source_missing', Redirect_Store::insert( array( 'source' => '' ) )->get_error_code() );
+		$this->assertSame( 'wpfair_redirect_source_missing', Redirect_Store::insert( array( 'source' => '' ) )->get_error_code() );
 		$this->assertSame(
-			'fair_redirect_target_missing',
+			'wpfair_redirect_target_missing',
 			Redirect_Store::insert(
 				array(
 					'source' => '/a',
@@ -633,7 +633,7 @@ class Test_Redirects extends WP_UnitTestCase {
 			)->get_error_code()
 		);
 		$this->assertSame(
-			'fair_redirect_loop',
+			'wpfair_redirect_loop',
 			Redirect_Store::insert(
 				array(
 					'source' => '/same',
@@ -872,9 +872,9 @@ class Test_Redirects extends WP_UnitTestCase {
 	public function test_the_options_a_page_view_reads_cost_no_query(): void {
 		global $wpdb;
 		// A site from before schema version 12: neither option was stored.
-		delete_option( 'fair_redirect_settings' );
-		delete_option( Fair\Redirect\Trace::OPTION );
-		fair_redirect_migrations()[12]();
+		delete_option( 'wpfair_redirect_settings' );
+		delete_option( Wpfair\Redirect\Trace::OPTION );
+		wpfair_redirect_migrations()[12]();
 		$this->go_to( '/no-redirect-here' );
 		$_SERVER['REQUEST_URI']    = '/no-redirect-here';
 		$_SERVER['REQUEST_METHOD'] = 'GET';
@@ -883,16 +883,16 @@ class Test_Redirects extends WP_UnitTestCase {
 		wp_cache_delete( 'notoptions', 'options' );
 		wp_load_alloptions();
 		$before = $wpdb->num_queries;
-		Fair\Redirect\Trace::active();
-		fair_redirect_get_settings();
+		Wpfair\Redirect\Trace::active();
+		wpfair_redirect_get_settings();
 		Redirector::handle();
 		$this->assertSame( 0, $wpdb->num_queries - $before );
 
 		// A stopped trace keeps its option, autoloaded.
-		Fair\Redirect\Trace::start( 15 );
-		Fair\Redirect\Trace::stop();
-		$this->assertFalse( Fair\Redirect\Trace::active() );
-		$this->assertArrayHasKey( Fair\Redirect\Trace::OPTION, wp_load_alloptions() );
+		Wpfair\Redirect\Trace::start( 15 );
+		Wpfair\Redirect\Trace::stop();
+		$this->assertFalse( Wpfair\Redirect\Trace::active() );
+		$this->assertArrayHasKey( Wpfair\Redirect\Trace::OPTION, wp_load_alloptions() );
 	}
 
 	public function test_the_request_context_is_built_only_when_a_redirect_needs_it(): void {
@@ -1022,7 +1022,7 @@ class Test_Redirects extends WP_UnitTestCase {
 	}
 
 	public function test_a_hit_limit_counts_even_with_statistics_off(): void {
-		update_option( 'fair_redirect_settings', array( 'stats' => false ) );
+		update_option( 'wpfair_redirect_settings', array( 'stats' => false ) );
 		$limited = $this->add(
 			array(
 				'source'   => '/counted',
@@ -1058,7 +1058,7 @@ class Test_Redirects extends WP_UnitTestCase {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test setup.
 		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET hits = CASE id WHEN %d THEN 2 ELSE 4 END WHERE id IN (%d, %d)', Redirect_Store::table(), $used, $used, $running ) );
 		try {
-			Fair\Redirect\Stats::clear();
+			Wpfair\Redirect\Stats::clear();
 			$this->assertSame( home_url( '/after' ), $this->target( '/used-up' ), 'Still ended: the limit became an end date.' );
 			$this->assertSame( 6, Redirect_Store::get( $running )['max_hits'] );
 			$this->assertSame( 0, Redirect_Store::get( $running )['hits'] );
@@ -1085,7 +1085,7 @@ class Test_Redirects extends WP_UnitTestCase {
 	}
 
 	public function test_an_import_keeps_what_was_left_of_a_hit_limit(): void {
-		$items = Fair\Redirect\Import\Importer::file_items(
+		$items = Wpfair\Redirect\Import\Importer::file_items(
 			array(
 				array(
 					'source'   => '/half',
@@ -1138,7 +1138,7 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertTrue( $row['nofollow'] );
 		$this->assertSame( 'https://example.com/?ref=1', $this->target( '/go/partner' ) );
 
-		update_option( 'fair_redirect_settings', array_merge( fair_redirect_get_settings(), array( 'short_prefix' => 'out' ) ) );
+		update_option( 'wpfair_redirect_settings', array_merge( wpfair_redirect_get_settings(), array( 'short_prefix' => 'out' ) ) );
 		$this->assertSame( '/out/partner', Redirect_Store::get( $id )['source'] );
 		$this->assertNotNull( $this->target( '/out/partner' ) );
 	}
@@ -1151,8 +1151,8 @@ class Test_Redirects extends WP_UnitTestCase {
 				'post_title' => 'Links',
 			)
 		);
-		update_option( 'fair_redirect_settings', array( 'short_prefix' => 'links' ) );
-		$this->assertSame( 'go', fair_redirect_get_settings()['short_prefix'] );
+		update_option( 'wpfair_redirect_settings', array( 'short_prefix' => 'links' ) );
+		$this->assertSame( 'go', wpfair_redirect_get_settings()['short_prefix'] );
 	}
 
 	public function test_conditions_are_sanitized(): void {
@@ -1202,7 +1202,7 @@ class Test_Redirects extends WP_UnitTestCase {
 			)
 		);
 		$this->assertWPError( $result );
-		$this->assertSame( 'fair_redirect_conditions', $result->get_error_code() );
+		$this->assertSame( 'wpfair_redirect_conditions', $result->get_error_code() );
 	}
 
 	public function test_delete_by_origin_removes_exactly_those_rows(): void {
@@ -1287,7 +1287,7 @@ class Test_Redirects extends WP_UnitTestCase {
 		);
 		$result = Redirect_Store::update( $id, array( 'status_code' => 301 ) );
 		$this->assertWPError( $result );
-		$this->assertSame( 'fair_redirect_target_missing', $result->get_error_code() );
+		$this->assertSame( 'wpfair_redirect_target_missing', $result->get_error_code() );
 		$this->assertTrue(
 			Redirect_Store::update(
 				$id,
@@ -1316,7 +1316,7 @@ class Test_Redirects extends WP_UnitTestCase {
 				'target' => 'https://example.com/',
 			)
 		);
-		$this->assertSame( 'fair_redirect_short_name', $bad->get_error_code() );
+		$this->assertSame( 'wpfair_redirect_short_name', $bad->get_error_code() );
 	}
 
 	public function test_captures_never_turn_a_local_target_into_another_host(): void {
@@ -1357,7 +1357,7 @@ class Test_Redirects extends WP_UnitTestCase {
 			)
 		);
 		$this->assertSame(
-			'fair_redirect_conditions',
+			'wpfair_redirect_conditions',
 			Redirect_Store::insert(
 				array(
 					'source'     => '/six',
@@ -1367,7 +1367,7 @@ class Test_Redirects extends WP_UnitTestCase {
 			)->get_error_code()
 		);
 		$this->assertSame(
-			'fair_redirect_conditions',
+			'wpfair_redirect_conditions',
 			Redirect_Store::insert(
 				array(
 					'source'     => '/unknown',
@@ -1386,7 +1386,7 @@ class Test_Redirects extends WP_UnitTestCase {
 	public function test_a_410_stays_final_although_wordpress_knows_an_old_slug(): void {
 		$this->set_permalink_structure( '/%postname%/' );
 		// Without automatic redirects WordPress's own old-slug redirect is what competes with the 410.
-		update_option( 'fair_redirect_settings', array( 'auto_posts' => false ) );
+		update_option( 'wpfair_redirect_settings', array( 'auto_posts' => false ) );
 		$post = self::factory()->post->create( array( 'post_name' => 'first' ) );
 		wp_update_post(
 			array(
@@ -1413,7 +1413,7 @@ class Test_Redirects extends WP_UnitTestCase {
 
 	public function test_conditions_in_a_wrong_format_are_refused(): void {
 		$this->assertSame(
-			'fair_redirect_conditions',
+			'wpfair_redirect_conditions',
 			Redirect_Store::insert(
 				array(
 					'source'     => '/broken',
@@ -1422,7 +1422,7 @@ class Test_Redirects extends WP_UnitTestCase {
 				)
 			)->get_error_code()
 		);
-		$items = Fair\Redirect\Import\Importer::file_items(
+		$items = Wpfair\Redirect\Import\Importer::file_items(
 			array(
 				array(
 					'source'     => '/broken-json',
@@ -1431,7 +1431,7 @@ class Test_Redirects extends WP_UnitTestCase {
 				),
 			)
 		);
-		$this->assertSame( 'fair_redirect_conditions', Redirect_Store::insert( $items[0] )->get_error_code() );
+		$this->assertSame( 'wpfair_redirect_conditions', Redirect_Store::insert( $items[0] )->get_error_code() );
 	}
 
 	public function test_country_and_time_values_are_stored_clean_and_invalid_ones_refused(): void {
@@ -1461,7 +1461,7 @@ class Test_Redirects extends WP_UnitTestCase {
 					),
 				)
 			);
-			$this->assertSame( 'fair_redirect_conditions', $result->get_error_code(), implode( ' ', $case ) );
+			$this->assertSame( 'wpfair_redirect_conditions', $result->get_error_code(), implode( ' ', $case ) );
 		}
 	}
 
@@ -1473,24 +1473,24 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->assertNotEmpty( Conditions::types()['country']['warning'] );
 		$this->assertSame( array( 'cloudflare', 'geoip' ), Conditions::types()['country']['detected'] );
 
-		update_option( 'fair_redirect_settings', array( 'country_source' => 'geoip' ) );
+		update_option( 'wpfair_redirect_settings', array( 'country_source' => 'geoip' ) );
 		// A spoofed CF-IPCountry does not override the server's GeoIP value.
 		$this->assertSame( 'AT', Conditions::country() );
 		$this->assertArrayNotHasKey( 'warning', Conditions::types()['country'] );
 
-		update_option( 'fair_redirect_settings', array( 'country_source' => 'cloudflare' ) );
+		update_option( 'wpfair_redirect_settings', array( 'country_source' => 'cloudflare' ) );
 		$this->assertSame( 'DE', Conditions::country() );
 		$_SERVER['HTTP_CF_IPCOUNTRY'] = 'XX';
 		$this->assertSame( '', Conditions::country() );
 
 		$_SERVER['HTTP_X_SITE_COUNTRY'] = 'ch';
 		$header                         = static fn() => 'HTTP_X_SITE_COUNTRY';
-		add_filter( 'fair_redirect_country_header', $header );
+		add_filter( 'wpfair_redirect_country_header', $header );
 		$this->assertSame( 'CH', Conditions::country() );
-		remove_filter( 'fair_redirect_country_header', $header );
+		remove_filter( 'wpfair_redirect_country_header', $header );
 
-		update_option( 'fair_redirect_settings', array( 'country_source' => 'somewhere' ) );
-		$this->assertSame( 'none', fair_redirect_get_settings()['country_source'] );
+		update_option( 'wpfair_redirect_settings', array( 'country_source' => 'somewhere' ) );
+		$this->assertSame( 'none', wpfair_redirect_get_settings()['country_source'] );
 		unset( $_SERVER['HTTP_CF_IPCOUNTRY'], $_SERVER['GEOIP_COUNTRY_CODE'], $_SERVER['HTTP_X_SITE_COUNTRY'] );
 	}
 
@@ -1528,7 +1528,7 @@ class Test_Redirects extends WP_UnitTestCase {
 
 	public function test_control_characters_are_refused(): void {
 		$this->assertSame(
-			'fair_redirect_control',
+			'wpfair_redirect_control',
 			Redirect_Store::insert(
 				array(
 					'source' => '/a%0Aphp_value auto_prepend_file x',
@@ -1568,7 +1568,7 @@ class Test_Redirects extends WP_UnitTestCase {
 				'status_code' => 410,
 			)
 		);
-		$export = Fair\Redirect\Import\Exporter::export( 'htaccess' )['content'];
+		$export = Wpfair\Redirect\Import\Exporter::export( 'htaccess' )['content'];
 		$this->assertStringContainsString( 'a%0Ab', $export );
 		$this->assertDoesNotMatchRegularExpression( "/a\nb/", $export );
 	}
@@ -1582,8 +1582,8 @@ class Test_Redirects extends WP_UnitTestCase {
 		$log                       = static function ( $uri ) use ( &$logged ) {
 			$logged[] = $uri;
 		};
-		add_action( 'fair_redirect_404', $log );
-		// Fair Redirect runs at priority 1 and only notes the 404; WordPress (priority 10 and later) redirects
+		add_action( 'wpfair_redirect_404', $log );
+		// wpfair Redirect runs at priority 1 and only notes the 404; WordPress (priority 10 and later) redirects
 		// and exits, so the late check never runs. Here the exit is an exception.
 		$redirect = static function () {
 			throw new \RuntimeException( 'exit after wp_redirect()' );
@@ -1603,7 +1603,7 @@ class Test_Redirects extends WP_UnitTestCase {
 		$this->go_to( '/really-missing' );
 		$_SERVER['REQUEST_URI'] = '/really-missing';
 		do_action( 'template_redirect' );
-		remove_action( 'fair_redirect_404', $log );
+		remove_action( 'wpfair_redirect_404', $log );
 		$this->assertSame( array( '/really-missing' ), $logged );
 	}
 
@@ -1654,7 +1654,7 @@ class Test_Redirects extends WP_UnitTestCase {
 		);
 		// A site whose new redirects ignore no query by default: the Settings tab sends query_mode pass.
 		update_option(
-			'fair_redirect_settings',
+			'wpfair_redirect_settings',
 			array(
 				'short_prefix' => 'link',
 				'query_mode'   => 'exact',

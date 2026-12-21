@@ -3,12 +3,12 @@
  * Target check (#60): status per target, batches, opt-in schedule, results in the Check. HTTP is faked
  * with pre_http_request; nothing leaves the test.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Health;
-use Fair\Redirect\Redirect_Store;
-use Fair\Redirect\Target_Check;
+use Wpfair\Redirect\Health;
+use Wpfair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Target_Check;
 
 /**
  * Tests for src/class-target-check.php.
@@ -172,18 +172,18 @@ class Test_Target_Check extends WP_UnitTestCase {
 		wp_clear_scheduled_hook( Target_Check::EVENT );
 		do_action( 'init' );
 		$this->assertFalse( wp_next_scheduled( Target_Check::EVENT ), 'Off by default: nothing is sent.' );
-		update_option( 'fair_redirect_settings', array( 'check_targets' => true ) );
+		update_option( 'wpfair_redirect_settings', array( 'check_targets' => true ) );
 		do_action( 'init' );
 		$this->assertNotFalse( wp_next_scheduled( Target_Check::EVENT ) );
-		update_option( 'fair_redirect_settings', array( 'check_targets' => false ) );
+		update_option( 'wpfair_redirect_settings', array( 'check_targets' => false ) );
 		do_action( 'init' );
 		$this->assertFalse( wp_next_scheduled( Target_Check::EVENT ) );
 	}
 
 	public function test_turning_the_setting_off_also_stops_a_queued_continuation(): void {
-		update_option( 'fair_redirect_settings', array( 'check_targets' => true ) );
+		update_option( 'wpfair_redirect_settings', array( 'check_targets' => true ) );
 		wp_schedule_single_event( time() + 300, Target_Check::EVENT . '_more' );
-		update_option( 'fair_redirect_settings', array( 'check_targets' => false ) );
+		update_option( 'wpfair_redirect_settings', array( 'check_targets' => false ) );
 		do_action( 'init' );
 		$this->assertFalse( wp_next_scheduled( Target_Check::EVENT . '_more' ) );
 		Redirect_Store::insert(
@@ -240,7 +240,7 @@ class Test_Target_Check extends WP_UnitTestCase {
 				'target' => 'https://route.example/',
 			)
 		);
-		$request = new WP_REST_Request( 'POST', '/fair-redirect/v1/health/targets' );
+		$request = new WP_REST_Request( 'POST', '/wpfair-redirect/v1/health/targets' );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
 		$this->assertSame( 403, rest_do_request( $request )->get_status() );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
@@ -249,7 +249,7 @@ class Test_Target_Check extends WP_UnitTestCase {
 		$this->assertSame( 1, $response->get_data()['checked'] );
 		$this->assertSame( 0, $response->get_data()['remaining'] );
 		// A browser clock ahead of the server cannot keep checked targets due: the server's start is used.
-		$next = new WP_REST_Request( 'POST', '/fair-redirect/v1/health/targets' );
+		$next = new WP_REST_Request( 'POST', '/wpfair-redirect/v1/health/targets' );
 		$next->set_body_params( array( 'since' => $response->get_data()['since'] ) );
 		$this->assertSame( 0, rest_do_request( $next )->get_data()['checked'] );
 	}

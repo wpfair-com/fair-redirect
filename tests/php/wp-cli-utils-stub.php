@@ -2,7 +2,7 @@
 /**
  * Stand-in for WP_CLI\Utils\format_items(): one JSON line with the chosen fields.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
 namespace WP_CLI\Utils; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedNamespaceFound -- test double of a WP-CLI function.

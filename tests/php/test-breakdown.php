@@ -2,11 +2,11 @@
 /**
  * Hits by device type, browser and country (#65): daily counts only, nothing about a visitor.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Redirect_Store;
-use Fair\Redirect\Stats;
+use Wpfair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Stats;
 
 /**
  * Tests for the breakdown in src/class-stats.php.
@@ -67,18 +67,18 @@ class Test_Breakdown extends WP_UnitTestCase {
 
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test setup: rows of an old day.
-		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET day = %s WHERE redirect_id = %d AND dimension = %s', fair_redirect_tables()['breakdown'], gmdate( 'Y-m-d', time() - 400 * DAY_IN_SECONDS ), $id, 'browser' ) );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET day = %s WHERE redirect_id = %d AND dimension = %s', wpfair_redirect_tables()['breakdown'], gmdate( 'Y-m-d', time() - 400 * DAY_IN_SECONDS ), $id, 'browser' ) );
 		$this->assertSame( array(), Stats::for_redirect( $id, 30 )['breakdown']['browser'], 'Outside the window.' );
 		Stats::cleanup();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- checks the cleanup.
-		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE dimension = %s', fair_redirect_tables()['breakdown'], 'browser' ) ), 'Old days go with the retention.' );
+		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE dimension = %s', wpfair_redirect_tables()['breakdown'], 'browser' ) ), 'Old days go with the retention.' );
 		Redirect_Store::delete( array( $id ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- checks the cleanup.
-		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE redirect_id = %d', fair_redirect_tables()['breakdown'], $id ) ) );
+		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE redirect_id = %d', wpfair_redirect_tables()['breakdown'], $id ) ) );
 	}
 
 	public function test_nothing_is_counted_while_statistics_are_off(): void {
-		update_option( 'fair_redirect_settings', array( 'stats' => false ) );
+		update_option( 'wpfair_redirect_settings', array( 'stats' => false ) );
 		$id = Redirect_Store::insert(
 			array(
 				'source' => '/quiet',

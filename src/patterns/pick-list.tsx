@@ -1,5 +1,5 @@
 /**
- * Pick list (backport from Fair Redirect, #141): one search field with one compact list for choosing a
+ * Pick list (backport from wpfair Redirect, #141): one search field with one compact list for choosing a
  * post or page as a target. Without a search it lists the caller's suggestions (each with an optional
  * badge, such as "92 % similar"); typing searches all posts and pages. Not one button per suggestion.
  */
@@ -137,7 +137,7 @@ export function PickList( {
 
 	let empty = '';
 	if ( searching && ! pending && ! error && ! results.length ) {
-		empty = __( 'No post or page matches the search.', 'fair-redirect' );
+		empty = __( 'No post or page matches the search.', 'wpfair-redirect' );
 	} else if ( ! searching && suggestions?.length === 0 && noSuggestions ) {
 		empty = noSuggestions;
 	}
@@ -145,7 +145,7 @@ export function PickList( {
 	return (
 		<div className="fair-pick-field">
 			<InputControl
-				label={ __( 'Search posts and pages', 'fair-redirect' ) }
+				label={ __( 'Search posts and pages', 'wpfair-redirect' ) }
 				description={ description }
 				value={ search }
 				onValueChange={ setSearch }
@@ -156,7 +156,7 @@ export function PickList( {
 					<ErrorNotice
 						title={ __(
 							'Posts and pages could not be searched.',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
 						message={ error }
 						onRetry={ retry }
@@ -172,7 +172,7 @@ export function PickList( {
 								'%d post or page found.',
 								'%d posts and pages found.',
 								results.length,
-								'fair-redirect'
+								'wpfair-redirect'
 							),
 							results.length
 						) }
@@ -199,7 +199,7 @@ export function PickList( {
 										{ item.title ||
 											__(
 												'(no title)',
-												'fair-redirect'
+												'wpfair-redirect'
 											) }
 									</span>
 									<span className="fair-pick__url fair-code">

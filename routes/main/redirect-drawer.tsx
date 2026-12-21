@@ -127,7 +127,7 @@ export function RedirectDrawer( {
 			setFix( targetFix( e ) );
 			setMissing(
 				( e as { code?: string } )?.code ===
-					'fair_redirect_target_not_found'
+					'wpfair_redirect_target_not_found'
 					? { target: to, postId: id }
 					: null
 			);
@@ -151,10 +151,10 @@ export function RedirectDrawer( {
 				<Drawer.Header>
 					<Drawer.Title>
 						{ urls.length === 1
-							? __( 'Redirect this URL', 'fair-redirect' )
+							? __( 'Redirect this URL', 'wpfair-redirect' )
 							: sprintf(
 									/* translators: %d: number of URLs */
-									__( 'Redirect %d URLs', 'fair-redirect' ),
+									__( 'Redirect %d URLs', 'wpfair-redirect' ),
 									urls.length
 								) }
 					</Drawer.Title>
@@ -184,7 +184,7 @@ export function RedirectDrawer( {
 											>
 												{ __(
 													'Create anyway',
-													'fair-redirect'
+													'wpfair-redirect'
 												) }
 											</Notice.ActionButton>
 										</Notice.Actions>
@@ -210,7 +210,7 @@ export function RedirectDrawer( {
 											>
 												{ __(
 													'Add https://',
-													'fair-redirect'
+													'wpfair-redirect'
 												) }
 											</Notice.ActionButton>
 										</Notice.Actions>
@@ -228,7 +228,7 @@ export function RedirectDrawer( {
 								<Text variant="body-sm" className="fair-muted">
 									{ sprintf(
 										/* translators: %d: number of further URLs */
-										__( 'and %d more', 'fair-redirect' ),
+										__( 'and %d more', 'wpfair-redirect' ),
 										urls.length - 5
 									) }
 								</Text>
@@ -254,7 +254,7 @@ export function RedirectDrawer( {
 												/* translators: %d: how closely the URLs match, in percent; use the percent format of your language */
 												__(
 													'%d%% similar',
-													'fair-redirect'
+													'wpfair-redirect'
 												),
 												item.score
 											) }
@@ -266,7 +266,7 @@ export function RedirectDrawer( {
 								single
 									? __(
 											'No post has a similar URL. Search for one or enter a target URL.',
-											'fair-redirect'
+											'wpfair-redirect'
 										)
 									: undefined
 							}
@@ -274,7 +274,7 @@ export function RedirectDrawer( {
 								single
 									? __(
 											'Without a search, posts with a similar URL are listed.',
-											'fair-redirect'
+											'wpfair-redirect'
 										)
 									: undefined
 							}
@@ -289,11 +289,11 @@ export function RedirectDrawer( {
 								<InputControl
 									label={ __(
 										'Target URL',
-										'fair-redirect'
+										'wpfair-redirect'
 									) }
 									placeholder={
 										/* translators: example path in an empty field; translate the words, keep the slash and the hyphens */
-										__( '/new-page', 'fair-redirect' )
+										__( '/new-page', 'wpfair-redirect' )
 									}
 									value={ target }
 									onValueChange={ ( value ) => {
@@ -306,7 +306,10 @@ export function RedirectDrawer( {
 									loading={ saving }
 									disabled={ saving || ! target.trim() }
 								>
-									{ __( 'Create redirect', 'fair-redirect' ) }
+									{ __(
+										'Create redirect',
+										'wpfair-redirect'
+									) }
 								</Button>
 							</Stack>
 						</form>

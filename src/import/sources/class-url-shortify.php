@@ -4,12 +4,12 @@
  * `kc_us_links_groups`, settings in the option `kc_us_settings`. See docs/IMPORT-SOURCES.md, section
  * url-shortify.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
+use Wpfair\Redirect\Import\Source;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -36,7 +36,7 @@ class Url_Shortify extends Source {
 	 * What is not imported.
 	 */
 	public function notes(): string {
-		return __( 'Click logs are not imported; the counters of the imported links start at 0.', 'fair-redirect' );
+		return __( 'Click logs are not imported; the counters of the imported links start at 0.', 'wpfair-redirect' );
 	}
 
 	/**
@@ -82,7 +82,7 @@ class Url_Shortify extends Source {
 	public function map( array $row, bool $case_sensitive = false ): array {
 		$source = '/' . trim( $this->text( $row['slug'] ?? '' ), '/' );
 		if ( '' !== (string) ( $row['password'] ?? '' ) ) {
-			return $this->skip( $source, __( 'This link is protected by a password, which Fair Redirect does not support. Remove the password in URL Shortify and import again, or create the link by hand.', 'fair-redirect' ) );
+			return $this->skip( $source, __( 'This link is protected by a password, which wpfair Redirect does not support. Remove the password in URL Shortify and import again, or create the link by hand.', 'wpfair-redirect' ) );
 		}
 		$type = trim( (string) ( $row['redirect_type'] ?? '' ) );
 		return array(

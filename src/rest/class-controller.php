@@ -2,13 +2,13 @@
 /**
  * Base of the plugin's REST controllers: namespace and the capability check every route shares.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Rest;
+namespace Wpfair\Redirect\Rest;
 
-use Fair\Redirect\Health;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Health;
+use Wpfair\Redirect\Redirect_Store;
 use WP_Error;
 use WP_REST_Controller;
 use WP_REST_Request;
@@ -16,7 +16,7 @@ use WP_REST_Request;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Shared parts of the controllers under `fair-redirect/v1`.
+ * Shared parts of the controllers under `wpfair-redirect/v1`.
  */
 abstract class Controller extends WP_REST_Controller {
 
@@ -24,7 +24,7 @@ abstract class Controller extends WP_REST_Controller {
 	 * Sets the namespace.
 	 */
 	public function __construct() {
-		$this->namespace = 'fair-redirect/v1';
+		$this->namespace = 'wpfair-redirect/v1';
 	}
 
 	/**
@@ -33,12 +33,12 @@ abstract class Controller extends WP_REST_Controller {
 	 * @return true|WP_Error
 	 */
 	public function permissions_check() {
-		if ( current_user_can( 'fair_redirect_manage' ) ) {
+		if ( current_user_can( 'wpfair_redirect_manage' ) ) {
 			return true;
 		}
 		return new WP_Error(
 			'rest_forbidden',
-			__( 'You are not allowed to manage redirects.', 'fair-redirect' ),
+			__( 'You are not allowed to manage redirects.', 'wpfair-redirect' ),
 			array( 'status' => rest_authorization_required_code() )
 		);
 	}
@@ -50,7 +50,7 @@ abstract class Controller extends WP_REST_Controller {
 	 */
 	protected function ids_arg(): array {
 		return array(
-			'description' => __( 'IDs of the rows to change.', 'fair-redirect' ),
+			'description' => __( 'IDs of the rows to change.', 'wpfair-redirect' ),
 			'type'        => 'array',
 			'items'       => array(
 				'type'    => 'integer',
@@ -69,7 +69,7 @@ abstract class Controller extends WP_REST_Controller {
 	 */
 	protected function anyway_arg(): array {
 		return array(
-			'description' => __( 'Create the redirects even when the target is a path of this site that does not exist.', 'fair-redirect' ),
+			'description' => __( 'Create the redirects even when the target is a path of this site that does not exist.', 'wpfair-redirect' ),
 			'type'        => 'boolean',
 			'default'     => false,
 		);
@@ -89,10 +89,10 @@ abstract class Controller extends WP_REST_Controller {
 		}
 		$path = Health::missing_path( Redirect_Store::clean_target( $target ) );
 		return '' === $path ? null : new WP_Error(
-			'fair_redirect_target_not_found',
+			'wpfair_redirect_target_not_found',
 			sprintf(
 				/* translators: %s: path of this site, such as /new-page */
-				__( '%s does not exist on this site, so visitors would land on an error page. Pick a post or page in the list, or create the redirect anyway.', 'fair-redirect' ),
+				__( '%s does not exist on this site, so visitors would land on an error page. Pick a post or page in the list, or create the redirect anyway.', 'wpfair-redirect' ),
 				$path
 			),
 			array( 'status' => 409 )

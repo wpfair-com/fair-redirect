@@ -3,10 +3,10 @@
  * 404 logging (#12) and suggestions (#13): which 404s are logged, the daily cleanup, the privacy text,
  * marking entries fixed when a redirect covers them, and the likely target for a 404 URL.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect;
+namespace Wpfair\Redirect;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,9 +25,9 @@ class Error_Log {
 	 * Registers the hooks.
 	 */
 	public static function init(): void {
-		add_action( 'fair_redirect_404', array( self::class, 'log' ), 10, 2 );
-		add_action( 'fair_redirect_created', array( self::class, 'resolve' ), 10, 2 );
-		add_action( 'fair_redirect_daily', array( self::class, 'cleanup' ) );
+		add_action( 'wpfair_redirect_404', array( self::class, 'log' ), 10, 2 );
+		add_action( 'wpfair_redirect_created', array( self::class, 'resolve' ), 10, 2 );
+		add_action( 'wpfair_redirect_daily', array( self::class, 'cleanup' ) );
 		add_action( 'admin_init', array( self::class, 'privacy' ) );
 	}
 
@@ -38,7 +38,7 @@ class Error_Log {
 	 * @param array<string,mixed> $context Request context.
 	 */
 	public static function log( string $uri, array $context ): void {
-		$settings = fair_redirect_get_settings();
+		$settings = wpfair_redirect_get_settings();
 		if ( ! $settings['log_404'] ) {
 			return;
 		}
@@ -141,7 +141,7 @@ class Error_Log {
 	 * Daily cleanup of the log and the statistics.
 	 */
 	public static function cleanup(): void {
-		$settings = fair_redirect_get_settings();
+		$settings = wpfair_redirect_get_settings();
 		Error_Store::cleanup( (int) $settings['log_days'], (int) $settings['log_max'] );
 		Stats::cleanup();
 	}
@@ -154,10 +154,10 @@ class Error_Log {
 			return;
 		}
 		wp_add_privacy_policy_content(
-			__( 'Fair Redirect', 'fair-redirect' ),
+			__( 'wpfair Redirect', 'wpfair-redirect' ),
 			wp_kses_post(
-				'<p>' . __( 'When a page of this site is not found, the plugin stores the requested address, the time and how often it was requested. Depending on the settings it also stores the page the visitor came from and the browser name. It does not store IP addresses and sets no cookies.', 'fair-redirect' ) . '</p>'
-				. '<p>' . __( 'When a visitor is redirected, the plugin counts the redirect per day and the address of the page the visitor came from, without its query string. Nothing that identifies a visitor is stored.', 'fair-redirect' ) . '</p>'
+				'<p>' . __( 'When a page of this site is not found, the plugin stores the requested address, the time and how often it was requested. Depending on the settings it also stores the page the visitor came from and the browser name. It does not store IP addresses and sets no cookies.', 'wpfair-redirect' ) . '</p>'
+				. '<p>' . __( 'When a visitor is redirected, the plugin counts the redirect per day and the address of the page the visitor came from, without its query string. Nothing that identifies a visitor is stored.', 'wpfair-redirect' ) . '</p>'
 			)
 		);
 	}

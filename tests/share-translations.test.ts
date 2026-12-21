@@ -21,7 +21,7 @@ function bridge( core: Data, own?: Data ) {
 	// wp-i18n calls setLocaleData for "default" even without a language pack, which adds the English plural rule.
 	i18n.setLocaleData( core );
 	if ( own ) {
-		i18n.setLocaleData( own, 'fair-redirect' );
+		i18n.setLocaleData( own, 'wpfair-redirect' );
 	}
 	( globalThis as { window?: unknown } ).window = { wp: { i18n } };
 	new Function( source )();

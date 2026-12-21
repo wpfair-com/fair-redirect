@@ -5,12 +5,12 @@
  * archives and the homepage (option `autodescription-site-settings`). Always 301. See
  * docs/IMPORT-SOURCES.md, section autodescription (The SEO Framework).
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
+use Wpfair\Redirect\Import\Source;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -45,7 +45,7 @@ class The_Seo_Framework extends Source {
 	 * What users should know.
 	 */
 	public function notes(): string {
-		return __( 'Each redirect starts at the current address of its post, term or archive. Redirects of unpublished posts are imported turned off.', 'fair-redirect' );
+		return __( 'Each redirect starts at the current address of its post, term or archive. Redirects of unpublished posts are imported turned off.', 'wpfair-redirect' );
 	}
 
 	/**
@@ -98,7 +98,7 @@ class The_Seo_Framework extends Source {
 		$items    = array();
 		$home     = $this->text( $settings['homepage_redirect'] ?? '' );
 		if ( '' !== $home ) {
-			$items[] = array( 'note' => __( 'Homepage', 'fair-redirect' ) ) + $this->own_address( home_url( '/' ), $home, 301 );
+			$items[] = array( 'note' => __( 'Homepage', 'wpfair-redirect' ) ) + $this->own_address( home_url( '/' ), $home, 301 );
 		}
 		foreach ( (array) ( $settings['pta'] ?? array() ) as $type => $meta ) {
 			$target = $this->text( is_array( $meta ) ? ( $meta['redirect'] ?? '' ) : '' );
@@ -107,13 +107,13 @@ class The_Seo_Framework extends Source {
 			}
 			$link = get_post_type_archive_link( (string) $type );
 			if ( ! $link ) {
-				$items[] = $this->skip( (string) $type, __( 'This post type is not registered or has no archive. Activate the plugin that adds it and import again.', 'fair-redirect' ) );
+				$items[] = $this->skip( (string) $type, __( 'This post type is not registered or has no archive. Activate the plugin that adds it and import again.', 'wpfair-redirect' ) );
 				continue;
 			}
 			$items[] = array(
 				'note' => sprintf(
 					/* translators: %s: post type name */
-					__( 'Archive of the post type %s', 'fair-redirect' ),
+					__( 'Archive of the post type %s', 'wpfair-redirect' ),
 					$type
 				),
 			) + $this->own_address( $link, $target, 301 );
@@ -170,13 +170,13 @@ class The_Seo_Framework extends Source {
 			}
 			$user = get_userdata( $object );
 			if ( ! $user ) {
-				$items[] = $this->skip( '?author=' . $object, __( 'The author of this redirect was deleted, so the redirect never ran.', 'fair-redirect' ) );
+				$items[] = $this->skip( '?author=' . $object, __( 'The author of this redirect was deleted, so the redirect never ran.', 'wpfair-redirect' ) );
 				continue;
 			}
 			$items[] = array(
 				'note' => sprintf(
 					/* translators: %s: display name of the author */
-					__( 'Author archive of %s', 'fair-redirect' ),
+					__( 'Author archive of %s', 'wpfair-redirect' ),
 					$user->display_name
 				),
 			) + $this->own_address( get_author_posts_url( $object ), $target, 301 );

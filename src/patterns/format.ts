@@ -25,7 +25,7 @@ export const errorMessage = ( error: unknown ): string => {
 	return (
 		( field as string | undefined ) ||
 		message ||
-		__( 'The server did not answer.', 'fair-redirect' )
+		__( 'The server did not answer.', 'wpfair-redirect' )
 	);
 };
 

@@ -4,14 +4,14 @@
  * permalinks in post meta `_ss_old_permalink`, 404 log in `slim_seo_404`. See docs/IMPORT-SOURCES.md,
  * section slim-seo.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
-use Fair\Redirect\Path;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Import\Source;
+use Wpfair\Redirect\Path;
+use Wpfair\Redirect\Redirect_Store;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -78,7 +78,7 @@ class Slim_Seo extends Source {
 	 */
 	public function map( $row, bool $strict = false, int $position = 0 ): array {
 		if ( ! is_array( $row ) ) {
-			return $this->skip( '', __( 'This entry could not be read. Create the redirect by hand.', 'fair-redirect' ) );
+			return $this->skip( '', __( 'This entry could not be read. Create the redirect by hand.', 'wpfair-redirect' ) );
 		}
 		$from = $this->text( $row['from'] ?? '' );
 		$code = (int) ( $row['type'] ?? 301 );
@@ -87,7 +87,7 @@ class Slim_Seo extends Source {
 				$from,
 				sprintf(
 					/* translators: %d: HTTP status code */
-					__( 'Status code %d is not supported. Create the redirect by hand with another code.', 'fair-redirect' ),
+					__( 'Status code %d is not supported. Create the redirect by hand with another code.', 'wpfair-redirect' ),
 					$code
 				)
 			);
@@ -122,7 +122,7 @@ class Slim_Seo extends Source {
 			// Slim SEO wraps the pattern as /…/i and matches the URL without its leading slash.
 			$regex = (string) preg_replace( '#^\^(?!/)#', '^/', $from );
 			if ( ! $this->regex_ok( $regex ) ) {
-				return $this->skip( $from, __( 'This regular expression does not work in Fair Redirect. Rewrite it and create the redirect by hand.', 'fair-redirect' ) );
+				return $this->skip( $from, __( 'This regular expression does not work in wpfair Redirect. Rewrite it and create the redirect by hand.', 'wpfair-redirect' ) );
 			}
 			return array(
 				'source'      => $regex,

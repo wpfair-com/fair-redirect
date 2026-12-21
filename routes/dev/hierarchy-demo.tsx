@@ -10,7 +10,7 @@ const GROUPS: HierarchyGroup[] = [ 'A', 'B' ].map( ( letter, g ) => ( {
 	id: letter,
 	label: sprintf(
 		/* translators: %s: group letter */
-		__( 'Group %s', 'fair-redirect' ),
+		__( 'Group %s', 'wpfair-redirect' ),
 		letter
 	),
 	items: Array.from( { length: 3 }, ( _, i ) => {
@@ -19,7 +19,7 @@ const GROUPS: HierarchyGroup[] = [ 'A', 'B' ].map( ( letter, g ) => ( {
 			id: String( n ),
 			label: sprintf(
 				/* translators: %d: item number */
-				__( 'Item %d', 'fair-redirect' ),
+				__( 'Item %d', 'wpfair-redirect' ),
 				n
 			),
 		};
@@ -35,7 +35,7 @@ export function HierarchyDemo() {
 			title="HierarchyList"
 			description={ __(
 				'Two levels sorted by dragging or with the arrow buttons; every move is announced and can be undone.',
-				'fair-redirect'
+				'wpfair-redirect'
 			) }
 		>
 			<HierarchyList
@@ -50,16 +50,19 @@ export function HierarchyDemo() {
 					const before = groups;
 					setGroups( next );
 					// One notice id: a new move replaces the previous snackbar, so only the latest Undo can run.
-					createSuccessNotice( __( 'Item moved.', 'fair-redirect' ), {
-						id: 'fair-hierarchy-move',
-						type: 'snackbar',
-						actions: [
-							{
-								label: __( 'Undo', 'fair-redirect' ),
-								onClick: () => setGroups( before ),
-							},
-						],
-					} );
+					createSuccessNotice(
+						__( 'Item moved.', 'wpfair-redirect' ),
+						{
+							id: 'fair-hierarchy-move',
+							type: 'snackbar',
+							actions: [
+								{
+									label: __( 'Undo', 'wpfair-redirect' ),
+									onClick: () => setGroups( before ),
+								},
+							],
+						}
+					);
 				} }
 			/>
 		</Panel>

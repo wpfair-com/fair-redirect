@@ -8,10 +8,10 @@
  * Trashing or deleting published content leaves a notice with one action each: redirect the URL, or
  * answer 410 Gone. Its old URLs then answer 404 too, not a redirect to the hidden post.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect;
+namespace Wpfair\Redirect;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -67,8 +67,8 @@ class Auto_Redirects {
 		add_action( 'before_delete_post', array( self::class, 'removed_post' ) );
 		add_filter( 'old_slug_redirect_post_id', array( self::class, 'old_slug_target' ) );
 		add_action( 'admin_notices', array( self::class, 'notices' ) );
-		add_action( 'admin_post_fair_redirect_gone', array( self::class, 'mark_gone' ) );
-		add_action( 'admin_post_fair_redirect_undo', array( self::class, 'undo' ) );
+		add_action( 'admin_post_wpfair_redirect_gone', array( self::class, 'mark_gone' ) );
+		add_action( 'admin_post_wpfair_redirect_undo', array( self::class, 'undo' ) );
 		add_action( 'enqueue_block_editor_assets', array( self::class, 'editor_script' ) );
 		add_action( 'rest_api_init', array( self::class, 'routes' ) );
 	}
@@ -100,7 +100,7 @@ class Auto_Redirects {
 	 */
 	public static function before_post( int $post_id ): void {
 		$post = get_post( $post_id );
-		if ( ! fair_redirect_get_settings()['auto_posts'] || ! $post || 'publish' !== $post->post_status || ! self::watched( $post->post_type ) || wp_is_post_revision( $post ) ) {
+		if ( ! wpfair_redirect_get_settings()['auto_posts'] || ! $post || 'publish' !== $post->post_status || ! self::watched( $post->post_type ) || wp_is_post_revision( $post ) ) {
 			return;
 		}
 		self::$old_posts[ $post->ID ] = self::path( (string) get_permalink( $post ) );
@@ -237,7 +237,7 @@ class Auto_Redirects {
 	 */
 	public static function before_term( int $term_id, string $taxonomy ): void {
 		$object = get_taxonomy( $taxonomy );
-		if ( ! fair_redirect_get_settings()['auto_terms'] || ! $object || ! $object->public ) {
+		if ( ! wpfair_redirect_get_settings()['auto_terms'] || ! $object || ! $object->public ) {
 			return;
 		}
 		$link = get_term_link( $term_id, $taxonomy );
@@ -393,7 +393,7 @@ class Auto_Redirects {
 	 */
 	public static function removed_post( int $post_id ): void {
 		$post = get_post( $post_id );
-		if ( ! fair_redirect_get_settings()['trash_notice'] || ! $post || 'publish' !== $post->post_status || ! self::watched( $post->post_type ) || ! current_user_can( 'fair_redirect_manage' ) ) {
+		if ( ! wpfair_redirect_get_settings()['trash_notice'] || ! $post || 'publish' !== $post->post_status || ! self::watched( $post->post_type ) || ! current_user_can( 'wpfair_redirect_manage' ) ) {
 			return;
 		}
 		self::remember_notice(
@@ -412,12 +412,12 @@ class Auto_Redirects {
 	 */
 	private static function remember_notice( array $notice ): void {
 		$user = get_current_user_id();
-		if ( ! $user || ! user_can( $user, 'fair_redirect_manage' ) ) {
+		if ( ! $user || ! user_can( $user, 'wpfair_redirect_manage' ) ) {
 			return;
 		}
-		$notices   = (array) get_transient( "fair_redirect_notices_$user" );
+		$notices   = (array) get_transient( "wpfair_redirect_notices_$user" );
 		$notices[] = $notice;
-		set_transient( "fair_redirect_notices_$user", array_slice( array_filter( $notices ), -5 ), HOUR_IN_SECONDS );
+		set_transient( "wpfair_redirect_notices_$user", array_slice( array_filter( $notices ), -5 ), HOUR_IN_SECONDS );
 	}
 
 	/**
@@ -427,8 +427,8 @@ class Auto_Redirects {
 	 */
 	public static function take_notices(): array {
 		$user    = get_current_user_id();
-		$notices = array_values( array_filter( (array) get_transient( "fair_redirect_notices_$user" ) ) );
-		delete_transient( "fair_redirect_notices_$user" );
+		$notices = array_values( array_filter( (array) get_transient( "wpfair_redirect_notices_$user" ) ) );
+		delete_transient( "wpfair_redirect_notices_$user" );
 		return $notices;
 	}
 
@@ -445,12 +445,12 @@ class Auto_Redirects {
 				// Both URLs, so the user sees what happened (#109); pages below a renamed page move along.
 				$message = 1 === $count ? sprintf(
 					/* translators: 1: old path, 2: new path */
-					__( '%1$s now redirects to %2$s.', 'fair-redirect' ),
+					__( '%1$s now redirects to %2$s.', 'wpfair-redirect' ),
 					$notice['from'],
 					$notice['to']
 				) : sprintf(
 					/* translators: 1: old path, 2: new path, 3: number of pages below it */
-					_n( '%1$s now redirects to %2$s, and %3$d page below it too.', '%1$s now redirects to %2$s, and %3$d pages below it too.', $count - 1, 'fair-redirect' ),
+					_n( '%1$s now redirects to %2$s, and %3$d page below it too.', '%1$s now redirects to %2$s, and %3$d pages below it too.', $count - 1, 'wpfair-redirect' ),
 					$notice['from'],
 					$notice['to'],
 					$count - 1
@@ -459,7 +459,7 @@ class Auto_Redirects {
 				// A notice stored before the URLs were kept.
 				$message = sprintf(
 					/* translators: %d: number of redirects */
-					_n( 'The URL changed, so Fair Redirect created %d redirect from the old URL.', 'The URL changed, so Fair Redirect created %d redirects from the old URLs.', $count, 'fair-redirect' ),
+					_n( 'The URL changed, so wpfair Redirect created %d redirect from the old URL.', 'The URL changed, so wpfair Redirect created %d redirects from the old URLs.', $count, 'wpfair-redirect' ),
 					$count
 				);
 			}
@@ -468,14 +468,14 @@ class Auto_Redirects {
 				'actions' => array(
 					array(
 						// Not "Undo": the URL stays changed, only the redirect goes.
-						'label' => _n( 'Remove redirect', 'Remove redirects', $count, 'fair-redirect' ),
+						'label' => _n( 'Remove redirect', 'Remove redirects', $count, 'wpfair-redirect' ),
 						// add_query_arg(), not wp_nonce_url(): its &amp; breaks the link in the block editor.
 						'url'   => add_query_arg(
 							array(
-								'action'   => 'fair_redirect_undo',
+								'action'   => 'wpfair_redirect_undo',
 								'ids'      => implode( ',', array_map( 'intval', (array) ( $notice['ids'] ?? array() ) ) ),
 								'slugs'    => array_map( 'rawurlencode', (array) ( $notice['slugs'] ?? array() ) ),
-								'_wpnonce' => wp_create_nonce( 'fair_redirect_undo' ),
+								'_wpnonce' => wp_create_nonce( 'wpfair_redirect_undo' ),
 							),
 							admin_url( 'admin-post.php' )
 						),
@@ -490,10 +490,10 @@ class Auto_Redirects {
 				'message' => sprintf(
 					/* translators: 1: number of pages, 2: old path of their parent, 3: maximum number of redirects, 4: old path ending in a wildcard, 5: new path ending in a wildcard */
 					_n(
-						'%1$d page below %2$s got no redirect, because Fair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for it.',
-						'%1$d pages below %2$s got no redirect, because Fair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for them.',
+						'%1$d page below %2$s got no redirect, because wpfair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for it.',
+						'%1$d pages below %2$s got no redirect, because wpfair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for them.',
 						(int) $notice['count'],
-						'fair-redirect'
+						'wpfair-redirect'
 					),
 					(int) $notice['count'],
 					$notice['from'],
@@ -503,8 +503,8 @@ class Auto_Redirects {
 				),
 				'actions' => array(
 					array(
-						'label' => __( 'Create redirect', 'fair-redirect' ),
-						'url'   => admin_url( 'admin.php?page=fair-redirect-wp-admin&tab=redirects&source=' . rawurlencode( $from ) . '&target=' . rawurlencode( $to ) ),
+						'label' => __( 'Create redirect', 'wpfair-redirect' ),
+						'url'   => admin_url( 'admin.php?page=wpfair-redirect-wp-admin&tab=redirects&source=' . rawurlencode( $from ) . '&target=' . rawurlencode( $to ) ),
 					),
 				),
 			);
@@ -513,7 +513,7 @@ class Auto_Redirects {
 			return array(
 				'message' => sprintf(
 					/* translators: 1: old path, 2: path WordPress sends it to */
-					__( 'The redirect is removed, but WordPress itself still sends %1$s to %2$s: for a missing URL it guesses a page with a similar one.', 'fair-redirect' ),
+					__( 'The redirect is removed, but WordPress itself still sends %1$s to %2$s: for a missing URL it guesses a page with a similar one.', 'wpfair-redirect' ),
 					$notice['path'],
 					$notice['to']
 				),
@@ -523,14 +523,14 @@ class Auto_Redirects {
 		return array(
 			'message' => sprintf(
 				/* translators: 1: post title, 2: path */
-				__( '"%1$s" is no longer published, so %2$s will end in a 404 error.', 'fair-redirect' ),
+				__( '"%1$s" is no longer published, so %2$s will end in a 404 error.', 'wpfair-redirect' ),
 				$notice['title'],
 				$notice['path']
 			),
 			'actions' => array(
 				array(
-					'label' => __( 'Create redirect', 'fair-redirect' ),
-					'url'   => admin_url( 'admin.php?page=fair-redirect-wp-admin&tab=redirects&source=' . rawurlencode( $notice['path'] ) ),
+					'label' => __( 'Create redirect', 'wpfair-redirect' ),
+					'url'   => admin_url( 'admin.php?page=wpfair-redirect-wp-admin&tab=redirects&source=' . rawurlencode( $notice['path'] ) ),
 				),
 				self::gone_action( (string) $notice['path'] ),
 			),
@@ -545,12 +545,12 @@ class Auto_Redirects {
 	 */
 	private static function gone_action( string $path ): array {
 		return array(
-			'label' => __( 'Mark as gone (410)', 'fair-redirect' ),
+			'label' => __( 'Mark as gone (410)', 'wpfair-redirect' ),
 			'url'   => add_query_arg(
 				array(
-					'action'   => 'fair_redirect_gone',
+					'action'   => 'wpfair_redirect_gone',
 					'path'     => rawurlencode( $path ),
-					'_wpnonce' => wp_create_nonce( 'fair_redirect_gone' ),
+					'_wpnonce' => wp_create_nonce( 'wpfair_redirect_gone' ),
 				),
 				admin_url( 'admin-post.php' )
 			),
@@ -562,7 +562,7 @@ class Auto_Redirects {
 	 */
 	public static function notices(): void {
 		$screen = get_current_screen();
-		if ( ! current_user_can( 'fair_redirect_manage' ) || ( $screen && $screen->is_block_editor() ) ) {
+		if ( ! current_user_can( 'wpfair_redirect_manage' ) || ( $screen && $screen->is_block_editor() ) ) {
 			return;
 		}
 		foreach ( self::take_notices() as $notice ) {
@@ -582,9 +582,9 @@ class Auto_Redirects {
 	 * Undo from the notice: deletes the automatic redirects of one change.
 	 */
 	public static function undo(): void {
-		check_admin_referer( 'fair_redirect_undo' );
-		if ( ! current_user_can( 'fair_redirect_manage' ) ) {
-			wp_die( esc_html__( 'You are not allowed to manage redirects.', 'fair-redirect' ), 403 );
+		check_admin_referer( 'wpfair_redirect_undo' );
+		if ( ! current_user_can( 'wpfair_redirect_manage' ) ) {
+			wp_die( esc_html__( 'You are not allowed to manage redirects.', 'wpfair-redirect' ), 403 );
 		}
 		$ids = isset( $_GET['ids'] ) ? array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $_GET['ids'] ) ) ) ) : array();
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated by slugs().
@@ -705,9 +705,9 @@ class Auto_Redirects {
 	 * "Mark as gone" from the notice: a 410 for the path.
 	 */
 	public static function mark_gone(): void {
-		check_admin_referer( 'fair_redirect_gone' );
-		if ( ! current_user_can( 'fair_redirect_manage' ) ) {
-			wp_die( esc_html__( 'You are not allowed to manage redirects.', 'fair-redirect' ), 403 );
+		check_admin_referer( 'wpfair_redirect_gone' );
+		if ( ! current_user_can( 'wpfair_redirect_manage' ) ) {
+			wp_die( esc_html__( 'You are not allowed to manage redirects.', 'wpfair-redirect' ), 403 );
 		}
 		$path = isset( $_GET['path'] ) ? sanitize_text_field( wp_unslash( $_GET['path'] ) ) : '';
 		Redirect_Store::insert(
@@ -726,12 +726,12 @@ class Auto_Redirects {
 	 */
 	public static function routes(): void {
 		register_rest_route(
-			'fair-redirect/v1',
+			'wpfair-redirect/v1',
 			'/notices',
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,
 				'callback'            => static fn() => rest_ensure_response( array_map( array( self::class, 'describe' ), self::take_notices() ) ),
-				'permission_callback' => static fn() => current_user_can( 'fair_redirect_manage' ),
+				'permission_callback' => static fn() => current_user_can( 'wpfair_redirect_manage' ),
 			)
 		);
 	}
@@ -740,14 +740,14 @@ class Auto_Redirects {
 	 * Script that shows the notices in the block editor after a save.
 	 */
 	public static function editor_script(): void {
-		if ( ! current_user_can( 'fair_redirect_manage' ) ) {
+		if ( ! current_user_can( 'wpfair_redirect_manage' ) ) {
 			return;
 		}
 		wp_enqueue_script(
-			'fair-redirect-editor',
-			plugins_url( 'assets/editor.js', FAIR_REDIRECT_FILE ),
+			'wpfair-redirect-editor',
+			plugins_url( 'assets/editor.js', WPFAIR_REDIRECT_FILE ),
 			array( 'wp-api-fetch', 'wp-data', 'wp-notices', 'wp-editor' ),
-			(string) filemtime( dirname( FAIR_REDIRECT_FILE ) . '/assets/editor.js' ),
+			(string) filemtime( dirname( WPFAIR_REDIRECT_FILE ) . '/assets/editor.js' ),
 			true
 		);
 	}

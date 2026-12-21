@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name:       Fair Redirect – 404 Errors, Broken Link Checker, URL Shortener
- * Plugin URI:        https://wpfair.com/plugins/fair-redirect/
+ * Plugin Name:       wpfair Redirect – 404 Errors, Broken Link Checker, URL Shortener
+ * Plugin URI:        https://wpfair.com/plugins/wpfair-redirect/
  * Description:       Redirects old URLs to new ones, logs 404 errors, finds broken links and makes short links with click statistics. Imports the redirects of other plugins.
  * Version:           0.1.2
  * Requires at least: 7.0
@@ -10,15 +10,15 @@
  * Author URI:        https://wpfair.com
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       fair-redirect
+ * Text Domain:       wpfair-redirect
  * Domain Path:       /languages
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FAIR_REDIRECT_FILE', __FILE__ );
+define( 'WPFAIR_REDIRECT_FILE', __FILE__ );
 
 // The redirect engine needs no build: redirects keep working while the admin page is not built.
 require_once __DIR__ . '/src/settings.php';
@@ -26,16 +26,16 @@ require_once __DIR__ . '/src/schema.php';
 require_once __DIR__ . '/src/plugin.php';
 require_once __DIR__ . '/src/system-info.php';
 
-register_activation_hook( __FILE__, 'fair_redirect_activate' );
-register_deactivation_hook( __FILE__, 'fair_redirect_deactivate' );
+register_activation_hook( __FILE__, 'wpfair_redirect_activate' );
+register_deactivation_hook( __FILE__, 'wpfair_redirect_deactivate' );
 
 // Translations bundled in languages/ (`pnpm i18n`): until WordPress.org has language packs for Fair
 // Redirect. WordPress loads a plugin's translations just in time from wp-content/languages; where it finds
 // none there, this filter points it to the bundled ones (wpfair-com/boilerplate#244). A language pack still
 // wins. Not load_plugin_textdomain(), which Plugin Check reports as discouraged.
-add_filter( 'lang_dir_for_domain', 'fair_redirect_lang_dir', 10, 3 );
-fair_redirect_retry_translations();
-add_action( 'init', 'fair_redirect_retry_translations', 1 );
+add_filter( 'lang_dir_for_domain', 'wpfair_redirect_lang_dir', 10, 3 );
+wpfair_redirect_retry_translations();
+add_action( 'init', 'wpfair_redirect_retry_translations', 1 );
 
 /**
  * Lets WordPress load this plugin's translations again on the next lookup, just in time and in the locale
@@ -46,12 +46,12 @@ add_action( 'init', 'fair_redirect_retry_translations', 1 );
  * go; anything else stays, also a file or object another plugin supplied on purpose. Reloadable, so
  * nothing is marked as unloaded and a language pack still wins.
  */
-function fair_redirect_retry_translations(): void {
-	$loaded = $GLOBALS['l10n']['fair-redirect'] ?? null;
+function wpfair_redirect_retry_translations(): void {
+	$loaded = $GLOBALS['l10n']['wpfair-redirect'] ?? null;
 	$stale  = $loaded instanceof WP_Translations
-		&& ! WP_Translation_Controller::get_instance()->is_textdomain_loaded( 'fair-redirect', determine_locale() );
+		&& ! WP_Translation_Controller::get_instance()->is_textdomain_loaded( 'wpfair-redirect', determine_locale() );
 	if ( $loaded instanceof NOOP_Translations || $stale ) {
-		unload_textdomain( 'fair-redirect', true );
+		unload_textdomain( 'wpfair-redirect', true );
 	}
 }
 
@@ -65,8 +65,8 @@ function fair_redirect_retry_translations(): void {
  * @param string|null  $dir    Folder of the bundled translations; the plugin's languages/ by default.
  * @return string|false
  */
-function fair_redirect_lang_dir( $path, $domain, $locale, $dir = null ) {
-	if ( false !== $path || 'fair-redirect' !== $domain ) {
+function wpfair_redirect_lang_dir( $path, $domain, $locale, $dir = null ) {
+	if ( false !== $path || 'wpfair-redirect' !== $domain ) {
 		return $path;
 	}
 	// Also without a file for the locale, as load_plugin_textdomain() did: WordPress then tries the path and
@@ -85,7 +85,7 @@ if ( ! file_exists( __DIR__ . '/build/build.php' ) ) {
 			wp_admin_notice(
 				sprintf(
 					/* translators: %s: build command */
-					esc_html__( 'Fair Redirect is not built yet. Run %s in the plugin folder.', 'fair-redirect' ),
+					esc_html__( 'wpfair Redirect is not built yet. Run %s in the plugin folder.', 'wpfair-redirect' ),
 					'<code>pnpm install --frozen-lockfile &amp;&amp; pnpm build</code>'
 				),
 				array( 'type' => 'error' )
@@ -98,16 +98,16 @@ require_once __DIR__ . '/build/build.php';
 
 // Script modules use the "default" text domain unless told otherwise: set this plugin's for every route
 // module, after @wordpress/build has registered it on the page's init hook.
-foreach ( require __DIR__ . '/build/routes/registry.php' as $fair_redirect_route ) {
+foreach ( require __DIR__ . '/build/routes/registry.php' as $wpfair_redirect_route ) {
 	add_action(
-		$fair_redirect_route['page'] . '-wp-admin_init',
-		static function () use ( $fair_redirect_route ) {
+		$wpfair_redirect_route['page'] . '-wp-admin_init',
+		static function () use ( $wpfair_redirect_route ) {
 			foreach ( array( 'content', 'route' ) as $part ) {
-				if ( $fair_redirect_route[ "has_$part" ] ) {
-					wp_set_script_module_translations( "fair-redirect/routes/{$fair_redirect_route['name']}/$part", 'fair-redirect', __DIR__ . '/languages' );
+				if ( $wpfair_redirect_route[ "has_$part" ] ) {
+					wp_set_script_module_translations( "wpfair-redirect/routes/{$wpfair_redirect_route['name']}/$part", 'wpfair-redirect', __DIR__ . '/languages' );
 				}
 			}
-			add_action( 'admin_print_footer_scripts', 'fair_redirect_share_translations', 12 );
+			add_action( 'admin_print_footer_scripts', 'wpfair_redirect_share_translations', 12 );
 			// WordPress 7 animates every admin page change (cross-document view transitions). The boot module
 			// that renders this page zooms its stage in and out when only one side has it, which reads as a
 			// glitch next to classic admin pages. Not opting in here keeps page changes to and from this page
@@ -119,7 +119,7 @@ foreach ( require __DIR__ . '/build/routes/registry.php' as $fair_redirect_route
 		20
 	);
 }
-unset( $fair_redirect_route );
+unset( $wpfair_redirect_route );
 
 /**
  * Translates the bundled `@wordpress/*` packages (dataviews, ui, admin-ui) on the plugin's pages (#134).
@@ -130,19 +130,19 @@ unset( $fair_redirect_route );
  * none. It runs after the module translations (priority 11) and before the deferred modules. A classic
  * script by URL, so no file is read: WP_Filesystem() fails on FTP hosts without credentials (#176).
  */
-function fair_redirect_share_translations() {
-	$version = get_file_data( FAIR_REDIRECT_FILE, array( 'Version' => 'Version' ) )['Version'];
+function wpfair_redirect_share_translations() {
+	$version = get_file_data( WPFAIR_REDIRECT_FILE, array( 'Version' => 'Version' ) )['Version'];
 	// Registered like any script (WordPress.org asks for the enqueue APIs), but printed here, synchronous:
 	// the normal footer queue would print it before the module translations it builds on.
-	wp_register_script( 'fair-redirect-share-translations', plugins_url( 'src/share-translations.js', FAIR_REDIRECT_FILE ), array( 'wp-i18n' ), $version, false );
-	wp_print_scripts( 'fair-redirect-share-translations' );
+	wp_register_script( 'wpfair-redirect-share-translations', plugins_url( 'src/share-translations.js', WPFAIR_REDIRECT_FILE ), array( 'wp-i18n' ), $version, false );
+	wp_print_scripts( 'wpfair-redirect-share-translations' );
 }
 
 /**
  * Registers admin menu entries for pages from `wpPlugin.pages` in package.json.
  *
  * @wordpress/build generates the slug `<page-id>-wp-admin` and the callback
- * `fair_redirect_<page_id>_wp_admin_render_page` for each page.
+ * `wpfair_redirect_<page_id>_wp_admin_render_page` for each page.
  *
  * @param string               $menu_title Top-level menu title.
  * @param string               $icon       Dashicon class.
@@ -150,26 +150,26 @@ function fair_redirect_share_translations() {
  * @param array<string,string> $tabs       Tab ID => submenu title for further tabs of the first page.
  * @param array<string,string> $after      Page ID => tab ID: the page's entry comes right after that tab's entry.
  */
-function fair_redirect_register_menu( string $menu_title, string $icon, array $pages, array $tabs = array(), array $after = array() ): void {
+function wpfair_redirect_register_menu( string $menu_title, string $icon, array $pages, array $tabs = array(), array $after = array() ): void {
 	$parent = array_key_first( $pages ) . '-wp-admin';
 	foreach ( $pages as $id => $title ) {
-		$callback = 'fair_redirect_' . str_replace( '-', '_', $id ) . '_wp_admin_render_page';
+		$callback = 'wpfair_redirect_' . str_replace( '-', '_', $id ) . '_wp_admin_render_page';
 		// Page missing from the build (added, not built yet): skip the entry instead of a fatal error.
 		if ( ! function_exists( $callback ) ) {
 			continue;
 		}
 		if ( "$id-wp-admin" === $parent ) {
-			add_menu_page( $menu_title, $menu_title, 'fair_redirect_manage', $parent, $callback, $icon );
+			add_menu_page( $menu_title, $menu_title, 'wpfair_redirect_manage', $parent, $callback, $icon );
 		}
 		// The first entry is the page itself, then its tabs: a page after tab N goes to position N + 1.
 		$position = isset( $after[ $id ] ) ? array_search( $after[ $id ], array_keys( $tabs ), true ) : false;
-		add_submenu_page( $parent, $title, $title, 'fair_redirect_manage', "$id-wp-admin", $callback, false === $position ? null : $position + 2 );
+		add_submenu_page( $parent, $title, $title, 'wpfair_redirect_manage', "$id-wp-admin", $callback, false === $position ? null : $position + 2 );
 		if ( "$id-wp-admin" === $parent ) {
 			// Further tabs open the same page; the app reads `tab` from the URL. The callback only
 			// makes WordPress link the entry to admin.php?page=…, it never runs for this slug.
 			foreach ( $tabs as $tab => $tab_title ) {
 				// The settings live in /wp/v2/settings, which needs manage_options.
-				add_submenu_page( $parent, $tab_title, $tab_title, 'settings' === $tab ? 'manage_options' : 'fair_redirect_manage', "$parent&tab=$tab", $callback );
+				add_submenu_page( $parent, $tab_title, $tab_title, 'settings' === $tab ? 'manage_options' : 'wpfair_redirect_manage', "$parent&tab=$tab", $callback );
 			}
 		}
 	}
@@ -189,10 +189,10 @@ function fair_redirect_register_menu( string $menu_title, string $icon, array $p
 	// Plugins screen: the main page and the settings before "Deactivate", with the titles and capabilities of
 	// their menu entries (design.md). menu_page_url() is empty for a page missing from the build.
 	add_filter(
-		'plugin_action_links_' . plugin_basename( FAIR_REDIRECT_FILE ),
+		'plugin_action_links_' . plugin_basename( WPFAIR_REDIRECT_FILE ),
 		static function ( array $links ) use ( $parent, $pages, $tabs ): array {
 			$url = menu_page_url( $parent, false );
-			if ( '' === $url || ! current_user_can( 'fair_redirect_manage' ) ) {
+			if ( '' === $url || ! current_user_can( 'wpfair_redirect_manage' ) ) {
 				return $links;
 			}
 			$own   = array();
@@ -211,13 +211,13 @@ function fair_redirect_register_menu( string $menu_title, string $icon, array $p
  * @param string $environment Value of wp_get_environment_type().
  * @return array<string,string> Page ID => submenu title.
  */
-function fair_redirect_menu_pages( string $environment ): array {
+function wpfair_redirect_menu_pages( string $environment ): array {
 	$pages = array(
-		'fair-redirect' => __( 'Overview', 'fair-redirect' ),
+		'wpfair-redirect' => __( 'Overview', 'wpfair-redirect' ),
 	);
 	// Tokens, components and patterns of the boilerplate, for local development only (release ZIP: #12).
 	if ( 'local' === $environment ) {
-		$pages['fair-redirect-dev'] = __( 'Development', 'fair-redirect' );
+		$pages['wpfair-redirect-dev'] = __( 'Development', 'wpfair-redirect' );
 	}
 	return $pages;
 }
@@ -225,18 +225,18 @@ function fair_redirect_menu_pages( string $environment ): array {
 add_action(
 	'admin_menu',
 	static function () {
-		fair_redirect_register_menu(
-			__( 'Fair Redirect', 'fair-redirect' ),
+		wpfair_redirect_register_menu(
+			__( 'wpfair Redirect', 'wpfair-redirect' ),
 			'dashicons-randomize',
-			fair_redirect_menu_pages( wp_get_environment_type() ),
+			wpfair_redirect_menu_pages( wp_get_environment_type() ),
 			array(
-				'redirects'    => __( 'Redirects', 'fair-redirect' ),
-				'errors'       => __( '404 errors', 'fair-redirect' ),
-				'broken-links' => __( 'Broken links', 'fair-redirect' ),
-				'links'        => __( 'Short links', 'fair-redirect' ),
-				'statistics'   => __( 'Statistics', 'fair-redirect' ),
-				'tools'        => __( 'Tools', 'fair-redirect' ),
-				'settings'     => __( 'Settings', 'fair-redirect' ),
+				'redirects'    => __( 'Redirects', 'wpfair-redirect' ),
+				'errors'       => __( '404 errors', 'wpfair-redirect' ),
+				'broken-links' => __( 'Broken links', 'wpfair-redirect' ),
+				'links'        => __( 'Short links', 'wpfair-redirect' ),
+				'statistics'   => __( 'Statistics', 'wpfair-redirect' ),
+				'tools'        => __( 'Tools', 'wpfair-redirect' ),
+				'settings'     => __( 'Settings', 'wpfair-redirect' ),
 			)
 		);
 	}

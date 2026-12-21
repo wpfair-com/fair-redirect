@@ -38,19 +38,19 @@ const canRedirect = ( item: BrokenLink ) =>
 	item.redirectable && item.problem === 'broken';
 
 const STATE = [
-	{ value: 'open', label: __( 'Open', 'fair-redirect' ) },
-	{ value: 'ignored', label: __( 'Ignored', 'fair-redirect' ) },
+	{ value: 'open', label: __( 'Open', 'wpfair-redirect' ) },
+	{ value: 'ignored', label: __( 'Ignored', 'wpfair-redirect' ) },
 ];
 
 // Plain words, as the setting "Also check links to other sites" says (#224).
 const PLACE = [
-	{ value: 'internal', label: __( 'This site', 'fair-redirect' ) },
-	{ value: 'external', label: __( 'Other sites', 'fair-redirect' ) },
+	{ value: 'internal', label: __( 'This site', 'wpfair-redirect' ) },
+	{ value: 'external', label: __( 'Other sites', 'wpfair-redirect' ) },
 ];
 
 const PROBLEM = [
-	{ value: 'broken', label: __( 'Broken', 'fair-redirect' ) },
-	{ value: 'redirect', label: __( 'Passes a redirect', 'fair-redirect' ) },
+	{ value: 'broken', label: __( 'Broken', 'wpfair-redirect' ) },
+	{ value: 'redirect', label: __( 'Passes a redirect', 'wpfair-redirect' ) },
 ];
 
 // A click on a row also selects it in DataViews; the links keep their click.
@@ -75,7 +75,7 @@ export const editUrl = ( item: BrokenLink ): string => {
 		return item.found_in.edit_url;
 	}
 	const url = new URL( item.found_in.edit_url, window.location.href );
-	url.searchParams.set( 'fair-redirect-link', item.url );
+	url.searchParams.set( 'wpfair-redirect-link', item.url );
 	return url.toString();
 };
 
@@ -101,23 +101,23 @@ export const answerLabel = ( link: BrokenLink ): string => {
 	if ( link.problem === 'redirect' ) {
 		return sprintf(
 			/* translators: %d: HTTP status code, such as 301 */
-			__( 'Redirects (%d)', 'fair-redirect' ),
+			__( 'Redirects (%d)', 'wpfair-redirect' ),
 			link.status
 		);
 	}
 	switch ( link.status ) {
 		case 1:
-			return __( 'No answer', 'fair-redirect' );
+			return __( 'No answer', 'wpfair-redirect' );
 		case 404:
-			return __( 'Not found (404)', 'fair-redirect' );
+			return __( 'Not found (404)', 'wpfair-redirect' );
 		case 410:
-			return __( 'Gone (410)', 'fair-redirect' );
+			return __( 'Gone (410)', 'wpfair-redirect' );
 		case 451:
-			return __( 'Unavailable (451)', 'fair-redirect' );
+			return __( 'Unavailable (451)', 'wpfair-redirect' );
 		default:
 			return sprintf(
 				/* translators: %d: HTTP status code, such as 500 */
-				__( 'Server error (%d)', 'fair-redirect' ),
+				__( 'Server error (%d)', 'wpfair-redirect' ),
 				link.status
 			);
 	}
@@ -142,7 +142,7 @@ const progress = ( state: LinkScanState ): string => {
 	if ( state.phase === 'check' ) {
 		return sprintf(
 			/* translators: 1: links checked, 2: links left */
-			__( 'Checking links: %1$d done, %2$d left.', 'fair-redirect' ),
+			__( 'Checking links: %1$d done, %2$d left.', 'wpfair-redirect' ),
 			state.checked,
 			state.remaining ?? 0
 		);
@@ -153,7 +153,7 @@ const progress = ( state: LinkScanState ): string => {
 			'Reading the content: %d item read.',
 			'Reading the content: %d items read.',
 			state.scanned,
-			'fair-redirect'
+			'wpfair-redirect'
 		),
 		state.scanned
 	);
@@ -210,7 +210,7 @@ export function BrokenLinks( {
 						'Scan done, %d link checked.',
 						'Scan done, %d links checked.',
 						state.checked,
-						'fair-redirect'
+						'wpfair-redirect'
 					),
 					state.checked
 				),
@@ -266,7 +266,7 @@ export function BrokenLinks( {
 					'%d link checked again.',
 					'%d links checked again.',
 					ids.length,
-					'fair-redirect'
+					'wpfair-redirect'
 				),
 				ids.length
 			),
@@ -276,7 +276,7 @@ export function BrokenLinks( {
 					'%d link ignored.',
 					'%d links ignored.',
 					count,
-					'fair-redirect'
+					'wpfair-redirect'
 				),
 				count
 			),
@@ -286,7 +286,7 @@ export function BrokenLinks( {
 					'%d link marked as open.',
 					'%d links marked as open.',
 					count,
-					'fair-redirect'
+					'wpfair-redirect'
 				),
 				count
 			),
@@ -297,7 +297,7 @@ export function BrokenLinks( {
 				action !== 'recheck' && undo.length
 					? [
 							{
-								label: __( 'Undo', 'fair-redirect' ),
+								label: __( 'Undo', 'wpfair-redirect' ),
 								onClick: async () => {
 									try {
 										await api.linkBatch(
@@ -343,7 +343,7 @@ export function BrokenLinks( {
 					'%d redirect created.',
 					'%d redirects created.',
 					result.changed,
-					'fair-redirect'
+					'wpfair-redirect'
 				),
 				result.changed
 			),
@@ -354,7 +354,7 @@ export function BrokenLinks( {
 				actions: created.length
 					? [
 							{
-								label: __( 'Undo', 'fair-redirect' ),
+								label: __( 'Undo', 'wpfair-redirect' ),
 								onClick: async () => {
 									try {
 										await api.batch( 'delete', created );
@@ -388,7 +388,7 @@ export function BrokenLinks( {
 	const fields: Field< BrokenLink >[] = [
 		{
 			id: 'url',
-			label: __( 'Link', 'fair-redirect' ),
+			label: __( 'Link', 'wpfair-redirect' ),
 			type: 'text',
 			enableHiding: false,
 			enableGlobalSearch: true,
@@ -417,9 +417,12 @@ export function BrokenLinks( {
 								{ ' ' +
 									sprintf(
 										/* translators: %s: title of the post or menu the link is in */
-										__( 'Edit %s', 'fair-redirect' ),
+										__( 'Edit %s', 'wpfair-redirect' ),
 										item.found_in.title ||
-											__( '(no title)', 'fair-redirect' )
+											__(
+												'(no title)',
+												'wpfair-redirect'
+											)
 									) }
 							</VisuallyHidden>
 						) }
@@ -429,12 +432,15 @@ export function BrokenLinks( {
 							{ item.kind === 'image'
 								? sprintf(
 										/* translators: %s: alternative text of an image */
-										__( 'Alt text: %s', 'fair-redirect' ),
+										__( 'Alt text: %s', 'wpfair-redirect' ),
 										item.text
 									)
 								: sprintf(
 										/* translators: %s: text of a link, as the visitor sees it */
-										__( 'Link text: %s', 'fair-redirect' ),
+										__(
+											'Link text: %s',
+											'wpfair-redirect'
+										),
 										item.text
 									) }
 						</Text>
@@ -443,7 +449,7 @@ export function BrokenLinks( {
 						<Text variant="body-sm" className="fair-muted">
 							{ sprintf(
 								/* translators: %s: URL the link redirects to */
-								__( 'Leads to %s', 'fair-redirect' ),
+								__( 'Leads to %s', 'wpfair-redirect' ),
 								item.location
 							) }
 						</Text>
@@ -453,7 +459,7 @@ export function BrokenLinks( {
 		},
 		{
 			id: 'answer',
-			label: __( 'Check result', 'fair-redirect' ),
+			label: __( 'Check result', 'wpfair-redirect' ),
 			type: 'text',
 			getValue: ( { item } ) =>
 				`${ item.problem === 'broken' ? 0 : 1 }-${ item.status }`,
@@ -469,7 +475,7 @@ export function BrokenLinks( {
 		},
 		{
 			id: 'found_in',
-			label: __( 'Found in', 'fair-redirect' ),
+			label: __( 'Found in', 'wpfair-redirect' ),
 			type: 'text',
 			enableGlobalSearch: true,
 			getValue: ( { item } ) => item.found_in.title,
@@ -477,14 +483,14 @@ export function BrokenLinks( {
 				<Stack direction="column" gap="xs">
 					<EditLink item={ item }>
 						{ item.found_in.title ||
-							__( '(no title)', 'fair-redirect' ) }
+							__( '(no title)', 'wpfair-redirect' ) }
 					</EditLink>
 					{ ( item.field || item.kind === 'image' ) && (
 						<Text variant="body-sm" className="fair-muted">
 							{ [
 								item.field,
 								item.kind === 'image'
-									? __( 'Image', 'fair-redirect' )
+									? __( 'Image', 'wpfair-redirect' )
 									: '',
 							]
 								.filter( Boolean )
@@ -496,7 +502,7 @@ export function BrokenLinks( {
 		},
 		{
 			id: 'place',
-			label: __( 'Links to', 'fair-redirect' ),
+			label: __( 'Links to', 'wpfair-redirect' ),
 			type: 'text',
 			elements: PLACE,
 			filterBy: { operators: [ 'isAny' ] },
@@ -505,7 +511,7 @@ export function BrokenLinks( {
 		},
 		{
 			id: 'problem',
-			label: __( 'Problem', 'fair-redirect' ),
+			label: __( 'Problem', 'wpfair-redirect' ),
 			type: 'text',
 			elements: PROBLEM,
 			filterBy: { operators: [ 'isAny' ] },
@@ -513,7 +519,7 @@ export function BrokenLinks( {
 		},
 		{
 			id: 'state',
-			label: __( 'Status', 'fair-redirect' ),
+			label: __( 'Status', 'wpfair-redirect' ),
 			type: 'text',
 			elements: STATE,
 			filterBy: { operators: [ 'isAny' ] },
@@ -524,7 +530,7 @@ export function BrokenLinks( {
 	const actions: Action< BrokenLink >[] = [
 		{
 			id: 'redirect',
-			label: __( 'Redirect', 'fair-redirect' ),
+			label: __( 'Redirect', 'wpfair-redirect' ),
 			icon: arrowRight,
 			supportsBulk: true,
 			isEligible: canRedirect,
@@ -534,8 +540,8 @@ export function BrokenLinks( {
 			id: 'edit',
 			label: ( items ) =>
 				items[ 0 ]?.found_in.type === 'menu'
-					? __( 'Edit menu', 'fair-redirect' )
-					: __( 'Edit post', 'fair-redirect' ),
+					? __( 'Edit menu', 'wpfair-redirect' )
+					: __( 'Edit post', 'wpfair-redirect' ),
 			icon: pencil,
 			isEligible: ( item ) => !! item.found_in.edit_url,
 			callback: ( [ item ] ) => {
@@ -544,14 +550,14 @@ export function BrokenLinks( {
 		},
 		{
 			id: 'recheck',
-			label: __( 'Check again', 'fair-redirect' ),
+			label: __( 'Check again', 'wpfair-redirect' ),
 			icon: update,
 			supportsBulk: true,
 			callback: ( selected ) => batch( 'recheck', selected ),
 		},
 		{
 			id: 'ignore',
-			label: __( 'Ignore', 'fair-redirect' ),
+			label: __( 'Ignore', 'wpfair-redirect' ),
 			icon: unseen,
 			supportsBulk: true,
 			isEligible: ( item ) => ! item.ignored,
@@ -559,7 +565,7 @@ export function BrokenLinks( {
 		},
 		{
 			id: 'reopen',
-			label: __( 'Mark as open', 'fair-redirect' ),
+			label: __( 'Mark as open', 'wpfair-redirect' ),
 			supportsBulk: true,
 			isEligible: ( item ) => item.ignored,
 			callback: ( selected ) => batch( 'open', selected ),
@@ -576,10 +582,10 @@ export function BrokenLinks( {
 
 	return (
 		<Panel
-			title={ __( 'Broken links', 'fair-redirect' ) }
+			title={ __( 'Broken links', 'wpfair-redirect' ) }
 			description={ __(
 				'Links and images in posts, pages and menus that end in an error, and links within this site that pass a redirect. Found by a scan, before a visitor clicks them.',
-				'fair-redirect'
+				'wpfair-redirect'
 			) }
 			actions={
 				<Button
@@ -588,7 +594,7 @@ export function BrokenLinks( {
 					loading={ !! scanning }
 					disabled={ !! scanning }
 				>
-					{ __( 'Scan links', 'fair-redirect' ) }
+					{ __( 'Scan links', 'wpfair-redirect' ) }
 				</Button>
 			}
 		>
@@ -596,12 +602,15 @@ export function BrokenLinks( {
 				{ ! checking && (
 					<Notice.Root intent="info">
 						<Notice.Title>
-							{ __( 'The weekly scan is off.', 'fair-redirect' ) }
+							{ __(
+								'The weekly scan is off.',
+								'wpfair-redirect'
+							) }
 						</Notice.Title>
 						<Notice.Description>
 							{ __(
 								'Links are checked only when you click Scan links. Turn the weekly scan on in the settings.',
-								'fair-redirect'
+								'wpfair-redirect'
 							) }
 						</Notice.Description>
 						<Notice.Actions>
@@ -611,7 +620,7 @@ export function BrokenLinks( {
 									goTo( 'settings', 'weekly-checks' )
 								}
 							>
-								{ __( 'Open settings', 'fair-redirect' ) }
+								{ __( 'Open settings', 'wpfair-redirect' ) }
 							</Button>
 						</Notice.Actions>
 					</Notice.Root>
@@ -625,7 +634,7 @@ export function BrokenLinks( {
 					<Text variant="body-sm" className="fair-muted">
 						{ __(
 							'The weekly scan is under way. The list fills in as it goes.',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
 					</Text>
 				) }
@@ -634,13 +643,13 @@ export function BrokenLinks( {
 						<Notice.Title>
 							{ __(
 								'Your site could not open its own pages.',
-								'fair-redirect'
+								'wpfair-redirect'
 							) }
 						</Notice.Title>
 						<Notice.Description>
 							{ __(
-								'This is common on local test sites and usually works on a live site. Fair Redirect checked the links within this site from its own data instead. Redirects of other plugins are not seen, and some links may show as not found.',
-								'fair-redirect'
+								'This is common on local test sites and usually works on a live site. wpfair Redirect checked the links within this site from its own data instead. Redirects of other plugins are not seen, and some links may show as not found.',
+								'wpfair-redirect'
 							) }
 						</Notice.Description>
 					</Notice.Root>
@@ -653,7 +662,7 @@ export function BrokenLinks( {
 								'%s link to another site is not checked.',
 								'%s links to other sites are not checked.',
 								externalWaiting,
-								'fair-redirect'
+								'wpfair-redirect'
 							),
 							formatNumber( externalWaiting )
 						) }{ ' ' }
@@ -674,7 +683,7 @@ export function BrokenLinks( {
 								goTo( 'settings', 'weekly-checks' );
 							} }
 						>
-							{ __( 'Change in settings', 'fair-redirect' ) }
+							{ __( 'Change in settings', 'wpfair-redirect' ) }
 						</Link>
 					</Text>
 				) }
@@ -686,7 +695,7 @@ export function BrokenLinks( {
 								'%s link to another site did not work in a check. Sites sometimes refuse checks for a while, so it is listed only if it still fails on another day.',
 								'%s links to other sites did not work in a check. Sites sometimes refuse checks for a while, so they are listed only if they still fail on another day.',
 								externalPending,
-								'fair-redirect'
+								'wpfair-redirect'
 							),
 							formatNumber( externalPending )
 						) }
@@ -709,21 +718,24 @@ export function BrokenLinks( {
 						getItemId={ ( item ) => String( item.id ) }
 						emptyTitle={
 							never
-								? __( 'No scan yet', 'fair-redirect' )
-								: __( 'No broken links', 'fair-redirect' )
+								? __( 'No scan yet', 'wpfair-redirect' )
+								: __( 'No broken links', 'wpfair-redirect' )
 						}
 						emptyDescription={
 							never
 								? __(
-										'Fair Redirect has not read your content yet. A scan finds links that end in an error before a visitor clicks them.',
-										'fair-redirect'
+										'wpfair Redirect has not read your content yet. A scan finds links that end in an error before a visitor clicks them.',
+										'wpfair-redirect'
 									)
 								: __(
 										'Every link that was checked works. Links added later are checked by the next scan.',
-										'fair-redirect'
+										'wpfair-redirect'
 									)
 						}
-						emptyActionLabel={ __( 'Scan links', 'fair-redirect' ) }
+						emptyActionLabel={ __(
+							'Scan links',
+							'wpfair-redirect'
+						) }
 						onEmptyAction={ scan }
 					/>
 				) }

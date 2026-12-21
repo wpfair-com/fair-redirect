@@ -9,12 +9,12 @@
  * takes, a skip() item with a reason (the dry run says what will not be imported and why), or
  * `array( 'many' => array( … ) )` when one row becomes several redirects.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import;
+namespace Wpfair\Redirect\Import;
 
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Redirect_Store;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -164,7 +164,7 @@ abstract class Source {
 
 	/**
 	 * Whether the plugin is active on this site or the network. While it is, it keeps redirecting what was
-	 * imported, often before Fair Redirect (Rank Math on `wp`, Fair Redirect on `template_redirect`).
+	 * imported, often before wpfair Redirect (Rank Math on `wp`, wpfair Redirect on `template_redirect`).
 	 */
 	public function active(): bool {
 		$active = array_merge( (array) get_option( 'active_plugins', array() ), array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
@@ -183,13 +183,13 @@ abstract class Source {
 		if ( in_array( $this->id(), self::SUITES, true ) ) {
 			return sprintf(
 				/* translators: %s: plugin name */
-				__( 'Turn off the redirects in the settings of %s, or delete them there once you have checked the import.', 'fair-redirect' ),
+				__( 'Turn off the redirects in the settings of %s, or delete them there once you have checked the import.', 'wpfair-redirect' ),
 				$this->label()
 			);
 		}
 		return sprintf(
 			/* translators: %s: plugin name */
-			__( 'Deactivate %s on the Plugins screen once you have checked the import.', 'fair-redirect' ),
+			__( 'Deactivate %s on the Plugins screen once you have checked the import.', 'wpfair-redirect' ),
 			$this->label()
 		);
 	}
@@ -253,7 +253,7 @@ abstract class Source {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- reads another plugin's schema, once per request.
 			$found = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
 			if ( '' !== $wpdb->last_error ) {
-				return new \WP_Error( 'fair_redirect_source_read', __( 'The data of the other plugin could not be read. Try again in a moment.', 'fair-redirect' ), array( 'status' => 500 ) );
+				return new \WP_Error( 'wpfair_redirect_source_read', __( 'The data of the other plugin could not be read. Try again in a moment.', 'wpfair-redirect' ), array( 'status' => 500 ) );
 			}
 			self::$tables[ $table ] = $table === $found;
 		}

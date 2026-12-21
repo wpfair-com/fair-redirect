@@ -1,18 +1,18 @@
 <?php
 /**
- * `fair-redirect/v1/404s` (#12, #13): list, delete, batch (ignore, reopen, delete, redirect to one
+ * `wpfair-redirect/v1/404s` (#12, #13): list, delete, batch (ignore, reopen, delete, redirect to one
  * target), clear, and suggestions per entry.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Rest;
+namespace Wpfair\Redirect\Rest;
 
-use Fair\Redirect\Error_Log;
-use Fair\Redirect\Error_Store;
-use Fair\Redirect\Path;
-use Fair\Redirect\Redirect_Store;
-use Fair\Redirect\Redirector;
+use Wpfair\Redirect\Error_Log;
+use Wpfair\Redirect\Error_Store;
+use Wpfair\Redirect\Path;
+use Wpfair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Redirector;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -54,7 +54,7 @@ class Errors_Controller extends Controller {
 					'permission_callback' => $permission,
 					'args'                => array(
 						'all'    => array(
-							'description' => __( 'Set to true to delete every entry. Without it or a status, nothing is deleted.', 'fair-redirect' ),
+							'description' => __( 'Set to true to delete every entry. Without it or a status, nothing is deleted.', 'wpfair-redirect' ),
 							'type'        => 'boolean',
 							'default'     => false,
 						),
@@ -81,12 +81,12 @@ class Errors_Controller extends Controller {
 					),
 					'ids'         => $this->ids_arg(),
 					'target'      => array(
-						'description' => __( 'Target URL or path for the action redirect.', 'fair-redirect' ),
+						'description' => __( 'Target URL or path for the action redirect.', 'wpfair-redirect' ),
 						'type'        => 'string',
 						'maxLength'   => 2000,
 					),
 					'target_id'   => array(
-						'description' => __( 'Target post ID for the action redirect.', 'fair-redirect' ),
+						'description' => __( 'Target post ID for the action redirect.', 'wpfair-redirect' ),
 						'type'        => 'integer',
 						'minimum'     => 0,
 					),
@@ -168,8 +168,8 @@ class Errors_Controller extends Controller {
 		$status = (string) $request['status'];
 		if ( '' === $status && true !== $request['all'] ) {
 			return new WP_Error(
-				'fair_redirect_clear_needs_all',
-				__( 'Nothing was deleted. To clear the whole 404 log, send all=true.', 'fair-redirect' ),
+				'wpfair_redirect_clear_needs_all',
+				__( 'Nothing was deleted. To clear the whole 404 log, send all=true.', 'wpfair-redirect' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -235,7 +235,7 @@ class Errors_Controller extends Controller {
 		}
 		if ( ! $created && $failed ) {
 			// The field and the corrected target of a refused target (#104) go along, for the one-click fix.
-			return new WP_Error( 'fair_redirect_batch_failed', $failed->get_error_message(), array( 'status' => 400 ) + array_intersect_key( (array) $failed->get_error_data(), array_flip( array( 'field', 'index', 'suggestion' ) ) ) );
+			return new WP_Error( 'wpfair_redirect_batch_failed', $failed->get_error_message(), array( 'status' => 400 ) + array_intersect_key( (array) $failed->get_error_data(), array_flip( array( 'field', 'index', 'suggestion' ) ) ) );
 		}
 		return rest_ensure_response(
 			array(
@@ -304,6 +304,6 @@ class Errors_Controller extends Controller {
 	 * Error for an unknown ID.
 	 */
 	private function not_found(): WP_Error {
-		return new WP_Error( 'rest_not_found', __( 'This entry does not exist. It may have been deleted already.', 'fair-redirect' ), array( 'status' => 404 ) );
+		return new WP_Error( 'rest_not_found', __( 'This entry does not exist. It may have been deleted already.', 'wpfair-redirect' ), array( 'status' => 404 ) );
 	}
 }

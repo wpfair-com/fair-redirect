@@ -2,13 +2,13 @@
 /**
  * 404 log, suggestions, URL tester and health check.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Error_Log;
-use Fair\Redirect\Error_Store;
-use Fair\Redirect\Health;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Error_Log;
+use Wpfair\Redirect\Error_Store;
+use Wpfair\Redirect\Health;
+use Wpfair\Redirect\Redirect_Store;
 
 /**
  * Tests for src/class-error-log.php, src/class-error-store.php and src/class-health.php.
@@ -55,7 +55,7 @@ class Test_Errors extends WP_UnitTestCase {
 	}
 
 	public function test_bots_probes_and_ignored_paths_are_not_logged(): void {
-		update_option( 'fair_redirect_settings', array( 'log_ignore' => "/private\n*.map" ) );
+		update_option( 'wpfair_redirect_settings', array( 'log_ignore' => "/private\n*.map" ) );
 		Error_Log::log( '/a', $this->context( array( 'agent' => 'Googlebot/2.1' ) ) );
 		Error_Log::log( '/.env', $this->context() );
 		Error_Log::log( '/wp-config.php.bak', $this->context() );
@@ -65,7 +65,7 @@ class Test_Errors extends WP_UnitTestCase {
 	}
 
 	public function test_paths_to_leave_out_are_prefixes_without_case(): void {
-		$settings = array( 'log_ignore' => "a.b(c)\n/Private\n/img/*/thumb" ) + fair_redirect_settings_defaults();
+		$settings = array( 'log_ignore' => "a.b(c)\n/Private\n/img/*/thumb" ) + wpfair_redirect_settings_defaults();
 		$this->assertTrue( Error_Log::ignored( '/a.b(c)/d', 'Mozilla/5.0', $settings ) );
 		$this->assertFalse( Error_Log::ignored( '/axb(c)/d', 'Mozilla/5.0', $settings ), 'A plain line is no regex.' );
 		$this->assertTrue( Error_Log::ignored( '/PRIVATE/file', 'Mozilla/5.0', $settings ) );
@@ -75,7 +75,7 @@ class Test_Errors extends WP_UnitTestCase {
 	}
 
 	public function test_logging_can_be_turned_off(): void {
-		update_option( 'fair_redirect_settings', array( 'log_404' => false ) );
+		update_option( 'wpfair_redirect_settings', array( 'log_404' => false ) );
 		Error_Log::log( '/missing', $this->context() );
 		$this->assertSame( 0, Error_Store::count() );
 	}
@@ -322,7 +322,7 @@ class Test_Errors extends WP_UnitTestCase {
 			)
 		);
 		$this->assertArrayNotHasKey( '/hop-old', array_column( Health::problems(), 'type', 'source' ) );
-		$this->assertSame( 'fair_redirect_no_chain', Health::shorten( (int) Redirect_Store::query( array( 'search' => '/hop-old' ) )[0]['id'] )->get_error_code() );
+		$this->assertSame( 'wpfair_redirect_no_chain', Health::shorten( (int) Redirect_Store::query( array( 'search' => '/hop-old' ) )[0]['id'] )->get_error_code() );
 		// Two ended redirects whose fallbacks point at each other still loop, and the check says so.
 		foreach ( array( array( '/ping', '/pong' ), array( '/pong', '/ping' ) ) as $pair ) {
 			Redirect_Store::insert(
@@ -352,7 +352,7 @@ class Test_Errors extends WP_UnitTestCase {
 	}
 
 	public function test_a_full_log_only_counts_known_urls(): void {
-		update_option( 'fair_redirect_settings', array( 'log_max' => 100 ) );
+		update_option( 'wpfair_redirect_settings', array( 'log_max' => 100 ) );
 		Error_Store::record( '/known' );
 		// A scan of new URLs: the limit holds at once, not after a cache expires.
 		for ( $i = 0; $i < 150; $i++ ) {
@@ -365,7 +365,7 @@ class Test_Errors extends WP_UnitTestCase {
 	}
 
 	public function test_a_full_log_turns_new_urls_away_without_counting_its_rows(): void {
-		update_option( 'fair_redirect_settings', array( 'log_max' => 100 ) );
+		update_option( 'wpfair_redirect_settings', array( 'log_max' => 100 ) );
 		for ( $i = 0; $i < 110; $i++ ) {
 			Error_Store::record( "/scan-$i" );
 		}
@@ -397,12 +397,12 @@ class Test_Errors extends WP_UnitTestCase {
 		global $wp_rest_server;
 		$wp_rest_server = new WP_REST_Server(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the REST test pattern of WordPress core.
 		do_action( 'rest_api_init', $wp_rest_server );
-		fair_redirect_grant_capability();
+		wpfair_redirect_grant_capability();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		Error_Log::log( '/literal%2520space?x=%2F', $this->context() );
 		$entry = Error_Store::query()[0];
 		$this->assertSame( '/literal%20space?x=%2F', $entry['url'] );
-		$request = new WP_REST_Request( 'POST', '/fair-redirect/v1/404s/batch' );
+		$request = new WP_REST_Request( 'POST', '/wpfair-redirect/v1/404s/batch' );
 		$request->set_header( 'Content-Type', 'application/json' );
 		$request->set_body(
 			(string) wp_json_encode(
@@ -416,14 +416,14 @@ class Test_Errors extends WP_UnitTestCase {
 			)
 		);
 		$this->assertSame( 1, rest_do_request( $request )->get_data()['changed'] );
-		$this->assertNotNull( Fair\Redirect\Matcher::find( '/literal%2520space?x=%2F', $this->context() ), 'The same request finds the new redirect.' );
+		$this->assertNotNull( Wpfair\Redirect\Matcher::find( '/literal%2520space?x=%2F', $this->context() ), 'The same request finds the new redirect.' );
 	}
 
 	public function test_redirecting_hundreds_of_404s_rebuilds_the_cache_once(): void {
 		global $wp_rest_server;
 		$wp_rest_server = new WP_REST_Server(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the REST test pattern of WordPress core.
 		do_action( 'rest_api_init', $wp_rest_server );
-		fair_redirect_grant_capability();
+		wpfair_redirect_grant_capability();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		for ( $i = 0; $i < 300; $i++ ) {
 			Error_Store::record( "/gone-$i" );
@@ -434,12 +434,12 @@ class Test_Errors extends WP_UnitTestCase {
 		Error_Store::record( '/unrelated' );
 		$rebuilds = 0;
 		add_action(
-			'fair_redirect_redirects_changed',
+			'wpfair_redirect_redirects_changed',
 			static function () use ( &$rebuilds ) {
 				++$rebuilds;
 			}
 		);
-		$request = new WP_REST_Request( 'POST', '/fair-redirect/v1/404s/batch' );
+		$request = new WP_REST_Request( 'POST', '/wpfair-redirect/v1/404s/batch' );
 		$request->set_header( 'Content-Type', 'application/json' );
 		$request->set_body(
 			(string) wp_json_encode(
@@ -462,7 +462,7 @@ class Test_Errors extends WP_UnitTestCase {
 		$this->assertSame( 'fixed', $rows['/GONE-1/']['status'], 'Entries the new redirects cover are fixed too.' );
 		$this->assertSame( $rows['/gone-1']['redirect_id'], $rows['/GONE-1/']['redirect_id'] );
 		$this->assertSame( 'open', $rows['/unrelated']['status'] );
-		$this->assertNotNull( Fair\Redirect\Matcher::find( '/gone-299', $this->context() ), 'The rebuilt cache knows the new redirects.' );
+		$this->assertNotNull( Wpfair\Redirect\Matcher::find( '/gone-299', $this->context() ), 'The rebuilt cache knows the new redirects.' );
 	}
 
 	public function test_made_up_referrers_count_as_other_beyond_the_limit(): void {
@@ -473,14 +473,14 @@ class Test_Errors extends WP_UnitTestCase {
 				'target' => '/x',
 			)
 		);
-		for ( $i = 0; $i < Fair\Redirect\Stats::MAX_PAGES + 5; $i++ ) {
-			Fair\Redirect\Stats::record( Redirect_Store::get( $id ), $this->context( array( 'referrer' => "https://site.example/page-$i/" ) ) );
+		for ( $i = 0; $i < Wpfair\Redirect\Stats::MAX_PAGES + 5; $i++ ) {
+			Wpfair\Redirect\Stats::record( Redirect_Store::get( $id ), $this->context( array( 'referrer' => "https://site.example/page-$i/" ) ) );
 		}
 		// A known page still counts after the limit.
-		Fair\Redirect\Stats::record( Redirect_Store::get( $id ), $this->context( array( 'referrer' => 'https://site.example/page-0/' ) ) );
+		Wpfair\Redirect\Stats::record( Redirect_Store::get( $id ), $this->context( array( 'referrer' => 'https://site.example/page-0/' ) ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- reads the test result.
-		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT host, path, hits FROM %i WHERE redirect_id = %d', fair_redirect_tables()['pages'], $id ), ARRAY_A );
-		$this->assertCount( Fair\Redirect\Stats::MAX_PAGES + 1, $rows );
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT host, path, hits FROM %i WHERE redirect_id = %d', wpfair_redirect_tables()['pages'], $id ), ARRAY_A );
+		$this->assertCount( Wpfair\Redirect\Stats::MAX_PAGES + 1, $rows );
 		$by_path = array_column( $rows, 'hits', 'path' );
 		$this->assertSame( '2', $by_path['/page-0/'] );
 		$this->assertSame( '5', array_column( $rows, 'hits', 'host' )['other'] );
@@ -494,14 +494,14 @@ class Test_Errors extends WP_UnitTestCase {
 			)
 		);
 		for ( $i = 0; $i < 12; $i++ ) {
-			Fair\Redirect\Stats::record( Redirect_Store::get( $id ), $this->context( array( 'referrer' => "https://site-$i.example/" ) ) );
+			Wpfair\Redirect\Stats::record( Redirect_Store::get( $id ), $this->context( array( 'referrer' => "https://site-$i.example/" ) ) );
 		}
-		Fair\Redirect\Stats::record( Redirect_Store::get( $id ), $this->context( array( 'referrer' => '' ) ) );
-		$stats = Fair\Redirect\Stats::for_redirect( $id );
+		Wpfair\Redirect\Stats::record( Redirect_Store::get( $id ), $this->context( array( 'referrer' => '' ) ) );
+		$stats = Wpfair\Redirect\Stats::for_redirect( $id );
 		$this->assertCount( 10, $stats['referrers'] );
 		$this->assertSame( 12, $stats['referred'], 'The rest of the 13 hits counts as direct.' );
 		$today = gmdate( 'Y-m-d' );
-		$range = Fair\Redirect\Stats::range( 'redirect', $today, $today, array( $id ) );
+		$range = Wpfair\Redirect\Stats::range( 'redirect', $today, $today, array( $id ) );
 		$this->assertCount( 12, $range['sites'] );
 		$this->assertSame( 1, $range['direct'] );
 		$this->assertSame( 13, Redirect_Store::get( $id )['hits'] );

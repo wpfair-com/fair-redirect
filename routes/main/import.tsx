@@ -104,7 +104,7 @@ export function csvRows(
 				/* translators: %d: line number */
 				__(
 					'A quote on line %d is never closed. Fix the file and try again.',
-					'fair-redirect'
+					'wpfair-redirect'
 				),
 				parsed.line
 			),
@@ -113,7 +113,7 @@ export function csvRows(
 	if ( ! parsed.rows.length ) {
 		return {
 			ok: false,
-			error: __( 'The file is empty.', 'fair-redirect' ),
+			error: __( 'The file is empty.', 'wpfair-redirect' ),
 		};
 	}
 	const header = parsed.rows[ 0 ].map( ( h ) => h.trim().toLowerCase() );
@@ -145,13 +145,13 @@ export const exampleLabel = ( e: BatchResult[ 'examples' ][ number ] ) => {
 	return e.source
 		? sprintf(
 				/* translators: 1: row of the CSV file, 2: source of the skipped redirect */
-				__( 'Row %1$d: %2$s', 'fair-redirect' ),
+				__( 'Row %1$d: %2$s', 'wpfair-redirect' ),
 				e.row,
 				e.source
 			)
 		: sprintf(
 				/* translators: %d: row of the CSV file */
-				__( 'Row %d', 'fair-redirect' ),
+				__( 'Row %d', 'wpfair-redirect' ),
 				e.row
 			);
 };
@@ -173,22 +173,22 @@ function Result( {
 				items={ [
 					[
 						dryRun
-							? __( 'Will be imported', 'fair-redirect' )
-							: __( 'Imported', 'fair-redirect' ),
+							? __( 'Will be imported', 'wpfair-redirect' )
+							: __( 'Imported', 'wpfair-redirect' ),
 						formatNumber( result.created ),
 					],
 					[
-						__( 'Already present', 'fair-redirect' ),
+						__( 'Already present', 'wpfair-redirect' ),
 						formatNumber( result.exists ),
 					],
 					[
-						__( 'Skipped', 'fair-redirect' ),
+						__( 'Skipped', 'wpfair-redirect' ),
 						formatNumber( result.skipped ),
 					],
 					...( leftOut
 						? [
 								[
-									__( 'Left out by you', 'fair-redirect' ),
+									__( 'Left out by you', 'wpfair-redirect' ),
 									formatNumber( leftOut ),
 								] as [ string, string ],
 							]
@@ -269,12 +269,12 @@ const EMPTY_BATCH: BatchResult = {
 };
 
 const STATUS = {
-	new: { label: __( 'New', 'fair-redirect' ), intent: 'stable' },
+	new: { label: __( 'New', 'wpfair-redirect' ), intent: 'stable' },
 	exists: {
-		label: __( 'Already present', 'fair-redirect' ),
+		label: __( 'Already present', 'wpfair-redirect' ),
 		intent: 'draft',
 	},
-	skipped: { label: __( 'Skipped', 'fair-redirect' ), intent: 'high' },
+	skipped: { label: __( 'Skipped', 'wpfair-redirect' ), intent: 'high' },
 } as const;
 
 /** The redirects of a dry run with their status; new ones can be chosen. Pages through thousands. */
@@ -293,7 +293,7 @@ function PreviewList( {
 	const fields: Field< PreviewItem >[] = [
 		{
 			id: 'source',
-			label: __( 'Source', 'fair-redirect' ),
+			label: __( 'Source', 'wpfair-redirect' ),
 			type: 'text',
 			enableHiding: false,
 			enableGlobalSearch: true,
@@ -305,7 +305,7 @@ function PreviewList( {
 		},
 		{
 			id: 'target',
-			label: __( 'Target', 'fair-redirect' ),
+			label: __( 'Target', 'wpfair-redirect' ),
 			type: 'text',
 			enableGlobalSearch: true,
 			render: ( { item } ) => (
@@ -316,13 +316,13 @@ function PreviewList( {
 		},
 		{
 			id: 'code',
-			label: __( 'Status code', 'fair-redirect' ),
+			label: __( 'Status code', 'wpfair-redirect' ),
 			type: 'integer',
 			render: ( { item } ) => <>{ item.code || '–' }</>,
 		},
 		{
 			id: 'match_type',
-			label: __( 'Match', 'fair-redirect' ),
+			label: __( 'Match', 'wpfair-redirect' ),
 			type: 'text',
 			elements: MATCH_TYPES.map( ( m ) => ( {
 				value: m.value,
@@ -332,7 +332,7 @@ function PreviewList( {
 		},
 		{
 			id: 'status',
-			label: __( 'Status', 'fair-redirect' ),
+			label: __( 'Status', 'wpfair-redirect' ),
 			type: 'text',
 			elements: Object.entries( STATUS ).map( ( [ value, s ] ) => ( {
 				value,
@@ -367,7 +367,7 @@ function PreviewList( {
 				>
 					{ sprintf(
 						/* translators: %s: number of new redirects */
-						__( 'Choose all %s new', 'fair-redirect' ),
+						__( 'Choose all %s new', 'wpfair-redirect' ),
 						formatNumber( fresh.length )
 					) }
 				</Button>
@@ -378,7 +378,7 @@ function PreviewList( {
 					disabled={ ! selection.length }
 					onClick={ () => onChangeSelection( [] ) }
 				>
-					{ __( 'Choose none', 'fair-redirect' ) }
+					{ __( 'Choose none', 'wpfair-redirect' ) }
 				</Button>
 			</Stack>
 			<ListView< PreviewItem >
@@ -403,7 +403,7 @@ function PreviewList( {
 						// The checked rows are the ones to import, so the action for them is the import. DataViews
 						// also offers it in each row's menu; there it imports that row only.
 						id: 'import',
-						label: __( 'Import', 'fair-redirect' ),
+						label: __( 'Import', 'wpfair-redirect' ),
 						supportsBulk: true,
 						isEligible: ( item ) => item.status === 'new',
 						callback: ( chosen ) =>
@@ -412,15 +412,15 @@ function PreviewList( {
 				] }
 				emptyTitle={ __(
 					'No redirects in this source',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 				emptyDescription={ __(
 					'The other plugin has no redirects to import, only its 404 log.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 				emptyActionLabel={ __(
 					'Clear search and filters',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 				onEmptyAction={ () => {} }
 			/>
@@ -580,7 +580,7 @@ function ImportDialog( {
 					<Dialog.Title>
 						{ sprintf(
 							/* translators: %s: plugin name */
-							__( 'Import from %s', 'fair-redirect' ),
+							__( 'Import from %s', 'wpfair-redirect' ),
 							source.label
 						) }
 					</Dialog.Title>
@@ -594,11 +594,11 @@ function ImportDialog( {
 									{ step === 'checking'
 										? __(
 												'Checking what can be imported. Nothing is changed yet.',
-												'fair-redirect'
+												'wpfair-redirect'
 											)
 										: __(
 												'Importing. Keep this window open until it is done.',
-												'fair-redirect'
+												'wpfair-redirect'
 											) }
 								</Text>
 								<Progress.Root value={ percent }>
@@ -608,7 +608,7 @@ function ImportDialog( {
 													/* translators: 1: processed, 2: total */
 													__(
 														'%1$s of %2$s',
-														'fair-redirect'
+														'wpfair-redirect'
 													),
 													formatNumber(
 														progress.processed
@@ -619,7 +619,7 @@ function ImportDialog( {
 												)
 											: __(
 													'Starting…',
-													'fair-redirect'
+													'wpfair-redirect'
 												) }
 									</Progress.Label>
 								</Progress.Root>
@@ -631,11 +631,11 @@ function ImportDialog( {
 									{ check.created || source.errors
 										? __(
 												'This is what the import will do. The data of the other plugin stays as it is.',
-												'fair-redirect'
+												'wpfair-redirect'
 											)
 										: __(
 												'Nothing new to import: every redirect is already present or cannot be imported.',
-												'fair-redirect'
+												'wpfair-redirect'
 											) }
 								</Text>
 								{ chosenHits > 0 && (
@@ -646,7 +646,7 @@ function ImportDialog( {
 												'%s logged click comes along as statistics.',
 												'%s logged clicks come along as statistics.',
 												chosenHits,
-												'fair-redirect'
+												'wpfair-redirect'
 											),
 											formatNumber( chosenHits )
 										) }
@@ -660,7 +660,7 @@ function ImportDialog( {
 												'%s logged 404 URL comes along. Importing it again does not count its hits twice.',
 												'%s logged 404 URLs come along. Importing them again does not count their hits twice.',
 												source.errors,
-												'fair-redirect'
+												'wpfair-redirect'
 											),
 											formatNumber( source.errors )
 										) }
@@ -670,22 +670,22 @@ function ImportDialog( {
 									columns={ 4 }
 									items={ [
 										[
-											__( 'New', 'fair-redirect' ),
+											__( 'New', 'wpfair-redirect' ),
 											formatNumber( check.created ),
 										],
 										[
-											__( 'Chosen', 'fair-redirect' ),
+											__( 'Chosen', 'wpfair-redirect' ),
 											formatNumber( selection.length ),
 										],
 										[
 											__(
 												'Already present',
-												'fair-redirect'
+												'wpfair-redirect'
 											),
 											formatNumber( check.exists ),
 										],
 										[
-											__( 'Skipped', 'fair-redirect' ),
+											__( 'Skipped', 'wpfair-redirect' ),
 											formatNumber( check.skipped ),
 										],
 									] }
@@ -705,7 +705,7 @@ function ImportDialog( {
 												/* translators: %s: plugin name */
 												__(
 													'%s deletes its data when it is deleted. Import before you delete it.',
-													'fair-redirect'
+													'wpfair-redirect'
 												),
 												source.label
 											) }
@@ -724,7 +724,7 @@ function ImportDialog( {
 												'%s redirect imported.',
 												'%s redirects imported.',
 												result.created,
-												'fair-redirect'
+												'wpfair-redirect'
 											),
 											formatNumber( result.created )
 										) }
@@ -736,7 +736,7 @@ function ImportDialog( {
 														'%s logged click added to the statistics.',
 														'%s logged clicks added to the statistics.',
 														clicks,
-														'fair-redirect'
+														'wpfair-redirect'
 													),
 													formatNumber( clicks )
 												) }
@@ -748,7 +748,7 @@ function ImportDialog( {
 														'%s URL added to the 404 log.',
 														'%s URLs added to the 404 log.',
 														errors,
-														'fair-redirect'
+														'wpfair-redirect'
 													),
 													formatNumber( errors )
 												) }
@@ -768,7 +768,7 @@ function ImportDialog( {
 							<ErrorNotice
 								title={ __(
 									'The import stopped.',
-									'fair-redirect'
+									'wpfair-redirect'
 								) }
 								message={ error }
 								onRetry={ runCheck }
@@ -784,7 +784,7 @@ function ImportDialog( {
 								tone="neutral"
 								onClick={ onClose }
 							>
-								{ __( 'Cancel', 'fair-redirect' ) }
+								{ __( 'Cancel', 'wpfair-redirect' ) }
 							</Button>
 							<Button
 								onClick={ () => runImport() }
@@ -795,7 +795,7 @@ function ImportDialog( {
 								{ ! selection.length && source.errors
 									? __(
 											'Import the 404 log',
-											'fair-redirect'
+											'wpfair-redirect'
 										)
 									: sprintf(
 											/* translators: %s: number of chosen redirects */
@@ -803,7 +803,7 @@ function ImportDialog( {
 												'Import %s redirect',
 												'Import %s redirects',
 												selection.length,
-												'fair-redirect'
+												'wpfair-redirect'
 											),
 											formatNumber( selection.length )
 										) }
@@ -817,7 +817,7 @@ function ImportDialog( {
 								tone="neutral"
 								onClick={ onClose }
 							>
-								{ __( 'Close', 'fair-redirect' ) }
+								{ __( 'Close', 'wpfair-redirect' ) }
 							</Button>
 							<Button
 								onClick={ () => {
@@ -825,7 +825,7 @@ function ImportDialog( {
 									goTo( 'redirects' );
 								} }
 							>
-								{ __( 'Show redirects', 'fair-redirect' ) }
+								{ __( 'Show redirects', 'wpfair-redirect' ) }
 							</Button>
 						</>
 					) }
@@ -852,7 +852,7 @@ function SourceCard( {
 						'%s redirect',
 						'%s redirects',
 						source.redirects,
-						'fair-redirect'
+						'wpfair-redirect'
 					),
 					formatNumber( source.redirects )
 				)
@@ -864,7 +864,7 @@ function SourceCard( {
 						'%s logged 404 URL',
 						'%s logged 404 URLs',
 						source.errors,
-						'fair-redirect'
+						'wpfair-redirect'
 					),
 					formatNumber( source.errors )
 				)
@@ -885,7 +885,7 @@ function SourceCard( {
 						<Badge intent="stable">
 							{ sprintf(
 								/* translators: %s: number of imported redirects */
-								__( '%s imported', 'fair-redirect' ),
+								__( '%s imported', 'wpfair-redirect' ),
 								formatNumber( source.imported )
 							) }
 						</Badge>
@@ -899,7 +899,7 @@ function SourceCard( {
 						<Text variant="body-sm" className="fair-muted">
 							{ __(
 								'Deletes its data when it is deleted. Import first.',
-								'fair-redirect'
+								'wpfair-redirect'
 							) }
 						</Text>
 					) }
@@ -914,8 +914,8 @@ function SourceCard( {
 							disabled={ ! source.redirects && ! source.errors }
 						>
 							{ source.imported > 0
-								? __( 'Import again', 'fair-redirect' )
-								: __( 'Import redirects', 'fair-redirect' ) }
+								? __( 'Import again', 'wpfair-redirect' )
+								: __( 'Import redirects', 'wpfair-redirect' ) }
 						</Button>
 						{ source.imported > 0 && (
 							<Button
@@ -923,7 +923,7 @@ function SourceCard( {
 								tone="neutral"
 								onClick={ () => setUndo( true ) }
 							>
-								{ __( 'Undo import', 'fair-redirect' ) }
+								{ __( 'Undo import', 'wpfair-redirect' ) }
 							</Button>
 						) }
 					</Stack>
@@ -941,18 +941,18 @@ function SourceCard( {
 				onOpenChange={ setUndo }
 				title={ sprintf(
 					/* translators: %s: plugin name */
-					__( 'Undo the import from %s?', 'fair-redirect' ),
+					__( 'Undo the import from %s?', 'wpfair-redirect' ),
 					source.label
 				) }
 				description={ sprintf(
 					/* translators: %s: number of redirects */
 					__(
 						'Deletes the %s redirects this import created, with their statistics. The data of the other plugin stays as it is.',
-						'fair-redirect'
+						'wpfair-redirect'
 					),
 					formatNumber( source.imported )
 				) }
-				confirmLabel={ __( 'Undo import', 'fair-redirect' ) }
+				confirmLabel={ __( 'Undo import', 'wpfair-redirect' ) }
 				irreversible
 				onConfirm={ async () => {
 					await api.undoImport( source.id );
@@ -1025,7 +1025,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 			setError(
 				__(
 					'The file is larger than 20 MB. Split it into smaller files.',
-					'fair-redirect'
+					'wpfair-redirect'
 				)
 			);
 			return;
@@ -1041,8 +1041,8 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 			} catch {
 				setError(
 					__(
-						'The file is not valid JSON. Use a file exported by Fair Redirect.',
-						'fair-redirect'
+						'The file is not valid JSON. Use a file exported by wpfair Redirect.',
+						'wpfair-redirect'
 					)
 				);
 				return;
@@ -1117,7 +1117,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 						'%s redirect imported.',
 						'%s redirects imported.',
 						result.created,
-						'fair-redirect'
+						'wpfair-redirect'
 					),
 					formatNumber( result.created )
 				),
@@ -1165,21 +1165,21 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 	return (
 		<SettingsGroup
 			id="import-from-file"
-			title={ __( 'Import from file', 'fair-redirect' ) }
+			title={ __( 'Import from file', 'wpfair-redirect' ) }
 			description={ __(
-				'CSV with a header row (source, target, status_code and the other columns of the export) or a JSON export of Fair Redirect.',
-				'fair-redirect'
+				'CSV with a header row (source, target, status_code and the other columns of the export) or a JSON export of wpfair Redirect.',
+				'wpfair-redirect'
 			) }
 		>
 			<Stack direction="column" gap="md">
 				<DropArea
 					label={ __(
 						'Drop a CSV or JSON file here',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					hint={ __(
 						'Nothing is imported before you confirm.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					accept=".csv,.json,text/csv,application/json"
 					onFiles={ read }
@@ -1210,7 +1210,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 									>
 										{ __(
 											'Show redirects',
-											'fair-redirect'
+											'wpfair-redirect'
 										) }
 									</Button>
 								) }
@@ -1226,7 +1226,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 									>
 										{ __(
 											'Show short links',
-											'fair-redirect'
+											'wpfair-redirect'
 										) }
 									</Button>
 								) }
@@ -1237,7 +1237,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 									disabled={ busy }
 									onClick={ () => setUndo( true ) }
 								>
-									{ __( 'Undo import', 'fair-redirect' ) }
+									{ __( 'Undo import', 'wpfair-redirect' ) }
 								</Button>
 							</Stack>
 						) }
@@ -1246,7 +1246,10 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 							onOpenChange={ setUndo }
 							title={ sprintf(
 								/* translators: %s: file name */
-								__( 'Undo the import of %s?', 'fair-redirect' ),
+								__(
+									'Undo the import of %s?',
+									'wpfair-redirect'
+								),
 								done.name
 							) }
 							description={ sprintf(
@@ -1255,13 +1258,13 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 									'Deletes the %s redirect this import created, with its statistics. Earlier imports stay.',
 									'Deletes the %s redirects this import created, with their statistics. Earlier imports stay.',
 									done.result.created,
-									'fair-redirect'
+									'wpfair-redirect'
 								),
 								formatNumber( done.result.created )
 							) }
 							confirmLabel={ __(
 								'Undo import',
-								'fair-redirect'
+								'wpfair-redirect'
 							) }
 							irreversible
 							onConfirm={ async () => {
@@ -1281,7 +1284,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 											'%s imported redirect deleted.',
 											'%s imported redirects deleted.',
 											deleted,
-											'fair-redirect'
+											'wpfair-redirect'
 										),
 										formatNumber( deleted )
 									),
@@ -1305,7 +1308,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 									/* translators: %s: number of redirects */
 									__(
 										'Import %s redirects',
-										'fair-redirect'
+										'wpfair-redirect'
 									),
 									formatNumber( check.created )
 								) }
@@ -1318,7 +1321,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 									setCheck( null );
 								} }
 							>
-								{ __( 'Cancel', 'fair-redirect' ) }
+								{ __( 'Cancel', 'wpfair-redirect' ) }
 							</Button>
 						</Stack>
 					</Stack>
@@ -1327,7 +1330,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 					<ErrorNotice
 						title={ __(
 							'The earlier file imports could not be loaded.',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
 						message={ runsError }
 						onRetry={ loadRuns }
@@ -1337,7 +1340,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 					// lg between the runs, so the buttons of one do not run into the date of the next on phones.
 					<Stack direction="column" gap="lg">
 						<Text variant="heading-sm">
-							{ __( 'Earlier file imports', 'fair-redirect' ) }
+							{ __( 'Earlier file imports', 'wpfair-redirect' ) }
 						</Text>
 						{ earlier.map( ( r ) => (
 							<Stack
@@ -1373,7 +1376,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 										>
 											{ __(
 												'Show redirects',
-												'fair-redirect'
+												'wpfair-redirect'
 											) }
 										</Button>
 									) }
@@ -1390,7 +1393,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 										>
 											{ __(
 												'Show short links',
-												'fair-redirect'
+												'wpfair-redirect'
 											) }
 										</Button>
 									) }
@@ -1401,7 +1404,10 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 										disabled={ busy }
 										onClick={ () => setUndoRun( r ) }
 									>
-										{ __( 'Undo import', 'fair-redirect' ) }
+										{ __(
+											'Undo import',
+											'wpfair-redirect'
+										) }
 									</Button>
 								</Stack>
 							</Stack>
@@ -1413,7 +1419,10 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 					onOpenChange={ ( open ) => ! open && setUndoRun( null ) }
 					title={ sprintf(
 						/* translators: %s: date and time of the import */
-						__( 'Undo the file import from %s?', 'fair-redirect' ),
+						__(
+							'Undo the file import from %s?',
+							'wpfair-redirect'
+						),
 						undoRun ? runDate( undoRun.run ) : ''
 					) }
 					description={ sprintf(
@@ -1422,13 +1431,13 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 							'Deletes the %s redirect this import created, with its statistics. Earlier imports stay.',
 							'Deletes the %s redirects this import created, with their statistics. Earlier imports stay.',
 							undoRun ? undoRun.redirect + undoRun.short : 0,
-							'fair-redirect'
+							'wpfair-redirect'
 						),
 						formatNumber(
 							undoRun ? undoRun.redirect + undoRun.short : 0
 						)
 					) }
-					confirmLabel={ __( 'Undo import', 'fair-redirect' ) }
+					confirmLabel={ __( 'Undo import', 'wpfair-redirect' ) }
 					irreversible
 					onConfirm={ async () => {
 						if ( ! undoRun ) {
@@ -1447,7 +1456,7 @@ function FileImport( { onDone }: { onDone: () => void } ) {
 									'%s imported redirect deleted.',
 									'%s imported redirects deleted.',
 									deleted,
-									'fair-redirect'
+									'wpfair-redirect'
 								),
 								formatNumber( deleted )
 							),
@@ -1470,7 +1479,7 @@ const runCounts = ( r: FileRun ) =>
 						'%s redirect',
 						'%s redirects',
 						r.redirect,
-						'fair-redirect'
+						'wpfair-redirect'
 					),
 					formatNumber( r.redirect )
 				)
@@ -1482,7 +1491,7 @@ const runCounts = ( r: FileRun ) =>
 						'%s short link',
 						'%s short links',
 						r.short,
-						'fair-redirect'
+						'wpfair-redirect'
 					),
 					formatNumber( r.short )
 				)
@@ -1496,10 +1505,13 @@ function Export() {
 		useDispatch( noticesStore );
 	const [ busy, setBusy ] = useState( '' );
 	const formats = [
-		{ id: 'csv', label: __( 'CSV', 'fair-redirect' ) },
-		{ id: 'json', label: __( 'JSON', 'fair-redirect' ) },
-		{ id: 'htaccess', label: __( 'Apache (.htaccess)', 'fair-redirect' ) },
-		{ id: 'nginx', label: __( 'Nginx', 'fair-redirect' ) },
+		{ id: 'csv', label: __( 'CSV', 'wpfair-redirect' ) },
+		{ id: 'json', label: __( 'JSON', 'wpfair-redirect' ) },
+		{
+			id: 'htaccess',
+			label: __( 'Apache (.htaccess)', 'wpfair-redirect' ),
+		},
+		{ id: 'nginx', label: __( 'Nginx', 'wpfair-redirect' ) },
 	];
 	const run = async ( format: string ) => {
 		setBusy( format );
@@ -1512,14 +1524,14 @@ function Export() {
 							/* translators: 1: exported, 2: left out */
 							__(
 								'%1$s redirects exported. %2$s were left out; the top of the file says which and why.',
-								'fair-redirect'
+								'wpfair-redirect'
 							),
 							formatNumber( file.count ),
 							formatNumber( file.skipped )
 						)
 					: sprintf(
 							/* translators: %s: number of redirects */
-							__( '%s redirects exported.', 'fair-redirect' ),
+							__( '%s redirects exported.', 'wpfair-redirect' ),
 							formatNumber( file.count )
 						),
 				{ type: 'snackbar' }
@@ -1533,10 +1545,10 @@ function Export() {
 	return (
 		<SettingsGroup
 			id="export"
-			title={ __( 'Export', 'fair-redirect' ) }
+			title={ __( 'Export', 'wpfair-redirect' ) }
 			description={ __(
 				'CSV and JSON keep every field and import again on another site. The server formats run the redirects in the web server, before WordPress.',
-				'fair-redirect'
+				'wpfair-redirect'
 			) }
 		>
 			<Stack direction="row" gap="sm" wrap="wrap">
@@ -1582,7 +1594,7 @@ export function ImportExport( { onChanged }: { onChanged: () => void } ) {
 			<Text variant="body-md" className="fair-muted">
 				{ __(
 					'No redirects of another plugin were found on this site. If you used one before, its data may already be deleted; import its export file below.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 			</Text>
 		);
@@ -1604,10 +1616,10 @@ export function ImportExport( { onChanged }: { onChanged: () => void } ) {
 		<>
 			<SettingsGroup
 				id="import-from-plugins"
-				title={ __( 'Import from plugins', 'fair-redirect' ) }
+				title={ __( 'Import from plugins', 'wpfair-redirect' ) }
 				description={ __(
-					'Fair Redirect reads the data of the other plugin and never changes it, so you can compare first. The other plugin may stay active until you are done.',
-					'fair-redirect'
+					'wpfair Redirect reads the data of the other plugin and never changes it, so you can compare first. The other plugin may stay active until you are done.',
+					'wpfair-redirect'
 				) }
 				actions={
 					<Button
@@ -1619,8 +1631,11 @@ export function ImportExport( { onChanged }: { onChanged: () => void } ) {
 						}
 					>
 						{ all
-							? __( 'Hide supported plugins', 'fair-redirect' )
-							: __( 'Show supported plugins', 'fair-redirect' ) }
+							? __( 'Hide supported plugins', 'wpfair-redirect' )
+							: __(
+									'Show supported plugins',
+									'wpfair-redirect'
+								) }
 					</Button>
 				}
 			>

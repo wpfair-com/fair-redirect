@@ -3,10 +3,10 @@
  * Install and uninstall: tables and capability on activation; on uninstall the data stays unless
  * "Delete data" is on.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Redirect_Store;
 
 /**
  * Tests for src/schema.php and uninstall.php.
@@ -29,7 +29,7 @@ class Test_Uninstall extends WP_UnitTestCase {
 	 */
 	private function uninstall(): void {
 		if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
-			define( 'WP_UNINSTALL_PLUGIN', 'fair-redirect/fair-redirect.php' );
+			define( 'WP_UNINSTALL_PLUGIN', 'wpfair-redirect/wpfair-redirect.php' );
 		}
 		require dirname( __DIR__, 2 ) . '/uninstall.php';
 	}
@@ -42,39 +42,39 @@ class Test_Uninstall extends WP_UnitTestCase {
 	}
 
 	public function tear_down(): void {
-		delete_option( 'fair_redirect_db_version' );
-		delete_option( 'fair_redirect_settings' );
-		fair_redirect_activate();
+		delete_option( 'wpfair_redirect_db_version' );
+		delete_option( 'wpfair_redirect_settings' );
+		wpfair_redirect_activate();
 		parent::tear_down();
 	}
 
 	public function test_activation_creates_the_tables_and_grants_the_capability(): void {
-		fair_redirect_activate();
-		foreach ( fair_redirect_tables() as $table ) {
+		wpfair_redirect_activate();
+		foreach ( wpfair_redirect_tables() as $table ) {
 			$this->assertTrue( $this->table_exists( $table ), $table );
 		}
-		$this->assertSame( max( array_keys( fair_redirect_migrations() ) ), (int) get_option( 'fair_redirect_db_version' ) );
-		$this->assertTrue( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
+		$this->assertSame( max( array_keys( wpfair_redirect_migrations() ) ), (int) get_option( 'wpfair_redirect_db_version' ) );
+		$this->assertTrue( get_role( 'administrator' )->has_cap( 'wpfair_redirect_manage' ) );
 	}
 
 	public function test_deactivation_clears_the_events_and_init_plans_them_again(): void {
 		update_option(
-			'fair_redirect_settings',
+			'wpfair_redirect_settings',
 			array(
 				'check_targets' => true,
 				'check_links'   => true,
 			)
 		);
-		$hooks = array( 'fair_redirect_daily', 'fair_redirect_target_check', 'fair_redirect_link_scan' );
+		$hooks = array( 'wpfair_redirect_daily', 'wpfair_redirect_target_check', 'wpfair_redirect_link_scan' );
 		do_action( 'init' );
-		wp_schedule_single_event( time() + 300, 'fair_redirect_target_check_more' );
-		wp_schedule_single_event( time() + 300, 'fair_redirect_link_scan_more' );
+		wp_schedule_single_event( time() + 300, 'wpfair_redirect_target_check_more' );
+		wp_schedule_single_event( time() + 300, 'wpfair_redirect_link_scan_more' );
 		foreach ( $hooks as $hook ) {
 			$this->assertNotFalse( wp_next_scheduled( $hook ), $hook );
 		}
 
-		fair_redirect_deactivate();
-		foreach ( array_merge( $hooks, array( 'fair_redirect_target_check_more', 'fair_redirect_link_scan_more' ) ) as $hook ) {
+		wpfair_redirect_deactivate();
+		foreach ( array_merge( $hooks, array( 'wpfair_redirect_target_check_more', 'wpfair_redirect_link_scan_more' ) ) as $hook ) {
 			$this->assertFalse( wp_next_scheduled( $hook ), $hook );
 		}
 
@@ -83,30 +83,30 @@ class Test_Uninstall extends WP_UnitTestCase {
 		foreach ( $hooks as $hook ) {
 			$this->assertNotFalse( wp_next_scheduled( $hook ), $hook );
 		}
-		fair_redirect_deactivate();
+		wpfair_redirect_deactivate();
 	}
 
 	public function test_create_tables_is_safe_to_run_twice(): void {
-		fair_redirect_create_tables();
-		fair_redirect_create_tables();
+		wpfair_redirect_create_tables();
+		wpfair_redirect_create_tables();
 		$this->assertTrue( $this->table_exists( Redirect_Store::table() ) );
 	}
 
 	public function test_uninstall_removes_tables_options_and_capability(): void {
 		global $wpdb;
-		fair_redirect_activate();
+		wpfair_redirect_activate();
 		// A site that never ran migration 10 still has the referrer table it replaced.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- test setup.
-		$wpdb->query( $wpdb->prepare( 'CREATE TABLE IF NOT EXISTS %i (id bigint(20) unsigned NOT NULL)', $wpdb->prefix . 'fair_redirect_referrers' ) );
-		add_option( 'fair_redirect_settings', array( 'delete_data' => true ) );
+		$wpdb->query( $wpdb->prepare( 'CREATE TABLE IF NOT EXISTS %i (id bigint(20) unsigned NOT NULL)', $wpdb->prefix . 'wpfair_redirect_referrers' ) );
+		add_option( 'wpfair_redirect_settings', array( 'delete_data' => true ) );
 		$this->uninstall();
-		foreach ( fair_redirect_tables() as $table ) {
+		foreach ( wpfair_redirect_tables() as $table ) {
 			$this->assertFalse( $this->table_exists( $table ), $table );
 		}
-		$this->assertFalse( $this->table_exists( $GLOBALS['wpdb']->prefix . 'fair_redirect_referrers' ), 'The table schema version 10 replaced goes too.' );
-		$this->assertFalse( get_option( 'fair_redirect_db_version' ) );
-		$this->assertSame( 'gone', get_option( 'fair_redirect_settings', 'gone' ) );
-		$this->assertFalse( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
+		$this->assertFalse( $this->table_exists( $GLOBALS['wpdb']->prefix . 'wpfair_redirect_referrers' ), 'The table schema version 10 replaced goes too.' );
+		$this->assertFalse( get_option( 'wpfair_redirect_db_version' ) );
+		$this->assertSame( 'gone', get_option( 'wpfair_redirect_settings', 'gone' ) );
+		$this->assertFalse( get_role( 'administrator' )->has_cap( 'wpfair_redirect_manage' ) );
 	}
 
 	/**
@@ -119,27 +119,27 @@ class Test_Uninstall extends WP_UnitTestCase {
 		}
 		$other = self::factory()->blog->create();
 		try {
-			fair_redirect_activate();
-			update_option( 'fair_redirect_settings', array( 'delete_data' => false ) );
+			wpfair_redirect_activate();
+			update_option( 'wpfair_redirect_settings', array( 'delete_data' => false ) );
 			switch_to_blog( $other );
-			fair_redirect_activate();
-			update_option( 'fair_redirect_settings', array( 'delete_data' => true ) );
+			wpfair_redirect_activate();
+			update_option( 'wpfair_redirect_settings', array( 'delete_data' => true ) );
 			$this->assertTrue( $this->table_exists( Redirect_Store::table() ) );
 			restore_current_blog();
 
 			// The main site keeps its data, the other site asked for deletion.
 			$this->uninstall();
 			$this->assertTrue( $this->table_exists( Redirect_Store::table() ) );
-			$this->assertTrue( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
-			$this->assertFalse( get_option( 'fair_redirect_settings' )['delete_data'] );
+			$this->assertTrue( get_role( 'administrator' )->has_cap( 'wpfair_redirect_manage' ) );
+			$this->assertFalse( get_option( 'wpfair_redirect_settings' )['delete_data'] );
 
 			switch_to_blog( $other );
-			foreach ( fair_redirect_tables() as $table ) {
+			foreach ( wpfair_redirect_tables() as $table ) {
 				$this->assertFalse( $this->table_exists( $table ), $table );
 			}
-			$this->assertFalse( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
-			$this->assertFalse( get_option( 'fair_redirect_db_version' ) );
-			$this->assertSame( 'not stored', get_option( 'fair_redirect_settings', 'not stored' ) );
+			$this->assertFalse( get_role( 'administrator' )->has_cap( 'wpfair_redirect_manage' ) );
+			$this->assertFalse( get_option( 'wpfair_redirect_db_version' ) );
+			$this->assertSame( 'not stored', get_option( 'wpfair_redirect_settings', 'not stored' ) );
 		} finally {
 			restore_current_blog();
 			wp_delete_site( $other );
@@ -149,30 +149,30 @@ class Test_Uninstall extends WP_UnitTestCase {
 	}
 
 	public function test_a_site_that_never_saved_settings_keeps_its_redirects(): void {
-		fair_redirect_activate();
-		delete_option( 'fair_redirect_settings' );
+		wpfair_redirect_activate();
+		delete_option( 'wpfair_redirect_settings' );
 		$this->uninstall();
 		$this->assertTrue( $this->table_exists( Redirect_Store::table() ) );
 	}
 
 	public function test_without_delete_redirects_tables_and_settings_stay(): void {
-		fair_redirect_activate();
-		update_option( 'fair_redirect_settings', array( 'delete_data' => false ) );
+		wpfair_redirect_activate();
+		update_option( 'wpfair_redirect_settings', array( 'delete_data' => false ) );
 		$this->uninstall();
 		// Every listed table but the trace and the found links stays.
-		foreach ( array_diff_key( fair_redirect_tables(), array_flip( array( 'trace', 'links' ) ) ) as $table ) {
+		foreach ( array_diff_key( wpfair_redirect_tables(), array_flip( array( 'trace', 'links' ) ) ) as $table ) {
 			$this->assertTrue( $this->table_exists( $table ), $table );
 		}
-		$this->assertFalse( fair_redirect_get_settings()['delete_data'] );
+		$this->assertFalse( wpfair_redirect_get_settings()['delete_data'] );
 		// The capability goes only with the data (#97).
-		$this->assertTrue( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
+		$this->assertTrue( get_role( 'administrator' )->has_cap( 'wpfair_redirect_manage' ) );
 		// A reinstall gives the capability, the trace and the found links back although the schema version is
 		// still stored.
-		$this->assertFalse( $this->table_exists( fair_redirect_tables()['trace'] ) );
-		$this->assertFalse( $this->table_exists( fair_redirect_tables()['links'] ) );
-		fair_redirect_activate();
-		$this->assertTrue( get_role( 'administrator' )->has_cap( 'fair_redirect_manage' ) );
-		$this->assertTrue( $this->table_exists( fair_redirect_tables()['trace'] ) );
-		$this->assertTrue( $this->table_exists( fair_redirect_tables()['links'] ) );
+		$this->assertFalse( $this->table_exists( wpfair_redirect_tables()['trace'] ) );
+		$this->assertFalse( $this->table_exists( wpfair_redirect_tables()['links'] ) );
+		wpfair_redirect_activate();
+		$this->assertTrue( get_role( 'administrator' )->has_cap( 'wpfair_redirect_manage' ) );
+		$this->assertTrue( $this->table_exists( wpfair_redirect_tables()['trace'] ) );
+		$this->assertTrue( $this->table_exists( wpfair_redirect_tables()['links'] ) );
 	}
 }

@@ -4,13 +4,13 @@
  * and clear entries; list, ignore, open, recheck and scan links. HTTP is answered with 200; nothing leaves
  * the test.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\CLI;
-use Fair\Redirect\Error_Store;
-use Fair\Redirect\Link_Scan;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\CLI;
+use Wpfair\Redirect\Error_Store;
+use Wpfair\Redirect\Link_Scan;
+use Wpfair\Redirect\Redirect_Store;
 
 require_once __DIR__ . '/wp-cli-stub.php';
 require_once dirname( __DIR__, 2 ) . '/src/class-cli.php';
@@ -160,13 +160,13 @@ class Test_CLI extends WP_UnitTestCase {
 		$wpdb->update( Link_Scan::table(), array( 'checked' => '2000-01-01 00:00:00' ), array( 'id' => (int) $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test setup.
 
 		// Another request (the tab, the weekly run) checks links right now.
-		$lock        = fair_redirect_migration_lock( Link_Scan::LOCK );
+		$lock        = wpfair_redirect_migration_lock( Link_Scan::LOCK );
 		CLI::$pause  = 0;
 		WP_CLI::$out = array();
 		$recheck     = $this->error_of( fn() => $cli->broken_links( array( 'recheck', $id ), array() ) );
 		$scan        = $this->error_of( fn() => $cli->broken_links( array( 'scan' ), array() ) );
 		CLI::$pause  = 5;
-		fair_redirect_migration_unlock( Link_Scan::LOCK, $lock );
+		wpfair_redirect_migration_unlock( Link_Scan::LOCK, $lock );
 
 		// No success while links stay unchecked; the error names them.
 		$this->assertSame( "Checked 0 URLs; links not checked: $id. Another request is checking links; run the command again in a few minutes.", $recheck );

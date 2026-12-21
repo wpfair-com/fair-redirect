@@ -3,13 +3,13 @@
  * Answers that change with the visitor or the time are not cached (#103): what Matcher::find() reports
  * through `$varies`, for a redirect that applies and for one it passes over.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Health;
-use Fair\Redirect\Matcher;
-use Fair\Redirect\Redirect_Store;
-use Fair\Redirect\Redirector;
+use Wpfair\Redirect\Health;
+use Wpfair\Redirect\Matcher;
+use Wpfair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Redirector;
 
 /**
  * Tests for Matcher::varies() and the `$varies` argument of Matcher::find().
@@ -119,7 +119,7 @@ class Test_Cache_Headers extends WP_UnitTestCase {
 	}
 
 	public function test_the_country_varies_on_the_header_of_its_source(): void {
-		update_option( 'fair_redirect_settings', array( 'country_source' => 'cloudflare' ) );
+		update_option( 'wpfair_redirect_settings', array( 'country_source' => 'cloudflare' ) );
 		$this->add(
 			array(
 				'source'     => '/shop',
@@ -129,7 +129,7 @@ class Test_Cache_Headers extends WP_UnitTestCase {
 		$this->assertSame( array( 'CF-IPCOUNTRY' ), $this->varies( '/shop' )[0] );
 
 		// The server's GeoIP module is no request header: no-cache without Vary.
-		update_option( 'fair_redirect_settings', array( 'country_source' => 'geoip' ) );
+		update_option( 'wpfair_redirect_settings', array( 'country_source' => 'geoip' ) );
 		$this->assertSame( array(), $this->varies( '/shop' )[0] );
 	}
 

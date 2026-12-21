@@ -13,7 +13,7 @@
 		"colors": {},
 		"text": {
 			"en": {
-				"headline": "Fair Redirect",
+				"headline": "wpfair Redirect",
 				"highlight": "404 Errors, Broken Link\nChecker, URL Shortener"
 			}
 		},
@@ -24,41 +24,41 @@
 	},
 	"screenshots": [
 		{
-			"path": "admin.php?page=fair-redirect-wp-admin&tab=redirects",
+			"path": "admin.php?page=wpfair-redirect-wp-admin&tab=redirects",
 			"kind": "main",
 			"wait": ".dataviews-view-table"
 		},
 		{
-			"path": "admin.php?page=fair-redirect-wp-admin",
+			"path": "admin.php?page=wpfair-redirect-wp-admin",
 			"kind": "result",
 			"wait": ".fair-stat"
 		},
 		{
-			"path": "admin.php?page=fair-redirect-wp-admin&tab=errors",
+			"path": "admin.php?page=wpfair-redirect-wp-admin&tab=errors",
 			"kind": "task",
 			"wait": ".dataviews-view-table"
 		},
 		{
-			"path": "admin.php?page=fair-redirect-wp-admin&tab=broken-links",
+			"path": "admin.php?page=wpfair-redirect-wp-admin&tab=broken-links",
 			"kind": "task",
 			"wait": ".dataviews-view-table"
 		},
 		{
-			"path": "admin.php?page=fair-redirect-wp-admin&tab=links",
+			"path": "admin.php?page=wpfair-redirect-wp-admin&tab=links",
 			"kind": "task",
 			"wait": ".dataviews-view-table"
 		},
 		{
-			"path": "admin.php?page=fair-redirect-wp-admin&tab=tools",
+			"path": "admin.php?page=wpfair-redirect-wp-admin&tab=tools",
 			"kind": "task"
 		},
 		{
-			"path": "admin.php?page=fair-redirect-wp-admin&tab=settings",
+			"path": "admin.php?page=wpfair-redirect-wp-admin&tab=settings",
 			"kind": "settings"
 		}
 	],
 	"faq": {
-		"Is Fair Redirect free?": {
+		"Is wpfair Redirect free?": {
 			"cluster": "not really free",
 			"count": 6,
 			"reviews": [

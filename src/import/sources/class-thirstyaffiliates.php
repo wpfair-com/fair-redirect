@@ -4,12 +4,12 @@
  * taxonomy `thirstylink-category`, link prefix and defaults in `ta_*` options. See
  * docs/IMPORT-SOURCES.md, section thirstyaffiliates.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
+use Wpfair\Redirect\Import\Source;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -40,7 +40,7 @@ class Thirstyaffiliates extends Source {
 	 * What is not imported.
 	 */
 	public function notes(): string {
-		return __( 'Click logs are not imported; the counters of the imported links start at 0.', 'fair-redirect' );
+		return __( 'Click logs are not imported; the counters of the imported links start at 0.', 'wpfair-redirect' );
 	}
 
 	/**
@@ -142,7 +142,7 @@ class Thirstyaffiliates extends Source {
 		$source = '/' . $path . $link['post']['post_name'];
 		$target = $this->text( $meta['_ta_destination_url'] ?? '' );
 		if ( '' === $target ) {
-			return $this->skip( $source, __( 'This link has no destination URL, so it never redirected. Add the URL in ThirstyAffiliates and import again.', 'fair-redirect' ) );
+			return $this->skip( $source, __( 'This link has no destination URL, so it never redirected. Add the URL in ThirstyAffiliates and import again.', 'wpfair-redirect' ) );
 		}
 		$type = (string) ( $meta['_ta_redirect_type'] ?? 'global' );
 		if ( 'global' === $type || '' === $type ) {

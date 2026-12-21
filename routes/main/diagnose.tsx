@@ -28,23 +28,23 @@ import type { Problem, Trace } from './api';
 
 const RESULTS: Record< Trace[ 'result' ], string > = {
 	none: __(
-		'Fair Redirect has no redirect for this URL. WordPress, the theme or another plugin can still redirect it; the redirect trace shows those.',
-		'fair-redirect'
+		'wpfair Redirect has no redirect for this URL. WordPress, the theme or another plugin can still redirect it; the redirect trace shows those.',
+		'wpfair-redirect'
 	),
 	protected: __(
-		'WordPress uses this URL itself, so Fair Redirect never redirects it.',
-		'fair-redirect'
+		'WordPress uses this URL itself, so wpfair Redirect never redirects it.',
+		'wpfair-redirect'
 	),
-	ok: __( 'The visitor arrives at the final URL.', 'fair-redirect' ),
-	gone: __( 'The URL answers that the page is gone.', 'fair-redirect' ),
+	ok: __( 'The visitor arrives at the final URL.', 'wpfair-redirect' ),
+	gone: __( 'The URL answers that the page is gone.', 'wpfair-redirect' ),
 	loop: __(
 		'The redirects lead back to a URL they already passed. Browsers stop with an error.',
-		'fair-redirect'
+		'wpfair-redirect'
 	),
-	external: __( 'The visitor leaves this site.', 'fair-redirect' ),
+	external: __( 'The visitor leaves this site.', 'wpfair-redirect' ),
 	too_long: __(
 		'More than 10 redirects in a row. Browsers give up before the end.',
-		'fair-redirect'
+		'wpfair-redirect'
 	),
 };
 
@@ -62,7 +62,7 @@ export const skippedText = ( item: Skipped ): string => {
 				/* translators: %s: short link path, such as /go/sale */
 				__(
 					'The short link %s exists but did not answer.',
-					'fair-redirect'
+					'wpfair-redirect'
 				),
 				item.source
 			)
@@ -70,7 +70,7 @@ export const skippedText = ( item: Skipped ): string => {
 				/* translators: %s: source of the redirect, such as /old-page */
 				__(
 					'A redirect from %s exists but did not answer.',
-					'fair-redirect'
+					'wpfair-redirect'
 				),
 				item.source
 			);
@@ -78,18 +78,22 @@ export const skippedText = ( item: Skipped ): string => {
 	const reasons: Record< Skipped[ 'reason' ], () => string > = {
 		off: () =>
 			short
-				? _x( 'It is turned off.', 'short link', 'fair-redirect' )
-				: __( 'It is turned off.', 'fair-redirect' ),
+				? _x( 'It is turned off.', 'short link', 'wpfair-redirect' )
+				: __( 'It is turned off.', 'wpfair-redirect' ),
 		starts: () =>
 			short
 				? sprintf(
 						/* translators: %s: date */
-						_x( 'It starts on %s.', 'short link', 'fair-redirect' ),
+						_x(
+							'It starts on %s.',
+							'short link',
+							'wpfair-redirect'
+						),
 						formatShortDate( item.date, true )
 					)
 				: sprintf(
 						/* translators: %s: date */
-						__( 'It starts on %s.', 'fair-redirect' ),
+						__( 'It starts on %s.', 'wpfair-redirect' ),
 						formatShortDate( item.date, true )
 					),
 		condition: () =>
@@ -97,33 +101,37 @@ export const skippedText = ( item: Skipped ): string => {
 				? _x(
 						'Its conditions do not apply to this test, which acts as a visitor who is not logged in, on a computer, at the current time.',
 						'short link',
-						'fair-redirect'
+						'wpfair-redirect'
 					)
 				: __(
 						'Its conditions do not apply to this test, which acts as a visitor who is not logged in, on a computer, at the current time.',
-						'fair-redirect'
+						'wpfair-redirect'
 					),
 		page_exists: () =>
 			short
 				? _x(
 						'It applies only when the page does not exist, and this page exists.',
 						'short link',
-						'fair-redirect'
+						'wpfair-redirect'
 					)
 				: __(
 						'It applies only when the page does not exist, and this page exists.',
-						'fair-redirect'
+						'wpfair-redirect'
 					),
 		ended: () =>
 			short
 				? sprintf(
 						/* translators: %s: date */
-						_x( 'It ended on %s.', 'short link', 'fair-redirect' ),
+						_x(
+							'It ended on %s.',
+							'short link',
+							'wpfair-redirect'
+						),
 						formatShortDate( item.date, true )
 					)
 				: sprintf(
 						/* translators: %s: date */
-						__( 'It ended on %s.', 'fair-redirect' ),
+						__( 'It ended on %s.', 'wpfair-redirect' ),
 						formatShortDate( item.date, true )
 					),
 		limit: () =>
@@ -134,7 +142,7 @@ export const skippedText = ( item: Skipped ): string => {
 							'It ended after %s click.',
 							'It ended after %s clicks.',
 							item.max_hits,
-							'fair-redirect'
+							'wpfair-redirect'
 						),
 						formatNumber( item.max_hits )
 					)
@@ -144,7 +152,7 @@ export const skippedText = ( item: Skipped ): string => {
 							'It ended after %s hit.',
 							'It ended after %s hits.',
 							item.max_hits,
-							'fair-redirect'
+							'wpfair-redirect'
 						),
 						formatNumber( item.max_hits )
 					),
@@ -153,11 +161,11 @@ export const skippedText = ( item: Skipped ): string => {
 				? _x(
 						'The post or page it leads to does not exist any more.',
 						'short link',
-						'fair-redirect'
+						'wpfair-redirect'
 					)
 				: __(
 						'The post or page it leads to does not exist any more.',
-						'fair-redirect'
+						'wpfair-redirect'
 					),
 	};
 	return `${ lead } ${ reasons[ item.reason ]?.() ?? '' }`.trim();
@@ -185,10 +193,10 @@ export function Tester() {
 	return (
 		<SettingsGroup
 			id="test-url"
-			title={ __( 'Test URL', 'fair-redirect' ) }
+			title={ __( 'Test URL', 'wpfair-redirect' ) }
 			description={ __(
-				'Shows which redirects of Fair Redirect apply and where they lead. Runs on this site, no external service.',
-				'fair-redirect'
+				'Shows which redirects of wpfair Redirect apply and where they lead. Runs on this site, no external service.',
+				'wpfair-redirect'
 			) }
 		>
 			<Stack direction="column" gap="md">
@@ -200,10 +208,10 @@ export function Tester() {
 				>
 					<Stack direction="row" gap="sm" align="end">
 						<InputControl
-							label={ __( 'URL or path', 'fair-redirect' ) }
+							label={ __( 'URL or path', 'wpfair-redirect' ) }
 							placeholder={
 								/* translators: example path in an empty field; translate the words, keep the slash and the hyphens */
-								__( '/old-page', 'fair-redirect' )
+								__( '/old-page', 'wpfair-redirect' )
 							}
 							value={ url }
 							onValueChange={ setUrl }
@@ -214,7 +222,7 @@ export function Tester() {
 							loading={ busy }
 							disabled={ busy || ! url.trim() }
 						>
-							{ __( 'Test URL', 'fair-redirect' ) }
+							{ __( 'Test URL', 'wpfair-redirect' ) }
 						</Button>
 					</Stack>
 				</form>
@@ -264,7 +272,7 @@ export function Tester() {
 									' ' +
 										__(
 											'The final URL does not show a page of this site; check it.',
-											'fair-redirect'
+											'wpfair-redirect'
 										) }
 							</Notice.Description>
 						</Notice.Root>
@@ -299,7 +307,7 @@ export function Health( { onChanged }: { onChanged: () => void } ) {
 			createSuccessNotice(
 				__(
 					'The redirect now points to the final URL.',
-					'fair-redirect'
+					'wpfair-redirect'
 				),
 				{ type: 'snackbar' }
 			);
@@ -349,7 +357,7 @@ export function Health( { onChanged }: { onChanged: () => void } ) {
 						/* translators: 1: targets checked, 2: targets left */
 						__(
 							'Checking external targets: %1$d done, %2$d left.',
-							'fair-redirect'
+							'wpfair-redirect'
 						),
 						targets.checked,
 						targets.remaining
@@ -362,14 +370,14 @@ export function Health( { onChanged }: { onChanged: () => void } ) {
 							'%d external target checked.',
 							'%d external targets checked.',
 							targets.checked,
-							'fair-redirect'
+							'wpfair-redirect'
 						),
 						targets.checked
 					) }
 				{ ! targets &&
 					__(
 						'External targets are checked only when you ask, or every week if you turn it on in the settings.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 			</Text>
 			<Button
@@ -378,7 +386,7 @@ export function Health( { onChanged }: { onChanged: () => void } ) {
 				loading={ !! targets?.running }
 				disabled={ !! targets?.running }
 			>
-				{ __( 'Check external targets', 'fair-redirect' ) }
+				{ __( 'Check external targets', 'wpfair-redirect' ) }
 			</Button>
 		</Stack>
 	);
@@ -393,7 +401,7 @@ export function Health( { onChanged }: { onChanged: () => void } ) {
 				<Notice.Description>
 					{ __(
 						'No loops, chains or broken targets found.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 				</Notice.Description>
 			</Notice.Root>
@@ -408,7 +416,7 @@ export function Health( { onChanged }: { onChanged: () => void } ) {
 							'%d redirect needs attention.',
 							'%d redirects need attention.',
 							problems.length,
-							'fair-redirect'
+							'wpfair-redirect'
 						),
 						problems.length
 					) }
@@ -431,7 +439,7 @@ export function Health( { onChanged }: { onChanged: () => void } ) {
 								>
 									{ __(
 										'Point to final URL',
-										'fair-redirect'
+										'wpfair-redirect'
 									) }
 								</Button>
 							) }
@@ -444,10 +452,10 @@ export function Health( { onChanged }: { onChanged: () => void } ) {
 	return (
 		<SettingsGroup
 			id="health-check"
-			title={ __( 'Health check', 'fair-redirect' ) }
+			title={ __( 'Health check', 'wpfair-redirect' ) }
 			description={ __(
 				'Checks every redirect for loops, chains, missing or failing targets, ended schedules and pages it hides.',
-				'fair-redirect'
+				'wpfair-redirect'
 			) }
 			actions={
 				<Button
@@ -456,7 +464,7 @@ export function Health( { onChanged }: { onChanged: () => void } ) {
 					loading={ checking }
 					disabled={ checking }
 				>
-					{ __( 'Check again', 'fair-redirect' ) }
+					{ __( 'Check again', 'wpfair-redirect' ) }
 				</Button>
 			}
 		>

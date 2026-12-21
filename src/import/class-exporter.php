@@ -4,14 +4,14 @@
  * formats leave out what a web server cannot evaluate (conditions, schedules, disabled redirects) and
  * say how many.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import;
+namespace Wpfair\Redirect\Import;
 
-use Fair\Redirect\Matcher;
-use Fair\Redirect\Path;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Matcher;
+use Wpfair\Redirect\Path;
+use Wpfair\Redirect\Redirect_Store;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -45,11 +45,11 @@ class Exporter {
 					$redirects[] = self::portable( $row );
 				}
 				return array(
-					'filename' => "fair-redirect-$date.json",
+					'filename' => "wpfair-redirect-$date.json",
 					'type'     => 'application/json',
 					'content'  => (string) wp_json_encode(
 						array(
-							'plugin'    => 'fair-redirect',
+							'plugin'    => 'wpfair-redirect',
 							'version'   => 1,
 							'site'      => home_url(),
 							'redirects' => $redirects,
@@ -67,7 +67,7 @@ class Exporter {
 				$count   = 0;
 				$content = self::csv( $rows, $count );
 				return array(
-					'filename' => "fair-redirect-$date.csv",
+					'filename' => "wpfair-redirect-$date.csv",
 					'type'     => 'text/csv',
 					'content'  => $content,
 					'count'    => $count,
@@ -170,7 +170,7 @@ class Exporter {
 	}
 
 	/**
-	 * Rules for Apache or Nginx. Each rule answers like Fair Redirect: same match, same status code, same
+	 * Rules for Apache or Nginx. Each rule answers like wpfair Redirect: same match, same status code, same
 	 * target with the same query string. A redirect a web server cannot answer exactly that way is left out,
 	 * with the reason and, where there is one, the setting that makes it exportable.
 	 *
@@ -194,7 +194,7 @@ class Exporter {
 		foreach ( $entries as list( $order, $source, $rule ) ) {
 			if ( is_string( $rule ) ) {
 				$rules[]  = $rule;
-				$combined = $combined || str_contains( $rule, '$fair_redirect_uri' );
+				$combined = $combined || str_contains( $rule, '$wpfair_redirect_uri' );
 				continue;
 			}
 			$left_out[] = array(
@@ -206,20 +206,20 @@ class Exporter {
 		$head = array(
 			sprintf(
 				/* translators: 1: number of redirects, 2: date, 3: URL of the site */
-				__( 'Fair Redirect: %1$d redirects, exported on %2$s from %3$s.', 'fair-redirect' ),
+				__( 'wpfair Redirect: %1$d redirects, exported on %2$s from %3$s.', 'wpfair-redirect' ),
 				count( $rules ),
 				$date,
 				home_url()
 			),
 			'nginx' === $format
-				? __( 'Paste these lines into the server block of the site, above its location blocks, and reload Nginx.', 'fair-redirect' )
-				: __( 'Paste these lines into the .htaccess file in the folder of the site, above "# BEGIN WordPress".', 'fair-redirect' ),
-			__( 'Turn the redirects off in Fair Redirect afterwards, so they are not kept in two places.', 'fair-redirect' ),
+				? __( 'Paste these lines into the server block of the site, above its location blocks, and reload Nginx.', 'wpfair-redirect' )
+				: __( 'Paste these lines into the .htaccess file in the folder of the site, above "# BEGIN WordPress".', 'wpfair-redirect' ),
+			__( 'Turn the redirects off in wpfair Redirect afterwards, so they are not kept in two places.', 'wpfair-redirect' ),
 		);
 		foreach ( $left_out as $skip ) {
 			$head[] = sprintf(
 				/* translators: 1: redirect ID, 2: source, 3: reason */
-				__( 'Left out %1$d %2$s: %3$s', 'fair-redirect' ),
+				__( 'Left out %1$d %2$s: %3$s', 'wpfair-redirect' ),
 				$skip['id'],
 				$skip['source'],
 				$skip['reason']
@@ -227,12 +227,12 @@ class Exporter {
 		}
 		$comments = implode( "\n", array_map( static fn( $line ) => '# ' . $line, $head ) );
 		if ( 'nginx' === $format ) {
-			$content = $comments . "\n" . ( $combined ? "set \$fair_redirect_uri \"\$uri?\$args\";\n" : '' ) . implode( "\n", $rules ) . "\n";
+			$content = $comments . "\n" . ( $combined ? "set \$wpfair_redirect_uri \"\$uri?\$args\";\n" : '' ) . implode( "\n", $rules ) . "\n";
 		} else {
 			$content = $comments . "\n<IfModule mod_rewrite.c>\nRewriteEngine On\n" . implode( "\n", $rules ) . "\n</IfModule>\n";
 		}
 		return array(
-			'filename' => 'nginx' === $format ? "fair-redirect-$date.conf" : "fair-redirect-$date.htaccess",
+			'filename' => 'nginx' === $format ? "wpfair-redirect-$date.conf" : "wpfair-redirect-$date.htaccess",
 			'type'     => 'text/plain',
 			'content'  => $content,
 			'count'    => count( $rules ),
@@ -258,10 +258,10 @@ class Exporter {
 		$gone   = in_array( $code, Redirect_Store::NO_TARGET, true );
 		$target = $gone ? '' : self::target( $row );
 		if ( ! $gone && '' === $target ) {
-			return array( 'reason' => __( 'Its target is not published, so it does not redirect.', 'fair-redirect' ) );
+			return array( 'reason' => __( 'Its target is not published, so it does not redirect.', 'wpfair-redirect' ) );
 		}
 		if ( ! $gone && preg_match( '#^[a-z][a-z0-9+.-]*://[^/]*\$#i', $target ) ) {
-			return array( 'reason' => __( 'A capture in its target could change the host the visitor is sent to.', 'fair-redirect' ) );
+			return array( 'reason' => __( 'A capture in its target could change the host the visitor is sent to.', 'wpfair-redirect' ) );
 		}
 		// A regex is no path: its ? are quantifiers, not the start of a query string.
 		$source = 'regex' === $row['match_type'] ? array(
@@ -278,7 +278,7 @@ class Exporter {
 	}
 
 	/**
-	 * Why a web server cannot answer a redirect exactly like Fair Redirect, or ''.
+	 * Why a web server cannot answer a redirect exactly like wpfair Redirect, or ''.
 	 *
 	 * @param array<string,mixed> $row    Redirect.
 	 * @param string              $format htaccess or nginx.
@@ -289,17 +289,17 @@ class Exporter {
 		$target_query = 'url' === $row['target_type'] && str_contains( (string) $row['target'], '?' );
 		$code         = (int) $row['status_code'];
 		$checks       = array(
-			array( ! $row['enabled'], __( 'It is turned off.', 'fair-redirect' ) ),
-			array( (bool) $row['conditions'], __( 'It has conditions, and a web server cannot check them.', 'fair-redirect' ) ),
-			array( $row['starts_at'] || $row['ends_at'], __( 'It has a start or end date, and a web server cannot check it.', 'fair-redirect' ) ),
-			array( (bool) $row['max_hits'], __( 'It ends after a number of hits, and a web server cannot count them.', 'fair-redirect' ) ),
-			array( ! empty( $row['rotation'] ), __( 'It rotates between several targets, and a web server cannot choose them like Fair Redirect.', 'fair-redirect' ) ),
-			array( 'pass' === $row['query_mode'] && '' !== $source_query, __( 'Its source has a query string that Fair Redirect leaves out when it passes the rest on; a web server cannot. Set the query string to Ignore or Exact to export it.', 'fair-redirect' ) ),
-			array( 'pass' === $row['query_mode'] && $target_query && ! in_array( $code, Redirect_Store::NO_TARGET, true ), __( 'Its target has a query string, and Fair Redirect keeps the target\'s arguments when it passes the visitor\'s on; a web server cannot. Set the query string to Ignore to export it.', 'fair-redirect' ) ),
-			array( 'regex' === $row['match_type'] && str_contains( (string) $row['source'], '\\?' ), __( 'Its regular expression tests the query string too, which the exported rules cannot do the same way.', 'fair-redirect' ) ),
-			array( (bool) array_filter( Path::args( $source_query ), 'is_array' ), __( 'Its source has a list argument like a[]=1, which a web server cannot compare the way PHP reads it.', 'fair-redirect' ) ),
-			array( 'nginx' === $format && 'regex' === $row['match_type'] && 'exact' === $row['query_mode'], __( 'Nginx cannot combine a regular expression with the query string setting Exact. Choose Pass on or Ignore.', 'fair-redirect' ) ),
-			array( '' !== $base && 'regex' === $row['match_type'] && ( ! str_starts_with( (string) $row['source'], '^/' ) || substr_count( (string) $row['source'], '^' ) > 1 ), __( 'On a site in a subfolder, only a regular expression that starts with ^/ can get the folder added.', 'fair-redirect' ) ),
+			array( ! $row['enabled'], __( 'It is turned off.', 'wpfair-redirect' ) ),
+			array( (bool) $row['conditions'], __( 'It has conditions, and a web server cannot check them.', 'wpfair-redirect' ) ),
+			array( $row['starts_at'] || $row['ends_at'], __( 'It has a start or end date, and a web server cannot check it.', 'wpfair-redirect' ) ),
+			array( (bool) $row['max_hits'], __( 'It ends after a number of hits, and a web server cannot count them.', 'wpfair-redirect' ) ),
+			array( ! empty( $row['rotation'] ), __( 'It rotates between several targets, and a web server cannot choose them like wpfair Redirect.', 'wpfair-redirect' ) ),
+			array( 'pass' === $row['query_mode'] && '' !== $source_query, __( 'Its source has a query string that wpfair Redirect leaves out when it passes the rest on; a web server cannot. Set the query string to Ignore or Exact to export it.', 'wpfair-redirect' ) ),
+			array( 'pass' === $row['query_mode'] && $target_query && ! in_array( $code, Redirect_Store::NO_TARGET, true ), __( 'Its target has a query string, and wpfair Redirect keeps the target\'s arguments when it passes the visitor\'s on; a web server cannot. Set the query string to Ignore to export it.', 'wpfair-redirect' ) ),
+			array( 'regex' === $row['match_type'] && str_contains( (string) $row['source'], '\\?' ), __( 'Its regular expression tests the query string too, which the exported rules cannot do the same way.', 'wpfair-redirect' ) ),
+			array( (bool) array_filter( Path::args( $source_query ), 'is_array' ), __( 'Its source has a list argument like a[]=1, which a web server cannot compare the way PHP reads it.', 'wpfair-redirect' ) ),
+			array( 'nginx' === $format && 'regex' === $row['match_type'] && 'exact' === $row['query_mode'], __( 'Nginx cannot combine a regular expression with the query string setting Exact. Choose Pass on or Ignore.', 'wpfair-redirect' ) ),
+			array( '' !== $base && 'regex' === $row['match_type'] && ( ! str_starts_with( (string) $row['source'], '^/' ) || substr_count( (string) $row['source'], '^' ) > 1 ), __( 'On a site in a subfolder, only a regular expression that starts with ^/ can get the folder added.', 'wpfair-redirect' ) ),
 		);
 		foreach ( $checks as $check ) {
 			if ( $check[0] ) {
@@ -359,7 +359,7 @@ class Exporter {
 	}
 
 	/**
-	 * The target as Fair Redirect sends it, with $1 … $9 for the captures (a * of a wildcard target takes
+	 * The target as wpfair Redirect sends it, with $1 … $9 for the captures (a * of a wildcard target takes
 	 * them in order): absolute, and cleaned like wp_redirect() does.
 	 *
 	 * @param array<string,mixed> $row Redirect.
@@ -446,7 +446,7 @@ class Exporter {
 		if ( '' !== $query || 'exact' === $row['query_mode'] ) {
 			// The query part starts after the separating ?; its own ^ would never match there.
 			$query = '' === $query ? '$' : substr( $query, 1 );
-			$test  = '$fair_redirect_uri ~ ' . $quote( $case . substr( $path, 0, -1 ) . ( $case ? '(?-i)' : '' ) . '\?' . $query );
+			$test  = '$wpfair_redirect_uri ~ ' . $quote( $case . substr( $path, 0, -1 ) . ( $case ? '(?-i)' : '' ) . '\?' . $query );
 		} else {
 			$test = '$uri ~ ' . $quote( $case . $path );
 		}

@@ -52,69 +52,72 @@ const color = ( value: string ) => (
 const TOKENS: [ string, string ][] = [
 	[
 		'var(--fair-canvas)',
-		__( 'Content area under the tab band.', 'fair-redirect' ),
+		__( 'Content area under the tab band.', 'wpfair-redirect' ),
 	],
 	[
 		'var(--fair-line)',
-		__( 'Lines of the tab band, card heads and footer.', 'fair-redirect' ),
+		__(
+			'Lines of the tab band, card heads and footer.',
+			'wpfair-redirect'
+		),
 	],
 	[
 		'var(--fair-text-muted)',
-		__( 'Descriptions, stat labels, inactive tabs.', 'fair-redirect' ),
+		__( 'Descriptions, stat labels, inactive tabs.', 'wpfair-redirect' ),
 	],
-	[ 'var(--fair-head-bg)', __( 'Page header.', 'fair-redirect' ) ],
+	[ 'var(--fair-head-bg)', __( 'Page header.', 'wpfair-redirect' ) ],
 	[
 		'var(--fair-head-text)',
-		__( 'Header title and header buttons.', 'fair-redirect' ),
+		__( 'Header title and header buttons.', 'wpfair-redirect' ),
 	],
-	[ 'var(--fair-head-muted)', __( 'Header subtitle.', 'fair-redirect' ) ],
+	[ 'var(--fair-head-muted)', __( 'Header subtitle.', 'wpfair-redirect' ) ],
 	[
 		'var(--fair-head-line)',
-		__( 'Outline button border in the header.', 'fair-redirect' ),
+		__( 'Outline button border in the header.', 'wpfair-redirect' ),
 	],
 ];
 
 const WPDS: [ string, string ][] = [
 	[
 		'var(--wpds-color-background-interactive-brand-strong)',
-		__( 'Primary action, active tab line, selection.', 'fair-redirect' ),
+		__( 'Primary action, active tab line, selection.', 'wpfair-redirect' ),
 	],
 	[
 		'var(--wpds-color-foreground-content-neutral)',
-		__( 'Body text and titles.', 'fair-redirect' ),
+		__( 'Body text and titles.', 'wpfair-redirect' ),
 	],
 	[
 		'var(--wpds-color-background-surface-neutral-strong)',
-		__( 'Cards, tab band, footer.', 'fair-redirect' ),
+		__( 'Cards, tab band, footer.', 'wpfair-redirect' ),
 	],
 	[
 		'var(--wpds-color-background-surface-neutral-weak)',
-		__( 'Card heads.', 'fair-redirect' ),
+		__( 'Card heads.', 'wpfair-redirect' ),
 	],
 	[
 		'var(--wpds-color-stroke-interactive-neutral)',
-		__( 'Field borders.', 'fair-redirect' ),
+		__( 'Field borders.', 'wpfair-redirect' ),
 	],
 ];
 
 const SIGNALS: [ string, string, string ][] = [
 	[
-		__( 'Success', 'fair-redirect' ),
+		__( 'Success', 'wpfair-redirect' ),
 		'var(--wpds-color-foreground-content-success)',
 		'var(--wpds-color-background-surface-success-weak)',
 	],
 	[
-		__( 'Info', 'fair-redirect' ),
+		__( 'Info', 'wpfair-redirect' ),
 		'var(--wpds-color-foreground-content-info)',
 		'var(--wpds-color-background-surface-info-weak)',
 	],
 	[
-		__( 'Warning', 'fair-redirect' ),
+		__( 'Warning', 'wpfair-redirect' ),
 		'var(--wpds-color-foreground-content-warning)',
 		'var(--wpds-color-background-surface-warning-weak)',
 	],
 	[
-		__( 'Error', 'fair-redirect' ),
+		__( 'Error', 'wpfair-redirect' ),
 		'var(--wpds-color-foreground-content-error)',
 		'var(--wpds-color-background-surface-error-weak)',
 	],
@@ -146,19 +149,19 @@ const FONTS = [
 ];
 
 const BREAKPOINTS: [ string, string ][] = [
-	[ '480 px', __( 'Stats in one column.', 'fair-redirect' ) ],
+	[ '480 px', __( 'Stats in one column.', 'wpfair-redirect' ) ],
 	[
 		'782 px',
 		__(
 			'WordPress switches the admin to its small-screen layout.',
-			'fair-redirect'
+			'wpfair-redirect'
 		),
 	],
 	[
 		'1280 px',
 		__(
 			'Stats in two columns; side panels become drawers.',
-			'fair-redirect'
+			'wpfair-redirect'
 		),
 	],
 ];
@@ -166,10 +169,10 @@ const BREAKPOINTS: [ string, string ][] = [
 export const foundation = (
 	<>
 		<SettingsGroup
-			title={ __( 'Plugin tokens', 'fair-redirect' ) }
+			title={ __( 'Plugin tokens', 'wpfair-redirect' ) }
 			description={ __(
 				'The only values not taken from WordPress. Defined at the top of src/patterns/patterns.scss and explained in docs/DESIGN.md.',
-				'fair-redirect'
+				'wpfair-redirect'
 			) }
 		>
 			{ TOKENS.map( ( [ token, use ] ) => (
@@ -182,7 +185,7 @@ export const foundation = (
 			) ) }
 			<SettingRow
 				label="--fair-radius"
-				description={ __( 'Cards.', 'fair-redirect' ) }
+				description={ __( 'Cards.', 'wpfair-redirect' ) }
 				control={
 					<Sample
 						style={ { borderRadius: 'var(--fair-radius)' } }
@@ -192,7 +195,7 @@ export const foundation = (
 			/>
 			<SettingRow
 				label="--fair-shadow"
-				description={ __( 'Cards on the canvas.', 'fair-redirect' ) }
+				description={ __( 'Cards on the canvas.', 'wpfair-redirect' ) }
 				control={
 					<Sample
 						style={ { boxShadow: 'var(--fair-shadow)' } }
@@ -202,10 +205,10 @@ export const foundation = (
 			/>
 		</SettingsGroup>
 		<SettingsGroup
-			title={ __( 'WordPress tokens', 'fair-redirect' ) }
+			title={ __( 'WordPress tokens', 'wpfair-redirect' ) }
 			description={ __(
 				'From @wordpress/theme; the primary color comes from the ThemeProvider in PluginPage.',
-				'fair-redirect'
+				'wpfair-redirect'
 			) }
 		>
 			{ WPDS.map( ( [ token, use ] ) => (
@@ -218,10 +221,10 @@ export const foundation = (
 			) ) }
 		</SettingsGroup>
 		<SettingsGroup
-			title={ __( 'Signal colors', 'fair-redirect' ) }
+			title={ __( 'Signal colors', 'wpfair-redirect' ) }
 			description={ __(
 				'WordPress defaults: text color and weak surface.',
-				'fair-redirect'
+				'wpfair-redirect'
 			) }
 		>
 			{ SIGNALS.map( ( [ label, text, surface ] ) => (
@@ -239,10 +242,10 @@ export const foundation = (
 			) ) }
 		</SettingsGroup>
 		<SettingsGroup
-			title={ __( 'Error strong', 'fair-redirect' ) }
+			title={ __( 'Error strong', 'wpfair-redirect' ) }
 			description={ __(
 				'Destructive actions only: delete, reset, clear a log.',
-				'fair-redirect'
+				'wpfair-redirect'
 			) }
 		>
 			<SettingRow
@@ -251,7 +254,7 @@ export const foundation = (
 				) }
 				description={ __(
 					'Fill of a destructive button.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 				control={ color(
 					'var(--wpds-color-background-interactive-error-strong)'
@@ -261,17 +264,17 @@ export const foundation = (
 				label={ tokenName(
 					'var(--wpds-color-foreground-interactive-error-strong)'
 				) }
-				description={ __( 'Text on that fill.', 'fair-redirect' ) }
+				description={ __( 'Text on that fill.', 'wpfair-redirect' ) }
 				control={ color(
 					'var(--wpds-color-foreground-interactive-error-strong)'
 				) }
 			/>
 		</SettingsGroup>
 		<SettingsGroup
-			title={ __( 'Font families', 'fair-redirect' ) }
+			title={ __( 'Font families', 'wpfair-redirect' ) }
 			description={ __(
 				'The system fonts WordPress uses; no web fonts.',
-				'fair-redirect'
+				'wpfair-redirect'
 			) }
 		>
 			{ FONTS.map( ( font ) => (
@@ -282,14 +285,14 @@ export const foundation = (
 						<span style={ { fontFamily: font } }>
 							{ __(
 								'Keeps your settings in one place.',
-								'fair-redirect'
+								'wpfair-redirect'
 							) }
 						</span>
 					}
 				/>
 			) ) }
 		</SettingsGroup>
-		<SettingsGroup title={ __( 'Type', 'fair-redirect' ) }>
+		<SettingsGroup title={ __( 'Type', 'wpfair-redirect' ) }>
 			{ TYPE.map( ( variant ) => (
 				<SettingRow
 					key={ variant }
@@ -298,14 +301,14 @@ export const foundation = (
 						<Text variant={ variant }>
 							{ __(
 								'Keeps your settings in one place.',
-								'fair-redirect'
+								'wpfair-redirect'
 							) }
 						</Text>
 					}
 				/>
 			) ) }
 		</SettingsGroup>
-		<SettingsGroup title={ __( 'Spacing', 'fair-redirect' ) }>
+		<SettingsGroup title={ __( 'Spacing', 'wpfair-redirect' ) }>
 			{ GAPS.map( ( gap ) => (
 				<SettingRow
 					key={ gap }
@@ -319,12 +322,12 @@ export const foundation = (
 				/>
 			) ) }
 		</SettingsGroup>
-		<SettingsGroup id="focus" title={ __( 'Focus', 'fair-redirect' ) }>
+		<SettingsGroup id="focus" title={ __( 'Focus', 'wpfair-redirect' ) }>
 			<SettingRow
 				label={ `${ tokenName( 'var(--wpds-color-stroke-focus)' ) }, ${ tokenName( 'var(--wpds-border-width-focus)' ) }` }
 				description={ __(
 					'Keyboard focus on every control; never remove it.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 				control={
 					<Sample
@@ -339,10 +342,10 @@ export const foundation = (
 			/>
 		</SettingsGroup>
 		<SettingsGroup
-			title={ __( 'Breakpoints', 'fair-redirect' ) }
+			title={ __( 'Breakpoints', 'wpfair-redirect' ) }
 			description={ __(
 				'Widths where the patterns change their layout.',
-				'fair-redirect'
+				'wpfair-redirect'
 			) }
 		>
 			{ BREAKPOINTS.map( ( [ width, change ] ) => (

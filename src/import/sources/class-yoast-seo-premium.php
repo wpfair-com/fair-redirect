@@ -4,13 +4,13 @@
  * `origin`, `url`, `type` and `format`. Checked against Yoast SEO Premium 28.8 on a real site: the
  * imported redirects answer like Yoast's own, see docs/IMPORT-SOURCES.md, section Yoast SEO Premium.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Import\Source;
+use Wpfair\Redirect\Redirect_Store;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -47,7 +47,7 @@ class Yoast_Seo_Premium extends Source {
 	 * answers before WordPress.
 	 */
 	public function notes(): string {
-		return __( 'If Yoast wrote its redirects to .htaccess or an Nginx file, remove them there after the import; the web server answers before WordPress.', 'fair-redirect' );
+		return __( 'If Yoast wrote its redirects to .htaccess or an Nginx file, remove them there after the import; the web server answers before WordPress.', 'wpfair-redirect' );
 	}
 
 	/**
@@ -76,7 +76,7 @@ class Yoast_Seo_Premium extends Source {
 	 */
 	public function map( $entry ): array {
 		if ( ! is_array( $entry ) ) {
-			return $this->skip( is_scalar( $entry ) ? (string) $entry : '', __( 'This entry could not be read. Create the redirect by hand.', 'fair-redirect' ) );
+			return $this->skip( is_scalar( $entry ) ? (string) $entry : '', __( 'This entry could not be read. Create the redirect by hand.', 'wpfair-redirect' ) );
 		}
 		$origin = $this->text( $entry['origin'] ?? '' );
 		$code   = (int) ( $entry['type'] ?? 301 );
@@ -85,7 +85,7 @@ class Yoast_Seo_Premium extends Source {
 				$origin,
 				sprintf(
 					/* translators: %d: HTTP status code */
-					__( 'Status code %d is not supported. Create the redirect by hand with another code.', 'fair-redirect' ),
+					__( 'Status code %d is not supported. Create the redirect by hand with another code.', 'wpfair-redirect' ),
 					$code
 				)
 			);
@@ -105,7 +105,7 @@ class Yoast_Seo_Premium extends Source {
 				$regex = (string) preg_replace( '#^\^(?!/)#', '^/', $regex );
 			}
 			if ( ! $this->regex_ok( $regex, false ) ) {
-				return $this->skip( $origin, __( 'This regular expression does not work in Fair Redirect. Rewrite it and create the redirect by hand.', 'fair-redirect' ) );
+				return $this->skip( $origin, __( 'This regular expression does not work in wpfair Redirect. Rewrite it and create the redirect by hand.', 'wpfair-redirect' ) );
 			}
 			return array(
 				'source'      => $regex,

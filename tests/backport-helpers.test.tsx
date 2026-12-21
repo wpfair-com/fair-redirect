@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Helpers backported from Fair Redirect (#104): loadAll, runBatches, download, useCached, Select, EditDrawer.
+// Helpers backported from wpfair Redirect (#104): loadAll, runBatches, download, useCached, Select, EditDrawer.
 import {
 	act,
 	cleanup,

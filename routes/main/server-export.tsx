@@ -25,8 +25,8 @@ import { api } from './api';
 import type { ExportFile } from './api';
 
 const FORMATS = [
-	{ value: 'htaccess', label: __( 'Apache (.htaccess)', 'fair-redirect' ) },
-	{ value: 'nginx', label: __( 'Nginx', 'fair-redirect' ) },
+	{ value: 'htaccess', label: __( 'Apache (.htaccess)', 'wpfair-redirect' ) },
+	{ value: 'nginx', label: __( 'Nginx', 'wpfair-redirect' ) },
 ];
 
 export function ServerExport( {
@@ -65,14 +65,14 @@ export function ServerExport( {
 	const copy = async () => {
 		try {
 			await window.navigator.clipboard.writeText( file?.content ?? '' );
-			createSuccessNotice( __( 'Rules copied.', 'fair-redirect' ), {
+			createSuccessNotice( __( 'Rules copied.', 'wpfair-redirect' ), {
 				type: 'snackbar',
 			} );
 		} catch {
 			createErrorNotice(
 				__(
 					'The browser did not allow copying. Select the rules and copy them by hand.',
-					'fair-redirect'
+					'wpfair-redirect'
 				),
 				{ type: 'snackbar' }
 			);
@@ -87,7 +87,7 @@ export function ServerExport( {
 			<Dialog.Popup size="large">
 				<Dialog.Header>
 					<Dialog.Title>
-						{ __( 'Export for the web server', 'fair-redirect' ) }
+						{ __( 'Export for the web server', 'wpfair-redirect' ) }
 					</Dialog.Title>
 					<Dialog.CloseIconButton />
 				</Dialog.Header>
@@ -95,12 +95,12 @@ export function ServerExport( {
 					<Stack direction="column" gap="lg">
 						<Text variant="body-md">
 							{ __(
-								'The web server answers these redirects before WordPress starts. Each rule answers like Fair Redirect; what a web server cannot answer the same way is left out.',
-								'fair-redirect'
+								'The web server answers these redirects before WordPress starts. Each rule answers like wpfair Redirect; what a web server cannot answer the same way is left out.',
+								'wpfair-redirect'
 							) }
 						</Text>
 						<RadioGroupControl
-							label={ __( 'Web server', 'fair-redirect' ) }
+							label={ __( 'Web server', 'wpfair-redirect' ) }
 							value={ format }
 							onValueChange={ ( value ) =>
 								setFormat( String( value ) )
@@ -124,18 +124,18 @@ export function ServerExport( {
 											'%s rule.',
 											'%s rules.',
 											file.count,
-											'fair-redirect'
+											'wpfair-redirect'
 										),
 										formatNumber( file.count )
 									) }{ ' ' }
 									{ format === 'nginx'
 										? __(
 												'Paste them into the server block of the site, above its location blocks, and reload Nginx.',
-												'fair-redirect'
+												'wpfair-redirect'
 											)
 										: __(
 												'Paste them into the .htaccess file in the folder of the site, above "# BEGIN WordPress".',
-												'fair-redirect'
+												'wpfair-redirect'
 											) }
 								</Text>
 								{ file.left_out.length > 0 && (
@@ -147,7 +147,7 @@ export function ServerExport( {
 													'%s redirect is left out',
 													'%s redirects are left out',
 													file.left_out.length,
-													'fair-redirect'
+													'wpfair-redirect'
 												),
 												formatNumber(
 													file.left_out.length
@@ -171,7 +171,7 @@ export function ServerExport( {
 									</Notice.Root>
 								) }
 								<TextareaControl
-									label={ __( 'Rules', 'fair-redirect' ) }
+									label={ __( 'Rules', 'wpfair-redirect' ) }
 									className="fair-rules"
 									value={ file.content }
 									readOnly
@@ -187,7 +187,7 @@ export function ServerExport( {
 						tone="neutral"
 						onClick={ onClose }
 					>
-						{ __( 'Close', 'fair-redirect' ) }
+						{ __( 'Close', 'wpfair-redirect' ) }
 					</Button>
 					<Button
 						variant="outline"
@@ -197,10 +197,10 @@ export function ServerExport( {
 							download( file.filename, file.type, file.content )
 						}
 					>
-						{ __( 'Download file', 'fair-redirect' ) }
+						{ __( 'Download file', 'wpfair-redirect' ) }
 					</Button>
 					<Button disabled={ ! file?.count } onClick={ copy }>
-						{ __( 'Copy rules', 'fair-redirect' ) }
+						{ __( 'Copy rules', 'wpfair-redirect' ) }
 					</Button>
 				</Dialog.Footer>
 			</Dialog.Popup>

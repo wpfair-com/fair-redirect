@@ -48,7 +48,7 @@ test( 'Next, Back and Finish walk the steps and end the tour for good', async ()
 	);
 	expect( screen.queryByText( 'Second' ) ).toBeNull();
 	expect(
-		select( preferencesStore ).get( 'fair-redirect', 'tour-walk' )
+		select( preferencesStore ).get( 'wpfair-redirect', 'tour-walk' )
 	).toBe( true );
 
 	// Done for this user: a new page load shows nothing.
@@ -71,6 +71,6 @@ test( 'Skip ends the tour on the first step; the page behind is hidden while it 
 	);
 	expect( screen.queryByText( 'First' ) ).toBeNull();
 	expect(
-		select( preferencesStore ).get( 'fair-redirect', 'tour-skip' )
+		select( preferencesStore ).get( 'wpfair-redirect', 'tour-skip' )
 	).toBe( true );
 } );

@@ -5,14 +5,14 @@
  * the code that stores it and the 404 log is a separate addon. See docs/IMPORT-SOURCES.md, section
  * All in One SEO (AIOSEO).
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
-use Fair\Redirect\Path;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Import\Source;
+use Wpfair\Redirect\Path;
+use Wpfair\Redirect\Redirect_Store;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -46,7 +46,7 @@ class Aioseo extends Source {
 	 * What the import leaves out.
 	 */
 	public function notes(): string {
-		return __( 'Redirects with custom rules are imported only when the rule is the login status or one user role. The 404 log is read only when its layout is the one Fair Redirect knows.', 'fair-redirect' );
+		return __( 'Redirects with custom rules are imported only when the rule is the login status or one user role. The 404 log is read only when its layout is the one wpfair Redirect knows.', 'wpfair-redirect' );
 	}
 
 	/**
@@ -79,14 +79,14 @@ class Aioseo extends Source {
 		$source = $this->text( $row['source_url'] ?? '' );
 		$code   = (int) ( $row['type'] ?? 301 );
 		if ( 0 === $code ) {
-			return $this->skip( $source, __( 'Pass through shows the target without a redirect. Fair Redirect only redirects, so this one is not imported.', 'fair-redirect' ) );
+			return $this->skip( $source, __( 'Pass through shows the target without a redirect. wpfair Redirect only redirects, so this one is not imported.', 'wpfair-redirect' ) );
 		}
 		if ( ! in_array( $code, Redirect_Store::CODES, true ) ) {
 			return $this->skip(
 				$source,
 				sprintf(
 					/* translators: %d: HTTP status code */
-					__( 'Status code %d is not supported. Create the redirect by hand with another code.', 'fair-redirect' ),
+					__( 'Status code %d is not supported. Create the redirect by hand with another code.', 'wpfair-redirect' ),
 					$code
 				)
 			);
@@ -97,7 +97,7 @@ class Aioseo extends Source {
 			'pass'   => 'pass',
 		)[ (string) ( $row['query_param'] ?? 'ignore' ) ] ?? null;
 		if ( ! $query ) {
-			return $this->skip( $source, __( 'This redirect treats UTM parameters apart from all others. Fair Redirect treats all parameters alike; create the redirect by hand with the setting that fits.', 'fair-redirect' ) );
+			return $this->skip( $source, __( 'This redirect treats UTM parameters apart from all others. wpfair Redirect treats all parameters alike; create the redirect by hand with the setting that fits.', 'wpfair-redirect' ) );
 		}
 		$conditions = $this->conditions( (string) ( $row['custom_rules'] ?? '' ) );
 		if ( is_string( $conditions ) ) {
@@ -116,8 +116,8 @@ class Aioseo extends Source {
 			$item['conditions'] = $conditions;
 		}
 		$group = array(
-			'modified' => __( 'Modified posts', 'fair-redirect' ),
-			'404'      => __( '404 errors', 'fair-redirect' ),
+			'modified' => __( 'Modified posts', 'wpfair-redirect' ),
+			'404'      => __( '404 errors', 'wpfair-redirect' ),
 		)[ (string) ( $row['group'] ?? '' ) ] ?? '';
 		if ( '' !== $group ) {
 			$item['group_name'] = $group;
@@ -129,7 +129,7 @@ class Aioseo extends Source {
 		$pattern                = (string) preg_replace( '#^\^(?!/)#', '^/', $pattern );
 		$case                   = $case || $item['ignore_case'];
 		if ( ! $this->regex_ok( $pattern, $case ) ) {
-			return $this->skip( $source, __( 'This regular expression does not work in Fair Redirect. Rewrite it and create the redirect by hand.', 'fair-redirect' ) );
+			return $this->skip( $source, __( 'This regular expression does not work in wpfair Redirect. Rewrite it and create the redirect by hand.', 'wpfair-redirect' ) );
 		}
 		return array(
 			'source'      => $pattern,
@@ -146,7 +146,7 @@ class Aioseo extends Source {
 	 * @return array<int,array<string,string>>|string
 	 */
 	private function conditions( string $json ): array|string {
-		$none  = __( 'This custom rule has no exact equivalent. Create the redirect by hand with conditions.', 'fair-redirect' );
+		$none  = __( 'This custom rule has no exact equivalent. Create the redirect by hand with conditions.', 'wpfair-redirect' );
 		$rules = json_decode( $json, true );
 		if ( ! is_array( $rules ) || ! array_is_list( $rules ) ) {
 			return '' === trim( $json ) ? array() : $none;
@@ -190,7 +190,7 @@ class Aioseo extends Source {
 			if ( ! wp_roles()->is_role( $roles[0] ) ) {
 				return sprintf(
 					/* translators: %s: user role */
-					__( 'The user role %s of this rule does not exist on this site. Create the redirect by hand with a role that exists.', 'fair-redirect' ),
+					__( 'The user role %s of this rule does not exist on this site. Create the redirect by hand with a role that exists.', 'wpfair-redirect' ),
 					$roles[0]
 				);
 			}

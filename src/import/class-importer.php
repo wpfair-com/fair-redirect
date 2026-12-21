@@ -4,15 +4,15 @@
  * rows from a file. Every write goes through Redirect_Store, so imported redirects are validated like
  * manual ones; what already exists (same source and match type) is counted and left alone.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import;
+namespace Wpfair\Redirect\Import;
 
-use Fair\Redirect\Error_Log;
-use Fair\Redirect\Error_Store;
-use Fair\Redirect\Redirect_Store;
-use Fair\Redirect\Stats;
+use Wpfair\Redirect\Error_Log;
+use Wpfair\Redirect\Error_Store;
+use Wpfair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Stats;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -41,11 +41,11 @@ class Importer {
 			}
 		}
 		/**
-		 * Import sources; add an instance of a Fair\Redirect\Import\Source subclass to support another plugin.
+		 * Import sources; add an instance of a Wpfair\Redirect\Import\Source subclass to support another plugin.
 		 *
 		 * @param array<string,Source> $sources Sources keyed by ID.
 		 */
-		$sources = (array) apply_filters( 'fair_redirect_import_sources', $sources );
+		$sources = (array) apply_filters( 'wpfair_redirect_import_sources', $sources );
 		ksort( $sources );
 		return array_filter( $sources, static fn( $source ) => $source instanceof Source );
 	}
@@ -90,7 +90,7 @@ class Importer {
 	}
 
 	/** Option with the sources whose warning the user closed: they turned the redirects off themselves. */
-	const DISMISSED = 'fair_redirect_dismissed';
+	const DISMISSED = 'wpfair_redirect_dismissed';
 
 	/**
 	 * Sources whose warning was closed.
@@ -102,7 +102,7 @@ class Importer {
 	}
 
 	/**
-	 * Closes the warning of a source: users turned its redirects off where Fair Redirect cannot see it.
+	 * Closes the warning of a source: users turned its redirects off where wpfair Redirect cannot see it.
 	 *
 	 * @param string $id Source ID.
 	 */
@@ -123,7 +123,7 @@ class Importer {
 
 	/**
 	 * Plugins whose redirects were imported and that still redirect: active, with redirects left. Shown on
-	 * the Overview until they are turned off, because they may answer before Fair Redirect.
+	 * the Overview until they are turned off, because they may answer before wpfair Redirect.
 	 *
 	 * @return array<int,array{id: string, label: string, redirects: int, imported: int, turn_off: string, turn_off_url: string}>
 	 */
@@ -222,7 +222,7 @@ class Importer {
 	 * The error of a click history that could not be saved.
 	 */
 	private static function history_failed(): \WP_Error {
-		return new \WP_Error( 'fair_redirect_history', __( 'The click history of a link could not be saved, so the link was not imported. Start the import again; links imported before stay.', 'fair-redirect' ), array( 'status' => 500 ) );
+		return new \WP_Error( 'wpfair_redirect_history', __( 'The click history of a link could not be saved, so the link was not imported. Start the import again; links imported before stay.', 'wpfair-redirect' ), array( 'status' => 500 ) );
 	}
 
 	/**
@@ -264,14 +264,14 @@ class Importer {
 	private static function lock( Source $source ) {
 		global $wpdb;
 		// One name per site and source, at most the 64 characters MySQL allows.
-		$name = substr( $wpdb->prefix . 'fair_redirect_import_' . get_current_blog_id() . '_' . $source->id(), 0, 64 );
+		$name = substr( $wpdb->prefix . 'wpfair_redirect_import_' . get_current_blog_id() . '_' . $source->id(), 0, 64 );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a lock, no data.
 		if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $name, 5 ) ) ) {
 			return new \WP_Error(
-				'fair_redirect_import_running',
+				'wpfair_redirect_import_running',
 				sprintf(
 					/* translators: %s: plugin name */
-					__( 'Another import from %s is running. Try again in a moment.', 'fair-redirect' ),
+					__( 'Another import from %s is running. Try again in a moment.', 'wpfair-redirect' ),
 					$source->label()
 				),
 				array( 'status' => 409 )
@@ -304,7 +304,7 @@ class Importer {
 	private static function transactional(): bool {
 		global $wpdb;
 		if ( null === self::$transactional ) {
-			$tables = fair_redirect_tables();
+			$tables = wpfair_redirect_tables();
 			$names  = array( $tables['redirects'], $tables['stats'], $tables['pages'], $tables['breakdown'] );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- once per request, before an import with history.
 			$engines             = $wpdb->get_col( $wpdb->prepare( 'SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN (%s, %s, %s, %s)', $names[0], $names[1], $names[2], $names[3] ) );
@@ -363,7 +363,7 @@ class Importer {
 			$item['origin'] = $origin;
 			$base           = Redirect_Store::defaults();
 			if ( 'short' === ( $item['kind'] ?? '' ) ) {
-				$settings            = fair_redirect_get_settings();
+				$settings            = wpfair_redirect_get_settings();
 				$base['status_code'] = $settings['short_code'];
 				$base['nofollow']    = $settings['short_nofollow'];
 			}
@@ -377,7 +377,7 @@ class Importer {
 				continue;
 			}
 			if ( true !== $valid ) {
-				if ( 'fair_redirect_duplicate' === $valid->get_error_code() ) {
+				if ( 'wpfair_redirect_duplicate' === $valid->get_error_code() ) {
 					++$exists;
 					$preview[] = self::preview( $item, $row, 'exists', '' );
 				} else {

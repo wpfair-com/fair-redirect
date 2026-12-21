@@ -10,7 +10,7 @@
  * twice: `dbDelta()` is, for data changes check before you change. A lock keeps parallel requests from
  * running the same step at once.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -19,11 +19,11 @@ defined( 'ABSPATH' ) || exit;
  * Runs the migrations a stored schema version is missing, in order, and stores each version right after
  * its step. Returns at once when nothing is missing or another request holds the lock.
  *
- * @param string                     $option     Option that holds the schema version, e.g. `fair_redirect_db_version`.
+ * @param string                     $option     Option that holds the schema version, e.g. `wpfair_redirect_db_version`.
  * @param array<int,callable():void> $migrations Schema version => step that brings the previous version to it; throws on failure.
  * @return int The stored schema version after the run.
  */
-function fair_redirect_migrate( string $option, array $migrations ): int {
+function wpfair_redirect_migrate( string $option, array $migrations ): int {
 	global $wpdb;
 	$stored = (int) get_option( $option, 0 );
 	if ( ! $migrations || $stored >= max( array_keys( $migrations ) ) ) {
@@ -31,7 +31,7 @@ function fair_redirect_migrate( string $option, array $migrations ): int {
 	}
 
 	$lock  = $option . '_lock';
-	$token = fair_redirect_migration_lock( $lock );
+	$token = wpfair_redirect_migration_lock( $lock );
 	if ( '' === $token ) {
 		return $stored;
 	}
@@ -42,7 +42,7 @@ function fair_redirect_migrate( string $option, array $migrations ): int {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the cached copy is the stale one.
 	$fresh = $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, $option ) );
 	if ( '' !== $wpdb->last_error ) {
-		fair_redirect_migration_unlock( $lock, $token );
+		wpfair_redirect_migration_unlock( $lock, $token );
 		return $stored;
 	}
 	$stored  = (int) $fresh;
@@ -67,9 +67,9 @@ function fair_redirect_migrate( string $option, array $migrations ): int {
 		 * @param int       $version Version whose step failed.
 		 * @param Throwable $error   What the step threw.
 		 */
-		do_action( 'fair_redirect_migration_failed', $option, $running, $error );
+		do_action( 'wpfair_redirect_migration_failed', $option, $running, $error );
 	} finally {
-		fair_redirect_migration_unlock( $lock, $token );
+		wpfair_redirect_migration_unlock( $lock, $token );
 	}
 	return $stored;
 }
@@ -84,7 +84,7 @@ function fair_redirect_migrate( string $option, array $migrations ): int {
  * @param string $lock Option name of the lock.
  * @return string Token of the lock, or an empty string when another request holds it.
  */
-function fair_redirect_migration_lock( string $lock ): string {
+function wpfair_redirect_migration_lock( string $lock ): string {
 	global $wpdb;
 	$token = time() . '|' . wp_generate_uuid4();
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- atomic insert, see above.
@@ -108,9 +108,9 @@ function fair_redirect_migration_lock( string $lock ): string {
  * Releases the migration lock, but only if it is still ours.
  *
  * @param string $lock  Option name of the lock.
- * @param string $token Token from fair_redirect_migration_lock().
+ * @param string $token Token from wpfair_redirect_migration_lock().
  */
-function fair_redirect_migration_unlock( string $lock, string $token ): void {
+function wpfair_redirect_migration_unlock( string $lock, string $token ): void {
 	global $wpdb;
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- delete only our own lock; delete_option() cannot make it conditional.
 	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE option_name = %s AND option_value = %s', $wpdb->options, $lock, $token ) );
@@ -125,17 +125,17 @@ function fair_redirect_migration_unlock( string $lock, string $token ): void {
  *
  * @return array{redirects: string, errors: string, stats: string, pages: string, trace: string, rotation: string, breakdown: string, links: string}
  */
-function fair_redirect_tables(): array {
+function wpfair_redirect_tables(): array {
 	global $wpdb;
 	return array(
-		'redirects' => $wpdb->prefix . 'fair_redirect',
-		'errors'    => $wpdb->prefix . 'fair_redirect_404',
-		'stats'     => $wpdb->prefix . 'fair_redirect_stats',
-		'pages'     => $wpdb->prefix . 'fair_redirect_pages',
-		'trace'     => $wpdb->prefix . 'fair_redirect_trace',
-		'rotation'  => $wpdb->prefix . 'fair_redirect_rotation',
-		'breakdown' => $wpdb->prefix . 'fair_redirect_breakdown',
-		'links'     => $wpdb->prefix . 'fair_redirect_links',
+		'redirects' => $wpdb->prefix . 'wpfair_redirect',
+		'errors'    => $wpdb->prefix . 'wpfair_redirect_404',
+		'stats'     => $wpdb->prefix . 'wpfair_redirect_stats',
+		'pages'     => $wpdb->prefix . 'wpfair_redirect_pages',
+		'trace'     => $wpdb->prefix . 'wpfair_redirect_trace',
+		'rotation'  => $wpdb->prefix . 'wpfair_redirect_rotation',
+		'breakdown' => $wpdb->prefix . 'wpfair_redirect_breakdown',
+		'links'     => $wpdb->prefix . 'wpfair_redirect_links',
 	);
 }
 
@@ -147,7 +147,7 @@ add_filter(
 	'wpmu_drop_tables',
 	static function ( array $tables ): array {
 		global $wpdb;
-		return array_merge( $tables, array_values( fair_redirect_tables() ), array( $wpdb->prefix . 'fair_redirect_referrers' ) );
+		return array_merge( $tables, array_values( wpfair_redirect_tables() ), array( $wpdb->prefix . 'wpfair_redirect_referrers' ) );
 	}
 );
 
@@ -160,7 +160,7 @@ add_filter(
  * @param bool            $network_wide Whether to run on every site, as WordPress passes it to (de)activation hooks.
  * @param callable():void $step         What to do on one site.
  */
-function fair_redirect_each_site( bool $network_wide, callable $step ): void {
+function wpfair_redirect_each_site( bool $network_wide, callable $step ): void {
 	if ( ! is_multisite() || ! $network_wide ) {
 		$step();
 		return;
@@ -183,9 +183,9 @@ function fair_redirect_each_site( bool $network_wide, callable $step ): void {
  *
  * @return array<string,string> Table name => CREATE TABLE statement.
  */
-function fair_redirect_table_definitions(): array {
+function wpfair_redirect_table_definitions(): array {
 	global $wpdb;
-	$t       = fair_redirect_tables();
+	$t       = wpfair_redirect_tables();
 	$charset = $wpdb->get_charset_collate();
 	return array(
 		$t['redirects'] => "CREATE TABLE {$t['redirects']} (
@@ -317,10 +317,10 @@ function fair_redirect_table_definitions(): array {
  *
  * @throws RuntimeException When a table, column or key is missing after dbDelta().
  */
-function fair_redirect_create_tables(): void {
+function wpfair_redirect_create_tables(): void {
 	global $wpdb;
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
-	$definitions = fair_redirect_table_definitions();
+	$definitions = wpfair_redirect_table_definitions();
 	dbDelta( array_values( $definitions ) );
 	foreach ( $definitions as $table => $sql ) {
 		preg_match_all( '/^  ([a-z_]+) [a-z]/m', $sql, $columns );
@@ -343,10 +343,10 @@ function fair_redirect_create_tables(): void {
 /**
  * Gives the capability to manage redirects to administrators. Further roles come from the settings.
  */
-function fair_redirect_grant_capability(): void {
+function wpfair_redirect_grant_capability(): void {
 	$role = get_role( 'administrator' );
-	if ( $role && ! $role->has_cap( 'fair_redirect_manage' ) ) {
-		$role->add_cap( 'fair_redirect_manage' );
+	if ( $role && ! $role->has_cap( 'wpfair_redirect_manage' ) ) {
+		$role->add_cap( 'wpfair_redirect_manage' );
 	}
 }
 
@@ -355,40 +355,40 @@ function fair_redirect_grant_capability(): void {
  *
  * @return array<int,callable():void>
  */
-function fair_redirect_migrations(): array {
+function wpfair_redirect_migrations(): array {
 	return array(
 		1  => static function (): void {
-			fair_redirect_create_tables();
-			fair_redirect_grant_capability();
+			wpfair_redirect_create_tables();
+			wpfair_redirect_grant_capability();
 		},
 		// Hit limit and fallback URL (#61). dbDelta() adds the columns of the full definition.
-		2  => 'fair_redirect_create_tables',
+		2  => 'wpfair_redirect_create_tables',
 		// Answer of the external target and when it was checked (#60).
-		3  => 'fair_redirect_create_tables',
+		3  => 'wpfair_redirect_create_tables',
 		// Rotation of short links: targets on the redirect, hits per target in their own table (#64).
-		4  => 'fair_redirect_create_tables',
+		4  => 'wpfair_redirect_create_tables',
 		// Hits per day by device type, browser and country, as counts only (#65).
-		5  => 'fair_redirect_create_tables',
+		5  => 'wpfair_redirect_create_tables',
 		// Links found in the content and their answer (#89).
-		6  => 'fair_redirect_create_tables',
+		6  => 'wpfair_redirect_create_tables',
 		// Where in a post a link sits: an ACF field or block (#93).
-		7  => 'fair_redirect_create_tables',
+		7  => 'wpfair_redirect_create_tables',
 		// Only roles with edit_posts may get the capability (#97): the stored roles are cleaned (no
 		// administrator, no Subscriber) and the capability is taken from every other role right away.
 		8  => static function (): void {
-			$stored = get_option( 'fair_redirect_settings' );
+			$stored = get_option( 'wpfair_redirect_settings' );
 			if ( is_array( $stored ) ) {
-				update_option( 'fair_redirect_settings', fair_redirect_sanitize_settings( $stored ) );
+				update_option( 'wpfair_redirect_settings', wpfair_redirect_sanitize_settings( $stored ) );
 			}
-			fair_redirect_sync_roles( fair_redirect_get_settings()['roles'] );
+			wpfair_redirect_sync_roles( wpfair_redirect_get_settings()['roles'] );
 		},
 		// Failed checks of external links before they are listed (#143). An external link listed after one
 		// failed check before this version counts as failed once and waits for its next check, like a new one.
 		9  => static function (): void {
 			global $wpdb;
-			fair_redirect_create_tables();
+			wpfair_redirect_create_tables();
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one data step; safe to run twice (failures = 0). Status 1 is Target_Check::NO_ANSWER.
-			$updated = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET failures = 1, failed = checked, status = 0 WHERE internal = 0 AND failures = 0 AND checked IS NOT NULL AND (status = 1 OR status IN (404, 410, 429, 451) OR status >= 500)', fair_redirect_tables()['links'] ) );
+			$updated = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET failures = 1, failed = checked, status = 0 WHERE internal = 0 AND failures = 0 AND checked IS NOT NULL AND (status = 1 OR status IN (404, 410, 429, 451) OR status >= 500)', wpfair_redirect_tables()['links'] ) );
 			if ( false === $updated ) {
 				// The runner keeps version 8, so the step runs again on a later request.
 				throw new RuntimeException( 'Could not update the links table: ' . esc_html( $wpdb->last_error ) );
@@ -398,13 +398,13 @@ function fair_redirect_migrations(): array {
 		// pages without a path on the day they were last seen, then their table goes. Safe to run twice.
 		10 => static function (): void {
 			global $wpdb;
-			fair_redirect_create_tables();
-			$old = $wpdb->prefix . 'fair_redirect_referrers';
+			wpfair_redirect_create_tables();
+			$old = $wpdb->prefix . 'wpfair_redirect_referrers';
 			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- own tables, one data step.
 			if ( $old !== $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $old ) ) ) ) {
 				return;
 			}
-			$moved = $wpdb->query( $wpdb->prepare( "INSERT INTO %i (redirect_id, day, host, path, page_hash, hits) SELECT redirect_id, DATE(last_seen), host, '', MD5(host), hits FROM %i ON DUPLICATE KEY UPDATE hits = VALUES(hits)", fair_redirect_tables()['pages'], $old ) );
+			$moved = $wpdb->query( $wpdb->prepare( "INSERT INTO %i (redirect_id, day, host, path, page_hash, hits) SELECT redirect_id, DATE(last_seen), host, '', MD5(host), hits FROM %i ON DUPLICATE KEY UPDATE hits = VALUES(hits)", wpfair_redirect_tables()['pages'], $old ) );
 			if ( false === $moved || false === $wpdb->query( $wpdb->prepare( 'DROP TABLE %i', $old ) ) ) {
 				// The runner keeps version 9, so the step runs again on a later request.
 				throw new RuntimeException( 'Could not move the referring hosts: ' . esc_html( $wpdb->last_error ) );
@@ -412,11 +412,11 @@ function fair_redirect_migrations(): array {
 			// phpcs:enable
 		},
 		// The link text or image alt of a found link (#166); the next scan fills it.
-		11 => 'fair_redirect_create_tables',
+		11 => 'wpfair_redirect_create_tables',
 		// The options every request reads exist and are autoloaded, so reading them costs no query (#195).
-		12 => 'fair_redirect_add_options',
+		12 => 'wpfair_redirect_add_options',
 		// The mark of deferred redirect writes, read on every page view (#220).
-		13 => 'fair_redirect_add_options',
+		13 => 'wpfair_redirect_add_options',
 	);
 }
 
@@ -424,29 +424,29 @@ function fair_redirect_migrations(): array {
  * Adds the options every request reads, autoloaded: get_option() asks the database for a missing option on
  * every request. Leaves existing values alone.
  */
-function fair_redirect_add_options(): void {
-	add_option( 'fair_redirect_settings', fair_redirect_settings_defaults(), '', true );
-	add_option( Fair\Redirect\Redirect_Store::STALE, 0, '', true );
-	if ( false === get_option( Fair\Redirect\Trace::OPTION ) ) {
-		Fair\Redirect\Trace::off();
+function wpfair_redirect_add_options(): void {
+	add_option( 'wpfair_redirect_settings', wpfair_redirect_settings_defaults(), '', true );
+	add_option( Wpfair\Redirect\Redirect_Store::STALE, 0, '', true );
+	if ( false === get_option( Wpfair\Redirect\Trace::OPTION ) ) {
+		Wpfair\Redirect\Trace::off();
 	}
 }
 
 /**
  * Brings the plugin's schema up to date.
  */
-function fair_redirect_maybe_migrate(): void {
-	fair_redirect_migrate( 'fair_redirect_db_version', fair_redirect_migrations() );
+function wpfair_redirect_maybe_migrate(): void {
+	wpfair_redirect_migrate( 'wpfair_redirect_db_version', wpfair_redirect_migrations() );
 }
 
-add_action( 'init', 'fair_redirect_maybe_migrate', 1 );
+add_action( 'init', 'wpfair_redirect_maybe_migrate', 1 );
 
 /**
  * Activation, also network-wide: every site gets its tables right away instead of on its next request.
  *
  * @param bool $network_wide Whether the plugin is activated for the whole network.
  */
-function fair_redirect_activate( bool $network_wide = false ): void {
+function wpfair_redirect_activate( bool $network_wide = false ): void {
 	$sites = is_multisite() && $network_wide ? get_sites(
 		array(
 			'fields' => 'ids',
@@ -457,16 +457,16 @@ function fair_redirect_activate( bool $network_wide = false ): void {
 		if ( is_multisite() ) {
 			switch_to_blog( (int) $site_id );
 		}
-		fair_redirect_maybe_migrate();
+		wpfair_redirect_maybe_migrate();
 		// Uninstall removes the trace state even when the data and the schema version are kept.
-		fair_redirect_add_options();
+		wpfair_redirect_add_options();
 		// Uninstall drops the trace table even when the data is kept; a reinstall creates it again
 		// (dbDelta leaves existing tables as they are).
-		fair_redirect_create_tables();
+		wpfair_redirect_create_tables();
 		// The roles of the settings, also after a reinstall that kept them (uninstall removes the capability
 		// only with the data).
-		fair_redirect_sync_roles( fair_redirect_get_settings()['roles'] );
-		Fair\Redirect\Onboarding::activated();
+		wpfair_redirect_sync_roles( wpfair_redirect_get_settings()['roles'] );
+		Wpfair\Redirect\Onboarding::activated();
 		if ( is_multisite() ) {
 			restore_current_blog();
 		}
@@ -480,9 +480,9 @@ add_action(
 		if ( ! function_exists( 'is_plugin_active_for_network' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
-		if ( is_plugin_active_for_network( plugin_basename( FAIR_REDIRECT_FILE ) ) ) {
+		if ( is_plugin_active_for_network( plugin_basename( WPFAIR_REDIRECT_FILE ) ) ) {
 			switch_to_blog( (int) $site->blog_id );
-			fair_redirect_maybe_migrate();
+			wpfair_redirect_maybe_migrate();
 			restore_current_blog();
 		}
 	},

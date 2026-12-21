@@ -3,13 +3,13 @@
  * Import from SmartCrawl (#36): table `smartcrawl_redirects`, plain paths and MySQL/PCRE patterns matched
  * against the full URL. See docs/IMPORT-SOURCES.md, section smartcrawl-seo.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
-use Fair\Redirect\Path;
+use Wpfair\Redirect\Import\Source;
+use Wpfair\Redirect\Path;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -60,14 +60,14 @@ class Smartcrawl extends Source {
 		$source = $this->text( $row['source'] );
 		$code   = (int) $row['type'];
 		if ( 0 === $code ) {
-			return $this->skip( $source, __( 'This redirect has no status code, so SmartCrawl never sent it.', 'fair-redirect' ) );
+			return $this->skip( $source, __( 'This redirect has no status code, so SmartCrawl never sent it.', 'wpfair-redirect' ) );
 		}
 		if ( ! in_array( $code, array( 301, 302, 303, 307, 308, 410, 451 ), true ) ) {
 			return $this->skip(
 				$source,
 				sprintf(
 					/* translators: %d: HTTP status code */
-					__( 'The status code %d is not supported. Create the redirect with 301, 302, 307, 308, 410 or 451.', 'fair-redirect' ),
+					__( 'The status code %d is not supported. Create the redirect with 301, 302, 307, 308, 410 or 451.', 'wpfair-redirect' ),
 					$code
 				)
 			);
@@ -87,7 +87,7 @@ class Smartcrawl extends Source {
 			$pattern = $this->path_regex( $source );
 			// Both MySQL RLIKE and preg_match have to match in SmartCrawl, so the stricter case-sensitive one decides.
 			if ( ! $this->regex_ok( $pattern, false ) ) {
-				return $this->skip( $source, __( 'This regular expression does not work in Fair Redirect. Create the redirect again with the match type Regex or Wildcard.', 'fair-redirect' ) );
+				return $this->skip( $source, __( 'This regular expression does not work in wpfair Redirect. Create the redirect again with the match type Regex or Wildcard.', 'wpfair-redirect' ) );
 			}
 			$item = array(
 				'source'      => $pattern,
@@ -108,7 +108,7 @@ class Smartcrawl extends Source {
 		// Country rules need SmartCrawl's MaxMind licence; the main target stays for every visitor.
 		$rules = json_decode( (string) ( $row['rules'] ?? '' ), true );
 		if ( is_array( $rules ) && $rules ) {
-			$skip = $this->skip( $source, __( 'The country rules of this redirect are not imported. Visitors from every country now go to its main target.', 'fair-redirect' ) );
+			$skip = $this->skip( $source, __( 'The country rules of this redirect are not imported. Visitors from every country now go to its main target.', 'wpfair-redirect' ) );
 			if ( empty( $item['target'] ) && empty( $item['target_id'] ) && ! in_array( $code, array( 410, 451 ), true ) ) {
 				return $skip;
 			}

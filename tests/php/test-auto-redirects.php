@@ -3,14 +3,14 @@
  * Automatic redirects when a permalink changes: posts, pages with children, terms, rename back, chains,
  * and the notices.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Auto_Redirects;
-use Fair\Redirect\Error_Store;
-use Fair\Redirect\Health;
-use Fair\Redirect\Matcher;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Auto_Redirects;
+use Wpfair\Redirect\Error_Store;
+use Wpfair\Redirect\Health;
+use Wpfair\Redirect\Matcher;
+use Wpfair\Redirect\Redirect_Store;
 
 /**
  * Tests for src/class-auto-redirects.php.
@@ -24,7 +24,7 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		create_initial_taxonomies();
 		Redirect_Store::rebuild();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		fair_redirect_grant_capability();
+		wpfair_redirect_grant_capability();
 	}
 
 	public function tear_down(): void {
@@ -88,7 +88,7 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		Error_Store::record( '/parent/child/' );
 		$rebuilds = 0;
 		add_action(
-			'fair_redirect_redirects_changed',
+			'wpfair_redirect_redirects_changed',
 			static function () use ( &$rebuilds ) {
 				++$rebuilds;
 			}
@@ -191,7 +191,7 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		$post     = self::factory()->post->create( array( 'post_name' => 'same' ) );
 		$rebuilds = 0;
 		add_action(
-			'fair_redirect_redirects_changed',
+			'wpfair_redirect_redirects_changed',
 			static function () use ( &$rebuilds ) {
 				++$rebuilds;
 			}
@@ -276,7 +276,7 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 			)
 		);
 		$this->rename( $draft, 'draft-2' );
-		update_option( 'fair_redirect_settings', array( 'auto_posts' => false ) );
+		update_option( 'wpfair_redirect_settings', array( 'auto_posts' => false ) );
 		$post = self::factory()->post->create( array( 'post_name' => 'off' ) );
 		$this->rename( $post, 'off-2' );
 		$this->assertSame( 0, Redirect_Store::count() );
@@ -335,9 +335,9 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		$ids = Auto_Redirects::take_notices()[0]['ids'];
 		// An author with the plugin's capability may manage redirects, but not edit someone else's post.
 		$author = self::factory()->user->create( array( 'role' => 'author' ) );
-		get_user_by( 'id', $author )->add_cap( 'fair_redirect_manage' );
+		get_user_by( 'id', $author )->add_cap( 'wpfair_redirect_manage' );
 		wp_set_current_user( $author );
-		$this->assertTrue( current_user_can( 'fair_redirect_manage' ) );
+		$this->assertTrue( current_user_can( 'wpfair_redirect_manage' ) );
 		$this->assertSame( 0, Auto_Redirects::undo_for( $ids ) );
 		$this->assertSame( 1, Redirect_Store::count() );
 		$this->assertSame( array( 'not-yours' ), get_post_meta( $post, '_wp_old_slug', false ) );
@@ -360,7 +360,7 @@ class Test_Auto_Redirects extends WP_UnitTestCase {
 		$post = self::factory()->post->create( array( 'post_name' => 'trash-before' ) );
 		$this->rename( $post, 'trash-after' );
 		wp_trash_post( $post );
-		// Neither Fair Redirect nor WordPress' old slug leads to the hidden post (/?p=123, a 404 itself, #183).
+		// Neither wpfair Redirect nor WordPress' old slug leads to the hidden post (/?p=123, a 404 itself, #183).
 		$this->assertNull( $this->target( '/trash-before/' ) );
 		$this->go_to( '/trash-before/' );
 		$this->assertTrue( is_404() );

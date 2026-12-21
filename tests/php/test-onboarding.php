@@ -3,11 +3,11 @@
  * Import offer after activation: only with data, only for the capability, only on the Plugins screen,
  * gone after dismiss and after import.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Onboarding;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Onboarding;
+use Wpfair\Redirect\Redirect_Store;
 
 /**
  * Tests for src/class-onboarding.php.
@@ -17,7 +17,7 @@ class Test_Onboarding extends WP_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		Redirect_Store::rebuild();
-		fair_redirect_grant_capability();
+		wpfair_redirect_grant_capability();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		set_current_screen( 'plugins' );
 	}
@@ -56,7 +56,7 @@ class Test_Onboarding extends WP_UnitTestCase {
 		$html = $this->notice();
 		$this->assertStringContainsString( 'Simple 301 Redirects: 2 redirects', $html );
 		// Any attribute order: the WordPress beta prints them differently (#170).
-		$this->assertMatchesRegularExpression( '/<input(?=[^>]*\\bname="action")(?=[^>]*\\bvalue="fair_redirect_onboarding")[^>]*>/', $html );
+		$this->assertMatchesRegularExpression( '/<input(?=[^>]*\\bname="action")(?=[^>]*\\bvalue="wpfair_redirect_onboarding")[^>]*>/', $html );
 		$this->assertStringContainsString( 'Import redirects', $html );
 		// One action (#223): one button; checking first is a link, the X closes it for good and says so.
 		$this->assertSame( 1, substr_count( $html, 'class="button' ) );
@@ -78,7 +78,7 @@ class Test_Onboarding extends WP_UnitTestCase {
 				'reasons' => array(),
 			)
 		);
-		$this->assertStringContainsString( 'Fair Redirect imported 1 redirect. 1 redirect already existed and was skipped.', $one );
+		$this->assertStringContainsString( 'wpfair Redirect imported 1 redirect. 1 redirect already existed and was skipped.', $one );
 		$many = Onboarding::result_markup(
 			array(
 				'created' => 6,
@@ -87,7 +87,7 @@ class Test_Onboarding extends WP_UnitTestCase {
 				'reasons' => array(),
 			)
 		);
-		$this->assertStringContainsString( 'Fair Redirect imported 6 redirects. The other plugin', $many );
+		$this->assertStringContainsString( 'wpfair Redirect imported 6 redirects. The other plugin', $many );
 		$this->assertStringNotContainsString( 'already existed', $many );
 	}
 

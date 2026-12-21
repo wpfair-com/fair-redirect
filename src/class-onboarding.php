@@ -5,12 +5,12 @@
  * imports them; checking first is a link, and closing it with the X hides it for good (#223). Nothing found, no notice. The detection runs once, on the first visit of the Plugins
  * screen after activation, and is stored, so no other admin page pays for it (guideline 11).
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect;
+namespace Wpfair\Redirect;
 
-use Fair\Redirect\Import\Importer;
+use Wpfair\Redirect\Import\Importer;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Onboarding {
 
-	const OPTION = 'fair_redirect_onboarding';
+	const OPTION = 'wpfair_redirect_onboarding';
 
 	/**
 	 * Registers the hooks.
@@ -27,7 +27,7 @@ class Onboarding {
 	public static function init(): void {
 		add_action( 'load-plugins.php', array( self::class, 'detect' ) );
 		add_action( 'admin_notices', array( self::class, 'notice' ) );
-		add_action( 'admin_post_fair_redirect_onboarding', array( self::class, 'handle' ) );
+		add_action( 'admin_post_wpfair_redirect_onboarding', array( self::class, 'handle' ) );
 	}
 
 	/**
@@ -56,7 +56,7 @@ class Onboarding {
 	 */
 	public static function detect(): void {
 		$state = self::state();
-		if ( empty( $state['pending'] ) || ! current_user_can( 'fair_redirect_manage' ) ) {
+		if ( empty( $state['pending'] ) || ! current_user_can( 'wpfair_redirect_manage' ) ) {
 			return;
 		}
 		$sources = array_values( array_filter( Importer::detect(), static fn( $source ) => $source['redirects'] > 0 && 0 === $source['imported'] ) );
@@ -75,12 +75,12 @@ class Onboarding {
 	 */
 	public static function notice(): void {
 		$screen = get_current_screen();
-		if ( ! $screen || 'plugins' !== $screen->id || ! current_user_can( 'fair_redirect_manage' ) ) {
+		if ( ! $screen || 'plugins' !== $screen->id || ! current_user_can( 'wpfair_redirect_manage' ) ) {
 			return;
 		}
-		$result = get_transient( 'fair_redirect_onboarding_result_' . get_current_user_id() );
+		$result = get_transient( 'wpfair_redirect_onboarding_result_' . get_current_user_id() );
 		if ( is_array( $result ) ) {
-			delete_transient( 'fair_redirect_onboarding_result_' . get_current_user_id() );
+			delete_transient( 'wpfair_redirect_onboarding_result_' . get_current_user_id() );
 			echo wp_kses_post( self::result_markup( $result ) );
 			return;
 		}
@@ -133,7 +133,7 @@ class Onboarding {
 			$items .= '<li>' . esc_html(
 				sprintf(
 					/* translators: 1: plugin name, 2: number of redirects */
-					_n( '%1$s: %2$s redirect', '%1$s: %2$s redirects', (int) $source['redirects'], 'fair-redirect' ),
+					_n( '%1$s: %2$s redirect', '%1$s: %2$s redirects', (int) $source['redirects'], 'wpfair-redirect' ),
 					$source['label'],
 					number_format_i18n( (int) $source['redirects'] )
 				)
@@ -144,16 +144,16 @@ class Onboarding {
 		}
 		$url  = admin_url( 'admin-post.php' );
 		$html = '<div class="notice notice-info is-dismissible"><form method="post" action="' . esc_url( $url ) . '">'
-			. '<input type="hidden" name="action" value="fair_redirect_onboarding" />'
-			. wp_nonce_field( 'fair_redirect_onboarding', '_wpnonce', true, false )
-			. '<p><strong>' . esc_html__( 'Fair Redirect found redirects of another plugin.', 'fair-redirect' ) . '</strong> '
-			. esc_html__( 'Import them here; the other plugin keeps its data, so you can compare first. Redirects that already exist are skipped.', 'fair-redirect' ) . '</p>'
+			. '<input type="hidden" name="action" value="wpfair_redirect_onboarding" />'
+			. wp_nonce_field( 'wpfair_redirect_onboarding', '_wpnonce', true, false )
+			. '<p><strong>' . esc_html__( 'wpfair Redirect found redirects of another plugin.', 'wpfair-redirect' ) . '</strong> '
+			. esc_html__( 'Import them here; the other plugin keeps its data, so you can compare first. Redirects that already exist are skipped.', 'wpfair-redirect' ) . '</p>'
 			. '<ul class="ul-disc">' . $items . '</ul>';
 		if ( $drops ) {
 			$html .= '<p>' . esc_html(
 				sprintf(
 					/* translators: %s: plugin names */
-					__( '%s deletes its data when it is deleted. Import before you delete it.', 'fair-redirect' ),
+					__( '%s deletes its data when it is deleted. Import before you delete it.', 'wpfair-redirect' ),
 					implode( ', ', $drops )
 				)
 			) . '</p>';
@@ -161,13 +161,13 @@ class Onboarding {
 		// One action (design.md, #223): checking first is a link, and the X closes the notice for good. The X
 		// is a submit button with WordPress's own class, so it works without JavaScript and common.js adds no
 		// second one.
-		$html .= '<p><button type="submit" class="button button-primary" name="do" value="import">' . esc_html__( 'Import redirects', 'fair-redirect' ) . '</button></p>'
+		$html .= '<p><button type="submit" class="button button-primary" name="do" value="import">' . esc_html__( 'Import redirects', 'wpfair-redirect' ) . '</button></p>'
 			. '<p>' . sprintf(
 				/* translators: %s: link "Import from plugins" */
-				esc_html__( 'To check each redirect first, open %s on the Tools tab.', 'fair-redirect' ),
-				'<a href="' . esc_url( admin_url( 'admin.php?page=fair-redirect-wp-admin&tab=tools#import-from-plugins' ) ) . '">' . esc_html__( 'Import from plugins', 'fair-redirect' ) . '</a>'
-			) . ' ' . esc_html__( 'Once closed, this notice does not come back.', 'fair-redirect' ) . '</p>'
-			. '<button type="submit" class="notice-dismiss" name="do" value="dismiss"><span class="screen-reader-text">' . esc_html__( 'Close this notice for good', 'fair-redirect' ) . '</span></button>'
+				esc_html__( 'To check each redirect first, open %s on the Tools tab.', 'wpfair-redirect' ),
+				'<a href="' . esc_url( admin_url( 'admin.php?page=wpfair-redirect-wp-admin&tab=tools#import-from-plugins' ) ) . '">' . esc_html__( 'Import from plugins', 'wpfair-redirect' ) . '</a>'
+			) . ' ' . esc_html__( 'Once closed, this notice does not come back.', 'wpfair-redirect' ) . '</p>'
+			. '<button type="submit" class="notice-dismiss" name="do" value="dismiss"><span class="screen-reader-text">' . esc_html__( 'Close this notice for good', 'wpfair-redirect' ) . '</span></button>'
 			. '</form></div>';
 		return $html;
 	}
@@ -185,30 +185,30 @@ class Onboarding {
 		// One sentence each, so every count gets its plural form (#223).
 		$text = sprintf(
 			/* translators: %s: number of redirects */
-			_n( 'Fair Redirect imported %s redirect.', 'Fair Redirect imported %s redirects.', $created, 'fair-redirect' ),
+			_n( 'wpfair Redirect imported %s redirect.', 'wpfair Redirect imported %s redirects.', $created, 'wpfair-redirect' ),
 			number_format_i18n( $created )
 		);
 		if ( $exists ) {
 			$text .= ' ' . sprintf(
 				/* translators: %s: number of redirects */
-				_n( '%s redirect already existed and was skipped.', '%s redirects already existed and were skipped.', $exists, 'fair-redirect' ),
+				_n( '%s redirect already existed and was skipped.', '%s redirects already existed and were skipped.', $exists, 'wpfair-redirect' ),
 				number_format_i18n( $exists )
 			);
 		}
-		$text .= ' ' . __( 'The other plugin\'s data was not changed.', 'fair-redirect' );
+		$text .= ' ' . __( 'The other plugin\'s data was not changed.', 'wpfair-redirect' );
 		$html  = '<div class="notice notice-' . ( $skipped ? 'warning' : 'success' ) . ' is-dismissible"><p>' . esc_html( $text ) . '</p>';
 		if ( $skipped ) {
 			$html .= '<p>' . esc_html(
 				sprintf(
 					/* translators: %s: number of redirects */
-					_n( '%s redirect was not imported. Check it before you delete the other plugin:', '%s redirects were not imported. Check them before you delete the other plugin:', $skipped, 'fair-redirect' ),
+					_n( '%s redirect was not imported. Check it before you delete the other plugin:', '%s redirects were not imported. Check them before you delete the other plugin:', $skipped, 'wpfair-redirect' ),
 					number_format_i18n( $skipped )
 				)
 			) . '</p><ul class="ul-disc">';
 			foreach ( (array) $result['reasons'] as $reason => $count ) {
 				$html .= '<li>' . esc_html( number_format_i18n( (int) $count ) . ' × ' . $reason ) . '</li>';
 			}
-			$html .= '</ul><p><a href="' . esc_url( admin_url( 'admin.php?page=fair-redirect-wp-admin&tab=tools#import-from-plugins' ) ) . '">' . esc_html__( 'Open the import to see each one', 'fair-redirect' ) . '</a></p>';
+			$html .= '</ul><p><a href="' . esc_url( admin_url( 'admin.php?page=wpfair-redirect-wp-admin&tab=tools#import-from-plugins' ) ) . '">' . esc_html__( 'Open the import to see each one', 'wpfair-redirect' ) . '</a></p>';
 		}
 		return $html . '</div>';
 	}
@@ -217,13 +217,13 @@ class Onboarding {
 	 * Import or dismiss from the notice.
 	 */
 	public static function handle(): void {
-		check_admin_referer( 'fair_redirect_onboarding' );
-		if ( ! current_user_can( 'fair_redirect_manage' ) ) {
-			wp_die( esc_html__( 'You are not allowed to manage redirects.', 'fair-redirect' ), 403 );
+		check_admin_referer( 'wpfair_redirect_onboarding' );
+		if ( ! current_user_can( 'wpfair_redirect_manage' ) ) {
+			wp_die( esc_html__( 'You are not allowed to manage redirects.', 'wpfair-redirect' ), 403 );
 		}
 		$action = isset( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
 		if ( 'import' === $action ) {
-			set_transient( 'fair_redirect_onboarding_result_' . get_current_user_id(), self::import(), MINUTE_IN_SECONDS * 5 );
+			set_transient( 'wpfair_redirect_onboarding_result_' . get_current_user_id(), self::import(), MINUTE_IN_SECONDS * 5 );
 		}
 		update_option( self::OPTION, array( 'done' => true ), false );
 		wp_safe_redirect( admin_url( 'plugins.php' ) );

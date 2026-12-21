@@ -4,13 +4,13 @@
  * `redirects_404` (full URLs, one row per URL, visitor and hour). See docs/IMPORT-SOURCES.md, section
  * all-404-redirect-to-homepage.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
-use Fair\Redirect\Path;
+use Wpfair\Redirect\Import\Source;
+use Wpfair\Redirect\Path;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -37,7 +37,7 @@ class All_404_Redirect_To_Homepage extends Source {
 	 * Why only the log comes in.
 	 */
 	public function notes(): string {
-		return __( 'The rule that sends every 404 error to one page is not imported, because it hides real errors. The 404 errors tab shows these URLs instead, so you can redirect each one where it belongs.', 'fair-redirect' );
+		return __( 'The rule that sends every 404 error to one page is not imported, because it hides real errors. The 404 errors tab shows these URLs instead, so you can redirect each one where it belongs.', 'wpfair-redirect' );
 	}
 
 	/**

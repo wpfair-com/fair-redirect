@@ -446,7 +446,7 @@ body:has(.fair-plugin),
 	}
 }
 
-// Quick add (#185, from Fair Redirect): a wrapping row under a list card's head. Stable widths, so empty fields
+// Quick add (#185, from wpfair Redirect): a wrapping row under a list card's head. Stable widths, so empty fields
 // are not tiny and nothing moves when a choice changes. Text fields grow from three quarters of the select width,
 // so a row stays in one line while the card is wide enough and wraps otherwise (two text fields and two
 // choices need about 870 px plus the button, more than a narrow card at 1280 px gives).

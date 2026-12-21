@@ -29,45 +29,45 @@ const SOURCE = join( ROOT, COMMUNITY_SOURCE );
 const SCRIPT = join( ROOT, 'bin/community.mts' );
 
 const HEADER =
-	'<?php\n/**\n * Plugin Name:       Fair Redirect\n * Plugin URI:        https://wpfair.com/plugins/fair-redirect/\n * Version:           0.1.0\n */\n';
+	'<?php\n/**\n * Plugin Name:       wpfair Redirect\n * Plugin URI:        https://wpfair.com/plugins/wpfair-redirect/\n * Version:           0.1.0\n */\n';
 
 test( 'a free plugin asks in its WordPress.org forum', () => {
-	expect( communityValues( 'fair-redirect', HEADER ) ).toEqual( {
-		slug: 'fair-redirect',
-		name: 'Fair Redirect',
-		support_url: 'https://wordpress.org/support/plugin/fair-redirect/',
+	expect( communityValues( 'wpfair-redirect', HEADER ) ).toEqual( {
+		slug: 'wpfair-redirect',
+		name: 'wpfair Redirect',
+		support_url: 'https://wordpress.org/support/plugin/wpfair-redirect/',
 	} );
 } );
 
 test( 'the name is the part of the directory title before the en dash', () => {
 	const titled = HEADER.replace(
-		'Fair Redirect\n',
-		'Fair Redirect – 404 Errors, Broken Link Checker, URL Shortener\n'
+		'wpfair Redirect\n',
+		'wpfair Redirect – 404 Errors, Broken Link Checker, URL Shortener\n'
 	);
-	expect( communityValues( 'fair-redirect', titled ) ).toMatchObject( {
-		name: 'Fair Redirect',
+	expect( communityValues( 'wpfair-redirect', titled ) ).toMatchObject( {
+		name: 'wpfair Redirect',
 	} );
 } );
 
 test( 'a plugin with an Update URI asks on its Plugin URI', () => {
 	const paid = HEADER.replace(
 		' * Version',
-		' * Update URI:        https://wpfair.com/updates/fair-redirect/\n * Version'
+		' * Update URI:        https://wpfair.com/updates/wpfair-redirect/\n * Version'
 	);
-	expect( communityValues( 'fair-redirect', paid ) ).toMatchObject( {
-		support_url: 'https://wpfair.com/plugins/fair-redirect/',
+	expect( communityValues( 'wpfair-redirect', paid ) ).toMatchObject( {
+		support_url: 'https://wpfair.com/plugins/wpfair-redirect/',
 	} );
 	expect(
 		communityValues(
-			'fair-redirect',
+			'wpfair-redirect',
 			paid.replace( / \* Plugin URI:.*\n/, '' )
 		)
-	).toContain( 'Plugin URI: not found in fair-redirect.php' );
+	).toContain( 'Plugin URI: not found in wpfair-redirect.php' );
 } );
 
 test( 'missing values are reported, not guessed', () => {
-	expect( communityValues( 'fair-redirect', '<?php\n' ) ).toContain(
-		'Plugin Name: not found in fair-redirect.php'
+	expect( communityValues( 'wpfair-redirect', '<?php\n' ) ).toContain(
+		'Plugin Name: not found in wpfair-redirect.php'
 	);
 	expect( typeof communityValues( '', HEADER ) ).toBe( 'string' );
 } );
@@ -148,8 +148,8 @@ describe( 'bin/community.mts', () => {
 
 	beforeEach( () => {
 		dir = mkdtempSync( join( tmpdir(), 'fair-community-' ) );
-		put( 'package.json', '{ "name": "fair-redirect" }\n' );
-		put( 'fair-redirect.php', HEADER );
+		put( 'package.json', '{ "name": "wpfair-redirect" }\n' );
+		put( 'wpfair-redirect.php', HEADER );
 		put( '.wpfair/community/CONTRIBUTING.md', '# {{name}}\r\n' );
 		put(
 			'.wpfair/community/.github/ISSUE_TEMPLATE/config.yml',
@@ -163,9 +163,9 @@ describe( 'bin/community.mts', () => {
 	it( 'writes the copies, removes what the source dropped, then changes nothing', () => {
 		const first = run();
 		expect( first.status ).toBe( 0 );
-		expect( read( 'CONTRIBUTING.md' ) ).toBe( '# Fair Redirect\r\n' );
+		expect( read( 'CONTRIBUTING.md' ) ).toBe( '# wpfair Redirect\r\n' );
 		expect( read( '.github/ISSUE_TEMPLATE/config.yml' ) ).toBe(
-			'url: "https://wordpress.org/support/plugin/fair-redirect/"\n'
+			'url: "https://wordpress.org/support/plugin/wpfair-redirect/"\n'
 		);
 		expect(
 			existsSync( join( dir, '.github/ISSUE_TEMPLATE/old.yml' ) )

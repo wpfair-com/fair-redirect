@@ -7,15 +7,15 @@ import {
 } from '../bin/version.mjs';
 
 const files = {
-	header: '/**\n * Plugin Name:       Fair Redirect\n * Version:           0.1.0\n */',
-	readme: '=== Fair Redirect ===\nStable tag: 0.1.0\n\n= 0.1.0 =\n* First version.',
-	pkg: '{\n\t"name": "fair-redirect",\n\t"version": "0.1.0",\n\t"private": true\n}',
+	header: '/**\n * Plugin Name:       wpfair Redirect\n * Version:           0.1.0\n */',
+	readme: '=== wpfair Redirect ===\nStable tag: 0.1.0\n\n= 0.1.0 =\n* First version.',
+	pkg: '{\n\t"name": "wpfair-redirect",\n\t"version": "0.1.0",\n\t"private": true\n}',
 };
 
 test( 'setVersion writes the version to all three places and nowhere else', () => {
 	expect( setVersion( files, '1.2.0-beta.1' ) ).toEqual( {
 		header: files.header.replace( '0.1.0', '1.2.0-beta.1' ),
-		readme: '=== Fair Redirect ===\nStable tag: 1.2.0-beta.1\n\n= 0.1.0 =\n* First version.',
+		readme: '=== wpfair Redirect ===\nStable tag: 1.2.0-beta.1\n\n= 0.1.0 =\n* First version.',
 		pkg: files.pkg.replace( '0.1.0', '1.2.0-beta.1' ),
 	} );
 } );
@@ -43,7 +43,7 @@ test( 'readVersions reads each place literally', () => {
 } );
 
 const readme = [
-	'=== Fair Redirect ===',
+	'=== wpfair Redirect ===',
 	'Stable tag: 1.2.0',
 	'',
 	'== Changelog ==',

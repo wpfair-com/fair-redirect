@@ -2,15 +2,15 @@
 /**
  * Migration runner: order, stored version per step, nothing to do, lock, failing step.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
 /**
- * Tests for fair_redirect_migrate().
+ * Tests for wpfair_redirect_migrate().
  */
 class Test_Schema extends WP_UnitTestCase {
 
-	const OPTION = 'fair_redirect_test_db_version';
+	const OPTION = 'wpfair_redirect_test_db_version';
 
 	/**
 	 * Steps that ran, in order.
@@ -37,39 +37,39 @@ class Test_Schema extends WP_UnitTestCase {
 
 	public function test_the_list_names_every_table_once_with_the_site_prefix(): void {
 		global $wpdb;
-		$tables = fair_redirect_tables();
+		$tables = wpfair_redirect_tables();
 		$this->assertSame( array( 'redirects', 'errors', 'stats', 'pages', 'trace', 'rotation', 'breakdown', 'links' ), array_keys( $tables ) );
 		$this->assertCount( count( $tables ), array_unique( $tables ) );
 		foreach ( $tables as $table ) {
-			$this->assertStringStartsWith( $wpdb->prefix . 'fair_redirect', $table );
+			$this->assertStringStartsWith( $wpdb->prefix . 'wpfair_redirect', $table );
 		}
 		// The stores read their names from the list instead of keeping their own.
-		$this->assertSame( $tables['redirects'], Fair\Redirect\Redirect_Store::table() );
-		$this->assertSame( $tables['errors'], Fair\Redirect\Error_Store::table() );
-		$this->assertSame( $tables['links'], Fair\Redirect\Link_Scan::table() );
+		$this->assertSame( $tables['redirects'], Wpfair\Redirect\Redirect_Store::table() );
+		$this->assertSame( $tables['errors'], Wpfair\Redirect\Error_Store::table() );
+		$this->assertSame( $tables['links'], Wpfair\Redirect\Link_Scan::table() );
 	}
 
 	public function test_a_fresh_site_runs_every_step_in_order(): void {
-		$this->assertSame( 3, fair_redirect_migrate( self::OPTION, $this->steps( array( 3, 1, 2 ) ) ) );
+		$this->assertSame( 3, wpfair_redirect_migrate( self::OPTION, $this->steps( array( 3, 1, 2 ) ) ) );
 		$this->assertSame( array( 1, 2, 3 ), $this->ran );
 		$this->assertSame( 3, (int) get_option( self::OPTION ) );
 	}
 
 	public function test_an_older_site_runs_only_the_missing_steps_and_only_once(): void {
 		update_option( self::OPTION, 1 );
-		fair_redirect_migrate( self::OPTION, $this->steps( array( 1, 2, 3 ) ) );
-		fair_redirect_migrate( self::OPTION, $this->steps( array( 1, 2, 3 ) ) );
+		wpfair_redirect_migrate( self::OPTION, $this->steps( array( 1, 2, 3 ) ) );
+		wpfair_redirect_migrate( self::OPTION, $this->steps( array( 1, 2, 3 ) ) );
 		$this->assertSame( array( 2, 3 ), $this->ran );
 	}
 
 	public function test_no_migrations_store_nothing(): void {
-		$this->assertSame( 0, fair_redirect_migrate( self::OPTION, array() ) );
+		$this->assertSame( 0, wpfair_redirect_migrate( self::OPTION, array() ) );
 		$this->assertFalse( get_option( self::OPTION ) );
 	}
 
 	public function test_the_version_is_autoloaded_so_the_check_costs_no_query(): void {
 		global $wpdb;
-		fair_redirect_migrate( self::OPTION, $this->steps( array( 1 ) ) );
+		wpfair_redirect_migrate( self::OPTION, $this->steps( array( 1 ) ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- reads the autoload flag.
 		$autoload = $wpdb->get_var( $wpdb->prepare( "SELECT autoload FROM {$wpdb->options} WHERE option_name = %s", self::OPTION ) );
 		$this->assertContains( $autoload, array( 'on', 'yes', 'auto-on' ) );
@@ -77,11 +77,11 @@ class Test_Schema extends WP_UnitTestCase {
 
 	public function test_a_held_lock_skips_the_run_and_a_stale_one_is_taken_over(): void {
 		add_option( self::OPTION . '_lock', time() . '|other', '', false );
-		$this->assertSame( 0, fair_redirect_migrate( self::OPTION, $this->steps( array( 1 ) ) ) );
+		$this->assertSame( 0, wpfair_redirect_migrate( self::OPTION, $this->steps( array( 1 ) ) ) );
 		$this->assertSame( array(), $this->ran );
 
 		update_option( self::OPTION . '_lock', ( time() - HOUR_IN_SECONDS ) . '|dead', false );
-		$this->assertSame( 1, fair_redirect_migrate( self::OPTION, $this->steps( array( 1 ) ) ) );
+		$this->assertSame( 1, wpfair_redirect_migrate( self::OPTION, $this->steps( array( 1 ) ) ) );
 		$this->assertFalse( get_option( self::OPTION . '_lock' ) );
 	}
 
@@ -121,7 +121,7 @@ class Test_Schema extends WP_UnitTestCase {
 				)
 			)
 		);
-		$this->assertSame( '', fair_redirect_migration_lock( $lock ) );
+		$this->assertSame( '', wpfair_redirect_migration_lock( $lock ) );
 		$this->assertStringEndsWith( '|other', get_option( $lock ) );
 	}
 
@@ -134,7 +134,7 @@ class Test_Schema extends WP_UnitTestCase {
 			'/^UPDATE .*option_value = /',
 			static fn() => $wpdb->update( $wpdb->options, array( 'option_value' => time() . '|other' ), array( 'option_name' => $lock ) ) // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- the competing request.
 		);
-		$this->assertSame( '', fair_redirect_migration_lock( $lock ) );
+		$this->assertSame( '', wpfair_redirect_migration_lock( $lock ) );
 		wp_cache_delete( $lock, 'options' );
 		$this->assertStringEndsWith( '|other', get_option( $lock ) );
 	}
@@ -154,7 +154,7 @@ class Test_Schema extends WP_UnitTestCase {
 				)
 			)
 		);
-		$this->assertSame( 2, fair_redirect_migrate( self::OPTION, $this->steps( array( 1, 2 ) ) ) );
+		$this->assertSame( 2, wpfair_redirect_migrate( self::OPTION, $this->steps( array( 1, 2 ) ) ) );
 		$this->assertSame( array(), $this->ran );
 	}
 
@@ -163,7 +163,7 @@ class Test_Schema extends WP_UnitTestCase {
 		update_option( self::OPTION, 1 );
 		add_filter( 'query', static fn( $query ) => str_starts_with( $query, 'SELECT option_value FROM' ) ? 'SELECT broken FROM nowhere' : $query );
 		$suppress = $wpdb->suppress_errors( true );
-		$this->assertSame( 1, fair_redirect_migrate( self::OPTION, $this->steps( array( 1, 2 ) ) ) );
+		$this->assertSame( 1, wpfair_redirect_migrate( self::OPTION, $this->steps( array( 1, 2 ) ) ) );
 		$wpdb->suppress_errors( $suppress );
 		$this->assertSame( array(), $this->ran );
 		$this->assertFalse( get_option( self::OPTION . '_lock' ) );
@@ -176,23 +176,23 @@ class Test_Schema extends WP_UnitTestCase {
 		};
 		$reported = 0;
 		add_action(
-			'fair_redirect_migration_failed',
+			'wpfair_redirect_migration_failed',
 			static function ( $option, $version ) use ( &$reported ): void {
 				$reported = $version;
 			},
 			10,
 			2
 		);
-		fair_redirect_migrate( self::OPTION, $steps );
+		wpfair_redirect_migrate( self::OPTION, $steps );
 		$this->assertSame( 3, $reported );
 	}
 	public function test_a_request_releases_only_its_own_lock(): void {
 		$lock  = self::OPTION . '_lock';
-		$token = fair_redirect_migration_lock( $lock );
+		$token = wpfair_redirect_migration_lock( $lock );
 		$this->assertNotSame( '', $token );
-		fair_redirect_migration_unlock( $lock, 'not-the-token' );
+		wpfair_redirect_migration_unlock( $lock, 'not-the-token' );
 		$this->assertSame( $token, get_option( $lock ) );
-		fair_redirect_migration_unlock( $lock, $token );
+		wpfair_redirect_migration_unlock( $lock, $token );
 		$this->assertFalse( get_option( $lock ) );
 	}
 
@@ -203,14 +203,14 @@ class Test_Schema extends WP_UnitTestCase {
 		};
 		$reported = array();
 		add_action(
-			'fair_redirect_migration_failed',
+			'wpfair_redirect_migration_failed',
 			static function ( $option, $version, $error ) use ( &$reported ): void {
 				$reported = array( $option, $version, $error->getMessage() );
 			},
 			10,
 			3
 		);
-		$this->assertSame( 1, fair_redirect_migrate( self::OPTION, $steps ) );
+		$this->assertSame( 1, wpfair_redirect_migrate( self::OPTION, $steps ) );
 		$this->assertSame( array( 1 ), $this->ran );
 		$this->assertSame( array( self::OPTION, 2, 'step 2 failed' ), $reported );
 		$this->assertSame( 1, (int) get_option( self::OPTION ) );
@@ -219,11 +219,11 @@ class Test_Schema extends WP_UnitTestCase {
 
 	public function test_a_version_1_table_gets_the_columns_of_the_later_versions(): void {
 		global $wpdb;
-		$table = fair_redirect_tables()['redirects'];
+		$table = wpfair_redirect_tables()['redirects'];
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- turns the table back into version 1.
 		$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i DROP COLUMN max_hits, DROP COLUMN fallback', $table ) );
-		update_option( 'fair_redirect_db_version', 1 );
-		fair_redirect_maybe_migrate();
+		update_option( 'wpfair_redirect_db_version', 1 );
+		wpfair_redirect_maybe_migrate();
 		// ALTER TABLE committed the test transaction; commit the rest too, so the rollback at the end does not
 		// bring back version 1 and the lock.
 		$wpdb->query( 'COMMIT' );
@@ -231,6 +231,6 @@ class Test_Schema extends WP_UnitTestCase {
 		// phpcs:enable
 		$this->assertContains( 'max_hits', $columns );
 		$this->assertContains( 'fallback', $columns );
-		$this->assertSame( max( array_keys( fair_redirect_migrations() ) ), (int) get_option( 'fair_redirect_db_version' ) );
+		$this->assertSame( max( array_keys( wpfair_redirect_migrations() ) ), (int) get_option( 'wpfair_redirect_db_version' ) );
 	}
 }

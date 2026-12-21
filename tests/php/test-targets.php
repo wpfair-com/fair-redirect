@@ -3,11 +3,11 @@
  * Targets are checked as entered (#104): other schemes, addresses of other sites without https:// and
  * spaces are refused everywhere, a path that leads nowhere is saved with a warning.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Import\Importer;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Import\Importer;
+use Wpfair\Redirect\Redirect_Store;
 
 /**
  * Tests for Redirect_Store::target_problem(), its use in prepare() and validate(), and target_warning.
@@ -53,7 +53,7 @@ class Test_Targets extends WP_UnitTestCase {
 		foreach ( $cases as $target => $suggestion ) {
 			$result = $this->save( $target );
 			$this->assertWPError( $result, $target );
-			$this->assertSame( 'fair_redirect_target_invalid', $result->get_error_code(), $target );
+			$this->assertSame( 'wpfair_redirect_target_invalid', $result->get_error_code(), $target );
 			$this->assertSame( 'target', $result->get_error_data()['field'], $target );
 			$this->assertSame( $suggestion, $result->get_error_data()['suggestion'], $target );
 		}
@@ -105,7 +105,7 @@ class Test_Targets extends WP_UnitTestCase {
 				),
 			)
 		);
-		$this->assertSame( 'fair_redirect_target_invalid', $result->get_error_code() );
+		$this->assertSame( 'wpfair_redirect_target_invalid', $result->get_error_code() );
 		$this->assertSame( 'rotation', $result->get_error_data()['field'] );
 	}
 
@@ -148,7 +148,7 @@ class Test_Targets extends WP_UnitTestCase {
 		global $wp_rest_server;
 		$wp_rest_server = new WP_REST_Server(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the REST test pattern of WordPress core.
 		do_action( 'rest_api_init', $wp_rest_server );
-		fair_redirect_grant_capability();
+		wpfair_redirect_grant_capability();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		self::factory()->post->create(
 			array(
@@ -158,7 +158,7 @@ class Test_Targets extends WP_UnitTestCase {
 			)
 		);
 		$send = static function ( string $method, string $path, array $body ): WP_REST_Response {
-			$request = new WP_REST_Request( $method, '/fair-redirect/v1' . $path );
+			$request = new WP_REST_Request( $method, '/wpfair-redirect/v1' . $path );
 			$request->set_header( 'Content-Type', 'application/json' );
 			$request->set_body( (string) wp_json_encode( $body ) );
 			return rest_do_request( $request );
@@ -197,12 +197,12 @@ class Test_Targets extends WP_UnitTestCase {
 		global $wp_rest_server;
 		$wp_rest_server = new WP_REST_Server(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the REST test pattern of WordPress core.
 		do_action( 'rest_api_init', $wp_rest_server );
-		fair_redirect_grant_capability();
+		wpfair_redirect_grant_capability();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		Fair\Redirect\Error_Log::log( '/lost', array_merge( Fair\Redirect\Health::visitor(), array( 'agent' => 'Mozilla/5.0 (Macintosh)' ) ) );
-		$id      = (int) Fair\Redirect\Error_Store::query()[0]['id'];
+		Wpfair\Redirect\Error_Log::log( '/lost', array_merge( Wpfair\Redirect\Health::visitor(), array( 'agent' => 'Mozilla/5.0 (Macintosh)' ) ) );
+		$id      = (int) Wpfair\Redirect\Error_Store::query()[0]['id'];
 		$send    = static function ( string $target, bool $anyway = false ) use ( $id ): WP_REST_Response {
-			$request = new WP_REST_Request( 'POST', '/fair-redirect/v1/404s/batch' );
+			$request = new WP_REST_Request( 'POST', '/wpfair-redirect/v1/404s/batch' );
 			$request->set_header( 'Content-Type', 'application/json' );
 			$request->set_body(
 				(string) wp_json_encode(
@@ -224,15 +224,15 @@ class Test_Targets extends WP_UnitTestCase {
 		// A path of this site that does not exist is named before anything is saved (#181).
 		$warned = $send( '/nowhere' );
 		$this->assertSame( 409, $warned->get_status() );
-		$this->assertSame( 'fair_redirect_target_not_found', $warned->get_data()['code'] );
+		$this->assertSame( 'wpfair_redirect_target_not_found', $warned->get_data()['code'] );
 		$this->assertStringContainsString( '/nowhere does not exist', $warned->get_data()['message'] );
-		$this->assertSame( array(), Fair\Redirect\Redirect_Store::query() );
-		$this->assertSame( 'open', Fair\Redirect\Error_Store::get( $id )['status'] );
+		$this->assertSame( array(), Wpfair\Redirect\Redirect_Store::query() );
+		$this->assertSame( 'open', Wpfair\Redirect\Error_Store::get( $id )['status'] );
 
 		$created = $send( '/nowhere', true );
 		$this->assertSame( 1, $created->get_data()['changed'] );
 		$this->assertArrayNotHasKey( 'target_warning', $created->get_data() );
-		$this->assertSame( 'fixed', Fair\Redirect\Error_Store::get( $id )['status'] );
+		$this->assertSame( 'fixed', Wpfair\Redirect\Error_Store::get( $id )['status'] );
 	}
 
 	public function test_review_cases_schemes_ports_and_spaces_anywhere(): void {
@@ -313,10 +313,10 @@ class Test_Targets extends WP_UnitTestCase {
 		global $wp_rest_server;
 		$wp_rest_server = new WP_REST_Server(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the REST test pattern of WordPress core.
 		do_action( 'rest_api_init', $wp_rest_server );
-		fair_redirect_grant_capability();
+		wpfair_redirect_grant_capability();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$send    = static function ( string $path, array $body ): array {
-			$request = new WP_REST_Request( 'POST', '/fair-redirect/v1' . $path );
+			$request = new WP_REST_Request( 'POST', '/wpfair-redirect/v1' . $path );
 			$request->set_header( 'Content-Type', 'application/json' );
 			$request->set_body( (string) wp_json_encode( $body ) );
 			return rest_do_request( $request )->get_data();
@@ -360,11 +360,11 @@ class Test_Targets extends WP_UnitTestCase {
 			)
 		);
 		foreach ( array( '/feed/', '/comments/feed/', '/search/cake/', '/author/jane/', '/2026/', '/2026/11/', '/2026/11/20/', '/category/uncategorized/feed/' ) as $path ) {
-			$this->assertSame( '', Fair\Redirect\Health::target_warning( $path ), $path );
+			$this->assertSame( '', Wpfair\Redirect\Health::target_warning( $path ), $path );
 		}
 		// Like WordPress: no author, or no post on that date, is a 404.
 		foreach ( array( '/author/nobody/', '/1999/01/', '/2026/11/21/', '/missing-post/feed/' ) as $path ) {
-			$this->assertStringContainsString( 'does not exist', Fair\Redirect\Health::target_warning( $path ), $path );
+			$this->assertStringContainsString( 'does not exist', Wpfair\Redirect\Health::target_warning( $path ), $path );
 		}
 	}
 
@@ -385,10 +385,10 @@ class Test_Targets extends WP_UnitTestCase {
 			);
 		}
 		foreach ( array( '/author/jane/page/2/', '/search/cake/page/2/', '/2026/11/page/2/', '/2026/11/20/page/2/' ) as $path ) {
-			$this->assertSame( '', Fair\Redirect\Health::target_warning( $path ), $path );
+			$this->assertSame( '', Wpfair\Redirect\Health::target_warning( $path ), $path );
 		}
 		foreach ( array( '/author/jane/page/3/', '/search/cake/page/3/', '/search/pie/page/2/', '/2026/11/page/3/', '/2026/page/999/' ) as $path ) {
-			$this->assertStringContainsString( 'does not exist', Fair\Redirect\Health::target_warning( $path ), $path );
+			$this->assertStringContainsString( 'does not exist', Wpfair\Redirect\Health::target_warning( $path ), $path );
 		}
 	}
 }

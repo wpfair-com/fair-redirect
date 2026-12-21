@@ -28,39 +28,39 @@ import { codeLabel } from './labels';
 const CORE: Record< string, string > = {
 	redirect_canonical: __(
 		'WordPress canonical redirect: it corrects the URL, for example a missing slash, www or an old ?p= link.',
-		'fair-redirect'
+		'wpfair-redirect'
 	),
 	wp_old_slug_redirect: __(
 		'WordPress redirect from the old URL of a renamed post.',
-		'fair-redirect'
+		'wpfair-redirect'
 	),
 	auth_redirect: __(
 		'WordPress sends visitors who are not logged in to the login page.',
-		'fair-redirect'
+		'wpfair-redirect'
 	),
 	wp_redirect_admin_locations: __(
 		'WordPress shortcut, for example /admin or /login.',
-		'fair-redirect'
+		'wpfair-redirect'
 	),
 };
 
 const TYPES: Record< string, string > = {
-	plugin: __( 'Plugin', 'fair-redirect' ),
-	'mu-plugin': __( 'Must-use plugin', 'fair-redirect' ),
-	theme: __( 'Theme', 'fair-redirect' ),
-	core: __( 'WordPress', 'fair-redirect' ),
-	'fair-redirect': __( 'Fair Redirect', 'fair-redirect' ),
-	header: __( 'Unknown', 'fair-redirect' ),
-	unknown: __( 'Unknown', 'fair-redirect' ),
+	plugin: __( 'Plugin', 'wpfair-redirect' ),
+	'mu-plugin': __( 'Must-use plugin', 'wpfair-redirect' ),
+	theme: __( 'Theme', 'wpfair-redirect' ),
+	core: __( 'WordPress', 'wpfair-redirect' ),
+	'wpfair-redirect': __( 'wpfair Redirect', 'wpfair-redirect' ),
+	header: __( 'Unknown', 'wpfair-redirect' ),
+	unknown: __( 'Unknown', 'wpfair-redirect' ),
 };
 
 const CONTEXTS: Record< string, string > = {
-	front: __( 'Front end', 'fair-redirect' ),
-	admin: __( 'Admin', 'fair-redirect' ),
-	login: __( 'Login', 'fair-redirect' ),
-	rest: __( 'REST API', 'fair-redirect' ),
-	ajax: __( 'AJAX', 'fair-redirect' ),
-	cron: __( 'Cron', 'fair-redirect' ),
+	front: __( 'Front end', 'wpfair-redirect' ),
+	admin: __( 'Admin', 'wpfair-redirect' ),
+	login: __( 'Login', 'wpfair-redirect' ),
+	rest: __( 'REST API', 'wpfair-redirect' ),
+	ajax: __( 'AJAX', 'wpfair-redirect' ),
+	cron: __( 'Cron', 'wpfair-redirect' ),
 };
 
 /** A URL of this site as its path; other URLs stay whole, also http:// of this host (HTTPS redirects). */
@@ -79,7 +79,7 @@ export const shortUrl = ( url: string ): string => {
 export const originName = ( entry: TraceEntry ): string => {
 	const { origin } = entry;
 	if ( origin.type === 'header' ) {
-		return __( 'Sent without wp_redirect()', 'fair-redirect' );
+		return __( 'Sent without wp_redirect()', 'wpfair-redirect' );
 	}
 	if ( origin.type === 'core' ) {
 		return 'WordPress';
@@ -131,7 +131,7 @@ function Details( {
 			<Drawer.Popup size="medium">
 				<Drawer.Header>
 					<Drawer.Title>
-						{ __( 'Redirect', 'fair-redirect' ) }
+						{ __( 'Redirect', 'wpfair-redirect' ) }
 					</Drawer.Title>
 					<Drawer.CloseIconButton />
 				</Drawer.Header>
@@ -163,7 +163,7 @@ function Details( {
 									<Notice.Description>
 										{ __(
 											'This redirect was sent with header() instead of wp_redirect(), so its code cannot be traced. Deactivate plugins one by one to find it.',
-											'fair-redirect'
+											'wpfair-redirect'
 										) }
 									</Notice.Description>
 								</Notice.Root>
@@ -172,11 +172,11 @@ function Details( {
 								columns={ 2 }
 								items={ [
 									[
-										__( 'Time', 'fair-redirect' ),
+										__( 'Time', 'wpfair-redirect' ),
 										formatDate( entry.time ),
 									],
 									[
-										__( 'Sent by', 'fair-redirect' ),
+										__( 'Sent by', 'wpfair-redirect' ),
 										originName( entry ) ===
 										( TYPES[ entry.origin.type ] ?? '' )
 											? originName( entry )
@@ -185,22 +185,25 @@ function Details( {
 												) }`,
 									],
 									[
-										__( 'Request', 'fair-redirect' ),
+										__( 'Request', 'wpfair-redirect' ),
 										`${ entry.method }, ${
 											CONTEXTS[ entry.context ] ??
 											entry.context
 										}${
 											entry.logged_in
-												? `, ${ __( 'logged in', 'fair-redirect' ) }`
+												? `, ${ __( 'logged in', 'wpfair-redirect' ) }`
 												: ''
 										}`,
 									],
 									[
-										__( 'X-Redirect-By', 'fair-redirect' ),
+										__(
+											'X-Redirect-By',
+											'wpfair-redirect'
+										),
 										entry.by || '–',
 									],
 									[
-										__( 'File', 'fair-redirect' ),
+										__( 'File', 'wpfair-redirect' ),
 										entry.origin.file ? (
 											<span className="fair-code">
 												{ `${ entry.origin.file }:${ entry.origin.line }` }
@@ -210,15 +213,15 @@ function Details( {
 										),
 									],
 									[
-										__( 'Function', 'fair-redirect' ),
+										__( 'Function', 'wpfair-redirect' ),
 										entry.origin.function || '–',
 									],
 									...( entry.redirect_id
 										? ( [
 												[
 													__(
-														'Fair Redirect rule',
-														'fair-redirect'
+														'wpfair Redirect rule',
+														'wpfair-redirect'
 													),
 													`#${ entry.redirect_id }`,
 												],
@@ -229,7 +232,10 @@ function Details( {
 							{ entry.frames.length > 0 && (
 								<Stack direction="column" gap="xs">
 									<Text variant="heading-sm">
-										{ __( 'Call stack', 'fair-redirect' ) }
+										{ __(
+											'Call stack',
+											'wpfair-redirect'
+										) }
 									</Text>
 									<ol className="fair-frames">
 										{ entry.frames.map( ( frame, i ) => (
@@ -250,7 +256,7 @@ function Details( {
 												createSuccessNotice(
 													__(
 														'Details copied.',
-														'fair-redirect'
+														'wpfair-redirect'
 													),
 													{
 														type: 'snackbar',
@@ -260,7 +266,7 @@ function Details( {
 										)
 								}
 							>
-								{ __( 'Copy details', 'fair-redirect' ) }
+								{ __( 'Copy details', 'wpfair-redirect' ) }
 							</Button>
 						</Stack>
 					</Drawer.Content>
@@ -303,7 +309,7 @@ export function TracePanel( {
 	const fields: Field< TraceEntry >[] = [
 		{
 			id: 'url',
-			label: __( 'Request', 'fair-redirect' ),
+			label: __( 'Request', 'wpfair-redirect' ),
 			type: 'text',
 			enableHiding: false,
 			enableGlobalSearch: true,
@@ -327,7 +333,7 @@ export function TracePanel( {
 		},
 		{
 			id: 'code',
-			label: __( 'Status code', 'fair-redirect' ),
+			label: __( 'Status code', 'wpfair-redirect' ),
 			type: 'integer',
 			render: ( { item } ) => (
 				<Badge intent="informational" className="fair-nowrap">
@@ -337,7 +343,7 @@ export function TracePanel( {
 		},
 		{
 			id: 'origin',
-			label: __( 'Sent by', 'fair-redirect' ),
+			label: __( 'Sent by', 'wpfair-redirect' ),
 			type: 'text',
 			enableGlobalSearch: true,
 			getValue: ( { item } ) => originName( item ),
@@ -359,7 +365,7 @@ export function TracePanel( {
 		},
 		{
 			id: 'context',
-			label: __( 'Where', 'fair-redirect' ),
+			label: __( 'Where', 'wpfair-redirect' ),
 			type: 'text',
 			elements: Object.entries( CONTEXTS ).map(
 				( [ value, label ] ) => ( {
@@ -371,7 +377,7 @@ export function TracePanel( {
 		},
 		{
 			id: 'time',
-			label: __( 'Time', 'fair-redirect' ),
+			label: __( 'Time', 'wpfair-redirect' ),
 			type: 'datetime',
 			getValue: ( { item } ) => new Date( item.time ),
 			render: ( { item } ) => <>{ formatShortDate( item.time, true ) }</>,
@@ -383,12 +389,12 @@ export function TracePanel( {
 		return (
 			<SettingsGroup
 				id="trace-redirects"
-				title={ __( 'Trace redirects', 'fair-redirect' ) }
+				title={ __( 'Trace redirects', 'wpfair-redirect' ) }
 			>
 				<Text variant="body-md" className="fair-muted">
 					{ __(
 						'Only administrators can trace redirects, because the trace sees the requests of every user.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 				</Text>
 			</SettingsGroup>
@@ -398,7 +404,7 @@ export function TracePanel( {
 		return (
 			<SettingsGroup
 				id="trace-redirects"
-				title={ __( 'Trace redirects', 'fair-redirect' ) }
+				title={ __( 'Trace redirects', 'wpfair-redirect' ) }
 			>
 				<SkeletonBlock rows={ 3 } />
 			</SettingsGroup>
@@ -410,10 +416,10 @@ export function TracePanel( {
 	return (
 		<SettingsGroup
 			id="trace-redirects"
-			title={ __( 'Trace redirects', 'fair-redirect' ) }
+			title={ __( 'Trace redirects', 'wpfair-redirect' ) }
 			description={ __(
 				'Records every redirect of this site for a while, from any plugin, theme or WordPress itself, with the code that sent it. Stored only in the database and visible only here; no IP addresses, and secrets in URLs are masked.',
-				'fair-redirect'
+				'wpfair-redirect'
 			) }
 		>
 			<Stack direction="column" gap="lg">
@@ -426,7 +432,7 @@ export function TracePanel( {
 									'Tracing redirects, %d minute left.',
 									'Tracing redirects, %d minutes left.',
 									left,
-									'fair-redirect'
+									'wpfair-redirect'
 								),
 								left
 							) }
@@ -434,26 +440,26 @@ export function TracePanel( {
 						<Notice.Description>
 							{ __(
 								'Open the page that redirects in another tab or browser; new entries show up here. The trace ends by itself.',
-								'fair-redirect'
+								'wpfair-redirect'
 							) }
 						</Notice.Description>
 						<Notice.Actions>
 							<Notice.ActionButton
 								onClick={ () => run( api.stopTrace ) }
 							>
-								{ __( 'Stop trace', 'fair-redirect' ) }
+								{ __( 'Stop trace', 'wpfair-redirect' ) }
 							</Notice.ActionButton>
 						</Notice.Actions>
 					</Notice.Root>
 				) : (
 					<Stack direction="row" gap="sm" align="end" wrap="wrap">
 						<Select
-							label={ __( 'Run for', 'fair-redirect' ) }
+							label={ __( 'Run for', 'wpfair-redirect' ) }
 							items={ [ 15, 30, 60 ].map( ( m ) => ( {
 								value: String( m ),
 								label: sprintf(
 									/* translators: %d: minutes */
-									__( '%d minutes', 'fair-redirect' ),
+									__( '%d minutes', 'wpfair-redirect' ),
 									m
 								),
 							} ) ) }
@@ -467,7 +473,7 @@ export function TracePanel( {
 								run( () => api.startTrace( Number( minutes ) ) )
 							}
 						>
-							{ __( 'Start trace', 'fair-redirect' ) }
+							{ __( 'Start trace', 'wpfair-redirect' ) }
 						</Button>
 					</Stack>
 				) }
@@ -476,7 +482,7 @@ export function TracePanel( {
 					<Text variant="body-sm" className="fair-muted">
 						{ __(
 							'No trace is running. These are the redirects of the last trace; they are removed after 7 days.',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
 					</Text>
 				) }
@@ -500,16 +506,19 @@ export function TracePanel( {
 						actions={ [
 							{
 								id: 'details',
-								label: __( 'Details', 'fair-redirect' ),
+								label: __( 'Details', 'wpfair-redirect' ),
 								callback: ( [ item ] ) => setOpen( item ),
 							},
 						] }
-						emptyTitle={ __( 'No redirect yet', 'fair-redirect' ) }
+						emptyTitle={ __(
+							'No redirect yet',
+							'wpfair-redirect'
+						) }
 						emptyDescription={ __(
 							'Open the page that redirects. Each redirect appears here within a few seconds.',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
-						emptyActionLabel={ __( 'Refresh', 'fair-redirect' ) }
+						emptyActionLabel={ __( 'Refresh', 'wpfair-redirect' ) }
 						onEmptyAction={ trace.reload }
 					/>
 				) }
@@ -520,7 +529,7 @@ export function TracePanel( {
 							tone="neutral"
 							onClick={ () => setClearing( true ) }
 						>
-							{ __( 'Clear log', 'fair-redirect' ) }
+							{ __( 'Clear log', 'wpfair-redirect' ) }
 						</Button>
 					</Stack>
 				) }
@@ -529,13 +538,13 @@ export function TracePanel( {
 			<ConfirmDialog
 				open={ clearing }
 				onOpenChange={ setClearing }
-				title={ __( 'Clear the trace log?', 'fair-redirect' ) }
+				title={ __( 'Clear the trace log?', 'wpfair-redirect' ) }
 				description={ sprintf(
 					/* translators: %d: number of entries */
-					__( 'Deletes %d recorded redirects.', 'fair-redirect' ),
+					__( 'Deletes %d recorded redirects.', 'wpfair-redirect' ),
 					state.entries.length
 				) }
-				confirmLabel={ __( 'Clear log', 'fair-redirect' ) }
+				confirmLabel={ __( 'Clear log', 'wpfair-redirect' ) }
 				irreversible
 				onConfirm={ async () => onChange( await api.clearTrace() ) }
 			/>

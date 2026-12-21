@@ -4,13 +4,13 @@
  * old sites the option `eps_redirects`, 404 log in the option `eps_redirects_404_log`. See
  * docs/IMPORT-SOURCES.md, section 301 Redirects – Redirect Manager (`eps-301-redirects`, WebFactory).
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Import\Source;
+use Wpfair\Redirect\Redirect_Store;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -116,7 +116,7 @@ class Eps_301_Redirects extends Source {
 		);
 		if ( 'url' !== ( $row['type'] ?? 'url' ) || ctype_digit( $target ) ) {
 			if ( ! ctype_digit( $target ) ) {
-				return $this->skip( $source, __( 'The target post of this redirect could not be read. Create the redirect again with the target URL.', 'fair-redirect' ) );
+				return $this->skip( $source, __( 'The target post of this redirect could not be read. Create the redirect again with the target URL.', 'wpfair-redirect' ) );
 			}
 			return array(
 				'target_type' => 'post',

@@ -1,4 +1,4 @@
-=== Fair Redirect – 404 Errors, Broken Link Checker, URL Shortener ===
+=== wpfair Redirect – 404 Errors, Broken Link Checker, URL Shortener ===
 Contributors: wpfair
 Tags: redirect, 404, broken links, url shortener, 301
 Requires at least: 7.0
@@ -12,7 +12,7 @@ Redirects old URLs to new ones, logs 404 errors, finds broken links in your cont
 
 == Description ==
 
-**Fair Redirect redirects old URLs to new ones, logs the URLs that end in a 404 error, finds broken links in your content and makes short links. It is for site owners and agencies who move, rename or clean up content.**
+**wpfair Redirect redirects old URLs to new ones, logs the URLs that end in a 404 error, finds broken links in your content and makes short links. It is for site owners and agencies who move, rename or clean up content.**
 
 = Redirects =
 
@@ -43,17 +43,17 @@ Links like `example.com/go/partner` with a prefix of your choice, nofollow and `
 * Check: loops, chains (fixed with one click), missing targets, ended schedules, rules that hide a page, and on request external targets that fail.
 * Import from 28 redirect, SEO and link plugins, CSV and JSON: read only, every entry shown first; imported redirects can be undone in one step (imported 404 entries stay).
 * Export as CSV, JSON, Apache (.htaccess) or Nginx rules that answer like the plugin.
-* WP-CLI `wp fair-redirect`, a REST API under `fair-redirect/v1` and hooks.
+* WP-CLI `wp wpfair-redirect`, a REST API under `wpfair-redirect/v1` and hooks.
 
 = Limits =
 
-No email alerts. Fair Redirect does not change links in your content; you fix them in the editor or with a redirect. Requests a web server or page cache answers never reach WordPress, so Fair Redirect cannot count them.
+No email alerts. wpfair Redirect does not change links in your content; you fix them in the editor or with a redirect. Requests a web server or page cache answers never reach WordPress, so wpfair Redirect cannot count them.
 
 Free. No paid version. No ads. No tracking. No account needed. No review requests.
 
 = Docs and support =
 
-First steps are in the Installation tab. Ask questions in the support forum: https://wordpress.org/support/plugin/fair-redirect/
+First steps are in the Installation tab. Ask questions in the support forum: https://wordpress.org/support/plugin/wpfair-redirect/
 
 = Contribute =
 
@@ -63,7 +63,7 @@ Development happens on GitHub: https://github.com/wpfair-com/fair-redirect. Pull
 
 = Automatic installation =
 
-Go to Plugins, Add New Plugin, search for "Fair Redirect", click Install Now, then Activate.
+Go to Plugins, Add New Plugin, search for "wpfair Redirect", click Install Now, then Activate.
 
 = Manual installation =
 
@@ -71,7 +71,7 @@ Download the ZIP from this page, upload it under Plugins, Add New Plugin, Upload
 
 = First steps =
 
-1. Open Fair Redirect in the admin menu. On the first visit, a short tour shows the main tabs.
+1. Open wpfair Redirect in the admin menu. On the first visit, a short tour shows the main tabs.
 2. If another redirect plugin has data on your site, the Plugins screen offers to import it.
 3. Under Redirects, add the old URL and the new one.
 4. Under Broken links, start a scan.
@@ -79,7 +79,7 @@ Download the ZIP from this page, upload it under Plugins, Add New Plugin, Upload
 
 == Frequently Asked Questions ==
 
-= Is Fair Redirect free? =
+= Is wpfair Redirect free? =
 
 Yes. Every feature is in this plugin; there is no paid version, no account, no credit card and no limit on redirects or short links.
 
@@ -121,7 +121,7 @@ Bugs in the support forum or as an issue on GitHub. Security issues only by emai
 
 == Privacy ==
 
-Fair Redirect sends no data anywhere, loads nothing from other servers and sets no cookies. Only the target check and the check of links to other sites, when you start or turn them on, send one request to each external URL, without data about visitors. It stores:
+wpfair Redirect sends no data anywhere, loads nothing from other servers and sets no cookies. Only the target check and the check of links to other sites, when you start or turn them on, send one request to each external URL, without data about visitors. It stores:
 
 * per redirect and day: hits, the share of mobile and bot visits, counts by device type, browser family and (with a country source) country, and up to 200 referring pages without query string;
 * per 404 URL: a counter, first and last visit, the last referring page without query string, the user agent string (up to 255 characters) only if you turn that on;
@@ -145,18 +145,18 @@ No IP addresses are stored. Nothing identifies a visitor. It also adds a text to
 * Changed: tested with WordPress 7.2; the Plugins screen shows the full plugin name.
 
 = 0.1.1 – 2026-12-07 =
-* Fixed: Broken links no longer lists existing files as missing on sites with a moved uploads, plugins or themes folder.
+* Fixed: Broken links no longer lists existing files as missing when a content folder was moved.
 * Fixed: request values are cleaned before use.
 
 = 0.1.0 – 2026-12-01 =
 * Added: redirects with wildcards, regular expressions, conditions, schedules and hit limits, with a post or page as target.
 * Added: automatic redirects when a permalink changes.
-* Added: short links with click statistics, QR codes, rotation, a checked prefix and a button in the block editor.
+* Added: short links with click statistics, QR codes, rotation and a block editor button.
 * Added: 404 log with suggested targets, also for missing files in the uploads folder.
 * Added: a scan for broken links and images in posts, pages, menus and ACF fields; the editors mark the link.
 * Added: URL tester, a check for loops, chains and failing targets, and a redirect trace.
-* Added: import from 28 plugins (Pretty Links with its click history), CSV and JSON; export to CSV, JSON, Apache and Nginx; WP-CLI and REST API.
+* Added: import from 28 plugins, CSV and JSON; export to CSV, JSON, Apache and Nginx; WP-CLI and REST API.
 * Added: a short tour on the first visit and system information for support.
-* Added: the admin screens in 10 languages, German (informal and formal) included.
+* Added: the admin screens in 10 languages.
 
 Full history: https://github.com/wpfair-com/fair-redirect/releases

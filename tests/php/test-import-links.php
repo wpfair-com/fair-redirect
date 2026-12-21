@@ -3,11 +3,11 @@
  * Import sources for link plugins and Permalink Manager: Pretty Links (#27), BetterLinks (#32),
  * Permalink Manager (#33), ThirstyAffiliates and URL Shortify (#35).
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Import\Importer;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Import\Importer;
+use Wpfair\Redirect\Redirect_Store;
 
 /**
  * Tests for src/import/sources/ of the link plugins.
@@ -55,7 +55,7 @@ class Test_Import_Links extends WP_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		Redirect_Store::rebuild();
-		fair_redirect_forget_import_tables();
+		wpfair_redirect_forget_import_tables();
 	}
 
 	/**
