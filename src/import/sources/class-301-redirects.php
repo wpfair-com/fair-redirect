@@ -4,13 +4,13 @@
  * installs: `ts_redirects` without prefix), 404 log in the option `301_redirects_404_log`. See
  * docs/IMPORT-SOURCES.md, section 301-redirects (WebFactory).
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Import\Source;
+use Wpfair\Redirect\Redirect_Store;
 
 defined( 'ABSPATH' ) || exit;
 

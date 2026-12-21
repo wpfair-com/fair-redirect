@@ -4,13 +4,13 @@
  * reference sources Redirection (tables), Safe Redirect Manager (post type) and Simple 301 Redirects
  * (option).
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Error_Store;
-use Fair\Redirect\Import\Exporter;
-use Fair\Redirect\Import\Importer;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Error_Store;
+use Wpfair\Redirect\Import\Exporter;
+use Wpfair\Redirect\Import\Importer;
+use Wpfair\Redirect\Redirect_Store;
 
 /**
  * Tests for src/import/.
@@ -53,7 +53,7 @@ class Test_Import extends WP_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		Redirect_Store::rebuild();
-		fair_redirect_forget_import_tables();
+		wpfair_redirect_forget_import_tables();
 	}
 
 	/**
@@ -413,8 +413,8 @@ class Test_Import extends WP_UnitTestCase {
 		global $wp_rest_server;
 		$wp_rest_server = new WP_REST_Server(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the REST test pattern of WordPress core.
 		do_action( 'rest_api_init', $wp_rest_server );
-		fair_redirect_grant_capability();
-		$request = new WP_REST_Request( 'POST', '/fair-redirect/v1/import/simple-301-redirects/items' );
+		wpfair_redirect_grant_capability();
+		$request = new WP_REST_Request( 'POST', '/wpfair-redirect/v1/import/simple-301-redirects/items' );
 		$request->set_header( 'Content-Type', 'application/json' );
 		$request->set_body(
 			wp_json_encode(
@@ -481,7 +481,7 @@ class Test_Import extends WP_UnitTestCase {
 		$this->assertSame( admin_url( 'plugins.php' ), $still[0]['turn_off_url'] );
 		update_option( 'active_plugins', array() );
 		$this->assertSame( array(), Importer::still_active(), 'Deactivated: nothing redirects anymore.' );
-		// Suites stay on; only their redirects go off. Rank Math redirects before Fair Redirect.
+		// Suites stay on; only their redirects go off. Rank Math redirects before wpfair Redirect.
 		$rank_math = Importer::source( 'rank-math' );
 		$this->assertStringContainsString( 'module Redirections', $rank_math->turn_off() );
 		update_option( 'active_plugins', array( 'seo-by-rank-math/rank-math.php' ) );

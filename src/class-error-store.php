@@ -2,10 +2,10 @@
 /**
  * All SQL of the 404 log (#12): one row per URL with a hit counter, so a scan cannot fill the database.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect;
+namespace Wpfair\Redirect;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,13 +20,13 @@ class Error_Store {
 	 * Transient set for a minute when the log is full (#195): new URLs are then turned away without counting
 	 * the rows. Rows go only through delete(), clear() and cleanup(), which remove it.
 	 */
-	const FULL = 'fair_redirect_404_full';
+	const FULL = 'wpfair_redirect_404_full';
 
 	/**
 	 * Name of the table.
 	 */
 	public static function table(): string {
-		return fair_redirect_tables()['errors'];
+		return wpfair_redirect_tables()['errors'];
 	}
 
 	/**
@@ -74,7 +74,7 @@ class Error_Store {
 				substr( $referrer, 0, 500 ),
 				substr( $agent, 0, 255 ),
 				$table,
-				(int) ( fair_redirect_get_settings()['log_max'] * 1.1 )
+				(int) ( wpfair_redirect_get_settings()['log_max'] * 1.1 )
 			)
 		);
 		// A refused statement (a URL that is no valid text for the table) says nothing about the limit.

@@ -3,14 +3,14 @@
  * Import from Rank Math (#19): table `rank_math_redirections` with serialized `sources`, 404 log in
  * `rank_math_404_logs`. See docs/IMPORT-SOURCES.md, section Rank Math SEO.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
-use Fair\Redirect\Path;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Import\Source;
+use Wpfair\Redirect\Path;
+use Wpfair\Redirect\Redirect_Store;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -35,10 +35,10 @@ class Rank_Math extends Source {
 	}
 
 	/**
-	 * Rank Math redirects on `wp`, before Fair Redirect on `template_redirect`; its module has to go off.
+	 * Rank Math redirects on `wp`, before wpfair Redirect on `template_redirect`; its module has to go off.
 	 */
 	public function turn_off(): string {
-		return __( 'In Rank Math › Dashboard, turn off the module Redirections. Rank Math redirects before Fair Redirect while it is on.', 'fair-redirect' );
+		return __( 'In Rank Math › Dashboard, turn off the module Redirections. Rank Math redirects before wpfair Redirect while it is on.', 'wpfair-redirect' );
 	}
 
 	/**
@@ -109,14 +109,14 @@ class Rank_Math extends Source {
 		$code    = (int) $row['header_code'];
 		$label   = is_array( $sources ) ? implode( ', ', array_map( fn( $s ) => $this->text( $s['pattern'] ?? '' ), array_filter( $sources, 'is_array' ) ) ) : '';
 		if ( ! is_array( $sources ) || '' === $label ) {
-			return $this->skip( (string) ( $row['id'] ?? '' ), __( 'The sources of this redirect could not be read. Create it by hand.', 'fair-redirect' ) );
+			return $this->skip( (string) ( $row['id'] ?? '' ), __( 'The sources of this redirect could not be read. Create it by hand.', 'wpfair-redirect' ) );
 		}
 		if ( ! in_array( $code, Redirect_Store::CODES, true ) ) {
 			return $this->skip(
 				$label,
 				sprintf(
 					/* translators: %d: HTTP status code */
-					__( 'Status code %d is not supported. Create the redirect by hand with another code.', 'fair-redirect' ),
+					__( 'Status code %d is not supported. Create the redirect by hand with another code.', 'wpfair-redirect' ),
 					$code
 				)
 			);
@@ -151,7 +151,7 @@ class Rank_Math extends Source {
 		$pattern = $this->text( $source['pattern'] ?? '' );
 		$type    = (string) ( $source['comparison'] ?? 'exact' );
 		if ( '' === $pattern ) {
-			return $this->skip( $pattern, __( 'This source is empty and never matched.', 'fair-redirect' ) );
+			return $this->skip( $pattern, __( 'This source is empty and never matched.', 'wpfair-redirect' ) );
 		}
 		switch ( $type ) {
 			case 'contains':
@@ -172,7 +172,7 @@ class Rank_Math extends Source {
 				// Rank Math matches against the path without its leading slash; ours has one.
 				$regex = (string) preg_replace( '#^\^(?!/)#', '^/', stripslashes( $pattern ) );
 				if ( ! $this->regex_ok( $regex, false ) ) {
-					return $this->skip( $pattern, __( 'This regular expression does not work in Fair Redirect. Rewrite it and create the redirect by hand.', 'fair-redirect' ) );
+					return $this->skip( $pattern, __( 'This regular expression does not work in wpfair Redirect. Rewrite it and create the redirect by hand.', 'wpfair-redirect' ) );
 				}
 				return array(
 					'source'      => $regex,
@@ -181,7 +181,7 @@ class Rank_Math extends Source {
 				) + $base;
 		}
 		if ( str_starts_with( $pattern, '#' ) ) {
-			return $this->skip( $pattern, __( 'Browsers never send the part after # to the site, so this source never matched.', 'fair-redirect' ) );
+			return $this->skip( $pattern, __( 'Browsers never send the part after # to the site, so this source never matched.', 'wpfair-redirect' ) );
 		}
 		return array(
 			'source'      => $pattern,

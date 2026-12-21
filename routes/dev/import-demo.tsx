@@ -38,31 +38,31 @@ const SAMPLE = [
 const EXISTING = [ 'Item 1', 'Item 2' ];
 
 const RESULT = {
-	import: { intent: 'stable', label: __( 'Import', 'fair-redirect' ) },
-	skip: { intent: 'none', label: __( 'Skip', 'fair-redirect' ) },
-	error: { intent: 'high', label: __( 'Error', 'fair-redirect' ) },
+	import: { intent: 'stable', label: __( 'Import', 'wpfair-redirect' ) },
+	skip: { intent: 'none', label: __( 'Skip', 'wpfair-redirect' ) },
+	error: { intent: 'high', label: __( 'Error', 'wpfair-redirect' ) },
 } as const;
 
 const REASONS = {
-	duplicate: __( 'Already exists', 'fair-redirect' ),
-	'missing-title': __( 'Title is missing', 'fair-redirect' ),
+	duplicate: __( 'Already exists', 'wpfair-redirect' ),
+	'missing-title': __( 'Title is missing', 'wpfair-redirect' ),
 };
 
 const reasonText = ( row: RowResult ) =>
 	row.reason ? REASONS[ row.reason ] : '';
 
 const FIELDS: Field< RowResult >[] = [
-	{ id: 'line', label: __( 'Row', 'fair-redirect' ), type: 'integer' },
+	{ id: 'line', label: __( 'Row', 'wpfair-redirect' ), type: 'integer' },
 	{
 		id: 'title',
-		label: __( 'Title', 'fair-redirect' ),
+		label: __( 'Title', 'wpfair-redirect' ),
 		type: 'text',
 		enableGlobalSearch: true,
 		getValue: ( { item } ) => item.title || '—',
 	},
 	{
 		id: 'status',
-		label: __( 'Result', 'fair-redirect' ),
+		label: __( 'Result', 'wpfair-redirect' ),
 		type: 'text',
 		elements: Object.entries( RESULT ).map( ( [ value, r ] ) => ( {
 			value,
@@ -77,7 +77,7 @@ const FIELDS: Field< RowResult >[] = [
 	},
 	{
 		id: 'reason',
-		label: __( 'Reason', 'fair-redirect' ),
+		label: __( 'Reason', 'wpfair-redirect' ),
 		type: 'text',
 		getValue: ( { item } ) => reasonText( item ),
 	},
@@ -116,7 +116,7 @@ export function ImportDemo() {
 					/* translators: %d: line in the file */
 					__(
 						'A quote on line %d is never closed. Close it in the file and choose the file again.',
-						'fair-redirect'
+						'wpfair-redirect'
 					),
 					result.line
 				)
@@ -128,7 +128,7 @@ export function ImportDemo() {
 			setError(
 				__(
 					'The file has no rows below its header. Choose a CSV with at least one row.',
-					'fair-redirect'
+					'wpfair-redirect'
 				)
 			);
 			return;
@@ -159,15 +159,15 @@ export function ImportDemo() {
 				{
 					type: __(
 						'This is not a CSV file. Choose a file that ends in .csv.',
-						'fair-redirect'
+						'wpfair-redirect'
 					),
 					size: __(
 						'The file is larger than 1 MB. Split it into smaller files.',
-						'fair-redirect'
+						'wpfair-redirect'
 					),
 					empty: __(
 						'The file is empty. Choose a CSV with a header and at least one row.',
-						'fair-redirect'
+						'wpfair-redirect'
 					),
 				}[ check.reason ]
 			);
@@ -180,7 +180,7 @@ export function ImportDemo() {
 			setError(
 				__(
 					'The file could not be read. Check that it is still there and choose it again.',
-					'fair-redirect'
+					'wpfair-redirect'
 				)
 			);
 			return;
@@ -198,7 +198,7 @@ export function ImportDemo() {
 
 	if ( imported ) {
 		return (
-			<Panel title={ __( 'Import wizard', 'fair-redirect' ) }>
+			<Panel title={ __( 'Import wizard', 'wpfair-redirect' ) }>
 				<Stack direction="column" gap="lg">
 					<Notice.Root
 						intent={
@@ -210,7 +210,7 @@ export function ImportDemo() {
 								/* translators: 1: imported, 2: skipped, 3: errors */
 								__(
 									'%1$d imported, %2$d skipped, %3$d with errors.',
-									'fair-redirect'
+									'wpfair-redirect'
 								),
 								count( imported, 'import' ),
 								count( imported, 'skip' ),
@@ -220,7 +220,7 @@ export function ImportDemo() {
 						<Notice.Description>
 							{ __(
 								'Fix the rows with errors in the file and import it again; rows already imported are skipped.',
-								'fair-redirect'
+								'wpfair-redirect'
 							) }
 						</Notice.Description>
 					</Notice.Root>
@@ -231,13 +231,13 @@ export function ImportDemo() {
 						getItemId={ ( r ) => String( r.line ) }
 						emptyActionLabel={ __(
 							'Start a new import',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
 						onEmptyAction={ reset }
 					/>
 					<div>
 						<Button variant="outline" onClick={ reset }>
-							{ __( 'Start a new import', 'fair-redirect' ) }
+							{ __( 'Start a new import', 'wpfair-redirect' ) }
 						</Button>
 					</div>
 				</Stack>
@@ -247,18 +247,18 @@ export function ImportDemo() {
 
 	return (
 		<Panel
-			title={ __( 'Import wizard', 'fair-redirect' ) }
+			title={ __( 'Import wizard', 'wpfair-redirect' ) }
 			description={ __(
 				'Steps, DropArea and WizardFooter: upload a CSV, map its columns, review a dry run, then import. Nothing is written before the last step.',
-				'fair-redirect'
+				'wpfair-redirect'
 			) }
 		>
 			<Stack direction="column" gap="xl">
 				<Steps
 					steps={ [
-						__( 'Upload', 'fair-redirect' ),
-						__( 'Map columns', 'fair-redirect' ),
-						__( 'Review', 'fair-redirect' ),
+						__( 'Upload', 'wpfair-redirect' ),
+						__( 'Map columns', 'wpfair-redirect' ),
+						__( 'Review', 'wpfair-redirect' ),
 					] }
 					current={ step }
 				/>
@@ -267,11 +267,11 @@ export function ImportDemo() {
 						<DropArea
 							label={ __(
 								'Drop a CSV file here',
-								'fair-redirect'
+								'wpfair-redirect'
 							) }
 							hint={ __(
 								'CSV with a header row, up to 1 MB.',
-								'fair-redirect'
+								'wpfair-redirect'
 							) }
 							accept=".csv,text/csv"
 							onFiles={ onFiles }
@@ -293,7 +293,7 @@ export function ImportDemo() {
 										'%1$s: %2$d row',
 										'%1$s: %2$d rows',
 										rows.length,
-										'fair-redirect'
+										'wpfair-redirect'
 									),
 									fileName,
 									rows.length
@@ -309,7 +309,7 @@ export function ImportDemo() {
 								>
 									{ __(
 										'Use the sample file',
-										'fair-redirect'
+										'wpfair-redirect'
 									) }
 								</Button>
 							</div>
@@ -320,7 +320,7 @@ export function ImportDemo() {
 					<RadioGroupControl
 						label={ __(
 							'Which column holds the title?',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
 						value={ titleColumn }
 						onValueChange={ ( value ) =>
@@ -333,7 +333,7 @@ export function ImportDemo() {
 								sprintf(
 									/* translators: %d: column number */ __(
 										'Column %d',
-										'fair-redirect'
+										'wpfair-redirect'
 									),
 									i + 1
 								),
@@ -347,7 +347,7 @@ export function ImportDemo() {
 								<Notice.Description>
 									{ __(
 										'Nothing to import: every row already exists or has an error. Fix the file and start a new import.',
-										'fair-redirect'
+										'wpfair-redirect'
 									) }
 								</Notice.Description>
 							</Notice.Root>
@@ -356,19 +356,19 @@ export function ImportDemo() {
 							<Stat
 								label={ __(
 									'Will be imported',
-									'fair-redirect'
+									'wpfair-redirect'
 								) }
 								value={ count( preview, 'import' ) }
 							/>
 							<Stat
 								label={ __(
 									'Will be skipped',
-									'fair-redirect'
+									'wpfair-redirect'
 								) }
 								value={ count( preview, 'skip' ) }
 							/>
 							<Stat
-								label={ __( 'Errors', 'fair-redirect' ) }
+								label={ __( 'Errors', 'wpfair-redirect' ) }
 								value={ count( preview, 'error' ) }
 							/>
 						</StatGrid>
@@ -379,7 +379,7 @@ export function ImportDemo() {
 							getItemId={ ( r ) => String( r.line ) }
 							emptyActionLabel={ __(
 								'Choose another file',
-								'fair-redirect'
+								'wpfair-redirect'
 							) }
 							onEmptyAction={ reset }
 						/>
@@ -413,7 +413,7 @@ export function ImportDemo() {
 									'Import %d item',
 									'Import %d items',
 									count( preview, 'import' ),
-									'fair-redirect'
+									'wpfair-redirect'
 								),
 								count( preview, 'import' )
 							) }

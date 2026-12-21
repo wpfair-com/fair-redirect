@@ -11,7 +11,7 @@ Both change the HTML of every post on every page view. That is why this is a con
 
 ## What Pretty Links does, and what we do differently
 
-| | Pretty Links Pro | Fair Redirect, proposed |
+| | Pretty Links Pro | wpfair Redirect, proposed |
 |---|---|---|
 | Where it runs | `the_content`, comments and feeds by choice, bbPress, WooCommerce short descriptions | `the_content` only, front end only; feeds and comments not in version 1 |
 | Parsing | regex over masked HTML (shortcodes, tags and skip zones masked first) | the WordPress HTML API (`WP_HTML_Tag_Processor`), which knows the HTML structure; text outside skip zones is replaced by offsets |
@@ -22,15 +22,15 @@ Both change the HTML of every post on every page view. That is why this is a con
 
 ## 1. Link rewriting
 
-- **Map:** target URL → short link URL, from active short links with a URL target (no rotation, no conditions, not ended). Targets are compared normalised: scheme and host in lower case, without a trailing slash, the query as a set of arguments. Built when short links change (`fair_redirect_redirects_changed`) and stored in an option, autoloaded below 100 KB like `fair_redirect_patterns`.
+- **Map:** target URL → short link URL, from active short links with a URL target (no rotation, no conditions, not ended). Targets are compared normalised: scheme and host in lower case, without a trailing slash, the query as a set of arguments. Built when short links change (`wpfair_redirect_redirects_changed`) and stored in an option, autoloaded below 100 KB like `wpfair_redirect_patterns`.
 - **What is rewritten:** `href` of `<a>` in post content when it matches a target exactly. Links to the own site are never rewritten. `rel` is completed with `nofollow sponsored` when the short link sets them; `class`, `target` and other attributes stay.
-- **What is not:** links in navigation, widgets, comments, excerpts and feeds; links that already point to a short link; links with `data-fair-redirect="skip"`.
+- **What is not:** links in navigation, widgets, comments, excerpts and feeds; links that already point to a short link; links with `data-wpfair-redirect="skip"`.
 - **Why the map and not auto-creation:** creating short links while a page renders writes to the database on a GET request, can be triggered by anyone who gets a link into content (comments, user profiles), and fills the list with links nobody chose.
 
 ## 2. Keyword auto-linking
 
-- **Data:** keywords per short link in a new table `{prefix}fair_redirect_keywords` (`redirect_id`, `keyword`, `max_per_post`), edited in the short link drawer (one keyword per line). A keyword is a word or phrase of at least 3 characters; matching is whole words, Unicode-aware, case-insensitive unless the keyword has capitals and the setting says so.
-- **Where:** post types chosen in the settings (default: posts only), per post a switch "No automatic links" in the editor sidebar. Only in text outside skip zones: `a`, `h1` to `h6`, `pre`, `code`, `kbd`, `script`, `style`, `button`, `textarea`, `select`, `figcaption`, `table` headers, and any element with `data-fair-redirect="skip"`.
+- **Data:** keywords per short link in a new table `{prefix}wpfair_redirect_keywords` (`redirect_id`, `keyword`, `max_per_post`), edited in the short link drawer (one keyword per line). A keyword is a word or phrase of at least 3 characters; matching is whole words, Unicode-aware, case-insensitive unless the keyword has capitals and the setting says so.
+- **Where:** post types chosen in the settings (default: posts only), per post a switch "No automatic links" in the editor sidebar. Only in text outside skip zones: `a`, `h1` to `h6`, `pre`, `code`, `kbd`, `script`, `style`, `button`, `textarea`, `select`, `figcaption`, `table` headers, and any element with `data-wpfair-redirect="skip"`.
 - **Limits:** per keyword per post (default 1, Pretty Links: 2), keywords per post (default 3), links per post in total (default 5), and never two links in the same paragraph by default. Longer keywords first, so "coffee grinder" wins over "grinder".
 - **Link:** `<a href="/go/grinder" rel="nofollow sponsored" class="fair-keyword-link">grinder</a>`, plus the disclosure suffix when set (`voice.md`: "(ad)", German "(Anzeige)").
 
@@ -42,7 +42,7 @@ Target: no measurable cost for posts without keywords or matching links, and bel
 2. Cache: the rewritten content is cached in the object cache (and as a transient on sites without one) under a key of the post ID, a hash of the rendered content and the version of the keyword and target maps. A change of a short link or keyword bumps the version, so no cache needs to be found and deleted.
 3. Measured with `bin/bench.php` like the redirect lookup, with 0, 50, 500 and 5,000 keywords and a 3,000-word post; the numbers go into `ARCHITECTURE.md`.
 
-Page caches store the result as any other HTML; when a short link changes, `fair_redirect_redirects_changed` already lets them purge.
+Page caches store the result as any other HTML; when a short link changes, `wpfair_redirect_redirects_changed` already lets them purge.
 
 ## Settings and screens
 

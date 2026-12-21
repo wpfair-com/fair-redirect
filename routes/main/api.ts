@@ -1,12 +1,12 @@
 /**
- * Types and requests of the REST routes under fair-redirect/v1 (src/rest/). Every request goes through
+ * Types and requests of the REST routes under wpfair-redirect/v1 (src/rest/). Every request goes through
  * apiFetch, which sends the REST nonce.
  */
 import apiFetch from '@wordpress/api-fetch';
 import { __ } from '@wordpress/i18n';
 import { loadAll } from '../../src/patterns';
 
-export const NS = '/fair-redirect/v1';
+export const NS = '/wpfair-redirect/v1';
 
 export type Condition = { type: string; operator: string; value: string };
 
@@ -80,7 +80,7 @@ export type ErrorEntry = {
 	agent: string;
 	status: 'open' | 'ignored' | 'fixed';
 	redirect_id: number;
-	/** False for a path Fair Redirect never redirects, such as /wp-content (#105). */
+	/** False for a path wpfair Redirect never redirects, such as /wp-content (#105). */
 	redirectable: boolean;
 };
 
@@ -97,7 +97,7 @@ export type BrokenLink = {
 	id: number;
 	url: string;
 	internal: boolean;
-	/** An internal link outside the paths Fair Redirect never redirects, such as /wp-content (#105). */
+	/** An internal link outside the paths wpfair Redirect never redirects, such as /wp-content (#105). */
 	redirectable: boolean;
 	kind: 'link' | 'image';
 	/** Link text, or the image's alt; '' when there is none (#166). */
@@ -275,7 +275,7 @@ export type ImportSource = {
 	imported: number;
 	drops_data: boolean;
 	notes: string;
-	/** The plugin is active; it keeps redirecting what was imported, perhaps before Fair Redirect. */
+	/** The plugin is active; it keeps redirecting what was imported, perhaps before wpfair Redirect. */
 	active: boolean;
 	/** How to turn its redirects off, and where. */
 	turn_off: string;
@@ -618,7 +618,7 @@ export async function runBatches(
 		}
 		if ( batch.next <= offset ) {
 			throw new Error(
-				__( 'The job did not move on. Try again.', 'fair-redirect' )
+				__( 'The job did not move on. Try again.', 'wpfair-redirect' )
 			);
 		}
 		offset = batch.next;

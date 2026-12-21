@@ -3,12 +3,12 @@
  * Import from Page Links To (#34): post meta `_links_to` on any post type, always 301. See
  * docs/IMPORT-SOURCES.md, section page-links-to.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
+use Wpfair\Redirect\Import\Source;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -41,7 +41,7 @@ class Page_Links_To extends Source {
 	 * What users should know.
 	 */
 	public function notes(): string {
-		return __( 'Each redirect starts at the current address of its post; redirects of unpublished posts are imported turned off. Page Links To also changes links in menus and can open them in a new tab; Fair Redirect imports only the redirect.', 'fair-redirect' );
+		return __( 'Each redirect starts at the current address of its post; redirects of unpublished posts are imported turned off. Page Links To also changes links in menus and can open them in a new tab; wpfair Redirect imports only the redirect.', 'wpfair-redirect' );
 	}
 
 	/**

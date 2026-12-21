@@ -1,5 +1,5 @@
 /**
- * Drawer for creating or editing one item next to a list (backport from Fair Redirect's redirect drawer,
+ * Drawer for creating or editing one item next to a list (backport from wpfair Redirect's redirect drawer,
  * #104): the form as children, Cancel and Save in the footer, a failed save stays in the drawer with its
  * message, the input is kept. The message scrolls into view and takes focus, since a long form may hide the top
  * of the drawer (#193), and goes away with the next change. Below 1280 px drawers are the side panels of design.md.
@@ -118,7 +118,7 @@ export function EditDrawer( {
 						onClick={ guard.request }
 						disabled={ saving }
 					>
-						{ __( 'Cancel', 'fair-redirect' ) }
+						{ __( 'Cancel', 'wpfair-redirect' ) }
 					</Button>
 					<Button
 						type="submit"

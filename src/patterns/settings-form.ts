@@ -1,5 +1,5 @@
 /**
- * State of a settings tab (backport from Fair Redirect, #104): load, draft, number of unsaved changes, save
+ * State of a settings tab (backport from wpfair Redirect, #104): load, draft, number of unsaved changes, save
  * with the success snackbar, discard, and the fallback for users who may open the page but not read the
  * settings. The Settings tab of the boilerplate (routes/main/stage.tsx) uses it; SaveBar shows its result.
  */
@@ -88,7 +88,7 @@ export function useSettingsForm< T extends object >( {
 			setSaved( stored );
 			// Keep what the user typed while the request ran.
 			setDraft( ( current ) => ( current === sent ? stored : current ) );
-			createSuccessNotice( __( 'Settings saved.', 'fair-redirect' ), {
+			createSuccessNotice( __( 'Settings saved.', 'wpfair-redirect' ), {
 				type: 'snackbar',
 			} );
 		} catch ( error ) {

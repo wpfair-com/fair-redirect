@@ -63,7 +63,7 @@ export function ConfirmDialog( {
 						close: false,
 						error: sprintf(
 							/* translators: %s: word to type */
-							__( 'Type %s to confirm.', 'fair-redirect' ),
+							__( 'Type %s to confirm.', 'wpfair-redirect' ),
 							confirmWord
 						),
 					};
@@ -75,7 +75,7 @@ export function ConfirmDialog( {
 						close: false,
 						error: __(
 							'The action could not be completed. Try again.',
-							'fair-redirect'
+							'wpfair-redirect'
 						),
 					};
 				}
@@ -87,7 +87,7 @@ export function ConfirmDialog( {
 				description={ description }
 				confirmButtonText={ confirmLabel }
 				cancelButtonText={
-					cancelLabel ?? __( 'Cancel', 'fair-redirect' )
+					cancelLabel ?? __( 'Cancel', 'wpfair-redirect' )
 				}
 			>
 				{ children && (
@@ -98,7 +98,7 @@ export function ConfirmDialog( {
 						// The word in quotes and as it is typed, not in the capitals of a field label (#135).
 						label={ sprintf(
 							/* translators: %s: word to type; keep the quotation marks of your language around it */
-							__( 'Type “%s” to confirm', 'fair-redirect' ),
+							__( 'Type “%s” to confirm', 'wpfair-redirect' ),
 							confirmWord
 						) }
 						value={ typed }
@@ -148,7 +148,7 @@ export function useConfirmAction< Item >(
 
 /** The last block of a settings tab (design.md). Holds DangerAction rows and switches that lead to data loss. */
 export function DangerZone( {
-	title = __( 'Danger zone', 'fair-redirect' ),
+	title = __( 'Danger zone', 'wpfair-redirect' ),
 	description,
 	children,
 }: {
@@ -210,12 +210,12 @@ export function DangerAction( {
 				irreversible
 				title={ sprintf(
 					/* translators: %s: action title */
-					__( '%s?', 'fair-redirect' ),
+					__( '%s?', 'wpfair-redirect' ),
 					title
 				) }
 				description={
 					consequence ??
-					__( 'This cannot be undone.', 'fair-redirect' )
+					__( 'This cannot be undone.', 'wpfair-redirect' )
 				}
 				confirmLabel={ actionLabel }
 				confirmWord={ confirmWord }

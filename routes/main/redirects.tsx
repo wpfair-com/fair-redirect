@@ -104,10 +104,10 @@ export const isFailing = ( status: number ): boolean =>
 /** Badge text of a failing target: the status code, or that it did not answer. */
 const targetFails = ( status: number ) =>
 	status === 1
-		? __( 'Target does not answer', 'fair-redirect' )
+		? __( 'Target does not answer', 'wpfair-redirect' )
 		: sprintf(
 				/* translators: %d: HTTP status code, such as 404 */
-				__( 'Target fails (%d)', 'fair-redirect' ),
+				__( 'Target fails (%d)', 'wpfair-redirect' ),
 				status
 			);
 
@@ -160,7 +160,7 @@ export const limitsNote = (
 					'%d condition',
 					'%d conditions',
 					conditions,
-					'fair-redirect'
+					'wpfair-redirect'
 				),
 				conditions
 			)
@@ -170,7 +170,7 @@ export const limitsNote = (
 		parts.push(
 			sprintf(
 				/* translators: %s: short date */
-				__( 'Starts %s', 'fair-redirect' ),
+				__( 'Starts %s', 'wpfair-redirect' ),
 				formatShortDate( item.starts_at )
 			)
 		);
@@ -180,7 +180,7 @@ export const limitsNote = (
 			parts.push(
 				sprintf(
 					/* translators: %s: short date */
-					__( 'Ends %s', 'fair-redirect' ),
+					__( 'Ends %s', 'wpfair-redirect' ),
 					formatShortDate( item.ends_at )
 				)
 			);
@@ -194,7 +194,7 @@ export const limitsNote = (
 								'Ends after %s click',
 								'Ends after %s clicks',
 								item.max_hits,
-								'fair-redirect'
+								'wpfair-redirect'
 							),
 							formatNumber( item.max_hits )
 						)
@@ -204,7 +204,7 @@ export const limitsNote = (
 								'Ends after %s hit',
 								'Ends after %s hits',
 								item.max_hits,
-								'fair-redirect'
+								'wpfair-redirect'
 							),
 							formatNumber( item.max_hits )
 						)
@@ -223,7 +223,7 @@ function toggledMessage( isShort: boolean, enabled: boolean, n: number ) {
 				'%d short link turned on.',
 				'%d short links turned on.',
 				n,
-				'fair-redirect'
+				'wpfair-redirect'
 			),
 			n
 		);
@@ -235,7 +235,7 @@ function toggledMessage( isShort: boolean, enabled: boolean, n: number ) {
 				'%d short link turned off.',
 				'%d short links turned off.',
 				n,
-				'fair-redirect'
+				'wpfair-redirect'
 			),
 			n
 		);
@@ -247,7 +247,7 @@ function toggledMessage( isShort: boolean, enabled: boolean, n: number ) {
 				'%d redirect turned on.',
 				'%d redirects turned on.',
 				n,
-				'fair-redirect'
+				'wpfair-redirect'
 			),
 			n
 		);
@@ -258,7 +258,7 @@ function toggledMessage( isShort: boolean, enabled: boolean, n: number ) {
 			'%d redirect turned off.',
 			'%d redirects turned off.',
 			n,
-			'fair-redirect'
+			'wpfair-redirect'
 		),
 		n
 	);
@@ -273,7 +273,7 @@ function movedMessage( isShort: boolean, n: number, name: string ) {
 				'%1$d short link moved to %2$s.',
 				'%1$d short links moved to %2$s.',
 				n,
-				'fair-redirect'
+				'wpfair-redirect'
 			),
 			n,
 			name
@@ -286,7 +286,7 @@ function movedMessage( isShort: boolean, n: number, name: string ) {
 				'%1$d redirect moved to %2$s.',
 				'%1$d redirects moved to %2$s.',
 				n,
-				'fair-redirect'
+				'wpfair-redirect'
 			),
 			n,
 			name
@@ -299,7 +299,7 @@ function movedMessage( isShort: boolean, n: number, name: string ) {
 				'%d short link taken out of its group.',
 				'%d short links taken out of their groups.',
 				n,
-				'fair-redirect'
+				'wpfair-redirect'
 			),
 			n
 		);
@@ -310,7 +310,7 @@ function movedMessage( isShort: boolean, n: number, name: string ) {
 			'%d redirect taken out of its group.',
 			'%d redirects taken out of their groups.',
 			n,
-			'fair-redirect'
+			'wpfair-redirect'
 		),
 		n
 	);
@@ -411,7 +411,7 @@ export function RedirectList( {
 		try {
 			// Without a secure context or with the permission denied there is no clipboard (#167 review).
 			await navigator.clipboard.writeText( url );
-			createSuccessNotice( __( 'Link copied.', 'fair-redirect' ), {
+			createSuccessNotice( __( 'Link copied.', 'wpfair-redirect' ), {
 				type: 'snackbar',
 			} );
 		} catch {
@@ -421,7 +421,7 @@ export function RedirectList( {
 					/* translators: %s: the full short link URL */
 					__(
 						'Copying is not possible here. Select the link and copy it: %s',
-						'fair-redirect'
+						'wpfair-redirect'
 					),
 					url
 				)
@@ -456,8 +456,8 @@ export function RedirectList( {
 		if ( ! created ) {
 			createSuccessNotice(
 				isShort
-					? __( 'Short link saved.', 'fair-redirect' )
-					: __( 'Redirect saved.', 'fair-redirect' ),
+					? __( 'Short link saved.', 'wpfair-redirect' )
+					: __( 'Redirect saved.', 'wpfair-redirect' ),
 				{ type: 'snackbar' }
 			);
 			return;
@@ -471,7 +471,7 @@ export function RedirectList( {
 						'%d short link created.',
 						'%d short links created.',
 						1,
-						'fair-redirect'
+						'wpfair-redirect'
 					),
 					1
 				),
@@ -479,7 +479,7 @@ export function RedirectList( {
 					type: 'snackbar',
 					actions: [
 						{
-							label: __( 'Copy', 'fair-redirect' ),
+							label: __( 'Copy', 'wpfair-redirect' ),
 							onClick: () => copyLink( row.source_url ),
 						},
 					],
@@ -494,7 +494,7 @@ export function RedirectList( {
 					'%d redirect created.',
 					'%d redirects created.',
 					1,
-					'fair-redirect'
+					'wpfair-redirect'
 				),
 				1
 			),
@@ -502,7 +502,7 @@ export function RedirectList( {
 				type: 'snackbar',
 				actions: [
 					{
-						label: __( 'Undo', 'fair-redirect' ),
+						label: __( 'Undo', 'wpfair-redirect' ),
 						onClick: async () => {
 							try {
 								await api.batch( 'delete', [ row.id ] );
@@ -591,8 +591,8 @@ export function RedirectList( {
 		{
 			id: 'source',
 			label: isShort
-				? __( 'Short link', 'fair-redirect' )
-				: __( 'Source', 'fair-redirect' ),
+				? __( 'Short link', 'wpfair-redirect' )
+				: __( 'Source', 'wpfair-redirect' ),
 			type: 'text',
 			enableHiding: false,
 			enableGlobalSearch: true,
@@ -605,7 +605,7 @@ export function RedirectList( {
 							href={ item.source_url || undefined }
 							hrefLabel={ sprintf(
 								/* translators: %s: title of the row, or its URL */
-								__( 'Open %s in a new tab', 'fair-redirect' ),
+								__( 'Open %s in a new tab', 'wpfair-redirect' ),
 								item.source
 							) }
 							// The QR code is a main reason for short links; one click, not in the "…" menu (#142).
@@ -617,7 +617,7 @@ export function RedirectList( {
 												/* translators: %s: short link URL */
 												__(
 													'QR code for %s',
-													'fair-redirect'
+													'wpfair-redirect'
 												),
 												item.source_url
 											),
@@ -632,7 +632,7 @@ export function RedirectList( {
 						</RowTitle>
 						{ fresh.includes( item.id ) && (
 							<Badge intent="informational">
-								{ __( 'New', 'fair-redirect' ) }
+								{ __( 'New', 'wpfair-redirect' ) }
 							</Badge>
 						) }
 					</Stack>
@@ -651,7 +651,7 @@ export function RedirectList( {
 		},
 		{
 			id: 'target',
-			label: __( 'Target', 'fair-redirect' ),
+			label: __( 'Target', 'wpfair-redirect' ),
 			type: 'text',
 			enableGlobalSearch: true,
 			getValue: ( { item } ) =>
@@ -678,7 +678,7 @@ export function RedirectList( {
 		},
 		{
 			id: 'status_code',
-			label: __( 'Status code', 'fair-redirect' ),
+			label: __( 'Status code', 'wpfair-redirect' ),
 			type: 'integer',
 			elements: CODES.map( ( c ) => ( {
 				value: Number( c.value ),
@@ -697,8 +697,8 @@ export function RedirectList( {
 		{
 			id: 'hits',
 			label: isShort
-				? __( 'Clicks in total', 'fair-redirect' )
-				: __( 'Hits in total', 'fair-redirect' ),
+				? __( 'Clicks in total', 'wpfair-redirect' )
+				: __( 'Hits in total', 'wpfair-redirect' ),
 			type: 'integer',
 			// The total and a small chart of 30 days, one link to the statistics of the row (#141).
 			render: ( { item } ) => (
@@ -708,8 +708,8 @@ export function RedirectList( {
 		{
 			id: 'last_hit',
 			label: isShort
-				? __( 'Last click', 'fair-redirect' )
-				: __( 'Last hit', 'fair-redirect' ),
+				? __( 'Last click', 'wpfair-redirect' )
+				: __( 'Last hit', 'wpfair-redirect' ),
 			type: 'datetime',
 			getValue: ( { item } ) =>
 				item.last_hit ? new Date( item.last_hit ) : null,
@@ -717,24 +717,24 @@ export function RedirectList( {
 		},
 		{
 			id: 'enabled',
-			label: __( 'Status', 'fair-redirect' ),
+			label: __( 'Status', 'wpfair-redirect' ),
 			type: 'text',
 			getValue: ( { item } ) => status( item ),
 			elements: [
-				{ value: 'on', label: __( 'Active', 'fair-redirect' ) },
+				{ value: 'on', label: __( 'Active', 'wpfair-redirect' ) },
 				{
 					value: 'failing',
-					label: __( 'Target fails', 'fair-redirect' ),
+					label: __( 'Target fails', 'wpfair-redirect' ),
 				},
-				{ value: 'ended', label: __( 'Ended', 'fair-redirect' ) },
-				{ value: 'off', label: __( 'Off', 'fair-redirect' ) },
+				{ value: 'ended', label: __( 'Ended', 'wpfair-redirect' ) },
+				{ value: 'off', label: __( 'Off', 'wpfair-redirect' ) },
 			],
 			filterBy: { operators: [ 'isAny' ] },
 			render: ( { item } ) => {
 				if ( ! item.enabled ) {
 					return (
 						<Badge intent="draft">
-							{ __( 'Off', 'fair-redirect' ) }
+							{ __( 'Off', 'wpfair-redirect' ) }
 						</Badge>
 					);
 				}
@@ -754,21 +754,21 @@ export function RedirectList( {
 							}
 						>
 							{ item.fallback
-								? __( 'Ended, to fallback', 'fair-redirect' )
-								: __( 'Ended', 'fair-redirect' ) }
+								? __( 'Ended, to fallback', 'wpfair-redirect' )
+								: __( 'Ended', 'wpfair-redirect' ) }
 						</Badge>
 					);
 				}
 				return (
 					<Badge intent="stable">
-						{ __( 'Active', 'fair-redirect' ) }
+						{ __( 'Active', 'wpfair-redirect' ) }
 					</Badge>
 				);
 			},
 		},
 		{
 			id: 'group_name',
-			label: __( 'Group', 'fair-redirect' ),
+			label: __( 'Group', 'wpfair-redirect' ),
 			type: 'text',
 			elements: groups,
 			filterBy: { operators: [ 'isAny' ] },
@@ -778,7 +778,7 @@ export function RedirectList( {
 			: ( [
 					{
 						id: 'match_type',
-						label: __( 'Match', 'fair-redirect' ),
+						label: __( 'Match', 'wpfair-redirect' ),
 						type: 'text',
 						elements: MATCH_TYPES.map( ( m ) => ( {
 							value: m.value,
@@ -790,7 +790,7 @@ export function RedirectList( {
 		// Both lists: a file import can bring short links too (#112).
 		{
 			id: 'origin',
-			label: __( 'Origin', 'fair-redirect' ),
+			label: __( 'Origin', 'wpfair-redirect' ),
 			type: 'text',
 			elements: origins,
 			filterBy: { operators: [ 'isAny' ] },
@@ -840,7 +840,7 @@ export function RedirectList( {
 				actions: changed.length
 					? [
 							{
-								label: __( 'Undo', 'fair-redirect' ),
+								label: __( 'Undo', 'wpfair-redirect' ),
 								onClick: () =>
 									setEnabled( changed, ! enabled ).catch(
 										( e ) =>
@@ -861,7 +861,7 @@ export function RedirectList( {
 	const del = useConfirmAction< Redirect >(
 		{
 			id: 'delete',
-			label: __( 'Delete', 'fair-redirect' ),
+			label: __( 'Delete', 'wpfair-redirect' ),
 			icon: trash,
 			isDestructive: true,
 			supportsBulk: true,
@@ -874,7 +874,7 @@ export function RedirectList( {
 							'Delete %d short link?',
 							'Delete %d short links?',
 							selected.length,
-							'fair-redirect'
+							'wpfair-redirect'
 						),
 						selected.length
 					)
@@ -884,7 +884,7 @@ export function RedirectList( {
 							'Delete %d redirect?',
 							'Delete %d redirects?',
 							selected.length,
-							'fair-redirect'
+							'wpfair-redirect'
 						),
 						selected.length
 					),
@@ -892,20 +892,20 @@ export function RedirectList( {
 				'The URL stops redirecting and its statistics are deleted. Export first if you may need them again.',
 				'The URLs stop redirecting and their statistics are deleted. Export first if you may need them again.',
 				selected.length,
-				'fair-redirect'
+				'wpfair-redirect'
 			),
 			confirmLabel: isShort
 				? _n(
 						'Delete short link',
 						'Delete short links',
 						selected.length,
-						'fair-redirect'
+						'wpfair-redirect'
 					)
 				: _n(
 						'Delete redirect',
 						'Delete redirects',
 						selected.length,
-						'fair-redirect'
+						'wpfair-redirect'
 					),
 			irreversible: true,
 			onConfirm: async () => {
@@ -927,7 +927,7 @@ export function RedirectList( {
 									'%d short link deleted.',
 									'%d short links deleted.',
 									ids.length,
-									'fair-redirect'
+									'wpfair-redirect'
 								),
 								ids.length
 							)
@@ -937,7 +937,7 @@ export function RedirectList( {
 									'%d redirect deleted.',
 									'%d redirects deleted.',
 									ids.length,
-									'fair-redirect'
+									'wpfair-redirect'
 								),
 								ids.length
 							),
@@ -951,15 +951,15 @@ export function RedirectList( {
 		{
 			id: 'edit',
 			label: isShort
-				? __( 'Edit and statistics', 'fair-redirect' )
-				: __( 'Edit', 'fair-redirect' ),
+				? __( 'Edit and statistics', 'wpfair-redirect' )
+				: __( 'Edit', 'wpfair-redirect' ),
 			icon: pencil,
 			callback: ( [ item ] ) => setEditing( item ),
 		},
 		{
 			// One click to try a redirect: the source on this site in a new tab. Patterns have no single URL.
 			id: 'open',
-			label: __( 'Open in a new tab', 'fair-redirect' ),
+			label: __( 'Open in a new tab', 'wpfair-redirect' ),
 			icon: external,
 			isEligible: ( item ) => !! item.source_url,
 			callback: ( [ item ] ) => {
@@ -970,12 +970,12 @@ export function RedirectList( {
 			? [
 					{
 						id: 'qr',
-						label: __( 'QR code', 'fair-redirect' ),
+						label: __( 'QR code', 'wpfair-redirect' ),
 						callback: ( [ item ]: Redirect[] ) => setQr( item ),
 					},
 					{
 						id: 'copy',
-						label: __( 'Copy link', 'fair-redirect' ),
+						label: __( 'Copy link', 'wpfair-redirect' ),
 						icon: copy,
 						callback: ( [ item ]: Redirect[] ) =>
 							copyLink( item.source_url ),
@@ -984,7 +984,7 @@ export function RedirectList( {
 			: [
 					{
 						id: 'duplicate',
-						label: __( 'Duplicate', 'fair-redirect' ),
+						label: __( 'Duplicate', 'wpfair-redirect' ),
 						icon: copy,
 						callback: ( [ item ]: Redirect[] ) => {
 							setInitial( {
@@ -1005,7 +1005,7 @@ export function RedirectList( {
 						id: 'export-server',
 						label: __(
 							'Export for the web server',
-							'fair-redirect'
+							'wpfair-redirect'
 						),
 						supportsBulk: true,
 						callback: ( selected: Redirect[] ) =>
@@ -1014,7 +1014,7 @@ export function RedirectList( {
 				] ),
 		{
 			id: 'group',
-			label: __( 'Move to group', 'fair-redirect' ),
+			label: __( 'Move to group', 'wpfair-redirect' ),
 			supportsBulk: true,
 			callback: ( selected ) => {
 				setGroup( selected[ 0 ]?.group_name ?? '' );
@@ -1023,7 +1023,7 @@ export function RedirectList( {
 		},
 		{
 			id: 'enable',
-			label: __( 'Turn on', 'fair-redirect' ),
+			label: __( 'Turn on', 'wpfair-redirect' ),
 			icon: seen,
 			supportsBulk: true,
 			isEligible: ( item ) => ! item.enabled,
@@ -1031,7 +1031,7 @@ export function RedirectList( {
 		},
 		{
 			id: 'disable',
-			label: __( 'Turn off', 'fair-redirect' ),
+			label: __( 'Turn off', 'wpfair-redirect' ),
 			icon: unseen,
 			supportsBulk: true,
 			isEligible: ( item ) => item.enabled,
@@ -1049,8 +1049,8 @@ export function RedirectList( {
 		<Panel
 			title={
 				isShort
-					? __( 'Short links', 'fair-redirect' )
-					: __( 'Redirects', 'fair-redirect' )
+					? __( 'Short links', 'wpfair-redirect' )
+					: __( 'Redirects', 'wpfair-redirect' )
 			}
 			description={
 				isShort
@@ -1058,34 +1058,34 @@ export function RedirectList( {
 							/* translators: %s: example short link */
 							__(
 								'Short, memorable links like %s that send visitors on and count every click.',
-								'fair-redirect'
+								'wpfair-redirect'
 							),
 							`${ window.location.host }/${ prefix }/partner`
 						)
 					: __(
 							'Old URLs that send visitors and search engines to a new address.',
-							'fair-redirect'
+							'wpfair-redirect'
 						)
 			}
 			actions={
 				<Button onClick={ openNew }>
 					{ isShort
-						? __( 'Create short link', 'fair-redirect' )
-						: __( 'Create redirect', 'fair-redirect' ) }
+						? __( 'Create short link', 'wpfair-redirect' )
+						: __( 'Create redirect', 'wpfair-redirect' ) }
 				</Button>
 			}
 		>
 			<Stack direction="column" gap="lg" ref={ quickAddRef }>
 				<QuickAdd
-					label={ __( 'Quick add', 'fair-redirect' ) }
+					label={ __( 'Quick add', 'wpfair-redirect' ) }
 					onSubmit={ quickAdd }
 				>
 					<InputControl
 						className="fair-quick-add__text"
 						label={
 							isShort
-								? __( 'Name', 'fair-redirect' )
-								: __( 'Source', 'fair-redirect' )
+								? __( 'Name', 'wpfair-redirect' )
+								: __( 'Source', 'wpfair-redirect' )
 						}
 						placeholder={ isShort ? 'partner' : '/old-page' }
 						value={ quick.source }
@@ -1132,7 +1132,7 @@ export function RedirectList( {
 					{ ! isShort && (
 						<div className="fair-quick-add__choice">
 							<Select
-								label={ __( 'Match', 'fair-redirect' ) }
+								label={ __( 'Match', 'wpfair-redirect' ) }
 								items={ MATCH_TYPES }
 								value={ quick.match }
 								onChange={ ( match ) =>
@@ -1147,7 +1147,7 @@ export function RedirectList( {
 					) }
 					<InputControl
 						className="fair-quick-add__text"
-						label={ __( 'Target URL', 'fair-redirect' ) }
+						label={ __( 'Target URL', 'wpfair-redirect' ) }
 						placeholder={
 							isShort
 								? 'https://example.com/?ref=you'
@@ -1166,7 +1166,7 @@ export function RedirectList( {
 					/>
 					<div className="fair-quick-add__choice">
 						<Select
-							label={ __( 'Status code', 'fair-redirect' ) }
+							label={ __( 'Status code', 'wpfair-redirect' ) }
 							items={ withDefault(
 								isShort ? REDIRECT_CODES : CODES,
 								defaultCode
@@ -1190,7 +1190,7 @@ export function RedirectList( {
 							( ! quick.target.trim() && ! quickGone )
 						}
 					>
-						{ __( 'Quick add', 'fair-redirect' ) }
+						{ __( 'Quick add', 'wpfair-redirect' ) }
 					</Button>
 				</QuickAdd>
 				{ quickError && (
@@ -1218,10 +1218,10 @@ export function RedirectList( {
 									} }
 								>
 									{ quickError.existing
-										? __( 'Edit', 'fair-redirect' )
+										? __( 'Edit', 'wpfair-redirect' )
 										: __(
 												'Add https://',
-												'fair-redirect'
+												'wpfair-redirect'
 											) }
 								</Notice.ActionButton>
 							</Notice.Actions>
@@ -1245,7 +1245,7 @@ export function RedirectList( {
 									);
 								} }
 							>
-								{ __( 'Edit', 'fair-redirect' ) }
+								{ __( 'Edit', 'wpfair-redirect' ) }
 							</Notice.ActionButton>
 						</Notice.Actions>
 					</Notice.Root>
@@ -1261,7 +1261,7 @@ export function RedirectList( {
 							/* translators: %s: domain of the old site */
 							__(
 								'Only the path is used. The redirect works once %s points to this site.',
-								'fair-redirect'
+								'wpfair-redirect'
 							),
 							quick.stripped
 						) }
@@ -1291,24 +1291,24 @@ export function RedirectList( {
 						onUnpin={ () => setFresh( [] ) }
 						emptyTitle={
 							isShort
-								? __( 'No short links yet', 'fair-redirect' )
-								: __( 'No redirects yet', 'fair-redirect' )
+								? __( 'No short links yet', 'wpfair-redirect' )
+								: __( 'No redirects yet', 'wpfair-redirect' )
 						}
 						emptyDescription={
 							isShort
 								? __(
 										'Short links make long or affiliate URLs easy to share, and show how often they were clicked.',
-										'fair-redirect'
+										'wpfair-redirect'
 									)
 								: __(
 										'Redirects send visitors from an old URL to a new one. Create one, or import them from another plugin.',
-										'fair-redirect'
+										'wpfair-redirect'
 									)
 						}
 						emptyActionLabel={
 							isShort
-								? __( 'Create short link', 'fair-redirect' )
-								: __( 'Create redirect', 'fair-redirect' )
+								? __( 'Create short link', 'wpfair-redirect' )
+								: __( 'Create redirect', 'wpfair-redirect' )
 						}
 						onEmptyAction={ openNew }
 					/>
@@ -1326,7 +1326,7 @@ export function RedirectList( {
 									'Move %d short link to a group',
 									'Move %d short links to a group',
 									moving.length,
-									'fair-redirect'
+									'wpfair-redirect'
 								),
 								moving.length
 							)
@@ -1336,16 +1336,16 @@ export function RedirectList( {
 									'Move %d redirect to a group',
 									'Move %d redirects to a group',
 									moving.length,
-									'fair-redirect'
+									'wpfair-redirect'
 								),
 								moving.length
 							)
 				}
 				description={ __(
 					'Choose a group or type a new name. Leave it empty to take them out of their group.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
-				confirmLabel={ __( 'Move to group', 'fair-redirect' ) }
+				confirmLabel={ __( 'Move to group', 'wpfair-redirect' ) }
 				onConfirm={ async () => {
 					const ids = moving.map( ( r ) => r.id );
 					const name = group.trim();
@@ -1379,7 +1379,7 @@ export function RedirectList( {
 						actions: before.size
 							? [
 									{
-										label: __( 'Undo', 'fair-redirect' ),
+										label: __( 'Undo', 'wpfair-redirect' ),
 										onClick: () =>
 											regroup( [ ...before ] ).catch(
 												( e ) =>

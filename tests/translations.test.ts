@@ -2,17 +2,17 @@
 // needs a translation in each of them, German in both forms, du (de_DE) and Sie (de_DE_formal). `pnpm i18n`
 // refreshes the POT and the PO files.
 import { expect, test } from 'vitest';
-import pot from '../languages/fair-redirect.pot?raw';
-import du from '../languages/fair-redirect-de_DE.po?raw';
-import sie from '../languages/fair-redirect-de_DE_formal.po?raw';
-import es from '../languages/fair-redirect-es_ES.po?raw';
-import fr from '../languages/fair-redirect-fr_FR.po?raw';
-import it from '../languages/fair-redirect-it_IT.po?raw';
-import ja from '../languages/fair-redirect-ja.po?raw';
-import nl from '../languages/fair-redirect-nl_NL.po?raw';
-import pl from '../languages/fair-redirect-pl_PL.po?raw';
-import pt from '../languages/fair-redirect-pt_BR.po?raw';
-import ru from '../languages/fair-redirect-ru_RU.po?raw';
+import pot from '../languages/wpfair-redirect.pot?raw';
+import du from '../languages/wpfair-redirect-de_DE.po?raw';
+import sie from '../languages/wpfair-redirect-de_DE_formal.po?raw';
+import es from '../languages/wpfair-redirect-es_ES.po?raw';
+import fr from '../languages/wpfair-redirect-fr_FR.po?raw';
+import it from '../languages/wpfair-redirect-it_IT.po?raw';
+import ja from '../languages/wpfair-redirect-ja.po?raw';
+import nl from '../languages/wpfair-redirect-nl_NL.po?raw';
+import pl from '../languages/wpfair-redirect-pl_PL.po?raw';
+import pt from '../languages/wpfair-redirect-pt_BR.po?raw';
+import ru from '../languages/wpfair-redirect-ru_RU.po?raw';
 
 type Entry = {
 	key: string;

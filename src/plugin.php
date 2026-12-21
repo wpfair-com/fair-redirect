@@ -2,7 +2,7 @@
 /**
  * Loads the plugin's classes and registers their hooks.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -35,23 +35,23 @@ require_once __DIR__ . '/rest/class-import-controller.php';
 require_once __DIR__ . '/rest/class-trace-controller.php';
 require_once __DIR__ . '/rest/class-links-controller.php';
 
-Fair\Redirect\Redirector::init();
-Fair\Redirect\Stats::init();
-Fair\Redirect\Error_Log::init();
-Fair\Redirect\Health::init();
-Fair\Redirect\Target_Check::init();
-Fair\Redirect\Link_Scan::init();
-Fair\Redirect\Editor_Links::init();
-Fair\Redirect\Trace::init();
-Fair\Redirect\Auto_Redirects::init();
-Fair\Redirect\Onboarding::init();
+Wpfair\Redirect\Redirector::init();
+Wpfair\Redirect\Stats::init();
+Wpfair\Redirect\Error_Log::init();
+Wpfair\Redirect\Health::init();
+Wpfair\Redirect\Target_Check::init();
+Wpfair\Redirect\Link_Scan::init();
+Wpfair\Redirect\Editor_Links::init();
+Wpfair\Redirect\Trace::init();
+Wpfair\Redirect\Auto_Redirects::init();
+Wpfair\Redirect\Onboarding::init();
 
 // Daily cleanup of the 404 log and the statistics. The cron option is autoloaded, so the check is free.
 add_action(
 	'init',
 	static function () {
-		if ( ! wp_next_scheduled( 'fair_redirect_daily' ) ) {
-			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'fair_redirect_daily' );
+		if ( ! wp_next_scheduled( 'wpfair_redirect_daily' ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'wpfair_redirect_daily' );
 		}
 	}
 );
@@ -62,11 +62,11 @@ add_action(
  *
  * @param bool $network_wide Whether the plugin is deactivated for the whole network.
  */
-function fair_redirect_deactivate( bool $network_wide = false ): void {
-	fair_redirect_each_site(
+function wpfair_redirect_deactivate( bool $network_wide = false ): void {
+	wpfair_redirect_each_site(
 		$network_wide,
 		static function (): void {
-			foreach ( array( 'fair_redirect_daily', 'fair_redirect_target_check', 'fair_redirect_target_check_more', 'fair_redirect_link_scan', 'fair_redirect_link_scan_more' ) as $hook ) {
+			foreach ( array( 'wpfair_redirect_daily', 'wpfair_redirect_target_check', 'wpfair_redirect_target_check_more', 'wpfair_redirect_link_scan', 'wpfair_redirect_link_scan_more' ) as $hook ) {
 				wp_clear_scheduled_hook( $hook );
 			}
 		}
@@ -76,16 +76,16 @@ function fair_redirect_deactivate( bool $network_wide = false ): void {
 add_action(
 	'rest_api_init',
 	static function () {
-		( new Fair\Redirect\Rest\Redirects_Controller() )->register_routes();
-		( new Fair\Redirect\Rest\Errors_Controller() )->register_routes();
-		( new Fair\Redirect\Rest\Tools_Controller() )->register_routes();
-		( new Fair\Redirect\Rest\Import_Controller() )->register_routes();
-		( new Fair\Redirect\Rest\Trace_Controller() )->register_routes();
-		( new Fair\Redirect\Rest\Links_Controller() )->register_routes();
+		( new Wpfair\Redirect\Rest\Redirects_Controller() )->register_routes();
+		( new Wpfair\Redirect\Rest\Errors_Controller() )->register_routes();
+		( new Wpfair\Redirect\Rest\Tools_Controller() )->register_routes();
+		( new Wpfair\Redirect\Rest\Import_Controller() )->register_routes();
+		( new Wpfair\Redirect\Rest\Trace_Controller() )->register_routes();
+		( new Wpfair\Redirect\Rest\Links_Controller() )->register_routes();
 	}
 );
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	require_once __DIR__ . '/class-cli.php';
-	WP_CLI::add_command( 'fair-redirect', Fair\Redirect\CLI::class );
+	WP_CLI::add_command( 'wpfair-redirect', Wpfair\Redirect\CLI::class );
 }

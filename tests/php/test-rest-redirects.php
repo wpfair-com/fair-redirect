@@ -1,11 +1,11 @@
 <?php
 /**
- * REST route fair-redirect/v1/redirects: permissions, validation, CRUD and batch.
+ * REST route wpfair-redirect/v1/redirects: permissions, validation, CRUD and batch.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Redirect_Store;
 
 /**
  * Tests for src/rest/class-redirects-controller.php.
@@ -17,7 +17,7 @@ class Test_Rest_Redirects extends WP_UnitTestCase {
 		global $wp_rest_server;
 		$wp_rest_server = new WP_REST_Server(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the REST test pattern of WordPress core.
 		do_action( 'rest_api_init', $wp_rest_server );
-		fair_redirect_grant_capability();
+		wpfair_redirect_grant_capability();
 	}
 
 	/**
@@ -25,12 +25,12 @@ class Test_Rest_Redirects extends WP_UnitTestCase {
 	 *
 	 * @param string              $role   Role or '' for anonymous.
 	 * @param string              $method Method.
-	 * @param string              $path   Path below /fair-redirect/v1.
+	 * @param string              $path   Path below /wpfair-redirect/v1.
 	 * @param array<string,mixed> $body   Body.
 	 */
 	private function request( string $role, string $method, string $path, array $body = array() ): WP_REST_Response {
 		wp_set_current_user( $role ? self::factory()->user->create( array( 'role' => $role ) ) : 0 );
-		$request = new WP_REST_Request( $method, '/fair-redirect/v1' . $path );
+		$request = new WP_REST_Request( $method, '/wpfair-redirect/v1' . $path );
 		if ( $body ) {
 			$request->set_header( 'Content-Type', 'application/json' );
 			$request->set_body( wp_json_encode( $body ) );
@@ -56,9 +56,9 @@ class Test_Rest_Redirects extends WP_UnitTestCase {
 	}
 
 	public function test_an_editor_with_the_capability_may_manage_redirects(): void {
-		get_role( 'editor' )->add_cap( 'fair_redirect_manage' );
+		get_role( 'editor' )->add_cap( 'wpfair_redirect_manage' );
 		$this->assertSame( 200, $this->request( 'editor', 'GET', '/redirects' )->get_status() );
-		get_role( 'editor' )->remove_cap( 'fair_redirect_manage' );
+		get_role( 'editor' )->remove_cap( 'wpfair_redirect_manage' );
 	}
 
 	public function test_create_list_update_delete(): void {
@@ -168,7 +168,7 @@ class Test_Rest_Redirects extends WP_UnitTestCase {
 			'/search?q=coffee'   => home_url( '/search' ) . '?q=coffee',
 		);
 		foreach ( $sources as $source => $url ) {
-			$id = Fair\Redirect\Redirect_Store::insert(
+			$id = Wpfair\Redirect\Redirect_Store::insert(
 				array(
 					'source' => $source,
 					'target' => '/new',
@@ -176,7 +176,7 @@ class Test_Rest_Redirects extends WP_UnitTestCase {
 			);
 			$this->assertSame( $url, $this->request( 'administrator', 'GET', "/redirects/$id" )->get_data()['source_url'], $source );
 		}
-		$pattern = Fair\Redirect\Redirect_Store::insert(
+		$pattern = Wpfair\Redirect\Redirect_Store::insert(
 			array(
 				'source'     => '/blog/*',
 				'target'     => '/news/*',
@@ -201,7 +201,7 @@ class Test_Rest_Redirects extends WP_UnitTestCase {
 		);
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$test = static function ( array $params ): WP_REST_Response {
-			$request = new WP_REST_Request( 'GET', '/fair-redirect/v1/test' );
+			$request = new WP_REST_Request( 'GET', '/wpfair-redirect/v1/test' );
 			$request->set_query_params( $params );
 			return rest_do_request( $request );
 		};

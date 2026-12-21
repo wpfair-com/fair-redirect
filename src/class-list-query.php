@@ -2,10 +2,10 @@
 /**
  * The list queries shared by the redirects and the 404 log: search, sort and paging over one of the plugin's tables.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect;
+namespace Wpfair\Redirect;
 
 defined( 'ABSPATH' ) || exit;
 

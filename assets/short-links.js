@@ -1,8 +1,8 @@
 /**
  * Block editor: a "Short link" button in the format toolbar (#59). Select text, then search a short link
- * of Fair Redirect or create one, and the text becomes a link to it. Without selected text the short URL
+ * of wpfair Redirect or create one, and the text becomes a link to it. Without selected text the short URL
  * itself is inserted. Plain script without a build step, like assets/editor.js; the texts come translated
- * from PHP (window.fairRedirectShortLinks, src/class-editor-links.php).
+ * from PHP (window.wpfairRedirectShortLinks, src/class-editor-links.php).
  *
  * @param {Object} wp     The WordPress globals.
  * @param {Object} config Texts, defaults and the REST path from PHP.
@@ -324,7 +324,7 @@
 		);
 	}
 
-	registerFormatType( 'fair-redirect/short-link', {
+	registerFormatType( 'wpfair-redirect/short-link', {
 		title: t.button,
 		tagName: 'span',
 		className: 'fair-short-link',
@@ -332,4 +332,4 @@
 		interactive: true,
 		edit: Edit,
 	} );
-} )( window.wp, window.fairRedirectShortLinks );
+} )( window.wp, window.wpfairRedirectShortLinks );

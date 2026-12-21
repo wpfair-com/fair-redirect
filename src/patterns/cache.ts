@@ -1,5 +1,5 @@
 /**
- * Data of a tab that survives switching tabs (backport from Fair Redirect, #104): PluginPage mounts only the
+ * Data of a tab that survives switching tabs (backport from wpfair Redirect, #104): PluginPage mounts only the
  * active tab, so without this every switch would show the skeleton again. Cached data shows at once and is
  * refreshed quietly; the skeleton appears only on the first load.
  */

@@ -3,14 +3,14 @@
  * The statistics page (#141): redirects or short links in a range of days, filtered by link and group, and
  * the small 30-day chart of the lists.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Redirect_Store;
-use Fair\Redirect\Stats;
+use Wpfair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Stats;
 
 /**
- * Tests for Stats::range(), Stats::sparks() and GET fair-redirect/v1/stats.
+ * Tests for Stats::range(), Stats::sparks() and GET wpfair-redirect/v1/stats.
  */
 class Test_Stats_Page extends WP_UnitTestCase {
 
@@ -24,7 +24,7 @@ class Test_Stats_Page extends WP_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		fair_redirect_grant_capability();
+		wpfair_redirect_grant_capability();
 		$this->ids = array(
 			'partner'    => Redirect_Store::insert(
 				array(
@@ -55,7 +55,7 @@ class Test_Stats_Page extends WP_UnitTestCase {
 		$this->day( 'newsletter', 0, 3, 3, 0 );
 		$this->day( 'old', 0, 7, 0, 7 );
 		global $wpdb;
-		$tables = fair_redirect_tables();
+		$tables = wpfair_redirect_tables();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's tables.
 		$wpdb->insert(
 			$tables['breakdown'],
@@ -116,7 +116,7 @@ class Test_Stats_Page extends WP_UnitTestCase {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- the plugin's table.
 		$wpdb->insert(
-			fair_redirect_tables()['stats'],
+			wpfair_redirect_tables()['stats'],
 			array(
 				'redirect_id' => $this->ids[ $name ],
 				'day'         => gmdate( 'Y-m-d', time() - $ago * DAY_IN_SECONDS ),
@@ -133,7 +133,7 @@ class Test_Stats_Page extends WP_UnitTestCase {
 	 * @param array<string,mixed> $params Parameters.
 	 */
 	private function get( array $params = array() ): WP_REST_Response {
-		$request = new WP_REST_Request( 'GET', '/fair-redirect/v1/stats' );
+		$request = new WP_REST_Request( 'GET', '/wpfair-redirect/v1/stats' );
 		$request->set_query_params( $params );
 		return rest_do_request( $request );
 	}
@@ -197,7 +197,7 @@ class Test_Stats_Page extends WP_UnitTestCase {
 		$this->assertSame( 10, $sparks[ $this->ids['partner'] ][29], 'Today is last.' );
 		$this->assertSame( 5, $sparks[ $this->ids['partner'] ][19] );
 		$this->assertSame( 15, array_sum( $sparks[ $this->ids['partner'] ] ), 'Not the day 100 days ago.' );
-		$request = new WP_REST_Request( 'GET', '/fair-redirect/v1/redirects' );
+		$request = new WP_REST_Request( 'GET', '/wpfair-redirect/v1/redirects' );
 		$request->set_query_params( array( 'kind' => 'short' ) );
 		$rows = array_column( rest_do_request( $request )->get_data(), null, 'id' );
 		$this->assertSame( 10, $rows[ $this->ids['partner'] ]['spark'][29] );
@@ -222,7 +222,7 @@ class Test_Stats_Page extends WP_UnitTestCase {
 		$this->assertCount( 1, $read );
 		$this->assertStringContainsString( 'redirect_id IN (' . $this->ids['old'] . ')', $read[0] );
 		$request->set_query_params( array( 'kind' => 'short' ) );
-		update_option( 'fair_redirect_settings', array( 'stats' => false ) );
+		update_option( 'wpfair_redirect_settings', array( 'stats' => false ) );
 		$rows = array_column( rest_do_request( $request )->get_data(), null, 'id' );
 		$this->assertSame( array(), $rows[ $this->ids['partner'] ]['spark'], 'Statistics off: no chart.' );
 	}
@@ -263,7 +263,7 @@ class Test_Stats_Page extends WP_UnitTestCase {
 
 	public function test_every_used_link_counts_also_beyond_500(): void {
 		global $wpdb;
-		$tables = fair_redirect_tables();
+		$tables = wpfair_redirect_tables();
 		$today  = gmdate( 'Y-m-d' );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's tables, many rows at once.
 		for ( $i = 0; $i < 505; $i++ ) {

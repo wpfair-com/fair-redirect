@@ -222,16 +222,16 @@ export function PluginPage( {
 						onOpenChange={ ( next ) =>
 							! next && setPending( null )
 						}
-						title={ __( 'Discard changes?', 'fair-redirect' ) }
+						title={ __( 'Discard changes?', 'wpfair-redirect' ) }
 						description={ __(
 							'Your changes are not saved and will be lost.',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
 						confirmLabel={ __(
 							'Discard changes',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
-						cancelLabel={ __( 'Keep editing', 'fair-redirect' ) }
+						cancelLabel={ __( 'Keep editing', 'wpfair-redirect' ) }
 						irreversible
 						onConfirm={ () => {
 							if ( pending ) {
@@ -276,15 +276,15 @@ export function SaveBar( {
 					'%d unsaved change',
 					'%d unsaved changes',
 					changes,
-					'fair-redirect'
+					'wpfair-redirect'
 				),
 				changes
 			)
-		: __( 'No unsaved changes.', 'fair-redirect' );
+		: __( 'No unsaved changes.', 'wpfair-redirect' );
 	if ( invalid ) {
 		text = sprintf(
 			/* translators: %s: label of the setting with an error, such as "Items per page" */
-			__( 'Fix “%s” to save your changes.', 'fair-redirect' ),
+			__( 'Fix “%s” to save your changes.', 'wpfair-redirect' ),
 			invalid
 		);
 	}
@@ -312,17 +312,17 @@ export function SaveBar( {
 					disabled={ ! changes || saving }
 					onClick={ onDiscard }
 				>
-					{ __( 'Discard changes', 'fair-redirect' ) }
+					{ __( 'Discard changes', 'wpfair-redirect' ) }
 				</Button>
 				<Button
 					disabled={
 						! changes || saveDisabled || !! invalid || saving
 					}
 					loading={ saving }
-					loadingAnnouncement={ __( 'Saving…', 'fair-redirect' ) }
+					loadingAnnouncement={ __( 'Saving…', 'wpfair-redirect' ) }
 					onClick={ onSave }
 				>
-					{ __( 'Save changes', 'fair-redirect' ) }
+					{ __( 'Save changes', 'wpfair-redirect' ) }
 				</Button>
 			</Stack>
 		</Stack>
@@ -747,7 +747,7 @@ function SettingsNav() {
 		<nav
 			ref={ ref }
 			className="fair-settings-nav"
-			aria-label={ __( 'Sections', 'fair-redirect' ) }
+			aria-label={ __( 'Sections', 'wpfair-redirect' ) }
 		>
 			<ul>
 				{ groups.map( ( group ) => (
@@ -805,7 +805,7 @@ export function SettingRow( {
 					</Text>
 					{ locked && (
 						<Badge intent="draft">
-							{ __( 'Locked', 'fair-redirect' ) }
+							{ __( 'Locked', 'wpfair-redirect' ) }
 						</Badge>
 					) }
 				</Stack>
@@ -892,12 +892,12 @@ export function CopyField( {
 	const copy = async () => {
 		try {
 			await navigator.clipboard.writeText( value );
-			setResult( __( 'Copied.', 'fair-redirect' ) );
+			setResult( __( 'Copied.', 'wpfair-redirect' ) );
 		} catch {
 			setResult(
 				__(
 					'Copying is not possible here. Select the text and copy it.',
-					'fair-redirect'
+					'wpfair-redirect'
 				)
 			);
 		}
@@ -932,7 +932,7 @@ export function CopyField( {
 					{ status }
 					<Button variant="outline" onClick={ copy }>
 						<Icon icon={ copySmall } />
-						{ __( 'Copy text', 'fair-redirect' ) }
+						{ __( 'Copy text', 'wpfair-redirect' ) }
 					</Button>
 				</Stack>
 			</Stack>
@@ -953,7 +953,7 @@ export function CopyField( {
 					icon={ copySmall }
 					label={ sprintf(
 						/* translators: %s: field label */
-						__( 'Copy %s', 'fair-redirect' ),
+						__( 'Copy %s', 'wpfair-redirect' ),
 						label
 					) }
 					variant="outline"

@@ -3,12 +3,12 @@
  * Import from Redirection (#18): tables `redirection_items` and `redirection_groups`, 404 log in
  * `redirection_404`. See docs/IMPORT-SOURCES.md, section Redirection.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
+use Wpfair\Redirect\Import\Source;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -140,16 +140,16 @@ class Redirection extends Source {
 		switch ( $row['action_type'] ) {
 			case 'url':
 				if ( ! in_array( $code, array( 301, 302, 303, 307, 308 ), true ) ) {
-					return $this->skip( $source, __( 'Status code 304 is not supported. Create the redirect with another code.', 'fair-redirect' ) );
+					return $this->skip( $source, __( 'Status code 304 is not supported. Create the redirect with another code.', 'wpfair-redirect' ) );
 				}
 				break;
 			case 'error':
 				if ( ! in_array( $code, array( 410, 451 ), true ) ) {
-					return $this->skip( $source, __( 'Only the errors 410 and 451 can be imported; the page shows its normal 404 error without a redirect.', 'fair-redirect' ) );
+					return $this->skip( $source, __( 'Only the errors 410 and 451 can be imported; the page shows its normal 404 error without a redirect.', 'wpfair-redirect' ) );
 				}
 				return array( 'status_code' => $code ) + $base;
 			default:
-				return $this->skip( $source, __( 'The actions "pass-through", "random post" and "do nothing" have no equivalent and are not imported.', 'fair-redirect' ) );
+				return $this->skip( $source, __( 'The actions "pass-through", "random post" and "do nothing" have no equivalent and are not imported.', 'wpfair-redirect' ) );
 		}
 
 		$base['status_code'] = $code;
@@ -173,7 +173,7 @@ class Redirection extends Source {
 	private function conditional( array $row, array $base, string $source ): array {
 		$data = $this->unserialize_plain( $row['action_data'] );
 		if ( ! is_array( $data ) ) {
-			return $this->skip( $source, __( 'The condition data of this redirect could not be read.', 'fair-redirect' ) );
+			return $this->skip( $source, __( 'The condition data of this redirect could not be read.', 'wpfair-redirect' ) );
 		}
 		$pair    = static function ( array $condition, string $from, string $notfrom ) use ( $base ): array {
 			$many = array();
@@ -207,7 +207,7 @@ class Redirection extends Source {
 						$source,
 						sprintf(
 							/* translators: %s: user role */
-							__( 'The user role %s of this rule does not exist on this site. Create the redirect by hand with a role that exists.', 'fair-redirect' ),
+							__( 'The user role %s of this rule does not exist on this site. Create the redirect by hand with a role that exists.', 'wpfair-redirect' ),
 							(string) ( $data['role'] ?? '' )
 						)
 					);
@@ -267,7 +267,7 @@ class Redirection extends Source {
 					),
 				) + $base;
 		}
-		return $this->skip( $source, __( 'This condition (header, server, IP, custom filter, or a regular expression in a condition) has no equivalent and is not imported.', 'fair-redirect' ) );
+		return $this->skip( $source, __( 'This condition (header, server, IP, custom filter, or a regular expression in a condition) has no equivalent and is not imported.', 'wpfair-redirect' ) );
 	}
 
 	/**

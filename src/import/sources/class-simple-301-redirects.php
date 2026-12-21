@@ -3,12 +3,12 @@
  * Import from Simple 301 Redirects (#24): option `301_redirects` (source => target), wildcards only when
  * the option `301_redirects_wildcard` is 'true'. See docs/IMPORT-SOURCES.md, section Simple 301 Redirects.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
+use Wpfair\Redirect\Import\Source;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -60,7 +60,7 @@ class Simple_301_Redirects extends Source {
 			);
 			if ( str_contains( $from, '*' ) ) {
 				if ( ! $wildcards ) {
-					$items[] = $this->skip( $from, __( 'Wildcards were turned off in Simple 301 Redirects, so this rule never matched.', 'fair-redirect' ) );
+					$items[] = $this->skip( $from, __( 'Wildcards were turned off in Simple 301 Redirects, so this rule never matched.', 'wpfair-redirect' ) );
 					continue;
 				}
 				$item['match_type'] = 'wildcard';

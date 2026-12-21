@@ -1,5 +1,5 @@
 /**
- * The Fair Redirect admin page (#3): Overview, Redirects, 404 errors, Broken links, Short links, Tools,
+ * The wpfair Redirect admin page (#3): Overview, Redirects, 404 errors, Broken links, Short links, Tools,
  * Settings. One tab per main function, ordered by how much people search for it (design.md). The Settings
  * tab is shown to users who may change the settings (manage_options).
  */
@@ -41,7 +41,7 @@ function Main() {
 	const tabs: PluginTab[] = [
 		{
 			id: 'overview',
-			label: __( 'Overview', 'fair-redirect' ),
+			label: __( 'Overview', 'wpfair-redirect' ),
 			content: (
 				<Overview
 					refresh={ refresh }
@@ -54,7 +54,7 @@ function Main() {
 		},
 		{
 			id: 'redirects',
-			label: __( 'Redirects', 'fair-redirect' ),
+			label: __( 'Redirects', 'wpfair-redirect' ),
 			content: (
 				<RedirectList
 					kind="redirect"
@@ -66,7 +66,7 @@ function Main() {
 		},
 		{
 			id: 'errors',
-			label: __( '404 errors', 'fair-redirect' ),
+			label: __( '404 errors', 'wpfair-redirect' ),
 			content: (
 				<ErrorList
 					logging={ form.saved.log_404 }
@@ -77,7 +77,7 @@ function Main() {
 		},
 		{
 			id: 'broken-links',
-			label: __( 'Broken links', 'fair-redirect' ),
+			label: __( 'Broken links', 'wpfair-redirect' ),
 			content: (
 				<BrokenLinks
 					// Until the settings are known, and for users who may not open them, no "scan is off" notice.
@@ -94,7 +94,7 @@ function Main() {
 		},
 		{
 			id: 'links',
-			label: __( 'Short links', 'fair-redirect' ),
+			label: __( 'Short links', 'wpfair-redirect' ),
 			content: (
 				<RedirectList
 					kind="short"
@@ -107,12 +107,12 @@ function Main() {
 		// Clicks and hits in a range of days (#141); short links and redirects switch inside the tab.
 		{
 			id: 'statistics',
-			label: __( 'Statistics', 'fair-redirect' ),
+			label: __( 'Statistics', 'wpfair-redirect' ),
 			content: <Statistics />,
 		},
 		{
 			id: 'tools',
-			label: __( 'Tools', 'fair-redirect' ),
+			label: __( 'Tools', 'wpfair-redirect' ),
 			content: (
 				<Tools
 					trace={ trace }
@@ -126,7 +126,7 @@ function Main() {
 	if ( canSettings ) {
 		tabs.push( {
 			id: 'settings',
-			label: __( 'Settings', 'fair-redirect' ),
+			label: __( 'Settings', 'wpfair-redirect' ),
 			content: (
 				<SettingsTab
 					form={ form }
@@ -152,20 +152,20 @@ function Main() {
 
 	return (
 		<PluginPage
-			title={ __( 'Fair Redirect', 'fair-redirect' ) }
+			title={ __( 'wpfair Redirect', 'wpfair-redirect' ) }
 			subTitle={ __(
 				'Redirects old URLs to new ones, shows 404 errors and broken links, and shortens links.',
-				'fair-redirect'
+				'wpfair-redirect'
 			) }
 			// shortcut: placeholder URLs; set the real ones once wpfair.com docs and the WordPress.org listing exist.
 			links={ [
 				{
-					label: __( 'Documentation', 'fair-redirect' ),
-					href: 'https://wpfair.com/docs/fair-redirect/',
+					label: __( 'Documentation', 'wpfair-redirect' ),
+					href: 'https://wpfair.com/docs/wpfair-redirect/',
 				},
 				{
-					label: __( 'Support', 'fair-redirect' ),
-					href: 'https://wordpress.org/support/plugin/fair-redirect/',
+					label: __( 'Support', 'wpfair-redirect' ),
+					href: 'https://wordpress.org/support/plugin/wpfair-redirect/',
 				},
 			] }
 			// A running trace changes behaviour (every redirect is recorded), so it stays visible (design.md).
@@ -174,7 +174,10 @@ function Main() {
 					<Badge intent="medium">
 						{ sprintf(
 							/* translators: %d: minutes left */
-							__( 'Tracing redirects, %d min', 'fair-redirect' ),
+							__(
+								'Tracing redirects, %d min',
+								'wpfair-redirect'
+							),
 							minutesLeft( trace.data )
 						) }
 					</Badge>

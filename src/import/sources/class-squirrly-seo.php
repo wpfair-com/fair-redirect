@@ -4,12 +4,12 @@
  * (keys `redirect`, `redirect_type`, `doseo`) and the object in `post`. See docs/IMPORT-SOURCES.md,
  * section squirrly-seo.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
+use Wpfair\Redirect\Import\Source;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -43,7 +43,7 @@ class Squirrly_Seo extends Source {
 	 * What users should know.
 	 */
 	public function notes(): string {
-		return __( 'Each redirect starts at the current address of its post or term. Redirects of unpublished posts, and of pages whose SEO settings are turned off in Squirrly SEO, are imported turned off.', 'fair-redirect' );
+		return __( 'Each redirect starts at the current address of its post or term. Redirects of unpublished posts, and of pages whose SEO settings are turned off in Squirrly SEO, are imported turned off.', 'wpfair-redirect' );
 	}
 
 	/**
@@ -88,13 +88,13 @@ class Squirrly_Seo extends Source {
 		$url = $this->text( $row['URL'] ?? '' );
 		$seo = $this->unserialize_plain( $row['seo'] );
 		if ( ! is_array( $seo ) ) {
-			return $this->skip( $url, __( 'The SEO settings of this page could not be read.', 'fair-redirect' ) );
+			return $this->skip( $url, __( 'The SEO settings of this page could not be read.', 'wpfair-redirect' ) );
 		}
 		$target = (string) ( $seo['redirect'] ?? '' );
 		$code   = (int) ( $seo['redirect_type'] ?? 0 );
 		$code   = $code ? $code : 301;
 		if ( ! in_array( $code, array( 301, 302, 307 ), true ) ) {
-			return $this->skip( $url, __( 'Squirrly SEO only sends the status codes 301, 302 and 307, so this redirect never ran.', 'fair-redirect' ) );
+			return $this->skip( $url, __( 'Squirrly SEO only sends the status codes 301, 302 and 307, so this redirect never ran.', 'wpfair-redirect' ) );
 		}
 		$object = $this->unserialize_plain( $row['post'] ?? '' );
 		$object = is_array( $object ) ? $object : array();

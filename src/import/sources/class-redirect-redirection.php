@@ -4,13 +4,13 @@
  * `irrp_redirectionmeta`, 404 log in `irrp_redirection_logs`. See docs/IMPORT-SOURCES.md, section
  * redirect-redirection.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Import\Source;
+use Wpfair\Redirect\Redirect_Store;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -90,14 +90,14 @@ class Redirect_Redirection extends Source {
 	public function map( array $row, array $meta ): array {
 		$from = $this->text( $row['from'] ?? '' );
 		if ( 'redirection' !== ( $row['type'] ?? 'redirection' ) ) {
-			return $this->skip( $from, __( 'Rules (contains, starts with, regular expression, permalink structure, all 404 errors) have no equivalent and are not imported. Create them again as wildcard or regex redirects.', 'fair-redirect' ) );
+			return $this->skip( $from, __( 'Rules (contains, starts with, regular expression, permalink structure, all 404 errors) have no equivalent and are not imported. Create them again as wildcard or regex redirects.', 'wpfair-redirect' ) );
 		}
 		// `match` is the path of `from`, which is a full URL; the query of `from` counts when parameters are compared.
 		$query  = (string) wp_parse_url( $from, PHP_URL_QUERY );
 		$source = $this->text( $row['match'] ?? '' ) . ( '' !== $query ? '?' . $query : '' );
 		$code   = empty( $meta['redirect_code'] ) ? 301 : (int) $meta['redirect_code'];
 		if ( ! in_array( $code, array( 301, 302, 303, 307, 308 ), true ) ) {
-			return $this->skip( $source, __( 'Status code 304 is not a redirect and is not imported. Create the redirect with another code.', 'fair-redirect' ) );
+			return $this->skip( $source, __( 'Status code 304 is not a redirect and is not imported. Create the redirect with another code.', 'wpfair-redirect' ) );
 		}
 		$query_mode = 'exact';
 		if ( ! empty( $meta['ignore_parameters'] ) ) {
@@ -105,7 +105,7 @@ class Redirect_Redirection extends Source {
 		}
 		$conditions = $this->conditions( $meta );
 		if ( null === $conditions ) {
-			return $this->skip( $source, __( 'The conditions of this redirect (IP, server, cookie, an exact referrer or agent, several roles or languages, or "when these are not the case") have no equivalent. Create the redirect by hand with the conditions that fit.', 'fair-redirect' ) );
+			return $this->skip( $source, __( 'The conditions of this redirect (IP, server, cookie, an exact referrer or agent, several roles or languages, or "when these are not the case") have no equivalent. Create the redirect by hand with the conditions that fit.', 'wpfair-redirect' ) );
 		}
 		return array(
 			'source'       => $source,

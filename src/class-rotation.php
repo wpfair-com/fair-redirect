@@ -4,10 +4,10 @@
  * No cookie and no visitor data: every hit is chosen anew. The choice happens in the Redirector, not in
  * the Matcher, so the URL tester and the Check stay deterministic.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect;
+namespace Wpfair\Redirect;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -89,7 +89,7 @@ class Rotation {
 	public static function forget( int $id ): void {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE redirect_id = %d AND slot < %d', fair_redirect_tables()['rotation'], $id, self::TURN ) );
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE redirect_id = %d AND slot < %d', wpfair_redirect_tables()['rotation'], $id, self::TURN ) );
 	}
 
 	/**
@@ -128,7 +128,7 @@ class Rotation {
 	public static function hits( array $row ): array {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, admin only.
-		$counts = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT slot, hits FROM %i WHERE redirect_id = %d AND slot < %d', fair_redirect_tables()['rotation'], (int) $row['id'], self::TURN ), OBJECT_K );
+		$counts = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT slot, hits FROM %i WHERE redirect_id = %d AND slot < %d', wpfair_redirect_tables()['rotation'], (int) $row['id'], self::TURN ), OBJECT_K );
 		$result = array();
 		foreach ( self::targets( $row ) as $slot => $target ) {
 			$result[] = $target + array( 'hits' => isset( $counts[ $slot ] ) ? (int) $counts[ $slot ]->hits : 0 );
@@ -145,7 +145,7 @@ class Rotation {
 	private static function next( int $id ): int {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one atomic write.
-		$wpdb->query( $wpdb->prepare( 'INSERT INTO %i (redirect_id, slot, hits) VALUES (%d, %d, 1) ON DUPLICATE KEY UPDATE hits = LAST_INSERT_ID(hits + 1)', fair_redirect_tables()['rotation'], $id, self::TURN ) );
+		$wpdb->query( $wpdb->prepare( 'INSERT INTO %i (redirect_id, slot, hits) VALUES (%d, %d, 1) ON DUPLICATE KEY UPDATE hits = LAST_INSERT_ID(hits + 1)', wpfair_redirect_tables()['rotation'], $id, self::TURN ) );
 		// A new row sets no LAST_INSERT_ID(); it is the first hit.
 		return max( 1, (int) $wpdb->insert_id );
 	}
@@ -159,6 +159,6 @@ class Rotation {
 	public static function count( int $id, int $slot ): void {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table, one write per hit.
-		$wpdb->query( $wpdb->prepare( 'INSERT INTO %i (redirect_id, slot, hits) VALUES (%d, %d, 1) ON DUPLICATE KEY UPDATE hits = hits + 1', fair_redirect_tables()['rotation'], $id, $slot ) );
+		$wpdb->query( $wpdb->prepare( 'INSERT INTO %i (redirect_id, slot, hits) VALUES (%d, %d, 1) ON DUPLICATE KEY UPDATE hits = hits + 1', wpfair_redirect_tables()['rotation'], $id, $slot ) );
 	}
 }

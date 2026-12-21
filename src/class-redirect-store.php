@@ -3,10 +3,10 @@
  * All SQL of the redirects table. REST, WP-CLI, the importers and the front end go through this class,
  * so validation and the pattern cache are the same everywhere.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect;
+namespace Wpfair\Redirect;
 
 use WP_Error;
 
@@ -28,7 +28,7 @@ class Redirect_Store {
 	const KINDS       = array( 'redirect', 'short' );
 
 	/** Option with the compiled pattern redirects and the number of exact ones; autoloaded. */
-	const CACHE = 'fair_redirect_patterns';
+	const CACHE = 'wpfair_redirect_patterns';
 
 	/** Shape of the cache; a cache of another version is rebuilt. */
 	const CACHE_VERSION = 3;
@@ -42,7 +42,7 @@ class Redirect_Store {
 	/**
 	 * Option with the time of the last deferred write activity (#220); autoloaded, always there (migration 13).
 	 */
-	const STALE = 'fair_redirect_stale';
+	const STALE = 'wpfair_redirect_stale';
 
 	/**
 	 * Seconds a deferred run's mark stays active (#220). A run that still writes renews it every half of
@@ -85,7 +85,7 @@ class Redirect_Store {
 	 * Name of the table.
 	 */
 	public static function table(): string {
-		return fair_redirect_tables()['redirects'];
+		return wpfair_redirect_tables()['redirects'];
 	}
 
 	/**
@@ -94,7 +94,7 @@ class Redirect_Store {
 	 * @return array<string,mixed>
 	 */
 	public static function defaults(): array {
-		$settings = fair_redirect_get_settings();
+		$settings = wpfair_redirect_get_settings();
 		return array(
 			'source'       => '',
 			'match_type'   => 'exact',
@@ -169,7 +169,7 @@ class Redirect_Store {
 			// A short link is always exact. A name lives below the prefix ("partner" becomes /go/partner); a
 			// path stays where it is, so imported short links keep their URLs.
 			if ( '' !== $source && ! str_starts_with( $source, '/' ) && ! preg_match( '#^https?://#i', $source ) ) {
-				$source = '/' . fair_redirect_get_settings()['short_prefix'] . '/' . trim( (string) preg_replace( '/\s+/', '-', $source ), '/' );
+				$source = '/' . wpfair_redirect_get_settings()['short_prefix'] . '/' . trim( (string) preg_replace( '/\s+/', '-', $source ), '/' );
 			}
 			$row['match_type'] = 'exact';
 		}
@@ -278,7 +278,7 @@ class Redirect_Store {
 		// Anywhere, also in the query or fragment: esc_url_raw() would hide it by encoding it.
 		if ( preg_match( '/\s/u', $target ) ) {
 			return array(
-				'message'    => __( 'The target contains a space, which a URL never has. Use a hyphen, or %20 where the address really has a space.', 'fair-redirect' ),
+				'message'    => __( 'The target contains a space, which a URL never has. Use a hyphen, or %20 where the address really has a space.', 'wpfair-redirect' ),
 				'suggestion' => '',
 			);
 		}
@@ -293,7 +293,7 @@ class Redirect_Store {
 			// javascript:1+alert(1) is a scheme.
 			if ( ! preg_match( '#^\d+(?:[/?\#]|$)#', $parts[2] ) || ! self::looks_like_host( $parts[1] ) ) {
 				return array(
-					'message'    => __( 'Fair Redirect can only send visitors to web addresses. Enter a URL that starts with https://, or a path like /new-page.', 'fair-redirect' ),
+					'message'    => __( 'wpfair Redirect can only send visitors to web addresses. Enter a URL that starts with https://, or a path like /new-page.', 'wpfair-redirect' ),
 					'suggestion' => '',
 				);
 			}
@@ -303,7 +303,7 @@ class Redirect_Store {
 			return array(
 				'message'    => sprintf(
 					/* translators: %s: the target with https:// in front, such as https://example.com/page */
-					__( 'This looks like the address of a site. Did you mean %s? Enter it with https:// in front, or a path of this site that starts with /.', 'fair-redirect' ),
+					__( 'This looks like the address of a site. Did you mean %s? Enter it with https:// in front, or a path of this site that starts with /.', 'wpfair-redirect' ),
 					$suggestion
 				),
 				'suggestion' => $suggestion,
@@ -368,34 +368,34 @@ class Redirect_Store {
 	 */
 	public static function validate( array $row, int $exclude_id = 0 ) {
 		if ( '' === $row['source'] || ( '/' === $row['source'] && 'exact' !== $row['match_type'] ) ) {
-			return self::error( 'fair_redirect_source_missing', __( 'The source is missing. Enter the path that should redirect, for example /old-page.', 'fair-redirect' ) );
+			return self::error( 'wpfair_redirect_source_missing', __( 'The source is missing. Enter the path that should redirect, for example /old-page.', 'wpfair-redirect' ) );
 		}
 		$root = self::protected_root( $row );
 		if ( '' !== $root ) {
 			return self::error(
-				'fair_redirect_source_protected',
+				'wpfair_redirect_source_protected',
 				sprintf(
 					/* translators: %s: a path WordPress uses itself, such as /wp-content */
-					__( 'WordPress uses %s itself, so Fair Redirect cannot redirect it. Choose another source.', 'fair-redirect' ),
+					__( 'WordPress uses %s itself, so wpfair Redirect cannot redirect it. Choose another source.', 'wpfair-redirect' ),
 					$root
 				)
 			);
 		}
 		if ( preg_match( '/[\x00-\x1F\x7F]/', $row['source'] . $row['target'] ) ) {
-			return self::error( 'fair_redirect_control', __( 'The source or the target contains a line break or another control character. Remove it; a URL never contains one.', 'fair-redirect' ) );
+			return self::error( 'wpfair_redirect_control', __( 'The source or the target contains a line break or another control character. Remove it; a URL never contains one.', 'wpfair-redirect' ) );
 		}
 		if ( 'regex' === $row['match_type'] && ! self::regex_valid( $row['source'], $row['ignore_case'] ) ) {
-			return self::error( 'fair_redirect_regex_invalid', __( 'The regular expression is not valid. Check brackets and special characters, or use the match type Exact.', 'fair-redirect' ) );
+			return self::error( 'wpfair_redirect_regex_invalid', __( 'The regular expression is not valid. Check brackets and special characters, or use the match type Exact.', 'wpfair-redirect' ) );
 		}
 		if ( 'exact' !== $row['match_type'] && ! empty( $row['probe'] ) && ! self::pattern_fast( Matcher::compile( $row )['regex'] ) ) {
-			return self::error( 'fair_redirect_pattern_slow', __( 'This pattern needs too many steps to test a long URL, so it would slow down the site. Make it simpler: use fewer * or avoid a repeat inside a repeat, such as (a+)+.', 'fair-redirect' ) );
+			return self::error( 'wpfair_redirect_pattern_slow', __( 'This pattern needs too many steps to test a long URL, so it would slow down the site. Make it simpler: use fewer * or avoid a repeat inside a repeat, such as (a+)+.', 'wpfair-redirect' ) );
 		}
 		if ( ! in_array( $row['status_code'], self::CODES, true ) ) {
-			return self::error( 'fair_redirect_code_invalid', __( 'This status code is not supported. Choose 301, 302, 303, 307, 308, 410 or 451.', 'fair-redirect' ) );
+			return self::error( 'wpfair_redirect_code_invalid', __( 'This status code is not supported. Choose 301, 302, 303, 307, 308, 410 or 451.', 'wpfair-redirect' ) );
 		}
 		if ( ! empty( $row['bad_target'] ) ) {
 			return new WP_Error(
-				'fair_redirect_target_invalid',
+				'wpfair_redirect_target_invalid',
 				$row['bad_target']['message'],
 				array(
 					'status'     => 400,
@@ -407,68 +407,68 @@ class Redirect_Store {
 			);
 		}
 		if ( 'url' === $row['target_type'] && '' === $row['target'] ) {
-			return self::error( 'fair_redirect_target_missing', __( 'The target is missing. Enter a URL or a path like /new-page.', 'fair-redirect' ) );
+			return self::error( 'wpfair_redirect_target_missing', __( 'The target is missing. Enter a URL or a path like /new-page.', 'wpfair-redirect' ) );
 		}
 		// "Post or page" chosen, nothing picked in the list (#181): "does not exist" would point the wrong way.
 		if ( 'post' === $row['target_type'] && ! $row['target_id'] ) {
-			return self::error( 'fair_redirect_target_missing', __( 'No post or page is chosen. Search for one and pick it in the list, or enter a URL.', 'fair-redirect' ) );
+			return self::error( 'wpfair_redirect_target_missing', __( 'No post or page is chosen. Search for one and pick it in the list, or enter a URL.', 'wpfair-redirect' ) );
 		}
 		if ( 'post' === $row['target_type'] && ( ! get_post( $row['target_id'] ) || ( is_user_logged_in() && ! current_user_can( 'read_post', $row['target_id'] ) ) ) ) {
-			return self::error( 'fair_redirect_target_missing', __( 'The target post does not exist. Choose another post or enter a URL.', 'fair-redirect' ) );
+			return self::error( 'wpfair_redirect_target_missing', __( 'The target post does not exist. Choose another post or enter a URL.', 'wpfair-redirect' ) );
 		}
 		if ( 'term' === $row['target_type'] && ! get_term( $row['target_id'] ) ) {
-			return self::error( 'fair_redirect_target_missing', __( 'The target term does not exist. Choose another one or enter a URL.', 'fair-redirect' ) );
+			return self::error( 'wpfair_redirect_target_missing', __( 'The target term does not exist. Choose another one or enter a URL.', 'wpfair-redirect' ) );
 		}
 		if ( 'exact' === $row['match_type'] && 'url' === $row['target_type'] && ! $row['conditions'] && self::is_self( $row ) ) {
-			return self::error( 'fair_redirect_loop', __( 'The source and the target are the same URL, which would loop. Enter a different target.', 'fair-redirect' ) );
+			return self::error( 'wpfair_redirect_loop', __( 'The source and the target are the same URL, which would loop. Enter a different target.', 'wpfair-redirect' ) );
 		}
 		if ( 'short' === $row['kind'] && ! preg_match( '~^/[^\s?#]+$~u', $row['source'] ) ) {
-			return self::error( 'fair_redirect_short_name', __( 'A short link name cannot contain spaces, ? or #. Use letters, digits and hyphens.', 'fair-redirect' ) );
+			return self::error( 'wpfair_redirect_short_name', __( 'A short link name cannot contain spaces, ? or #. Use letters, digits and hyphens.', 'wpfair-redirect' ) );
 		}
 		if ( 'short' === $row['kind'] && self::taken( $row['source'] ) ) {
-			return self::error( 'fair_redirect_short_taken', __( 'A page of the site already uses this URL. Choose another name for the short link.', 'fair-redirect' ), 409 );
+			return self::error( 'wpfair_redirect_short_taken', __( 'A page of the site already uses this URL. Choose another name for the short link.', 'wpfair-redirect' ), 409 );
 		}
 		if ( ! empty( $row['dropped'] ) ) {
-			return self::error( 'fair_redirect_conditions', __( 'A condition is unknown or its value is not valid, and leaving it out would make the redirect apply more widely. Fix or remove the condition.', 'fair-redirect' ) );
+			return self::error( 'wpfair_redirect_conditions', __( 'A condition is unknown or its value is not valid, and leaving it out would make the redirect apply more widely. Fix or remove the condition.', 'wpfair-redirect' ) );
 		}
 		if ( count( $row['conditions'] ) > Conditions::MAX ) {
 			return self::error(
-				'fair_redirect_conditions',
+				'wpfair_redirect_conditions',
 				sprintf(
 					/* translators: %d: maximum number of conditions */
-					__( 'A redirect can have at most %d conditions. Remove some, or split the redirect.', 'fair-redirect' ),
+					__( 'A redirect can have at most %d conditions. Remove some, or split the redirect.', 'wpfair-redirect' ),
 					Conditions::MAX
 				)
 			);
 		}
 		if ( $row['starts_at'] && $row['ends_at'] && $row['starts_at'] >= $row['ends_at'] ) {
-			return self::error( 'fair_redirect_dates', __( 'The end date is before the start date. Change one of them.', 'fair-redirect' ) );
+			return self::error( 'wpfair_redirect_dates', __( 'The end date is before the start date. Change one of them.', 'wpfair-redirect' ) );
 		}
 		if ( ! empty( $row['unreadable'] ) ) {
-			return self::error( 'fair_redirect_rotation', __( 'The further targets of this short link cannot be read. Check the rotation column of the file.', 'fair-redirect' ) );
+			return self::error( 'wpfair_redirect_rotation', __( 'The further targets of this short link cannot be read. Check the rotation column of the file.', 'wpfair-redirect' ) );
 		}
 		if ( $row['rotation'] && ( 'short' !== $row['kind'] || 'url' !== $row['target_type'] || '' === $row['target'] ) ) {
-			return self::error( 'fair_redirect_rotation', __( 'Only short links with a target URL can rotate between targets.', 'fair-redirect' ) );
+			return self::error( 'wpfair_redirect_rotation', __( 'Only short links with a target URL can rotate between targets.', 'wpfair-redirect' ) );
 		}
 		if ( $row['rotation'] && in_array( '', array_column( $row['rotation']['targets'], 'url' ), true ) ) {
-			return self::error( 'fair_redirect_rotation', __( 'A further target has no URL. Enter a URL that starts with https://, or remove the target.', 'fair-redirect' ) );
+			return self::error( 'wpfair_redirect_rotation', __( 'A further target has no URL. Enter a URL that starts with https://, or remove the target.', 'wpfair-redirect' ) );
 		}
 		foreach ( $row['rotation']['targets'] ?? array() as $target ) {
 			if ( self::is_self( array( 'target' => $target['url'] ) + $row ) ) {
-				return self::error( 'fair_redirect_loop', __( 'A further target is the short link itself, which would loop. Enter a different URL.', 'fair-redirect' ) );
+				return self::error( 'wpfair_redirect_loop', __( 'A further target is the short link itself, which would loop. Enter a different URL.', 'wpfair-redirect' ) );
 			}
 		}
 		if ( '' !== $row['fallback'] && ! $row['ends_at'] && ! $row['max_hits'] ) {
-			return self::error( 'fair_redirect_fallback', __( 'A URL for after the end needs an end: an end date or a number of hits. Add one, or remove the URL.', 'fair-redirect' ) );
+			return self::error( 'wpfair_redirect_fallback', __( 'A URL for after the end needs an end: an end date or a number of hits. Add one, or remove the URL.', 'wpfair-redirect' ) );
 		}
 		$existing = self::find_duplicate( $row, $exclude_id );
 		if ( $existing ) {
 			// The ID goes along, so the quick-add row offers to edit that one (#181).
 			return new WP_Error(
-				'fair_redirect_duplicate',
+				'wpfair_redirect_duplicate',
 				sprintf(
 					/* translators: %d: ID of the existing redirect */
-					__( 'A redirect for this source already exists (ID %d). Edit that one or change the source.', 'fair-redirect' ),
+					__( 'A redirect for this source already exists (ID %d). Edit that one or change the source.', 'wpfair-redirect' ),
 					$existing
 				),
 				array(
@@ -558,7 +558,7 @@ class Redirect_Store {
 		 *
 		 * @param string[] $types Post types.
 		 */
-		$links = (array) apply_filters( 'fair_redirect_link_post_types', array( 'thirstylink', 'pretty-link' ) );
+		$links = (array) apply_filters( 'wpfair_redirect_link_post_types', array( 'thirstylink', 'pretty-link' ) );
 		return $post && ! in_array( get_post_type( $post ), $links, true );
 	}
 
@@ -629,7 +629,7 @@ class Redirect_Store {
 		global $wpdb;
 		$base = self::defaults();
 		if ( 'short' === ( $data['kind'] ?? '' ) ) {
-			$settings            = fair_redirect_get_settings();
+			$settings            = wpfair_redirect_get_settings();
 			$base['status_code'] = $settings['short_code'];
 			$base['nofollow']    = $settings['short_nofollow'];
 		}
@@ -650,7 +650,7 @@ class Redirect_Store {
 			)
 		);
 		if ( ! $ok ) {
-			return self::error( 'fair_redirect_db', __( 'The redirect was not saved. Try again; if it fails again, check the database connection.', 'fair-redirect' ), 500 );
+			return self::error( 'wpfair_redirect_db', __( 'The redirect was not saved. Try again; if it fails again, check the database connection.', 'wpfair-redirect' ), 500 );
 		}
 		$id = (int) $wpdb->insert_id;
 		self::changed();
@@ -661,7 +661,7 @@ class Redirect_Store {
 			 * @param int                 $id  Redirect ID.
 			 * @param array<string,mixed> $row Redirect.
 			 */
-			do_action( 'fair_redirect_created', $id, $row + array( 'id' => $id ) );
+			do_action( 'wpfair_redirect_created', $id, $row + array( 'id' => $id ) );
 		}
 		return $id;
 	}
@@ -677,7 +677,7 @@ class Redirect_Store {
 		global $wpdb;
 		$current = self::get( $id );
 		if ( ! $current ) {
-			return self::error( 'fair_redirect_not_found', __( 'This redirect does not exist. It may have been deleted already.', 'fair-redirect' ), 404 );
+			return self::error( 'wpfair_redirect_not_found', __( 'This redirect does not exist. It may have been deleted already.', 'wpfair-redirect' ), 404 );
 		}
 		$row   = self::prepare( $data, array_intersect_key( $current, self::defaults() ) );
 		$valid = self::validate( $row, $id );
@@ -698,7 +698,7 @@ class Redirect_Store {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
 		$ok = $wpdb->update( self::table(), $columns, array( 'id' => $id ) );
 		if ( false === $ok ) {
-			return self::error( 'fair_redirect_db', __( 'The redirect was not saved. Try again; if it fails again, check the database connection.', 'fair-redirect' ), 500 );
+			return self::error( 'wpfair_redirect_db', __( 'The redirect was not saved. Try again; if it fails again, check the database connection.', 'wpfair-redirect' ), 500 );
 		}
 		self::changed();
 		return true;
@@ -740,7 +740,7 @@ class Redirect_Store {
 			return 0;
 		}
 		$in     = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-		$tables = fair_redirect_tables();
+		$tables = wpfair_redirect_tables();
 		self::mark_writes();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own tables; the IN list is one %d per ID.
 		$count = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE id IN ($in)", array_merge( array( $tables['redirects'] ), $ids ) ) );
@@ -1061,7 +1061,7 @@ class Redirect_Store {
 			self::$dirty = false;
 			self::rebuild();
 			/** This action is documented in src/class-redirect-store.php */
-			do_action( 'fair_redirect_redirects_changed' );
+			do_action( 'wpfair_redirect_redirects_changed' );
 		}
 	}
 
@@ -1122,7 +1122,7 @@ class Redirect_Store {
 		/**
 		 * Redirects changed: a page cache can purge here.
 		 */
-		do_action( 'fair_redirect_redirects_changed' );
+		do_action( 'wpfair_redirect_redirects_changed' );
 	}
 
 	/**

@@ -4,12 +4,12 @@
  * `betterlinks_terms_relationships`, settings in the JSON option `betterlinks_links`. See
  * docs/IMPORT-SOURCES.md, section betterlinks.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
+use Wpfair\Redirect\Import\Source;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -43,7 +43,7 @@ class Betterlinks extends Source {
 	 * What is not imported.
 	 */
 	public function notes(): string {
-		return __( 'Click logs are not imported; the counters of the imported links start at 0.', 'fair-redirect' );
+		return __( 'Click logs are not imported; the counters of the imported links start at 0.', 'wpfair-redirect' );
 	}
 
 	/**
@@ -118,7 +118,7 @@ class Betterlinks extends Source {
 		// A wildcard link `docs/*` matches every path below `docs/`; `/*` in the target takes the rest.
 		if ( ! empty( $row['wildcards'] ) && str_contains( $short, '/*' ) ) {
 			if ( empty( $settings['wildcards'] ) ) {
-				return $this->skip( $source, __( 'Wildcards were turned off in BetterLinks, so this link never matched. It is not imported.', 'fair-redirect' ) );
+				return $this->skip( $source, __( 'Wildcards were turned off in BetterLinks, so this link never matched. It is not imported.', 'wpfair-redirect' ) );
 			}
 			$item['kind']       = 'redirect';
 			$item['match_type'] = 'wildcard';

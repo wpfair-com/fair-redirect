@@ -1,14 +1,14 @@
 <?php
 /**
- * `fair-redirect/v1/trace`: start, stop and read the redirect trace, and clear its log. Only for
+ * `wpfair-redirect/v1/trace`: start, stop and read the redirect trace, and clear its log. Only for
  * administrators (manage_options); nothing of the trace is reachable any other way.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Rest;
+namespace Wpfair\Redirect\Rest;
 
-use Fair\Redirect\Trace;
+use Wpfair\Redirect\Trace;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
@@ -30,7 +30,7 @@ class Trace_Controller extends Controller {
 		if ( current_user_can( 'manage_options' ) ) {
 			return true;
 		}
-		return new \WP_Error( 'rest_forbidden', __( 'Only administrators can trace redirects.', 'fair-redirect' ), array( 'status' => rest_authorization_required_code() ) );
+		return new \WP_Error( 'rest_forbidden', __( 'Only administrators can trace redirects.', 'wpfair-redirect' ), array( 'status' => rest_authorization_required_code() ) );
 	}
 
 	/**
@@ -53,7 +53,7 @@ class Trace_Controller extends Controller {
 					'permission_callback' => $permission,
 					'args'                => array(
 						'minutes' => array(
-							'description' => __( 'How long the trace runs.', 'fair-redirect' ),
+							'description' => __( 'How long the trace runs.', 'wpfair-redirect' ),
 							'type'        => 'integer',
 							'enum'        => Trace::DURATIONS,
 							'default'     => 30,

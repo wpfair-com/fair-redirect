@@ -30,9 +30,9 @@ const canRedirect = ( item: ErrorEntry ) =>
 	item.status !== 'fixed' && item.redirectable;
 
 const STATUS = [
-	{ value: 'open', label: __( 'Open', 'fair-redirect' ) },
-	{ value: 'ignored', label: __( 'Ignored', 'fair-redirect' ) },
-	{ value: 'fixed', label: __( 'Fixed', 'fair-redirect' ) },
+	{ value: 'open', label: __( 'Open', 'wpfair-redirect' ) },
+	{ value: 'ignored', label: __( 'Ignored', 'wpfair-redirect' ) },
+	{ value: 'fixed', label: __( 'Fixed', 'wpfair-redirect' ) },
 ];
 
 const VIEW: View = {
@@ -103,7 +103,7 @@ export function ErrorList( {
 					'%d redirect created.',
 					'%d redirects created.',
 					result.changed,
-					'fair-redirect'
+					'wpfair-redirect'
 				),
 				result.changed
 			),
@@ -112,7 +112,7 @@ export function ErrorList( {
 				actions: created.length
 					? [
 							{
-								label: __( 'Undo', 'fair-redirect' ),
+								label: __( 'Undo', 'wpfair-redirect' ),
 								onClick: async () => {
 									try {
 										await api.batch( 'delete', created );
@@ -165,7 +165,7 @@ export function ErrorList( {
 							'%d entry ignored.',
 							'%d entries ignored.',
 							ids.length,
-							'fair-redirect'
+							'wpfair-redirect'
 						),
 						ids.length
 					)
@@ -175,7 +175,7 @@ export function ErrorList( {
 							'%d entry marked as open.',
 							'%d entries marked as open.',
 							ids.length,
-							'fair-redirect'
+							'wpfair-redirect'
 						),
 						ids.length
 					),
@@ -184,7 +184,7 @@ export function ErrorList( {
 				actions: undo.length
 					? [
 							{
-								label: __( 'Undo', 'fair-redirect' ),
+								label: __( 'Undo', 'wpfair-redirect' ),
 								onClick: async () => {
 									const previous =
 										action === 'ignore' ? 'open' : 'ignore';
@@ -213,7 +213,7 @@ export function ErrorList( {
 	const del = useConfirmAction< ErrorEntry >(
 		{
 			id: 'delete',
-			label: __( 'Delete', 'fair-redirect' ),
+			label: __( 'Delete', 'wpfair-redirect' ),
 			icon: trash,
 			isDestructive: true,
 			supportsBulk: true,
@@ -225,7 +225,7 @@ export function ErrorList( {
 					'Delete %d entry?',
 					'Delete %d entries?',
 					selected.length,
-					'fair-redirect'
+					'wpfair-redirect'
 				),
 				selected.length
 			),
@@ -233,13 +233,13 @@ export function ErrorList( {
 				'The entry leaves the log. If the URL fails again, it comes back.',
 				'The entries leave the log. If the URLs fail again, they come back.',
 				selected.length,
-				'fair-redirect'
+				'wpfair-redirect'
 			),
 			confirmLabel: _n(
 				'Delete entry',
 				'Delete entries',
 				selected.length,
-				'fair-redirect'
+				'wpfair-redirect'
 			),
 			irreversible: true,
 			onConfirm: async () => {
@@ -257,7 +257,7 @@ export function ErrorList( {
 							'%d entry deleted.',
 							'%d entries deleted.',
 							ids.length,
-							'fair-redirect'
+							'wpfair-redirect'
 						),
 						ids.length
 					),
@@ -270,7 +270,7 @@ export function ErrorList( {
 	const fields: Field< ErrorEntry >[] = [
 		{
 			id: 'url',
-			label: __( 'URL', 'fair-redirect' ),
+			label: __( 'URL', 'wpfair-redirect' ),
 			type: 'text',
 			enableHiding: false,
 			enableGlobalSearch: true,
@@ -288,27 +288,27 @@ export function ErrorList( {
 		},
 		{
 			id: 'hits',
-			label: __( 'Hits', 'fair-redirect' ),
+			label: __( 'Hits', 'wpfair-redirect' ),
 			type: 'integer',
 			render: ( { item } ) => <>{ formatNumber( item.hits ) }</>,
 		},
 		{
 			id: 'last_seen',
-			label: __( 'Last seen', 'fair-redirect' ),
+			label: __( 'Last seen', 'wpfair-redirect' ),
 			type: 'datetime',
 			getValue: ( { item } ) => new Date( item.last_seen ),
 			render: ( { item } ) => <>{ formatShortDate( item.last_seen ) }</>,
 		},
 		{
 			id: 'first_seen',
-			label: __( 'First seen', 'fair-redirect' ),
+			label: __( 'First seen', 'wpfair-redirect' ),
 			type: 'datetime',
 			getValue: ( { item } ) => new Date( item.first_seen ),
 			render: ( { item } ) => <>{ formatShortDate( item.first_seen ) }</>,
 		},
 		{
 			id: 'referrer',
-			label: __( 'Last referring page', 'fair-redirect' ),
+			label: __( 'Last referring page', 'wpfair-redirect' ),
 			type: 'text',
 			enableGlobalSearch: true,
 			render: ( { item } ) =>
@@ -322,7 +322,7 @@ export function ErrorList( {
 		},
 		{
 			id: 'status',
-			label: __( 'Status', 'fair-redirect' ),
+			label: __( 'Status', 'wpfair-redirect' ),
 			type: 'text',
 			elements: STATUS,
 			filterBy: { operators: [ 'isAny' ] },
@@ -345,7 +345,7 @@ export function ErrorList( {
 	const actions: Action< ErrorEntry >[] = [
 		{
 			id: 'redirect',
-			label: __( 'Redirect', 'fair-redirect' ),
+			label: __( 'Redirect', 'wpfair-redirect' ),
 			icon: arrowRight,
 			supportsBulk: true,
 			isEligible: canRedirect,
@@ -353,7 +353,7 @@ export function ErrorList( {
 		},
 		{
 			id: 'ignore',
-			label: __( 'Ignore', 'fair-redirect' ),
+			label: __( 'Ignore', 'wpfair-redirect' ),
 			icon: unseen,
 			supportsBulk: true,
 			isEligible: ( item ) => item.status === 'open',
@@ -361,7 +361,7 @@ export function ErrorList( {
 		},
 		{
 			id: 'reopen',
-			label: __( 'Mark as open', 'fair-redirect' ),
+			label: __( 'Mark as open', 'wpfair-redirect' ),
 			supportsBulk: true,
 			isEligible: ( item ) => item.status !== 'open',
 			callback: ( selected ) => changeStatus( selected, 'open' ),
@@ -371,22 +371,22 @@ export function ErrorList( {
 
 	return (
 		<Panel
-			title={ __( '404 errors', 'fair-redirect' ) }
+			title={ __( '404 errors', 'wpfair-redirect' ) }
 			description={ __(
 				'URLs of this site that visitors asked for and did not find. One row per URL; bots and scans are left out.',
-				'fair-redirect'
+				'wpfair-redirect'
 			) }
 		>
 			<Stack direction="column" gap="lg">
 				{ ! logging && (
 					<Notice.Root intent="warning">
 						<Notice.Title>
-							{ __( 'The 404 log is off.', 'fair-redirect' ) }
+							{ __( 'The 404 log is off.', 'wpfair-redirect' ) }
 						</Notice.Title>
 						<Notice.Description>
 							{ __(
 								'New 404 errors are not recorded. Turn the log on in the settings.',
-								'fair-redirect'
+								'wpfair-redirect'
 							) }
 						</Notice.Description>
 						<Notice.Actions>
@@ -394,7 +394,7 @@ export function ErrorList( {
 								variant="outline"
 								onClick={ () => goTo( 'settings' ) }
 							>
-								{ __( 'Open settings', 'fair-redirect' ) }
+								{ __( 'Open settings', 'wpfair-redirect' ) }
 							</Button>
 						</Notice.Actions>
 					</Notice.Root>
@@ -414,12 +414,12 @@ export function ErrorList( {
 						// URL, hits and status always stay.
 						hideWhenNarrow={ [ 'referrer', 'last_seen' ] }
 						getItemId={ ( item ) => String( item.id ) }
-						emptyTitle={ __( 'No 404 errors', 'fair-redirect' ) }
+						emptyTitle={ __( 'No 404 errors', 'wpfair-redirect' ) }
 						emptyDescription={ __(
 							'Every URL visitors asked for was found, or the log has just started. Check again in a few days.',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
-						emptyActionLabel={ __( 'Reload', 'fair-redirect' ) }
+						emptyActionLabel={ __( 'Reload', 'wpfair-redirect' ) }
 						onEmptyAction={ cached.reload }
 					/>
 				) }

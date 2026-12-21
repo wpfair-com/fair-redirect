@@ -3,13 +3,13 @@
  * Import from 404 Solution (#36): tables `abj404_redirects` and `abj404_redirect_conditions`, 404 log in
  * `abj404_logsv2`. See docs/IMPORT-SOURCES.md, section 404-solution.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
-use Fair\Redirect\Path;
+use Wpfair\Redirect\Import\Source;
+use Wpfair\Redirect\Path;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -45,7 +45,7 @@ class Solution_404 extends Source {
 	 * What users should know.
 	 */
 	public function notes(): string {
-		return __( 'Redirects that 404 Solution created by guessing a similar page are imported too, with a note. Check them in the list after the import.', 'fair-redirect' );
+		return __( 'Redirects that 404 Solution created by guessing a similar page are imported too, with a note. Check them in the list after the import.', 'wpfair-redirect' );
 	}
 
 	/**
@@ -131,7 +131,7 @@ class Solution_404 extends Source {
 		if ( self::REGEX === (int) $row['status'] ) {
 			// 404 Solution wraps the pattern in delimiters without flags and matches it against the path.
 			if ( ! $this->regex_ok( $source, false ) ) {
-				return $this->skip( $source, __( 'This regular expression does not work in Fair Redirect. Create the redirect again with the match type Regex or Wildcard.', 'fair-redirect' ) );
+				return $this->skip( $source, __( 'This regular expression does not work in wpfair Redirect. Create the redirect again with the match type Regex or Wildcard.', 'wpfair-redirect' ) );
 			}
 			$item['match_type']  = 'regex';
 			$item['ignore_case'] = false;
@@ -142,10 +142,10 @@ class Solution_404 extends Source {
 		if ( self::AUTO === (int) $row['status'] ) {
 			$score        = $row['score'] ?? null;
 			$item['note'] = null === $score || '' === $score
-				? __( 'Created automatically by 404 Solution.', 'fair-redirect' )
+				? __( 'Created automatically by 404 Solution.', 'wpfair-redirect' )
 				: sprintf(
 					/* translators: %s: match score from 0 to 100 */
-					__( 'Created automatically by 404 Solution (match score %s).', 'fair-redirect' ),
+					__( 'Created automatically by 404 Solution (match score %s).', 'wpfair-redirect' ),
 					(string) (float) $score
 				);
 		}
@@ -158,7 +158,7 @@ class Solution_404 extends Source {
 				$source,
 				sprintf(
 					/* translators: %d: HTTP status code */
-					__( 'The status code %d is not supported. Create the redirect with 301, 302, 307, 308, 410 or 451.', 'fair-redirect' ),
+					__( 'The status code %d is not supported. Create the redirect with 301, 302, 307, 308, 410 or 451.', 'wpfair-redirect' ),
 					$code
 				)
 			);
@@ -181,7 +181,7 @@ class Solution_404 extends Source {
 				$item['target'] = '/';
 				break;
 			default:
-				return $this->skip( $source, __( 'This rule only shows the 404 page and has no target. The URL appears in the 404 errors tab instead.', 'fair-redirect' ) );
+				return $this->skip( $source, __( 'This rule only shows the 404 page and has no target. The URL appears in the 404 errors tab instead.', 'wpfair-redirect' ) );
 		}
 		return $this->with_conditions( $item, $conditions, $source );
 	}
@@ -199,7 +199,7 @@ class Solution_404 extends Source {
 		$mapped = array();
 		foreach ( $conditions as $index => $condition ) {
 			if ( $index > 0 && 'OR' === strtoupper( trim( (string) $condition['logic'] ) ) ) {
-				return $this->skip( $source, __( 'Conditions combined with OR are not supported; Fair Redirect checks all conditions together. Create this redirect again with one redirect per condition.', 'fair-redirect' ) );
+				return $this->skip( $source, __( 'Conditions combined with OR are not supported; wpfair Redirect checks all conditions together. Create this redirect again with one redirect per condition.', 'wpfair-redirect' ) );
 			}
 			$operator = (string) $condition['operator'];
 			$value    = (string) $condition['value'];
@@ -232,7 +232,7 @@ class Solution_404 extends Source {
 					break;
 			}
 			if ( null === $one ) {
-				return $this->skip( $source, __( 'This redirect has a condition Fair Redirect cannot check (IP range, HTTP header, or an exact or regex match on referrer or user agent). Create it again with the conditions Fair Redirect offers.', 'fair-redirect' ) );
+				return $this->skip( $source, __( 'This redirect has a condition wpfair Redirect cannot check (IP range, HTTP header, or an exact or regex match on referrer or user agent). Create it again with the conditions wpfair Redirect offers.', 'wpfair-redirect' ) );
 			}
 			$mapped[] = $one;
 		}

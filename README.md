@@ -1,12 +1,12 @@
 <!-- Generated from readme.txt (skill plugin-listing-build, scripts/readme.mjs). Edit readme.txt and run the script again; only the part below "GitHub only" is edited here. -->
 
-# Fair Redirect
+# wpfair Redirect
 
 Redirects old URLs to new ones, logs 404 errors, finds broken links in your content and makes short links with click counts.
 
 ![The Redirects tab lists every redirect with target, status code and hits, and adds one in a row](.wordpress-org/screenshot-1.png)
 
-**Fair Redirect redirects old URLs to new ones, logs the URLs that end in a 404 error, finds broken links in your content and makes short links. It is for site owners and agencies who move, rename or clean up content.**
+**wpfair Redirect redirects old URLs to new ones, logs the URLs that end in a 404 error, finds broken links in your content and makes short links. It is for site owners and agencies who move, rename or clean up content.**
 
 ## Redirects
 
@@ -37,11 +37,11 @@ Links like `example.com/go/partner` with a prefix of your choice, nofollow and `
 * Check: loops, chains (fixed with one click), missing targets, ended schedules, rules that hide a page, and on request external targets that fail.
 * Import from 28 redirect, SEO and link plugins, CSV and JSON: read only, every entry shown first; imported redirects can be undone in one step (imported 404 entries stay).
 * Export as CSV, JSON, Apache (.htaccess) or Nginx rules that answer like the plugin.
-* WP-CLI `wp fair-redirect`, a REST API under `fair-redirect/v1` and hooks.
+* WP-CLI `wp wpfair-redirect`, a REST API under `wpfair-redirect/v1` and hooks.
 
 ## Limits
 
-No email alerts. Fair Redirect does not change links in your content; you fix them in the editor or with a redirect. Requests a web server or page cache answers never reach WordPress, so Fair Redirect cannot count them.
+No email alerts. wpfair Redirect does not change links in your content; you fix them in the editor or with a redirect. Requests a web server or page cache answers never reach WordPress, so wpfair Redirect cannot count them.
 
 Free. No paid version. No ads. No tracking. No account needed. No review requests.
 
@@ -51,11 +51,11 @@ Requires WordPress 7.0 and PHP 8.2 or later.
 
 ### Automatic installation
 
-Go to Plugins, Add New Plugin, search for "Fair Redirect", click Install Now, then Activate.
+Go to Plugins, Add New Plugin, search for "wpfair Redirect", click Install Now, then Activate.
 
 ### First steps
 
-1. Open Fair Redirect in the admin menu. On the first visit, a short tour shows the main tabs.
+1. Open wpfair Redirect in the admin menu. On the first visit, a short tour shows the main tabs.
 2. If another redirect plugin has data on your site, the Plugins screen offers to import it.
 3. Under Redirects, add the old URL and the new one.
 4. Under Broken links, start a scan.
@@ -63,7 +63,7 @@ Go to Plugins, Add New Plugin, search for "Fair Redirect", click Install Now, th
 
 ## Frequently asked questions
 
-### Is Fair Redirect free?
+### Is wpfair Redirect free?
 
 Yes. Every feature is in this plugin; there is no paid version, no account, no credit card and no limit on redirects or short links.
 
@@ -105,7 +105,7 @@ Bugs in the support forum or as an issue on GitHub. Security issues only by emai
 
 ## Privacy
 
-Fair Redirect sends no data anywhere, loads nothing from other servers and sets no cookies. Only the target check and the check of links to other sites, when you start or turn them on, send one request to each external URL, without data about visitors. It stores:
+wpfair Redirect sends no data anywhere, loads nothing from other servers and sets no cookies. Only the target check and the check of links to other sites, when you start or turn them on, send one request to each external URL, without data about visitors. It stores:
 
 * per redirect and day: hits, the share of mobile and bot visits, counts by device type, browser family and (with a country source) country, and up to 200 referring pages without query string;
 * per 404 URL: a counter, first and last visit, the last referring page without query string, the user agent string (up to 255 characters) only if you turn that on;
@@ -121,30 +121,30 @@ Full history: https://github.com/wpfair-com/fair-redirect/releases
 
 ## For developers
 
-**WP-CLI:** `wp fair-redirect` with the subcommands `list`, `get`, `add`, `update`, `delete`, `enable`, `disable`, `test`, `check`, `import`, `export`, `404` and `flush-cache`. Like the admin page, each needs a user who may manage redirects, so add `--user=<login>`. For example:
+**WP-CLI:** `wp wpfair-redirect` with the subcommands `list`, `get`, `add`, `update`, `delete`, `enable`, `disable`, `test`, `check`, `import`, `export`, `404` and `flush-cache`. Like the admin page, each needs a user who may manage redirects, so add `--user=<login>`. For example:
 
 ```sh
-wp fair-redirect add /old-page /new-page/ --code=301 --user=admin
-wp fair-redirect test /old-page --user=admin
-wp fair-redirect import redirection --dry-run --user=admin
+wp wpfair-redirect add /old-page /new-page/ --code=301 --user=admin
+wp wpfair-redirect test /old-page --user=admin
+wp wpfair-redirect import redirection --dry-run --user=admin
 ```
 
-`wp help fair-redirect <subcommand>` lists the options.
+`wp help wpfair-redirect <subcommand>` lists the options.
 
-**REST API:** routes under `fair-redirect/v1` for redirects, statistics, the 404 log, the URL tester and check, import, export and the trace. Every route needs the capability `fair_redirect_manage`; the trace needs `manage_options`.
+**REST API:** routes under `wpfair-redirect/v1` for redirects, statistics, the 404 log, the URL tester and check, import, export and the trace. Every route needs the capability `wpfair_redirect_manage`; the trace needs `manage_options`.
 
 **Hooks:**
 
 | Hook | Type | Use |
 |---|---|---|
-| `fair_redirect_matched` | filter | change a redirect before it is sent, or return `null` to cancel it |
-| `fair_redirect_hit` | action | a redirect fired |
-| `fair_redirect_404` | action | a request ended in a 404 and no redirect applied |
-| `fair_redirect_redirects_changed` | action | redirects were added, changed or deleted, for example to clear a page cache |
-| `fair_redirect_protected_paths` | filter | paths that are never redirected |
-| `fair_redirect_country_header` | filter | the server variable that holds the visitor's country, for hosts with their own header |
-| `fair_redirect_import_sources` | filter | add an import source |
-| `fair_redirect_migration_failed` | action | a database migration failed |
+| `wpfair_redirect_matched` | filter | change a redirect before it is sent, or return `null` to cancel it |
+| `wpfair_redirect_hit` | action | a redirect fired |
+| `wpfair_redirect_404` | action | a request ended in a 404 and no redirect applied |
+| `wpfair_redirect_redirects_changed` | action | redirects were added, changed or deleted, for example to clear a page cache |
+| `wpfair_redirect_protected_paths` | filter | paths that are never redirected |
+| `wpfair_redirect_country_header` | filter | the server variable that holds the visitor's country, for hosts with their own header |
+| `wpfair_redirect_import_sources` | filter | add an import source |
+| `wpfair_redirect_migration_failed` | action | a database migration failed |
 
 **Speed:** lookup times measured for 0 to 100,000 redirects: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#speed).
 
@@ -171,7 +171,7 @@ Local WordPress in Docker, tests, translations and releases: [docs/DEVELOPMENT.m
 
 Bug reports and ideas are welcome as [issues](https://github.com/wpfair-com/fair-redirect/issues). For a pull request, open an issue first, so we can agree on the approach. Commits follow [Conventional Commits](https://www.conventionalcommits.org/); a pull request needs green CI (coding standards, tests, Plugin Check). Details in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Ask questions about using the plugin in its [support forum on WordPress.org](https://wordpress.org/support/plugin/fair-redirect/).
+Ask questions about using the plugin in its [support forum on WordPress.org](https://wordpress.org/support/plugin/wpfair-redirect/).
 
 ## Security
 

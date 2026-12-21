@@ -4,10 +4,10 @@
  * stored in this form and requests are brought into it, so `/Café/`, `/caf%C3%A9` and a full URL of the
  * site all find the same redirect.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect;
+namespace Wpfair\Redirect;
 
 defined( 'ABSPATH' ) || exit;
 

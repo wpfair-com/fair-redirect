@@ -192,7 +192,7 @@ function StatsView( {
 					( e as { message?: string } )?.message ??
 						__(
 							'The statistics could not be loaded.',
-							'fair-redirect'
+							'wpfair-redirect'
 						)
 				)
 		);
@@ -226,7 +226,7 @@ function StatsView( {
 					( e as { message?: string } )?.message ??
 						__(
 							'The statistics could not be loaded.',
-							'fair-redirect'
+							'wpfair-redirect'
 						)
 				)
 		);
@@ -280,19 +280,19 @@ function StatsView( {
 
 	const noun = isShort ? 'clicks' : 'hits';
 	const periods = [
-		{ value: '7', label: __( 'Last 7 days', 'fair-redirect' ) },
-		{ value: '30', label: __( 'Last 30 days', 'fair-redirect' ) },
-		{ value: '90', label: __( 'Last 90 days', 'fair-redirect' ) },
-		{ value: 'month', label: __( 'Last month', 'fair-redirect' ) },
-		{ value: 'custom', label: __( 'Custom range', 'fair-redirect' ) },
+		{ value: '7', label: __( 'Last 7 days', 'wpfair-redirect' ) },
+		{ value: '30', label: __( 'Last 30 days', 'wpfair-redirect' ) },
+		{ value: '90', label: __( 'Last 90 days', 'wpfair-redirect' ) },
+		{ value: 'month', label: __( 'Last month', 'wpfair-redirect' ) },
+		{ value: 'custom', label: __( 'Custom range', 'wpfair-redirect' ) },
 	];
 
 	const fields: Field< Row >[] = [
 		{
 			id: 'source',
 			label: isShort
-				? __( 'Short link', 'fair-redirect' )
-				: __( 'Source', 'fair-redirect' ),
+				? __( 'Short link', 'wpfair-redirect' )
+				: __( 'Source', 'wpfair-redirect' ),
 			type: 'text',
 			enableHiding: false,
 			enableGlobalSearch: true,
@@ -306,21 +306,21 @@ function StatsView( {
 		},
 		{
 			id: 'group_name',
-			label: __( 'Group', 'fair-redirect' ),
+			label: __( 'Group', 'wpfair-redirect' ),
 			type: 'text',
 			render: ( { item } ) => <>{ item.group_name || '–' }</>,
 		},
 		{
 			id: 'range',
 			label: isShort
-				? __( 'Clicks', 'fair-redirect' )
-				: __( 'Hits', 'fair-redirect' ),
+				? __( 'Clicks', 'wpfair-redirect' )
+				: __( 'Hits', 'wpfair-redirect' ),
 			type: 'integer',
 			render: ( { item } ) => <>{ formatNumber( item.range ) }</>,
 		},
 		{
 			id: 'mobileShare',
-			label: __( 'Mobile', 'fair-redirect' ),
+			label: __( 'Mobile', 'wpfair-redirect' ),
 			type: 'integer',
 			render: ( { item } ) => (
 				<>{ item.range ? `${ item.mobileShare } %` : '–' }</>
@@ -328,7 +328,7 @@ function StatsView( {
 		},
 		{
 			id: 'botShare',
-			label: __( 'Bots', 'fair-redirect' ),
+			label: __( 'Bots', 'wpfair-redirect' ),
 			type: 'integer',
 			render: ( { item } ) => (
 				<>{ item.range ? `${ item.botShare } %` : '–' }</>
@@ -356,7 +356,7 @@ function StatsView( {
 				<div className="fair-stats-filters__kind">{ kindSwitch }</div>
 				<div className="fair-stats-filters__period">
 					<Select
-						label={ __( 'Period', 'fair-redirect' ) }
+						label={ __( 'Period', 'wpfair-redirect' ) }
 						items={ periods }
 						value={ filters.period }
 						onChange={ ( period ) =>
@@ -368,14 +368,14 @@ function StatsView( {
 					<>
 						<InputControl
 							type="date"
-							label={ __( 'From', 'fair-redirect' ) }
+							label={ __( 'From', 'wpfair-redirect' ) }
 							value={ filters.from }
 							max={ filters.to || undefined }
 							onValueChange={ ( from ) => update( { from } ) }
 						/>
 						<InputControl
 							type="date"
-							label={ __( 'To', 'fair-redirect' ) }
+							label={ __( 'To', 'wpfair-redirect' ) }
 							value={ filters.to }
 							min={ filters.from || undefined }
 							onValueChange={ ( to ) => update( { to } ) }
@@ -385,11 +385,14 @@ function StatsView( {
 				{ groups.length > 0 && ! filters.link && (
 					<div className="fair-stats-filters__group">
 						<Select
-							label={ __( 'Group', 'fair-redirect' ) }
+							label={ __( 'Group', 'wpfair-redirect' ) }
 							items={ [
 								{
 									value: ALL,
-									label: __( 'All groups', 'fair-redirect' ),
+									label: __(
+										'All groups',
+										'wpfair-redirect'
+									),
 								},
 								...groups.map( ( g ) => ( {
 									value: g,
@@ -410,7 +413,7 @@ function StatsView( {
 					<Notice.Description>
 						{ sprintf(
 							/* translators: %s: short link or redirect source */
-							__( 'Showing only %s.', 'fair-redirect' ),
+							__( 'Showing only %s.', 'wpfair-redirect' ),
 							link?.source ?? `#${ filters.link }`
 						) }
 					</Notice.Description>
@@ -421,8 +424,14 @@ function StatsView( {
 							onClick={ () => update( { link: 0 } ) }
 						>
 							{ isShort
-								? __( 'Show all short links', 'fair-redirect' )
-								: __( 'Show all redirects', 'fair-redirect' ) }
+								? __(
+										'Show all short links',
+										'wpfair-redirect'
+									)
+								: __(
+										'Show all redirects',
+										'wpfair-redirect'
+									) }
 						</Button>
 					</Notice.Actions>
 				</Notice.Root>
@@ -433,7 +442,7 @@ function StatsView( {
 					<Notice.Description>
 						{ __(
 							'The date range is not valid. Choose a start day before the end day.',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
 					</Notice.Description>
 				</Notice.Root>
@@ -444,7 +453,7 @@ function StatsView( {
 					<Notice.Description>
 						{ __(
 							'Statistics are turned off, so nothing new is counted. Turn them on under Settings, Statistics.',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
 					</Notice.Description>
 				</Notice.Root>
@@ -474,8 +483,8 @@ function StatsView( {
 						<Stat
 							label={
 								isShort
-									? __( 'Clicks', 'fair-redirect' )
-									: __( 'Hits', 'fair-redirect' )
+									? __( 'Clicks', 'wpfair-redirect' )
+									: __( 'Hits', 'wpfair-redirect' )
 							}
 							value={ totals.hits }
 							hint={ `${ dayLabel( data.from ) } – ${ dayLabel( data.to ) }` }
@@ -486,27 +495,27 @@ function StatsView( {
 									isShort
 										? __(
 												'Short links used',
-												'fair-redirect'
+												'wpfair-redirect'
 											)
 										: __(
 												'Redirects used',
-												'fair-redirect'
+												'wpfair-redirect'
 											)
 								}
 								value={ totals.links }
 								hint={ sprintf(
 									/* translators: %s: number of links */
-									__( 'of %s', 'fair-redirect' ),
+									__( 'of %s', 'wpfair-redirect' ),
 									formatNumber( rows.length )
 								) }
 							/>
 						) }
 						<Stat
-							label={ __( 'Mobile', 'fair-redirect' ) }
+							label={ __( 'Mobile', 'wpfair-redirect' ) }
 							value={ `${ share( totals.mobile, totals.hits ) } %` }
 						/>
 						<Stat
-							label={ __( 'Bots', 'fair-redirect' ) }
+							label={ __( 'Bots', 'wpfair-redirect' ) }
 							value={ `${ share( totals.bots, totals.hits ) } %` }
 						/>
 					</StatGrid>
@@ -514,8 +523,8 @@ function StatsView( {
 					<Panel
 						title={
 							isShort
-								? __( 'Clicks per day', 'fair-redirect' )
-								: __( 'Hits per day', 'fair-redirect' )
+								? __( 'Clicks per day', 'wpfair-redirect' )
+								: __( 'Hits per day', 'wpfair-redirect' )
 						}
 						description={
 							data.retention &&
@@ -529,7 +538,7 @@ function StatsView( {
 											'Statistics are kept for %d day; earlier days show no numbers.',
 											'Statistics are kept for %d days; earlier days show no numbers.',
 											data.retention,
-											'fair-redirect'
+											'wpfair-redirect'
 										),
 										data.retention
 									)
@@ -571,25 +580,31 @@ function StatsView( {
 								isShort
 									? __(
 											'No short links yet',
-											'fair-redirect'
+											'wpfair-redirect'
 										)
-									: __( 'No redirects yet', 'fair-redirect' )
+									: __(
+											'No redirects yet',
+											'wpfair-redirect'
+										)
 							}
 							emptyDescription={
 								isShort
 									? __(
 											'Their clicks show here once you create one.',
-											'fair-redirect'
+											'wpfair-redirect'
 										)
 									: __(
 											'Their hits show here once you create one.',
-											'fair-redirect'
+											'wpfair-redirect'
 										)
 							}
 							emptyActionLabel={
 								isShort
-									? __( 'Create short link', 'fair-redirect' )
-									: __( 'Create redirect', 'fair-redirect' )
+									? __(
+											'Create short link',
+											'wpfair-redirect'
+										)
+									: __( 'Create redirect', 'wpfair-redirect' )
 							}
 							onEmptyAction={ () =>
 								goTo( isShort ? 'links' : 'redirects' )
@@ -599,10 +614,13 @@ function StatsView( {
 
 					{ data.targets.length > 0 && (
 						<Panel
-							title={ __( 'Clicks per target', 'fair-redirect' ) }
+							title={ __(
+								'Clicks per target',
+								'wpfair-redirect'
+							) }
 							description={ __(
 								'Counted since the short link rotates, not per day.',
-								'fair-redirect'
+								'wpfair-redirect'
 							) }
 						>
 							<Bars
@@ -615,7 +633,7 @@ function StatsView( {
 					) }
 
 					<div className="fair-stats-grid">
-						<Panel title={ __( 'Devices', 'fair-redirect' ) }>
+						<Panel title={ __( 'Devices', 'wpfair-redirect' ) }>
 							<Breakdown
 								rows={ data.breakdown.device.map( ( row ) => ( {
 									label: DEVICES[ row.value ] ?? row.value,
@@ -623,7 +641,7 @@ function StatsView( {
 								} ) ) }
 							/>
 						</Panel>
-						<Panel title={ __( 'Browsers', 'fair-redirect' ) }>
+						<Panel title={ __( 'Browsers', 'wpfair-redirect' ) }>
 							<Breakdown
 								rows={ data.breakdown.browser.map(
 									( row ) => ( {
@@ -634,7 +652,7 @@ function StatsView( {
 								) }
 							/>
 						</Panel>
-						<Panel title={ __( 'Countries', 'fair-redirect' ) }>
+						<Panel title={ __( 'Countries', 'wpfair-redirect' ) }>
 							{ data.breakdown.country.some(
 								( row ) => row.value !== 'unknown'
 							) ? (
@@ -650,7 +668,7 @@ function StatsView( {
 								<Text variant="body-sm" className="fair-muted">
 									{ __(
 										'Countries show once you choose where the country comes from under Settings, Conditions.',
-										'fair-redirect'
+										'wpfair-redirect'
 									) }
 								</Text>
 							) }
@@ -658,7 +676,7 @@ function StatsView( {
 						<Panel
 							title={ __(
 								'Where visitors came from',
-								'fair-redirect'
+								'wpfair-redirect'
 							) }
 						>
 							{ sources.length ? (
@@ -668,12 +686,12 @@ function StatsView( {
 											ref.host === 'other'
 												? __(
 														'Other pages',
-														'fair-redirect'
+														'wpfair-redirect'
 													)
 												: ref.host ||
 													__(
 														'Direct or unknown',
-														'fair-redirect'
+														'wpfair-redirect'
 													),
 										hits: ref.hits,
 									} ) ) }
@@ -682,17 +700,17 @@ function StatsView( {
 								<Text variant="body-sm" className="fair-muted">
 									{ __(
 										'No other site has linked here yet, or visitors came directly.',
-										'fair-redirect'
+										'wpfair-redirect'
 									) }
 								</Text>
 							) }
 						</Panel>
 					</div>
 					<Panel
-						title={ __( 'Referring pages', 'fair-redirect' ) }
+						title={ __( 'Referring pages', 'wpfair-redirect' ) }
 						description={ __(
 							'The pages visitors came from, without their query string. For other sites browsers often send only the domain. At most 200 pages per link are kept; more count as other pages.',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
 					>
 						<ReferringPages
@@ -721,7 +739,7 @@ function ReferringPages( {
 			<Text variant="body-sm" className="fair-muted">
 				{ __(
 					'No page has linked here in this period, or visitors came directly.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 			</Text>
 		);
@@ -733,14 +751,14 @@ function ReferringPages( {
 	const fields: Field< PageRow >[] = [
 		{
 			id: 'page',
-			label: __( 'Page', 'fair-redirect' ),
+			label: __( 'Page', 'wpfair-redirect' ),
 			type: 'text',
 			enableHiding: false,
 			enableGlobalSearch: true,
 			getValue: ( { item } ) => `${ item.host }${ item.path }`,
 			render: ( { item } ) => {
 				if ( item.host === 'other' ) {
-					return <>{ __( 'Other pages', 'fair-redirect' ) }</>;
+					return <>{ __( 'Other pages', 'wpfair-redirect' ) }</>;
 				}
 				// No scheme is stored; most sites answer on https.
 				return (
@@ -759,13 +777,13 @@ function ReferringPages( {
 		},
 		{
 			id: 'host',
-			label: __( 'Site', 'fair-redirect' ),
+			label: __( 'Site', 'wpfair-redirect' ),
 			type: 'text',
 			enableGlobalSearch: true,
 			render: ( { item } ) => (
 				<>
 					{ item.host === 'other'
-						? __( 'Other pages', 'fair-redirect' )
+						? __( 'Other pages', 'wpfair-redirect' )
 						: item.host }
 				</>
 			),
@@ -773,8 +791,8 @@ function ReferringPages( {
 		{
 			id: 'hits',
 			label: isShort
-				? __( 'Clicks', 'fair-redirect' )
-				: __( 'Hits', 'fair-redirect' ),
+				? __( 'Clicks', 'wpfair-redirect' )
+				: __( 'Hits', 'wpfair-redirect' ),
 			type: 'integer',
 			render: ( { item } ) => <>{ formatNumber( item.hits ) }</>,
 		},
@@ -814,7 +832,7 @@ function Breakdown( { rows }: { rows: { label: string; hits: number }[] } ) {
 		<Bars rows={ rows } />
 	) : (
 		<Text variant="body-sm" className="fair-muted">
-			{ __( 'Nothing counted in this period.', 'fair-redirect' ) }
+			{ __( 'Nothing counted in this period.', 'wpfair-redirect' ) }
 		</Text>
 	);
 }
@@ -847,15 +865,15 @@ export function Statistics() {
 			kind={ kind }
 			kindSwitch={
 				<Select
-					label={ __( 'Show', 'fair-redirect' ) }
+					label={ __( 'Show', 'wpfair-redirect' ) }
 					items={ [
 						{
 							value: 'short',
-							label: __( 'Short links', 'fair-redirect' ),
+							label: __( 'Short links', 'wpfair-redirect' ),
 						},
 						{
 							value: 'redirect',
-							label: __( 'Redirects', 'fair-redirect' ),
+							label: __( 'Redirects', 'wpfair-redirect' ),
 						},
 					] }
 					value={ kind }

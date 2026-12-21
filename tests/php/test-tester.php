@@ -1,13 +1,13 @@
 <?php
 /**
  * The URL tester names a redirect that exists but did not answer, and why (#223), instead of saying that
- * Fair Redirect has no redirect for the URL.
+ * wpfair Redirect has no redirect for the URL.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Health;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Health;
+use Wpfair\Redirect\Redirect_Store;
 
 /**
  * Tests for Health::trace() skipped and Matcher::unanswered().
@@ -208,8 +208,8 @@ class Test_Tester extends WP_UnitTestCase {
 			return $sql;
 		};
 		add_filter( 'query', $watch );
-		\Fair\Redirect\Link_Scan::internal( home_url( '/summer-sale' ), true );
-		\Fair\Redirect\Link_Scan::internal( home_url( '/old/page' ), true );
+		\Wpfair\Redirect\Link_Scan::internal( home_url( '/summer-sale' ), true );
+		\Wpfair\Redirect\Link_Scan::internal( home_url( '/old/page' ), true );
 		remove_filter( 'query', $watch );
 		$table = Redirect_Store::table();
 		foreach ( $queries as $sql ) {

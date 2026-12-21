@@ -5,14 +5,14 @@
  * as `seopress_404` posts without a redirect type. See docs/IMPORT-SOURCES.md, section SEOPress.
  * SiteSEO, a fork with the prefix `siteseo`, extends this class.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
-use Fair\Redirect\Path;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Import\Source;
+use Wpfair\Redirect\Path;
+use Wpfair\Redirect\Redirect_Store;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -62,7 +62,7 @@ class Seopress extends Source {
 	 * Regex delimiters and the defaults of Pro are not documented.
 	 */
 	public function notes(): string {
-		return __( 'Redirects of single posts and terms use their current URL as the source. The redirect manager of the Pro version is not documented, so check regular expressions in the dry run.', 'fair-redirect' );
+		return __( 'Redirects of single posts and terms use their current URL as the source. The redirect manager of the Pro version is not documented, so check regular expressions in the dry run.', 'wpfair-redirect' );
 	}
 
 	/**
@@ -155,7 +155,7 @@ class Seopress extends Source {
 				$source,
 				sprintf(
 					/* translators: %d: HTTP status code */
-					__( 'Status code %d is not supported. Create the redirect by hand with another code.', 'fair-redirect' ),
+					__( 'Status code %d is not supported. Create the redirect by hand with another code.', 'wpfair-redirect' ),
 					$code
 				)
 			);
@@ -207,7 +207,7 @@ class Seopress extends Source {
 			list( $regex, $case ) = $this->split_regex( $source );
 			$regex                = (string) preg_replace( '#^\^(?!/)#', '^/', $regex );
 			if ( ! $this->regex_ok( $regex, $case ) ) {
-				return $this->skip( $source, __( 'This regular expression does not work in Fair Redirect. Rewrite it and create the redirect by hand.', 'fair-redirect' ) );
+				return $this->skip( $source, __( 'This regular expression does not work in wpfair Redirect. Rewrite it and create the redirect by hand.', 'wpfair-redirect' ) );
 			}
 			$item['source']      = $regex;
 			$item['match_type']  = 'regex';
@@ -229,7 +229,7 @@ class Seopress extends Source {
 		if ( ! $post || 'publish' !== $post->post_status || '' === $link ) {
 			return $this->skip(
 				$link ? $link : '#' . $id,
-				__( 'The post is not published, so it has no URL to redirect from. Publish it and import again, or create the redirect by hand.', 'fair-redirect' )
+				__( 'The post is not published, so it has no URL to redirect from. Publish it and import again, or create the redirect by hand.', 'wpfair-redirect' )
 			);
 		}
 		$item = $this->common( static fn( string $key ) => (string) get_post_meta( $id, $key, true ), $link );
@@ -241,7 +241,7 @@ class Seopress extends Source {
 			'ignore_slash' => true,
 			'query_mode'   => 'ignore',
 			/* translators: %s: post title */
-			'note'         => sprintf( __( 'Redirect of the post "%s"', 'fair-redirect' ), $post->post_title ),
+			'note'         => sprintf( __( 'Redirect of the post "%s"', 'wpfair-redirect' ), $post->post_title ),
 		);
 	}
 
@@ -255,7 +255,7 @@ class Seopress extends Source {
 		$term = get_term( $id );
 		$link = $term instanceof \WP_Term ? get_term_link( $term ) : '';
 		if ( ! $term instanceof \WP_Term || ! is_string( $link ) ) {
-			return $this->skip( '#' . $id, __( 'The term no longer exists or its taxonomy is not active, so it has no URL to redirect from. Create the redirect by hand.', 'fair-redirect' ) );
+			return $this->skip( '#' . $id, __( 'The term no longer exists or its taxonomy is not active, so it has no URL to redirect from. Create the redirect by hand.', 'wpfair-redirect' ) );
 		}
 		$item = $this->common( static fn( string $key ) => (string) get_term_meta( $id, $key, true ), $link );
 		if ( isset( $item['skip'] ) ) {
@@ -266,7 +266,7 @@ class Seopress extends Source {
 			'ignore_slash' => true,
 			'query_mode'   => 'ignore',
 			/* translators: %s: term name */
-			'note'         => sprintf( __( 'Redirect of the term "%s"', 'fair-redirect' ), $term->name ),
+			'note'         => sprintf( __( 'Redirect of the term "%s"', 'wpfair-redirect' ), $term->name ),
 		);
 	}
 

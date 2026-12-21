@@ -1,6 +1,6 @@
 # Design
 
-Fair Redirect looks like every wpfair plugin: the components, tokens and patterns of the wpfair boilerplate, described in its [docs/DESIGN.md](https://github.com/wpfair-com/boilerplate/blob/main/docs/DESIGN.md), under the rule `.wpfair/.claude/rules/design.md`. The patterns in `src/patterns/` are copies of the boilerplate's; change them there and backport, never here. Fair Redirect › Development shows them on a local site.
+wpfair Redirect looks like every wpfair plugin: the components, tokens and patterns of the wpfair boilerplate, described in its [docs/DESIGN.md](https://github.com/wpfair-com/boilerplate/blob/main/docs/DESIGN.md), under the rule `.wpfair/.claude/rules/design.md`. The patterns in `src/patterns/` are copies of the boilerplate's; change them there and backport, never here. wpfair Redirect › Development shows them on a local site.
 
 This file lists only where this plugin differs, with the reason and the date.
 

@@ -2,14 +2,14 @@
 /**
  * Each file import has its own run (#112): Undo removes the rows of that file and nothing else.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Import\Importer;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Import\Importer;
+use Wpfair\Redirect\Redirect_Store;
 
 /**
- * Tests for the run of POST and DELETE fair-redirect/v1/import/file.
+ * Tests for the run of POST and DELETE wpfair-redirect/v1/import/file.
  */
 class Test_File_Import_Runs extends WP_UnitTestCase {
 
@@ -18,7 +18,7 @@ class Test_File_Import_Runs extends WP_UnitTestCase {
 		global $wp_rest_server;
 		$wp_rest_server = new WP_REST_Server(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the REST test pattern of WordPress core.
 		do_action( 'rest_api_init', $wp_rest_server );
-		fair_redirect_grant_capability();
+		wpfair_redirect_grant_capability();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		Redirect_Store::rebuild();
 	}
@@ -27,12 +27,12 @@ class Test_File_Import_Runs extends WP_UnitTestCase {
 	 * Sends a request.
 	 *
 	 * @param string              $method Method.
-	 * @param string              $path   Path below /fair-redirect/v1.
+	 * @param string              $path   Path below /wpfair-redirect/v1.
 	 * @param array<string,mixed> $body   Body.
 	 * @param array<string,mixed> $query  Query arguments.
 	 */
 	private function send( string $method, string $path, array $body = array(), array $query = array() ): WP_REST_Response {
-		$request = new WP_REST_Request( $method, '/fair-redirect/v1' . $path );
+		$request = new WP_REST_Request( $method, '/wpfair-redirect/v1' . $path );
 		$request->set_query_params( $query );
 		if ( $body ) {
 			$request->set_header( 'Content-Type', 'application/json' );
@@ -77,7 +77,7 @@ class Test_File_Import_Runs extends WP_UnitTestCase {
 	}
 
 	public function test_a_dry_run_has_no_run_and_a_made_up_run_is_refused(): void {
-		$request = new WP_REST_Request( 'POST', '/fair-redirect/v1/import/file' );
+		$request = new WP_REST_Request( 'POST', '/wpfair-redirect/v1/import/file' );
 		$request->set_header( 'Content-Type', 'application/json' );
 		$request->set_body(
 			(string) wp_json_encode(

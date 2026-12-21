@@ -2,11 +2,11 @@
 /**
  * The click log of Pretty Links comes along as statistics of the imported short links (#207).
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Import\Importer;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Import\Importer;
+use Wpfair\Redirect\Redirect_Store;
 
 /**
  * Tests for Pretty_Link::hits(), Pretty_Link::import_stats() and Stats::import().
@@ -52,7 +52,7 @@ class Test_Import_Link_Stats extends WP_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		Redirect_Store::rebuild();
-		fair_redirect_forget_import_tables();
+		wpfair_redirect_forget_import_tables();
 		Importer::$transactional = null;
 	}
 
@@ -69,9 +69,9 @@ class Test_Import_Link_Stats extends WP_UnitTestCase {
 			$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $wpdb->prefix . $name ) );
 		}
 		foreach ( array( 'redirects', 'stats', 'pages', 'breakdown', 'errors' ) as $table ) {
-			$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', fair_redirect_tables()[ $table ] ) );
+			$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', wpfair_redirect_tables()[ $table ] ) );
 		}
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE option_name = %s', $wpdb->options, 'fair_redirect_dismissed' ) );
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE option_name = %s', $wpdb->options, 'wpfair_redirect_dismissed' ) );
 		$wpdb->query( $wpdb->prepare( "UPDATE %i SET option_value = '0' WHERE option_name = %s", $wpdb->options, Redirect_Store::STALE ) );
 		$wpdb->query( 'COMMIT' );
 		// phpcs:enable
@@ -213,7 +213,7 @@ class Test_Import_Link_Stats extends WP_UnitTestCase {
 	/**
 	 * Rows of one of our statistics tables for a redirect.
 	 *
-	 * @param string $table Key of fair_redirect_tables().
+	 * @param string $table Key of wpfair_redirect_tables().
 	 * @param int    $id    Redirect ID.
 	 * @param string $order ORDER BY columns.
 	 * @return array<int,array<string,mixed>>
@@ -221,7 +221,7 @@ class Test_Import_Link_Stats extends WP_UnitTestCase {
 	private function stats( string $table, int $id, string $order ): array {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- test, fixed ORDER BY.
-		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE redirect_id = %d ORDER BY $order", fair_redirect_tables()[ $table ], $id ), ARRAY_A );
+		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE redirect_id = %d ORDER BY $order", wpfair_redirect_tables()[ $table ], $id ), ARRAY_A );
 	}
 
 	/**
@@ -295,7 +295,7 @@ class Test_Import_Link_Stats extends WP_UnitTestCase {
 		$stored = '';
 		foreach ( array( 'stats', 'breakdown', 'pages' ) as $table ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test.
-			$stored .= wp_json_encode( $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i', fair_redirect_tables()[ $table ] ) ) );
+			$stored .= wp_json_encode( $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i', wpfair_redirect_tables()[ $table ] ) ) );
 		}
 		foreach ( array( '203.0.113.7', 'abc123', 'secret', 'utm' ) as $private ) {
 			$this->assertStringNotContainsString( $private, $stored, 'No IP address, visitor ID or query value is stored.' );
@@ -362,7 +362,7 @@ class Test_Import_Link_Stats extends WP_UnitTestCase {
 
 	public function test_nothing_comes_along_while_statistics_are_off(): void {
 		$this->clicks( $this->links() );
-		update_option( 'fair_redirect_settings', array( 'stats' => false ) + fair_redirect_get_settings() );
+		update_option( 'wpfair_redirect_settings', array( 'stats' => false ) + wpfair_redirect_get_settings() );
 		$source = Importer::source( 'pretty-link' );
 		$this->assertSame( 0, Importer::run( $source, 'redirects', 0, 500, true )['hits'] );
 		$totals = Importer::run_all( $source );
@@ -478,13 +478,13 @@ class Test_Import_Link_Stats extends WP_UnitTestCase {
 
 	public function test_a_failed_write_keeps_neither_the_link_nor_its_statistics_and_a_new_import_brings_both(): void {
 		$this->clicks( $this->links() );
-		$table  = fair_redirect_tables()['breakdown'];
+		$table  = wpfair_redirect_tables()['breakdown'];
 		$failed = $this->failing( "INSERT INTO `$table`", fn() => $this->import_items() );
 		$this->assertWPError( $failed );
-		$this->assertSame( 'fair_redirect_history', $failed->get_error_code() );
+		$this->assertSame( 'wpfair_redirect_history', $failed->get_error_code() );
 		$this->assertArrayNotHasKey( '/go/deal', $this->imported(), 'The redirect is rolled back with its statistics.' );
 		global $wpdb;
-		$this->assertSame( '0', $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', fair_redirect_tables()['stats'] ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test.
+		$this->assertSame( '0', $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', wpfair_redirect_tables()['stats'] ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test.
 
 		$result = $this->import_items();
 		$this->assertNotWPError( $result );
@@ -510,7 +510,7 @@ class Test_Import_Link_Stats extends WP_UnitTestCase {
 			}
 		);
 		// The first history write fails, so the first transaction rolls back (#220).
-		$table  = fair_redirect_tables()['breakdown'];
+		$table  = wpfair_redirect_tables()['breakdown'];
 		$failed = $this->failing( "INSERT INTO `$table`", fn() => $this->import_items() );
 		$this->assertWPError( $failed );
 		$this->assertSame( array( 'mark', 'start' ), array_slice( $order, 0, 2 ), 'The mark is written before START TRANSACTION.' );
@@ -545,11 +545,11 @@ class Test_Import_Link_Stats extends WP_UnitTestCase {
 		$this->clicks( $this->links() );
 		$items = $this->dry_items();
 		$other = new wpdb( DB_USER, DB_PASSWORD, DB_NAME, DB_HOST );
-		$name  = substr( $wpdb->prefix . 'fair_redirect_import_' . get_current_blog_id() . '_pretty-link', 0, 64 );
+		$name  = substr( $wpdb->prefix . 'wpfair_redirect_import_' . get_current_blog_id() . '_pretty-link', 0, 64 );
 		$this->assertSame( '1', $other->get_var( $other->prepare( 'SELECT GET_LOCK(%s, 0)', $name ) ), 'A second connection holds the lock.' );
 		$refused = Importer::items( $items, 'import:pretty-link', 0, 2, false, 2 );
 		$this->assertWPError( $refused );
-		$this->assertSame( 'fair_redirect_import_running', $refused->get_error_code() );
+		$this->assertSame( 'wpfair_redirect_import_running', $refused->get_error_code() );
 		$this->assertStringContainsString( 'Pretty Links', $refused->get_error_message() );
 		$this->assertSame( array(), $this->imported() );
 		$other->query( $other->prepare( 'SELECT RELEASE_LOCK(%s)', $name ) );
@@ -563,10 +563,10 @@ class Test_Import_Link_Stats extends WP_UnitTestCase {
 	public function test_a_failed_check_of_the_click_log_table_is_an_error_and_not_remembered(): void {
 		$this->clicks( $this->links() );
 		$items = $this->dry_items();
-		fair_redirect_forget_import_tables();
+		wpfair_redirect_forget_import_tables();
 		$failed = $this->failing( 'SHOW TABLES LIKE', fn() => Importer::items( $items, 'import:pretty-link', 0, 2, false, 2 ) );
 		$this->assertWPError( $failed );
-		$this->assertSame( 'fair_redirect_source_read', $failed->get_error_code() );
+		$this->assertSame( 'wpfair_redirect_source_read', $failed->get_error_code() );
 		$this->assertSame( array(), $this->imported(), 'No link is created without its history.' );
 		$this->assertSame( 2, Importer::items( $items, 'import:pretty-link', 0, 2, false, 2 )['created'] );
 		$this->assertSame( 6, $this->imported()['/go/deal']['hits'] );
@@ -576,7 +576,7 @@ class Test_Import_Link_Stats extends WP_UnitTestCase {
 		$this->clicks( $this->links() );
 		$items                   = $this->dry_items();
 		Importer::$transactional = false;
-		$table                   = fair_redirect_tables()['breakdown'];
+		$table                   = wpfair_redirect_tables()['breakdown'];
 		// Like MyISAM: the rollback does nothing, and the breakdown cannot be written.
 		$failed = $this->failing(
 			'ROLLBACK',
@@ -585,7 +585,7 @@ class Test_Import_Link_Stats extends WP_UnitTestCase {
 		$this->assertWPError( $failed );
 		$this->assertSame( array(), $this->imported(), 'The redirect is deleted, as the rollback did nothing.' );
 		global $wpdb;
-		$this->assertSame( '0', $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', fair_redirect_tables()['stats'] ) ), 'Its daily rows go with it.' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test.
+		$this->assertSame( '0', $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', wpfair_redirect_tables()['stats'] ) ), 'Its daily rows go with it.' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test.
 		$this->assertSame( 2, Importer::items( $items, 'import:pretty-link', 0, 2, false, 2 )['created'] );
 		$this->assertSame( 6, $this->imported()['/go/deal']['hits'] );
 	}

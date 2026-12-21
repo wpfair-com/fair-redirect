@@ -3,13 +3,13 @@
  * Import from SEO Redirection (#31): table `WP_SEO_Redirection`, 404 log in `WP_SEO_404_links`, both
  * with the base prefix of the network. See docs/IMPORT-SOURCES.md, section seo-redirection.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Import\Source;
+use Wpfair\Redirect\Redirect_Store;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -70,7 +70,7 @@ class Seo_Redirection extends Source {
 		$code   = (int) $row['redirect_type'];
 		$append = 'Folder' === $row['redirect_to_type'] && 2 === (int) $row['redirect_to_folder_settings'];
 		if ( ! in_array( $code, array( 301, 302, 307 ), true ) ) {
-			return $this->skip( $from, __( 'SEO Redirection sends only 301, 302 and 307; with this code it never redirected. Create the redirect by hand if you need it.', 'fair-redirect' ) );
+			return $this->skip( $from, __( 'SEO Redirection sends only 301, 302 and 307; with this code it never redirected. Create the redirect by hand if you need it.', 'wpfair-redirect' ) );
 		}
 		$item = array(
 			'source'       => $from,
@@ -84,12 +84,12 @@ class Seo_Redirection extends Source {
 
 		if ( 'Regex' === $row['redirect_from_type'] ) {
 			if ( $append ) {
-				return $this->skip( $from, __( 'This regex redirect adds the last part of the URL to the target folder, which has no equivalent. Create it again with a capture group and $1 in the target.', 'fair-redirect' ) );
+				return $this->skip( $from, __( 'This regex redirect adds the last part of the URL to the target folder, which has no equivalent. Create it again with a capture group and $1 in the target.', 'wpfair-redirect' ) );
 			}
 			// A MySQL REGEXP: most patterns read the same in PCRE; those that do not compile are skipped.
 			$pattern = '' !== (string) $row['regex'] ? $this->text( $row['regex'] ) : $from;
 			if ( ! $this->regex_ok( $pattern ) ) {
-				return $this->skip( $from, __( 'The regular expression uses MySQL syntax that has no equivalent here. Create the redirect again with a PCRE pattern.', 'fair-redirect' ) );
+				return $this->skip( $from, __( 'The regular expression uses MySQL syntax that has no equivalent here. Create the redirect again with a PCRE pattern.', 'wpfair-redirect' ) );
 			}
 			return array(
 				'source'     => $pattern,

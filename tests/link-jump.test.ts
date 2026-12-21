@@ -17,7 +17,7 @@ let selected: string[];
 let notices: { status: string; message: string }[];
 
 const run = ( blocks: Block[], url: string ) => {
-	( window as any ).fairRedirectLinkJump = {
+	( window as any ).wpfairRedirectLinkJump = {
 		url,
 		found: 'Marked.',
 		named: 'Marked: "%s".',
@@ -66,7 +66,7 @@ beforeEach( () => {
 	window.history.replaceState(
 		null,
 		'',
-		'/wp-admin/post.php?post=1&action=edit&fair-redirect-link=x'
+		'/wp-admin/post.php?post=1&action=edit&wpfair-redirect-link=x'
 	);
 	document.body.innerHTML = '';
 } );
@@ -251,7 +251,7 @@ test( 'an image counts by its src; a link the blocks do not hold gets a notice',
 
 // The Classic Editor and Elementor (#163) get the URL, the editor, the post and its permalink from PHP.
 const start = ( editor: string, url: string ) => {
-	( window as any ).fairRedirectLinkJump = {
+	( window as any ).wpfairRedirectLinkJump = {
 		url,
 		editor,
 		post: '7',

@@ -2,13 +2,13 @@
 /**
  * REST routes that delete a whole table: DELETE 404s and DELETE stats need all=true (#115).
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Error_Log;
-use Fair\Redirect\Error_Store;
-use Fair\Redirect\Health;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Error_Log;
+use Wpfair\Redirect\Error_Store;
+use Wpfair\Redirect\Health;
+use Wpfair\Redirect\Redirect_Store;
 
 /**
  * Tests for the clear routes in src/rest/class-errors-controller.php and src/rest/class-tools-controller.php.
@@ -20,7 +20,7 @@ class Test_Rest_Clear extends WP_UnitTestCase {
 		global $wp_rest_server;
 		$wp_rest_server = new WP_REST_Server(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the REST test pattern of WordPress core.
 		do_action( 'rest_api_init', $wp_rest_server );
-		fair_redirect_grant_capability();
+		wpfair_redirect_grant_capability();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		Redirect_Store::rebuild();
 	}
@@ -28,11 +28,11 @@ class Test_Rest_Clear extends WP_UnitTestCase {
 	/**
 	 * Sends a DELETE request.
 	 *
-	 * @param string              $path  Path below /fair-redirect/v1.
+	 * @param string              $path  Path below /wpfair-redirect/v1.
 	 * @param array<string,mixed> $query Query arguments.
 	 */
 	private function delete( string $path, array $query = array() ): WP_REST_Response {
-		$request = new WP_REST_Request( 'DELETE', '/fair-redirect/v1' . $path );
+		$request = new WP_REST_Request( 'DELETE', '/wpfair-redirect/v1' . $path );
 		$request->set_query_params( $query );
 		return rest_do_request( $request );
 	}
@@ -53,7 +53,7 @@ class Test_Rest_Clear extends WP_UnitTestCase {
 		// `DELETE 404s/` with an empty ID: rest_api_loaded() drops the trailing slash, so it lands on this route.
 		$response = $this->delete( untrailingslashit( '/404s/' ) );
 		$this->assertSame( 400, $response->get_status() );
-		$this->assertSame( 'fair_redirect_clear_needs_all', $response->get_data()['code'] );
+		$this->assertSame( 'wpfair_redirect_clear_needs_all', $response->get_data()['code'] );
 		$this->assertSame( 400, $this->delete( '/404s', array( 'all' => 'false' ) )->get_status() );
 		$this->assertSame( 2, Error_Store::count() );
 	}
@@ -86,7 +86,7 @@ class Test_Rest_Clear extends WP_UnitTestCase {
 
 		$response = $this->delete( '/stats' );
 		$this->assertSame( 400, $response->get_status() );
-		$this->assertSame( 'fair_redirect_clear_needs_all', $response->get_data()['code'] );
+		$this->assertSame( 'wpfair_redirect_clear_needs_all', $response->get_data()['code'] );
 		$this->assertSame( 5, $hits() );
 
 		try {

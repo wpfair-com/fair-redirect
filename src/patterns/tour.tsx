@@ -12,7 +12,7 @@ import { store as preferencesStore } from '@wordpress/preferences';
 import { Button, Popover, Stack, Text } from '@wordpress/ui';
 
 /** Preference scope; `pnpm rename` turns it into the plugin's slug. */
-const SCOPE = 'fair-redirect';
+const SCOPE = 'wpfair-redirect';
 
 export type TourStep = {
 	/** CSS selector of the element the step points at. */
@@ -103,7 +103,7 @@ export function Tour( { id, steps }: { id: string; steps: TourStep[] } ) {
 						<Text variant="body-sm" className="fair-muted">
 							{ sprintf(
 								/* translators: 1: number of this step, 2: number of steps */
-								__( 'Step %1$d of %2$d', 'fair-redirect' ),
+								__( 'Step %1$d of %2$d', 'wpfair-redirect' ),
 								position + 1,
 								shown.length
 							) }
@@ -116,7 +116,7 @@ export function Tour( { id, steps }: { id: string; steps: TourStep[] } ) {
 					<Stack direction="row" gap="sm" justify="space-between">
 						{ /* A Close part is what turns on the Popover's modal focus trap. */ }
 						<Popover.Close render={ <Button variant="minimal" /> }>
-							{ __( 'Skip tour', 'fair-redirect' ) }
+							{ __( 'Skip tour', 'wpfair-redirect' ) }
 						</Popover.Close>
 						<Stack direction="row" gap="sm">
 							{ position > 0 && (
@@ -124,7 +124,7 @@ export function Tour( { id, steps }: { id: string; steps: TourStep[] } ) {
 									variant="outline"
 									onClick={ () => setIndex( position - 1 ) }
 								>
-									{ __( 'Back', 'fair-redirect' ) }
+									{ __( 'Back', 'wpfair-redirect' ) }
 								</Button>
 							) }
 							<Button
@@ -134,8 +134,8 @@ export function Tour( { id, steps }: { id: string; steps: TourStep[] } ) {
 								}
 							>
 								{ last
-									? __( 'Finish tour', 'fair-redirect' )
-									: __( 'Next', 'fair-redirect' ) }
+									? __( 'Finish tour', 'wpfair-redirect' )
+									: __( 'Next', 'wpfair-redirect' ) }
 							</Button>
 						</Stack>
 					</Stack>

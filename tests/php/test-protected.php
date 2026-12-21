@@ -4,15 +4,15 @@
  * and the URL tester, the Check and the lists agree with the front end (#105). The uploads folder is
  * free (#180).
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Error_Log;
-use Fair\Redirect\Health;
-use Fair\Redirect\Import\Importer;
-use Fair\Redirect\Link_Scan;
-use Fair\Redirect\Redirect_Store;
-use Fair\Redirect\Redirector;
+use Wpfair\Redirect\Error_Log;
+use Wpfair\Redirect\Health;
+use Wpfair\Redirect\Import\Importer;
+use Wpfair\Redirect\Link_Scan;
+use Wpfair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Redirector;
 
 /**
  * Tests for Redirect_Store::protected_root(), Health::trace() and the redirectable flag of the lists.
@@ -56,7 +56,7 @@ class Test_Protected extends WP_UnitTestCase {
 		foreach ( $refused as list( $source, $type, $root ) ) {
 			$result = $this->save( $source, $type );
 			$this->assertWPError( $result, $source );
-			$this->assertSame( 'fair_redirect_source_protected', $result->get_error_code(), $source );
+			$this->assertSame( 'wpfair_redirect_source_protected', $result->get_error_code(), $source );
 			$this->assertStringContainsString( $root, $result->get_error_message(), $source );
 		}
 	}
@@ -166,14 +166,14 @@ class Test_Protected extends WP_UnitTestCase {
 		global $wp_rest_server;
 		$wp_rest_server = new WP_REST_Server(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the REST test pattern of WordPress core.
 		do_action( 'rest_api_init', $wp_rest_server );
-		fair_redirect_grant_capability();
+		wpfair_redirect_grant_capability();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		// Imported 404 logs of other plugins can hold such URLs; the Redirector itself never logs them.
 		$context = array_merge( Health::visitor(), array( 'agent' => 'Mozilla/5.0 (Macintosh)' ) );
 		Error_Log::log( '/wp-content/themes/old.jpg', $context );
 		Error_Log::log( '/wp-content/uploads/old.jpg', $context );
 		Error_Log::log( '/old-page', $context );
-		$rows = rest_do_request( new WP_REST_Request( 'GET', '/fair-redirect/v1/404s' ) )->get_data();
+		$rows = rest_do_request( new WP_REST_Request( 'GET', '/wpfair-redirect/v1/404s' ) )->get_data();
 		$this->assertSame(
 			array(
 				'/old-page'                   => true,
@@ -186,13 +186,13 @@ class Test_Protected extends WP_UnitTestCase {
 
 	public function test_a_filter_that_protects_the_root_protects_every_path(): void {
 		$filter = static fn( array $paths ) => array_merge( $paths, array( '/' ) );
-		add_filter( 'fair_redirect_protected_paths', $filter );
+		add_filter( 'wpfair_redirect_protected_paths', $filter );
 		try {
 			$this->assertTrue( Redirector::is_protected( '/ordinary-page' ) );
 			$this->assertSame( '/', Redirector::protected_root( '/ordinary-page' ) );
-			$this->assertSame( 'fair_redirect_source_protected', $this->save( '/ordinary-page' )->get_error_code() );
+			$this->assertSame( 'wpfair_redirect_source_protected', $this->save( '/ordinary-page' )->get_error_code() );
 		} finally {
-			remove_filter( 'fair_redirect_protected_paths', $filter );
+			remove_filter( 'wpfair_redirect_protected_paths', $filter );
 		}
 	}
 
@@ -212,11 +212,11 @@ class Test_Protected extends WP_UnitTestCase {
 	public function test_a_filter_can_protect_the_uploads_folder_again(): void {
 		foreach ( array( '/wp-content/uploads', '/wp-content/uploads/private', '/' ) as $extra ) {
 			$filter = static fn( array $paths ) => array_merge( $paths, array( $extra ) );
-			add_filter( 'fair_redirect_protected_paths', $filter );
+			add_filter( 'wpfair_redirect_protected_paths', $filter );
 			try {
 				$this->assertSame( $extra, Redirector::protected_root( '/wp-content/uploads/private/a.pdf' ), $extra );
 			} finally {
-				remove_filter( 'fair_redirect_protected_paths', $filter );
+				remove_filter( 'wpfair_redirect_protected_paths', $filter );
 			}
 		}
 	}
@@ -251,13 +251,13 @@ class Test_Protected extends WP_UnitTestCase {
 			$sent[] = array( $location, $status );
 			return false;
 		};
-		add_filter( 'fair_redirect_exit', '__return_false' );
+		add_filter( 'wpfair_redirect_exit', '__return_false' );
 		add_filter( 'wp_redirect', $send, 10, 2 );
 		$logged = array();
 		$log    = static function ( $uri ) use ( &$logged ) {
 			$logged[] = $uri;
 		};
-		add_action( 'fair_redirect_404', $log );
+		add_action( 'wpfair_redirect_404', $log );
 		$_SERVER['REQUEST_METHOD'] = 'GET';
 		try {
 			$this->assertIsInt( $this->save( '/wp-content/uploads/2025/01/moved.pdf' ) );
@@ -269,10 +269,10 @@ class Test_Protected extends WP_UnitTestCase {
 			}
 		} finally {
 			remove_filter( 'wp_redirect', $send );
-			remove_action( 'fair_redirect_404', $log );
+			remove_action( 'wpfair_redirect_404', $log );
 			remove_all_actions( 'template_redirect', PHP_INT_MAX );
 		}
-		// WordPress' own redirect_canonical() may try a guess after it; Fair Redirect's comes first.
+		// WordPress' own redirect_canonical() may try a guess after it; wpfair Redirect's comes first.
 		$this->assertSame( array( home_url( '/new' ), 301 ), $sent[0] ?? null );
 		$this->assertSame( array( '/wp-content/uploads/2026/11/old.pdf' ), $logged );
 	}

@@ -4,14 +4,14 @@
  * current, the fixes, and that the site's own check request is not counted. HTTP is faked with
  * pre_http_request; nothing leaves the test.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Error_Log;
-use Fair\Redirect\Error_Store;
-use Fair\Redirect\Link_Scan;
-use Fair\Redirect\Redirect_Store;
-use Fair\Redirect\Redirector;
+use Wpfair\Redirect\Error_Log;
+use Wpfair\Redirect\Error_Store;
+use Wpfair\Redirect\Link_Scan;
+use Wpfair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Redirector;
 
 require_once __DIR__ . '/acf-stub.php';
 
@@ -45,7 +45,7 @@ class Test_Link_Scan extends WP_UnitTestCase {
 
 	public function tear_down(): void {
 		remove_filter( 'pre_http_request', array( $this, 'fake' ) );
-		unset( $_SERVER['HTTP_X_FAIR_REDIRECT_CHECK'] );
+		unset( $_SERVER['HTTP_X_WPFAIR_REDIRECT_CHECK'] );
 		parent::tear_down();
 	}
 
@@ -108,11 +108,11 @@ class Test_Link_Scan extends WP_UnitTestCase {
 	 * Sends a REST request.
 	 *
 	 * @param string              $method Method.
-	 * @param string              $route  Route below fair-redirect/v1.
+	 * @param string              $route  Route below wpfair-redirect/v1.
 	 * @param array<string,mixed> $params Parameters.
 	 */
 	private function rest( string $method, string $route, array $params = array() ): WP_REST_Response {
-		$request = new WP_REST_Request( $method, '/fair-redirect/v1' . $route );
+		$request = new WP_REST_Request( $method, '/wpfair-redirect/v1' . $route );
 		foreach ( $params as $key => $value ) {
 			$request->set_param( $key, $value );
 		}
@@ -410,7 +410,7 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$this->assertFalse( $this->rest( 'POST', '/links/scan', $asked )->get_data()['external'] );
 		$this->assertSame( array(), $this->requests );
 
-		update_option( 'fair_redirect_settings', array( 'check_external' => true ) );
+		update_option( 'wpfair_redirect_settings', array( 'check_external' => true ) );
 		$this->assertTrue( $this->rest( 'POST', '/links/scan', array( 'start' => true ) )->get_data()['external'] );
 		$this->assertSame( array( 'https://ext.example/' ), array_column( $this->requests, 1 ) );
 	}
@@ -494,7 +494,7 @@ class Test_Link_Scan extends WP_UnitTestCase {
 	}
 
 	public function test_the_check_request_counts_no_hit_and_logs_no_404(): void {
-		add_filter( 'fair_redirect_exit', '__return_false' );
+		add_filter( 'wpfair_redirect_exit', '__return_false' );
 		add_filter( 'wp_redirect', '__return_false' );
 		$id = Redirect_Store::insert(
 			array(
@@ -503,19 +503,19 @@ class Test_Link_Scan extends WP_UnitTestCase {
 			)
 		);
 		$this->go_to( '/counted' );
-		$_SERVER['REQUEST_URI']                = '/counted';
-		$_SERVER['REQUEST_METHOD']             = 'HEAD';
-		$_SERVER['HTTP_X_FAIR_REDIRECT_CHECK'] = 'guessed';
-		$hits                                  = did_action( 'fair_redirect_hit' );
+		$_SERVER['REQUEST_URI']                  = '/counted';
+		$_SERVER['REQUEST_METHOD']               = 'HEAD';
+		$_SERVER['HTTP_X_WPFAIR_REDIRECT_CHECK'] = 'guessed';
+		$hits                                    = did_action( 'wpfair_redirect_hit' );
 		Redirector::handle();
-		$this->assertSame( $hits + 1, did_action( 'fair_redirect_hit' ), 'A wrong token is a normal visit.' );
+		$this->assertSame( $hits + 1, did_action( 'wpfair_redirect_hit' ), 'A wrong token is a normal visit.' );
 
 		// The real token: header sent through the fake request of the scan.
 		self::factory()->post->create( array( 'post_content' => '<a href="/unclear/">x</a>' ) );
 		$this->scan();
 		$token = $this->requests[0][2]['headers'][ Link_Scan::HEADER ];
 		$this->assertFalse( Link_Scan::is_check() );
-		$_SERVER['HTTP_X_FAIR_REDIRECT_CHECK'] = $token;
+		$_SERVER['HTTP_X_WPFAIR_REDIRECT_CHECK'] = $token;
 		$this->assertTrue( Link_Scan::is_check() );
 		// The secret expires: a value from an old log does not work any more.
 		update_option(
@@ -535,16 +535,16 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		);
 		$before = (int) Redirect_Store::get( $id )['hits'];
 		Redirector::handle();
-		$this->assertSame( $hits + 1, did_action( 'fair_redirect_hit' ) );
+		$this->assertSame( $hits + 1, did_action( 'wpfair_redirect_hit' ) );
 		$this->assertSame( $before, (int) Redirect_Store::get( $id )['hits'] );
 
 		$this->go_to( '/nothing-here' );
 		$_SERVER['REQUEST_URI'] = '/nothing-here';
-		$logged                 = did_action( 'fair_redirect_404' );
+		$logged                 = did_action( 'wpfair_redirect_404' );
 		Redirector::handle();
 		do_action( 'template_redirect' );
-		$this->assertSame( $logged, did_action( 'fair_redirect_404' ) );
-		remove_filter( 'fair_redirect_exit', '__return_false' );
+		$this->assertSame( $logged, did_action( 'wpfair_redirect_404' ) );
+		remove_filter( 'wpfair_redirect_exit', '__return_false' );
 		remove_filter( 'wp_redirect', '__return_false' );
 	}
 
@@ -566,7 +566,7 @@ class Test_Link_Scan extends WP_UnitTestCase {
 			$this->assertSame( home_url( '/own-origin/' ) === $request[1], isset( $request[2]['headers'][ Link_Scan::HEADER ] ), 'Only the own origin gets the secret: ' . $request[1] );
 		}
 		$rows = $this->rows();
-		$this->assertSame( (string) Fair\Redirect\Target_Check::SKIPPED, $rows[ 'http://' . $home . ':6379/x' ]['status'] );
+		$this->assertSame( (string) Wpfair\Redirect\Target_Check::SKIPPED, $rows[ 'http://' . $home . ':6379/x' ]['status'] );
 		$this->assertSame( '301', $rows[ 'https://' . $home . '/https-link/' ]['status'] );
 	}
 
@@ -655,13 +655,13 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$this->assertSame( 'Field "sections_0_body"', Link_Scan::place_label( 'post', $post, 'sections_0_body' ) );
 		$this->assertSame( 'Block acf/hero, field button', Link_Scan::place_label( 'post', $post, 'acf/hero button field_hero_button' ) );
 		// With ACF active the labels show: the block field's own, and the post field's with its stored name.
-		$GLOBALS['fair_redirect_test_acf_fields'] = array(
+		$GLOBALS['wpfair_redirect_test_acf_fields'] = array(
 			'field_hero_button' => array( 'label' => 'Call to action' ),
 			'field_body'        => array( 'label' => 'Body text' ),
 		);
 		$this->assertSame( 'Block acf/hero, field Call to action', Link_Scan::place_label( 'post', $post, 'acf/hero button field_hero_button' ) );
 		$this->assertSame( 'Field "Body text" (sections_0_body)', Link_Scan::place_label( 'post', $post, 'sections_0_body' ) );
-		unset( $GLOBALS['fair_redirect_test_acf_fields'] );
+		unset( $GLOBALS['wpfair_redirect_test_acf_fields'] );
 		$this->assertSame( 'Field "options_footer_link"', Link_Scan::place_label( 'option', 0, 'options_footer_link' ) );
 
 		// A form that saves only fields (acf_form()) fires acf/save_post without save_post.
@@ -687,7 +687,7 @@ class Test_Link_Scan extends WP_UnitTestCase {
 	}
 
 	public function test_options_pages_with_their_own_storage_are_scanned_and_kept_current(): void {
-		$GLOBALS['fair_redirect_test_options_pages'] = array(
+		$GLOBALS['wpfair_redirect_test_options_pages'] = array(
 			'theme-footer' => array( 'post_id' => 'options2' ),
 			'settings'     => array( 'post_id' => 'user_settings' ),
 			'user-page'    => array( 'post_id' => 'user_1' ),
@@ -707,7 +707,7 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$rows = $this->rows();
 		$this->assertArrayHasKey( home_url( '/custom-prefix-new/' ), $rows );
 		$this->assertArrayNotHasKey( home_url( '/custom-prefix/' ), $rows );
-		unset( $GLOBALS['fair_redirect_test_options_pages'] );
+		unset( $GLOBALS['wpfair_redirect_test_options_pages'] );
 	}
 
 	public function test_the_weekly_scan_runs_only_while_the_setting_is_on(): void {
@@ -718,7 +718,7 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$this->assertSame( 'idle', Link_Scan::state()['phase'] );
 		$this->assertSame( array(), $this->requests );
 
-		update_option( 'fair_redirect_settings', array( 'check_links' => true ) );
+		update_option( 'wpfair_redirect_settings', array( 'check_links' => true ) );
 		do_action( 'init' );
 		$this->assertNotFalse( wp_next_scheduled( Link_Scan::EVENT ) );
 		Link_Scan::cron();
@@ -727,7 +727,7 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$this->assertSame( array(), $this->requests );
 
 		update_option(
-			'fair_redirect_settings',
+			'wpfair_redirect_settings',
 			array(
 				'check_links'    => true,
 				'check_external' => true,
@@ -737,7 +737,7 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$this->assertTrue( Link_Scan::state()['external'] );
 		$this->assertSame( array( 'https://ext.example/' ), array_column( $this->requests, 1 ) );
 
-		update_option( 'fair_redirect_settings', array( 'check_links' => false ) );
+		update_option( 'wpfair_redirect_settings', array( 'check_links' => false ) );
 		do_action( 'init' );
 		$this->assertFalse( wp_next_scheduled( Link_Scan::EVENT ) );
 	}
@@ -845,7 +845,7 @@ class Test_Link_Scan extends WP_UnitTestCase {
 			Link_Scan::step( microtime( true ) - 1 );
 		}
 		// Another request holds the check (REST and cron at once): this step asks nothing and ends at once.
-		$token = fair_redirect_migration_lock( Link_Scan::LOCK );
+		$token = wpfair_redirect_migration_lock( Link_Scan::LOCK );
 		$this->assertNotSame( '', $token );
 		$start = microtime( true );
 		Link_Scan::step( microtime( true ) + 5 );
@@ -854,7 +854,7 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		$this->assertTrue( Link_Scan::running() );
 		$ids = array_map( 'intval', array_column( $this->rows(), 'id' ) );
 		$this->assertSame( $ids, Link_Scan::recheck( $ids )['remaining'], '"Check again" leaves them for the next call.' );
-		fair_redirect_migration_unlock( Link_Scan::LOCK, $token );
+		wpfair_redirect_migration_unlock( Link_Scan::LOCK, $token );
 		Link_Scan::step( microtime( true ) + 5 );
 		$this->assertCount( 1, $this->requests );
 		$this->assertFalse( Link_Scan::running() );
@@ -870,8 +870,8 @@ class Test_Link_Scan extends WP_UnitTestCase {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's table.
 		$wpdb->query( $wpdb->prepare( "UPDATE %i SET status = 503, failures = 0, failed = NULL WHERE url = 'https://was-down.example/'", Link_Scan::table() ) );
 		$this->assertCount( 2, Link_Scan::problems() );
-		fair_redirect_migrations()[9]();
-		fair_redirect_migrations()[9]();
+		wpfair_redirect_migrations()[9]();
+		wpfair_redirect_migrations()[9]();
 		$rows = $this->rows();
 		$this->assertSame( array( '0', '1' ), array( $rows['https://was-down.example/']['status'], $rows['https://was-down.example/']['failures'] ) );
 		$this->assertSame( $rows['https://was-down.example/']['checked'], $rows['https://was-down.example/']['failed'] );
@@ -897,7 +897,7 @@ class Test_Link_Scan extends WP_UnitTestCase {
 	}
 
 	public function test_a_file_in_a_moved_uploads_folder_is_found_where_it_lies(): void {
-		$dir = trailingslashit( get_temp_dir() ) . 'fair-redirect-uploads-' . wp_generate_password( 8, false );
+		$dir = trailingslashit( get_temp_dir() ) . 'wpfair-redirect-uploads-' . wp_generate_password( 8, false );
 		wp_mkdir_p( $dir );
 		file_put_contents( $dir . '/here.jpg', 'x' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- test fixture.
 		// The uploads URL stays below the content URL, the folder lies elsewhere (#236).

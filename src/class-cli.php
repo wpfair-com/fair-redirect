@@ -1,29 +1,29 @@
 <?php
 /**
- * `wp fair-redirect` (#39): redirects, short links, 404 log, broken links, import, export, test and check.
+ * `wp wpfair-redirect` (#39): redirects, short links, 404 log, broken links, import, export, test and check.
  * Every write goes through the stores, so the command refuses what the admin page refuses.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect;
+namespace Wpfair\Redirect;
 
-use Fair\Redirect\Import\Exporter;
-use Fair\Redirect\Import\Importer;
+use Wpfair\Redirect\Import\Exporter;
+use Wpfair\Redirect\Import\Importer;
 use WP_CLI;
 use WP_CLI\Utils;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Manage redirects, short links, the 404 log and the broken links of Fair Redirect.
+ * Manage redirects, short links, the 404 log and the broken links of wpfair Redirect.
  *
  * ## EXAMPLES
  *
- *     wp fair-redirect add /old-page /new-page --user=admin
- *     wp fair-redirect list --format=csv --user=admin
- *     wp fair-redirect import redirection --dry-run --user=admin
- *     wp fair-redirect export --format=htaccess --user=admin > redirects.htaccess
+ *     wp wpfair-redirect add /old-page /new-page --user=admin
+ *     wp wpfair-redirect list --format=csv --user=admin
+ *     wp wpfair-redirect import redirection --dry-run --user=admin
+ *     wp wpfair-redirect export --format=htaccess --user=admin > redirects.htaccess
  */
 class CLI {
 
@@ -64,7 +64,7 @@ class CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp fair-redirect list --kind=short --format=json --user=admin
+	 *     wp wpfair-redirect list --kind=short --format=json --user=admin
 	 *
 	 * @subcommand list
 	 *
@@ -144,9 +144,9 @@ class CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp fair-redirect add /old /new --code=302 --user=admin
-	 *     wp fair-redirect add '/blog/*' '/news/*' --match=wildcard --user=admin
-	 *     wp fair-redirect add partner https://example.com/?ref=1 --short --user=admin
+	 *     wp wpfair-redirect add /old /new --code=302 --user=admin
+	 *     wp wpfair-redirect add '/blog/*' '/news/*' --match=wildcard --user=admin
+	 *     wp wpfair-redirect add partner https://example.com/?ref=1 --short --user=admin
 	 *
 	 * @param string[]             $args       Positional arguments.
 	 * @param array<string,string> $assoc_args Options.
@@ -202,7 +202,7 @@ class CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp fair-redirect update 12 --target=/newer --code=308 --user=admin
+	 *     wp wpfair-redirect update 12 --target=/newer --code=308 --user=admin
 	 *
 	 * @param string[]             $args       Positional arguments.
 	 * @param array<string,string> $assoc_args Options.
@@ -298,7 +298,7 @@ class CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp fair-redirect test /old-page --user=admin
+	 *     wp wpfair-redirect test /old-page --user=admin
 	 *
 	 * @param string[] $args Positional arguments.
 	 */
@@ -368,9 +368,9 @@ class CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp fair-redirect import --list --user=admin
-	 *     wp fair-redirect import rank-math --dry-run --user=admin
-	 *     wp fair-redirect import redirects.csv --user=admin
+	 *     wp wpfair-redirect import --list --user=admin
+	 *     wp wpfair-redirect import rank-math --dry-run --user=admin
+	 *     wp wpfair-redirect import redirects.csv --user=admin
 	 *
 	 * @param string[]             $args       Positional arguments.
 	 * @param array<string,string> $assoc_args Options.
@@ -390,7 +390,7 @@ class CLI {
 		}
 		$source = Importer::source( $args[0] );
 		if ( ! $source ) {
-			WP_CLI::error( 'Unknown source. Run wp fair-redirect import --list.' );
+			WP_CLI::error( 'Unknown source. Run wp wpfair-redirect import --list.' );
 		}
 		if ( isset( $assoc_args['undo'] ) ) {
 			WP_CLI::success( sprintf( 'Deleted %d imported redirects.', Importer::undo( 'import:' . $source->id() ) ) );
@@ -414,7 +414,7 @@ class CLI {
 
 	/**
 	 * Exports every redirect, or the ones given with --ids. The server formats leave out what a web server
-	 * cannot answer like Fair Redirect and say why, in the file and as warnings.
+	 * cannot answer like wpfair Redirect and say why, in the file and as warnings.
 	 *
 	 * ## OPTIONS
 	 *
@@ -434,8 +434,8 @@ class CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp fair-redirect export --format=nginx --user=admin > redirects.conf
-	 *     wp fair-redirect export --format=htaccess --ids=12,14,15 --user=admin
+	 *     wp wpfair-redirect export --format=nginx --user=admin > redirects.conf
+	 *     wp wpfair-redirect export --format=htaccess --ids=12,14,15 --user=admin
 	 *
 	 * @param string[]             $args       Positional arguments.
 	 * @param array<string,string> $assoc_args Options.
@@ -472,9 +472,9 @@ class CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp fair-redirect 404 list --status=open --user=admin
-	 *     wp fair-redirect 404 ignore 12 13 --user=admin
-	 *     wp fair-redirect 404 clear --user=admin
+	 *     wp wpfair-redirect 404 list --status=open --user=admin
+	 *     wp wpfair-redirect 404 ignore 12 13 --user=admin
+	 *     wp wpfair-redirect 404 clear --user=admin
 	 *
 	 * @subcommand 404
 	 *
@@ -533,9 +533,9 @@ class CLI {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp fair-redirect broken-links scan --user=admin
-	 *     wp fair-redirect broken-links list --format=csv --user=admin
-	 *     wp fair-redirect broken-links ignore 7 --user=admin
+	 *     wp wpfair-redirect broken-links scan --user=admin
+	 *     wp wpfair-redirect broken-links list --format=csv --user=admin
+	 *     wp wpfair-redirect broken-links ignore 7 --user=admin
 	 *
 	 * @subcommand broken-links
 	 *
@@ -583,7 +583,7 @@ class CLI {
 				return;
 			case 'scan':
 				// Links to other sites follow the setting check_external, like the weekly scan and the tab.
-				Link_Scan::start( ! empty( fair_redirect_get_settings()['check_external'] ) );
+				Link_Scan::start( ! empty( wpfair_redirect_get_settings()['check_external'] ) );
 				$stalled = 0;
 				do {
 					$before = Link_Scan::state();
@@ -763,7 +763,7 @@ class CLI {
 	 * without one no longer changes redirects by accident.
 	 */
 	private static function check_user(): void {
-		if ( ! current_user_can( 'fair_redirect_manage' ) ) {
+		if ( ! current_user_can( 'wpfair_redirect_manage' ) ) {
 			WP_CLI::error( 'Run this command as a user who may manage redirects, for example with --user=admin.' );
 		}
 	}

@@ -1,20 +1,20 @@
 <?php
 /**
- * `fair-redirect/v1/redirects` (#6): list, create, get, update, delete, batch, and the statistics of one
+ * `wpfair-redirect/v1/redirects` (#6): list, create, get, update, delete, batch, and the statistics of one
  * redirect. Validation lives in Redirect_Store, so REST, WP-CLI and the importers refuse the same input.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Rest;
+namespace Wpfair\Redirect\Rest;
 
-use Fair\Redirect\Conditions;
-use Fair\Redirect\Health;
-use Fair\Redirect\Matcher;
-use Fair\Redirect\Path;
-use Fair\Redirect\Redirect_Store;
-use Fair\Redirect\Rotation;
-use Fair\Redirect\Stats;
+use Wpfair\Redirect\Conditions;
+use Wpfair\Redirect\Health;
+use Wpfair\Redirect\Matcher;
+use Wpfair\Redirect\Path;
+use Wpfair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Rotation;
+use Wpfair\Redirect\Stats;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -74,7 +74,7 @@ class Redirects_Controller extends Controller {
 					),
 					'ids'    => $this->ids_arg(),
 					'value'  => array(
-						'description' => __( 'New group or status code.', 'fair-redirect' ),
+						'description' => __( 'New group or status code.', 'wpfair-redirect' ),
 						'type'        => array( 'string', 'integer' ),
 					),
 				),
@@ -154,7 +154,7 @@ class Redirects_Controller extends Controller {
 		$total = Redirect_Store::count( $args );
 		$rows  = Redirect_Store::query( $args );
 		// The small 30-day chart of the lists (#141): one query for the rows of this page, only while statistics are on.
-		$sparks   = fair_redirect_get_settings()['stats'] ? Stats::sparks( array_column( $rows, 'id' ) ) : array();
+		$sparks   = wpfair_redirect_get_settings()['stats'] ? Stats::sparks( array_column( $rows, 'id' ) ) : array();
 		$response = rest_ensure_response(
 			array_map(
 				fn( array $row ) => $this->prepare_response_for_collection( $this->prepare_item_for_response( $row + array( 'spark' => $sparks[ (int) $row['id'] ] ?? array() ), $request ) ),
@@ -222,7 +222,7 @@ class Redirects_Controller extends Controller {
 			return $this->not_found();
 		}
 		if ( ! Redirect_Store::delete( array( $row['id'] ) ) ) {
-			return new WP_Error( 'fair_redirect_delete_failed', __( 'The redirect was not deleted. Try again; if it fails again, check the database connection.', 'fair-redirect' ), array( 'status' => 500 ) );
+			return new WP_Error( 'wpfair_redirect_delete_failed', __( 'The redirect was not deleted. Try again; if it fails again, check the database connection.', 'wpfair-redirect' ), array( 'status' => 500 ) );
 		}
 		return rest_ensure_response(
 			array(
@@ -251,7 +251,7 @@ class Redirects_Controller extends Controller {
 				break;
 			case 'status_code':
 				if ( ! in_array( (int) $value, Redirect_Store::CODES, true ) || in_array( (int) $value, Redirect_Store::NO_TARGET, true ) ) {
-					return new WP_Error( 'rest_invalid_param', __( 'Choose 301, 302, 303, 307 or 308. For 410 or 451, edit the redirects one by one.', 'fair-redirect' ), array( 'status' => 400 ) );
+					return new WP_Error( 'rest_invalid_param', __( 'Choose 301, 302, 303, 307 or 308. For 410 or 451, edit the redirects one by one.', 'wpfair-redirect' ), array( 'status' => 400 ) );
 				}
 				$count = Redirect_Store::set( $ids, 'status_code', (int) $value );
 				break;
@@ -400,49 +400,49 @@ class Redirects_Controller extends Controller {
 
 		$this->schema = array(
 			'$schema'    => 'http://json-schema.org/draft-04/schema#',
-			'title'      => 'fair-redirect',
+			'title'      => 'wpfair-redirect',
 			'type'       => 'object',
 			'properties' => array(
-				'id'             => $read( __( 'Unique ID of the redirect.', 'fair-redirect' ), 'integer' ),
-				'source'         => array( 'required' => true ) + $text( __( 'Path, wildcard pattern or regular expression that is redirected; for a short link its name.', 'fair-redirect' ) ),
+				'id'             => $read( __( 'Unique ID of the redirect.', 'wpfair-redirect' ), 'integer' ),
+				'source'         => array( 'required' => true ) + $text( __( 'Path, wildcard pattern or regular expression that is redirected; for a short link its name.', 'wpfair-redirect' ) ),
 				'match_type'     => array(
-					'description' => __( 'How the source is compared.', 'fair-redirect' ),
+					'description' => __( 'How the source is compared.', 'wpfair-redirect' ),
 					'type'        => 'string',
 					'enum'        => Redirect_Store::MATCH_TYPES,
 					'context'     => $ctx,
 				),
-				'ignore_case'    => $bool( __( 'Compare without case.', 'fair-redirect' ) ),
-				'ignore_slash'   => $bool( __( 'Compare without trailing slash.', 'fair-redirect' ) ),
+				'ignore_case'    => $bool( __( 'Compare without case.', 'wpfair-redirect' ) ),
+				'ignore_slash'   => $bool( __( 'Compare without trailing slash.', 'wpfair-redirect' ) ),
 				'query_mode'     => array(
-					'description' => __( 'What happens with the query string.', 'fair-redirect' ),
+					'description' => __( 'What happens with the query string.', 'wpfair-redirect' ),
 					'type'        => 'string',
 					'enum'        => Redirect_Store::QUERY_MODES,
 					'context'     => $ctx,
 				),
 				'target_type'    => array(
-					'description' => __( 'Kind of target.', 'fair-redirect' ),
+					'description' => __( 'Kind of target.', 'wpfair-redirect' ),
 					'type'        => 'string',
 					'enum'        => Redirect_Store::TARGETS,
 					'context'     => $ctx,
 				),
-				'target'         => $text( __( 'Target URL or path.', 'fair-redirect' ) ),
+				'target'         => $text( __( 'Target URL or path.', 'wpfair-redirect' ) ),
 				'target_id'      => array(
-					'description' => __( 'Target post or term ID.', 'fair-redirect' ),
+					'description' => __( 'Target post or term ID.', 'wpfair-redirect' ),
 					'type'        => 'integer',
 					'minimum'     => 0,
 					'context'     => $ctx,
 				),
-				'target_url'     => $read( __( 'Resolved target URL.', 'fair-redirect' ) ),
-				'source_url'     => $read( __( 'URL of an exact source on this site, to try the redirect; empty for patterns.', 'fair-redirect' ) ),
-				'target_title'   => $read( __( 'Title of the target post or term.', 'fair-redirect' ) ),
+				'target_url'     => $read( __( 'Resolved target URL.', 'wpfair-redirect' ) ),
+				'source_url'     => $read( __( 'URL of an exact source on this site, to try the redirect; empty for patterns.', 'wpfair-redirect' ) ),
+				'target_title'   => $read( __( 'Title of the target post or term.', 'wpfair-redirect' ) ),
 				'status_code'    => array(
-					'description' => __( 'HTTP status code.', 'fair-redirect' ),
+					'description' => __( 'HTTP status code.', 'wpfair-redirect' ),
 					'type'        => 'integer',
 					'enum'        => Redirect_Store::CODES,
 					'context'     => $ctx,
 				),
 				'conditions'     => array(
-					'description' => __( 'Conditions that must all pass.', 'fair-redirect' ),
+					'description' => __( 'Conditions that must all pass.', 'wpfair-redirect' ),
 					'type'        => 'array',
 					'maxItems'    => Conditions::MAX,
 					'items'       => array(
@@ -455,25 +455,25 @@ class Redirects_Controller extends Controller {
 					),
 					'context'     => $ctx,
 				),
-				'group_name'     => $text( __( 'Group.', 'fair-redirect' ), 100 ),
-				'note'           => $text( __( 'Note.', 'fair-redirect' ), 500 ),
-				'enabled'        => $bool( __( 'Whether the redirect is active.', 'fair-redirect' ) ),
+				'group_name'     => $text( __( 'Group.', 'wpfair-redirect' ), 100 ),
+				'note'           => $text( __( 'Note.', 'wpfair-redirect' ), 500 ),
+				'enabled'        => $bool( __( 'Whether the redirect is active.', 'wpfair-redirect' ) ),
 				'position'       => array(
-					'description' => __( 'Order among pattern redirects; lower runs first.', 'fair-redirect' ),
+					'description' => __( 'Order among pattern redirects; lower runs first.', 'wpfair-redirect' ),
 					'type'        => 'integer',
 					'context'     => $ctx,
 				),
-				'starts_at'      => $date( __( 'Active from, UTC.', 'fair-redirect' ) ),
-				'ends_at'        => $date( __( 'Active until, UTC.', 'fair-redirect' ) ),
+				'starts_at'      => $date( __( 'Active from, UTC.', 'wpfair-redirect' ) ),
+				'ends_at'        => $date( __( 'Active until, UTC.', 'wpfair-redirect' ) ),
 				'max_hits'       => array(
-					'description' => __( 'Hits after which the redirect ends; 0 for no limit.', 'fair-redirect' ),
+					'description' => __( 'Hits after which the redirect ends; 0 for no limit.', 'wpfair-redirect' ),
 					'type'        => 'integer',
 					'minimum'     => 0,
 					'maximum'     => Redirect_Store::MAX_HITS,
 					'context'     => $ctx,
 				),
 				'rotation'       => array(
-					'description' => __( 'Further targets of a short link, chosen at random by weight or in turn; null for one target.', 'fair-redirect' ),
+					'description' => __( 'Further targets of a short link, chosen at random by weight or in turn; null for one target.', 'wpfair-redirect' ),
 					'type'        => array( 'object', 'null' ),
 					'properties'  => array(
 						'mode'    => array(
@@ -506,23 +506,23 @@ class Redirects_Controller extends Controller {
 					),
 					'context'     => $ctx,
 				),
-				'fallback'       => $text( __( 'Where visitors go after the end (end date or hit limit); empty for nowhere.', 'fair-redirect' ), 2000 ),
-				'hits'           => $read( __( 'Number of hits.', 'fair-redirect' ), 'integer' ),
-				'spark'          => $read( __( 'Hits per day of the last 30 days, oldest first; only in the list, empty without hits.', 'fair-redirect' ), 'array' ) + array( 'items' => array( 'type' => 'integer' ) ),
-				'last_hit'       => $read( __( 'Last hit, UTC.', 'fair-redirect' ), array( 'string', 'null' ) ),
-				'target_status'  => $read( __( 'Answer of the external target at the last check: HTTP status, 1 for no answer, 2 for not checked, 0 for never checked.', 'fair-redirect' ), 'integer' ),
-				'target_checked' => $read( __( 'When the target was last checked, UTC.', 'fair-redirect' ), array( 'string', 'null' ) ),
-				'origin'         => $text( __( 'Where the redirect came from: manual, auto or import:<source>.', 'fair-redirect' ), 60 ),
+				'fallback'       => $text( __( 'Where visitors go after the end (end date or hit limit); empty for nowhere.', 'wpfair-redirect' ), 2000 ),
+				'hits'           => $read( __( 'Number of hits.', 'wpfair-redirect' ), 'integer' ),
+				'spark'          => $read( __( 'Hits per day of the last 30 days, oldest first; only in the list, empty without hits.', 'wpfair-redirect' ), 'array' ) + array( 'items' => array( 'type' => 'integer' ) ),
+				'last_hit'       => $read( __( 'Last hit, UTC.', 'wpfair-redirect' ), array( 'string', 'null' ) ),
+				'target_status'  => $read( __( 'Answer of the external target at the last check: HTTP status, 1 for no answer, 2 for not checked, 0 for never checked.', 'wpfair-redirect' ), 'integer' ),
+				'target_checked' => $read( __( 'When the target was last checked, UTC.', 'wpfair-redirect' ), array( 'string', 'null' ) ),
+				'origin'         => $text( __( 'Where the redirect came from: manual, auto or import:<source>.', 'wpfair-redirect' ), 60 ),
 				'kind'           => array(
-					'description' => __( 'Redirect or short link.', 'fair-redirect' ),
+					'description' => __( 'Redirect or short link.', 'wpfair-redirect' ),
 					'type'        => 'string',
 					'enum'        => Redirect_Store::KINDS,
 					'context'     => $ctx,
 				),
-				'nofollow'       => $bool( __( 'Send X-Robots-Tag: noindex, nofollow.', 'fair-redirect' ) ),
-				'created_by'     => $read( __( 'User who created the redirect.', 'fair-redirect' ), 'integer' ),
-				'created_at'     => $read( __( 'Created, UTC.', 'fair-redirect' ) ),
-				'updated_at'     => $read( __( 'Last changed, UTC.', 'fair-redirect' ) ),
+				'nofollow'       => $bool( __( 'Send X-Robots-Tag: noindex, nofollow.', 'wpfair-redirect' ) ),
+				'created_by'     => $read( __( 'User who created the redirect.', 'wpfair-redirect' ), 'integer' ),
+				'created_at'     => $read( __( 'Created, UTC.', 'wpfair-redirect' ) ),
+				'updated_at'     => $read( __( 'Last changed, UTC.', 'wpfair-redirect' ) ),
 			),
 		);
 		return $this->add_additional_fields_schema( $this->schema );
@@ -560,6 +560,6 @@ class Redirects_Controller extends Controller {
 	 * Error for an unknown ID.
 	 */
 	private function not_found(): WP_Error {
-		return new WP_Error( 'rest_not_found', __( 'This redirect does not exist. It may have been deleted already.', 'fair-redirect' ), array( 'status' => 404 ) );
+		return new WP_Error( 'rest_not_found', __( 'This redirect does not exist. It may have been deleted already.', 'wpfair-redirect' ), array( 'status' => 404 ) );
 	}
 }

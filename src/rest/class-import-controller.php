@@ -1,16 +1,16 @@
 <?php
 /**
- * `fair-redirect/v1/import/…` and `export` (#16, #17): detected sources, dry run and import in batches,
+ * `wpfair-redirect/v1/import/…` and `export` (#16, #17): detected sources, dry run and import in batches,
  * undo, rows from a file, and the export formats.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Rest;
+namespace Wpfair\Redirect\Rest;
 
-use Fair\Redirect\Import\Exporter;
-use Fair\Redirect\Import\Importer;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Import\Exporter;
+use Wpfair\Redirect\Import\Importer;
+use Wpfair\Redirect\Redirect_Store;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -62,7 +62,7 @@ class Import_Controller extends Controller {
 		);
 		// Marks the rows of one file import (#112): the first batch that imports gets it, the next ones send it.
 		$run = array(
-			'description' => __( 'The file import the rows belong to, as the first batch answered it.', 'fair-redirect' ),
+			'description' => __( 'The file import the rows belong to, as the first batch answered it.', 'wpfair-redirect' ),
 			'type'        => 'string',
 			'pattern'     => Importer::RUN_PATTERN,
 		);
@@ -82,7 +82,7 @@ class Import_Controller extends Controller {
 					'permission_callback' => $permission,
 					'args'                => $batch + array(
 						'rows' => array(
-							'description' => __( 'Redirects with the columns of the CSV export.', 'fair-redirect' ),
+							'description' => __( 'Redirects with the columns of the CSV export.', 'wpfair-redirect' ),
 							'type'        => 'array',
 							'items'       => array( 'type' => 'object' ),
 							'maxItems'    => 1000,
@@ -119,7 +119,7 @@ class Import_Controller extends Controller {
 				'permission_callback' => $permission,
 				'args'                => array(
 					'items' => array(
-						'description' => __( 'The items of the dry run the user chose.', 'fair-redirect' ),
+						'description' => __( 'The items of the dry run the user chose.', 'wpfair-redirect' ),
 						'type'        => 'array',
 						'items'       => array( 'type' => 'object' ),
 						'maxItems'    => 1000,
@@ -165,7 +165,7 @@ class Import_Controller extends Controller {
 						'required' => true,
 					),
 					'ids'    => array(
-						'description' => __( 'Redirects to export; all when empty.', 'fair-redirect' ),
+						'description' => __( 'Redirects to export; all when empty.', 'wpfair-redirect' ),
 						'type'        => 'array',
 						'items'       => array( 'type' => 'integer' ),
 						'default'     => array(),
@@ -198,7 +198,7 @@ class Import_Controller extends Controller {
 	public function dismiss( WP_REST_Request $request ) {
 		$source = Importer::source( (string) $request['source'] );
 		if ( ! $source ) {
-			return new WP_Error( 'fair_redirect_source', __( 'This import source does not exist.', 'fair-redirect' ), array( 'status' => 404 ) );
+			return new WP_Error( 'wpfair_redirect_source', __( 'This import source does not exist.', 'wpfair-redirect' ), array( 'status' => 404 ) );
 		}
 		Importer::dismiss( $source->id() );
 		return rest_ensure_response( Importer::still_active() );
@@ -255,6 +255,6 @@ class Import_Controller extends Controller {
 	 * Error for an unknown source.
 	 */
 	private function unknown(): WP_Error {
-		return new WP_Error( 'rest_not_found', __( 'This import source is not known. Reload the page and choose a source from the list.', 'fair-redirect' ), array( 'status' => 404 ) );
+		return new WP_Error( 'rest_not_found', __( 'This import source is not known. Reload the page and choose a source from the list.', 'wpfair-redirect' ), array( 'status' => 404 ) );
 	}
 }

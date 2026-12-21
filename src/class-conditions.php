@@ -3,10 +3,10 @@
  * Conditions of a redirect (#8): all must pass. They read only what the request already carries, so a
  * redirect with conditions costs no extra query.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect;
+namespace Wpfair\Redirect;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -31,77 +31,77 @@ class Conditions {
 		}
 		return array(
 			'login'     => array(
-				'label'     => __( 'Login status', 'fair-redirect' ),
+				'label'     => __( 'Login status', 'wpfair-redirect' ),
 				'operators' => array( 'is' ),
 				'values'    => array(
-					'in'  => __( 'Logged in', 'fair-redirect' ),
-					'out' => __( 'Logged out', 'fair-redirect' ),
+					'in'  => __( 'Logged in', 'wpfair-redirect' ),
+					'out' => __( 'Logged out', 'wpfair-redirect' ),
 				),
 			),
 			'role'      => array(
-				'label'     => __( 'User role', 'fair-redirect' ),
+				'label'     => __( 'User role', 'wpfair-redirect' ),
 				'operators' => array( 'is', 'not' ),
 				'values'    => $roles,
 			),
 			'device'    => array(
-				'label'     => __( 'Device', 'fair-redirect' ),
+				'label'     => __( 'Device', 'wpfair-redirect' ),
 				'operators' => array( 'is' ),
 				'values'    => array(
-					'mobile'  => __( 'Mobile', 'fair-redirect' ),
-					'desktop' => __( 'Desktop', 'fair-redirect' ),
+					'mobile'  => __( 'Mobile', 'wpfair-redirect' ),
+					'desktop' => __( 'Desktop', 'wpfair-redirect' ),
 				),
 			),
 			'language'  => array(
-				'label'     => __( 'Browser language', 'fair-redirect' ),
+				'label'     => __( 'Browser language', 'wpfair-redirect' ),
 				'operators' => array( 'is', 'not' ),
 			),
 			'referrer'  => array(
-				'label'     => __( 'Referrer', 'fair-redirect' ),
+				'label'     => __( 'Referrer', 'wpfair-redirect' ),
 				'operators' => array( 'contains', 'not_contains' ),
-				'help'      => __( 'The address of the page the visitor came from. Enter a part of it, for example facebook.com.', 'fair-redirect' ),
+				'help'      => __( 'The address of the page the visitor came from. Enter a part of it, for example facebook.com.', 'wpfair-redirect' ),
 			),
 			'cookie'    => array(
-				'label'     => __( 'Cookie', 'fair-redirect' ),
+				'label'     => __( 'Cookie', 'wpfair-redirect' ),
 				'operators' => array( 'exists', 'not_exists' ),
 			),
 			'agent'     => array(
-				'label'     => __( 'User agent', 'fair-redirect' ),
+				'label'     => __( 'User agent', 'wpfair-redirect' ),
 				'operators' => array( 'contains', 'not_contains' ),
-				'help'      => __( 'The name the browser or bot sends with each visit. Enter a part of it, for example Firefox or Googlebot.', 'fair-redirect' ),
+				'help'      => __( 'The name the browser or bot sends with each visit. Enter a part of it, for example Firefox or Googlebot.', 'wpfair-redirect' ),
 			),
 			'country'   => array_filter(
 				array(
-					'label'     => __( 'Country', 'fair-redirect' ),
+					'label'     => __( 'Country', 'wpfair-redirect' ),
 					'operators' => array( 'is', 'not' ),
-					'help'      => __( 'Two-letter country codes, separated by commas, for example DE, AT, CH. The country comes from your host or CDN, as chosen in the settings; Fair Redirect looks up no IP address.', 'fair-redirect' ),
-					'warning'   => '' === self::country_header() ? __( 'Choose where the country comes from under Settings, Conditions. Until then this condition never applies.', 'fair-redirect' ) : '',
+					'help'      => __( 'Two-letter country codes, separated by commas, for example DE, AT, CH. The country comes from your host or CDN, as chosen in the settings; wpfair Redirect looks up no IP address.', 'wpfair-redirect' ),
+					'warning'   => '' === self::country_header() ? __( 'Choose where the country comes from under Settings, Conditions. Until then this condition never applies.', 'wpfair-redirect' ) : '',
 					'detected'  => self::detected_sources(),
 				)
 			),
 			'time'      => array(
-				'label'     => __( 'Time of day', 'fair-redirect' ),
+				'label'     => __( 'Time of day', 'wpfair-redirect' ),
 				'operators' => array( 'is', 'not' ),
-				'help'      => __( 'From and to in the time zone of the site, for example 09:00-17:00 or 22:00-06:00.', 'fair-redirect' ),
+				'help'      => __( 'From and to in the time zone of the site, for example 09:00-17:00 or 22:00-06:00.', 'wpfair-redirect' ),
 			),
 			'weekday'   => array(
-				'label'     => __( 'Weekday', 'fair-redirect' ),
+				'label'     => __( 'Weekday', 'wpfair-redirect' ),
 				'operators' => array( 'is', 'not' ),
 				'values'    => array(
-					'1-5' => __( 'Monday to Friday', 'fair-redirect' ),
-					'6-7' => __( 'Saturday and Sunday', 'fair-redirect' ),
-					'1'   => __( 'Monday', 'fair-redirect' ),
-					'2'   => __( 'Tuesday', 'fair-redirect' ),
-					'3'   => __( 'Wednesday', 'fair-redirect' ),
-					'4'   => __( 'Thursday', 'fair-redirect' ),
-					'5'   => __( 'Friday', 'fair-redirect' ),
-					'6'   => __( 'Saturday', 'fair-redirect' ),
-					'7'   => __( 'Sunday', 'fair-redirect' ),
+					'1-5' => __( 'Monday to Friday', 'wpfair-redirect' ),
+					'6-7' => __( 'Saturday and Sunday', 'wpfair-redirect' ),
+					'1'   => __( 'Monday', 'wpfair-redirect' ),
+					'2'   => __( 'Tuesday', 'wpfair-redirect' ),
+					'3'   => __( 'Wednesday', 'wpfair-redirect' ),
+					'4'   => __( 'Thursday', 'wpfair-redirect' ),
+					'5'   => __( 'Friday', 'wpfair-redirect' ),
+					'6'   => __( 'Saturday', 'wpfair-redirect' ),
+					'7'   => __( 'Sunday', 'wpfair-redirect' ),
 				),
 			),
 			'not_found' => array(
-				'label'     => __( 'Only when the page does not exist', 'fair-redirect' ),
+				'label'     => __( 'Only when the page does not exist', 'wpfair-redirect' ),
 				'operators' => array( 'is' ),
-				'values'    => array( 'yes' => __( 'Yes', 'fair-redirect' ) ),
+				'values'    => array( 'yes' => __( 'Yes', 'wpfair-redirect' ) ),
 			),
 		);
 	}
@@ -193,7 +193,7 @@ class Conditions {
 	 * The key of $_SERVER the country is read from, or an empty string when no source is chosen.
 	 */
 	private static function country_header(): string {
-		$source = (string) ( fair_redirect_get_settings()['country_source'] ?? 'none' );
+		$source = (string) ( wpfair_redirect_get_settings()['country_source'] ?? 'none' );
 		/**
 		 * The server variable that holds the visitor's country, for a host with its own header. Return a key
 		 * of $_SERVER only when the host sets it on every request, or an empty string for none.
@@ -201,7 +201,7 @@ class Conditions {
 		 * @param string $key    Key of $_SERVER from the setting, or an empty string.
 		 * @param string $source The setting `country_source`.
 		 */
-		return (string) apply_filters( 'fair_redirect_country_header', self::COUNTRY_SOURCES[ $source ] ?? '', $source );
+		return (string) apply_filters( 'wpfair_redirect_country_header', self::COUNTRY_SOURCES[ $source ] ?? '', $source );
 	}
 
 	/**

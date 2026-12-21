@@ -2,10 +2,10 @@
 /**
  * Short links where people write (#59): the block editor button and the admin bar entry.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Editor_Links;
+use Wpfair\Redirect\Editor_Links;
 
 require_once __DIR__ . '/elementor-stub.php';
 
@@ -15,12 +15,12 @@ require_once __DIR__ . '/elementor-stub.php';
 class Test_Editor_Links extends WP_UnitTestCase {
 
 	public function tear_down(): void {
-		wp_dequeue_script( 'fair-redirect-short-links' );
-		wp_deregister_script( 'fair-redirect-short-links' );
-		wp_dequeue_style( 'fair-redirect-short-links' );
-		wp_dequeue_script( 'fair-redirect-link-jump' );
-		wp_deregister_script( 'fair-redirect-link-jump' );
-		unset( $_GET['fair-redirect-link'], $_GET['post'] );
+		wp_dequeue_script( 'wpfair-redirect-short-links' );
+		wp_deregister_script( 'wpfair-redirect-short-links' );
+		wp_dequeue_style( 'wpfair-redirect-short-links' );
+		wp_dequeue_script( 'wpfair-redirect-link-jump' );
+		wp_deregister_script( 'wpfair-redirect-link-jump' );
+		unset( $_GET['wpfair-redirect-link'], $_GET['post'] );
 		set_current_screen( 'front' );
 		parent::tear_down();
 	}
@@ -28,13 +28,13 @@ class Test_Editor_Links extends WP_UnitTestCase {
 	public function test_the_button_loads_only_for_users_who_manage_redirects(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
 		Editor_Links::script();
-		$this->assertFalse( wp_script_is( 'fair-redirect-short-links', 'enqueued' ) );
+		$this->assertFalse( wp_script_is( 'wpfair-redirect-short-links', 'enqueued' ) );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		update_option( 'fair_redirect_settings', array( 'short_prefix' => 'out' ) );
+		update_option( 'wpfair_redirect_settings', array( 'short_prefix' => 'out' ) );
 		Editor_Links::script();
-		$this->assertTrue( wp_script_is( 'fair-redirect-short-links', 'enqueued' ) );
-		$data = wp_scripts()->get_data( 'fair-redirect-short-links', 'data' );
+		$this->assertTrue( wp_script_is( 'wpfair-redirect-short-links', 'enqueued' ) );
+		$data = wp_scripts()->get_data( 'wpfair-redirect-short-links', 'data' );
 		$this->assertStringContainsString( '"base":"' . home_url( '/out/' ) . '"', $data );
 		$this->assertStringContainsString( '"sponsored":"1"', $data, 'Sponsored by default.' );
 		$this->assertStringContainsString( '"createAndInsert":"Create and insert"', $data, 'Texts come translated from PHP.' );
@@ -43,17 +43,17 @@ class Test_Editor_Links extends WP_UnitTestCase {
 	public function test_the_jump_to_a_broken_link_loads_only_with_a_link_and_for_users_who_manage_redirects(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		Editor_Links::link_jump();
-		$this->assertFalse( wp_script_is( 'fair-redirect-link-jump', 'enqueued' ), 'Not without a link.' );
+		$this->assertFalse( wp_script_is( 'wpfair-redirect-link-jump', 'enqueued' ), 'Not without a link.' );
 
-		$_GET['fair-redirect-link'] = 'http://example.org/lost-page/';
+		$_GET['wpfair-redirect-link'] = 'http://example.org/lost-page/';
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
 		Editor_Links::link_jump();
-		$this->assertFalse( wp_script_is( 'fair-redirect-link-jump', 'enqueued' ), 'Not for an editor without the capability.' );
+		$this->assertFalse( wp_script_is( 'wpfair-redirect-link-jump', 'enqueued' ), 'Not for an editor without the capability.' );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		Editor_Links::link_jump();
-		$this->assertTrue( wp_script_is( 'fair-redirect-link-jump', 'enqueued' ) );
-		$data = wp_scripts()->get_data( 'fair-redirect-link-jump', 'data' );
+		$this->assertTrue( wp_script_is( 'wpfair-redirect-link-jump', 'enqueued' ) );
+		$data = wp_scripts()->get_data( 'wpfair-redirect-link-jump', 'data' );
 		$this->assertStringContainsString( '"url":"http://example.org/lost-page/"', $data );
 		$this->assertStringContainsString( '"found":"The broken link is in the selected block."', $data );
 		$this->assertStringContainsString( '"named":"The broken link \\"%s\\" is in the selected block."', $data );
@@ -61,20 +61,20 @@ class Test_Editor_Links extends WP_UnitTestCase {
 
 	public function test_the_classic_editor_gets_the_jump_with_the_post_and_its_permalink(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$post                       = self::factory()->post->create();
-		$_GET['fair-redirect-link'] = 'http://example.org/lost-page/';
-		$_GET['post']               = (string) $post;
+		$post                         = self::factory()->post->create();
+		$_GET['wpfair-redirect-link'] = 'http://example.org/lost-page/';
+		$_GET['post']                 = (string) $post;
 
 		set_current_screen( 'post' );
 		get_current_screen()->is_block_editor( true );
 		Editor_Links::link_jump_classic();
-		$this->assertFalse( wp_script_is( 'fair-redirect-link-jump', 'enqueued' ), 'Not on the block editor screen: link_jump() serves it.' );
+		$this->assertFalse( wp_script_is( 'wpfair-redirect-link-jump', 'enqueued' ), 'Not on the block editor screen: link_jump() serves it.' );
 
 		get_current_screen()->is_block_editor( false );
 		Editor_Links::link_jump_classic();
-		$this->assertTrue( wp_script_is( 'fair-redirect-link-jump', 'enqueued' ) );
-		$this->assertSame( array(), wp_scripts()->registered['fair-redirect-link-jump']->deps, 'No block editor packages in the Classic Editor.' );
-		$data = wp_scripts()->get_data( 'fair-redirect-link-jump', 'data' );
+		$this->assertTrue( wp_script_is( 'wpfair-redirect-link-jump', 'enqueued' ) );
+		$this->assertSame( array(), wp_scripts()->registered['wpfair-redirect-link-jump']->deps, 'No block editor packages in the Classic Editor.' );
+		$data = wp_scripts()->get_data( 'wpfair-redirect-link-jump', 'data' );
 		$this->assertStringContainsString( '"editor":"classic"', $data );
 		$this->assertStringContainsString( '"post":"' . $post . '"', $data );
 		$this->assertStringContainsString( '"base":"' . get_permalink( $post ) . '"', $data );
@@ -83,10 +83,10 @@ class Test_Editor_Links extends WP_UnitTestCase {
 
 	public function test_the_classic_jump_stays_off_other_screens(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$_GET['fair-redirect-link'] = 'http://example.org/lost-page/';
+		$_GET['wpfair-redirect-link'] = 'http://example.org/lost-page/';
 		set_current_screen( 'edit-post' );
 		Editor_Links::link_jump_classic();
-		$this->assertFalse( wp_script_is( 'fair-redirect-link-jump', 'enqueued' ) );
+		$this->assertFalse( wp_script_is( 'wpfair-redirect-link-jump', 'enqueued' ) );
 	}
 
 	/**
@@ -95,9 +95,9 @@ class Test_Editor_Links extends WP_UnitTestCase {
 	 * @param int $post Post ID.
 	 */
 	private function elementor_redirect( int $post ): string {
-		$_GET['fair-redirect-link'] = 'http://example.org/lost page/?a=1&b=2';
-		$_GET['post']               = (string) $post;
-		$_GET['action']             = 'edit';
+		$_GET['wpfair-redirect-link'] = 'http://example.org/lost page/?a=1&b=2';
+		$_GET['post']                 = (string) $post;
+		$_GET['action']               = 'edit';
 		// to_elementor() exits after the redirect, so the filter leaves it with the location.
 		$catch = static function ( $location ) {
 			throw new RuntimeException( $location ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- test only.
@@ -128,32 +128,32 @@ class Test_Editor_Links extends WP_UnitTestCase {
 		wp_parse_str( (string) wp_parse_url( $location, PHP_URL_QUERY ), $query );
 		$this->assertSame( (string) $post, $query['post'] );
 		$this->assertSame( 'elementor', $query['action'] );
-		$this->assertSame( esc_url_raw( 'http://example.org/lost page/?a=1&b=2' ), $query['fair-redirect-link'], 'The URL survives the redirect whole.' );
+		$this->assertSame( esc_url_raw( 'http://example.org/lost page/?a=1&b=2' ), $query['wpfair-redirect-link'], 'The URL survives the redirect whole.' );
 	}
 
 	public function test_an_elementor_post_the_user_cannot_edit_opens_as_it_is(): void {
 		$author = self::factory()->user->create( array( 'role' => 'author' ) );
 		$post   = self::factory()->post->create( array( 'post_author' => self::factory()->user->create( array( 'role' => 'author' ) ) ) );
 		update_post_meta( $post, '_elementor_edit_mode', 'builder' );
-		get_userdata( $author )->add_cap( 'fair_redirect_manage' );
+		get_userdata( $author )->add_cap( 'wpfair_redirect_manage' );
 		wp_set_current_user( $author );
-		$this->assertTrue( current_user_can( 'fair_redirect_manage' ) );
+		$this->assertTrue( current_user_can( 'wpfair_redirect_manage' ) );
 		$this->assertFalse( current_user_can( 'edit_post', $post ) );
 		$this->assertSame( '', $this->elementor_redirect( $post ) );
 	}
 
 	public function test_the_jump_drops_a_url_that_is_not_one(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$_GET['fair-redirect-link'] = 'javascript:alert(1)';
+		$_GET['wpfair-redirect-link'] = 'javascript:alert(1)';
 		Editor_Links::link_jump();
-		$this->assertFalse( wp_script_is( 'fair-redirect-link-jump', 'enqueued' ) );
+		$this->assertFalse( wp_script_is( 'wpfair-redirect-link-jump', 'enqueued' ) );
 	}
 
 	public function test_sponsored_follows_the_setting(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		update_option( 'fair_redirect_settings', array( 'short_sponsored' => false ) );
+		update_option( 'wpfair_redirect_settings', array( 'short_sponsored' => false ) );
 		Editor_Links::script();
-		$this->assertStringContainsString( '"sponsored":""', wp_scripts()->get_data( 'fair-redirect-short-links', 'data' ) );
+		$this->assertStringContainsString( '"sponsored":""', wp_scripts()->get_data( 'wpfair-redirect-short-links', 'data' ) );
 	}
 
 	public function test_the_admin_bar_offers_a_new_short_link_to_users_who_manage_redirects(): void {
@@ -171,11 +171,11 @@ class Test_Editor_Links extends WP_UnitTestCase {
 				)
 			);
 			Editor_Links::admin_bar( $bar );
-			$node = $bar->get_node( 'fair-redirect-short-link' );
+			$node = $bar->get_node( 'wpfair-redirect-short-link' );
 			$this->assertSame( $expected, null !== $node, $role );
 			if ( $node ) {
 				$this->assertSame( 'new-content', $node->parent );
-				$this->assertStringEndsWith( 'admin.php?page=fair-redirect-wp-admin&tab=links&create=1', $node->href );
+				$this->assertStringEndsWith( 'admin.php?page=wpfair-redirect-wp-admin&tab=links&create=1', $node->href );
 			}
 		}
 	}

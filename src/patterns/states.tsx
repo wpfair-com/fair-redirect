@@ -40,7 +40,7 @@ export function SkeletonBlock( {
 
 /** Error state: what happened in one sentence, one action to retry, technical details folded away. */
 export function ErrorNotice( {
-	title = __( 'The data could not be loaded.', 'fair-redirect' ),
+	title = __( 'The data could not be loaded.', 'wpfair-redirect' ),
 	message,
 	onRetry,
 	details,
@@ -62,10 +62,13 @@ export function ErrorNotice( {
 							render={
 								<Button variant="minimal" tone="neutral">
 									{ open
-										? __( 'Hide details', 'fair-redirect' )
+										? __(
+												'Hide details',
+												'wpfair-redirect'
+											)
 										: __(
 												'Show details',
-												'fair-redirect'
+												'wpfair-redirect'
 											) }
 								</Button>
 							}
@@ -79,7 +82,7 @@ export function ErrorNotice( {
 			{ onRetry && (
 				<Notice.Actions>
 					<Notice.ActionButton onClick={ onRetry }>
-						{ __( 'Try again', 'fair-redirect' ) }
+						{ __( 'Try again', 'wpfair-redirect' ) }
 					</Notice.ActionButton>
 				</Notice.Actions>
 			) }
@@ -97,12 +100,12 @@ export function ViewState( {
 	state,
 	children,
 	onRecover,
-	emptyTitle = __( 'No items yet', 'fair-redirect' ),
-	emptyDescription = __( 'Items you create appear here.', 'fair-redirect' ),
-	emptyActionLabel = __( 'Create item', 'fair-redirect' ),
+	emptyTitle = __( 'No items yet', 'wpfair-redirect' ),
+	emptyDescription = __( 'Items you create appear here.', 'wpfair-redirect' ),
+	emptyActionLabel = __( 'Create item', 'wpfair-redirect' ),
 	errorMessage = __(
 		'Check your connection and try again. Your input is kept.',
-		'fair-redirect'
+		'wpfair-redirect'
 	),
 }: {
 	state: ViewStateKind;
@@ -125,7 +128,7 @@ export function ViewState( {
 			{ state === 'loading' && (
 				<div className="fair-view-state">
 					<Text render={ <p role="status" /> } className="fair-muted">
-						{ __( 'Loading…', 'fair-redirect' ) }
+						{ __( 'Loading…', 'wpfair-redirect' ) }
 					</Text>
 					<SkeletonBlock variant="tiles" />
 					<SkeletonBlock rows={ 5 } />
@@ -169,9 +172,9 @@ const MODES = {
 
 const modeLabel = ( mode: ModeKind ) =>
 	( {
-		test: __( 'Test mode', 'fair-redirect' ),
-		setup: __( 'Setup', 'fair-redirect' ),
-		safe: __( 'Safe mode', 'fair-redirect' ),
+		test: __( 'Test mode', 'wpfair-redirect' ),
+		setup: __( 'Setup', 'wpfair-redirect' ),
+		safe: __( 'Safe mode', 'wpfair-redirect' ),
 	} )[ mode ];
 
 /** Header badge for a mode that changes behaviour (put it in PluginPage `badges`). */

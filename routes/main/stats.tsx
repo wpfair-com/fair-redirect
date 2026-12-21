@@ -61,80 +61,80 @@ const linePath = ( points: [ number, number ][] ) =>
 /** Words of the chart: clicks of a short link, hits of every redirect, or both together (the Overview, #206). */
 const NOUNS = {
 	clicks: {
-		caption: () => __( 'Clicks per day', 'fair-redirect' ),
-		column: () => __( 'Clicks', 'fair-redirect' ),
-		none: () => __( 'No clicks in the last 30 days.', 'fair-redirect' ),
-		noneInRange: () => __( 'No clicks in this period.', 'fair-redirect' ),
+		caption: () => __( 'Clicks per day', 'wpfair-redirect' ),
+		column: () => __( 'Clicks', 'wpfair-redirect' ),
+		none: () => __( 'No clicks in the last 30 days.', 'wpfair-redirect' ),
+		noneInRange: () => __( 'No clicks in this period.', 'wpfair-redirect' ),
 		inRange: ( n: number ) =>
 			/* translators: %s: number of clicks */
 			_n(
 				'%s click in this period',
 				'%s clicks in this period',
 				n,
-				'fair-redirect'
+				'wpfair-redirect'
 			),
 		day: ( n: number ) =>
 			/* translators: %s: number of clicks */
-			_n( '%s click', '%s clicks', n, 'fair-redirect' ),
+			_n( '%s click', '%s clicks', n, 'wpfair-redirect' ),
 		total: ( n: number ) =>
 			/* translators: %s: number of clicks */
 			_n(
 				'%s click in the last 30 days',
 				'%s clicks in the last 30 days',
 				n,
-				'fair-redirect'
+				'wpfair-redirect'
 			),
 	},
 	hits: {
-		caption: () => __( 'Hits per day', 'fair-redirect' ),
-		column: () => __( 'Hits', 'fair-redirect' ),
-		none: () => __( 'No hits in the last 30 days.', 'fair-redirect' ),
-		noneInRange: () => __( 'No hits in this period.', 'fair-redirect' ),
+		caption: () => __( 'Hits per day', 'wpfair-redirect' ),
+		column: () => __( 'Hits', 'wpfair-redirect' ),
+		none: () => __( 'No hits in the last 30 days.', 'wpfair-redirect' ),
+		noneInRange: () => __( 'No hits in this period.', 'wpfair-redirect' ),
 		inRange: ( n: number ) =>
 			/* translators: %s: number of hits */
 			_n(
 				'%s hit in this period',
 				'%s hits in this period',
 				n,
-				'fair-redirect'
+				'wpfair-redirect'
 			),
 		day: ( n: number ) =>
 			/* translators: %s: number of hits */
-			_n( '%s hit', '%s hits', n, 'fair-redirect' ),
+			_n( '%s hit', '%s hits', n, 'wpfair-redirect' ),
 		total: ( n: number ) =>
 			/* translators: %s: number of hits */
 			_n(
 				'%s hit in the last 30 days',
 				'%s hits in the last 30 days',
 				n,
-				'fair-redirect'
+				'wpfair-redirect'
 			),
 	},
 	both: {
-		caption: () => __( 'Hits and clicks per day', 'fair-redirect' ),
-		column: () => __( 'Hits and clicks', 'fair-redirect' ),
+		caption: () => __( 'Hits and clicks per day', 'wpfair-redirect' ),
+		column: () => __( 'Hits and clicks', 'wpfair-redirect' ),
 		none: () =>
-			__( 'No hits or clicks in the last 30 days.', 'fair-redirect' ),
+			__( 'No hits or clicks in the last 30 days.', 'wpfair-redirect' ),
 		noneInRange: () =>
-			__( 'No hits or clicks in this period.', 'fair-redirect' ),
+			__( 'No hits or clicks in this period.', 'wpfair-redirect' ),
 		inRange: ( n: number ) =>
 			/* translators: %s: number of hits and clicks */
 			_n(
 				'%s hit or click in this period',
 				'%s hits and clicks in this period',
 				n,
-				'fair-redirect'
+				'wpfair-redirect'
 			),
 		day: ( n: number ) =>
 			/* translators: %s: number of hits and clicks */
-			_n( '%s hit or click', '%s hits and clicks', n, 'fair-redirect' ),
+			_n( '%s hit or click', '%s hits and clicks', n, 'wpfair-redirect' ),
 		total: ( n: number ) =>
 			/* translators: %s: number of hits and clicks */
 			_n(
 				'%s hit or click in the last 30 days',
 				'%s hits and clicks in the last 30 days',
 				n,
-				'fair-redirect'
+				'wpfair-redirect'
 			),
 	},
 };
@@ -239,7 +239,10 @@ export function DayChart( {
 									<span>
 										{ sprintf(
 											/* translators: %s: number of bot clicks */
-											__( '%s by bots', 'fair-redirect' ),
+											__(
+												'%s by bots',
+												'wpfair-redirect'
+											),
 											formatNumber( d.bots )
 										) }
 									</span>
@@ -258,16 +261,16 @@ export function DayChart( {
 					{ sprintf( legend, formatNumber( total ) ) }
 				</span>
 				<span className="fair-chart__key fair-chart__key--bots">
-					{ __( 'of these by bots', 'fair-redirect' ) }
+					{ __( 'of these by bots', 'wpfair-redirect' ) }
 				</span>
 			</figcaption>
 			<table className="screen-reader-text">
 				<caption>{ NOUNS[ noun ].caption() }</caption>
 				<thead>
 					<tr>
-						<th>{ __( 'Day', 'fair-redirect' ) }</th>
+						<th>{ __( 'Day', 'wpfair-redirect' ) }</th>
 						<th>{ NOUNS[ noun ].column() }</th>
-						<th>{ __( 'Bots', 'fair-redirect' ) }</th>
+						<th>{ __( 'Bots', 'wpfair-redirect' ) }</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -288,12 +291,12 @@ export function DayChart( {
 
 /** Names of device types and browser families of Stats::device() and Stats::browser(). */
 export const DEVICES: Record< string, string > = {
-	desktop: __( 'Desktop', 'fair-redirect' ),
-	mobile: __( 'Mobile', 'fair-redirect' ),
-	tablet: __( 'Tablet', 'fair-redirect' ),
+	desktop: __( 'Desktop', 'wpfair-redirect' ),
+	mobile: __( 'Mobile', 'wpfair-redirect' ),
+	tablet: __( 'Tablet', 'wpfair-redirect' ),
 	// Imported clicks beyond the user agents an import reads (#207).
-	unknown: __( 'Unknown', 'fair-redirect' ),
-	bot: __( 'Bots', 'fair-redirect' ),
+	unknown: __( 'Unknown', 'wpfair-redirect' ),
+	bot: __( 'Bots', 'wpfair-redirect' ),
 };
 export const BROWSERS: Record< string, string > = {
 	chrome: 'Chrome',
@@ -302,14 +305,14 @@ export const BROWSERS: Record< string, string > = {
 	edge: 'Edge',
 	opera: 'Opera',
 	samsung: 'Samsung Internet',
-	bot: __( 'Bots', 'fair-redirect' ),
-	other: __( 'Other', 'fair-redirect' ),
+	bot: __( 'Bots', 'wpfair-redirect' ),
+	other: __( 'Other', 'wpfair-redirect' ),
 };
 
 /** A country code in the language of the admin page, "Unknown" without one. */
 export const countryName = ( code: string ) => {
 	if ( code === 'unknown' ) {
-		return __( 'Unknown', 'fair-redirect' );
+		return __( 'Unknown', 'wpfair-redirect' );
 	}
 	try {
 		return (
@@ -355,7 +358,7 @@ export const statsUrl = ( kind?: Redirect[ 'kind' ], id?: number ): string => {
 	const url = new URL( window.location.href );
 	url.search = '';
 	url.hash = '';
-	url.searchParams.set( 'page', 'fair-redirect-wp-admin' );
+	url.searchParams.set( 'page', 'wpfair-redirect-wp-admin' );
 	url.searchParams.set( 'tab', 'statistics' );
 	if ( kind ) {
 		url.searchParams.set(
@@ -442,7 +445,7 @@ export function Sparkline( {
 							/* translators: 1: number of clicks, 2: short link */
 							__(
 								'%1$s clicks of %2$s, open statistics',
-								'fair-redirect'
+								'wpfair-redirect'
 							),
 							total,
 							item.source
@@ -451,7 +454,7 @@ export function Sparkline( {
 							/* translators: 1: number of hits, 2: redirect source */
 							__(
 								'%1$s hits of %2$s, open statistics',
-								'fair-redirect'
+								'wpfair-redirect'
 							),
 							total,
 							item.source

@@ -3,10 +3,10 @@
  * Redirect trace: on for a limited time, origin of a redirect, masked secrets, size limit, cleanup, and
  * access only with the capability.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Trace;
+use Wpfair\Redirect\Trace;
 
 /**
  * Tests for src/class-trace.php and src/rest/class-trace-controller.php.
@@ -60,7 +60,7 @@ class Test_Trace extends WP_UnitTestCase {
 	public function test_core_themes_and_the_plugin_itself_are_told_apart(): void {
 		$this->assertSame( 'core', Trace::owner( ABSPATH . WPINC . '/canonical.php' )['type'] );
 		$this->assertSame( 'theme', Trace::owner( get_theme_root() . '/twentytwentyfive/functions.php' )['type'] );
-		$this->assertSame( 'fair-redirect', Trace::owner( dirname( FAIR_REDIRECT_FILE ) . '/src/class-redirector.php' )['type'] );
+		$this->assertSame( 'wpfair-redirect', Trace::owner( dirname( WPFAIR_REDIRECT_FILE ) . '/src/class-redirector.php' )['type'] );
 	}
 
 	/**
@@ -132,7 +132,7 @@ class Test_Trace extends WP_UnitTestCase {
 		Trace::record( false, 301, '/new' );
 		Trace::record( false, 301, '/old' );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- test data.
-		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET created = %s ORDER BY id DESC LIMIT 1', fair_redirect_tables()['trace'], gmdate( 'Y-m-d H:i:s', time() - 8 * DAY_IN_SECONDS ) ) );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET created = %s ORDER BY id DESC LIMIT 1', wpfair_redirect_tables()['trace'], gmdate( 'Y-m-d H:i:s', time() - 8 * DAY_IN_SECONDS ) ) );
 		update_option( Trace::OPTION, array( 'until' => time() - 10 ) );
 		Trace::prune();
 		$this->assertCount( 1, Trace::entries() );
@@ -144,19 +144,19 @@ class Test_Trace extends WP_UnitTestCase {
 		global $wp_rest_server;
 		$wp_rest_server = new WP_REST_Server(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the REST test pattern of WordPress core.
 		do_action( 'rest_api_init', $wp_rest_server );
-		fair_redirect_grant_capability();
-		get_role( 'editor' )->add_cap( 'fair_redirect_manage' );
+		wpfair_redirect_grant_capability();
+		get_role( 'editor' )->add_cap( 'wpfair_redirect_manage' );
 		foreach ( array( 'GET', 'POST', 'DELETE' ) as $method ) {
 			wp_set_current_user( 0 );
-			$this->assertSame( 401, rest_do_request( new WP_REST_Request( $method, '/fair-redirect/v1/trace' ) )->get_status(), $method );
+			$this->assertSame( 401, rest_do_request( new WP_REST_Request( $method, '/wpfair-redirect/v1/trace' ) )->get_status(), $method );
 			wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
-			$this->assertSame( 403, rest_do_request( new WP_REST_Request( $method, '/fair-redirect/v1/trace' ) )->get_status(), 'An editor who may manage redirects still cannot trace: ' . $method );
+			$this->assertSame( 403, rest_do_request( new WP_REST_Request( $method, '/wpfair-redirect/v1/trace' ) )->get_status(), 'An editor who may manage redirects still cannot trace: ' . $method );
 		}
-		get_role( 'editor' )->remove_cap( 'fair_redirect_manage' );
+		get_role( 'editor' )->remove_cap( 'wpfair_redirect_manage' );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$start = new WP_REST_Request( 'POST', '/fair-redirect/v1/trace' );
+		$start = new WP_REST_Request( 'POST', '/wpfair-redirect/v1/trace' );
 		$start->set_param( 'minutes', 60 );
 		$this->assertTrue( rest_do_request( $start )->get_data()['active'] );
-		$this->assertFalse( rest_do_request( new WP_REST_Request( 'DELETE', '/fair-redirect/v1/trace' ) )->get_data()['active'] );
+		$this->assertFalse( rest_do_request( new WP_REST_Request( 'DELETE', '/wpfair-redirect/v1/trace' ) )->get_data()['active'] );
 	}
 }

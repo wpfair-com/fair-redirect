@@ -32,7 +32,7 @@ export function QrDialog( {
 	if ( url ) {
 		label.current = sprintf(
 			/* translators: %s: short link URL */
-			__( 'QR code for %s', 'fair-redirect' ),
+			__( 'QR code for %s', 'wpfair-redirect' ),
 			url
 		);
 	}
@@ -55,7 +55,7 @@ export function QrDialog( {
 			createErrorNotice(
 				__(
 					'The browser could not create the image. Download the SVG instead.',
-					'fair-redirect'
+					'wpfair-redirect'
 				),
 				{ type: 'snackbar' }
 			);
@@ -84,7 +84,7 @@ export function QrDialog( {
 			>
 				<Dialog.Header>
 					<Dialog.Title>
-						{ __( 'QR code', 'fair-redirect' ) }
+						{ __( 'QR code', 'wpfair-redirect' ) }
 					</Dialog.Title>
 					<Dialog.CloseIconButton />
 				</Dialog.Header>
@@ -96,7 +96,7 @@ export function QrDialog( {
 									<Notice.Description>
 										{ __(
 											'This short link is too long for a QR code. Choose a shorter name for it.',
-											'fair-redirect'
+											'wpfair-redirect'
 										) }
 									</Notice.Description>
 								</Notice.Root>
@@ -117,11 +117,11 @@ export function QrDialog( {
 						<Text variant="body-sm" className="fair-muted">
 							{ __(
 								'Scanning it opens the short link, so every scan counts as a click. SVG stays sharp at any print size.',
-								'fair-redirect'
+								'wpfair-redirect'
 							) }
 						</Text>
 						<Select
-							label={ __( 'File format', 'fair-redirect' ) }
+							label={ __( 'File format', 'wpfair-redirect' ) }
 							items={ [ ...FORMATS ] }
 							value={ format }
 							onChange={ ( value ) =>
@@ -136,10 +136,10 @@ export function QrDialog( {
 						tone="neutral"
 						onClick={ onClose }
 					>
-						{ __( 'Close', 'fair-redirect' ) }
+						{ __( 'Close', 'wpfair-redirect' ) }
 					</Button>
 					<Button disabled={ ! svg } onClick={ save }>
-						{ __( 'Download QR code', 'fair-redirect' ) }
+						{ __( 'Download QR code', 'wpfair-redirect' ) }
 					</Button>
 				</Dialog.Footer>
 			</Dialog.Popup>

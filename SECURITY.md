@@ -5,7 +5,7 @@
 
 Please do not open a public issue. Write to **security@wpfair.com** with:
 
-- the version of Fair Redirect, WordPress and PHP,
+- the version of wpfair Redirect, WordPress and PHP,
 - what an attacker can do and which role or access they need,
 - the steps to reproduce it.
 

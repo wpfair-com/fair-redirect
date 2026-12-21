@@ -118,7 +118,7 @@ export function useSettingsForm( onChanged: () => void ) {
 	 * @param notice Snackbar after the save; false when the caller says what happened.
 	 */
 	const store = async (
-		notice: string | false = __( 'Settings saved.', 'fair-redirect' ),
+		notice: string | false = __( 'Settings saved.', 'wpfair-redirect' ),
 		sent: Settings = draft
 	) => {
 		setSaving( true );
@@ -134,7 +134,7 @@ export function useSettingsForm( onChanged: () => void ) {
 						/* translators: %s: prefix */
 						__(
 							'The prefix /%s/ is the URL of a page of this site, so short links would hide it. The other settings were saved; choose another prefix.',
-							'fair-redirect'
+							'wpfair-redirect'
 						),
 						sent.short_prefix
 					)
@@ -236,7 +236,7 @@ export function useSettingsForm( onChanged: () => void ) {
 					/* translators: 1: old prefix, 2: new prefix */
 					__(
 						'Short links moved from /%1$s/ to /%2$s/ in the settings.',
-						'fair-redirect'
+						'wpfair-redirect'
 					),
 					from,
 					to
@@ -248,7 +248,7 @@ export function useSettingsForm( onChanged: () => void ) {
 					/* translators: 1: old prefix, 2: new prefix */
 					__(
 						'Settings saved. Links with /%1$s/ now redirect to /%2$s/.',
-						'fair-redirect'
+						'wpfair-redirect'
 					),
 					from,
 					to
@@ -261,7 +261,7 @@ export function useSettingsForm( onChanged: () => void ) {
 					/* translators: %s: error message */
 					__(
 						'The short links moved, but the redirect for the old links was not created: %s',
-						'fair-redirect'
+						'wpfair-redirect'
 					),
 					errorMessage( error )
 				)
@@ -312,7 +312,7 @@ const COUNTRY_SOURCES = [
 		value: 'none',
 		label: __(
 			'None, the country condition never applies',
-			'fair-redirect'
+			'wpfair-redirect'
 		),
 	},
 	{ value: 'cloudflare', label: 'Cloudflare' },
@@ -321,7 +321,7 @@ const COUNTRY_SOURCES = [
 	{ value: 'appengine', label: 'Google App Engine' },
 	{
 		value: 'geoip',
-		label: __( 'GeoIP module of the web server', 'fair-redirect' ),
+		label: __( 'GeoIP module of the web server', 'wpfair-redirect' ),
 	},
 ];
 
@@ -410,7 +410,7 @@ export function SettingsTab( {
 			onRecover={ load }
 			errorMessage={ __(
 				'The settings could not be loaded. Check your connection and try again.',
-				'fair-redirect'
+				'wpfair-redirect'
 			) }
 		>
 			<Stack direction="column" gap="xl">
@@ -418,7 +418,7 @@ export function SettingsTab( {
 					<ErrorNotice
 						title={ __(
 							'Not everything was saved.',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
 						message={ saveError }
 					/>
@@ -427,7 +427,7 @@ export function SettingsTab( {
 					<ErrorNotice
 						title={ __(
 							'The new prefix could not be checked, so nothing was saved.',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
 						message={ checkError }
 						onRetry={ form.save }
@@ -435,14 +435,14 @@ export function SettingsTab( {
 				) }
 				<SettingsGroup
 					id="new-redirects"
-					title={ __( 'New redirects', 'fair-redirect' ) }
+					title={ __( 'New redirects', 'wpfair-redirect' ) }
 					description={ __(
 						'Defaults for redirects you create. Each redirect can change them.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 				>
 					<SettingRow
-						label={ __( 'Status code', 'fair-redirect' ) }
+						label={ __( 'Status code', 'wpfair-redirect' ) }
 						description={
 							CODES.find(
 								( c ) => c.value === String( draft.status_code )
@@ -450,7 +450,7 @@ export function SettingsTab( {
 						}
 						control={
 							<Select
-								label={ __( 'Status code', 'fair-redirect' ) }
+								label={ __( 'Status code', 'wpfair-redirect' ) }
 								hideLabelFromVision
 								items={ CODES }
 								value={ String( draft.status_code ) }
@@ -462,26 +462,29 @@ export function SettingsTab( {
 					/>
 					{ toggle(
 						'ignore_case',
-						__( 'Ignore upper and lower case', 'fair-redirect' ),
+						__( 'Ignore upper and lower case', 'wpfair-redirect' ),
 						__(
 							'/Old-Page and /old-page find the same redirect.',
-							'fair-redirect'
+							'wpfair-redirect'
 						)
 					) }
 					{ toggle(
 						'ignore_slash',
-						__( 'Ignore a trailing slash', 'fair-redirect' ),
+						__( 'Ignore a trailing slash', 'wpfair-redirect' ),
 						__(
 							'/old-page and /old-page/ find the same redirect.',
-							'fair-redirect'
+							'wpfair-redirect'
 						)
 					) }
 					<SettingRow
-						label={ __( 'Query string', 'fair-redirect' ) }
+						label={ __( 'Query string', 'wpfair-redirect' ) }
 						description={ queryHelp( draft.query_mode ) }
 						control={
 							<Select
-								label={ __( 'Query string', 'fair-redirect' ) }
+								label={ __(
+									'Query string',
+									'wpfair-redirect'
+								) }
 								hideLabelFromVision
 								items={ QUERY_MODES }
 								value={ draft.query_mode }
@@ -499,66 +502,66 @@ export function SettingsTab( {
 				<SettingsGroup
 					// The Broken links tab links here when the weekly scan is off.
 					id="weekly-checks"
-					title={ __( 'Weekly checks', 'fair-redirect' ) }
+					title={ __( 'Weekly checks', 'wpfair-redirect' ) }
 					description={ __(
 						'Whether the URLs your redirects, short links and content lead to still answer.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 				>
 					{ toggle(
 						'check_targets',
 						__(
 							'Check external targets every week',
-							'fair-redirect'
+							'wpfair-redirect'
 						),
 						__(
 							'Your server sends one request to each external target URL, without any visitor data. Targets that answer with an error show up in Tools, Health check. Off sends nothing; you can still check by hand there.',
-							'fair-redirect'
+							'wpfair-redirect'
 						)
 					) }
 					{ toggle(
 						'check_links',
-						__( 'Scan links every week', 'fair-redirect' ),
+						__( 'Scan links every week', 'wpfair-redirect' ),
 						__(
 							'Reads posts, pages and menus for links and images and checks where they lead. Broken links show up on the Broken links tab. Off, you can still scan by hand there.',
-							'fair-redirect'
+							'wpfair-redirect'
 						)
 					) }
 					{ toggle(
 						'check_external',
 						__(
 							'Also check links to other sites',
-							'fair-redirect'
+							'wpfair-redirect'
 						),
 						__(
 							'Slower: on every scan, weekly or by hand, your server sends one request to each linked site, without any visitor data.',
-							'fair-redirect'
+							'wpfair-redirect'
 						)
 					) }
 				</SettingsGroup>
 
 				<SettingsGroup
 					id="conditions"
-					title={ __( 'Conditions', 'fair-redirect' ) }
+					title={ __( 'Conditions', 'wpfair-redirect' ) }
 					description={ __(
 						'What the conditions of redirects may read.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 				>
 					<SettingRow
-						label={ __( 'Country source', 'fair-redirect' ) }
+						label={ __( 'Country source', 'wpfair-redirect' ) }
 						description={
 							<>
 								{ __(
-									'Where Fair Redirect learns the visitor’s country, for the country condition and the statistics. Choose only what your host or CDN sets on every request: a visitor can send any other header.',
-									'fair-redirect'
+									'Where wpfair Redirect learns the visitor’s country, for the country condition and the statistics. Choose only what your host or CDN sets on every request: a visitor can send any other header.',
+									'wpfair-redirect'
 								) }{ ' ' }
 								{ detected.length > 0
 									? sprintf(
 											/* translators: %s: names of hosts or CDNs, separated by commas */
 											__(
 												'Found on this request: %s.',
-												'fair-redirect'
+												'wpfair-redirect'
 											),
 											detected
 												.map( sourceLabel )
@@ -566,7 +569,7 @@ export function SettingsTab( {
 										)
 									: __(
 											'This request carries no country from a host or CDN.',
-											'fair-redirect'
+											'wpfair-redirect'
 										) }
 							</>
 						}
@@ -574,7 +577,7 @@ export function SettingsTab( {
 							<Select
 								label={ __(
 									'Country source',
-									'fair-redirect'
+									'wpfair-redirect'
 								) }
 								hideLabelFromVision
 								items={ COUNTRY_SOURCES }
@@ -589,76 +592,79 @@ export function SettingsTab( {
 
 				<SettingsGroup
 					id="automatic-redirects"
-					title={ __( 'Automatic redirects', 'fair-redirect' ) }
+					title={ __( 'Automatic redirects', 'wpfair-redirect' ) }
 					description={ __(
 						'When the URL of published content changes, the old URL keeps working.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 				>
 					{ toggle(
 						'auto_posts',
-						__( 'Posts and pages', 'fair-redirect' ),
+						__( 'Posts and pages', 'wpfair-redirect' ),
 						__(
 							'Creates a redirect when the URL of a post, page or child page changes.',
-							'fair-redirect'
+							'wpfair-redirect'
 						)
 					) }
 					{ toggle(
 						'auto_terms',
-						__( 'Categories and tags', 'fair-redirect' ),
+						__( 'Categories and tags', 'wpfair-redirect' ),
 						__(
 							'Creates a redirect when the URL of a category, tag or other term changes.',
-							'fair-redirect'
+							'wpfair-redirect'
 						)
 					) }
 					{ toggle(
 						'trash_notice',
-						__( 'Notice when content is removed', 'fair-redirect' ),
+						__(
+							'Notice when content is removed',
+							'wpfair-redirect'
+						),
 						__(
 							'Offers to redirect the URL of published content that goes to the trash.',
-							'fair-redirect'
+							'wpfair-redirect'
 						)
 					) }
 				</SettingsGroup>
 
 				<SettingsGroup
 					id="404-log"
-					title={ __( '404 log', 'fair-redirect' ) }
+					title={ __( '404 log', 'wpfair-redirect' ) }
 					description={ __(
 						'One entry per URL with a counter. IP addresses are never stored.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 				>
 					{ toggle(
 						'log_404',
-						__( 'Log 404 errors', 'fair-redirect' ),
+						__( 'Log 404 errors', 'wpfair-redirect' ),
 						__(
 							'Records URLs of this site that visitors did not find.',
-							'fair-redirect'
+							'wpfair-redirect'
 						)
 					) }
 					{ toggle(
 						'log_referrer',
-						__( 'Keep the referring page', 'fair-redirect' ),
+						__( 'Keep the referring page', 'wpfair-redirect' ),
 						__(
 							'Shows which page links to the missing URL.',
-							'fair-redirect'
+							'wpfair-redirect'
 						)
 					) }
 					{ toggle(
 						'log_agent',
-						__( 'Keep the browser name', 'fair-redirect' ),
+						__( 'Keep the browser name', 'wpfair-redirect' ),
 						__(
 							'Stores the browser name and version the last visitor sent (the user agent). Off keeps less data.',
-							'fair-redirect'
+							'wpfair-redirect'
 						)
 					) }
 					{ toggle(
 						'log_bots',
-						__( 'Log bots too', 'fair-redirect' ),
+						__( 'Log bots too', 'wpfair-redirect' ),
 						__(
 							'Search engines and scripts also cause 404s; most sites leave them out.',
-							'fair-redirect'
+							'wpfair-redirect'
 						)
 					) }
 					{ number(
@@ -666,7 +672,7 @@ export function SettingsTab( {
 						errorLabels().log_days,
 						__(
 							'Entries not seen for this long are removed every day.',
-							'fair-redirect'
+							'wpfair-redirect'
 						)
 					) }
 					{ number(
@@ -674,21 +680,21 @@ export function SettingsTab( {
 						errorLabels().log_max,
 						__(
 							'The oldest entries above this number are removed every day.',
-							'fair-redirect'
+							'wpfair-redirect'
 						)
 					) }
 					<SettingRow
 						stacked
-						label={ __( 'Paths to leave out', 'fair-redirect' ) }
+						label={ __( 'Paths to leave out', 'wpfair-redirect' ) }
 						description={ __(
 							'One path per line. A path also covers everything below it; * stands for any text.',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
 						control={
 							<TextareaControl
 								label={ __(
 									'Paths to leave out',
-									'fair-redirect'
+									'wpfair-redirect'
 								) }
 								hideLabelFromVision
 								rows={ 4 }
@@ -704,10 +710,10 @@ export function SettingsTab( {
 
 				<SettingsGroup
 					id="short-links"
-					title={ __( 'Short links', 'fair-redirect' ) }
+					title={ __( 'Short links', 'wpfair-redirect' ) }
 					description={ __(
 						'Links like example.com/go/partner that count every click.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 				>
 					<SettingRow
@@ -716,7 +722,7 @@ export function SettingsTab( {
 							/* translators: %s: example URL */
 							__(
 								'Short links start with %s. Changing it moves every short link.',
-								'fair-redirect'
+								'wpfair-redirect'
 							),
 							`${ window.location.host }/${ draft.short_prefix || '…' }/`
 						) }
@@ -734,16 +740,16 @@ export function SettingsTab( {
 						}
 					/>
 					<SettingRow
-						label={ __( 'Status code', 'fair-redirect' ) }
+						label={ __( 'Status code', 'wpfair-redirect' ) }
 						description={ __(
 							'307 is a temporary redirect: you can change the target later without search engines keeping the old one.',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
 						control={
 							<Select
 								label={ __(
 									'Status code of short links',
-									'fair-redirect'
+									'wpfair-redirect'
 								) }
 								hideLabelFromVision
 								items={ REDIRECT_CODES }
@@ -756,39 +762,39 @@ export function SettingsTab( {
 					/>
 					{ toggle(
 						'short_nofollow',
-						__( 'Hide from search engines', 'fair-redirect' ),
+						__( 'Hide from search engines', 'wpfair-redirect' ),
 						__(
 							'Asks search engines not to list the short link or follow it (noindex, nofollow), as they expect for sponsored links.',
-							'fair-redirect'
+							'wpfair-redirect'
 						)
 					) }
 					{ toggle(
 						'short_sponsored',
 						__(
 							'Mark inserted links as sponsored',
-							'fair-redirect'
+							'wpfair-redirect'
 						),
 						__(
 							'Short links you insert with the Short link button of the block editor get rel="sponsored", as search engines ask for paid and affiliate links. You can change it per link there.',
-							'fair-redirect'
+							'wpfair-redirect'
 						)
 					) }
 				</SettingsGroup>
 
 				<SettingsGroup
 					id="statistics"
-					title={ __( 'Statistics', 'fair-redirect' ) }
+					title={ __( 'Statistics', 'wpfair-redirect' ) }
 					description={ __(
 						'Counted per day without IP addresses or cookies, so no consent banner is needed.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 				>
 					{ toggle(
 						'stats',
-						__( 'Count hits', 'fair-redirect' ),
+						__( 'Count hits', 'wpfair-redirect' ),
 						__(
 							'Counts how often each redirect and short link is used.',
-							'fair-redirect'
+							'wpfair-redirect'
 						)
 					) }
 					{ number(
@@ -796,31 +802,31 @@ export function SettingsTab( {
 						errorLabels().stats_days,
 						__(
 							'Older days are removed every day. The total per redirect stays.',
-							'fair-redirect'
+							'wpfair-redirect'
 						)
 					) }
 				</SettingsGroup>
 
 				<SettingsGroup
 					id="access"
-					title={ __( 'Access', 'fair-redirect' ) }
+					title={ __( 'Access', 'wpfair-redirect' ) }
 					description={ __(
 						'Administrators can always manage redirects. The settings stay with administrators.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 				>
 					<SettingRow
 						stacked
 						label={ __(
 							'Roles that may manage redirects',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
 						control={
 							<Stack direction="row" gap="lg" wrap="wrap">
 								<CheckboxControl
 									label={ __(
 										'Administrator',
-										'fair-redirect'
+										'wpfair-redirect'
 									) }
 									checked
 									disabled
@@ -859,10 +865,10 @@ export function SettingsTab( {
 
 				<SettingsGroup
 					id="system-information"
-					title={ __( 'System information', 'fair-redirect' ) }
+					title={ __( 'System information', 'wpfair-redirect' ) }
 					description={ __(
 						'Copy it into a support request. It holds no passwords and no personal data.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 				>
 					{ /* Same spacing as a setting row, so the text area does not touch the card head. */ }
@@ -878,7 +884,7 @@ export function SettingsTab( {
 							<CopyField
 								label={ __(
 									'System information',
-									'fair-redirect'
+									'wpfair-redirect'
 								) }
 								hideLabelFromVision
 								value={ info.data.text }
@@ -891,18 +897,18 @@ export function SettingsTab( {
 				{ /* Data loss: the last block, and turning deletion on asks twice (design.md). */ }
 				<DangerZone
 					description={ __(
-						'While Fair Redirect is deactivated, its redirects and short links do not work. To keep them without the plugin, export them for your web server under Tools, Export.',
-						'fair-redirect'
+						'While wpfair Redirect is deactivated, its redirects and short links do not work. To keep them without the plugin, export them for your web server under Tools, Export.',
+						'wpfair-redirect'
 					) }
 				>
 					<ToggleRow
 						label={ __(
 							'Delete data when the plugin is deleted',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
 						description={ __(
-							'On, deleting Fair Redirect removes its redirects, short links, 404 log, statistics and settings; off keeps them for a reinstall.',
-							'fair-redirect'
+							'On, deleting wpfair Redirect removes its redirects, short links, 404 log, statistics and settings; off keeps them for a reinstall.',
+							'wpfair-redirect'
 						) }
 						checked={ draft.delete_data }
 						onChange={ ( deleteData: boolean ) =>
@@ -913,19 +919,19 @@ export function SettingsTab( {
 						}
 					/>
 					<DangerAction
-						title={ __( 'Clear the 404 log', 'fair-redirect' ) }
+						title={ __( 'Clear the 404 log', 'wpfair-redirect' ) }
 						description={ __(
 							'Deletes every entry of the 404 log. Redirects stay.',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
-						actionLabel={ __( 'Clear log', 'fair-redirect' ) }
+						actionLabel={ __( 'Clear log', 'wpfair-redirect' ) }
 						consequence={ __(
 							'Every 404 entry is deleted, including ignored and fixed ones.',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
 						confirmWord={
 							/* translators: a short word the user types to confirm; in the same case as the English source (lowercase) */
-							__( 'clear', 'fair-redirect' )
+							__( 'clear', 'wpfair-redirect' )
 						}
 						onConfirm={ async () => {
 							await api.clearErrors();
@@ -933,22 +939,25 @@ export function SettingsTab( {
 						} }
 					/>
 					<DangerAction
-						title={ __( 'Delete all statistics', 'fair-redirect' ) }
+						title={ __(
+							'Delete all statistics',
+							'wpfair-redirect'
+						) }
 						description={ __(
 							'Resets the counters of every redirect and short link.',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
 						actionLabel={ __(
 							'Delete statistics',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
 						consequence={ __(
 							'Clicks per day, referring domains and every counter are deleted.',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
 						confirmWord={
 							/* translators: a short word the user types to confirm; in the same case as the English source (lowercase) */
-							__( 'delete', 'fair-redirect' )
+							__( 'delete', 'wpfair-redirect' )
 						}
 						onConfirm={ async () => {
 							await apiFetch( {
@@ -970,7 +979,10 @@ export function SettingsTab( {
 						} }
 						title={ sprintf(
 							/* translators: %s: new prefix */
-							__( 'Move short links to /%s/?', 'fair-redirect' ),
+							__(
+								'Move short links to /%s/?',
+								'wpfair-redirect'
+							),
 							form.moving.to
 						) }
 						description={
@@ -981,7 +993,7 @@ export function SettingsTab( {
 											'%1$d short link moves from /%2$s/ to /%3$s/. Printed QR codes, posts and shared links still use /%2$s/.',
 											'%1$d short links move from /%2$s/ to /%3$s/. Printed QR codes, posts and shared links still use /%2$s/.',
 											form.moving.count,
-											'fair-redirect'
+											'wpfair-redirect'
 										),
 										form.moving.count,
 										form.moving.from,
@@ -991,7 +1003,7 @@ export function SettingsTab( {
 										/* translators: 1: old prefix, 2: new prefix */
 										__(
 											'Every short link moves from /%1$s/ to /%2$s/. Printed QR codes, posts and shared links still use /%1$s/.',
-											'fair-redirect'
+											'wpfair-redirect'
 										),
 										form.moving.from,
 										form.moving.to
@@ -999,7 +1011,7 @@ export function SettingsTab( {
 						}
 						confirmLabel={ __(
 							'Move short links',
-							'fair-redirect'
+							'wpfair-redirect'
 						) }
 						onConfirm={ async () => {
 							confirmed.current = true;
@@ -1011,7 +1023,7 @@ export function SettingsTab( {
 								/* translators: 1: old prefix, 2: new prefix */
 								__(
 									'Redirect links with /%1$s/ to /%2$s/',
-									'fair-redirect'
+									'wpfair-redirect'
 								),
 								form.moving.from,
 								form.moving.to
@@ -1020,13 +1032,13 @@ export function SettingsTab( {
 								keepOld
 									? __(
 											'One redirect in the Redirects list keeps the old links working.',
-											'fair-redirect'
+											'wpfair-redirect'
 										)
 									: sprintf(
 											/* translators: %s: old prefix */
 											__(
 												'Links with /%s/ stop working and end on a 404 page.',
-												'fair-redirect'
+												'wpfair-redirect'
 											),
 											form.moving.from
 										)
@@ -1044,16 +1056,16 @@ export function SettingsTab( {
 					irreversible
 					title={ __(
 						'Delete all data with the plugin?',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					description={ __(
-						'When you delete Fair Redirect on the Plugins screen, its redirects, short links, 404 log, statistics and settings are removed for good. This takes effect when you save the settings.',
-						'fair-redirect'
+						'When you delete wpfair Redirect on the Plugins screen, its redirects, short links, 404 log, statistics and settings are removed for good. This takes effect when you save the settings.',
+						'wpfair-redirect'
 					) }
-					confirmLabel={ __( 'Turn on deletion', 'fair-redirect' ) }
+					confirmLabel={ __( 'Turn on deletion', 'wpfair-redirect' ) }
 					confirmWord={
 						/* translators: a short word the user types to confirm; in the same case as the English source (lowercase) */
-						__( 'delete', 'fair-redirect' )
+						__( 'delete', 'wpfair-redirect' )
 					}
 					onConfirm={ () => set( { delete_data: true } ) }
 				/>

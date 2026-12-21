@@ -1,5 +1,5 @@
 /**
- * Unsaved changes (#136, from Fair Redirect): a drawer or form with changes asks before it drops them, and
+ * Unsaved changes (#136, from wpfair Redirect): a drawer or form with changes asks before it drops them, and
  * the browser warns before the page is left. Without changes nothing asks.
  */
 import { useEffect, useState } from '@wordpress/element';
@@ -21,13 +21,13 @@ export function useDiscardGuard( dirty: boolean, close: () => void ) {
 			<ConfirmDialog
 				open={ asking }
 				onOpenChange={ setAsking }
-				title={ __( 'Discard changes?', 'fair-redirect' ) }
+				title={ __( 'Discard changes?', 'wpfair-redirect' ) }
 				description={ __(
 					'Your changes are not saved and will be lost.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
-				confirmLabel={ __( 'Discard changes', 'fair-redirect' ) }
-				cancelLabel={ __( 'Keep editing', 'fair-redirect' ) }
+				confirmLabel={ __( 'Discard changes', 'wpfair-redirect' ) }
+				cancelLabel={ __( 'Keep editing', 'wpfair-redirect' ) }
 				irreversible
 				onConfirm={ () => {
 					setAsking( false );

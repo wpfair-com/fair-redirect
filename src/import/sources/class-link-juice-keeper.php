@@ -4,13 +4,13 @@
  * (one row per request, paths escaped with esc_url(), dates in the site's time zone). See
  * docs/IMPORT-SOURCES.md, section link-juice-keeper.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
-use Fair\Redirect\Path;
+use Wpfair\Redirect\Import\Source;
+use Wpfair\Redirect\Path;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -44,7 +44,7 @@ class Link_Juice_Keeper extends Source {
 	 * Why only the log comes in.
 	 */
 	public function notes(): string {
-		return __( 'The rule that sends every 404 error to one page is not imported, because it hides real errors. The 404 errors tab shows these URLs instead, so you can redirect each one where it belongs.', 'fair-redirect' );
+		return __( 'The rule that sends every 404 error to one page is not imported, because it hides real errors. The 404 errors tab shows these URLs instead, so you can redirect each one where it belongs.', 'wpfair-redirect' );
 	}
 
 	/**

@@ -1,6 +1,6 @@
 /**
  * Warning that a plugin whose redirects were imported still redirects them (#55). Rank Math, for one,
- * redirects on `wp`, before Fair Redirect: until its redirects are off, the imported ones do not answer.
+ * redirects on `wp`, before wpfair Redirect: until its redirects are off, the imported ones do not answer.
  */
 import { formatNumber } from '../../src/patterns';
 import { __, _n, sprintf } from '@wordpress/i18n';
@@ -15,7 +15,7 @@ export function StillActiveNotice( {
 		StillActive,
 		'label' | 'redirects' | 'turn_off' | 'turn_off_url'
 	>;
-	/** Closes the warning for good: the user turned the redirects off where Fair Redirect cannot see it. */
+	/** Closes the warning for good: the user turned the redirects off where wpfair Redirect cannot see it. */
 	onDismiss?: () => void;
 } ) {
 	return (
@@ -27,7 +27,7 @@ export function StillActiveNotice( {
 						'%1$s still redirects %2$s URL',
 						'%1$s still redirects %2$s URLs',
 						source.redirects,
-						'fair-redirect'
+						'wpfair-redirect'
 					),
 					source.label,
 					formatNumber( source.redirects )
@@ -37,8 +37,8 @@ export function StillActiveNotice( {
 				{ sprintf(
 					/* translators: %s: plugin name */
 					__(
-						'While %s is on, it can answer these URLs before Fair Redirect, and the statistics here do not count them.',
-						'fair-redirect'
+						'While %s is on, it can answer these URLs before wpfair Redirect, and the statistics here do not count them.',
+						'wpfair-redirect'
 					),
 					source.label
 				) }{ ' ' }
@@ -48,9 +48,9 @@ export function StillActiveNotice( {
 				<Notice.ActionLink href={ source.turn_off_url }>
 					{ sprintf(
 						/* translators: %s: plugin name */
-						__( 'Open %s', 'fair-redirect' ),
+						__( 'Open %s', 'wpfair-redirect' ),
 						source.turn_off_url.includes( 'plugins.php' )
-							? __( 'Plugins', 'fair-redirect' )
+							? __( 'Plugins', 'wpfair-redirect' )
 							: source.label
 					) }
 				</Notice.ActionLink>
@@ -59,7 +59,7 @@ export function StillActiveNotice( {
 				<Notice.CloseIconButton
 					label={ __(
 						'I turned these redirects off',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					onClick={ onDismiss }
 				/>

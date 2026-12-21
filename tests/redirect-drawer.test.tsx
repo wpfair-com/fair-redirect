@@ -140,7 +140,7 @@ test( 'a target that does not exist is named before saving, and Create anyway sa
 		async ( _t: string, _p: number, anyway: boolean ) => {
 			if ( ! anyway ) {
 				throw {
-					code: 'fair_redirect_target_not_found',
+					code: 'wpfair_redirect_target_not_found',
 					message:
 						'/menu does not exist on this site, so visitors would land on an error page. Pick a post or page in the list, or create the redirect anyway.',
 				};
@@ -166,7 +166,7 @@ test( 'another target clears the warning, so Create anyway never saves an unchec
 	open(
 		vi.fn( async () => {
 			throw {
-				code: 'fair_redirect_target_not_found',
+				code: 'wpfair_redirect_target_not_found',
 				message: '/menu does not exist on this site.',
 			};
 		} )
@@ -212,7 +212,7 @@ test( 'an answer that arrives after the target changed is dropped, so Create any
 	} );
 	expect( busy() ).toBe( true );
 	refuse( {
-		code: 'fair_redirect_target_not_found',
+		code: 'wpfair_redirect_target_not_found',
 		message: '/missing-first does not exist on this site.',
 	} );
 	await waitFor( () => expect( busy() ).toBe( false ) );
@@ -226,7 +226,7 @@ test( 'an answer that arrives after the target changed is dropped, so Create any
 		screen.getByRole( 'button', { name: 'Create redirect' } )
 	);
 	refuse( {
-		code: 'fair_redirect_target_not_found',
+		code: 'wpfair_redirect_target_not_found',
 		message: '/missing-second does not exist on this site.',
 	} );
 	fireEvent.click(

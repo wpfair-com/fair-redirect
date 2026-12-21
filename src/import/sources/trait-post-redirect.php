@@ -4,12 +4,12 @@
  * object's own address at import time, the target the stored URL. See docs/IMPORT-SOURCES.md, "What every
  * importer handles". Not a source itself; the registry only loads `class-*.php`.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Path;
+use Wpfair\Redirect\Path;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -30,7 +30,7 @@ trait Post_Redirect {
 	protected function post_redirect( int $post_id, string $target, int $code = 301 ): array {
 		$post = get_post( $post_id );
 		if ( ! $post || 'revision' === $post->post_type || in_array( $post->post_status, array( 'trash', 'auto-draft' ), true ) ) {
-			return $this->skip( '?p=' . $post_id, __( 'The post of this redirect is in the trash or was deleted, so the redirect never ran. Restore the post and import again.', 'fair-redirect' ) );
+			return $this->skip( '?p=' . $post_id, __( 'The post of this redirect is in the trash or was deleted, so the redirect never ran. Restore the post and import again.', 'wpfair-redirect' ) );
 		}
 		$live = 'publish' === $post->post_status || ( 'attachment' === $post->post_type && 'inherit' === $post->post_status );
 		if ( ! $live ) {
@@ -43,7 +43,7 @@ trait Post_Redirect {
 			'enabled' => $live,
 			'note'    => sprintf(
 				/* translators: 1: post title, 2: post ID */
-				__( 'Post "%1$s" (ID %2$d)', 'fair-redirect' ),
+				__( 'Post "%1$s" (ID %2$d)', 'wpfair-redirect' ),
 				$post->post_title,
 				$post->ID
 			),
@@ -62,12 +62,12 @@ trait Post_Redirect {
 		$term = get_term( $term_id );
 		$link = $term instanceof \WP_Term ? get_term_link( $term ) : null;
 		if ( ! is_string( $link ) ) {
-			return $this->skip( '?term_id=' . $term_id, __( 'The term of this redirect was deleted or its taxonomy is not registered. Activate the plugin that adds the taxonomy and import again.', 'fair-redirect' ) );
+			return $this->skip( '?term_id=' . $term_id, __( 'The term of this redirect was deleted or its taxonomy is not registered. Activate the plugin that adds the taxonomy and import again.', 'wpfair-redirect' ) );
 		}
 		return array(
 			'note' => sprintf(
 				/* translators: 1: term name, 2: term ID */
-				__( 'Term "%1$s" (ID %2$d)', 'fair-redirect' ),
+				__( 'Term "%1$s" (ID %2$d)', 'wpfair-redirect' ),
 				$term->name,
 				$term->term_id
 			),

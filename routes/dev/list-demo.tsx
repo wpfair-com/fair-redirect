@@ -33,15 +33,15 @@ type Item = {
 };
 
 const STATUS = [
-	{ value: 'active', label: __( 'Active', 'fair-redirect' ) },
-	{ value: 'inactive', label: __( 'Inactive', 'fair-redirect' ) },
-	{ value: 'draft', label: __( 'Draft', 'fair-redirect' ) },
+	{ value: 'active', label: __( 'Active', 'wpfair-redirect' ) },
+	{ value: 'inactive', label: __( 'Inactive', 'wpfair-redirect' ) },
+	{ value: 'draft', label: __( 'Draft', 'wpfair-redirect' ) },
 ];
 const BADGE = { active: 'stable', inactive: 'none', draft: 'draft' } as const;
 const TYPES = [
-	{ value: 'page', label: __( 'Page', 'fair-redirect' ) },
-	{ value: 'post', label: __( 'Post', 'fair-redirect' ) },
-	{ value: 'product', label: __( 'Product', 'fair-redirect' ) },
+	{ value: 'page', label: __( 'Page', 'wpfair-redirect' ) },
+	{ value: 'post', label: __( 'Post', 'wpfair-redirect' ) },
+	{ value: 'product', label: __( 'Product', 'wpfair-redirect' ) },
 ];
 
 // 12 deterministic sample rows, 5 per page: short, and paging still shows.
@@ -52,11 +52,11 @@ const SAMPLE: Item[] = Array.from( { length: 12 }, ( _, i ) => ( {
 		i === 3
 			? __(
 					'Spring sale landing page for returning customers with free shipping on every order over fifty euros',
-					'fair-redirect'
+					'wpfair-redirect'
 				)
 			: sprintf(
 					/* translators: %d: item number */
-					__( 'Item %d', 'fair-redirect' ),
+					__( 'Item %d', 'wpfair-redirect' ),
 					i + 1
 				),
 	status: ( [ 'active', 'active', 'inactive', 'draft' ] as Status[] )[
@@ -75,7 +75,7 @@ const SAMPLE: Item[] = Array.from( { length: 12 }, ( _, i ) => ( {
 const FIELDS: Field< Item >[] = [
 	{
 		id: 'status',
-		label: __( 'Status', 'fair-redirect' ),
+		label: __( 'Status', 'wpfair-redirect' ),
 		type: 'text',
 		elements: STATUS,
 		filterBy: { operators: [ 'isAny' ] },
@@ -88,15 +88,15 @@ const FIELDS: Field< Item >[] = [
 	},
 	{
 		id: 'type',
-		label: __( 'Type', 'fair-redirect' ),
+		label: __( 'Type', 'wpfair-redirect' ),
 		type: 'text',
 		elements: TYPES,
 		filterBy: { operators: [ 'isAny' ] },
 	},
-	{ id: 'views', label: __( 'Views', 'fair-redirect' ), type: 'integer' },
+	{ id: 'views', label: __( 'Views', 'wpfair-redirect' ), type: 'integer' },
 	{
 		id: 'updated',
-		label: __( 'Updated', 'fair-redirect' ),
+		label: __( 'Updated', 'wpfair-redirect' ),
 		type: 'date',
 		// Lists show dates short and numeric (design.md), not in the site's long format.
 		render: ( { item } ) => <>{ formatShortDate( item.updated ) }</>,
@@ -139,7 +139,7 @@ export function ListDemo() {
 			id: `fair-list-demo-${ notice.current }`,
 			type: 'snackbar',
 			actions: undo
-				? [ { label: __( 'Undo', 'fair-redirect' ), onClick: undo } ]
+				? [ { label: __( 'Undo', 'wpfair-redirect' ), onClick: undo } ]
 				: [],
 		} );
 	};
@@ -156,7 +156,7 @@ export function ListDemo() {
 					'%d item deactivated.',
 					'%d items deactivated.',
 					ids.length,
-					'fair-redirect'
+					'wpfair-redirect'
 				),
 				ids.length
 			),
@@ -177,7 +177,7 @@ export function ListDemo() {
 	const del = useConfirmAction< Item >(
 		{
 			id: 'delete',
-			label: __( 'Delete', 'fair-redirect' ),
+			label: __( 'Delete', 'wpfair-redirect' ),
 			icon: trash,
 			isDestructive: true,
 			supportsBulk: true,
@@ -189,15 +189,15 @@ export function ListDemo() {
 					'Delete %d item?',
 					'Delete %d items?',
 					selected.length,
-					'fair-redirect'
+					'wpfair-redirect'
 				),
 				selected.length
 			),
 			description: __(
 				'You can undo this in the notice that follows.',
-				'fair-redirect'
+				'wpfair-redirect'
 			),
-			confirmLabel: __( 'Delete', 'fair-redirect' ),
+			confirmLabel: __( 'Delete', 'wpfair-redirect' ),
 			onConfirm: () => {
 				const ids = selected.map( ( s ) => s.id );
 				setItems( ( list ) =>
@@ -213,7 +213,7 @@ export function ListDemo() {
 							'%d item deleted.',
 							'%d items deleted.',
 							ids.length,
-							'fair-redirect'
+							'wpfair-redirect'
 						),
 						ids.length
 					),
@@ -232,14 +232,14 @@ export function ListDemo() {
 	const actions: Action< Item >[] = [
 		{
 			id: 'edit',
-			label: __( 'Edit', 'fair-redirect' ),
+			label: __( 'Edit', 'wpfair-redirect' ),
 			icon: pencil,
 			isPrimary: true,
 			callback: ( [ item ] ) => edit( item ),
 		},
 		{
 			id: 'duplicate',
-			label: __( 'Duplicate', 'fair-redirect' ),
+			label: __( 'Duplicate', 'wpfair-redirect' ),
 			icon: copy,
 			callback: ( [ item ] ) => {
 				const id = nextId.current++;
@@ -249,7 +249,7 @@ export function ListDemo() {
 						id,
 						title: sprintf(
 							/* translators: %s: item title */
-							__( '%s (copy)', 'fair-redirect' ),
+							__( '%s (copy)', 'wpfair-redirect' ),
 							item.title
 						),
 						status: 'draft',
@@ -258,12 +258,12 @@ export function ListDemo() {
 					...list,
 				] );
 				setFresh( ( pins ) => [ String( id ), ...pins ] );
-				done( __( 'Item duplicated.', 'fair-redirect' ) );
+				done( __( 'Item duplicated.', 'wpfair-redirect' ) );
 			},
 		},
 		{
 			id: 'deactivate',
-			label: __( 'Deactivate', 'fair-redirect' ),
+			label: __( 'Deactivate', 'wpfair-redirect' ),
 			icon: unseen,
 			supportsBulk: true,
 			isEligible: ( item ) => item.status === 'active',
@@ -276,7 +276,7 @@ export function ListDemo() {
 	const fields: Field< Item >[] = [
 		{
 			id: 'title',
-			label: __( 'Title', 'fair-redirect' ),
+			label: __( 'Title', 'wpfair-redirect' ),
 			type: 'text',
 			enableHiding: false,
 			enableGlobalSearch: true,
@@ -294,12 +294,12 @@ export function ListDemo() {
 			title="ListView"
 			description={ __(
 				'DataViews with search, filters, sort, view options (columns, items per page, density), row and bulk actions. Click a title to edit it; the icon after the title of a page opens the page in a new tab; checked rows stay checked across pages; a duplicate stays on top until you sort again. Products are hidden at first; the Type filter shows it and resets with one click.',
-				'fair-redirect'
+				'wpfair-redirect'
 			) }
 		>
 			<Stack direction="column" gap="lg">
 				<RadioGroupControl
-					label={ __( 'Data', 'fair-redirect' ) }
+					label={ __( 'Data', 'wpfair-redirect' ) }
 					value={ data }
 					onValueChange={ ( value ) => {
 						setData( String( value ) );
@@ -314,15 +314,15 @@ export function ListDemo() {
 					items={ [
 						{
 							value: 'sample',
-							label: __( '12 sample items', 'fair-redirect' ),
+							label: __( '12 sample items', 'wpfair-redirect' ),
 						},
 						{
 							value: 'none',
-							label: __( 'No items', 'fair-redirect' ),
+							label: __( 'No items', 'wpfair-redirect' ),
 						},
 						{
 							value: 'loading',
-							label: __( 'Loading', 'fair-redirect' ),
+							label: __( 'Loading', 'wpfair-redirect' ),
 						},
 					] }
 				/>
@@ -339,7 +339,7 @@ export function ListDemo() {
 					onUnpin={ () => setFresh( [] ) }
 					emptyActionLabel={ __(
 						'Add sample items',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					onEmptyAction={ () => {
 						setItems( SAMPLE );
@@ -356,7 +356,7 @@ export function ListDemo() {
 									'%d item checked, on all pages.',
 									'%d items checked, on all pages.',
 									selection.length,
-									'fair-redirect'
+									'wpfair-redirect'
 								),
 								selection.length
 							) }
@@ -381,7 +381,7 @@ export function ListDemo() {
 						>
 							{ __(
 								'Deactivate checked items',
-								'fair-redirect'
+								'wpfair-redirect'
 							) }
 						</Button>
 					</Stack>
@@ -390,8 +390,8 @@ export function ListDemo() {
 			{ del.element }
 			<EditDrawer
 				open={ !! editing }
-				title={ __( 'Edit item', 'fair-redirect' ) }
-				saveLabel={ __( 'Save changes', 'fair-redirect' ) }
+				title={ __( 'Edit item', 'wpfair-redirect' ) }
+				saveLabel={ __( 'Save changes', 'wpfair-redirect' ) }
 				dirty={
 					!! draft &&
 					!! editing &&
@@ -412,21 +412,21 @@ export function ListDemo() {
 									: it
 							)
 						);
-						done( __( 'Changes saved.', 'fair-redirect' ) );
+						done( __( 'Changes saved.', 'wpfair-redirect' ) );
 					}
 				} }
 			>
 				{ draft && (
 					<>
 						<InputControl
-							label={ __( 'Title', 'fair-redirect' ) }
+							label={ __( 'Title', 'wpfair-redirect' ) }
 							value={ draft.title }
 							onValueChange={ ( title ) =>
 								setDraft( { ...draft, title } )
 							}
 						/>
 						<RadioGroupControl
-							label={ __( 'Status', 'fair-redirect' ) }
+							label={ __( 'Status', 'wpfair-redirect' ) }
 							value={ draft.status }
 							onValueChange={ ( status ) =>
 								setDraft( {

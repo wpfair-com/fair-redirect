@@ -1,5 +1,5 @@
 /**
- * Helpers for REST lists and long jobs (backports from Fair Redirect, #104): every row of a list route,
+ * Helpers for REST lists and long jobs (backports from wpfair Redirect, #104): every row of a list route,
  * a job in batches with progress, and a file the browser saves.
  */
 import apiFetch from '@wordpress/api-fetch';
@@ -65,7 +65,7 @@ export async function loadAll< T >(
 	throw new Error(
 		__(
 			'The list is too long to load at once. Filter it and try again.',
-			'fair-redirect'
+			'wpfair-redirect'
 		)
 	);
 }
@@ -103,13 +103,13 @@ export async function runBatches< R extends Batch >(
 		// A batch that does not move on would run the same work again.
 		if ( batch.next <= offset ) {
 			throw new Error(
-				__( 'The job did not move on. Try again.', 'fair-redirect' )
+				__( 'The job did not move on. Try again.', 'wpfair-redirect' )
 			);
 		}
 		offset = batch.next;
 	}
 	throw new Error(
-		__( 'The job did not finish. Try again.', 'fair-redirect' )
+		__( 'The job did not finish. Try again.', 'wpfair-redirect' )
 	);
 }
 

@@ -4,12 +4,12 @@
  * SmartCrawl, 404 Solution, Squirrly SEO (tables), All 404 Redirect to Homepage and Link Juice Keeper (404
  * log only), with fixtures in the form each plugin stores its data.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Error_Store;
-use Fair\Redirect\Import\Importer;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Error_Store;
+use Wpfair\Redirect\Import\Importer;
+use Wpfair\Redirect\Redirect_Store;
 
 /**
  * Tests for the further import sources.
@@ -59,7 +59,7 @@ class Test_Import_Misc extends WP_UnitTestCase {
 		parent::set_up();
 		$this->set_permalink_structure( '/%postname%/' );
 		Redirect_Store::rebuild();
-		fair_redirect_forget_import_tables();
+		wpfair_redirect_forget_import_tables();
 	}
 
 	/**

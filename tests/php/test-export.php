@@ -3,11 +3,11 @@
  * Tests for the server formats of src/import/class-exporter.php (#45). tests/server/check.sh runs the same
  * kinds of rules in a real Apache and Nginx.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Import\Exporter;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Import\Exporter;
+use Wpfair\Redirect\Redirect_Store;
 
 /**
  * Apache and Nginx rules.
@@ -68,8 +68,8 @@ class Test_Export extends WP_UnitTestCase {
 		$apache = $this->rule( $id, 'htaccess' );
 		$this->assertStringContainsString( 'RewriteCond %{QUERY_STRING} "^(?=(?:.*&)?q=coffee(?:&(?!(?:.*&)?q=)|$))(?=(?:.*&)?page=2(?:&(?!(?:.*&)?page=)|$))"', $apache );
 		$this->assertStringContainsString( '[R=301,L,NE,QSD]', $apache );
-		$this->assertStringContainsString( 'if ($fair_redirect_uri ~ "(?i)^/search/?(?-i)\?(?=(?:.*&)?q=coffee(?:&(?!(?:.*&)?q=)|$))(?=(?:.*&)?page=2(?:&(?!(?:.*&)?page=)|$))")', $this->rule( $id, 'nginx' ) );
-		$this->assertStringContainsString( 'set $fair_redirect_uri "$uri?$args";', Exporter::export( 'nginx', array( $id ) )['content'] );
+		$this->assertStringContainsString( 'if ($wpfair_redirect_uri ~ "(?i)^/search/?(?-i)\?(?=(?:.*&)?q=coffee(?:&(?!(?:.*&)?q=)|$))(?=(?:.*&)?page=2(?:&(?!(?:.*&)?page=)|$))")', $this->rule( $id, 'nginx' ) );
+		$this->assertStringContainsString( 'set $wpfair_redirect_uri "$uri?$args";', Exporter::export( 'nginx', array( $id ) )['content'] );
 	}
 
 	public function test_query_exact_allows_no_other_arguments(): void {
@@ -285,7 +285,7 @@ class Test_Export extends WP_UnitTestCase {
 		);
 		foreach ( $cases as list( $id, $query, $want ) ) {
 			// The matcher decides what is right; the rule must agree.
-			$this->assertSame( $want, Fair\Redirect\Matcher::query_matches( Redirect_Store::get( $id )['query_mode'], (string) wp_parse_url( Redirect_Store::get( $id )['source'], PHP_URL_QUERY ), $query ), "matcher: $query" );
+			$this->assertSame( $want, Wpfair\Redirect\Matcher::query_matches( Redirect_Store::get( $id )['query_mode'], (string) wp_parse_url( Redirect_Store::get( $id )['source'], PHP_URL_QUERY ), $query ), "matcher: $query" );
 			$this->assertSame( $want, (bool) preg_match( $regex( $id ), $query ), "rule: $query" );
 		}
 	}
@@ -302,7 +302,7 @@ class Test_Export extends WP_UnitTestCase {
 
 	public function test_a_large_export_reads_in_blocks_and_selected_ids_by_id(): void {
 		global $wpdb;
-		$table = fair_redirect_tables()['redirects'];
+		$table = wpfair_redirect_tables()['redirects'];
 		$total = 2 * Exporter::BLOCK + 100;
 		$now   = current_time( 'mysql', true );
 		$rows  = array();

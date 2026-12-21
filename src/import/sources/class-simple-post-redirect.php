@@ -3,12 +3,12 @@
  * Import from Simple Post Redirect (#34): post meta `me_spr_post_redirect`,
  * always 301. See docs/IMPORT-SOURCES.md, section simple-post-redirect.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
+use Wpfair\Redirect\Import\Source;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -41,7 +41,7 @@ class Simple_Post_Redirect extends Source {
 	 * What users should know.
 	 */
 	public function notes(): string {
-		return __( 'Each redirect starts at the current address of its post. Redirects of unpublished posts are imported turned off.', 'fair-redirect' );
+		return __( 'Each redirect starts at the current address of its post. Redirects of unpublished posts are imported turned off.', 'wpfair-redirect' );
 	}
 
 	/**

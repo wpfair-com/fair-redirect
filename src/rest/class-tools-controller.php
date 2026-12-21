@@ -1,21 +1,21 @@
 <?php
 /**
- * `fair-redirect/v1/test`, `health`, `health/<id>/shorten` and `overview` (#11, #14): the URL tester, the
+ * `wpfair-redirect/v1/test`, `health`, `health/<id>/shorten` and `overview` (#11, #14): the URL tester, the
  * health check with its one fix, and the numbers of the Overview tab.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Rest;
+namespace Wpfair\Redirect\Rest;
 
-use Fair\Redirect\Error_Store;
-use Fair\Redirect\Health;
-use Fair\Redirect\Link_Scan;
-use Fair\Redirect\Target_Check;
-use Fair\Redirect\Import\Importer;
-use Fair\Redirect\Redirect_Store;
-use Fair\Redirect\Rotation;
-use Fair\Redirect\Stats;
+use Wpfair\Redirect\Error_Store;
+use Wpfair\Redirect\Health;
+use Wpfair\Redirect\Link_Scan;
+use Wpfair\Redirect\Target_Check;
+use Wpfair\Redirect\Import\Importer;
+use Wpfair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Rotation;
+use Wpfair\Redirect\Stats;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -42,7 +42,7 @@ class Tools_Controller extends Controller {
 				'permission_callback' => $permission,
 				'args'                => array(
 					'url'       => array(
-						'description' => __( 'URL or path of this site to test.', 'fair-redirect' ),
+						'description' => __( 'URL or path of this site to test.', 'wpfair-redirect' ),
 						'type'        => 'string',
 						'required'    => true,
 						'maxLength'   => 2000,
@@ -52,7 +52,7 @@ class Tools_Controller extends Controller {
 					'language'  => array( 'type' => 'string' ),
 					'referrer'  => array( 'type' => 'string' ),
 					'country'   => array(
-						'description' => __( 'Two-letter country code the visitor comes from.', 'fair-redirect' ),
+						'description' => __( 'Two-letter country code the visitor comes from.', 'wpfair-redirect' ),
 						'type'        => 'string',
 						'pattern'     => '^[A-Za-z]{2}$',
 					),
@@ -68,7 +68,7 @@ class Tools_Controller extends Controller {
 				'permission_callback' => $permission,
 				'args'                => array(
 					'fresh' => array(
-						'description' => __( 'Run the check again instead of returning the stored result.', 'fair-redirect' ),
+						'description' => __( 'Run the check again instead of returning the stored result.', 'wpfair-redirect' ),
 						'type'        => 'boolean',
 						'default'     => false,
 					),
@@ -89,7 +89,7 @@ class Tools_Controller extends Controller {
 				'permission_callback' => $permission,
 				'args'                => array(
 					'since' => array(
-						'description' => __( 'Start of this check as the first batch returned it, UTC; empty for a new check.', 'fair-redirect' ),
+						'description' => __( 'Start of this check as the first batch returned it, UTC; empty for a new check.', 'wpfair-redirect' ),
 						'type'        => 'string',
 						'format'      => 'date-time',
 					),
@@ -115,29 +115,29 @@ class Tools_Controller extends Controller {
 					'permission_callback' => $permission,
 					'args'                => array(
 						'kind'  => array(
-							'description' => __( 'redirect or short: the two parts of the statistics page.', 'fair-redirect' ),
+							'description' => __( 'redirect or short: the two parts of the statistics page.', 'wpfair-redirect' ),
 							'type'        => 'string',
 							'enum'        => array( 'redirect', 'short' ),
 							'default'     => 'short',
 						),
 						'from'  => array(
-							'description' => __( 'First day, YYYY-MM-DD (UTC); 30 days before to by default.', 'fair-redirect' ),
+							'description' => __( 'First day, YYYY-MM-DD (UTC); 30 days before to by default.', 'wpfair-redirect' ),
 							'type'        => 'string',
 							'pattern'     => '^\\d{4}-\\d{2}-\\d{2}$',
 						),
 						'to'    => array(
-							'description' => __( 'Last day, YYYY-MM-DD (UTC); today by default.', 'fair-redirect' ),
+							'description' => __( 'Last day, YYYY-MM-DD (UTC); today by default.', 'wpfair-redirect' ),
 							'type'        => 'string',
 							'pattern'     => '^\\d{4}-\\d{2}-\\d{2}$',
 						),
 						'ids'   => array(
-							'description' => __( 'Only these redirects or short links.', 'fair-redirect' ),
+							'description' => __( 'Only these redirects or short links.', 'wpfair-redirect' ),
 							'type'        => 'array',
 							'items'       => array( 'type' => 'integer' ),
 							'default'     => array(),
 						),
 						'group' => array(
-							'description' => __( 'Only this group.', 'fair-redirect' ),
+							'description' => __( 'Only this group.', 'wpfair-redirect' ),
 							'type'        => 'string',
 							'default'     => '',
 						),
@@ -149,8 +149,8 @@ class Tools_Controller extends Controller {
 						// A bare DELETE, from a script with a wrong path, must not wipe every statistic (#115).
 						if ( true !== $request['all'] ) {
 							return new WP_Error(
-								'fair_redirect_clear_needs_all',
-								__( 'Nothing was deleted. To delete every statistic, send all=true.', 'fair-redirect' ),
+								'wpfair_redirect_clear_needs_all',
+								__( 'Nothing was deleted. To delete every statistic, send all=true.', 'wpfair-redirect' ),
 								array( 'status' => 400 )
 							);
 						}
@@ -160,7 +160,7 @@ class Tools_Controller extends Controller {
 					'permission_callback' => $permission,
 					'args'                => array(
 						'all' => array(
-							'description' => __( 'Set to true to delete every statistic. Without it, nothing is deleted.', 'fair-redirect' ),
+							'description' => __( 'Set to true to delete every statistic. Without it, nothing is deleted.', 'wpfair-redirect' ),
 							'type'        => 'boolean',
 							'default'     => false,
 						),
@@ -220,13 +220,13 @@ class Tools_Controller extends Controller {
 		// A day that does not exist (2026-02-30) or a range backwards, or longer than ten years.
 		if ( false === $first || false === $last || gmdate( 'Y-m-d', $first ) !== $from || gmdate( 'Y-m-d', $last ) !== $to || $first > $last || $last - $first > 3660 * DAY_IN_SECONDS ) {
 			return new WP_Error(
-				'fair_redirect_stats_range',
-				__( 'The date range is not valid. Choose a start day before the end day.', 'fair-redirect' ),
+				'wpfair_redirect_stats_range',
+				__( 'The date range is not valid. Choose a start day before the end day.', 'wpfair-redirect' ),
 				array( 'status' => 400 )
 			);
 		}
 		$ids      = array_map( 'intval', (array) $request['ids'] );
-		$settings = fair_redirect_get_settings();
+		$settings = wpfair_redirect_get_settings();
 		$data     = Stats::range( (string) $request['kind'], $from, $to, $ids, (string) $request['group'] );
 		// One rotating short link: its clicks per target (#64), counted since it rotates, without days.
 		$data['targets'] = array();
@@ -271,12 +271,12 @@ class Tools_Controller extends Controller {
 					'open'    => Link_Scan::open_count(),
 					'scanned' => 'idle' !== Link_Scan::state()['phase'],
 				),
-				// Plugins whose redirects were imported and still redirect, perhaps before Fair Redirect.
+				// Plugins whose redirects were imported and still redirect, perhaps before wpfair Redirect.
 				'still_active' => Importer::still_active(),
 				'settings'     => array(
-					'stats'       => (bool) fair_redirect_get_settings()['stats'],
-					'log_404'     => (bool) fair_redirect_get_settings()['log_404'],
-					'check_links' => (bool) fair_redirect_get_settings()['check_links'],
+					'stats'       => (bool) wpfair_redirect_get_settings()['stats'],
+					'log_404'     => (bool) wpfair_redirect_get_settings()['log_404'],
+					'check_links' => (bool) wpfair_redirect_get_settings()['check_links'],
 				),
 			)
 		);

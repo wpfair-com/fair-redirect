@@ -28,7 +28,7 @@ import { filterNextList, limitsNote } from '../routes/main/redirects';
 import { DEFAULTS, toStored } from '../routes/main/settings';
 import type { StoredSettings } from '../routes/main/settings';
 
-const ADMIN_URL = '/wp-admin/admin.php?page=fair-redirect-wp-admin';
+const ADMIN_URL = '/wp-admin/admin.php?page=wpfair-redirect-wp-admin';
 
 // jsdom has no ResizeObserver; the @wordpress/ui tab list measures itself with one.
 globalThis.ResizeObserver ??= class {
@@ -73,7 +73,7 @@ const row = ( patch: Partial< Redirect > ): Redirect => ( {
 	...patch,
 } );
 
-// A fake fair-redirect/v1 and /wp/v2/settings.
+// A fake wpfair-redirect/v1 and /wp/v2/settings.
 let stored: StoredSettings;
 let redirects: Redirect[];
 // The last redirect a POST created or changed.
@@ -102,7 +102,7 @@ let stillActive = false;
 let linkSteps = 0;
 // Only links that pass a redirect: every broken link was fixed.
 let onlyRedirectLinks = false;
-// The broken link is a missing upload under /wp-content, which Fair Redirect never redirects (#105).
+// The broken link is a missing upload under /wp-content, which wpfair Redirect never redirects (#105).
 let protectedLink = false;
 // File import (#112): the second batch fails once; the runs the import batches sent.
 let failSecondBatch = false;
@@ -111,7 +111,7 @@ let failRuns = false;
 let runsSent: string[] = [];
 // /wp/v2/settings answers 403, as for a user without manage_options.
 let settingsDenied = false;
-// fair-redirect/v1/system-info fails once, as on a dropped connection.
+// wpfair-redirect/v1/system-info fails once, as on a dropped connection.
 let systemInfoFails = false;
 // Every path the page asked for.
 let requested: string[] = [];
@@ -142,8 +142,8 @@ const handler = async ( options: APIFetchOptions ) => {
 		}
 		if ( method === 'POST' ) {
 			const sent = (
-				options.data as { fair_redirect_settings: StoredSettings }
-			 ).fair_redirect_settings;
+				options.data as { wpfair_redirect_settings: StoredSettings }
+			 ).wpfair_redirect_settings;
 			stored = {
 				...sent,
 				short_prefix: keepPrefix
@@ -151,9 +151,9 @@ const handler = async ( options: APIFetchOptions ) => {
 					: sent.short_prefix,
 			};
 		}
-		return { fair_redirect_settings: stored };
+		return { wpfair_redirect_settings: stored };
 	}
-	if ( path.startsWith( '/fair-redirect/v1/overview' ) ) {
+	if ( path.startsWith( '/wpfair-redirect/v1/overview' ) ) {
 		// Without redirects the site is new: nothing fixed, nothing counted (#206).
 		const fresh = ! redirects.length;
 		return {
@@ -203,7 +203,7 @@ const handler = async ( options: APIFetchOptions ) => {
 				: [],
 		};
 	}
-	if ( path.startsWith( '/fair-redirect/v1/settings/prefix' ) ) {
+	if ( path.startsWith( '/wpfair-redirect/v1/settings/prefix' ) ) {
 		const prefix = new URLSearchParams( path.split( '?' )[ 1 ] ).get(
 			'prefix'
 		);
@@ -212,14 +212,14 @@ const handler = async ( options: APIFetchOptions ) => {
 		}
 		return { message: prefixRefusals[ prefix ?? '' ] ?? '' };
 	}
-	if ( path === '/fair-redirect/v1/system-info' ) {
+	if ( path === '/wpfair-redirect/v1/system-info' ) {
 		if ( systemInfoFails ) {
 			systemInfoFails = false;
 			throw { code: 'fetch_error', message: 'You are probably offline.' };
 		}
 		return { text: 'WordPress: 7.1\nRedirects: 3\n' };
 	}
-	if ( path.startsWith( '/fair-redirect/v1/trace' ) ) {
+	if ( path.startsWith( '/wpfair-redirect/v1/trace' ) ) {
 		if ( method === 'POST' ) {
 			tracing = true;
 		}
@@ -258,14 +258,14 @@ const handler = async ( options: APIFetchOptions ) => {
 				: [],
 		};
 	}
-	if ( path.startsWith( '/fair-redirect/v1/export' ) ) {
+	if ( path.startsWith( '/wpfair-redirect/v1/export' ) ) {
 		const params = new URLSearchParams( path.split( '?' )[ 1 ] );
 		const format = params.get( 'format' );
 		if ( slowApache && format === 'htaccess' ) {
 			await new Promise( ( resolve ) => setTimeout( resolve, 80 ) );
 		}
 		return {
-			filename: `fair-redirect.${ format }`,
+			filename: `wpfair-redirect.${ format }`,
 			type: 'text/plain',
 			// apiFetch writes ids[] as ids[0], ids[1]; WordPress reads both.
 			content: `# rules for ${ format } and ${ [ ...params.entries() ]
@@ -284,7 +284,7 @@ const handler = async ( options: APIFetchOptions ) => {
 		};
 	}
 	// The file import (#112): the first batch that imports answers with a run, Undo takes it.
-	if ( path.startsWith( '/fair-redirect/v1/import/file' ) ) {
+	if ( path.startsWith( '/wpfair-redirect/v1/import/file' ) ) {
 		// The latest file imports that still have rows (#183).
 		if ( ! method || method === 'GET' ) {
 			if ( failRuns ) {
@@ -378,7 +378,7 @@ const handler = async ( options: APIFetchOptions ) => {
 			...( data.dry_run ? {} : { run } ),
 		};
 	}
-	if ( path.startsWith( '/fair-redirect/v1/import/sources' ) ) {
+	if ( path.startsWith( '/wpfair-redirect/v1/import/sources' ) ) {
 		return [
 			{
 				id: 'simple-301',
@@ -391,7 +391,7 @@ const handler = async ( options: APIFetchOptions ) => {
 			},
 		];
 	}
-	if ( path === '/fair-redirect/v1/import/simple-301/items' ) {
+	if ( path === '/wpfair-redirect/v1/import/simple-301/items' ) {
 		const items = ( options.data as { items: unknown[] } ).items;
 		return {
 			processed: items.length,
@@ -405,7 +405,7 @@ const handler = async ( options: APIFetchOptions ) => {
 			total: items.length,
 		};
 	}
-	if ( path === '/fair-redirect/v1/import/simple-301' ) {
+	if ( path === '/wpfair-redirect/v1/import/simple-301' ) {
 		const item = ( source: string, status: string ) => ( {
 			source,
 			target: '/new/',
@@ -433,10 +433,10 @@ const handler = async ( options: APIFetchOptions ) => {
 			],
 		};
 	}
-	if ( path.startsWith( '/fair-redirect/v1/health' ) ) {
+	if ( path.startsWith( '/wpfair-redirect/v1/health' ) ) {
 		return { problems: [], checked_at: '2026-11-03T10:00:00Z' };
 	}
-	if ( path.startsWith( '/fair-redirect/v1/conditions' ) ) {
+	if ( path.startsWith( '/wpfair-redirect/v1/conditions' ) ) {
 		return {
 			role: {
 				label: 'User role',
@@ -446,7 +446,7 @@ const handler = async ( options: APIFetchOptions ) => {
 		};
 	}
 	// The statistics page (#141): what it asked for, answered with one rotating short link.
-	if ( path.startsWith( '/fair-redirect/v1/stats?' ) ) {
+	if ( path.startsWith( '/wpfair-redirect/v1/stats?' ) ) {
 		statsQueries.push( new URLSearchParams( path.split( '?' )[ 1 ] ) );
 		const query = statsQueries[ statsQueries.length - 1 ];
 		const today = new Date().toISOString().slice( 0, 10 );
@@ -529,7 +529,7 @@ const handler = async ( options: APIFetchOptions ) => {
 			},
 		};
 	}
-	if ( path === '/fair-redirect/v1/redirects/batch' ) {
+	if ( path === '/wpfair-redirect/v1/redirects/batch' ) {
 		const { action, ids, value } = options.data as {
 			action: string;
 			ids: number[];
@@ -550,7 +550,7 @@ const handler = async ( options: APIFetchOptions ) => {
 			} );
 		return { changed: ids.length };
 	}
-	if ( path.startsWith( '/fair-redirect/v1/redirects' ) ) {
+	if ( path.startsWith( '/wpfair-redirect/v1/redirects' ) ) {
 		if ( method === 'PUT' ) {
 			lastUpdate = options.data as Partial< Redirect >;
 			// A further target without https:// is refused with its position and the fix (#104).
@@ -558,7 +558,7 @@ const handler = async ( options: APIFetchOptions ) => {
 				lastUpdate.rotation?.targets[ 0 ]?.url === 'second.example/x'
 			) {
 				throw {
-					code: 'fair_redirect_target_invalid',
+					code: 'wpfair_redirect_target_invalid',
 					message:
 						'This looks like the address of a site. Did you mean https://second.example/x?',
 					data: {
@@ -586,7 +586,7 @@ const handler = async ( options: APIFetchOptions ) => {
 			// The server refuses an address without https:// and offers the fix (#104).
 			if ( data.target === 'example.com/x' ) {
 				throw {
-					code: 'fair_redirect_target_invalid',
+					code: 'wpfair_redirect_target_invalid',
 					message:
 						'This looks like the address of a site. Did you mean https://example.com/x?',
 					data: {
@@ -602,7 +602,7 @@ const handler = async ( options: APIFetchOptions ) => {
 			);
 			if ( same && data.source === '/old' ) {
 				throw {
-					code: 'fair_redirect_duplicate',
+					code: 'wpfair_redirect_duplicate',
 					message: `A redirect for this source already exists (ID ${ same.id }). Edit that one or change the source.`,
 					data: { status: 409, id: same.id },
 				};
@@ -640,17 +640,17 @@ const handler = async ( options: APIFetchOptions ) => {
 			{ id: 42, title: 'Contact', url: 'http://example.org/contact/' },
 		];
 	}
-	if ( path === '/fair-redirect/v1/404s/batch' ) {
+	if ( path === '/wpfair-redirect/v1/404s/batch' ) {
 		if ( errorBatchFails ) {
 			errorBatchFails = false;
 			throw { code: 'error', message: 'The log could not be changed.' };
 		}
 		return { changed: ( options.data as { ids: number[] } ).ids.length };
 	}
-	if ( path.startsWith( '/fair-redirect/v1/404s?' ) ) {
+	if ( path.startsWith( '/wpfair-redirect/v1/404s?' ) ) {
 		return errorEntries;
 	}
-	if ( path === '/fair-redirect/v1/links/batch' ) {
+	if ( path === '/wpfair-redirect/v1/links/batch' ) {
 		const { action, ids } = options.data as {
 			action: string;
 			ids: number[];
@@ -662,7 +662,7 @@ const handler = async ( options: APIFetchOptions ) => {
 		}
 		return { changed: action === 'ignore' ? 3 : ids.length, remaining: [] };
 	}
-	if ( path.startsWith( '/fair-redirect/v1/test' ) ) {
+	if ( path.startsWith( '/wpfair-redirect/v1/test' ) ) {
 		// A redirect that exists but is turned off, and a short link that ended (#223).
 		return {
 			steps: [],
@@ -689,7 +689,7 @@ const handler = async ( options: APIFetchOptions ) => {
 			],
 		};
 	}
-	if ( path === '/fair-redirect/v1/links/scan' ) {
+	if ( path === '/wpfair-redirect/v1/links/scan' ) {
 		linkSteps++;
 		// The first step reads the content, the second checks and ends.
 		return {
@@ -704,7 +704,7 @@ const handler = async ( options: APIFetchOptions ) => {
 			remaining: 0,
 		};
 	}
-	if ( path === '/fair-redirect/v1/links' ) {
+	if ( path === '/wpfair-redirect/v1/links' ) {
 		const done = linkSteps > 1;
 		return {
 			items: ( done
@@ -803,7 +803,7 @@ const open = ( tab: string ) => {
 beforeEach( () => {
 	clearCache();
 	// The first-visit tour (#139) covers the page; its own tests turn it back on.
-	dispatch( preferencesStore ).set( 'fair-redirect', 'tour-main', true );
+	dispatch( preferencesStore ).set( 'wpfair-redirect', 'tour-main', true );
 	stored = toStored( DEFAULTS );
 	settingsDenied = false;
 	lastUpdate = undefined;
@@ -827,7 +827,7 @@ beforeEach( () => {
 	prefixRefusals = {
 		shop: 'The prefix /shop/ is the URL of a page of this site, so short links would hide it. Choose another prefix.',
 		'wp-admin':
-			'WordPress uses /wp-admin itself, so Fair Redirect cannot redirect it. Choose another prefix.',
+			'WordPress uses /wp-admin itself, so wpfair Redirect cannot redirect it. Choose another prefix.',
 	};
 	listFails = false;
 	listGate = null;
@@ -1139,7 +1139,7 @@ test( 'the drawer only edits; its statistics open in a new browser tab (#141)', 
 	// A new browser tab, so the drawer and its unsaved changes stay.
 	expect( link.getAttribute( 'target' ) ).toBe( '_blank' );
 	const url = new URL( link.getAttribute( 'href' )! );
-	expect( url.searchParams.get( 'page' ) ).toBe( 'fair-redirect-wp-admin' );
+	expect( url.searchParams.get( 'page' ) ).toBe( 'wpfair-redirect-wp-admin' );
 	expect( url.searchParams.get( 'tab' ) ).toBe( 'statistics' );
 	expect( url.searchParams.get( 'kind' ) ).toBe( 'links' );
 	expect( url.searchParams.get( 'link' ) ).toBe( '2' );
@@ -1197,7 +1197,7 @@ test( 'the statistics page opens on one link and shows its days, devices, source
 	window.history.replaceState(
 		null,
 		'',
-		'/wp-admin/admin.php?page=fair-redirect-wp-admin&tab=statistics&kind=links&link=2'
+		'/wp-admin/admin.php?page=wpfair-redirect-wp-admin&tab=statistics&kind=links&link=2'
 	);
 	render( <Main /> );
 	expect(
@@ -1247,7 +1247,7 @@ test( 'a link of the other tab is dropped before anything is asked; a failed lis
 	window.history.replaceState(
 		null,
 		'',
-		'/wp-admin/admin.php?page=fair-redirect-wp-admin&tab=statistics&kind=redirects&link=2'
+		'/wp-admin/admin.php?page=wpfair-redirect-wp-admin&tab=statistics&kind=redirects&link=2'
 	);
 	let release: () => void = () => {};
 	listGate = new Promise( ( resolve ) => ( release = resolve ) );
@@ -1278,7 +1278,7 @@ test( 'a link of the other tab is dropped before anything is asked; a failed lis
 	window.history.replaceState(
 		null,
 		'',
-		'/wp-admin/admin.php?page=fair-redirect-wp-admin&tab=statistics&kind=links'
+		'/wp-admin/admin.php?page=wpfair-redirect-wp-admin&tab=statistics&kind=links'
 	);
 	render( <Main /> );
 	expect(
@@ -1296,7 +1296,7 @@ test( 'the redirects tab asks for redirects, last month and a custom range (#141
 	window.history.replaceState(
 		null,
 		'',
-		'/wp-admin/admin.php?page=fair-redirect-wp-admin&tab=statistics&kind=redirects&period=month'
+		'/wp-admin/admin.php?page=wpfair-redirect-wp-admin&tab=statistics&kind=redirects&period=month'
 	);
 	render( <Main /> );
 	expect(
@@ -1319,7 +1319,7 @@ test( 'the redirects tab asks for redirects, last month and a custom range (#141
 	window.history.replaceState(
 		null,
 		'',
-		'/wp-admin/admin.php?page=fair-redirect-wp-admin&tab=statistics&kind=redirects&period=custom&from=2026-03-01&to=2026-02-01'
+		'/wp-admin/admin.php?page=wpfair-redirect-wp-admin&tab=statistics&kind=redirects&period=custom&from=2026-03-01&to=2026-02-01'
 	);
 	const asked = statsQueries.length;
 	render( <Main /> );
@@ -1459,7 +1459,7 @@ test( 'settings: a failed prefix check saves nothing and offers a retry (#179)',
 	// The retry asks again; now the check answers with the real reason.
 	prefixRefusals = {
 		'wp-admin':
-			'WordPress uses /wp-admin itself, so Fair Redirect cannot redirect it. Choose another prefix.',
+			'WordPress uses /wp-admin itself, so wpfair Redirect cannot redirect it. Choose another prefix.',
 	};
 	fireEvent.click( screen.getByRole( 'button', { name: 'Try again' } ) );
 	expect(
@@ -1487,7 +1487,7 @@ test( 'settings: a prefix the save still refuses is reported', async () => {
 		await screen.findByText( /The prefix \/taken\/ is the URL of a page/ )
 	).toBeTruthy();
 	expect(
-		posts.some( ( p ) => p.path === '/fair-redirect/v1/redirects' )
+		posts.some( ( p ) => p.path === '/wpfair-redirect/v1/redirects' )
 	).toBe( false );
 } );
 
@@ -1513,7 +1513,7 @@ test( 'settings: a new prefix asks first and redirects the old links (#106)', as
 	await waitFor( () => expect( stored.short_prefix ).toBe( 'link' ) );
 	await waitFor( () =>
 		expect(
-			posts.find( ( p ) => p.path === '/fair-redirect/v1/redirects' )
+			posts.find( ( p ) => p.path === '/wpfair-redirect/v1/redirects' )
 				?.data
 		).toMatchObject( {
 			source: '/go/*',
@@ -1561,7 +1561,7 @@ test( 'settings: Cancel keeps the old prefix, unchecked creates no redirect (#10
 	);
 	await waitFor( () => expect( stored.short_prefix ).toBe( 'out' ) );
 	expect(
-		posts.some( ( p ) => p.path === '/fair-redirect/v1/redirects' )
+		posts.some( ( p ) => p.path === '/wpfair-redirect/v1/redirects' )
 	).toBe( false );
 } );
 
@@ -1587,7 +1587,7 @@ test( 'settings: the system information loads once when the tab opens and again 
 	open( 'settings' );
 	await screen.findByRole( 'textbox', { name: 'System information' } );
 	const count = () =>
-		requested.filter( ( p ) => p === '/fair-redirect/v1/system-info' )
+		requested.filter( ( p ) => p === '/wpfair-redirect/v1/system-info' )
 			.length;
 	expect( count() ).toBe( 1 );
 	fireEvent.click( screen.getByRole( 'switch', { name: 'Log bots too' } ) );
@@ -1615,7 +1615,7 @@ test( 'other tabs do not request the system information', async () => {
 	open( 'overview' );
 	await screen.findByRole( 'tab', { name: 'Overview' } );
 	await new Promise( ( resolve ) => setTimeout( resolve, 50 ) );
-	expect( requested ).not.toContain( '/fair-redirect/v1/system-info' );
+	expect( requested ).not.toContain( '/wpfair-redirect/v1/system-info' );
 } );
 
 test( 'settings: Clear log and Delete statistics send all=true, without it the routes delete nothing', async () => {
@@ -1640,8 +1640,8 @@ test( 'settings: Clear log and Delete statistics send all=true, without it the r
 	await run( 'Clear log', 'clear' );
 	await run( 'Delete statistics', 'delete' );
 	const deletes = posts.map( ( p ) => p.path );
-	expect( deletes ).toContain( '/fair-redirect/v1/404s?all=true' );
-	expect( deletes ).toContain( '/fair-redirect/v1/stats?all=true' );
+	expect( deletes ).toContain( '/wpfair-redirect/v1/404s?all=true' );
+	expect( deletes ).toContain( '/wpfair-redirect/v1/stats?all=true' );
 } );
 
 const deleteSwitch = () =>
@@ -1658,10 +1658,10 @@ test( 'settings: turning on Delete data asks for the typed word; Cancel and a wr
 	// Switch and dialog name the same data; the section says what happens while the plugin is off (#108).
 	const list = 'redirects, short links, 404 log, statistics and settings';
 	expect( document.body.textContent ).toContain(
-		`deleting Fair Redirect removes its ${ list }`
+		`deleting wpfair Redirect removes its ${ list }`
 	);
 	expect( document.body.textContent ).toContain(
-		'While Fair Redirect is deactivated, its redirects and short links do not work.'
+		'While wpfair Redirect is deactivated, its redirects and short links do not work.'
 	);
 	fireEvent.click( remove );
 	let dialog = await screen.findByRole( 'alertdialog' );
@@ -1735,7 +1735,8 @@ test( 'the import action in a row menu imports that row only', async () => {
 	await waitFor( () =>
 		expect(
 			posts.find(
-				( p ) => p.path === '/fair-redirect/v1/import/simple-301/items'
+				( p ) =>
+					p.path === '/wpfair-redirect/v1/import/simple-301/items'
 			)?.data
 		).toEqual( { items: [ { source: '/two', target: '/new/' } ] } )
 	);
@@ -1808,7 +1809,8 @@ test( 'the overview warns while a plugin whose redirects were imported still red
 			expect(
 				posts.some(
 					( p ) =>
-						p.path === '/fair-redirect/v1/import/rank-math/dismiss'
+						p.path ===
+						'/wpfair-redirect/v1/import/rank-math/dismiss'
 				)
 			).toBe( true )
 		);
@@ -1881,7 +1883,7 @@ test( 'Ignore says what happened and offers Undo; a failure keeps the row and sa
 	};
 	const batches = () =>
 		posts
-			.filter( ( p ) => p.path === '/fair-redirect/v1/404s/batch' )
+			.filter( ( p ) => p.path === '/wpfair-redirect/v1/404s/batch' )
 			.map( ( p ) => p.data );
 
 	// A failure says why, and the row stays.
@@ -1979,7 +1981,7 @@ test( 'the broken links tab scans the content', async () => {
 		const href = new URL( url );
 		expect( href.pathname ).toBe( '/wp-admin/post.php' );
 		expect( href.searchParams.get( 'action' ) ).toBe( 'edit' );
-		expect( href.searchParams.get( 'fair-redirect-link' ) ).toBe(
+		expect( href.searchParams.get( 'wpfair-redirect-link' ) ).toBe(
 			'http://example.org/lost-page/'
 		);
 	};
@@ -2019,7 +2021,9 @@ test( 'the broken links tab scans the content', async () => {
 	// The scan starts once, then continues until it is done; the setting decides about other sites.
 	expect(
 		posts
-			.filter( ( post ) => post.path === '/fair-redirect/v1/links/scan' )
+			.filter(
+				( post ) => post.path === '/wpfair-redirect/v1/links/scan'
+			)
 			.map( ( post ) => post.data )
 	).toEqual( [ { start: true }, { start: false } ] );
 	await waitFor( () =>
@@ -2120,12 +2124,12 @@ test( 'broken links: every action answers like the 404 log, Redirect and Ignore 
 			.pop()!;
 	const batches = () =>
 		posts
-			.filter( ( p ) => p.path.startsWith( '/fair-redirect/v1/' ) )
+			.filter( ( p ) => p.path.startsWith( '/wpfair-redirect/v1/' ) )
 			.filter( ( p ) =>
 				[ 'links/batch', 'batch', '404s/batch' ].some(
 					( end ) =>
-						p.path === `/fair-redirect/v1/${ end }` ||
-						p.path === `/fair-redirect/v1/redirects/${ end }`
+						p.path === `/wpfair-redirect/v1/${ end }` ||
+						p.path === `/wpfair-redirect/v1/redirects/${ end }`
 				)
 			)
 			.map( ( p ) => ( { path: p.path, data: p.data } ) );
@@ -2459,7 +2463,7 @@ test( 'Post or page: the hits are one list to choose from, the chosen one is mar
 	fireEvent.click( save[ save.length - 1 ] );
 	await waitFor( () =>
 		expect(
-			posts.find( ( p ) => p.path === '/fair-redirect/v1/redirects' )
+			posts.find( ( p ) => p.path === '/wpfair-redirect/v1/redirects' )
 				?.data
 		).toMatchObject( { target_type: 'post', target_id: 42 } )
 	);
@@ -2569,7 +2573,7 @@ test( 'a further target of a rotation gets https:// with one click too (#104)', 
 const embed = ( data: object ) => {
 	const script = document.createElement( 'script' );
 	script.type = 'application/json';
-	script.id = 'wp-script-module-data-fair-redirect-wp-admin';
+	script.id = 'wp-script-module-data-wpfair-redirect-wp-admin';
 	script.text = JSON.stringify( data );
 	document.body.appendChild( script );
 	return () => script.remove();
@@ -2677,7 +2681,7 @@ test( 'settings: the prefix confirmed in the dialog is saved, not one typed whil
 	await waitFor( () => expect( stored.short_prefix ).toBe( 'link' ) );
 	await waitFor( () =>
 		expect(
-			posts.find( ( p ) => p.path === '/fair-redirect/v1/redirects' )
+			posts.find( ( p ) => p.path === '/wpfair-redirect/v1/redirects' )
 				?.data
 		).toMatchObject( { source: '/go/*', target: '/link/*' } )
 	);
@@ -2727,7 +2731,7 @@ test( 'a file import offers Show redirects and Undo import for exactly its rows 
 			posts.some(
 				( p ) =>
 					p.path ===
-					'/fair-redirect/v1/import/file?run=20261111102000-ab12'
+					'/wpfair-redirect/v1/import/file?run=20261111102000-ab12'
 			)
 		).toBe( true )
 	);
@@ -3293,7 +3297,7 @@ test( 'snackbars of the list name count and object and undo what can be undone (
 	await undo( '1 redirect turned off.' );
 	const batches = () =>
 		posts
-			.filter( ( p ) => p.path === '/fair-redirect/v1/redirects/batch' )
+			.filter( ( p ) => p.path === '/wpfair-redirect/v1/redirects/batch' )
 			.map( ( p ) => p.data );
 	expect( batches() ).toEqual( [
 		{ action: 'disable', ids: [ 80 ], value: undefined },
@@ -3339,7 +3343,7 @@ test( 'only a link in the content of a post names the link in the editor URL (#1
 		},
 	} as unknown as BrokenLink;
 	expect( editUrl( link ) ).toBe(
-		'http://example.org/wp-admin/post.php?post=1&action=edit&fair-redirect-link=http%3A%2F%2Fexample.org%2Flost%2F'
+		'http://example.org/wp-admin/post.php?post=1&action=edit&wpfair-redirect-link=http%3A%2F%2Fexample.org%2Flost%2F'
 	);
 	// An ACF field or a menu: the editor opens as it is.
 	expect( editUrl( { ...link, field: 'Teaser › Link' } ) ).toBe(
@@ -3531,7 +3535,7 @@ test( 'switching tabs while the settings save does not ask (#111)', async () => 
 } );
 
 test( 'the tour shows once on the Overview and walks the four main functions and Statistics (#139, #160)', async () => {
-	dispatch( preferencesStore ).set( 'fair-redirect', 'tour-main', false );
+	dispatch( preferencesStore ).set( 'wpfair-redirect', 'tour-main', false );
 	open( 'overview' );
 	// No step for Overview, Tools or Settings (#160).
 	const tour = await screen.findByRole( 'dialog', { name: 'Redirects' } );
@@ -3560,7 +3564,7 @@ test( 'the tour shows once on the Overview and walks the four main functions and
 		).toBeNull()
 	);
 	expect(
-		select( preferencesStore ).get( 'fair-redirect', 'tour-main' )
+		select( preferencesStore ).get( 'wpfair-redirect', 'tour-main' )
 	).toBe( true );
 	// Done for this user: the next visit shows no tour.
 	cleanup();
@@ -3570,7 +3574,7 @@ test( 'the tour shows once on the Overview and walks the four main functions and
 } );
 
 test( 'skipping ends the tour; a visit from the import notice shows none (#139)', async () => {
-	dispatch( preferencesStore ).set( 'fair-redirect', 'tour-main', false );
+	dispatch( preferencesStore ).set( 'wpfair-redirect', 'tour-main', false );
 	window.history.replaceState(
 		null,
 		'',
@@ -3589,7 +3593,7 @@ test( 'skipping ends the tour; a visit from the import notice shows none (#139)'
 		expect( screen.queryByText( /Step 1 of 5/ ) ).toBeNull()
 	);
 	expect(
-		select( preferencesStore ).get( 'fair-redirect', 'tour-main' )
+		select( preferencesStore ).get( 'wpfair-redirect', 'tour-main' )
 	).toBe( true );
 } );
 
@@ -3679,7 +3683,7 @@ test( 'status codes and the query string are explained in plain words (#183)', a
 	expect( codeLabel( 307 ) ).toBe( '307 Temporary' );
 	expect( codeLabel( 308 ) ).toBe( '308 Permanent' );
 	expect( codeLabel( 410 ) ).toBe( '410 Gone' );
-	// A code Fair Redirect does not send, such as another plugin's in the trace, stays a number.
+	// A code wpfair Redirect does not send, such as another plugin's in the trace, stays a number.
 	expect( codeLabel( 300 ) ).toBe( '300' );
 	expect( queryHelp( 'ignore' ) ).toBe(
 		'The query string is the part of a URL after the ?, such as ?ref=news. Ignore the query string and drop it.'
@@ -3765,7 +3769,7 @@ test( 'an earlier file import keeps Undo import after a reload (#183)', async ()
 			posts.some(
 				( p ) =>
 					p.path ===
-					'/fair-redirect/v1/import/file?run=20261111102000-ab12'
+					'/wpfair-redirect/v1/import/file?run=20261111102000-ab12'
 			)
 		).toBe( true )
 	);

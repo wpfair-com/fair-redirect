@@ -39,13 +39,13 @@ import { ImportDemo } from './import-demo';
 import { ListDemo } from './list-demo';
 
 const FACTS: [ string, string ][] = [
-	[ __( 'Created', 'fair-redirect' ), '02.11.2026' ],
-	[ __( 'Items', 'fair-redirect' ), '128' ],
+	[ __( 'Created', 'wpfair-redirect' ), '02.11.2026' ],
+	[ __( 'Items', 'wpfair-redirect' ), '128' ],
 	[
-		__( 'Last change', 'fair-redirect' ),
-		__( '5 minutes ago', 'fair-redirect' ),
+		__( 'Last change', 'wpfair-redirect' ),
+		__( '5 minutes ago', 'wpfair-redirect' ),
 	],
-	[ __( 'Version', 'fair-redirect' ), '0.1.0' ],
+	[ __( 'Version', 'wpfair-redirect' ), '0.1.0' ],
 ];
 
 /**
@@ -72,7 +72,7 @@ const suggestion = (
 		>
 			{ sprintf(
 				/* translators: %d: how closely the URLs match, in percent */
-				__( '%d %% similar', 'fair-redirect' ),
+				__( '%d %% similar', 'wpfair-redirect' ),
 				score
 			) }
 		</Badge>
@@ -80,8 +80,18 @@ const suggestion = (
 } );
 
 const SUGGESTIONS = [
-	suggestion( 1, __( 'Sample Page', 'fair-redirect' ), '/sample-page/', 92 ),
-	suggestion( 2, __( 'Hello world!', 'fair-redirect' ), '/hello-world/', 61 ),
+	suggestion(
+		1,
+		__( 'Sample Page', 'wpfair-redirect' ),
+		'/sample-page/',
+		92
+	),
+	suggestion(
+		2,
+		__( 'Hello world!', 'wpfair-redirect' ),
+		'/hello-world/',
+		61
+	),
 ];
 
 export function Patterns() {
@@ -106,7 +116,7 @@ export function Patterns() {
 				title="EditDrawer, Select"
 				description={ __(
 					'Create or edit one item next to a list. A failed save stays in the drawer with its message, which scrolls into view and goes away with the next change: save without a title to see it.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 				actions={
 					<Button
@@ -116,7 +126,7 @@ export function Patterns() {
 							setEditing( true );
 						} }
 					>
-						{ __( 'Edit item', 'fair-redirect' ) }
+						{ __( 'Edit item', 'wpfair-redirect' ) }
 					</Button>
 				}
 			>
@@ -126,8 +136,8 @@ export function Patterns() {
 			</Panel>
 			<EditDrawer
 				open={ editing }
-				title={ __( 'Edit item', 'fair-redirect' ) }
-				saveLabel={ __( 'Save item', 'fair-redirect' ) }
+				title={ __( 'Edit item', 'wpfair-redirect' ) }
+				saveLabel={ __( 'Save item', 'wpfair-redirect' ) }
 				// Something typed or chosen: Escape, the X, a click outside or Cancel ask first (#136).
 				dirty={
 					draft.title !== item.title ||
@@ -143,7 +153,7 @@ export function Patterns() {
 							code: 'rest_invalid_param',
 							message: __(
 								'Enter a title, then save again.',
-								'fair-redirect'
+								'wpfair-redirect'
 							),
 						};
 					}
@@ -151,30 +161,30 @@ export function Patterns() {
 				} }
 			>
 				<InputControl
-					label={ __( 'Title', 'fair-redirect' ) }
+					label={ __( 'Title', 'wpfair-redirect' ) }
 					value={ draft.title }
 					onValueChange={ ( title ) =>
 						setDraft( { ...draft, title } )
 					}
 				/>
 				<Select
-					label={ __( 'Status', 'fair-redirect' ) }
+					label={ __( 'Status', 'wpfair-redirect' ) }
 					value={ draft.status }
 					onChange={ ( status ) => setDraft( { ...draft, status } ) }
 					items={ [
 						{
 							value: 'active',
-							label: __( 'Active', 'fair-redirect' ),
+							label: __( 'Active', 'wpfair-redirect' ),
 						},
 						{
 							value: 'draft',
-							label: __( 'Draft', 'fair-redirect' ),
+							label: __( 'Draft', 'wpfair-redirect' ),
 						},
 					] }
 				/>
 				{ /* Long, so a failed save's message starts out of view below the fold. */ }
 				<TextareaControl
-					label={ __( 'Notes', 'fair-redirect' ) }
+					label={ __( 'Notes', 'wpfair-redirect' ) }
 					value={ draft.notes }
 					rows={ 24 }
 					onChange={ ( event ) =>
@@ -186,7 +196,7 @@ export function Patterns() {
 				title="Tour, useTour"
 				description={ __(
 					'A short guided tour, shown once per user. A help link can start it again.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 				actions={
 					<Button
@@ -197,7 +207,7 @@ export function Patterns() {
 							setTouring( true );
 						} }
 					>
-						{ __( 'Start tour', 'fair-redirect' ) }
+						{ __( 'Start tour', 'wpfair-redirect' ) }
 					</Button>
 				}
 			>
@@ -209,26 +219,26 @@ export function Patterns() {
 					steps={ [
 						{
 							target: '.fair-plugin__tabs',
-							title: __( 'Tabs', 'fair-redirect' ),
+							title: __( 'Tabs', 'wpfair-redirect' ),
 							description: __(
 								'Each main function has its own tab. Settings are always the last one.',
-								'fair-redirect'
+								'wpfair-redirect'
 							),
 						},
 						{
 							target: '.fair-panel',
-							title: __( 'Cards', 'fair-redirect' ),
+							title: __( 'Cards', 'wpfair-redirect' ),
 							description: __(
 								'Each block of content is a card with a title and one sentence on what it is for.',
-								'fair-redirect'
+								'wpfair-redirect'
 							),
 						},
 						{
 							target: '#fair-tour-demo',
-							title: __( 'Show it again', 'fair-redirect' ),
+							title: __( 'Show it again', 'wpfair-redirect' ),
 							description: __(
 								'The tour shows once per user. A help link can start it again.',
-								'fair-redirect'
+								'wpfair-redirect'
 							),
 						},
 					] }
@@ -238,7 +248,7 @@ export function Patterns() {
 				title="PluginPage, useGoToTab"
 				description={ __(
 					'This page: dark header, tab band with help links, grey canvas, optional footer per tab. Content can switch the tab.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 				actions={
 					<Button
@@ -246,7 +256,7 @@ export function Patterns() {
 						// Jumps to the Focus group and highlights it.
 						onClick={ () => goTo( 'foundation', 'focus' ) }
 					>
-						{ __( 'Go to Foundation', 'fair-redirect' ) }
+						{ __( 'Go to Foundation', 'wpfair-redirect' ) }
 					</Button>
 				}
 			>
@@ -256,7 +266,7 @@ export function Patterns() {
 				title="PickList, usePostSearch"
 				description={ __(
 					'One field with one compact list for choosing a post or page: suggestions without a search, posts and pages while typing.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 			>
 				<PickList
@@ -264,7 +274,7 @@ export function Patterns() {
 					onPick={ setPicked }
 					description={ __(
 						'Without a search, posts with a similar URL are listed.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					suggestions={ SUGGESTIONS }
 				/>
@@ -276,18 +286,18 @@ export function Patterns() {
 				title="Panel"
 				description={ __(
 					'Card with a head: title, one sentence and at most one action, any content below. SettingsGroup is a Panel with rows.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 				actions={
 					<Button variant="outline">
-						{ __( 'Export log', 'fair-redirect' ) }
+						{ __( 'Export log', 'wpfair-redirect' ) }
 					</Button>
 				}
 			>
 				<Text variant="body-md">
 					{ __(
 						'The last import added 12 items and skipped 2 that already existed.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 				</Text>
 			</Panel>
@@ -295,7 +305,7 @@ export function Patterns() {
 				title="ModeBadge, ModeBanner"
 				description={ __(
 					'A mode that changes behaviour stays visible: badge in the header, banner on the overview with one action to leave it.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 			>
 				<Stack direction="column" gap="md">
@@ -309,11 +319,11 @@ export function Patterns() {
 							mode="test"
 							description={ __(
 								'Emails go to the site admin only. Nothing is sent to customers.',
-								'fair-redirect'
+								'wpfair-redirect'
 							) }
 							actionLabel={ __(
 								'Turn off test mode',
-								'fair-redirect'
+								'wpfair-redirect'
 							) }
 							onAction={ () => setTestMode( false ) }
 						/>
@@ -322,7 +332,7 @@ export function Patterns() {
 							variant="outline"
 							onClick={ () => setTestMode( true ) }
 						>
-							{ __( 'Turn on test mode', 'fair-redirect' ) }
+							{ __( 'Turn on test mode', 'wpfair-redirect' ) }
 						</Button>
 					) }
 				</Stack>
@@ -331,12 +341,12 @@ export function Patterns() {
 				title="ViewState, SkeletonBlock, ErrorNotice"
 				description={ __(
 					'Loading as a skeleton in the shape of the content, empty with one action, error with a retry. Input survives.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 			>
 				<Stack direction="column" gap="lg">
 					<RadioGroupControl
-						label={ __( 'State', 'fair-redirect' ) }
+						label={ __( 'State', 'wpfair-redirect' ) }
 						value={ state }
 						onValueChange={ ( value ) =>
 							setState( value as ViewStateKind )
@@ -344,19 +354,19 @@ export function Patterns() {
 						items={ [
 							{
 								value: 'ready',
-								label: __( 'Content', 'fair-redirect' ),
+								label: __( 'Content', 'wpfair-redirect' ),
 							},
 							{
 								value: 'loading',
-								label: __( 'Loading', 'fair-redirect' ),
+								label: __( 'Loading', 'wpfair-redirect' ),
 							},
 							{
 								value: 'empty',
-								label: __( 'Empty', 'fair-redirect' ),
+								label: __( 'Empty', 'wpfair-redirect' ),
 							},
 							{
 								value: 'error',
-								label: __( 'Error', 'fair-redirect' ),
+								label: __( 'Error', 'wpfair-redirect' ),
 							},
 						] }
 					/>
@@ -372,24 +382,27 @@ export function Patterns() {
 				title="StatGrid, Stat"
 				description={ __(
 					'Up to 4 numbers at the top of an Overview tab.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 			>
 				<Stack direction="column" gap="lg">
 					{ /* Items opens the Data tab, Errors a group on Foundation (#157); Views today has no tab. */ }
 					<StatGrid>
 						<Stat
-							label={ __( 'Items', 'fair-redirect' ) }
+							label={ __( 'Items', 'wpfair-redirect' ) }
 							value={ 128 }
-							hint={ __( '12 added this week', 'fair-redirect' ) }
+							hint={ __(
+								'12 added this week',
+								'wpfair-redirect'
+							) }
 							tab="data"
 						/>
 						<Stat
-							label={ __( 'Views today', 'fair-redirect' ) }
+							label={ __( 'Views today', 'wpfair-redirect' ) }
 							value={ 341 }
 						/>
 						<Stat
-							label={ __( 'Errors', 'fair-redirect' ) }
+							label={ __( 'Errors', 'wpfair-redirect' ) }
 							value={ 0 }
 							tab="foundation"
 							group="focus"
@@ -403,7 +416,7 @@ export function Patterns() {
 				title="FactList"
 				description={ __(
 					'Key and value pairs for details: dates, counts, versions.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 			>
 				<FactList items={ FACTS } />
@@ -420,59 +433,62 @@ export function Patterns() {
 						variant="outline"
 						onClick={ () =>
 							window.location.assign(
-								'admin.php?page=fair-redirect-wp-admin&tab=settings#danger-zone'
+								'admin.php?page=wpfair-redirect-wp-admin&tab=settings#danger-zone'
 							)
 						}
 					>
-						{ __( 'Open settings', 'fair-redirect' ) }
+						{ __( 'Open settings', 'wpfair-redirect' ) }
 					</Button>
 				}
 				description={ __(
 					'One row per setting: label, one sentence, control. A locked option says why it is locked.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 			>
 				<ToggleRow
-					label={ __( 'Keep a log', 'fair-redirect' ) }
+					label={ __( 'Keep a log', 'wpfair-redirect' ) }
 					description={ __(
 						'Keeps a record of every change for 30 days.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					checked={ log }
 					onChange={ setLog }
 				/>
 				<ToggleRow
-					label={ __( 'Delete data on uninstall', 'fair-redirect' ) }
+					label={ __(
+						'Delete data on uninstall',
+						'wpfair-redirect'
+					) }
 					description={ __(
 						'Removes all settings when the plugin is deleted.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					locked={ __(
 						'Turned on by your host for all sites.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					checked
 					onChange={ () => {} }
 				/>
 				<SettingRow
-					label={ __( 'Webhook URL', 'fair-redirect' ) }
+					label={ __( 'Webhook URL', 'wpfair-redirect' ) }
 					description={ __(
 						'Send this address to the service that calls the plugin.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					stacked
 					control={
 						<CopyField
-							label={ __( 'Webhook URL', 'fair-redirect' ) }
-							value="https://example.com/wp-json/fair-redirect/v1/hook"
+							label={ __( 'Webhook URL', 'wpfair-redirect' ) }
+							value="https://example.com/wp-json/wpfair-redirect/v1/hook"
 						/>
 					}
 				/>
 				<SettingRow
-					label={ __( 'Status', 'fair-redirect' ) }
+					label={ __( 'Status', 'wpfair-redirect' ) }
 					control={
 						<Badge intent="stable">
-							{ __( 'Active', 'fair-redirect' ) }
+							{ __( 'Active', 'wpfair-redirect' ) }
 						</Badge>
 					}
 				/>
@@ -480,40 +496,43 @@ export function Patterns() {
 			<DangerZone
 				description={ __(
 					'These actions delete data for good, so export what you may need again first.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 			>
 				<DangerAction
-					title={ __( 'Clear log', 'fair-redirect' ) }
+					title={ __( 'Clear log', 'wpfair-redirect' ) }
 					description={ __(
 						'Deletes all log entries. Settings stay.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
-					actionLabel={ __( 'Clear log', 'fair-redirect' ) }
+					actionLabel={ __( 'Clear log', 'wpfair-redirect' ) }
 					consequence={ __(
 						'Deletes 1,284 log entries. This cannot be undone.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					confirmWord="CLEAR"
 					onConfirm={ () => {} }
 				/>
 				<DangerAction
-					title={ __( 'Reset settings', 'fair-redirect' ) }
+					title={ __( 'Reset settings', 'wpfair-redirect' ) }
 					description={ __(
 						'Sets every setting back to its default.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
-					actionLabel={ __( 'Reset settings', 'fair-redirect' ) }
+					actionLabel={ __( 'Reset settings', 'wpfair-redirect' ) }
 					consequence={ __(
 						'Your settings are lost. Export them first if you may need them again.',
-						'fair-redirect'
+						'wpfair-redirect'
 					) }
 					confirmWord="RESET"
 					onConfirm={ () => {} }
 				>
 					{ /* Extra content of the dialog, set apart like the typed word (#146). */ }
 					<CheckboxControl
-						label={ __( 'Export settings first', 'fair-redirect' ) }
+						label={ __(
+							'Export settings first',
+							'wpfair-redirect'
+						) }
 						defaultChecked
 					/>
 				</DangerAction>
@@ -522,7 +541,7 @@ export function Patterns() {
 				title="SaveBar"
 				description={ __(
 					'Footer of a settings tab; counts unsaved changes.',
-					'fair-redirect'
+					'wpfair-redirect'
 				) }
 			>
 				<SaveBar

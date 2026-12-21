@@ -5,12 +5,12 @@
  * become redirects to the post or term, so they follow later permalink changes. See
  * docs/IMPORT-SOURCES.md, section permalink-manager.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
+use Wpfair\Redirect\Import\Source;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -37,7 +37,7 @@ class Permalink_Manager extends Source {
 	 * What is not imported.
 	 */
 	public function notes(): string {
-		return __( 'Only redirects are imported, not the custom permalinks: when Permalink Manager is deactivated, posts and terms get their WordPress permalinks back.', 'fair-redirect' );
+		return __( 'Only redirects are imported, not the custom permalinks: when Permalink Manager is deactivated, posts and terms get their WordPress permalinks back.', 'wpfair-redirect' );
 	}
 
 	/**
@@ -107,7 +107,7 @@ class Permalink_Manager extends Source {
 		if ( isset( $entry['uri'] ) ) {
 			$source = '/' . trim( $this->text( $entry['uri'] ), '/' );
 			if ( ! $exists ) {
-				return $this->skip( $source, __( 'The post or term this old URL led to no longer exists. Create the redirect by hand if you still need it.', 'fair-redirect' ) );
+				return $this->skip( $source, __( 'The post or term this old URL led to no longer exists. Create the redirect by hand if you still need it.', 'wpfair-redirect' ) );
 			}
 			return array(
 				'source'       => $source,
@@ -124,10 +124,10 @@ class Permalink_Manager extends Source {
 		// An external redirect sends the element's own URL elsewhere, always with 301.
 		$target = $this->text( $entry['url'] );
 		if ( ! $exists ) {
-			return $this->skip( $target, __( 'The post or term of this external redirect no longer exists, so its URL is unknown. Create the redirect by hand if you still need it.', 'fair-redirect' ) );
+			return $this->skip( $target, __( 'The post or term of this external redirect no longer exists, so its URL is unknown. Create the redirect by hand if you still need it.', 'wpfair-redirect' ) );
 		}
 		if ( ! filter_var( $target, FILTER_VALIDATE_URL ) ) {
-			return $this->skip( $target, __( 'The external URL is not valid, so Permalink Manager never redirected to it. Create the redirect by hand with a full URL.', 'fair-redirect' ) );
+			return $this->skip( $target, __( 'The external URL is not valid, so Permalink Manager never redirected to it. Create the redirect by hand with a full URL.', 'wpfair-redirect' ) );
 		}
 		$custom = isset( $uris[ $element ] ) && is_string( $uris[ $element ] ) ? trim( $uris[ $element ], '/' ) : '';
 		if ( '' !== $custom ) {
@@ -136,7 +136,7 @@ class Permalink_Manager extends Source {
 			$source = $is_term ? get_term_link( $id ) : get_permalink( $id );
 		}
 		if ( ! is_string( $source ) || '' === $source ) {
-			return $this->skip( $target, __( 'The URL of the post or term could not be found. Create the redirect by hand if you still need it.', 'fair-redirect' ) );
+			return $this->skip( $target, __( 'The URL of the post or term could not be found. Create the redirect by hand if you still need it.', 'wpfair-redirect' ) );
 		}
 		return array(
 			'source'       => $source,

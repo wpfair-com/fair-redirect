@@ -3,10 +3,10 @@
  * Hit statistics (#11): per redirect and UTC day, with mobile and bot hits counted separately, and the
  * referring host. No IP address, no cookie, nothing that identifies a visitor.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect;
+namespace Wpfair\Redirect;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,7 +28,7 @@ class Stats {
 	 * Registers the hooks.
 	 */
 	public static function init(): void {
-		add_action( 'fair_redirect_hit', array( self::class, 'record' ), 10, 2 );
+		add_action( 'wpfair_redirect_hit', array( self::class, 'record' ), 10, 2 );
 	}
 
 	/**
@@ -88,7 +88,7 @@ class Stats {
 	 */
 	public static function record( array $redirect, array $context ): void {
 		global $wpdb;
-		if ( ! fair_redirect_get_settings()['stats'] ) {
+		if ( ! wpfair_redirect_get_settings()['stats'] ) {
 			// Without statistics only a hit limit needs the counter (#61).
 			if ( ! empty( $redirect['max_hits'] ) ) {
 				Redirect_Store::count_hit( (int) $redirect['id'] );
@@ -96,7 +96,7 @@ class Stats {
 			return;
 		}
 		$id     = (int) $redirect['id'];
-		$tables = fair_redirect_tables();
+		$tables = wpfair_redirect_tables();
 		Redirect_Store::count_hit( $id );
 		if ( isset( $redirect['rotation_slot'] ) ) {
 			Rotation::count( $id, (int) $redirect['rotation_slot'] );
@@ -242,7 +242,7 @@ class Stats {
 	 */
 	public static function summary( int $days = 30 ): array {
 		global $wpdb;
-		$tables = fair_redirect_tables();
+		$tables = wpfair_redirect_tables();
 		$since  = gmdate( 'Y-m-d', time() - ( $days - 1 ) * DAY_IN_SECONDS );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own tables, admin only.
 		$totals = (array) $wpdb->get_row( $wpdb->prepare( 'SELECT COALESCE(SUM(hits),0) AS hits, COALESCE(SUM(mobile),0) AS mobile, COALESCE(SUM(bots),0) AS bots FROM %i WHERE day >= %s', $tables['stats'], $since ), ARRAY_A );
@@ -284,7 +284,7 @@ class Stats {
 	 */
 	public static function for_redirect( int $id, int $days = 30 ): array {
 		global $wpdb;
-		$tables = fair_redirect_tables();
+		$tables = wpfair_redirect_tables();
 		$since  = gmdate( 'Y-m-d', time() - ( $days - 1 ) * DAY_IN_SECONDS );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own tables, admin only.
 		$rows      = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT day, hits, mobile, bots FROM %i WHERE redirect_id = %d AND day >= %s ORDER BY day ASC', $tables['stats'], $id, $since ), ARRAY_A );
@@ -340,7 +340,7 @@ class Stats {
 	 */
 	public static function range( string $kind, string $from, string $to, array $ids = array(), string $group = '' ): array {
 		global $wpdb;
-		$tables = fair_redirect_tables();
+		$tables = wpfair_redirect_tables();
 		$ids    = array_values( array_filter( array_map( 'intval', $ids ) ) );
 		// The same filter of the redirects for every query; only placeholders, the values come in $args.
 		$where = 'r.kind = %s';
@@ -442,7 +442,7 @@ class Stats {
 		}
 		$first = time() - ( $days - 1 ) * DAY_IN_SECONDS;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own table, admin only; the IN list holds placeholders only.
-		$rows   = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT redirect_id, day, hits FROM %i WHERE redirect_id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ') AND day >= %s AND hits > 0', array_merge( array( fair_redirect_tables()['stats'] ), $ids, array( gmdate( 'Y-m-d', $first ) ) ) ), ARRAY_A );
+		$rows   = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT redirect_id, day, hits FROM %i WHERE redirect_id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ') AND day >= %s AND hits > 0', array_merge( array( wpfair_redirect_tables()['stats'] ), $ids, array( gmdate( 'Y-m-d', $first ) ) ) ), ARRAY_A );
 		$index  = array();
 		$sparks = array();
 		for ( $i = 0; $i < $days; $i++ ) {
@@ -463,7 +463,7 @@ class Stats {
 	 * The first day the retention keeps; older daily rows are removed by cleanup().
 	 */
 	public static function since(): string {
-		return gmdate( 'Y-m-d', time() - (int) fair_redirect_get_settings()['stats_days'] * DAY_IN_SECONDS );
+		return gmdate( 'Y-m-d', time() - (int) wpfair_redirect_get_settings()['stats_days'] * DAY_IN_SECONDS );
 	}
 
 	/**
@@ -498,7 +498,7 @@ class Stats {
 	 * @return int|false Hits added to the daily rows.
 	 */
 	public static function import( int $id, array $history ) {
-		$tables    = fair_redirect_tables();
+		$tables    = wpfair_redirect_tables();
 		$daily     = array();
 		$breakdown = array();
 		$covered   = array();
@@ -629,7 +629,7 @@ class Stats {
 	 */
 	public static function cleanup(): int {
 		global $wpdb;
-		$tables = fair_redirect_tables();
+		$tables = wpfair_redirect_tables();
 		$since  = self::since();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own tables, daily cron.
 		$removed  = (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE day < %s', $tables['stats'], $since ) );
@@ -644,7 +644,7 @@ class Stats {
 	 */
 	public static function clear(): void {
 		global $wpdb;
-		$tables = fair_redirect_tables();
+		$tables = wpfair_redirect_tables();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- own tables, on request.
 		$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $tables['stats'] ) );
 		$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $tables['pages'] ) );

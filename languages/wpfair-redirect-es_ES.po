@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Fair Redirect 0.1.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/fair-redirect\n"
+"Project-Id-Version: wpfair Redirect 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpfair-redirect\n"
 "Last-Translator: wpfair\n"
 "Language-Team: Spanish (Spain)\n"
 "MIME-Version: 1.0\n"
@@ -11,15 +11,15 @@ msgstr ""
 "PO-Revision-Date: 2026-11-10 23:00+0100\n"
 "Language: es_ES\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Domain: fair-redirect\n"
+"X-Domain: wpfair-redirect\n"
 "X-Generator: WP-CLI 2.12.0\n"
 
-msgid "Fair Redirect"
-msgstr "Fair Redirect"
+msgid "wpfair Redirect"
+msgstr "wpfair Redirect"
 
 #. Plugin URI of the plugin
-msgid "https://wpfair.com/plugins/fair-redirect/"
-msgstr "https://wpfair.com/plugins/fair-redirect/"
+msgid "https://wpfair.com/plugins/wpfair-redirect/"
+msgstr "https://wpfair.com/plugins/wpfair-redirect/"
 
 #. Description of the plugin
 msgid "Redirects old URLs to new ones, logs 404 errors, finds broken links and makes short links with click statistics. Imports the redirects of other plugins."
@@ -38,8 +38,8 @@ msgstr "Esta pantalla necesita JavaScript. Activa JavaScript en los ajustes de t
 
 #. translators: %s: build command
 #, php-format
-msgid "Fair Redirect is not built yet. Run %s in the plugin folder."
-msgstr "Fair Redirect aún no está compilado. Ejecuta %s en la carpeta del plugin."
+msgid "wpfair Redirect is not built yet. Run %s in the plugin folder."
+msgstr "wpfair Redirect aún no está compilado. Ejecuta %s en la carpeta del plugin."
 
 msgid "Overview"
 msgstr "Resumen"
@@ -82,10 +82,10 @@ msgstr[1] "%1$s ahora redirige a %2$s, y también %3$d páginas que cuelgan de e
 
 #. translators: %d: number of redirects
 #, php-format
-msgid "The URL changed, so Fair Redirect created %d redirect from the old URL."
-msgid_plural "The URL changed, so Fair Redirect created %d redirects from the old URLs."
-msgstr[0] "La URL ha cambiado, así que Fair Redirect ha creado %d redirección desde la URL antigua."
-msgstr[1] "La URL ha cambiado, así que Fair Redirect ha creado %d redirecciones desde las URL antiguas."
+msgid "The URL changed, so wpfair Redirect created %d redirect from the old URL."
+msgid_plural "The URL changed, so wpfair Redirect created %d redirects from the old URLs."
+msgstr[0] "La URL ha cambiado, así que wpfair Redirect ha creado %d redirección desde la URL antigua."
+msgstr[1] "La URL ha cambiado, así que wpfair Redirect ha creado %d redirecciones desde las URL antiguas."
 
 msgid "Remove redirect"
 msgid_plural "Remove redirects"
@@ -147,8 +147,8 @@ msgstr "Agente de usuario"
 msgid "Country"
 msgstr "País"
 
-msgid "Two-letter country codes, separated by commas, for example DE, AT, CH. The country comes from your host or CDN, as chosen in the settings; Fair Redirect looks up no IP address."
-msgstr "Códigos de país de dos letras, separados por comas, por ejemplo DE, AT, CH. El país lo indica tu alojamiento o CDN, según lo elegido en los ajustes; Fair Redirect no consulta ninguna dirección IP."
+msgid "Two-letter country codes, separated by commas, for example DE, AT, CH. The country comes from your host or CDN, as chosen in the settings; wpfair Redirect looks up no IP address."
+msgstr "Códigos de país de dos letras, separados por comas, por ejemplo DE, AT, CH. El país lo indica tu alojamiento o CDN, según lo elegido en los ajustes; wpfair Redirect no consulta ninguna dirección IP."
 
 msgid "Choose where the country comes from under Settings, Conditions. Until then this condition never applies."
 msgstr "Elige de dónde viene el país en Ajustes, Condiciones. Hasta entonces, esta condición nunca se aplica."
@@ -273,13 +273,13 @@ msgstr "Se ha alcanzado el límite de accesos, así que esta redirección ya no 
 msgid "The schedule has ended, so this redirect no longer runs. Delete it or change the end date."
 msgstr "La programación ha terminado, así que esta redirección ya no funciona. Bórrala o cambia la fecha de fin."
 
-msgid "The target did not answer when Fair Redirect checked it. Check the URL, or change the target."
-msgstr "El destino no respondió cuando Fair Redirect lo comprobó. Revisa la URL o cambia el destino."
+msgid "The target did not answer when wpfair Redirect checked it. Check the URL, or change the target."
+msgstr "El destino no respondió cuando wpfair Redirect lo comprobó. Revisa la URL o cambia el destino."
 
 #. translators: %d: HTTP status code, such as 404
 #, php-format
-msgid "The target answered with %d when Fair Redirect checked it, so visitors end on an error page. Change the target."
-msgstr "El destino respondió con %d cuando Fair Redirect lo comprobó, así que los visitantes acaban en una página de error. Cambia el destino."
+msgid "The target answered with %d when wpfair Redirect checked it, so visitors end on an error page. Change the target."
+msgstr "El destino respondió con %d cuando wpfair Redirect lo comprobó, así que los visitantes acaban en una página de error. Cambia el destino."
 
 msgid "The target was deleted or is not published. Choose a new target."
 msgstr "El destino se ha borrado o no está publicado. Elige un destino nuevo."
@@ -324,8 +324,8 @@ msgid_plural "%1$s: %2$s redirects"
 msgstr[0] "%1$s: %2$s redirección"
 msgstr[1] "%1$s: %2$s redirecciones"
 
-msgid "Fair Redirect found redirects of another plugin."
-msgstr "Fair Redirect ha encontrado redirecciones de otro plugin."
+msgid "wpfair Redirect found redirects of another plugin."
+msgstr "wpfair Redirect ha encontrado redirecciones de otro plugin."
 
 msgid "Import them here; the other plugin keeps its data, so you can compare first. Redirects that already exist are skipped."
 msgstr "Impórtalas aquí; el otro plugin conserva sus datos, así que puedes comparar antes. Las redirecciones que ya existen se omiten."
@@ -352,8 +352,8 @@ msgstr "Abre la importación para verlas una a una"
 msgid "The target contains a space, which a URL never has. Use a hyphen, or %20 where the address really has a space."
 msgstr "El destino contiene un espacio, y una URL nunca lo tiene. Usa un guion, o %20 donde la dirección tenga de verdad un espacio."
 
-msgid "Fair Redirect can only send visitors to web addresses. Enter a URL that starts with https://, or a path like /new-page."
-msgstr "Fair Redirect solo puede enviar visitantes a direcciones web. Introduce una URL que empiece por https:// o una ruta como /pagina-nueva."
+msgid "wpfair Redirect can only send visitors to web addresses. Enter a URL that starts with https://, or a path like /new-page."
+msgstr "wpfair Redirect solo puede enviar visitantes a direcciones web. Introduce una URL que empiece por https:// o una ruta como /pagina-nueva."
 
 #. translators: %s: the target with https:// in front, such as https://example.com/page
 #, php-format
@@ -365,8 +365,8 @@ msgstr "Falta el origen. Introduce la ruta que debe redirigir, por ejemplo /pagi
 
 #. translators: %s: a path WordPress uses itself, such as /wp-content
 #, php-format
-msgid "WordPress uses %s itself, so Fair Redirect cannot redirect it. Choose another source."
-msgstr "WordPress usa %s por sí mismo, así que Fair Redirect no puede redirigirlo. Elige otro origen."
+msgid "WordPress uses %s itself, so wpfair Redirect cannot redirect it. Choose another source."
+msgstr "WordPress usa %s por sí mismo, así que wpfair Redirect no puede redirigirlo. Elige otro origen."
 
 msgid "The source or the target contains a line break or another control character. Remove it; a URL never contains one."
 msgstr "El origen o el destino contiene un salto de línea u otro carácter de control. Quítalo; una URL nunca lo contiene."
@@ -434,8 +434,8 @@ msgstr "La redirección no se ha guardado. Inténtalo de nuevo; si vuelve a fall
 
 #. translators: 1: number of redirects, 2: date, 3: URL of the site
 #, php-format
-msgid "Fair Redirect: %1$d redirects, exported on %2$s from %3$s."
-msgstr "Fair Redirect: %1$d redirecciones, exportadas el %2$s desde %3$s."
+msgid "wpfair Redirect: %1$d redirects, exported on %2$s from %3$s."
+msgstr "wpfair Redirect: %1$d redirecciones, exportadas el %2$s desde %3$s."
 
 msgid "Paste these lines into the server block of the site, above its location blocks, and reload Nginx."
 msgstr "Pega estas líneas en el bloque server del sitio, encima de sus bloques location, y recarga Nginx."
@@ -443,8 +443,8 @@ msgstr "Pega estas líneas en el bloque server del sitio, encima de sus bloques 
 msgid "Paste these lines into the .htaccess file in the folder of the site, above \"# BEGIN WordPress\"."
 msgstr "Pega estas líneas en el archivo .htaccess de la carpeta del sitio, encima de \"# BEGIN WordPress\"."
 
-msgid "Turn the redirects off in Fair Redirect afterwards, so they are not kept in two places."
-msgstr "Después, desactiva las redirecciones en Fair Redirect para que no estén en dos sitios."
+msgid "Turn the redirects off in wpfair Redirect afterwards, so they are not kept in two places."
+msgstr "Después, desactiva las redirecciones en wpfair Redirect para que no estén en dos sitios."
 
 #. translators: 1: redirect ID, 2: source, 3: reason
 #, php-format
@@ -469,14 +469,14 @@ msgstr "Tiene una fecha de inicio o de fin y un servidor web no puede comprobarl
 msgid "It ends after a number of hits, and a web server cannot count them."
 msgstr "Termina tras un número de accesos y un servidor web no puede contarlos."
 
-msgid "It rotates between several targets, and a web server cannot choose them like Fair Redirect."
-msgstr "Rota entre varios destinos y un servidor web no puede elegirlos como Fair Redirect."
+msgid "It rotates between several targets, and a web server cannot choose them like wpfair Redirect."
+msgstr "Rota entre varios destinos y un servidor web no puede elegirlos como wpfair Redirect."
 
-msgid "Its source has a query string that Fair Redirect leaves out when it passes the rest on; a web server cannot. Set the query string to Ignore or Exact to export it."
-msgstr "Su origen tiene una cadena de consulta que Fair Redirect omite al transmitir el resto; un servidor web no puede. Pon la cadena de consulta en Ignorar o Exacta para exportarla."
+msgid "Its source has a query string that wpfair Redirect leaves out when it passes the rest on; a web server cannot. Set the query string to Ignore or Exact to export it."
+msgstr "Su origen tiene una cadena de consulta que wpfair Redirect omite al transmitir el resto; un servidor web no puede. Pon la cadena de consulta en Ignorar o Exacta para exportarla."
 
-msgid "Its target has a query string, and Fair Redirect keeps the target's arguments when it passes the visitor's on; a web server cannot. Set the query string to Ignore to export it."
-msgstr "Su destino tiene una cadena de consulta y Fair Redirect conserva los argumentos del destino al transmitir los del visitante; un servidor web no puede. Pon la cadena de consulta en Ignorar para exportarla."
+msgid "Its target has a query string, and wpfair Redirect keeps the target's arguments when it passes the visitor's on; a web server cannot. Set the query string to Ignore to export it."
+msgstr "Su destino tiene una cadena de consulta y wpfair Redirect conserva los argumentos del destino al transmitir los del visitante; un servidor web no puede. Pon la cadena de consulta en Ignorar para exportarla."
 
 msgid "Its regular expression tests the query string too, which the exported rules cannot do the same way."
 msgstr "Su expresión regular también comprueba la cadena de consulta, algo que las reglas exportadas no pueden hacer igual."
@@ -503,8 +503,8 @@ msgstr "Desactiva %s en la pantalla de plugins cuando hayas revisado la importac
 msgid "Redirects that 404 Solution created by guessing a similar page are imported too, with a note. Check them in the list after the import."
 msgstr "Las redirecciones que 404 Solution creó adivinando una página parecida también se importan, con una nota. Revísalas en la lista después de la importación."
 
-msgid "This regular expression does not work in Fair Redirect. Create the redirect again with the match type Regex or Wildcard."
-msgstr "Esta expresión regular no funciona en Fair Redirect. Vuelve a crear la redirección con el tipo de coincidencia Regex o Comodín."
+msgid "This regular expression does not work in wpfair Redirect. Create the redirect again with the match type Regex or Wildcard."
+msgstr "Esta expresión regular no funciona en wpfair Redirect. Vuelve a crear la redirección con el tipo de coincidencia Regex o Comodín."
 
 msgid "Created automatically by 404 Solution."
 msgstr "Creada automáticamente por 404 Solution."
@@ -522,11 +522,11 @@ msgstr "El código de estado %d no es compatible. Crea la redirección con 301, 
 msgid "This rule only shows the 404 page and has no target. The URL appears in the 404 errors tab instead."
 msgstr "Esta regla solo muestra la página 404 y no tiene destino. En su lugar, la URL aparece en la pestaña de errores 404."
 
-msgid "Conditions combined with OR are not supported; Fair Redirect checks all conditions together. Create this redirect again with one redirect per condition."
-msgstr "Las condiciones combinadas con O no son compatibles; Fair Redirect comprueba todas las condiciones juntas. Vuelve a crear esta redirección con una redirección por condición."
+msgid "Conditions combined with OR are not supported; wpfair Redirect checks all conditions together. Create this redirect again with one redirect per condition."
+msgstr "Las condiciones combinadas con O no son compatibles; wpfair Redirect comprueba todas las condiciones juntas. Vuelve a crear esta redirección con una redirección por condición."
 
-msgid "This redirect has a condition Fair Redirect cannot check (IP range, HTTP header, or an exact or regex match on referrer or user agent). Create it again with the conditions Fair Redirect offers."
-msgstr "Esta redirección tiene una condición que Fair Redirect no puede comprobar (rango de IP, cabecera HTTP o una coincidencia exacta o regex en el referente o el agente de usuario). Vuelve a crearla con las condiciones que ofrece Fair Redirect."
+msgid "This redirect has a condition wpfair Redirect cannot check (IP range, HTTP header, or an exact or regex match on referrer or user agent). Create it again with the conditions wpfair Redirect offers."
+msgstr "Esta redirección tiene una condición que wpfair Redirect no puede comprobar (rango de IP, cabecera HTTP o una coincidencia exacta o regex en el referente o el agente de usuario). Vuelve a crearla con las condiciones que ofrece wpfair Redirect."
 
 msgid "This status code is not supported. Create the redirect with 301, 302, 303, 307, 308, 410 or 451."
 msgstr "Este código de estado no es compatible. Crea la redirección con 301, 302, 303, 307, 308, 410 o 451."
@@ -540,25 +540,25 @@ msgstr "Este tipo de coincidencia es desconocido y no se importa. Crea la redire
 msgid "This redirect has no target and does not end with 410 or 451, so it never redirected."
 msgstr "Esta redirección no tiene destino y no termina con 410 o 451, así que nunca redirigió."
 
-msgid "Redirects with custom rules are imported only when the rule is the login status or one user role. The 404 log is read only when its layout is the one Fair Redirect knows."
-msgstr "Las redirecciones con reglas personalizadas solo se importan si la regla es el estado de acceso o un perfil de usuario. El registro de 404 solo se lee si su estructura es la que conoce Fair Redirect."
+msgid "Redirects with custom rules are imported only when the rule is the login status or one user role. The 404 log is read only when its layout is the one wpfair Redirect knows."
+msgstr "Las redirecciones con reglas personalizadas solo se importan si la regla es el estado de acceso o un perfil de usuario. El registro de 404 solo se lee si su estructura es la que conoce wpfair Redirect."
 
-msgid "Pass through shows the target without a redirect. Fair Redirect only redirects, so this one is not imported."
-msgstr "Pass through muestra el destino sin redirigir. Fair Redirect solo redirige, así que esta no se importa."
+msgid "Pass through shows the target without a redirect. wpfair Redirect only redirects, so this one is not imported."
+msgstr "Pass through muestra el destino sin redirigir. wpfair Redirect solo redirige, así que esta no se importa."
 
 #. translators: %d: HTTP status code
 #, php-format
 msgid "Status code %d is not supported. Create the redirect by hand with another code."
 msgstr "El código de estado %d no es compatible. Crea la redirección a mano con otro código."
 
-msgid "This redirect treats UTM parameters apart from all others. Fair Redirect treats all parameters alike; create the redirect by hand with the setting that fits."
-msgstr "Esta redirección trata los parámetros UTM aparte de los demás. Fair Redirect trata todos los parámetros igual; crea la redirección a mano con el ajuste adecuado."
+msgid "This redirect treats UTM parameters apart from all others. wpfair Redirect treats all parameters alike; create the redirect by hand with the setting that fits."
+msgstr "Esta redirección trata los parámetros UTM aparte de los demás. wpfair Redirect trata todos los parámetros igual; crea la redirección a mano con el ajuste adecuado."
 
 msgid "Modified posts"
 msgstr "Entradas modificadas"
 
-msgid "This regular expression does not work in Fair Redirect. Rewrite it and create the redirect by hand."
-msgstr "Esta expresión regular no funciona en Fair Redirect. Reescríbela y crea la redirección a mano."
+msgid "This regular expression does not work in wpfair Redirect. Rewrite it and create the redirect by hand."
+msgstr "Esta expresión regular no funciona en wpfair Redirect. Reescríbela y crea la redirección a mano."
 
 msgid "This custom rule has no exact equivalent. Create the redirect by hand with conditions."
 msgstr "Esta regla personalizada no tiene un equivalente exacto. Crea la redirección a mano con condiciones."
@@ -580,8 +580,8 @@ msgstr "Los comodines estaban desactivados en BetterLinks, así que este enlace 
 msgid "The target post of this redirect could not be read. Create the redirect again with the target URL."
 msgstr "No se ha podido leer la entrada de destino de esta redirección. Vuelve a crear la redirección con la URL de destino."
 
-msgid "Each redirect starts at the current address of its post; redirects of unpublished posts are imported turned off. Page Links To also changes links in menus and can open them in a new tab; Fair Redirect imports only the redirect."
-msgstr "Cada redirección empieza en la dirección actual de su entrada; las redirecciones de entradas no publicadas se importan desactivadas. Page Links To también cambia los enlaces de los menús y puede abrirlos en una pestaña nueva; Fair Redirect solo importa la redirección."
+msgid "Each redirect starts at the current address of its post; redirects of unpublished posts are imported turned off. Page Links To also changes links in menus and can open them in a new tab; wpfair Redirect imports only the redirect."
+msgstr "Cada redirección empieza en la dirección actual de su entrada; las redirecciones de entradas no publicadas se importan desactivadas. Page Links To también cambia los enlaces de los menús y puede abrirlos en una pestaña nueva; wpfair Redirect solo importa la redirección."
 
 msgid "Only redirects are imported, not the custom permalinks: when Permalink Manager is deactivated, posts and terms get their WordPress permalinks back."
 msgstr "Solo se importan las redirecciones, no los enlaces permanentes personalizados: al desactivar Permalink Manager, las entradas y los términos recuperan sus enlaces permanentes de WordPress."
@@ -621,8 +621,8 @@ msgstr "Las redirecciones meta refresh no tienen equivalente. Crea la redirecci�
 msgid "Redirect of the post \"%1$s\" (ID %2$d)."
 msgstr "Redirección de la entrada \"%1$s\" (ID %2$d)."
 
-msgid "In Rank Math › Dashboard, turn off the module Redirections. Rank Math redirects before Fair Redirect while it is on."
-msgstr "En Rank Math › Escritorio, desactiva el módulo Redirections. Mientras esté activo, Rank Math redirige antes que Fair Redirect."
+msgid "In Rank Math › Dashboard, turn off the module Redirections. Rank Math redirects before wpfair Redirect while it is on."
+msgstr "En Rank Math › Escritorio, desactiva el módulo Redirections. Mientras esté activo, Rank Math redirige antes que wpfair Redirect."
 
 msgid "The sources of this redirect could not be read. Create it by hand."
 msgstr "No se han podido leer los orígenes de esta redirección. Créala a mano."
@@ -740,8 +740,8 @@ msgstr "Archivo del autor %s"
 msgid "This link has no destination URL, so it never redirected. Add the URL in ThirstyAffiliates and import again."
 msgstr "Este enlace no tiene URL de destino, así que nunca redirigió. Añade la URL en ThirstyAffiliates e importa de nuevo."
 
-msgid "This link is protected by a password, which Fair Redirect does not support. Remove the password in URL Shortify and import again, or create the link by hand."
-msgstr "Este enlace está protegido con contraseña, algo que Fair Redirect no admite. Quita la contraseña en URL Shortify e importa de nuevo, o crea el enlace a mano."
+msgid "This link is protected by a password, which wpfair Redirect does not support. Remove the password in URL Shortify and import again, or create the link by hand."
+msgstr "Este enlace está protegido con contraseña, algo que wpfair Redirect no admite. Quita la contraseña en URL Shortify e importa de nuevo, o crea el enlace a mano."
 
 msgid "If Yoast wrote its redirects to .htaccess or an Nginx file, remove them there after the import; the web server answers before WordPress."
 msgstr "Si Yoast escribió sus redirecciones en .htaccess o en un archivo de Nginx, quítalas de ahí después de la importación; el servidor web responde antes que WordPress."
@@ -967,8 +967,8 @@ msgstr "Cuánto dura el rastreo."
 
 #. translators: %s: a path WordPress uses itself, such as /wp-content
 #, php-format
-msgid "WordPress uses %s itself, so Fair Redirect cannot redirect it. Choose another prefix."
-msgstr "WordPress usa %s por sí mismo, así que Fair Redirect no puede redirigirlo. Elige otro prefijo."
+msgid "WordPress uses %s itself, so wpfair Redirect cannot redirect it. Choose another prefix."
+msgstr "WordPress usa %s por sí mismo, así que wpfair Redirect no puede redirigirlo. Elige otro prefijo."
 
 #. translators: %s: prefix
 #, php-format
@@ -1943,8 +1943,8 @@ msgstr "El análisis semanal está en marcha. La lista se va llenando."
 msgid "Your site could not open its own pages."
 msgstr "Tu sitio no pudo abrir sus propias páginas."
 
-msgid "This is common on local test sites and usually works on a live site. Fair Redirect checked the links within this site from its own data instead. Redirects of other plugins are not seen, and some links may show as not found."
-msgstr "Es habitual en sitios de prueba locales y suele funcionar en un sitio en producción. Fair Redirect comprobó los enlaces de este sitio con sus propios datos. No se ven las redirecciones de otros plugins y algunos enlaces pueden aparecer como no encontrados."
+msgid "This is common on local test sites and usually works on a live site. wpfair Redirect checked the links within this site from its own data instead. Redirects of other plugins are not seen, and some links may show as not found."
+msgstr "Es habitual en sitios de prueba locales y suele funcionar en un sitio en producción. wpfair Redirect comprobó los enlaces de este sitio con sus propios datos. No se ven las redirecciones de otros plugins y algunos enlaces pueden aparecer como no encontrados."
 
 #. translators: %s: number of links to other sites
 #, js-format
@@ -1969,8 +1969,8 @@ msgstr "Aún no hay análisis"
 msgid "No broken links"
 msgstr "No hay enlaces rotos"
 
-msgid "Fair Redirect has not read your content yet. A scan finds links that end in an error before a visitor clicks them."
-msgstr "Fair Redirect aún no ha leído tu contenido. Un análisis encuentra los enlaces que terminan en un error antes de que un visitante haga clic en ellos."
+msgid "wpfair Redirect has not read your content yet. A scan finds links that end in an error before a visitor clicks them."
+msgstr "wpfair Redirect aún no ha leído tu contenido. Un análisis encuentra los enlaces que terminan en un error antes de que un visitante haga clic en ellos."
 
 msgid "Every link that was checked works. Links added later are checked by the next scan."
 msgstr "Todos los enlaces comprobados funcionan. Los enlaces añadidos después se comprueban en el siguiente análisis."
@@ -2047,8 +2047,8 @@ msgstr "Archivo"
 msgid "Function"
 msgstr "Función"
 
-msgid "Fair Redirect rule"
-msgstr "Regla de Fair Redirect"
+msgid "wpfair Redirect rule"
+msgstr "Regla de wpfair Redirect"
 
 msgid "Call stack"
 msgstr "Pila de llamadas"
@@ -2124,11 +2124,11 @@ msgstr "¿Vaciar el registro de rastreo?"
 msgid "Deletes %d recorded redirects."
 msgstr "Borra %d redirecciones registradas."
 
-msgid "Fair Redirect has no redirect for this URL. WordPress, the theme or another plugin can still redirect it; the redirect trace shows those."
-msgstr "Fair Redirect no tiene ninguna redirección para esta URL. WordPress, el tema u otro plugin aún pueden redirigirla; el rastreo de redirecciones las muestra."
+msgid "wpfair Redirect has no redirect for this URL. WordPress, the theme or another plugin can still redirect it; the redirect trace shows those."
+msgstr "wpfair Redirect no tiene ninguna redirección para esta URL. WordPress, el tema u otro plugin aún pueden redirigirla; el rastreo de redirecciones las muestra."
 
-msgid "WordPress uses this URL itself, so Fair Redirect never redirects it."
-msgstr "WordPress usa esta URL por sí mismo, así que Fair Redirect nunca la redirige."
+msgid "WordPress uses this URL itself, so wpfair Redirect never redirects it."
+msgstr "WordPress usa esta URL por sí mismo, así que wpfair Redirect nunca la redirige."
 
 msgid "The visitor arrives at the final URL."
 msgstr "El visitante llega a la URL final."
@@ -2148,8 +2148,8 @@ msgstr "Más de 10 redirecciones seguidas. Los navegadores se rinden antes del f
 msgid "Test URL"
 msgstr "Probar URL"
 
-msgid "Shows which redirects of Fair Redirect apply and where they lead. Runs on this site, no external service."
-msgstr "Muestra qué redirecciones de Fair Redirect se aplican y adónde llevan. Funciona en este sitio, sin servicios externos."
+msgid "Shows which redirects of wpfair Redirect apply and where they lead. Runs on this site, no external service."
+msgstr "Muestra qué redirecciones de wpfair Redirect se aplican y adónde llevan. Funciona en este sitio, sin servicios externos."
 
 msgid "URL or path"
 msgstr "URL o ruta"
@@ -2587,8 +2587,8 @@ msgstr "El navegador no ha permitido copiar. Selecciona las reglas y cópialas a
 msgid "Export for the web server"
 msgstr "Exportar para el servidor web"
 
-msgid "The web server answers these redirects before WordPress starts. Each rule answers like Fair Redirect; what a web server cannot answer the same way is left out."
-msgstr "El servidor web responde a estas redirecciones antes de que arranque WordPress. Cada regla responde como Fair Redirect; lo que un servidor web no puede responder igual se omite."
+msgid "The web server answers these redirects before WordPress starts. Each rule answers like wpfair Redirect; what a web server cannot answer the same way is left out."
+msgstr "El servidor web responde a estas redirecciones antes de que arranque WordPress. Cada regla responde como wpfair Redirect; lo que un servidor web no puede responder igual se omite."
 
 msgid "Web server"
 msgstr "Servidor web"
@@ -2846,8 +2846,8 @@ msgstr[1] "%1$s aún redirige %2$s URL"
 
 #. translators: %s: plugin name
 #, js-format
-msgid "While %s is on, it can answer these URLs before Fair Redirect, and the statistics here do not count them."
-msgstr "Mientras %s esté activo, puede responder a estas URL antes que Fair Redirect, y las estadísticas de aquí no las cuentan."
+msgid "While %s is on, it can answer these URLs before wpfair Redirect, and the statistics here do not count them."
+msgstr "Mientras %s esté activo, puede responder a estas URL antes que wpfair Redirect, y las estadísticas de aquí no las cuentan."
 
 #. translators: %s: plugin name
 #, js-format
@@ -3006,14 +3006,14 @@ msgstr "Borra las %s redirecciones que creó esta importación, con sus estadís
 msgid "The file is larger than 20 MB. Split it into smaller files."
 msgstr "El archivo pesa más de 20 MB. Divídelo en archivos más pequeños."
 
-msgid "The file is not valid JSON. Use a file exported by Fair Redirect."
-msgstr "El archivo no es un JSON válido. Usa un archivo exportado por Fair Redirect."
+msgid "The file is not valid JSON. Use a file exported by wpfair Redirect."
+msgstr "El archivo no es un JSON válido. Usa un archivo exportado por wpfair Redirect."
 
 msgid "Import from file"
 msgstr "Importar desde archivo"
 
-msgid "CSV with a header row (source, target, status_code and the other columns of the export) or a JSON export of Fair Redirect."
-msgstr "CSV con una fila de cabecera (source, target, status_code y las demás columnas de la exportación) o una exportación JSON de Fair Redirect."
+msgid "CSV with a header row (source, target, status_code and the other columns of the export) or a JSON export of wpfair Redirect."
+msgstr "CSV con una fila de cabecera (source, target, status_code y las demás columnas de la exportación) o una exportación JSON de wpfair Redirect."
 
 msgid "Drop a CSV or JSON file here"
 msgstr "Suelta aquí un archivo CSV o JSON"
@@ -3076,8 +3076,8 @@ msgstr "No se han encontrado redirecciones de otro plugin en este sitio. Si ante
 msgid "Import from plugins"
 msgstr "Importar desde plugins"
 
-msgid "Fair Redirect reads the data of the other plugin and never changes it, so you can compare first. The other plugin may stay active until you are done."
-msgstr "Fair Redirect lee los datos del otro plugin y nunca los cambia, así que puedes comparar antes. El otro plugin puede seguir activo hasta que termines."
+msgid "wpfair Redirect reads the data of the other plugin and never changes it, so you can compare first. The other plugin may stay active until you are done."
+msgstr "wpfair Redirect lee los datos del otro plugin y nunca los cambia, así que puedes comparar antes. El otro plugin puede seguir activo hasta que termines."
 
 msgid "Hide supported plugins"
 msgstr "Ocultar plugins compatibles"
@@ -3091,8 +3091,8 @@ msgstr "Se analiza cada semana"
 msgid "The weekly scan is off"
 msgstr "El análisis semanal está desactivado"
 
-msgid "Send an old URL to a new one. When a post or page gets a new URL, Fair Redirect adds the redirect itself."
-msgstr "Envía una URL antigua a una nueva. Cuando una entrada o página recibe una URL nueva, Fair Redirect añade la redirección por sí mismo."
+msgid "Send an old URL to a new one. When a post or page gets a new URL, wpfair Redirect adds the redirect itself."
+msgstr "Envía una URL antigua a una nueva. Cuando una entrada o página recibe una URL nueva, wpfair Redirect añade la redirección por sí mismo."
 
 msgid "Addresses visitors asked for but did not find, counted per URL. Send each one to the right page in its row."
 msgstr "Direcciones que los visitantes pidieron pero no encontraron, contadas por URL. Envía cada una a la página correcta desde su fila."
@@ -3100,8 +3100,8 @@ msgstr "Direcciones que los visitantes pidieron pero no encontraron, contadas po
 msgid "Links in your posts and pages that lead nowhere. Scan now or weekly. Each entry opens the post with the link."
 msgstr "Enlaces de tus entradas y páginas que no llevan a ninguna parte. Analiza ahora o cada semana. Cada elemento abre la entrada con el enlace."
 
-msgid "Short links like example.com/go/offer that are easy to share. Fair Redirect counts every click on them."
-msgstr "Enlaces cortos como example.com/go/offer, fáciles de compartir. Fair Redirect cuenta cada clic en ellos."
+msgid "Short links like example.com/go/offer that are easy to share. wpfair Redirect counts every click on them."
+msgstr "Enlaces cortos como example.com/go/offer, fáciles de compartir. wpfair Redirect cuenta cada clic en ellos."
 
 msgid "Hits and clicks per day for redirects and short links, with devices, referring sites and, if set, countries."
 msgstr "Accesos y clics por día de redirecciones y enlaces cortos, con dispositivos, sitios de origen y, si se configura, países."
@@ -3475,14 +3475,14 @@ msgstr "Información del sistema"
 msgid "Copy it into a support request. It holds no passwords and no personal data."
 msgstr "Cópiala en una solicitud de soporte. No contiene contraseñas ni datos personales."
 
-msgid "While Fair Redirect is deactivated, its redirects and short links do not work. To keep them without the plugin, export them for your web server under Tools, Export."
-msgstr "Mientras Fair Redirect está desactivado, sus redirecciones y enlaces cortos no funcionan. Para conservarlos sin el plugin, expórtalos para tu servidor web en Herramientas, Exportar."
+msgid "While wpfair Redirect is deactivated, its redirects and short links do not work. To keep them without the plugin, export them for your web server under Tools, Export."
+msgstr "Mientras wpfair Redirect está desactivado, sus redirecciones y enlaces cortos no funcionan. Para conservarlos sin el plugin, expórtalos para tu servidor web en Herramientas, Exportar."
 
 msgid "Delete data when the plugin is deleted"
 msgstr "Borrar los datos al borrar el plugin"
 
-msgid "On, deleting Fair Redirect removes its redirects, short links, 404 log, statistics and settings; off keeps them for a reinstall."
-msgstr "Activado, al borrar Fair Redirect se eliminan sus redirecciones, enlaces cortos, registro de 404, estadísticas y ajustes; desactivado, se conservan para una reinstalación."
+msgid "On, deleting wpfair Redirect removes its redirects, short links, 404 log, statistics and settings; off keeps them for a reinstall."
+msgstr "Activado, al borrar wpfair Redirect se eliminan sus redirecciones, enlaces cortos, registro de 404, estadísticas y ajustes; desactivado, se conservan para una reinstalación."
 
 msgid "Clear the 404 log"
 msgstr "Vaciar el registro de 404"
@@ -3549,8 +3549,8 @@ msgstr "Los enlaces con /%s/ dejan de funcionar y terminan en una página 404."
 msgid "Delete all data with the plugin?"
 msgstr "¿Borrar todos los datos con el plugin?"
 
-msgid "When you delete Fair Redirect on the Plugins screen, its redirects, short links, 404 log, statistics and settings are removed for good. This takes effect when you save the settings."
-msgstr "Al borrar Fair Redirect en la pantalla de plugins, sus redirecciones, enlaces cortos, registro de 404, estadísticas y ajustes se eliminan para siempre. Se aplica cuando guardas los ajustes."
+msgid "When you delete wpfair Redirect on the Plugins screen, its redirects, short links, 404 log, statistics and settings are removed for good. This takes effect when you save the settings."
+msgstr "Al borrar wpfair Redirect en la pantalla de plugins, sus redirecciones, enlaces cortos, registro de 404, estadísticas y ajustes se eliminan para siempre. Se aplica cuando guardas los ajustes."
 
 msgid "Turn on deletion"
 msgstr "Activar el borrado"
@@ -3571,10 +3571,10 @@ msgstr "Rastreando redirecciones, %d min"
 
 #. translators: 1: number of pages, 2: old path of their parent, 3: maximum number of redirects, 4: old path ending in a wildcard, 5: new path ending in a wildcard
 #, php-format
-msgid "%1$d page below %2$s got no redirect, because Fair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for it."
-msgid_plural "%1$d pages below %2$s got no redirect, because Fair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for them."
-msgstr[0] "%1$d página que cuelga de %2$s no recibió redirección, porque Fair Redirect crea como máximo %3$d a la vez. Crea una redirección de %4$s a %5$s para ella."
-msgstr[1] "%1$d páginas que cuelgan de %2$s no recibieron redirección, porque Fair Redirect crea como máximo %3$d a la vez. Crea una redirección de %4$s a %5$s para ellas."
+msgid "%1$d page below %2$s got no redirect, because wpfair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for it."
+msgid_plural "%1$d pages below %2$s got no redirect, because wpfair Redirect creates at most %3$d at once. Create one redirect from %4$s to %5$s for them."
+msgstr[0] "%1$d página que cuelga de %2$s no recibió redirección, porque wpfair Redirect crea como máximo %3$d a la vez. Crea una redirección de %4$s a %5$s para ella."
+msgstr[1] "%1$d páginas que cuelgan de %2$s no recibieron redirección, porque wpfair Redirect crea como máximo %3$d a la vez. Crea una redirección de %4$s a %5$s para ellas."
 
 msgid "This pattern needs too many steps to test a long URL, so it would slow down the site. Make it simpler: use fewer * or avoid a repeat inside a repeat, such as (a+)+."
 msgstr "Este patrón necesita demasiados pasos para comprobar una URL larga, así que ralentizaría el sitio. Simplifícalo: usa menos * o evita una repetición dentro de otra, como (a+)+."
@@ -3665,8 +3665,8 @@ msgstr[1] "%s enlaces cortos"
 msgid "Countries show once you choose where the country comes from under Settings, Conditions."
 msgstr "Los países aparecen cuando eliges de dónde viene el país en Ajustes, Condiciones."
 
-msgid "Where Fair Redirect learns the visitor’s country, for the country condition and the statistics. Choose only what your host or CDN sets on every request: a visitor can send any other header."
-msgstr "De dónde obtiene Fair Redirect el país del visitante, para la condición de país y las estadísticas. Elige solo lo que tu alojamiento o CDN establece en cada solicitud: un visitante puede enviar cualquier otra cabecera."
+msgid "Where wpfair Redirect learns the visitor’s country, for the country condition and the statistics. Choose only what your host or CDN sets on every request: a visitor can send any other header."
+msgstr "De dónde obtiene wpfair Redirect el país del visitante, para la condición de país y las estadísticas. Elige solo lo que tu alojamiento o CDN establece en cada solicitud: un visitante puede enviar cualquier otra cabecera."
 
 msgid "Stores the browser name and version the last visitor sent (the user agent). Off keeps less data."
 msgstr "Guarda el nombre y la versión del navegador que envió el último visitante (el agente de usuario). Desactivado guarda menos datos."
@@ -3729,8 +3729,8 @@ msgid_plural "%1$s hits and clicks in 30 days, %2$s%% mobile, %3$s%% bots, count
 msgstr[0] "%1$s acceso o clic en 30 días, %2$s %% móvil, %3$s %% bots, contados sin direcciones IP ni cookies."
 msgstr[1] "%1$s accesos y clics en 30 días, %2$s %% móvil, %3$s %% bots, contados sin direcciones IP ni cookies."
 
-msgid "The clicks Pretty Links logged come along as statistics, for as many days as Fair Redirect keeps statistics. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, Fair Redirect counts hits."
-msgstr "Los clics que registró Pretty Links se importan como estadísticas, para tantos días como Fair Redirect guarda estadísticas. Un límite de clics se convierte en un límite de accesos para los clics que le quedaban al enlace; Pretty Links cuenta visitantes únicos, Fair Redirect cuenta accesos."
+msgid "The clicks Pretty Links logged come along as statistics, for as many days as wpfair Redirect keeps statistics. A click limit becomes a hit limit for the clicks the link had left; Pretty Links counts unique visitors, wpfair Redirect counts hits."
+msgstr "Los clics que registró Pretty Links se importan como estadísticas, para tantos días como wpfair Redirect guarda estadísticas. Un límite de clics se convierte en un límite de accesos para los clics que le quedaban al enlace; Pretty Links cuenta visitantes únicos, wpfair Redirect cuenta accesos."
 
 #. translators: %s: number of clicks
 #, js-format
@@ -3776,10 +3776,10 @@ msgstr "Cerrar este aviso para siempre"
 
 #. translators: %s: number of redirects
 #, php-format
-msgid "Fair Redirect imported %s redirect."
-msgid_plural "Fair Redirect imported %s redirects."
-msgstr[0] "Fair Redirect ha importado %s redirección."
-msgstr[1] "Fair Redirect ha importado %s redirecciones."
+msgid "wpfair Redirect imported %s redirect."
+msgid_plural "wpfair Redirect imported %s redirects."
+msgstr[0] "wpfair Redirect ha importado %s redirección."
+msgstr[1] "wpfair Redirect ha importado %s redirecciones."
 
 #. translators: %s: number of redirects
 #, php-format
@@ -3955,5 +3955,5 @@ msgid "Permanent, like 301, and a form sent to the old URL goes on to the target
 msgstr "Permanente, como 301, y un formulario enviado a la URL antigua sigue hasta el destino."
 
 #. Plugin Name of the plugin
-msgid "Fair Redirect – 404 Errors, Broken Link Checker, URL Shortener"
-msgstr "Fair Redirect – Errores 404, comprobador de enlaces rotos, acortador de URL"
+msgid "wpfair Redirect – 404 Errors, Broken Link Checker, URL Shortener"
+msgstr "wpfair Redirect – Errores 404, comprobador de enlaces rotos, acortador de URL"

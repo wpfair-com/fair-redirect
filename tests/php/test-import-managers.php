@@ -4,14 +4,14 @@
  * WebFactory (#25), Quick Page/Post Redirect (#26), 404 to 301 (#28), Redirection by Socialdude (#29)
  * and SEO Redirection (#31).
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Error_Store;
-use Fair\Redirect\Health;
-use Fair\Redirect\Import\Importer;
-use Fair\Redirect\Matcher;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Error_Store;
+use Wpfair\Redirect\Health;
+use Wpfair\Redirect\Import\Importer;
+use Wpfair\Redirect\Matcher;
+use Wpfair\Redirect\Redirect_Store;
 
 /**
  * Tests for src/import/sources/ of #25, #26, #28, #29 and #31.
@@ -60,7 +60,7 @@ class Test_Import_Managers extends WP_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		Redirect_Store::rebuild();
-		fair_redirect_forget_import_tables();
+		wpfair_redirect_forget_import_tables();
 	}
 
 	/**
@@ -206,7 +206,7 @@ class Test_Import_Managers extends WP_UnitTestCase {
 	}
 
 	public function test_eps_301_redirects_ignores_the_old_option_once_the_table_exists(): void {
-		$source = new Fair\Redirect\Import\Sources\Eps_301_Redirects();
+		$source = new Wpfair\Redirect\Import\Sources\Eps_301_Redirects();
 		$this->assertSame( 0, $source->detect() );
 		update_option( 'eps_redirects', array( 'legacy/' => '/new%20page' ) );
 		$this->assertSame( 0, $source->detect(), 'The table exists with the plugin columns, so the old option is stale.' );
@@ -492,7 +492,7 @@ class Test_Import_Managers extends WP_UnitTestCase {
 	}
 
 	public function test_404_to_301_version_3_rows(): void {
-		$source = new Fair\Redirect\Import\Sources\Redirect_404_To_301();
+		$source = new Wpfair\Redirect\Import\Sources\Redirect_404_To_301();
 		$item   = $source->map_legacy(
 			array(
 				'url'      => '/old',

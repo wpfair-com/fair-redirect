@@ -1,7 +1,7 @@
-// Printed by fair_redirect_share_translations() on the plugin's pages (#134): copies this plugin's
+// Printed by wpfair_redirect_share_translations() on the plugin's pages (#134): copies this plugin's
 // translations into "default", which the bundled packages read. WordPress' own entries keep priority.
 ( ( i18n ) => {
-	const own = i18n?.getLocaleData( 'fair-redirect' );
+	const own = i18n?.getLocaleData( 'wpfair-redirect' );
 	if ( ! own ) {
 		return;
 	}

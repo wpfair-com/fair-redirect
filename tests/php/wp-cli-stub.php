@@ -3,7 +3,7 @@
  * The parts of WP-CLI the WP-CLI command uses, for PHPUnit, where WP-CLI is not loaded. Output is
  * collected in WP_CLI::$out; error() throws like WP-CLI's halt.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
 // phpcs:disable WordPress.Files.FileName, WordPress.NamingConventions.PrefixAllGlobals, Squiz.Commenting.FunctionComment.Missing, Squiz.Commenting.VariableComment.Missing -- test double of a WP-CLI class.

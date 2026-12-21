@@ -5,10 +5,10 @@
  * condition "only when the page does not exist" are decided in the same pass, and before
  * redirect_canonical() at priority 10.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect;
+namespace Wpfair\Redirect;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -35,11 +35,11 @@ class Redirector {
 		 *
 		 * @param string[] $paths Paths relative to the home URL.
 		 */
-		return (array) apply_filters( 'fair_redirect_protected_paths', array( '/wp-admin', '/wp-login.php', '/wp-json', '/xmlrpc.php', '/wp-cron.php', '/wp-content', '/wp-includes' ) );
+		return (array) apply_filters( 'wpfair_redirect_protected_paths', array( '/wp-admin', '/wp-login.php', '/wp-json', '/xmlrpc.php', '/wp-cron.php', '/wp-content', '/wp-includes' ) );
 	}
 
 	/**
-	 * Whether a path is protected: the one check for "Fair Redirect never redirects this path", shared by
+	 * Whether a path is protected: the one check for "wpfair Redirect never redirects this path", shared by
 	 * the front end, saving, the URL tester, the Check, the lists and the short link prefix.
 	 *
 	 * @param string $path Clean path relative to the home URL.
@@ -123,7 +123,7 @@ class Redirector {
 	}
 
 	/**
-	 * A request that ends in a 404: no redirect of Fair Redirect, WordPress or another plugin applied.
+	 * A request that ends in a 404: no redirect of wpfair Redirect, WordPress or another plugin applied.
 	 *
 	 * @param string              $uri     Request URI.
 	 * @param array<string,mixed> $context Request context.
@@ -138,7 +138,7 @@ class Redirector {
 		 * @param string              $uri     Request URI.
 		 * @param array<string,mixed> $context Request context.
 		 */
-		do_action( 'fair_redirect_404', $uri, $context );
+		do_action( 'wpfair_redirect_404', $uri, $context );
 	}
 
 	/**
@@ -170,7 +170,7 @@ class Redirector {
 		// The site's own link check (#89) is not a visit: it moves no rotation, counts no hit, logs no 404.
 		if ( Link_Scan::is_check() ) {
 			/** This filter is documented below. */
-			$match = $match ? apply_filters( 'fair_redirect_matched', $match, $uri ) : null;
+			$match = $match ? apply_filters( 'wpfair_redirect_matched', $match, $uri ) : null;
 			if ( $match ) {
 				self::send( $match );
 			}
@@ -196,7 +196,7 @@ class Redirector {
 		 * @param array{redirect: array, code: int, url: string}|null $match   Redirect, status code and target URL.
 		 * @param string                                              $uri     Request URI.
 		 */
-		$match = apply_filters( 'fair_redirect_matched', $match, $uri );
+		$match = apply_filters( 'wpfair_redirect_matched', $match, $uri );
 
 		if ( ! $match ) {
 			if ( is_404() ) {
@@ -213,7 +213,7 @@ class Redirector {
 		 * @param array<string,mixed> $redirect Redirect.
 		 * @param array<string,mixed> $context  Request context.
 		 */
-		do_action( 'fair_redirect_hit', $match['redirect'], $context() );
+		do_action( 'wpfair_redirect_hit', $match['redirect'], $context() );
 		if ( self::cacheable_404( $match, $varies ) && ! headers_sent() ) {
 			foreach ( array_keys( wp_get_nocache_headers() ) as $name ) {
 				header_remove( $name );
@@ -259,7 +259,7 @@ class Redirector {
 	 */
 	public static function send( array $found ): void {
 		if ( ! headers_sent() ) {
-			header( 'X-Redirect-By: Fair Redirect' );
+			header( 'X-Redirect-By: wpfair Redirect' );
 			if ( $found['redirect']['nofollow'] ) {
 				header( 'X-Robots-Tag: noindex, nofollow' );
 			}
@@ -278,7 +278,7 @@ class Redirector {
 			return;
 		}
 		// External targets are allowed on purpose: an administrator entered them (wp_safe_redirect would drop them).
-		if ( wp_redirect( $found['url'], $found['code'], 'Fair Redirect' ) ) { // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- see above.
+		if ( wp_redirect( $found['url'], $found['code'], 'wpfair Redirect' ) ) { // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- see above.
 			self::finish();
 		}
 	}
@@ -292,7 +292,7 @@ class Redirector {
 		 *
 		 * @param bool $exit Exit.
 		 */
-		if ( apply_filters( 'fair_redirect_exit', true ) ) {
+		if ( apply_filters( 'wpfair_redirect_exit', true ) ) {
 			exit;
 		}
 	}

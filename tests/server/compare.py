@@ -1,7 +1,7 @@
-"""Compares Fair Redirect with the exported rules in Apache and Nginx (tests/server/check.sh).
+"""Compares wpfair Redirect with the exported rules in Apache and Nginx (tests/server/check.sh).
 
 An entry of urls.json is a URL, or [URL, formats] with the formats that leave its redirect out, where the
-web server must not redirect; [URL, formats, "sub"] leaves it out only for a site in a folder. Locations are compared decoded: Fair Redirect encodes a captured "ü", Apache and
+web server must not redirect; [URL, formats, "sub"] leaves it out only for a site in a folder. Locations are compared decoded: wpfair Redirect encodes a captured "ü", Apache and
 Nginx send it as UTF-8; browsers read both as the same URL.
 """
 import http.client
@@ -24,12 +24,12 @@ def get(port, path):
 
 
 def fair(path):
-    """What Fair Redirect answers: (code, decoded Location), or None when it does not redirect."""
+    """What wpfair Redirect answers: (code, decoded Location), or None when it does not redirect."""
     if expected is not None:
         hit = expected.get(path)
         return None if hit is None else (hit[0], unquote(hit[1]))
     status, location, by = get(8480, path)
-    if by == 'Fair Redirect' or status in (410, 451):
+    if by == 'wpfair Redirect' or status in (410, 451):
         return status, unquote(location)
     return None
 

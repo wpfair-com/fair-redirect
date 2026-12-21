@@ -4,10 +4,10 @@
  * use the same code. Exact redirects come from one indexed query, pattern redirects from the autoloaded
  * cache; without redirects nothing is queried.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect;
+namespace Wpfair\Redirect;
 
 defined( 'ABSPATH' ) || exit;
 

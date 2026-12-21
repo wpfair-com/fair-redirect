@@ -1,5 +1,5 @@
 /**
- * The editor, opened from Broken links with `fair-redirect-link` (#120, #163), shows where the broken link
+ * The editor, opened from Broken links with `wpfair-redirect-link` (#120, #163), shows where the broken link
  * sits. Block editor: selects the block that holds it, outlines the link and names it by its text (#182).
  * Classic Editor: selects the link in the visual or the text tab. Elementor: selects the widget that holds
  * it, which opens its settings, and outlines the link. The outline stays until the next click or key press.
@@ -110,7 +110,7 @@
 			if ( ready() || Date.now() - started > limit ) {
 				window.clearInterval( timer );
 				const url = new URL( window.location.href );
-				url.searchParams.delete( 'fair-redirect-link' );
+				url.searchParams.delete( 'wpfair-redirect-link' );
 				window.history.replaceState( null, '', url.toString() );
 				run();
 			}
@@ -370,4 +370,4 @@
 	} else {
 		block();
 	}
-} )( window.wp, window.fairRedirectLinkJump );
+} )( window.wp, window.wpfairRedirectLinkJump );

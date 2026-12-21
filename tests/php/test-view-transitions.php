@@ -2,7 +2,7 @@
 /**
  * The plugin's pages do not opt in to WordPress' cross-document view transitions (#229).
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
 /**
@@ -53,7 +53,7 @@ class Test_View_Transitions extends WP_UnitTestCase {
 	}
 
 	public function test_the_plugin_pages_do_not_opt_in(): void {
-		foreach ( require dirname( FAIR_REDIRECT_FILE ) . '/build/routes/registry.php' as $route ) {
+		foreach ( require dirname( WPFAIR_REDIRECT_FILE ) . '/build/routes/registry.php' as $route ) {
 			wp_enqueue_style( 'wp-view-transitions-admin' );
 			$this->open( $route['page'] );
 			$this->assertFalse( wp_style_is( 'wp-view-transitions-admin', 'enqueued' ), $route['page'] );

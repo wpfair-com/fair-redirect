@@ -3,12 +3,12 @@
  * Import from Safe Redirect Manager (#23): post type `redirect_rule` with `_redirect_rule_*` meta. See
  * docs/IMPORT-SOURCES.md, section Safe Redirect Manager.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
+use Wpfair\Redirect\Import\Source;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -73,7 +73,7 @@ class Safe_Redirect_Manager extends Source {
 			'position'     => (int) $rule['post']['menu_order'],
 		);
 		if ( in_array( $code, array( 403, 404 ), true ) ) {
-			return $this->skip( $from, __( 'The status codes 403 and 404 are not redirects and are not imported.', 'fair-redirect' ) );
+			return $this->skip( $from, __( 'The status codes 403 and 404 are not redirects and are not imported.', 'wpfair-redirect' ) );
 		}
 		$item['status_code'] = in_array( $code, array( 301, 302, 303, 307, 308, 410 ), true ) ? $code : 302;
 

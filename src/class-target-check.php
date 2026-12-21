@@ -5,10 +5,10 @@
  * (GET when the server refuses HEAD), from the site's server, with no visitor data; wp_safe_remote_*()
  * refuses local and private addresses.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect;
+namespace Wpfair\Redirect;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 class Target_Check {
 
 	/** Weekly event while the setting is on. */
-	const EVENT = 'fair_redirect_target_check';
+	const EVENT = 'wpfair_redirect_target_check';
 
 	/** Targets per batch: a REST request or one step of the cron run. */
 	const BATCH = 10;
@@ -41,7 +41,7 @@ class Target_Check {
 		add_action(
 			'init',
 			static function (): void {
-				$on        = ! empty( fair_redirect_get_settings()['check_targets'] );
+				$on        = ! empty( wpfair_redirect_get_settings()['check_targets'] );
 				$scheduled = wp_next_scheduled( self::EVENT );
 				if ( $on && ! $scheduled ) {
 					wp_schedule_event( time() + HOUR_IN_SECONDS, 'weekly', self::EVENT );
@@ -59,7 +59,7 @@ class Target_Check {
 	 */
 	public static function cron(): void {
 		// Turned off after the event was queued: send nothing.
-		if ( empty( fair_redirect_get_settings()['check_targets'] ) ) {
+		if ( empty( wpfair_redirect_get_settings()['check_targets'] ) ) {
 			return;
 		}
 		$since    = gmdate( 'Y-m-d H:i:s', time() - 6 * DAY_IN_SECONDS );
@@ -135,7 +135,7 @@ class Target_Check {
 			'timeout'             => self::TIMEOUT,
 			'redirection'         => 0,
 			'limit_response_size' => 1024,
-			'user-agent'          => 'Mozilla/5.0 (compatible; Fair Redirect target check; +' . home_url( '/' ) . ')',
+			'user-agent'          => 'Mozilla/5.0 (compatible; wpfair Redirect target check; +' . home_url( '/' ) . ')',
 		);
 		$response = $get_only ? wp_safe_remote_get( $url, $args ) : wp_safe_remote_head( $url, $args );
 		$code     = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );

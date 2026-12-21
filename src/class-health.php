@@ -2,10 +2,10 @@
 /**
  * URL tester and health check (#14). Both run the matcher locally; no request leaves the site.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect;
+namespace Wpfair\Redirect;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -143,7 +143,7 @@ class Health {
 		$path = self::missing_path( $target );
 		return '' === $path ? '' : sprintf(
 			/* translators: %s: path of this site, such as /new-page */
-			__( 'Saved, but %s does not exist on this site, so visitors land on an error page. To send them to a post or page, choose Post or page as the target.', 'fair-redirect' ),
+			__( 'Saved, but %s does not exist on this site, so visitors land on an error page. To send them to a post or page, choose Post or page as the target.', 'wpfair-redirect' ),
 			$path
 		);
 	}
@@ -227,14 +227,14 @@ class Health {
 	}
 
 	/** Transient with the last result of problems(); cleared when redirects or content change. */
-	const CACHE = 'fair_redirect_health';
+	const CACHE = 'wpfair_redirect_health';
 
 	/**
 	 * Registers the hooks that make the stored result stale.
 	 */
 	public static function init(): void {
 		$clear = static fn() => delete_transient( self::CACHE );
-		add_action( 'fair_redirect_redirects_changed', $clear );
+		add_action( 'wpfair_redirect_redirects_changed', $clear );
 		add_action( 'save_post', $clear );
 		add_action( 'deleted_post', $clear );
 		add_action( 'edited_term', $clear );
@@ -297,7 +297,7 @@ class Health {
 					$row,
 					sprintf(
 						/* translators: %s: a path WordPress uses itself, such as /wp-content */
-						__( 'WordPress uses %s itself, so this redirect never applies. Delete it or change its source.', 'fair-redirect' ),
+						__( 'WordPress uses %s itself, so this redirect never applies. Delete it or change its source.', 'wpfair-redirect' ),
 						$root
 					)
 				);
@@ -310,8 +310,8 @@ class Health {
 					'expired',
 					$row,
 					$hit_limit
-						? __( 'The hit limit is reached, so this redirect no longer runs. Delete it, raise the limit or add a URL for after the end.', 'fair-redirect' )
-						: __( 'The schedule has ended, so this redirect no longer runs. Delete it or change the end date.', 'fair-redirect' )
+						? __( 'The hit limit is reached, so this redirect no longer runs. Delete it, raise the limit or add a URL for after the end.', 'wpfair-redirect' )
+						: __( 'The schedule has ended, so this redirect no longer runs. Delete it or change the end date.', 'wpfair-redirect' )
 				);
 				continue;
 			}
@@ -323,36 +323,36 @@ class Health {
 					'target_failing',
 					$row,
 					Target_Check::NO_ANSWER === (int) $row['target_status']
-						? __( 'The target did not answer when Fair Redirect checked it. Check the URL, or change the target.', 'fair-redirect' )
+						? __( 'The target did not answer when wpfair Redirect checked it. Check the URL, or change the target.', 'wpfair-redirect' )
 						: sprintf(
 							/* translators: %d: HTTP status code, such as 404 */
-							__( 'The target answered with %d when Fair Redirect checked it, so visitors end on an error page. Change the target.', 'fair-redirect' ),
+							__( 'The target answered with %d when wpfair Redirect checked it, so visitors end on an error page. Change the target.', 'wpfair-redirect' ),
 							(int) $row['target_status']
 						)
 				);
 				continue;
 			}
 			if ( ! $ended && in_array( $row['target_type'], array( 'post', 'term' ), true ) && '' === Matcher::target( $row ) ) {
-				$add( 'target_missing', $row, __( 'The target was deleted or is not published. Choose a new target.', 'fair-redirect' ) );
+				$add( 'target_missing', $row, __( 'The target was deleted or is not published. Choose a new target.', 'wpfair-redirect' ) );
 				continue;
 			}
 			if ( 'regex' === $row['match_type'] ) {
 				// A target without placeholders that the pattern matches again loops.
 				if ( ! $ended && 'url' === $row['target_type'] && ! str_contains( $row['target'], '$' ) && Path::is_local( $row['target'] ) && null !== Matcher::captures( $row, Path::split( $row['target'] ) ) ) {
-					$add( 'loop', $row, __( 'The target matches the pattern again, which loops. Change the pattern or the target.', 'fair-redirect' ) );
+					$add( 'loop', $row, __( 'The target matches the pattern again, which loops. Change the pattern or the target.', 'wpfair-redirect' ) );
 				}
 				continue;
 			}
 			$sample = 'wildcard' === $row['match_type'] ? str_replace( '*', 'sample', $row['source'] ) : $row['source'];
 			if ( 'exact' === $row['match_type'] && ! $row['conditions'] && 'short' !== $row['kind'] && self::exists( Path::stored( $sample )['path'] ) ) {
-				$add( 'hides_page', $row, __( 'A published page has this URL, and the redirect hides it. Delete the redirect or add the condition "Only when the page does not exist".', 'fair-redirect' ) );
+				$add( 'hides_page', $row, __( 'A published page has this URL, and the redirect hides it. Delete the redirect or add the condition "Only when the page does not exist".', 'wpfair-redirect' ) );
 			}
 			if ( $row['conditions'] ) {
 				continue;
 			}
 			$trace = self::trace( Path::encode( $sample ) );
 			if ( 'loop' === $trace['result'] || 'too_long' === $trace['result'] ) {
-				$add( 'loop', $row, __( 'The redirects lead back to where they started, so browsers stop with an error. Change one of the targets.', 'fair-redirect' ) );
+				$add( 'loop', $row, __( 'The redirects lead back to where they started, so browsers stop with an error. Change one of the targets.', 'wpfair-redirect' ) );
 			} elseif ( ! $ended && count( $trace['steps'] ) > 1 && 'exact' === $row['match_type'] && ! in_array( true, array_column( $trace['steps'], 'rotates' ), true ) ) {
 				// A chain through a rotating short link is not one: shortening it would drop the rotation.
 				$add(
@@ -360,7 +360,7 @@ class Health {
 					$row,
 					sprintf(
 						/* translators: %d: number of redirects in a row */
-						__( 'Visitors pass %d redirects in a row. Point this redirect straight to the final URL.', 'fair-redirect' ),
+						__( 'Visitors pass %d redirects in a row. Point this redirect straight to the final URL.', 'wpfair-redirect' ),
 						count( $trace['steps'] )
 					),
 					true
@@ -379,12 +379,12 @@ class Health {
 	public static function shorten( int $id ) {
 		$row = Redirect_Store::get( $id );
 		if ( ! $row ) {
-			return new \WP_Error( 'fair_redirect_not_found', __( 'This redirect does not exist. It may have been deleted already.', 'fair-redirect' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'wpfair_redirect_not_found', __( 'This redirect does not exist. It may have been deleted already.', 'wpfair-redirect' ), array( 'status' => 404 ) );
 		}
 		$trace = self::trace( Path::encode( $row['source'] ) );
 		// After its end the redirect sends visitors to its fallback; changing the target would not shorten that.
 		if ( Redirect_Store::ended( $row, current_time( 'mysql', true ) ) || in_array( true, array_column( $trace['steps'], 'rotates' ), true ) || count( $trace['steps'] ) < 2 || ! in_array( $trace['result'], array( 'ok', 'external', 'gone' ), true ) ) {
-			return new \WP_Error( 'fair_redirect_no_chain', __( 'This redirect is not part of a chain any more. Run the check again.', 'fair-redirect' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'wpfair_redirect_no_chain', __( 'This redirect is not part of a chain any more. Run the check again.', 'wpfair-redirect' ), array( 'status' => 409 ) );
 		}
 		$last = end( $trace['steps'] );
 		if ( 'gone' === $trace['result'] ) {

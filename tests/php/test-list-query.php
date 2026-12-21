@@ -2,11 +2,11 @@
 /**
  * The list query shared by the redirects and the 404 log.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Error_Store;
-use Fair\Redirect\List_Query;
+use Wpfair\Redirect\Error_Store;
+use Wpfair\Redirect\List_Query;
 
 /**
  * Tests for src/class-list-query.php.

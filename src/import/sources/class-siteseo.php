@@ -4,10 +4,10 @@
  * (`_siteseo_redirections_*` post and term meta, posts of type `siteseo_404`). See docs/IMPORT-SOURCES.md,
  * section siteseo.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -59,6 +59,6 @@ class Siteseo extends Seopress {
 	 * Per-object redirects only in the free plugin.
 	 */
 	public function notes(): string {
-		return __( 'Redirects of single posts and terms use their current URL as the source.', 'fair-redirect' );
+		return __( 'Redirects of single posts and terms use their current URL as the source.', 'wpfair-redirect' );
 	}
 }

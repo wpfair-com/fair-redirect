@@ -2,7 +2,7 @@
 /**
  * Stand-ins for ACF functions the link scan calls when ACF is active (#93). Loaded by the tests only.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
 if ( ! function_exists( 'acf_get_options_pages' ) ) {
@@ -12,7 +12,7 @@ if ( ! function_exists( 'acf_get_options_pages' ) ) {
 	 * @return array<string,array<string,mixed>>
 	 */
 	function acf_get_options_pages(): array { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- ACF's own function name.
-		return $GLOBALS['fair_redirect_test_options_pages'] ?? array();
+		return $GLOBALS['wpfair_redirect_test_options_pages'] ?? array();
 	}
 }
 
@@ -24,6 +24,6 @@ if ( ! function_exists( 'acf_get_field' ) ) {
 	 * @return array<string,mixed>|null
 	 */
 	function acf_get_field( $key ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- ACF's own function name.
-		return $GLOBALS['fair_redirect_test_acf_fields'][ $key ] ?? null;
+		return $GLOBALS['wpfair_redirect_test_acf_fields'][ $key ] ?? null;
 	}
 }

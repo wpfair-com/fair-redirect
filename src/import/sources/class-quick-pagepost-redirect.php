@@ -4,13 +4,13 @@
  * (request => destination), "Individual Redirects" in the post meta `_pprredirect_*`. See
  * docs/IMPORT-SOURCES.md, section Quick Page/Post Redirect Plugin (`quick-pagepost-redirect-plugin`).
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-namespace Fair\Redirect\Import\Sources;
+namespace Wpfair\Redirect\Import\Sources;
 
-use Fair\Redirect\Import\Source;
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Import\Source;
+use Wpfair\Redirect\Redirect_Store;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -42,10 +42,10 @@ class Quick_Pagepost_Redirect extends Source {
 	public function notes(): string {
 		$notes = array();
 		if ( '1' === (string) get_option( 'ppr_override-active' ) ) {
-			$notes[] = __( 'All redirects are turned off in Quick Page/Post Redirect, so they are imported turned off.', 'fair-redirect' );
+			$notes[] = __( 'All redirects are turned off in Quick Page/Post Redirect, so they are imported turned off.', 'wpfair-redirect' );
 		}
 		if ( '' !== (string) get_option( 'ppr_override-URL', '' ) ) {
-			$notes[] = __( 'Quick Page/Post Redirect sends every redirect to one URL. The import keeps the target of each redirect instead.', 'fair-redirect' );
+			$notes[] = __( 'Quick Page/Post Redirect sends every redirect to one URL. The import keeps the target of each redirect instead.', 'wpfair-redirect' );
 		}
 		return implode( ' ', $notes );
 	}
@@ -113,11 +113,11 @@ class Quick_Pagepost_Redirect extends Source {
 		$link   = $post ? get_permalink( $post ) : false;
 		$source = Redirect_Store::clean_source( $link ? $link : '/?p=' . $post_id );
 		if ( ! $post || ! $link || 'publish' !== $post->post_status ) {
-			return $this->skip( $source, __( 'The post of this redirect is not published, so visitors never reached it. Publish the post and create the redirect by hand if you need it.', 'fair-redirect' ) );
+			return $this->skip( $source, __( 'The post of this redirect is not published, so visitors never reached it. Publish the post and create the redirect by hand if you need it.', 'wpfair-redirect' ) );
 		}
 		$destination = $this->text( $destination );
 		if ( self::PLACEHOLDER === $destination ) {
-			return $this->skip( $source, __( 'This redirect has no target. Create it by hand if you need it.', 'fair-redirect' ) );
+			return $this->skip( $source, __( 'This redirect has no target. Create it by hand if you need it.', 'wpfair-redirect' ) );
 		}
 		$type     = (string) get_post_meta( $post_id, '_pprredirect_type', true );
 		$override = (string) get_option( 'ppr_override-redirect-type', '' );
@@ -125,7 +125,7 @@ class Quick_Pagepost_Redirect extends Source {
 			$type = $override;
 		}
 		if ( 'meta' === $type ) {
-			return $this->skip( $source, __( 'Meta refresh redirects have no equivalent. Create the redirect by hand with status code 302.', 'fair-redirect' ) );
+			return $this->skip( $source, __( 'Meta refresh redirects have no equivalent. Create the redirect by hand with status code 302.', 'wpfair-redirect' ) );
 		}
 		$item = array(
 			'source'       => $source,
@@ -136,7 +136,7 @@ class Quick_Pagepost_Redirect extends Source {
 			'query_mode'   => 'ignore',
 			'enabled'      => '1' === (string) get_post_meta( $post_id, '_pprredirect_active', true ) && '1' !== (string) get_option( 'ppr_override-active' ),
 			/* translators: 1: post title, 2: post ID. */
-			'note'         => sprintf( __( 'Redirect of the post "%1$s" (ID %2$d).', 'fair-redirect' ), $post->post_title, $post_id ),
+			'note'         => sprintf( __( 'Redirect of the post "%1$s" (ID %2$d).', 'wpfair-redirect' ), $post->post_title, $post_id ),
 		);
 		// The same reading of the destination as the plugin: URL, "www." without scheme, post ID, path, or a
 		// page name below the home URL.

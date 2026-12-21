@@ -4,10 +4,10 @@
  * `wp eval-file … cases.php add` creates them and prints their IDs, `… cases.php remove` deletes them.
  * Local only.
  *
- * @package Fair\Redirect
+ * @package Wpfair\Redirect
  */
 
-use Fair\Redirect\Redirect_Store;
+use Wpfair\Redirect\Redirect_Store;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -15,16 +15,16 @@ if ( 'local' !== wp_get_environment_type() ) {
 	WP_CLI::error( 'The server check runs only on a local site.' );
 }
 
-$fair_redirect_group = 'Server check';
-foreach ( Redirect_Store::query( array( 'group_name' => $fair_redirect_group ) ) as $fair_redirect_row ) {
-	Redirect_Store::delete( array( $fair_redirect_row['id'] ) );
+$wpfair_redirect_group = 'Server check';
+foreach ( Redirect_Store::query( array( 'group_name' => $wpfair_redirect_group ) ) as $wpfair_redirect_row ) {
+	Redirect_Store::delete( array( $wpfair_redirect_row['id'] ) );
 }
 if ( 'add' !== ( $args[0] ?? '' ) ) { // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- set by wp eval-file.
 	return;
 }
 
 // Each case: source, target, and what differs from the defaults (exact, ignore case and slash, pass, 301).
-$fair_redirect_cases = array(
+$wpfair_redirect_cases = array(
 	array( '/sc-old', '/sc-new/' ),
 	array(
 		'/sc-Case',
@@ -130,21 +130,21 @@ $fair_redirect_cases = array(
 	array( '/sc-pass-source?q=1', '/x/' ),
 	array( '/sc-pass-target', '/x/?ref=1' ),
 );
-$fair_redirect_ids = array();
-foreach ( $fair_redirect_cases as $fair_redirect_case ) {
-	$fair_redirect_id = Redirect_Store::insert(
+$wpfair_redirect_ids = array();
+foreach ( $wpfair_redirect_cases as $wpfair_redirect_case ) {
+	$wpfair_redirect_id = Redirect_Store::insert(
 		array_merge(
 			array(
-				'source'     => $fair_redirect_case[0],
-				'target'     => $fair_redirect_case[1],
-				'group_name' => $fair_redirect_group,
+				'source'     => $wpfair_redirect_case[0],
+				'target'     => $wpfair_redirect_case[1],
+				'group_name' => $wpfair_redirect_group,
 			),
-			$fair_redirect_case[2] ?? array()
+			$wpfair_redirect_case[2] ?? array()
 		)
 	);
-	if ( is_wp_error( $fair_redirect_id ) ) {
-		WP_CLI::error( $fair_redirect_case[0] . ': ' . $fair_redirect_id->get_error_message() );
+	if ( is_wp_error( $wpfair_redirect_id ) ) {
+		WP_CLI::error( $wpfair_redirect_case[0] . ': ' . $wpfair_redirect_id->get_error_message() );
 	}
-	$fair_redirect_ids[] = $fair_redirect_id;
+	$wpfair_redirect_ids[] = $wpfair_redirect_id;
 }
-WP_CLI::line( implode( ',', $fair_redirect_ids ) );
+WP_CLI::line( implode( ',', $wpfair_redirect_ids ) );

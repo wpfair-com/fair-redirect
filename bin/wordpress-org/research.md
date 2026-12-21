@@ -1,10 +1,10 @@
-# Fair Redirect: WordPress.org listing research
+# wpfair Redirect: WordPress.org listing research
 
 The research behind `readme.txt` and `listing.json`, kept so the next update starts from it instead of from zero. Internal: `bin/` is not in the release ZIP. Each section says when it was done and from where; an update adds a dated entry, it does not overwrite the old one.
 
 ## Replaced plugins
 
-From the research concept, the `reference` rows of `research/5-concepts/fair-redirect/plugins.csv` (wpfair-com/research `cb70080`), 2026-11-26; installs and rating from `research/1-inventory/wordpress-org.csv`. The slugs go into `listing.json` `replaces`, in the concept's order (per main function, most important first).
+From the research concept, the `reference` rows of `research/5-concepts/wpfair-redirect/plugins.csv` (wpfair-com/research `cb70080`), 2026-11-26; installs and rating from `research/1-inventory/wordpress-org.csv`. The slugs go into `listing.json` `replaces`, in the concept's order (per main function, most important first).
 
 | Slug | Name | Active installs | Rating | Why we replace it |
 |---|---|---|---|---|
@@ -18,11 +18,11 @@ From the research concept, the `reference` rows of `research/5-concepts/fair-red
 
 ## Search term
 
-From the research concept `research/5-concepts/fair-redirect/` at commit `cb70080` (2026-11-26): directory title as decided in its README, keywords from its `keywords.csv` (KWFinder, 2026-11-09). Numbers stay in the concept; the choice below cites them.
+From the research concept `research/5-concepts/wpfair-redirect/` at commit `cb70080` (2026-11-26): directory title as decided in its README, keywords from its `keywords.csv` (KWFinder, 2026-11-09). Numbers stay in the concept; the choice below cites them.
 
-Directory title: `Fair Redirect – 404 Errors, Broken Link Checker, URL Shortener` (decided by André, 2026-11-26, agreed with Chris; fair-redirect#96). Search term: `redirect`, the strongest specific term of main function 1 (`wordpress redirect plugin`) without WordPress and plugin; into `listing.json` `term`.
+Directory title: `wpfair Redirect – 404 Errors, Broken Link Checker, URL Shortener` (decided by André, 2026-11-26, agreed with Chris; wpfair-redirect#96). Search term: `redirect`, the strongest specific term of main function 1 (`wordpress redirect plugin`) without WordPress and plugin; into `listing.json` `term`.
 
-Tags (decided by André, 2026-11-26, fair-redirect#96): `redirect, 404, broken links, url shortener, 301`.
+Tags (decided by André, 2026-11-26, wpfair-redirect#96): `redirect, 404, broken links, url shortener, 301`.
 
 - `redirect`: the search term (SE3); function 1.
 - `404`: function 2 (`404 errors wordpress`); `404 errors` as a tag is used by 2 plugins only, `404` by 195.
@@ -38,7 +38,7 @@ No new requests: the 1- and 2-star reviews of the replaced plugins were already 
 
 | Cluster | Plugins (count of titles) | Cause from the review texts | Decision | Where it went |
 |---|---|---|---|---|
-| Not really free | broken-link-checker-seo (5 of 7), pretty-link (1) | The scan needs an account and a credit card; a charge after 250 links. | FAQ | "Is Fair Redirect free?"; `= Limits =` "No account needed." |
+| Not really free | broken-link-checker-seo (5 of 7), pretty-link (1) | The scan needs an account and a credit card; a charge after 250 links. | FAQ | "Is wpfair Redirect free?"; `= Limits =` "No account needed." |
 | False positives | broken-link-checker (2 of 10), broken-link-checker-seo (1) | Working links listed as broken, also after a recheck. | FAQ (the cause is built in: #143) | "Why is a working link listed as broken?" |
 | Database fills | 404-to-301 (4 of 8, all before 2023-11) | The 404 log table grows without limit; clearing it stalls the server or fails. | Old only, not a top cluster; the limits are a plain fact anyway | `= 404 errors =`, "Which data does it store?" |
 | Redirects do not work or stop | redirection (1 recent), eps-301-redirects (3 recent) | Redirects stop after an update or work at random; caches answer first; loops. | FAQ | "My redirect does not work." |
@@ -52,7 +52,7 @@ Sources (read in full): https://wordpress.org/support/topic/does-not-function-wi
 
 ## Decisions
 
-- 2026-11-26: Directory title `Fair Redirect – 404 Errors, Broken Link Checker, URL Shortener` (André, agreed with Chris; research#12).
-- 2026-11-26: Search term `redirect` (rule of the skill: strongest specific term of function 1). Tags `redirect, 404, broken links, url shortener, 301` (André, fair-redirect#96).
+- 2026-11-26: Directory title `wpfair Redirect – 404 Errors, Broken Link Checker, URL Shortener` (André, agreed with Chris; research#12).
+- 2026-11-26: Search term `redirect` (rule of the skill: strongest specific term of function 1). Tags `redirect, 404, broken links, url shortener, 301` (André, wpfair-redirect#96).
 - 2026-11-26: The import count is 28 plugins (one importer class per plugin in `src/import/sources/`); earlier texts said 27.
-- 2026-11-26 (André, fair-redirect#96): community translations: only the ten bundled languages for now, decided again after the first upload. Contributors: only `wpfair` (H4). `= Limits =` says "No review requests". Banner and icon: the skill's template for now, brought in line with the brand once the design system stands.
+- 2026-11-26 (André, wpfair-redirect#96): community translations: only the ten bundled languages for now, decided again after the first upload. Contributors: only `wpfair` (H4). `= Limits =` says "No review requests". Banner and icon: the skill's template for now, brought in line with the brand once the design system stands.

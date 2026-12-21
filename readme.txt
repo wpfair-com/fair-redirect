@@ -1,4 +1,4 @@
-=== Fair Redirect – 404 Errors, Broken Link Checker, URL Shortener ===
+=== wpfair Redirect – 404 Errors, Broken Link Checker, URL Shortener ===
 Contributors: wpfair
 Tags: redirect, 404, broken links, url shortener, 301
 Requires at least: 7.0
@@ -12,7 +12,7 @@ Redirects old URLs to new ones, logs 404 errors, finds broken links in your cont
 
 == Description ==
 
-**Fair Redirect redirects old URLs to new ones, logs the URLs that end in a 404 error, finds broken links in your content and makes short links. It is for site owners and agencies who move, rename or clean up content.**
+**wpfair Redirect redirects old URLs to new ones, logs the URLs that end in a 404 error, finds broken links in your content and makes short links. It is for site owners and agencies who move, rename or clean up content.**
 
 = Redirects =
 
@@ -43,17 +43,17 @@ Links like `example.com/go/partner` with a prefix of your choice, nofollow and `
 * Check: loops, chains (fixed with one click), missing targets, ended schedules, rules that hide a page, and on request external targets that fail.
 * Import from 28 redirect, SEO and link plugins, CSV and JSON: read only, every entry shown first; imported redirects can be undone in one step (imported 404 entries stay).
 * Export as CSV, JSON, Apache (.htaccess) or Nginx rules that answer like the plugin.
-* WP-CLI `wp fair-redirect`, a REST API under `fair-redirect/v1` and hooks.
+* WP-CLI `wp wpfair-redirect`, a REST API under `wpfair-redirect/v1` and hooks.
 
 = Limits =
 
-No email alerts. Fair Redirect does not change links in your content; you fix them in the editor or with a redirect. Requests a web server or page cache answers never reach WordPress, so Fair Redirect cannot count them.
+No email alerts. wpfair Redirect does not change links in your content; you fix them in the editor or with a redirect. Requests a web server or page cache answers never reach WordPress, so wpfair Redirect cannot count them.
 
 Free. No paid version. No ads. No tracking. No account needed. No review requests.
 
 = Docs and support =
 
-First steps are in the Installation tab. Ask questions in the support forum: https://wordpress.org/support/plugin/fair-redirect/
+First steps are in the Installation tab. Ask questions in the support forum: https://wordpress.org/support/plugin/wpfair-redirect/
 
 = Contribute =
 
@@ -63,7 +63,7 @@ Development happens on GitHub: https://github.com/wpfair-com/fair-redirect. Pull
 
 = Automatic installation =
 
-Go to Plugins, Add New Plugin, search for "Fair Redirect", click Install Now, then Activate.
+Go to Plugins, Add New Plugin, search for "wpfair Redirect", click Install Now, then Activate.
 
 = Manual installation =
 
@@ -71,7 +71,7 @@ Download the ZIP from this page, upload it under Plugins, Add New Plugin, Upload
 
 = First steps =
 
-1. Open Fair Redirect in the admin menu. On the first visit, a short tour shows the main tabs.
+1. Open wpfair Redirect in the admin menu. On the first visit, a short tour shows the main tabs.
 2. If another redirect plugin has data on your site, the Plugins screen offers to import it.
 3. Under Redirects, add the old URL and the new one.
 4. Under Broken links, start a scan.
@@ -79,7 +79,7 @@ Download the ZIP from this page, upload it under Plugins, Add New Plugin, Upload
 
 == Frequently Asked Questions ==
 
-= Is Fair Redirect free? =
+= Is wpfair Redirect free? =
 
 Yes. Every feature is in this plugin; there is no paid version, no account, no credit card and no limit on redirects or short links.
 
@@ -121,7 +121,7 @@ Bugs in the support forum or as an issue on GitHub. Security issues only by emai
 
 == Privacy ==
 
-Fair Redirect sends no data anywhere, loads nothing from other servers and sets no cookies. Only the target check and the check of links to other sites, when you start or turn them on, send one request to each external URL, without data about visitors. It stores:
+wpfair Redirect sends no data anywhere, loads nothing from other servers and sets no cookies. Only the target check and the check of links to other sites, when you start or turn them on, send one request to each external URL, without data about visitors. It stores:
 
 * per redirect and day: hits, the share of mobile and bot visits, counts by device type, browser family and (with a country source) country, and up to 200 referring pages without query string;
 * per 404 URL: a counter, first and last visit, the last referring page without query string, the user agent string (up to 255 characters) only if you turn that on;
