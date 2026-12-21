@@ -4,7 +4,7 @@ Tags: redirect, 404, broken links, url shortener, 301
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.1.2
+Stable tag: 0.2.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -140,6 +140,9 @@ No IP addresses are stored. Nothing identifies a visitor. It also adds a text to
 7. Settings hold the defaults for new redirects, automatic redirects, short links, the 404 log and access.
 
 == Changelog ==
+
+= 0.2.0 – 2026-12-21 =
+* Changed: new name wpfair Redirect, slug wpfair-redirect.
 
 = 0.1.2 – 2026-12-15 =
 * Changed: tested with WordPress 7.2; the Plugins screen shows the full plugin name.
